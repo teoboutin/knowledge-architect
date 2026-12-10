@@ -39,7 +39,7 @@ fn issue(cites: &str) -> String {
     format!("---\nkind: todo\n---\n# An issue\n\n## Summary\n\nIt names {cites}.\n")
 }
 
-fn project() -> Graph {
+pub(crate) fn project() -> Graph {
     let on_b = issue("`design@a-project@head-b` and `design@a-project@head-d`");
     let on_d = issue("`design@a-project@head-d`");
     let docs: Vec<(&str, String)> = vec![
@@ -135,8 +135,9 @@ fn beyond_the_constant(g: &Graph, selection: &Selection) -> Vec<String> {
 /// The claim: V1 selects the seeds, the entries that cite them and the entries they cite, one
 /// hop, with the standing entries attached to its heads, and nothing through a goal seed.
 /// Mutations checked, each caught: in `select`, a two-hop walk, `for &seed in asked.seeds {` made
-/// to iterate over each seed and its neighbours, which selects `head-c` from `head-a`; and `if matches!(role(seed),
-/// Role::Goal | Role::Principle) {` made `if false {`, which expands the goal seed to `head-c`.
+/// to iterate over each seed and its neighbours, which selects `head-c` from `head-a`; and in
+/// `reach`, `if !matches!(role(seed), Role::Goal | Role::Principle) {` made `if true {`, which
+/// expands the goal seed to `head-c`.
 #[test]
 fn v1_takes_one_hop_both_ways_with_the_attached_entries_and_no_goal_neighbour() {
     let g = project();
@@ -171,8 +172,8 @@ fn a_pull_in_is_selected_without_its_neighbours() {
 /// The claim: a principle is graded where its list names `*` or a Component the work touches, or
 /// where it is a seed; one out of scope is not, even where a seed cites it, and reaches the agent
 /// of its citer by its title line, as one a principle agent grades does. Mutations checked, each
-/// caught: in `select`, the hop's filter `if !matches!(role(n), Role::Goal | Role::Principle) {`
-/// made `if true {`, which grades `of-other` through `head-b`; and in `cited_titles` of
+/// caught: in `reach`, the hop's filter `.filter(|&n| !matches!(role(n), Role::Goal |
+/// Role::Principle)),` made `.filter(|_| true),`, which grades `of-other` through `head-b`; and in `cited_titles` of
 /// `path@query@src/graph.rs`, `Role::Principle => true,` made
 /// `Role::Principle => !self.held.contains(&c),`, which drops the title of the graded one.
 #[test]
@@ -215,10 +216,10 @@ fn a_principle_is_graded_in_scope_or_as_a_seed_and_given_by_its_title_otherwise(
 /// The claim: an attached entry of another search unit is selected, and graded in its own unit's
 /// remainder, since no cluster of its unit holds a selected head; a head it cites that no agent
 /// grades is given whole beside it, and another entry cited outside the selection by its title.
-/// Mutations checked, each caught: in `select`, the attached issues filtered to the seed's own
+/// Mutations checked, each caught: in `reach`, the attached issues filtered to the seed's own
 /// search unit, `.filter(|&c| matches!(role(c), Role::Issue | Role::Tripwire))` made
 /// `.filter(|&c| matches!(role(c), Role::Issue | Role::Tripwire) && graph.entries[c].unit ==
-/// graph.entries[i].unit)`; `given_whole` made empty, `.filter(|&c| role(c) == Role::Unit &&
+/// graph.entries[i].unit)`; in `select`, `given_whole` made empty, `.filter(|&c| role(c) == Role::Unit &&
 /// !graded.contains(&c))` made `.filter(|&c| false && role(c) == Role::Unit &&
 /// !graded.contains(&c))`; and in `context` of `path@query@src/graph.rs`,
 /// `|| self.given_whole.contains(&c)` removed.
@@ -379,10 +380,10 @@ pub(crate) fn wide() -> Graph {
 /// The claim: an entry that cites a seed is selected whatever its register, a head included, and
 /// the standing entries are attached through the heads of V1 alone: neither an issue citing a
 /// `rejected` entry of V1, nor an issue a head of V1 cites. Mutations checked, each caught: in
-/// `select`, `.chain(near(&graph.cited_by, seed))` removed, which drops `head-p`;
+/// `reach`, `.chain(near(&graph.cited_by, seed))` removed, which drops `head-p`;
 /// `for &i in v1.iter().filter(|&&i| role(i) == Role::Unit) {` made `for &i in v1.iter() {`, which
-/// attaches `on-shape` through `shape-q`; and `.filter(|&c| role(c) == Role::Rejected),` made
-/// `.filter(|&c| matches!(role(c), Role::Rejected | Role::Issue | Role::Tripwire)),`, which
+/// attaches `on-shape` through `shape-q`; and `.filter(|&c| role(c) == Role::Rejected)` made
+/// `.filter(|&c| matches!(role(c), Role::Rejected | Role::Issue | Role::Tripwire))`, which
 /// attaches `cited-issue` through `head-p`.
 #[test]
 fn v1_holds_a_citing_head_and_attaches_through_its_heads_alone() {

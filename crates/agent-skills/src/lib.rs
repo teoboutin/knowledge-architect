@@ -466,6 +466,14 @@ mod tests {
                 ".claude/skills/knowledge-architect-issue-tracking/SKILL.md",
             ],
         ),
+        (
+            "record-search-steps.md",
+            &[
+                ".claude/skills/knowledge-architect-design/SKILL.md",
+                ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
+                ".claude/skills/knowledge-architect-retrospective-intake/SKILL.md",
+            ],
+        ),
     ];
 
     /// Every fragment has its row in the list above: the tests below loop over the rows, so a

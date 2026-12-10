@@ -309,9 +309,9 @@ A reviewer, a record searcher filling its `report.md`, the code-split scout, the
 an audit's saved workflow, and any other dispatched agent whose brief asks a report file, as
 `primer@dispatching-work` tells every brief, write their report file with a shell redirect,
 `cat > <path> <<'EOF'`, or, for the searcher, by `Edit` of the skeleton, never by `Write`, and fall
-back to returning the report as text where the harness refuses the write. The record search's saved workflow writes a report its
-searcher returned as text into that searcher's `report.md` by a shell redirect, at the step of
-`design@agent-skills@report-loop-in-the-workflow` that writes it. An auditor writes each draft under
+back to returning the report as text where the harness refuses the write. The session writes each
+report the record search's saved workflow returns as text into that searcher's `report.md` by a
+shell redirect, per `design@agent-skills@the-session-runs-the-worklist-commands`. An auditor writes each draft under
 the name its brief gives, and with a shell redirect where the file tool is refused: the saved
 workflows of the design-record and tripwire axes name a draft `<nn>-<slug>.md` or `<nn>-<id>.md`,
 which no name the harness refuses matches, while the planning skill's dispatch names it by the head's slug, which the harness refuses
@@ -780,7 +780,7 @@ object with `--json`, is `design@worktree-pool@take-output`, and every warning g
 of what a brief copies, per `design@worktree-pool@warnings-on-stderr`.
 
 A saved workflow runs no command and touches no file, per
-`design@agent-skills@workflow-runs-the-worklist`, so a workflow takes a take's `--json` output as
+`design@agent-skills@the-session-runs-the-worklist-commands`, so a workflow takes a take's `--json` output as
 its arguments, or an agent step of it runs the take. In an audit workflow the run's own preflight
 or setup agent runs the take, since only the run knows its group count, which keeps
 `design@agent-skills@one-run-pass`: the preflight or the setup agent of the design-record and
@@ -794,21 +794,22 @@ run and passed its JSON as arguments could not serve the design-record and tripw
 group count their preflight alone knows.
 
 The nearest rival, a workflow that makes the worktrees itself, cannot run: a workflow script has
-"No filesystem or Node.js API access", as `design@agent-skills@workflow-runs-the-worklist` quotes
-the authoring reference.
+"No filesystem or Node.js API access", as `design@agent-skills@the-session-runs-the-worklist-commands`
+quotes the authoring reference.
 
 **Relies on:**
 
-- `design@agent-skills@workflow-runs-the-worklist`
+- `design@agent-skills@the-session-runs-the-worklist-commands`
 - `design@agent-skills@one-run-pass`
 - `design@worktree-pool@take-output`
 - `design@worktree-pool@warnings-on-stderr`
 
-### A saved workflow's agents write under the run's own `scratch` argument, not in the take's scratch directories `##workflow-scratch-root`
+### A saved workflow's agents write under the directory the run's `args` give it, not in the take's scratch directories `##workflow-scratch-root`
 
-The workflows keep their `scratch` argument as the run's scratch root, and the review's invariants
-send an agent of a saved workflow's run to the directory under it that the run names, since the
-script names every file under that root in its prompts. The scratch directories a take makes for a
+The workflows keep the directory their `args` give as the run's scratch root, the audits' `scratch`
+argument and the record search's `search`, the directory `worklist --out` wrote, and the review's
+invariants send an agent of a saved workflow's run to the directory under it that the run names,
+since the script names every file under that root in its prompts. The scratch directories a take makes for a
 run's agents stay unused, holding only the file the take writes, per
 `design@worktree-pool@scratch-holds-a-workspace-of-its-own`, and leave with `prune`.
 

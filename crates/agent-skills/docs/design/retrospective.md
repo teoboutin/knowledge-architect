@@ -160,7 +160,7 @@ on the work that the record search had not returned. The question watches the re
 `design@agent-skills@premortem-as-watch-points`. In a consuming project a missed entry is caught by
 that project's review and stays there, so the question is the one channel by which a miss reaches
 this repository; its four causes tell a searcher's judgement, and an entry outside the selection
-that the seed review did not pull in, from an entry or a part of the work that came after the
+that the seed review did not name, from an entry or a part of the work that came after the
 search, the last of which `issue@agent-skills@a-record-search-misses-what-is-added-after-it` records
 instances of.
 

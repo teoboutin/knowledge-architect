@@ -151,7 +151,7 @@ message of the owner the brief names.
   whose holder may still run, under which the next take resets the slot.
 - **Every subagent dispatched together gets a scratch directory distinct from every other's**, the
   one `take` printed for a subagent the session dispatches into a slot, or, for an agent of a saved
-  workflow's run, the directory under the run's own `scratch` argument that the run names, and a
+  workflow's run, the directory the run names under the directory its `args` give it, and a
   subagent that writes working files
   writes them there only: subagents sharing one scratch directory overwrite one another's files.
 - **The subagent's build output stays inside its worktree.** Unless every target is tied to its

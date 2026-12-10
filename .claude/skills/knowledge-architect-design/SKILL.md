@@ -518,11 +518,10 @@ choices whose option space genuinely is closed and consequence-free.
    **Once the shapes settle, and before any thread closes, a record
    search runs, with the draft as its work.** It reads a selection of
    the record: every goal; the principles in the scope of the
-   Components the planned files touch; each seed, those you give and
-   those its seed review adds after reading the titles of the record,
-   with the entries that cite it and those it cites, and the
-   `rejected` entries, issues and tripwires attached to the design
-   heads among them; each entry the seed review pulls in; and every
+   Components the planned files touch; each seed, with the entries
+   that cite it and those it cites, and the `rejected` entries, issues
+   and tripwires attached to the design heads among them; each
+   pull-in, alone; and every
    entry of a declared register whose `search-whole-for` names a
    Component the planned files touch. The draft is
    the draft of the document that will carry the deliberation, in the
@@ -577,23 +576,97 @@ choices whose option space genuinely is closed and consequence-free.
    search grades `trigger-met`, because the bounded work changes its
    code, stays open: the bounded path does not owe the split.
 
-   Run the search, the saved workflow
-   `knowledge-architect-record-search`, as the description of
-   `agent@knowledge-architect-record-searcher` says, with the draft as
-   its `work`, each thread's slug in its `subjects`, as its `planned`
-   the files of the project the draft says the work will change or
-   create, and as its `seeds` the decisions read so far that the
-   problem and the shapes rest on or may change, never a goal: a goal
-   is graded whole by a goal agent whatever the seeds, and an entry
-   citing a seed is never `unrelated`, so a goal seed puts every
-   selected entry citing it in `generated-lines.md`, and into the
-   outcomes the round after the search states. Keep the directory the
-   workflow returns as `search` until the review before the merge:
-   the design-conformance reviewer reads there what the search left
-   out.
+   Run the search by the steps below, with the draft as its work,
+   each thread's slug as a subject, as its planned files the files of
+   the project the draft says the work will change or create, and as
+   its seeds the decisions read so far that the problem and the
+   shapes rest on or may change, never a goal: a goal is graded whole
+   by a goal agent whatever the seeds, and an entry citing a seed is
+   never `unrelated`, so a goal seed puts every selected entry citing
+   it in `generated-lines.md`, and into the outcomes the round after
+   the search states.
+
+   **The record search** reads a selection of the project's record against a piece of work. The
+   selection is computed by `cargo klarch worklist` from the search's **seeds**, the entries the work
+   rests on or may change, each read with the entries that cite it and those it cites, and from its
+   **pull-ins**, entries read alone. Its searchers, `agent@knowledge-architect-record-searcher`, each
+   read whole the entries of one agent directory and give each a verdict. Run each command below
+   yourself, from the project's root, and read what it prints: a command that exits 2 did not run, and
+   its last lines say why, an argument to repair among them. `<scratch>` below is a new directory of
+   your scratch space, outside the project.
+
+   **Edit nothing in the project's tree from the first step until the check of step 5 passes**: the
+   seed reviewer and the searchers read the tree while they work, so an edit made meanwhile reaches
+   some of them and not others.
+
+   1. **The title listing.** Run `cargo klarch worklist --titles <scratch>/titles`, with a `--seed` per
+      seed, a `--planned` per planned file or a `--component` per Component, and `--seeds-from` at a
+      design audit, as the occasion gives them. It writes `titles.md`: the seeds, numbered; the entries
+      the search will read, each with the numbers of the seeds that select it; and every other entry,
+      each by its title, an issue with its trigger and its re-entry point and a tripwire with its firing
+      clause.
+   2. **The seed review.** Dispatch one `agent@knowledge-architect-seed-reviewer`, with the files of the
+      work, the path of `titles.md`, the occasion, and a new directory of your scratch space as its
+      own. It judges on the listing alone and returns the seeds it doubts, each with its reason and the
+      entries reached through that seed alone that still bear on the work; the entries the search would
+      miss, each with what in the work meets it and whether the work changes it; and what it met outside
+      its task. Check each claim against the listing and the work as you check your own, then rule:
+      - an entry the search would miss is a pull-in, read alone; make it a seed only where the work
+        changes it, since a seed brings its neighbours into the search;
+      - a doubted seed you drop leaves the search, and each entry the reviewer names as reached through
+        it alone and still bearing becomes a pull-in; a doubted seed you keep stays.
+   3. **The work list.** Run `cargo klarch worklist --out <scratch>/search`, with a `--work` per file of
+      the work, a `--subject` per subject, a `--seed` per seed, a `--pull-in` per pull-in, the same
+      `--planned`, `--component` and `--seeds-from` as step 1, and `--since` at a design audit. It
+      prints one line per agent directory, `agent-<n>`, with its load, the selection's size against the
+      record's, and its notices.
+   4. **The searchers.** Run the saved workflow `knowledge-architect-record-search`, with the `args`
+      `search`, `<scratch>/search`, and `agents`, every `agent-<n>` step 3 printed. It dispatches one
+      searcher per agent directory, in parallel, and returns per agent whether it wrote its report, or
+      its report as `reportText` where the harness refused every write of it, and as `silent` each
+      agent that returned nothing. Write each `reportText` whole and verbatim into its
+      `<scratch>/search/agent-<n>/report.md` through a shell redirect, `cat > <path> <<'<delimiter>'`,
+      with a delimiter the text holds on no line of its own: the harness can refuse a file named
+      `report.md` written with the file tool. A text the harness cut short fails the next check, like a
+      silent agent's empty report, and goes back with the others.
+   5. **The check.** Run `cargo klarch worklist --verify <scratch>/search`. Exit 0: every report passes,
+      and it wrote the outputs below. Exit 1, or exit 2 on a line of a report it cannot parse: each line
+      that names `agent-<n>/report.md` is a finding on that report. Run the workflow again with `agents`
+      the agents whose reports fail and `findings`, per agent, its lines, verbatim, as one text; then
+      the check again. A check that stops on a line it cannot parse judges no report after it, so a
+      later run can name a report the earlier one did not. Each report goes back at most twice: where
+      one fails a third time, or the check exits 2 on anything but a report, the search fails, and you
+      report it so, with the check's output. Repair no report yourself: its verdicts are its searcher's
+      judgement.
+   6. **The outputs.** The check writes into `<scratch>/search`:
+      - `verdicts-<subject>.md` per subject: under `## Act verdicts`, each verdict you must reason over
+        to act on, with its entry's text and every reference to it; under `## Light verdicts`, each
+        `constrains` or `touches` verdict with the action `respect` or `none` and no `owner-question`,
+        which asks the work only to keep within the sentence it quotes, as its line with its quotation
+        and its reason;
+      - `generated-lines.md`, one line per entry given a verdict other than `unrelated`, a seed's marked
+        `(seed)` and a pull-in's `(pull-in)`, or, at a design audit, `gaps.md` and `fit-lines.md` in its
+        place;
+      - `closing-sections.md`, every report's `## Decided` and `## Met outside the task`.
+
+      Read the verdict files yourself, or hand them to agents you dispatch: read each act verdict with
+      its entry, and run `cargo klarch show <reference>` on a light verdict whose line looks like a
+      downgrade. Check each verdict as you check your own claims, then act on it by its action, as the
+      skill of the occasion says. Put each `owner-question` to the owner as `primer@question-authority`
+      says. Carry each item of `closing-sections.md`, and each the seed reviewer met outside its task,
+      into your own sections. Keep `<scratch>` until the review before the merge, whose
+      design-conformance reviewer reads there what the search did not read.
+
+   **Where you cannot run the saved workflow**: inside an agent, which holds no `Workflow` tool; where
+   the permission mode refuses the run; or without an opt-in for that tool, which a standing
+   authorization in the user's or the project's instructions gives. Then dispatch at step 4 one
+   `agent@knowledge-architect-record-searcher` per agent directory yourself, in parallel, each with the
+   prompt that the function `briefs` of the script of the saved workflow
+   `knowledge-architect-record-search` builds for it, read from the script, and act on what each
+   returns as step 4 says.
+
    `cargo klarch show <kind>@<anchor>@<id>` reads any other entry the
-   question bears on. Act on the verdict files the search writes as
-   that description says, each verdict by its action:
+   question bears on. Act on each verdict by its action:
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,

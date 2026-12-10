@@ -21,7 +21,7 @@ see it.
 - The sites: `grep -n "{{command}}" crates/agent-skills/content/workflows/*.js` lists each
   placeholder inside a `'…'` string, in each of the four files, as in design-record-audit.js,
   `'- run {{command}} issues and save its output to '`, and in record-search.js,
-  `'{{command}} worklist --out'`. The three audit workflows also build every prompt that takes
+  `'Your report failed the check of every report, {{command}} worklist --verify, '`. The three audit workflows also build every prompt that takes
   their agents' slots from one such literal, `takeStep`, `'run {{command}} worktree take --at '`,
   which the preflight, the setup agent and the agentic-workflow audit's check-step agent run, so a
   command holding a quote stops a run at its first step.

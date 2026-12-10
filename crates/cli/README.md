@@ -67,8 +67,8 @@ cargo klarch worklist --out <dir> [--work <path>]… [--subject <id>]… [--seed
                          [--pull-in <ref>]… [--planned <path>]… [--component <name>]…
                          [--since <commit>] [--seeds-from <spec>] [--bound <words>]
                                        the work list of a search of the selection its seeds give, one directory per agent
-cargo klarch worklist --titles <dir> [--work <path>]… [--planned <path>]… [--component <name>]…
-                         [--bound <words>]
+cargo klarch worklist --titles <dir> [--seed <ref>]… [--planned <path>]… [--component <name>]…
+                         [--seeds-from <spec>]
                                        the title listing the seed review reads
 cargo klarch worklist --left-out <dir> the entries a search's selection did not hold
 cargo klarch worklist --verify <dir>   check the reports, and write the verdicts per subject and the commit lines
@@ -480,7 +480,7 @@ The options:
   out of it;
 - `--seed <ref>`: an entry the work names, selected with its neighbours; the report line of an
   entry that is or cites it names it, and such an entry is never given `unrelated`;
-- `--pull-in <ref>`: an entry the seed review pulled in, selected alone;
+- `--pull-in <ref>`: an entry read alone, such as one the seed review names, selected alone;
 - `--planned <path>`: a file the work will change or create, existing or not, inside the project,
   the project's root itself written `.` in the snapshot;
 - `--component <name>`: a Component the work touches, given at an intake, which plans no file;
@@ -511,18 +511,23 @@ path that is no plan document, and a path of a planned file, of a file of the wo
 document holding a line break. A write that fails stops it with exit 2, naming the path, the files
 written before it left in place.
 
-**`worklist --titles <dir> [--work <path>]… [--planned <path>]… [--component <name>]…
-[--bound <words>]`** writes
-into `<dir>`, a new or empty directory outside the project, the title listing the seed review
-reads: `titles.md`, under the planned files and the Components they touch, by search unit, a line
-`- <reference>  <title>` for every entry but the goals, with, indented below it, an issue's
-`Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
-`### Re-entry point` subsection, in any case, or else from the first paragraph that names a
-re-entry point, in any case, and a tripwire's `Fires when:`, up to the entry's next bold label.
-Where `titles.md` would hold more words than the bound, 40,000 by default, leaves once the words of
-the `--work` files are counted, since each seed reviewer reads the work beside its listing, it
-writes one `titles-<search unit>.md` per search unit in its place. It prints each file with its words, and
-refuses as `--out` does.
+**`worklist --titles <dir> [--seed <ref>]… [--planned <path>]… [--component <name>]…
+[--seeds-from <spec>]`** writes into `<dir>`, a new or empty directory outside the project, the
+title listing the seed review reads, `titles.md`, under the planned files and the Components they
+touch:
+
+- the seeds, numbered, those of `--seeds-from` included, each with its reference and its title;
+- the entries `--out` selects from the same four options, by search unit, each with its title and,
+  in brackets, the numbers of the seeds that select it, and `in scope` where the Components the work
+  touches select it whatever the seeds;
+- every other entry, by search unit, each with its title and, indented below it, an issue's
+  `Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
+  `### Re-entry point` subsection, in any case, or else from the first paragraph that names a
+  re-entry point, in any case, and a tripwire's `Fires when:`, up to the entry's next bold label.
+
+A goal is listed as a seed alone. It prints the selection's size, the Components the work touches
+and the seeds `--seeds-from` took, as `--out` does, then the file with its words, and refuses what
+`--out` refuses of the options it takes.
 
 **`worklist --left-out <dir>`** prints, from the snapshot of the work list `--out` wrote into
 `<dir>`, every entry of the record the selection did not hold, one reference per line in the

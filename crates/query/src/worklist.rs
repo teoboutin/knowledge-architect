@@ -9,8 +9,8 @@
 //!
 //! **Five modules, one per part that changes apart, and the two smaller modes beside them.**
 //! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, `format` what
-//! both read, `inputs` the inputs and the refusals `--out` and `--titles` share, and `scope` the
-//! seeds and the selection they give; `titles`
+//! both read, `inputs` the refusals of the paths a writing mode is given, and `scope` the seeds and
+//! the selection they give, which `--out` and `--titles` share; `titles`
 //! writes the title listing, and `left_out` reads the snapshot back. The writer and the judge change
 //! apart, and the file that held both was past one read, its code alone; the formats are in a
 //! module of their own because both halves read them, so a change of a format edits one file.
@@ -25,15 +25,17 @@ mod write;
 
 use self::judge::{check, verify};
 use self::left_out::left_out;
-use self::titles::{titles, TitlesAsked};
+use self::scope::ScopeAsked;
+use self::titles::titles;
 use self::write::write;
 use crate::Manifest;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 /// What `worklist` does. One value, so that two modes cannot be asked together, and no mode can be
-/// given an argument it takes none of: a check, a listing or the left-out list takes no seed, no
-/// file of the work, no subject, no `since` and no `seeds_from`.
+/// given an argument it takes none of: a check and the left-out list take no seed, no file of the
+/// work, no subject, no `since` and no `seeds_from`, and the title listing no file of the work, no
+/// subject, no pull-in and no `since`.
 #[derive(Clone, Debug)]
 pub enum WorklistMode {
     /// Write the work list into `dir`, a new or empty directory outside the project.
@@ -94,27 +96,28 @@ pub enum WorklistMode {
         seeds_from: Option<PathBuf>,
     },
     /// Write the title listing the seed review reads into `dir`, a new or empty directory outside
-    /// the project: `titles.md`, the title of every design head, principle, `rejected` entry and
-    /// entry of a declared register; every issue's title with its trigger, from a `### Trigger`
-    /// subsection, and its re-entry point, from a `### Re-entry` or `### Re-entry point`
-    /// subsection or else from the first paragraph that names a re-entry point, in any case; and
-    /// every tripwire's title with its firing clause, the text after `**Fires when:**` up to the
-    /// entry's next bold label; by search unit, under the planned files and the Components they
-    /// touch. Where `titles.md` would hold more words than `bound` leaves once the work's words are
-    /// counted, one `titles-<search unit>.md` per search unit takes its place, each under the same
-    /// lines. A planned file that is the project's root is listed as `.`.
+    /// the project: `titles.md`, every entry of the record but the goals, each by its title, under
+    /// the planned files and the Components they touch. It numbers the seeds; it lists the entries
+    /// that `Write`, given the same seeds, planned files and Components, selects, each with the
+    /// numbers of the seeds that select it; and it lists every other entry, an issue with its
+    /// trigger, from a `### Trigger` subsection, and its re-entry point, from a `### Re-entry` or
+    /// `### Re-entry point` subsection or else from the first paragraph that names a re-entry
+    /// point, in any case, and a tripwire with its firing clause, the text after `**Fires when:**`
+    /// up to the entry's next bold label; both lists by search unit. A goal is listed as a seed
+    /// alone. A planned file that is the project's root is listed as `.`.
     Titles {
         /// Where the listing goes.
         dir: std::path::PathBuf,
-        /// The words one listing holds at most, the work's words included, before the listing
-        /// is cut by search unit: each seed reviewer reads the work beside its listing.
-        bound: usize,
-        /// The files of the work, as `Write` takes them: their words come out of the bound.
-        work: Vec<PathBuf>,
+        /// The references the work names, as `Write` takes them, with the same refusal.
+        seeds: Vec<String>,
         /// The files the work will change or create, as `Write` takes them.
         planned: Vec<PathBuf>,
         /// The Components named at an intake, as `Write` takes them.
         components: Vec<String>,
+        /// The plan document of a design audit, whose section "What is already decided" adds to
+        /// the seeds, as `Write` takes it, with the same refusals; the listing holds no other
+        /// mark of the audit.
+        seeds_from: Option<PathBuf>,
     },
     /// Print the left-out list of the search whose work list is in `dir`, a directory `Write`
     /// wrote: every entry of the record its snapshot holds that no agent of the search graded, one
@@ -171,10 +174,9 @@ pub enum WorklistMode {
 ///   plan document whose path holds a line break, nothing written, and a write that failed, the files before it left in
 ///   place;
 /// - under `WorklistMode::Titles`, an incomplete model, a directory inside the project or not
-///   empty, a Component named that is none, a planned file outside the project or whose path
-///   holds a line break, and a file of the work it cannot read or whose path holds a line break,
-///   nothing written; and a write that failed, the files before it left in
-///   place;
+///   empty, a seed naming no entry, a Component named that is none, a planned file outside the
+///   project or whose path holds a line break, and a `seeds_from` that is no plan document, is a
+///   harvested slice or has a path holding a line break, nothing written; and a write that failed;
 /// - under `WorklistMode::LeftOut`, a snapshot it cannot read, whose account of the search or
 ///   whose entries it cannot parse, or that opens with no account;
 /// - under `WorklistMode::Verify`, a file of the work list it cannot read or parse: `agents.txt`;
@@ -226,18 +228,19 @@ pub fn worklist(
         ),
         WorklistMode::Titles {
             dir,
-            bound,
-            work,
+            seeds,
             planned,
             components,
+            seeds_from,
         } => titles(
             manifest,
-            &TitlesAsked {
-                dir,
-                bound: *bound,
-                work,
+            dir,
+            &ScopeAsked {
+                seeds,
+                pull_ins: &[],
                 planned,
                 components,
+                seeds_from: seeds_from.as_deref(),
             },
             checker,
         ),
