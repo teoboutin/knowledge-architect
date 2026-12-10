@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# Only the design and setup skills state what they expect of the owner
+# Only the design, setup and review skills state what they expect of the owner
 
 ## Summary
 
