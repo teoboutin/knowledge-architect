@@ -74,9 +74,6 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
   `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
   program that builds the value names the fields and boxes it.
-- New features, minor: the number `transcript show` prints before each line, the line's number in
-  the session's own file, is a printed form the installed text reads: a planning item cites the
-  owner's message by it, so it changes only with an entry here.
 - New features, minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
   `--planned <path>`, a file the work will change or create, which touches its Component and every
   Component enclosing it, the project's root given as `.`, and `--component <name>`, a Component the
