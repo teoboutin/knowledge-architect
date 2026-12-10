@@ -214,9 +214,6 @@
 - minor: `transcript list --branch` and `transcript search --branch` also keep a
   session one of whose lines has its directory in the branch's feature worktree, so a session that
   moved there with `cd`, whose lines can name another branch or `HEAD`, is found.
-- minor: the number `transcript show` prints before each line, the line's number in
-  the session's own file, is a printed form the installed text reads: a planning item cites the
-  owner's message by it, so it changes only with an entry here.
 - minor: `worklist --out` takes `--pull-in <ref>`, an entry selected alone,
   `--planned <path>`, a file the work will change or create, which touches its Component and every
   Component enclosing it, the project's root given as `.`, and `--component <name>`, a Component the
