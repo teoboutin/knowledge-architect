@@ -242,7 +242,8 @@ words on average, and one search of 2026-12 packed the record into 26 agents. Th
 search's seeds read 12 to 17% of the record's words over those searches and over the 16 searches of
 thaum from 2026-11-03 that recorded an outcome. The selection over the whole record: the owner ranked
 the rework that a later review's catch of a miss costs below the cost of reading the whole record at
-every search, which no goal ranks. The scripts of these counts, each naming the corpus it reads, are in the message
+every search, which no goal ranks. The owner reported that misses at a critical scale would be rarer
+still than misses, most of them small mistakes with low impact. The scripts of these counts, each naming the corpus it reads, are in the message
 of the commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded"; `klarch worklist --out` prints each search's selection against the
 whole record, in entries and words, and labels "left out by the search" that recur on direction
 changes in the review records reopen the decision. The nearest rival, the whole record at every
@@ -327,7 +328,12 @@ and make the same judgement, whether an entry bears on the work, so one agent ta
 rivals: the session's seeds alone, the selection that missed the 16 changes above; a reviewer given
 the references the selection reaches and no title, which finds the titles it lacks by a search of
 the record, and the session's seeds with no review, each losing the act verdicts that came through
-the review's additions, which that commit counts; and seeds computed from the planned files,
+the review's additions, which that commit counts; a listing that gives the entries the search reads
+by their references alone, beside the titles of the rest, which saves about 19% of the listing's
+words where keeping their titles saves about 6%, medians over 37 searches by the script the message
+of the commit "[review] Repairs of the transcript review of the record search's branch" keeps, and
+loses the entries a seed the session drops reached alone, since the reviewer names them by their
+titles; and seeds computed from the planned files,
 `rejected@query@path-derived-seeds`, whose aim the planned files given to the seed review carry.
 
 **Relies on:**
