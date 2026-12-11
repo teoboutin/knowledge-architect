@@ -26,7 +26,8 @@ trigger met by work that does not go through the design skill has no reader at a
 At every moment the installed planning skill sends a plan document's reviewers, it sends the
 design-conformance reviewer beside the cold implementer and the code-claims reviewer, which also reads
 a branch's diff before its merge, per `design@agent-skills@code-claims-scope`, and the transcript
-reviewer alone, before them and again after their repairs, per
+reviewer alone, before them for a document assembled from a transcript and again after their
+repairs, per
 `design@agent-skills@transcript-review-last-before-merge`. The design-conformance reviewer reads the document against the goals, which the root's goals home holds, against the
 principles, which the root's principles home holds, and against the design homes and the rejected
 alternatives of the project's root and of every Component the document touches. It reports a contradiction of a goal always, for the owner; a contradiction of a principle the
@@ -242,7 +243,7 @@ would restate what the finding's own repair already says, per `principle@finding
 a statement no act needs, and would match a fragment of a text that is internal and changes with
 no entry. Such a tree is a slip that the gates before the merge catch.
 
-### The review before the merge does not wait for the owner's rulings, the merge alone waiting for them `##review-timing`
+### The review before the merge does not wait for the owner's rulings, only the merge of a branch that builds a default waiting for its ruling `##review-timing`
 
 The review before the merge runs once the work and its harvest are done, whether or not the owner
 has ruled on the defaults the plan document lists. The merge of the branch that builds a default

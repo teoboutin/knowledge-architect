@@ -493,9 +493,10 @@ It is read again after its decided design changes, by a design session that conv
 owner, as at a load-bearing gap of a design audit. **Once merged, a plan document changes on its
 work's branch only by what `skill@knowledge-architect-plan-execution` writes there**: a design
 audit's answers written in place, a change to the slices and the owner's ruling on a choice between
-shapes among them, the harvest and the document's leaving. **Any other change goes on a branch of
-its own**, reviewed and merged as the document was, before the part of the work that rests on it: a
-revision that a converged design session writes, and a spec split into a milestone. The work's
+shapes among them, the harvest and the document's leaving. **A revision of its decided design that a
+converged design session writes goes on a branch of its own**, reviewed and merged as the document
+was, before the part of the work that rests on it, and so does the milestone document of a spec
+split into a milestone, as every plan document does. The work's
 branch is then moved onto the main branch by
 `{{command}} history move-commits --onto <the main branch>`, its plan run then `--apply`. A change
 made in answer to its review, a default written in included, is a repair, reviewed again only as

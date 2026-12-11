@@ -1172,7 +1172,7 @@ The counts and the script are in the message of the commit "[agent-skills, query
 
 ### A plan document landed with its work or on a branch of its own, chosen per case `##plan-landed-with-its-work-or-alone`
 
-`live`. The owner reported that sessions read the choice three ways: they built the work on the
+`live`. The owner reported that sessions usually read the choice three ways: they built the work on the
 spec's branch; they merged the spec alone after a second full review on top of its plan review; or
 they merged it alone with the plan review read as the review before the merge. The second runs a
 whole review that adds no axis the plan's review had not run. The choice also asked the session to
