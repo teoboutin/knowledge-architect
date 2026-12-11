@@ -157,12 +157,15 @@ pub fn index(
 /// The outcome says what was written and deleted, once the installed set is the shipped one, or
 /// that the project declares no harness and nothing is installed. It edits nothing outside the installer's namespace: a primer import line missing from
 /// its first line is said, not written, because the root CLAUDE.md belongs to the project.
+/// A write or a deletion the filesystem refuses after another one was made is the outcome's
+/// `failure`, beside what was written and deleted before it, which stays in place, per
+/// `design@check@fix-exit-code-after-a-write`.
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message when the manifest holds refused declarations, with nothing
-/// installed; when an owned path is a symbolic link, which is refused rather than followed; and
-/// when the filesystem refuses a write or a deletion, the earlier writes left in place.
+/// Returns a could-not-run message, with nothing written or deleted: when the manifest holds
+/// refused declarations; when an owned path is a symbolic link, which is refused rather than
+/// followed; and when the filesystem refuses the first write or deletion.
 pub fn install_agent_skills(manifest: &Manifest) -> Result<InstallOutcome, String> {
     if !manifest.complaints().is_empty() {
         return Err(format!(
@@ -175,7 +178,12 @@ pub fn install_agent_skills(manifest: &Manifest) -> Result<InstallOutcome, Strin
         return Ok(InstallOutcome::NoHarness);
     }
     let shipped = crate::agents::shipped(manifest);
-    let done = crate::agents::install(manifest.root(), &shipped)?;
+    let mut done = crate::agents::Installed::default();
+    let failure = match crate::agents::install_into(manifest.root(), &shipped, &mut done) {
+        Ok(()) => None,
+        Err(e) if done.written.is_empty() && done.deleted.is_empty() => return Err(e),
+        Err(e) => Some(e),
+    };
     let primer = std::path::Path::new(crate::agents::PRIMER);
     // A root CLAUDE.md that is missing or cannot be read as text is the check's to report, with
     // its own cause: the import line is said only of a file whose first line is read.
@@ -186,6 +194,7 @@ pub fn install_agent_skills(manifest: &Manifest) -> Result<InstallOutcome, Strin
         written: done.written,
         deleted: done.deleted,
         primer_not_imported,
+        failure,
     })
 }
 

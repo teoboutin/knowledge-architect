@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-A cluster of the issue record: three entries on how the install and the check of the installed files
+A cluster of the issue record: two entries on how the install and the check of the installed files
 judge what is on disk or staged, which one branch closes together. Each member's own entry holds its
 observation, its reason and its closing work; this entry holds only that they go together.
 
@@ -15,7 +15,6 @@ observation, its reason and its closing work; this entry holds only that they go
 
 The members:
 
-- `issue@check@install-agent-skills-exits-two-after-writing`
 - `issue@check@a-staged-installed-finding-can-name-a-repair-that-does-nothing`
 - `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 

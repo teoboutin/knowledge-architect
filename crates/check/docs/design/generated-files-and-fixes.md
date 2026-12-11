@@ -292,11 +292,13 @@ skill is rare, and that more than one run to handle one is not much of a problem
 
 - `principle@safe-fix-definition`
 
-### A fix run whose write fails exits 2 only while it has written nothing, and 1 once it has written `##fix-exit-code-after-a-write`
+### A command whose write fails exits 2 only while it has written nothing, and 1 once it has written `##fix-exit-code-after-a-write`
 
-A failed write exits 2 with nothing written, and 1 after any write, the install's writes and
-deletions counting as writes, since code 2 of `principle@exit-code-ladder`, the command could not
-run, promises an untouched tree.
+A failed write exits 2 with nothing written, and 1 after any write, a deletion counting as a write,
+since code 2 of `principle@exit-code-ladder`, the command could not run, promises an untouched
+tree. In this Component, `check --fix`, whose install's writes and deletions count, and
+`install-agent-skills` follow it, each listing what it wrote and deleted before the failure, so a
+session sees what to commit.
 
 **Relies on:**
 

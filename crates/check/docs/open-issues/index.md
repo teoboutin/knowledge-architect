@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-47 entries
+46 entries
 
 | kind | title |
 | --- | --- |
@@ -11,7 +11,6 @@
 | defect | [Under `check --staged` a finding on an installed file can name a repair that does nothing](a-staged-installed-finding-can-name-a-repair-that-does-nothing.md) |
 | defect | [An extension's generated file names one repair whatever tree the run judges, so under `check --staged` it cannot name `index --staged`](an-extension-s-generated-file-names-one-repair-whatever-tree-is-judged.md) |
 | defect | [One changelog crate's unusable `Cargo.toml` also raises the findings of a project with fewer changelog crates](an-unread-changelog-cargo-toml-also-raises-findings-for-fewer-crates.md) |
-| defect | [`install-agent-skills` can exit 2 after it has written files, and lists none of them](install-agent-skills-exits-two-after-writing.md) |
 | defect | [The tests of `check`, `cli` and `testing` read the machine's git configuration, so a machine setting can fail a correct tree](the-tests-read-the-machine-s-git-configuration.md) |
 | deferred | [Developer contracts sit in scoped CLAUDE.md files, which reach agents unreliably and are not required without a harness](a-home-for-developer-contracts-outside-agent-configuration.md) |
 | deferred | [Whether a manifest key declaring a Component internal, with a check refusing a changelog entry in it, is built for every project](a-manifest-key-could-declare-a-component-internal-and-refuse-its-changelog-entries.md) |

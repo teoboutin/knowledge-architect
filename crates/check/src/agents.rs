@@ -70,28 +70,17 @@ pub struct Installed {
 }
 
 /// Write every shipped file whose bytes differ from what is on disk, and delete every file of the
-/// owned namespace that the shipped set does not hold. It edits nothing outside the namespace: in
-/// particular not the root CLAUDE.md, which belongs to the project.
-///
-/// **A symbolic link on an owned path is refused before anything is touched**: following one
-/// would write or delete in another directory, possibly another project's. The error names the
-/// path, and so does every filesystem error.
-pub(crate) fn install(root: &Path, shipped: &[(PathBuf, String)]) -> Result<Installed, String> {
-    let mut out = Installed::default();
-    install_into(root, shipped, &mut out)?;
-    Ok(out)
-}
-
-/// Write `shipped` under `root` and delete every file of the installer's namespace it does not hold,
-/// through `apply`, recording into `out` what was written or deleted, so a caller still knows it
-/// when a later write fails part-way. `init` prints that record outside a worktree, either way.
+/// owned namespace that the shipped set does not hold, through `apply`, recording into `out` what
+/// was written or deleted, so a caller still knows it when a later write fails part-way: `init`
+/// prints that record outside a worktree, and `install-agent-skills` lists it before the failure.
+/// It edits nothing outside the namespace: in particular not the root CLAUDE.md, which belongs to
+/// the project.
 ///
 /// # Errors
 ///
 /// Returns a symbolic link on an owned path, refused before the first write, since following one
 /// would reach another directory, possibly another project's; and a filesystem error naming the
-/// path, which leaves the earlier writes in place, per
-/// `issue@check@install-agent-skills-exits-two-after-writing`.
+/// path, which leaves the earlier writes in place, recorded in `out`.
 pub fn install_into(
     root: &Path,
     shipped: &[(PathBuf, String)],
@@ -240,6 +229,14 @@ fn is_empty_tree(dir: &Path) -> std::io::Result<bool> {
 mod tests {
     use super::*;
     use crate::links::link_dir;
+
+    /// The install into a record of its own, which a failure drops: the tests below read what a
+    /// run that succeeds wrote, or the message of one that fails.
+    fn install(root: &Path, shipped: &[(PathBuf, String)]) -> Result<Installed, String> {
+        let mut out = Installed::default();
+        install_into(root, shipped, &mut out)?;
+        Ok(out)
+    }
 
     /// The claim: every file this version ships is installed inside the owned namespace, so the
     /// install edits nothing a project owns. The install paths come from the build script of
