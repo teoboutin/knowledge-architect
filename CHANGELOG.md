@@ -176,6 +176,10 @@
 - patch: a `rejected` entry cited by a principle is no longer reported as cited by no
   design entry, and the finding on one cited by neither reads "is cited by no design entry and no
   principle". A consumer whose tests pin that finding's text changes them.
+- patch: the check of relative markdown links reads a bare link target with balanced
+  parentheses, two levels deep, as CommonMark does, so `[a](a(b).rs)` links to `a(b).rs` and no
+  longer gives a finding that `a(b` does not exist; a bare target with an unbalanced `(` is no
+  link and gives no finding. A test that pins such a finding of that check changes it.
 
 #### knowledge-architect-testing
 

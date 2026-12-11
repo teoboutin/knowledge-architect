@@ -408,9 +408,9 @@ impl PlanLink {
 /// whose directory holds the target: the one site where a relative link reaches it.
 fn link_clause(link: &Option<PlanLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
-        // A bare target ends at its first `)` as the link check reads it, per
-        // `issue@model@a-bare-link-target-ends-at-its-first-closing-parenthesis`, so a path
-        // holding a parenthesis is given in angle brackets, which it reads whole.
+        // The link check reads a bare target's parentheses only where they are balanced, two
+        // levels deep at most, as `MD_LINK` of `path@model@src/scan.rs` says, so a path holding a
+        // parenthesis is given in angle brackets, which it reads whole whatever the path.
         Some(rel) if rel.contains(['(', ')']) => format!(
             "; from this `README.md`, reach the file by a relative navigation link, \
              `[{rel}](<{rel}>)`"
