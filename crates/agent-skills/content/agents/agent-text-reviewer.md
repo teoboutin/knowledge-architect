@@ -57,7 +57,10 @@ rules on removing a statement. Where the brief names the machine-local instructi
 copy from before the edit, which no branch holds, the statements that differ between the copy and
 the file are judged as a diff's.
 
-%% The scale is `design@agent-skills@reviewer-reads-touched-texts-whole`.
+%% The scale is `design@agent-skills@reviewer-reads-touched-texts-whole`, the text judged
+%% `design@agent-skills@reviewer-judges-the-installed-copy`, the search
+%% `design@agent-skills@reviewer-searches-the-corpus-for-dependants` and
+%% `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`.
 **Read whole each text the diff changes, as the harness delivers it to a session**, before judging
 any of its statements: the kinds of the standard's shape of a change are found only at the scale
 of the text, and a duplicate inside one text only by a reader who holds both copies. For each

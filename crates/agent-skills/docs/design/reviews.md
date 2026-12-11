@@ -375,11 +375,13 @@ produced the diff. It judges each added, changed, removed or moved statement aga
 judge of that text applies, per `design@agent-skills@admission-rules-home`, at the scale
 `design@agent-skills@reviewer-reads-touched-texts-whole` gives, on the text
 `design@agent-skills@reviewer-judges-the-installed-copy` names, with the search
-`design@agent-skills@reviewer-searches-the-corpus-for-dependants` gives. No other axis judges
-whether a statement is needed: the routing axis judges where it goes, and the reviewer agents leave
-style aside. In the thaum session that wrote the statement the owner judged useless, five review
-axes passed over it, by the message of thaum's commit that added it. The owner holds the review of a
-diff the cheaper place to catch such a statement, against the cost of an audit.
+`design@agent-skills@reviewer-searches-the-corpus-for-dependants` gives, and no search for an added
+statement's duplicate, per `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`.
+No other axis judges whether a statement is needed: the routing axis judges where it goes, and the
+reviewer agents leave style aside. In the thaum session that wrote the statement the owner judged
+useless, five review axes passed over it, by the message of thaum's commit that added it. The owner
+holds the review of a diff the cheaper place to catch such a statement, against the cost of an
+audit.
 
 The row sits in the review skill's table rather than among the axes the
 agent-configuration skill adds to the reviews of its own activity: agent-facing text is also
@@ -432,17 +434,29 @@ the sections its change touches, per `design@agent-skills@change-shaped-at-the-s
 The rival, no search beyond the touched texts, leaves such a statement to the audit's L10, after the
 removal has merged.
 
-A statement the diff adds is not searched for across the corpus: a duplicate of an instruction of a
-text the diff does not touch is left to L10, per `design@agent-skills@workflow-axis-lenses`. The
-rival, a search of the installed text for each added sentence's wording, by a command or by the
-reviewer, loses on the tally of caught slips: of the seven slips against the admission standard
-that the intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07 tallied, the two
-duplicates, in the branches thread-decisions-at-closure and plan-documents-thinning, are each inside
-one text, which the whole-text reading reaches, and none is a duplicate across texts.
-
 **Relies on:**
 
 - `design@agent-skills@change-shaped-at-the-scale-of-its-texts`
+
+### No search of the corpus looks for a duplicate of a statement a diff adds to agent-facing text, and the audit's L10 finds one across texts `##reviewer-searches-no-corpus-for-an-added-statement`
+
+A statement a diff adds is searched for neither by the writer nor by the reviewer beyond the texts
+the diff touches, and by no command: a duplicate of an instruction of a text the diff does not
+touch is left to L10, per `design@agent-skills@workflow-axis-lenses`. The rival, a search of the
+installed text for each added sentence's wording, by a command, by the writer or by the reviewer,
+loses on the tally of caught slips: of the seven slips against the admission standard that the
+intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07 tallied, which the message
+of the commit "[review] Repairs of the second review of the branch" lists, the two duplicates are
+each inside one text, which the whole-text reading of
+`design@agent-skills@reviewer-reads-touched-texts-whole` reaches, and none is a duplicate across
+texts. The duplicate of the branch thread-decisions-at-closure has both its copies in the fragment
+`path@agent-skills@fragments/head-shape.md`, as
+`git show ca5a5512 -- crates/agent-skills/fragments/head-shape.md` shows; the duplicate of the
+branch plan-documents-thinning is inside one skill, as its workflow file says.
+
+**Relies on:**
+
+- `design@agent-skills@reviewer-reads-touched-texts-whole`
 
 ### The review axis on agent-facing text is carried by an installed agent, which holds the standard `##additions-review-agent`
 

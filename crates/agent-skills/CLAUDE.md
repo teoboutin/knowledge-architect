@@ -52,18 +52,18 @@ ships, and the text it ships cites no entry, as content/ does, per
 `design@agent-skills@shipped-text-cites-no-entry`. The level `entries` of `[walk.citation-free]`
 reads the installed copies, which hold the snippet inlined.
 
-**A block that the installed texts of two separate activities apply whole, whatever its length, is
-a file under `path@agent-skills@fragments/`**, which each host names by a placeholder line,
+**A block that the installed texts of two separate activities apply whole, whatever its length, is a
+file under `path@agent-skills@fragments/`**, which each host names by a placeholder line,
 `{{fragment:<file>}}`, per `design@agent-skills@shared-text-fragment`. Edit the fragment, never a
 host's installed copy. A fragment cites no entry, as content/ does, and the build refuses one
 holding a heading slug, another fragment, or a build placeholder but `{{command}}`. A review of a
 change to content/, fragments/ or snippets/ names, in the brief of the agent-facing-text axis, the
-feature worktree's installed copy of each text the change reaches, each host's for a fragment,
-which the reviewer reads whole, since that copy is what a session loads and a sentence true in one
-host's context can be false in another's, and the source, through `cargo x skill`, for its `%%`
-reasons and as where a repair lands; `FRAGMENT_HOSTS` in
-`path@agent-skills@src/lib.rs` lists each fragment's hosts, and its tests fail while a fragment has
-no row, or ships in other texts than its row names.
+feature worktree's installed copy of each text the change reaches, each host's for a fragment, which
+the reviewer reads whole, since that copy is what a session loads and a sentence true in one host's
+context can be false in another's, and the source, through `cargo x skill`, for its `%%` reasons and
+as where a repair lands, per `design@agent-skills@reviewer-judges-the-installed-copy`;
+`FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` lists each fragment's hosts, and its tests fail
+while a fragment has no row, or ships in other texts than its row names.
 
 **The primer is the part of every installing project's root `CLAUDE.md` that is the same in every
 project**, per `design@agent-skills@primer-limit`.
