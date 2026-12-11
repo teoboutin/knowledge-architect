@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-27 entries
+26 entries
 
 | kind | title |
 | --- | --- |
@@ -17,7 +17,6 @@
 | design | [`entity.rs` is past one read](entity-rs-is-past-one-read.md) |
 | design | [`manifest/tests.rs` is past one read](manifest-tests-rs-is-past-one-read.md) |
 | design | [`resolver.rs` is past one read](resolver-rs-is-past-one-read.md) |
-| design | [`scan.rs` is past one read](scan-rs-is-past-one-read.md) |
 | design | [Reading string literals in code as prose may cost more than it finds](string-literals-in-code-may-not-need-reading-at-all.md) |
 | design | [The plans layout is read in three units, which no test compares](the-plans-layout-is-read-in-three-units.md) |
 | design | [`tree.rs` is past one read](tree-rs-is-past-one-read.md) |

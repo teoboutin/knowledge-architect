@@ -31,7 +31,7 @@ lockfile:
 The first two give a finding that a file does not exist where the file CommonMark names may exist.
 The third leaves a link unchecked. The fourth reads a link that a renderer shows as text. Reproduce
 each with a unit test over the scan's `links`, as `a_bare_link_target_holds_balanced_parentheses`
-in the same file does.
+in `path@model@src/scan/tests.rs` does.
 
 ### Why it matters
 
