@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-29 entries
+30 entries
 
 | kind | title |
 | --- | --- |
@@ -17,6 +17,7 @@
 | question | [Do the heads that argue a Component's existence argue its interface by a second reason to change, which the criteria do not admit?](component-heads-may-argue-a-criterion-by-a-second-reason-to-change.md) |
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
+| question | [The rule that a command exits 2 only while it has written nothing has its home in `check`, while other Components follow it or depart from it](the-exit-code-after-a-partial-write-has-its-home-in-one-component.md) |
 | todo | [A pull request's first CI run starts with no build cache, since nothing runs on main to fill one](a-pull-request-s-first-ci-run-starts-with-no-cache.md) |
 | todo | [A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome](a-typed-command-prints-and-exits-rather-than-returning-data.md) |

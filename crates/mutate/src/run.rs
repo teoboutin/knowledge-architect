@@ -573,11 +573,11 @@ const REPOSITORY_VARIABLES: [&str; 5] = [
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
 ];
 
-/// The attributes of the scratch: every file is the bytes it holds, with no conversion. A file that is
+/// The attributes of the scratch's repository: every file is the bytes it holds, with no conversion. A file that is
 /// no text takes none under `core.autocrlf` either.
 const ATTRIBUTES: &str = "* -text -ident -filter -working-tree-encoding\n";
 
-/// Runs git in `dir`, the scratch, about the repository `dir` holds. Git started from a hook, an
+/// Runs git in `dir`, the scratch's repository, about that repository. Git started from a hook, an
 /// alias or a rebase exports the variables of its own repository: under them `init` writes to that
 /// repository's configuration, and in a linked worktree marks it bare, and `apply` takes its paths
 /// from that repository's work tree. `GIT_INDEX_FILE` needs no removal, since neither call reads an
@@ -614,7 +614,8 @@ mod tests {
 
     // The claim: a target whose path is the patch file's own name, at the root or as a
     // directory, applies like any other target. Mutation checked: the repository back at the
-    // scratch's own directory, beside the patch, refuses both.
+    // scratch's own directory, `let tree = dir.to_path_buf();` with the patch applied as
+    // `m.patch`, refuses the first target, `m.patch`, where the test stops; caught.
     #[test]
     fn a_target_named_as_the_patch_applies() {
         let base =

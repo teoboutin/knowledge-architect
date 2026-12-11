@@ -72,15 +72,15 @@ pub struct Installed {
 /// Write every shipped file whose bytes differ from what is on disk, and delete every file of the
 /// owned namespace that the shipped set does not hold, through `apply`, recording into `out` what
 /// was written or deleted, so a caller still knows it when a later write fails part-way: `init`
-/// prints that record outside a worktree, and `install-agent-skills` lists it before the failure.
-/// It edits nothing outside the namespace: in particular not the root CLAUDE.md, which belongs to
-/// the project.
+/// prints that record outside a worktree, whether the install succeeds or fails, and
+/// `install-agent-skills` lists it before the failure. It edits nothing outside the namespace: in
+/// particular not the root CLAUDE.md, which belongs to the project.
 ///
 /// # Errors
 ///
-/// Returns a symbolic link on an owned path, refused before the first write, since following one
-/// would reach another directory, possibly another project's; and a filesystem error naming the
-/// path, which leaves the earlier writes in place, recorded in `out`.
+/// Returns a symbolic link on an owned path, the error naming the path, refused before the first
+/// write, since following one would reach another directory, possibly another project's; and a
+/// filesystem error naming the path, which leaves the earlier writes in place, recorded in `out`.
 pub fn install_into(
     root: &Path,
     shipped: &[(PathBuf, String)],
