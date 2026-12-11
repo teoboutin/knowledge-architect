@@ -52,6 +52,11 @@ the shape of a change, with `awk '/^## /{p=index($0,s)>0} p' s=<slug> <file> | w
 Suspected mechanism: the primer is the one text every session holds, so a rule needed at an early
 moment of some activity was placed there whole, with its parts needed only later in that activity.
 
+The owner's leads, wider than a move: most of the anchor detail is needed only on occasion, and a
+session can find it by investigation when it is; and a session that reads a head needs less of
+"Design heads" than the primer holds, perhaps none of it. Each would remove text from the primer,
+not move it.
+
 ### Why it matters
 
 Every session pays for each line of the primer, per `design@agent-skills@primer-limit`, and a
@@ -62,7 +67,8 @@ text's procedure drifts from its home, against `goal@records-reach-their-reader`
 
 For each of the three, a design discussion under `skill@knowledge-architect-design` that weighs the
 move against its head and the rejected designs above, and either moves the text to the skill whose
-act applies it, rewriting the head, or records why the primer keeps it; then this entry closes.
+act applies it, or removes it where no act needs it in the primer, rewriting the head, or records
+why the primer keeps it; then this entry closes.
 
 ### Re-entry point
 

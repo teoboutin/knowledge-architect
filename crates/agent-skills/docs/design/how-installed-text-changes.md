@@ -290,14 +290,15 @@ group applied together stays together decay across edits that each pass. The own
 evidence from real use. The session that split the plan-execution skill from the planning skill and
 pruned the design skill, in the commit "[agent-skills, check, plans] A plan document is carried out
 from a skill of its own", was carried mostly by asking of each paragraph whether it was needed at
-all, whether it was needed only for another statement, and whether it belonged to another
-activity. In it, the design skill's section "What earns a head" was kept only for a paragraph on
-carrying bounded work, which was delivered before its moment, since the work is carried after the
-design is settled, under the skills that govern it; that paragraph removed, the section left with
-it. The owner also reported that sessions carrying such changes never weigh, unless the owner
-raises it, whether instructions are ordered and grouped as they are applied. An unneeded statement
-costs every session that loads it, as `design@agent-skills@context-cost-of-agent-text` counts; the
-owner reported that each misplaced instruction is a chance that a session does not follow it.
+all, whether it was needed only for another statement, and whether it belonged to another activity.
+In it, the design skill's section "What earns a head" was kept because a paragraph on carrying
+bounded work relied on it, a paragraph mostly delivered before its moment, since the work is carried
+after the design is settled, under the skills that govern it; that paragraph removed, the section
+left with it. The owner also reported that sessions carrying such changes never weigh, unless the
+owner raises it, whether instructions are ordered and grouped as they are applied. An unneeded
+statement costs every session that loads it, as `design@agent-skills@context-cost-of-agent-text`
+counts; the owner reported that each misplaced instruction is a chance that a session does not
+follow it.
 
 The nearest rival, the shape bound to the repair of a finding alone, loses on an instance read in
 the tree: the design skill's section on bounded work holds "The loop runs as long as it needs,
