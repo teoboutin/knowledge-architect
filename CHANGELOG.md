@@ -180,6 +180,10 @@
   parentheses, two levels deep, as CommonMark does, so `[a](a(b).rs)` links to `a(b).rs` and no
   longer gives a finding that `a(b` does not exist; a bare target with an unbalanced `(` is no
   link and gives no finding. A test that pins such a finding of that check changes it.
+- patch: `install-agent-skills` exits 1, not 2, when a write or a removal fails after
+  another one was made, and lists what it wrote and removed before the failure; it exits 2 only
+  when it wrote and removed nothing. A script that reads 2 from it as a tree left untouched reads 1
+  as a tree to look at and commit, as it does from `check --fix`.
 
 #### knowledge-architect-testing
 

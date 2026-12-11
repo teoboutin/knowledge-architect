@@ -1413,6 +1413,26 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     assert!(err.contains(parent), "{err}");
 }
 
+/// The claim: when a write fails after another file was written, `install-agent-skills` exits 1,
+/// since 2 would promise an untouched tree, lists what it wrote, and names the failure on stderr,
+/// per `design@check@fix-exit-code-after-a-write`. The write fails because a directory stands at
+/// the last shipped file's path, after the files before it in the shipped order. Mutation checked:
+/// exiting 2 whatever was written fails it. What the run returns is the test of the same name in
+/// `path@testing@tests/check_outcome/installed.rs`.
+#[test]
+fn install_lists_what_it_wrote_when_a_write_fails_after_a_write() {
+    let sandbox = Sandbox::new("install-partway", "minimal");
+    sandbox.serve_claude();
+    let (last, _) = knowledge_architect_agent_skills::FILES
+        .last()
+        .expect("this version ships a file");
+    std::fs::create_dir_all(sandbox.path(last)).expect("a directory in the file's place");
+    let (out, err, code) = sandbox.run(&["install-agent-skills"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("wrote "), "{out}");
+    assert!(err.contains(last), "{err}");
+}
+
 /// The claim: a `--fix` run that refuses a symlinked destination, with nothing written, exits 2 and
 /// names the symlink. Mutation checked: exiting 1 whatever was written fails the code. That nothing
 /// is written through the link is the test of the same name in

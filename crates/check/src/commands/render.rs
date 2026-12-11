@@ -314,12 +314,17 @@ fn install(outcome: &InstallOutcome) -> ExitCode {
             written,
             deleted,
             primer_not_imported,
+            failure,
         } => {
             for rel in written {
                 outln!("wrote    {}", slashed(rel));
             }
             for rel in deleted {
                 outln!("deleted  {}", slashed(rel));
+            }
+            if let Some(message) = failure {
+                error(message);
+                return failed_after(!written.is_empty() || !deleted.is_empty());
             }
             if written.is_empty() && deleted.is_empty() {
                 outln!("the installed set is already the shipped one");

@@ -212,7 +212,8 @@ impl IndexOutcome {
 pub enum InstallOutcome {
     /// The project declares no harness, and nothing was installed.
     NoHarness,
-    /// The installed set is the shipped one afterwards.
+    /// The installed set is the shipped one afterwards, unless `failure` holds a write or a
+    /// deletion that failed.
     Installed {
         /// Each file written, sorted by path.
         written: Vec<PathBuf>,
@@ -221,6 +222,9 @@ pub enum InstallOutcome {
         /// Whether the root CLAUDE.md, read as text, does not import the primer on its first line,
         /// which the install says and does not write.
         primer_not_imported: bool,
+        /// A write or a deletion that failed after another one was made: the message, naming the
+        /// path and the system's reason. What was written and deleted before it is listed above.
+        failure: Option<String>,
     },
 }
 

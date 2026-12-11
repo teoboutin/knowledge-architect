@@ -576,6 +576,31 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     }
 }
 
+/// The claim: when a write fails after another file was written, `install-agent-skills` returns
+/// what it wrote before the failure, and the failure naming the path that refused the write, per
+/// `design@check@fix-exit-code-after-a-write`. The write fails because a directory stands at the
+/// last shipped file's path, after the files before it in the shipped order. Mutation checked: the
+/// failure returned as an `Err` whatever was written fails it. The exit code is `binary.rs`'s test
+/// of the same name.
+#[test]
+fn install_lists_what_it_wrote_when_a_write_fails_after_a_write() {
+    let sandbox = Sandbox::new("install-partway", "minimal");
+    sandbox.serve_claude();
+    let (last, _) = FILES.last().expect("this version ships a file");
+    std::fs::create_dir_all(sandbox.path(last)).expect("a directory in the file's place");
+    match runner::install(&sandbox.dir) {
+        Ok(InstallOutcome::Installed {
+            written,
+            failure: Some(message),
+            ..
+        }) => {
+            assert!(!written.is_empty(), "{message}");
+            assert!(message.contains(last), "{message}");
+        }
+        other => panic!("the install writes, then fails: {other:?}"),
+    }
+}
+
 /// The claim: a directory at the path of a shipped file is left alone by `check --fix` and named
 /// by the run's finding on that path, whether git lists the path or not: the run is judged, writes
 /// nothing over it, and its finding is the one whose repair handles a directory, with no fix, which
