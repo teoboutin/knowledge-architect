@@ -4,6 +4,12 @@ The designs the Component agent-skills did not keep, each with the reason it was
 design heads of `register@agent-skills@design` whose argument covers it. An entry stays `live` while its
 reason holds, and is marked `void` when it no longer does.
 
+### Asking at the pin move's merge whether to run each owed audit next, with a default to run it `##owed-audit-offered-with-a-default`
+
+`live`. A default put to the owner is built unless the owner stops it, so an owner who does not
+answer gets the owed audit run next, while when an adopting project needs it is the owner's to
+weigh, as the owner reported that adopting projects hold it in an issue run at their discretion.
+
 ### Recording every losing thread of a design discussion `##every-losing-thread-recorded`
 
 `live`. The rejected alternatives would grow by every thread of every discussion, including
@@ -740,13 +746,12 @@ holds.
 
 ### Every set of repairs that adds instructions held for the owner's word on its growth, an intake's and a review's included `##growth-held-in-every-activity`
 
-`live`. A piece of work's findings are bounded by real use or by its diff, where an audit's lenses
-read the whole corpus; the owner's view is that an intake cannot lead to unbounded growth the way
-an audit can, and its extension to a review and to a session writing text is the session's
-reading. It is
-kept here because a doubt remains that the bound holds without the hold, which
-`tripwire@agent-skills@intake-repairs-interact-unheld` watches; this design is the candidate if it
-fires.
+`live`. A piece of work's findings are bounded by real use or by the texts it touches, where an
+audit's lenses read the whole corpus; the owner's view is that an intake cannot lead to unbounded
+growth the way an audit can, and its extension to a review and to a session writing text is the
+session's reading. It is kept here because a doubt remains that the bound holds without the hold,
+which `tripwire@agent-skills@intake-repairs-interact-unheld` watches; this design is the candidate
+if it fires.
 
 ### A Rust project that runs the checker from a local install and builds its own gates `##rust-project-on-a-local-install`
 

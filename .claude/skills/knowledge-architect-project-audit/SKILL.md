@@ -41,8 +41,9 @@ project, not a verdict on one branch.
 
 - **The owner asks for one**, naming the axis.
 - **A pin move crosses a version whose changelog has a Migration entry naming an axis's section of
-  this skill by its title**, such as "The design-record axis". The axis runs in a branch of its own
-  started from the main branch once the pin move has merged into it, as
+  this skill by its title**, such as "The design-record axis". The axis runs when the owner
+  schedules it, in a branch of its own started from the main branch once the pin move has merged
+  into it, as
   `skill@knowledge-architect-setup@moving-the-pin` says. A version that changes the rules an axis
   applies names the axis's section in its Migration entry, so a project brings its existing record
   to the new rules, however rare the case the change makes fail, since no other occasion brings that
@@ -247,7 +248,8 @@ A tripwire or an issue is edited only where an edit of the audit makes it stale.
 whole. The workflow functions as a whole, and its main defect is two texts a session cannot both
 obey, so every agent reads the whole corpus.
 
-**The rules**: a session can follow every instruction, and needs every statement. A finding is
+**The rules**: a session can follow every instruction, needs every statement, and meets each one
+in the text it loads at its act's moment. A finding is
 admitted when a reading confirms it, in the classes `agent@knowledge-architect-workflow-auditor`
 defines: a contradiction, a broken trigger, a factual error, two readings, a provable gap, divergent
 verdicts, a restatement or a pointer its home does not allow, an unneeded statement, a statement
@@ -358,7 +360,8 @@ place of what the session did, each finding numbered `W<n>`, and no standing ans
 diff**, a repair of a finding included: a statement added for one need meets the statements around
 it, and a diff shows none of them. Before writing, read whole the section the change writes into,
 and each section it moves text from or to. Look there for these kinds of cause, and repair a
-finding at the cause that produced it, not at its site:
+finding at the cause that produced it, not at its site, since a repair written for one finding adds
+a rule, and added rules interact at the next pass:
 
 - **two homes for one moment**: instructions about one moment or one kind of act stated in more
   than one text;

@@ -211,7 +211,8 @@ of every installed text bound it as they bound the others.
 diff**, a repair of a finding included: a statement added for one need meets the statements around
 it, and a diff shows none of them. Before writing, read whole the section the change writes into,
 and each section it moves text from or to. Look there for these kinds of cause, and repair a
-finding at the cause that produced it, not at its site:
+finding at the cause that produced it, not at its site, since a repair written for one finding adds
+a rule, and added rules interact at the next pass:
 
 - **two homes for one moment**: instructions about one moment or one kind of act stated in more
   than one text;
@@ -277,11 +278,12 @@ not a decision.
 
 ## What you judge `##what-you-judge`
 
-List the statements the diff adds or changes in agent-facing text, from `git diff` over the range
-the brief names. A sentence reworded is judged whole; a line moved and not changed is judged for
-its new place alone. Where the brief names the machine-local instruction file with its copy from
-before the edit, which no branch holds, the statements that differ between the copy and the file
-are judged as a diff's.
+List the statements the diff adds to, changes, removes or moves in agent-facing text, from
+`git diff` over the range the brief names. A sentence reworded is judged whole; a line moved and
+not changed is judged for its new place alone; a statement removed is judged by the standard's
+rules on removing a statement. Where the brief names the machine-local instruction file with its
+copy from before the edit, which no branch holds, the statements that differ between the copy and
+the file are judged as a diff's.
 
 **Read whole each text the diff changes, as the harness delivers it to a session**, before judging
 any of its statements: the kinds of the standard's shape of a change are found only at the scale

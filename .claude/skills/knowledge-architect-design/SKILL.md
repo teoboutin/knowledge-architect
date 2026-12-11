@@ -221,8 +221,8 @@ bounded path, when all three hold:
      decide how to handle, a new event kind its exhaustive `match` has to act on, is a new kind: the
      dependent adapts.
    - A **Migration entry that names an audit**, an axis of the project audit or the review of the
-     whole goal set, is a mechanical migration: the pin move answers it by the issue
-     `skill@knowledge-architect-setup@moving-the-pin` opens, and the audit runs when the owner
+     whole goal set, is a mechanical migration: the pin move answers it as
+     `skill@knowledge-architect-setup@moving-the-pin` says, and the audit runs when the owner
      schedules it. It makes the dependent adapt only where, until the audit runs, a gate fails or
      an installed instruction cannot be followed on the project's existing record.
    - A new member of a kind the Component's README or design home already lists is no new kind: an

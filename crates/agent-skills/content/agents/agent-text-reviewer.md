@@ -50,11 +50,12 @@ and nowhere else.
 
 ## What you judge {{slug:what-you-judge}}
 
-List the statements the diff adds or changes in agent-facing text, from `git diff` over the range
-the brief names. A sentence reworded is judged whole; a line moved and not changed is judged for
-its new place alone. Where the brief names the machine-local instruction file with its copy from
-before the edit, which no branch holds, the statements that differ between the copy and the file
-are judged as a diff's.
+List the statements the diff adds to, changes, removes or moves in agent-facing text, from
+`git diff` over the range the brief names. A sentence reworded is judged whole; a line moved and
+not changed is judged for its new place alone; a statement removed is judged by the standard's
+rules on removing a statement. Where the brief names the machine-local instruction file with its
+copy from before the edit, which no branch holds, the statements that differ between the copy and
+the file are judged as a diff's.
 
 %% The scale is `design@agent-skills@reviewer-reads-touched-texts-whole`.
 **Read whole each text the diff changes, as the harness delivers it to a session**, before judging

@@ -5,7 +5,8 @@
 diff**, a repair of a finding included: a statement added for one need meets the statements around
 it, and a diff shows none of them. Before writing, read whole the section the change writes into,
 and each section it moves text from or to. Look there for these kinds of cause, and repair a
-finding at the cause that produced it, not at its site:
+finding at the cause that produced it, not at its site, since a repair written for one finding adds
+a rule, and added rules interact at the next pass:
 
 - **two homes for one moment**: instructions about one moment or one kind of act stated in more
   than one text;
@@ -37,7 +38,7 @@ change adds an instruction only where none of these closes the cause. **An instr
 sentence that tells an agent to do, or not to do, an act at a moment; a rewording that makes an
 existing instruction's intent clearer adds none, whatever its length.
 %% The weighing is `design@agent-skills@one-session-cost-weighed-before-removal`'s, and the
-%% nearest rival each change names is `design@agent-skills@repair-names-its-nearest-rival`'s.
+%% nearest rival each change names is `design@agent-skills@change-names-its-nearest-rival`'s.
 **A cost one session met in one task is weighed against every other occasion the instruction
 serves**, its stated reason and the moments it applies to, before the instruction is removed or
 narrowed, and a move is preferred to a removal where it closes the cause. Each change counts the

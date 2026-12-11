@@ -443,7 +443,8 @@ others.
 diff**, a repair of a finding included: a statement added for one need meets the statements around
 it, and a diff shows none of them. Before writing, read whole the section the change writes into,
 and each section it moves text from or to. Look there for these kinds of cause, and repair a
-finding at the cause that produced it, not at its site:
+finding at the cause that produced it, not at its site, since a repair written for one finding adds
+a rule, and added rules interact at the next pass:
 
 - **two homes for one moment**: instructions about one moment or one kind of act stated in more
   than one text;

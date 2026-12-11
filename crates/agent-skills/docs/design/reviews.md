@@ -373,7 +373,9 @@ applicable to every diff that adds to or changes it, installed or a project's ow
 produced the diff. It judges each added, changed, removed or moved statement against
 `skill@knowledge-architect-agent-configuration@admission-standard`, the standard every writer and
 judge of that text applies, per `design@agent-skills@admission-rules-home`, at the scale
-`design@agent-skills@reviewer-reads-touched-texts-whole` gives. No other axis judges
+`design@agent-skills@reviewer-reads-touched-texts-whole` gives, on the text
+`design@agent-skills@reviewer-judges-the-installed-copy` names, with the search
+`design@agent-skills@reviewer-searches-the-corpus-for-dependants` gives. No other axis judges
 whether a statement is needed: the routing axis judges where it goes, and the reviewer agents leave
 style aside. In the thaum session that wrote the statement the owner judged useless, five review
 axes passed over it, by the message of thaum's commit that added it. The owner holds the review of a
@@ -393,24 +395,50 @@ beside the file, so the reviewer judges what differs between them as a diff, aga
 it stands, with no list of its own, per `design@agent-skills@workflow-axis-finding-standard`. The
 rival, the axis reading the file whole at every review, loses: most branches do not touch it.
 
-### The agent-facing-text reviewer reads whole each text a diff touches, as the harness delivers it, and searches the corpus for the statements kept for or needing one the diff removes or moves `##reviewer-reads-touched-texts-whole`
+### The agent-facing-text reviewer reads whole each text a diff touches, and judges each statement the diff adds or moves for its place there `##reviewer-reads-touched-texts-whole`
 
-The reviewer reads whole each text the diff changes, the installed copy a session loads, before
-judging any statement in it, and judges each added or moved statement for its place there, by the
-kinds of cause of `design@agent-skills@root-cause-repair`. For each statement the diff removes or
-moves, it searches the corpus for the statements kept only for it and those that need it. The
-shape of a change binds every writer at that scale, per
-`design@agent-skills@change-shaped-at-the-scale-of-its-texts`, and the review checks the writer at
-the scale the writer is bound to. The rival, the statements of the diff judged alone, loses on a
-fact: a duplicate inside one text, and an instruction placed away from its moment, are each made by
-a statement and the text around it, which a diff does not show, and the design skill holds the
-duplicate "The loop runs as long as it needs", which merged past the review of the diff that wrote
-it,
-`issue@agent-skills@the-design-skill-states-its-paths-and-its-search-apart-from-where-they-apply`.
-The cost, the reading this adds to each review, is no ground against it, since the rival's defect
-is a fact. A duplicate of an instruction stated in a text the diff does not touch is out of this
-reading's reach: `issue@agent-skills@admission-standard-slips-recur-in-edits-of-agent-facing-text`
-holds it.
+The reviewer reads whole each text the diff changes before judging any statement in it, and judges
+each added or moved statement for its place there, by the kinds of cause of
+`design@agent-skills@root-cause-repair`. The shape of a change binds every writer to read whole the
+sections its change writes into or moves text from or to, per
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts`; the review reads wider, each touched
+text whole, which holds the sections the writer read and those around them, since a group split
+apart or an instruction away from its moment can span two sections of one text. The rival, the
+statements of the diff judged alone, loses on a fact: a review that judges each statement of a diff
+alone compares it with no other statement of the text, in the diff or not, and the duplicate that
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts` records merged past such a review
+though both its copies were in the diff that wrote them, in two sections of the skill. The cost, the
+reading this adds to each review, is no ground against it, since the rival's defect is a fact.
+
+**Relies on:**
+
+- `design@agent-skills@change-shaped-at-the-scale-of-its-texts`
+
+### The agent-facing-text reviewer judges the installed copy a session loads, and reads the source for its reasons and as where a repair lands `##reviewer-judges-the-installed-copy`
+
+The text the reviewer reads whole is the installed copy, as the harness delivers it to a session,
+which the installed reviewer and `path@agent-skills@CLAUDE.md` both state; the source, through
+`cargo x skill`, gives the `%%` reasons of the record and is where a repair lands. The rival, the
+source as the text judged, loses: the source holds placeholders and `%%` lines that no session
+receives, and a fragment, per `design@agent-skills@shared-text-fragment`, is one source read in
+several hosts, where one of its sentences can be true in one host's context and false in another's.
+
+### The agent-facing-text reviewer searches the corpus beyond the touched texts only for the statements that depend on one the diff removes or moves `##reviewer-searches-the-corpus-for-dependants`
+
+For each statement the diff removes or moves, the reviewer searches the corpus for the statements
+kept only for it and for those that need it: such a statement can sit in any text, one the diff
+does not touch included, since the installed texts point to one another, and the writer reads only
+the sections its change touches, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`.
+The rival, no search beyond the touched texts, leaves such a statement to the audit's L10, after the
+removal has merged.
+
+A statement the diff adds is not searched for across the corpus: a duplicate of an instruction of a
+text the diff does not touch is left to L10, per `design@agent-skills@workflow-axis-lenses`. The
+rival, a search of the installed text for each added sentence's wording, by a command or by the
+reviewer, loses on the tally of caught slips: of the seven slips against the admission standard
+that the intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07 tallied, the two
+duplicates, in the branches thread-decisions-at-closure and plan-documents-thinning, are each inside
+one text, which the whole-text reading reaches, and none is a duplicate across texts.
 
 **Relies on:**
 

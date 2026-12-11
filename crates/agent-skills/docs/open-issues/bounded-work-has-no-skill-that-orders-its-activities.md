@@ -23,9 +23,8 @@ planning and plan-execution skills were split.
   document is carried out from a skill of its own", thread #bounded-path-home, on the reason that
   bounded work "has no procedure of its own". Against that reason: each task of bounded work is
   carried by a specific activity, but ordering those activities and not forgetting any of them is
-  itself a procedure, which bounded work owns. Its likely shape, as the owner
-  proposed it: a very short skill, such as a concise checklist of everything to carry before
-  the work is called done and a review is sent.
+  itself a procedure, which bounded work owns. Its likely shape: a very short skill, such as a
+  concise checklist of everything to carry before the work is called done and a review is sent.
 - The owner reported that the last few pieces of bounded work had lapses, in particular in what
   they recorded of the design discussion in the commit message, per
   `skill@knowledge-architect-decision-recording@three-homes`, and that those lapses led to many
@@ -66,7 +65,8 @@ no text of its own, and this entry closes.
 
 ### Re-entry point
 
-The next design discussion that changes the design skill's bounded path or its step 7, or the
+The next design discussion that changes what the design skill's bounded path owes after
+convergence, or its step 7, or the
 decision-recording skill's section on recording a premortem's tripwires, since such a discussion
 decides what the end of bounded work owes and where the premortem's outcomes are ruled; or the
 owner's request.

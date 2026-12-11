@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-124 entries
+123 entries
 
 | kind | title |
 | --- | --- |
@@ -41,7 +41,6 @@
 | design | [A record searcher grades `unrelated`, `constrains` or `touches` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
 | design | [A write into a design home made inside another task is made without the decision-recording skill loaded](a-write-into-a-design-home-is-made-without-the-decision-recording-skill.md) |
-| design | [A sentence that duplicates an instruction of a text the change does not touch passes the writer and the reviewer](admission-standard-slips-recur-in-edits-of-agent-facing-text.md) |
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |

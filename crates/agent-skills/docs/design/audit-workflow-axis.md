@@ -133,9 +133,10 @@ text of the project and the sentence of each standard that judges it; a restatem
 home does not allow; an unneeded statement, the statement and the act tried, per
 `design@agent-skills@statement-names-an-act`; and a statement placed against the shape of a change,
 the statements quoted with the act that applies them and the text or the section where that act is
-performed, of a kind of `design@agent-skills@root-cause-repair`. A predicted gap, "an agent might
-misjudge X", leads to no edit: on the project's own text it is an issue that states what a real
-session would have to show, and on the installed text it is sent upstream, per
+performed, of one of the four kinds of `design@agent-skills@root-cause-repair` that the class of
+`agent@knowledge-architect-workflow-auditor@what-a-finding-is` names. A predicted gap, "an agent
+might misjudge X", leads to no edit: on the project's own text it is an issue that states what a
+real session would have to show, and on the installed text it is sent upstream, per
 `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. A case no instruction covers,
 where judgement can decide, is no finding, per `primer@room-to-judge`. A finding about how the owner
 works is outside the axis: the retrospective judges it against an expectation set.
@@ -315,14 +316,13 @@ the changes to be applied together add more than they remove, the owner is told 
 the record that applies them states it, as
 `skill@knowledge-architect-agent-configuration@admission-standard` says. The growth of a sum of
 instructions is a cost no goal ranks, since `goal@only-needed-instructions` judges each
-instruction, so the figure goes to the owner. Each pass of the agentic-workflow axis also gives the
-corpus's word count before and after in its commit message, for monitoring.
+instruction, so the figure goes to the owner.
 
-The metric is the owner's choice: the owner judged instructions, not words, the measure of growth,
-and asked that the net word count still be monitored and recorded in the commit messages of audit
-repairs. A bound on words loses on the owner's argument that making a sentence's intent clearer may
-add words locally and should need no ruling, and that a net growth in words is hard to account for
-before the edit. An instruction is countable from a proposal before the edit.
+The count is of instructions, not of words. A bound on words loses on two facts: a rewording that
+makes an instruction's intent clearer adds words and no instruction, and would need a ruling it
+decides nothing by; and the words a change adds are known only once the edit is written, where the
+instructions it adds are countable from its proposal. Each pass of the agentic-workflow axis still
+gives the corpus's word count before and after in its commit message, for monitoring.
 
 ### An audit's pass waits for the owner's word on its net growth of instructions, and no other activity holds its changes for that word `##audit-net-growth`
 
@@ -331,9 +331,7 @@ In a project audit, the owner rules on the net growth that
 applied, as `skill@knowledge-architect-project-audit@agentic-workflow-axis` says, and only there: an
 audit's lenses read the whole corpus, so the findings of a pass have no bound, where the findings
 of a piece of work, a retrospective intake's or a review's, are bounded by real use or by the texts
-the work touches. That the intake's findings are bounded by real use, and the audit's are not, is
-the owner's argument, given as the owner's view; its extension to a review and to a session writing
-text is the session's reading of it, and the hold in every activity is
+the work touches. The hold in every activity is
 `rejected@agent-skills@growth-held-in-every-activity`. The standard holds the count and the report,
 and the audit's own text the hold, since a fragment names none of its hosts that routes differently
 by host, per `design@agent-skills@admission-standard-routes-no-outcome`. No hold at all loses on the
@@ -392,7 +390,7 @@ repair against the design heads.
 
 The design this decision did not keep: `rejected@agent-skills@repair-check-left-to-session`.
 
-### A change to agent-facing text names the nearest rival to itself and the fact that decides between them `##repair-names-its-nearest-rival`
+### A change to agent-facing text names the nearest rival to itself and the fact that decides between them `##change-names-its-nearest-rival`
 
 The fragment `path@agent-skills@fragments/admission-repair-shape.md` states it for every change to
 agent-facing text, a repair included, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`,
