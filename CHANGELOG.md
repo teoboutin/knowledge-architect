@@ -322,8 +322,9 @@
 - patch: every plan document, a spec or a milestone document, is merged on a branch of
   its own before any of its work begins, and its review is the review before that merge, with no
   second review; a spec no longer lands with its work. On such a branch the transcript reviewer runs
-  twice, alone before the other axes and alone and last. A revision a converged design session
-  writes at a design audit goes on a branch of its own too.
+  twice, alone before the other axes and alone and last. Once merged, a plan document changes on
+  its work's branch only by the design audit's answers, the harvest and its leaving; a revision a
+  converged design session writes, and a spec split into a milestone, go on a branch of their own.
 - patch: the review skill has the dispatcher tell each subagent it gives a slot of
   `worktree take` to run every cargo command of the project in its slot, since the scratch
   directory a take makes holds a workspace of its own, where such a command refuses.

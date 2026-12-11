@@ -335,11 +335,14 @@ that binds that way is drafted as a goal.
 
 `primer@branch-commits` states it, where a project's gates run the commits check over a branch: a
 change that sets what the tip's checker requires of every tree goes in the branch's first commit,
-and a repair that would leave an earlier commit failing is folded into it. The review skill meets
-one case, a fold, per `design@agent-skills@review-repair-appended-or-folded`; a plan document meets
-none, since it merges before any of its work, per
-`design@agent-skills@plan-merges-alone-before-its-work`. Every session commits, and no skill meets
-more than one case, so the rule is the primer's. The rival, judging each commit by the checker of
+and a repair that would leave an earlier commit failing is folded into it. Every session commits,
+and the skills meet it at several moments, each pointing to the primer for the rule: the review
+skill's fold of a repair, per `design@agent-skills@review-repair-appended-or-folded`, and the
+project audit's of its own; the setup skill's order of a first adoption or a pin move; the planning
+skill's step whose trees cannot pass the tip's checker alone; and the plan-execution skill's design
+audit, whose amended documents end in the commit of a slice's first change where that change sets
+what the gate requires. A plan document's own commit meets none, since it merges before any of its
+work, per `design@agent-skills@plan-merges-alone-before-its-work`. So the rule is the primer's. The rival, judging each commit by the checker of
 its own tree, would let a branch that adds the manifest in its last commit pass with every earlier
 commit unjudged.
 

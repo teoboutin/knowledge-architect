@@ -321,7 +321,7 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
    deletion waits for this commit because the review before the
    merge reads the milestone document as the harvest left it.
 
-**The work of a spec** takes the same points once, for the whole spec, on its one branch:
+**The work of a spec** takes the same points once, for the whole spec, on the one branch of its work:
 
 - point 1, the grounding;
 - point 2, the design audit, only when the work does not start in the session where the discussion
