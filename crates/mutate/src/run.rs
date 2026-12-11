@@ -542,20 +542,23 @@ fn patch_paths(patch: &str) -> Vec<String> {
 fn apply_in(dir: &Path, pre_image: &str, rel_path: &str, patch: &str) -> Result<String, String> {
     fs::create_dir(dir).map_err(|e| e.to_string())?;
 
-    let staged = dir.join(rel_path);
+    // The repository is a directory of the scratch, and the patch sits beside it, so no target
+    // path, a root file or a directory named `m.patch` included, meets the patch's own path.
+    let tree = dir.join("tree");
+    let staged = tree.join(rel_path);
     if let Some(parent) = staged.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     fs::write(&staged, pre_image).map_err(|e| e.to_string())?;
     fs::write(dir.join("m.patch"), patch).map_err(|e| e.to_string())?;
 
-    git_in(dir, &["init", "-q", "."])?;
+    git_in(&tree, &["init", "-q", "."])?;
     // `info/attributes` goes before the machine's attributes and before the target's own, where it is a
     // `.gitattributes`. The directory is the template's, which a machine can leave without it.
-    let info = dir.join(".git/info");
+    let info = tree.join(".git/info");
     fs::create_dir_all(&info).map_err(|e| e.to_string())?;
     fs::write(info.join("attributes"), ATTRIBUTES).map_err(|e| e.to_string())?;
-    git_in(dir, &["apply", "m.patch"])?;
+    git_in(&tree, &["apply", "../m.patch"])?;
     fs::read_to_string(&staged).map_err(|e| e.to_string())
 }
 
@@ -608,6 +611,22 @@ fn git_in(dir: &Path, args: &[&str]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // The claim: a target whose path is the patch file's own name, at the root or as a
+    // directory, applies like any other target. Mutation checked: the repository back at the
+    // scratch's own directory, beside the patch, refuses both.
+    #[test]
+    fn a_target_named_as_the_patch_applies() {
+        let base =
+            tempfile::TempDir::with_prefix("klarch-mutate-scratch-").expect("creating the sandbox");
+        let record = Record::at(base.path().join("record"));
+        record.claim().expect("claiming");
+        for rel in ["m.patch", "m.patch/x.txt"] {
+            let patch = format!("--- a/{rel}\n+++ b/{rel}\n@@ -1 +1 @@\n-SITE\n+MUT\n");
+            let applied = apply_to_scratch(&record, "SITE\n", rel, &patch);
+            assert_eq!(applied, Ok("MUT\n".to_string()), "{rel}");
+        }
+    }
 
     // The claim: the scratch goes whether the patch applies or not. A failed plan clears the whole
     // record after it, so only the function itself shows that the removal is its own.
