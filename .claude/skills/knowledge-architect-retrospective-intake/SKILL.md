@@ -406,9 +406,7 @@ as every finding on installed text of an audit is.
 **A defect provable by reading needs no other evidence**: a contradiction, a broken trigger, a
 factual error, an instruction whose words allow two acts, a provable gap, divergent verdicts that a
 review standard and an audit standard give over one text, a statement that fails the need test,
-a statement placed against the shape of a change: a reliance on an unneeded instruction, an
-instruction away from its moment or a group split apart, each shown by quotation, the statements
-and the act that applies them.
+or one that the shape of a change below makes provable by reading.
 
 **An instruction about how an agent behaves is added only on evidence from real use**, in the
 installed text and in a project's own text alike: a behaviour seen in a real session, produced
@@ -454,22 +452,24 @@ finding at the cause that produced it, not at its site:
   another instruction needs to vary;
 - **a restatement that drifted from its home**;
 - **a rule written for one interaction**: a narrow rule where judgement already decides;
-- **a reliance on an unneeded instruction**: a statement that is there only because another
-  statement needs it, which stands or falls with that statement, judged first;
+- **a statement kept for an unneeded one**: a statement there only because another statement
+  needs it; the statement that needs it is judged first, and where that one fails, both leave;
 - **an instruction away from its moment**: an instruction delivered in a text or a section whose
   act does not apply it, or in the skill of another activity than the one whose act applies it;
 - **a group split apart**: instructions that one act applies together, stated apart in one text,
-  or in another order than the one they are applied in. Within a text, a term or a mechanism is
-  defined in or before the first section that applies it.
+  or in another order than the one they are applied in. Where a text defines a term or a
+  mechanism, it defines it in or before the first section that applies it.
 
-A cause that fits none is a cause of its own, with no kind. The repairs: the homes merged into one
-and the others pointing to it; the structure removed; the restatement brought back to a pointer;
-the narrow rule deleted and the case left to judgement; the statement relied on judged, and the
-reliance leaving with it where it fails; the instruction moved to the text or the section loaded
-at its moment, or deleted where that text already holds it; the group joined, in the order it is
-applied. A move of text between the skills of two activities, a new skill, text that serves an
-activity no skill covers, and a move of text that a design decision places where it is, are
-decisions, read against the record as
+A statement that makes two homes for one moment, or one of the last three kinds, is a defect
+provable by reading, shown by quotation: the statements, the act that applies them, and the text or
+the section where that act is performed. A cause that fits none is a cause of its own, with no kind.
+The repairs: the homes merged into one and the others pointing to it; the structure removed; the
+restatement brought back to a pointer; the narrow rule deleted and the case left to judgement; the
+statement another is kept for judged, and the statement kept for it leaving with it where it fails;
+the instruction moved to the text or the section loaded at its moment, or deleted where that text
+already holds it; the group joined, in the order it is applied. A move of text between the skills of
+two activities, a new skill, text that serves an activity no skill covers, and a move of text that a
+design decision places where it is, are decisions, read against the record as
 `skill@knowledge-architect-agent-configuration@admission-standard` says in its record check. A
 change adds an instruction only where none of these closes the cause. **An instruction** is a
 sentence that tells an agent to do, or not to do, an act at a moment; a rewording that makes an

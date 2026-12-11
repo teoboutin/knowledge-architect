@@ -159,6 +159,14 @@ the owner told and taking the default: no shape of that milestone turned on whet
 lowers the cost of a change across branches; its shapes turned on where re-review findings land,
 measured within branches, and the cost it addressed is the one the owner reported.
 
+A third occasion met and judged none: the work that shaped every change to agent-facing text at
+the scale of the texts it touches, and had the agent-facing-text reviewer read each touched text
+whole, met the trigger's wording, since it adds workflow text and its rival is cheaper to review.
+It loses on a fact no count bears on, which the trigger names as no occasion: a duplicate inside one
+text and an instruction away from its moment are made by a statement and the text around it, which
+a diff does not show, per `design@agent-skills@reviewer-reads-touched-texts-whole`; so the
+comparison was not run.
+
 The counts of 46 of the 47 workflow files of the intake of seventy-nine files, the one left giving none, 2026-11-26 to 2026-12-07, one line per branch merged, 57 lines, as each file gives them. Eight of these branches are also among the fifteen pull requests above, counted there by decision-record rounds alone: thread-decisions-at-closure (#103), the cut grounds of a Component (#104), local-instruction-file (#106), permanent-worktree-slots (#108), goal-case-answer-by-layer (#111), the two branches of consumer-interface-and-thread-slug (#113 and #115) and history-slice-1 (#114).
 
 - 2026-11-26-knowledge-architect-citation-free-slice-klarch-workflow: 5 rounds (twelve axes; three decision-record re-reviews, each owed by a repair that split or created a head; the transcript axis alone); about 17 repair commits, plus eight messages reworded across two history edits and three amends; 0 owner corrections. Each re-review found real defects in the previous round's repairs.

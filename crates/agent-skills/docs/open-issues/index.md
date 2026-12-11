@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-123 entries
+124 entries
 
 | kind | title |
 | --- | --- |
@@ -41,6 +41,7 @@
 | design | [A record searcher grades `unrelated`, `constrains` or `touches` an entry the work contradicts](a-searcher-misjudges-an-entry-the-work-contradicts.md) |
 | design | [A tripwire on agent behaviour under the workflow fires in sessions this project does not see](a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md) |
 | design | [A write into a design home made inside another task is made without the decision-recording skill loaded](a-write-into-a-design-home-is-made-without-the-decision-recording-skill.md) |
+| design | [A sentence that duplicates an instruction of a text the change does not touch passes the writer and the reviewer](admission-standard-slips-recur-in-edits-of-agent-facing-text.md) |
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
@@ -71,7 +72,7 @@
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
-| design | [Tripwires are one activity whose text is spread over the decision-recording and issue-tracking skills, with the admission test copied into four skills](tripwires-are-an-activity-spread-over-the-skills-of-two-others.md) |
+| design | [Tripwires are one activity whose text is spread over the decision-recording and issue-tracking skills, with the admission test copied into five skills](tripwires-are-an-activity-spread-over-the-skills-of-two-others.md) |
 | design | [Turns omit the "Decided" section, or misstate what the owner was told, in several sessions](turns-omit-the-decided-section-in-several-sessions.md) |
 | design | [Heads written under the one-decision rule were split, or judged, as holding two decisions, so the premise test reads two ways](two-heads-written-under-one-decision-per-head-were-split-as-two.md) |
 | design | [Lapses of the primer's rules on verifying before relying recur outside the claim check](verify-before-relying-lapses-recur-beyond-the-claim-check.md) |

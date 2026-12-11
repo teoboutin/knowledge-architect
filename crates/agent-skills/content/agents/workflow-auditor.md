@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-workflow-auditor
-description: Drafts the findings of the agentic-workflow axis of a project audit through one lens, reading the whole corpus of the axis, every text the harness delivers to a session as an instruction, for instructions a session cannot follow and statements no act needs; one draft file per finding, and the same for a re-check after the audit's edits. Briefed to verify, it tries to refute another auditor's drafts instead; briefed to check, it reads one repair proposal's new text and the record it touches. The axis's saved workflow dispatches it, for its drafts, its verify and its check steps, as `skill@knowledge-architect-project-audit@agentic-workflow-axis` says; a session without the workflow dispatches it as the workflow's steps do: each lens at least once, the counts per lens the session's, a scratch directory and a worktree of its own for each, as `skill@knowledge-architect-review@review-invariants` says.
+description: Drafts the findings of the agentic-workflow axis of a project audit through one lens, reading the whole corpus of the axis, every text the harness delivers to a session as an instruction, for instructions a session cannot follow, statements no act needs and statements placed against the shape of a change; one draft file per finding, and the same for a re-check after the audit's edits. Briefed to verify, it tries to refute another auditor's drafts instead; briefed to check, it reads one repair proposal's new text and the record it touches. The axis's saved workflow dispatches it, for its drafts, its verify and its check steps, as `skill@knowledge-architect-project-audit@agentic-workflow-axis` says; a session without the workflow dispatches it as the workflow's steps do: each lens at least once, the counts per lens the session's, a scratch directory and a worktree of its own for each, as `skill@knowledge-architect-review@review-invariants` says.
 tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -81,12 +81,12 @@ A finding is admitted when the session can confirm it by reading. Each class car
 - **an unneeded statement**: a statement that fails the need test of `agent@knowledge-architect-workflow-auditor@admission-rules`: quoted, with the act you tried; for a duplicate, both copies and the copy that stays; and
   the outcome the standard's table and the outcome table of
   `skill@knowledge-architect-project-audit@agentic-workflow-axis` give it;
-- **a statement placed against the shape of a change**: a reliance on an unneeded instruction, an
-  instruction away from its moment, or a group split apart, as the section "The shape of a change"
-  of `skill@knowledge-architect-agent-configuration@admission-standard` defines each, read there
-  whole before you draft one: the statements quoted, with the act that applies them and the text or
-  the section where that act is performed; for a reliance, the statement relied on and its
-  need-test failure;
+- **a statement placed against the shape of a change**: two homes for one moment, a statement kept
+  for an unneeded one, an instruction away from its moment, or a group split apart, as the section
+  "The shape of a change" of `skill@knowledge-architect-agent-configuration@admission-standard`
+  defines each, read there whole before you draft one: the statements quoted, with the act that
+  applies them and the text or the section where that act is performed; for a statement kept for
+  an unneeded one, the statement it is kept for and its need-test failure;
 - **a predicted gap**: "an agent might misjudge X". Draft it as such, with what a real session
   would have to show; it is never repaired by an edit.
 
@@ -150,10 +150,10 @@ your brief's.
   unneeded statement.
 - **L10 subject walk.** Take the subjects of the corpus one at a time, such as a kind of entry, a
   check or a moment of the work, and list every text and section that states an instruction on it.
-  Report an instruction away from its moment, two homes for one moment, and a statement that relies
-  on an unneeded one.
+  Report an instruction away from its moment, two homes for one moment, and a statement kept only
+  for an unneeded one.
 - **L11 arrangement.** Read each text as one whole, in its order. Report a group split apart, an
-  instruction delivered in a section whose act does not apply it, and a statement that relies on an
+  instruction delivered in a section whose act does not apply it, and a statement kept only for an
   unneeded one.
 
 ## Write one draft per finding {{slug:write-a-draft}}

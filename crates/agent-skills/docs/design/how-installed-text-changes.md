@@ -37,46 +37,45 @@ adopting project meets as a check that fails on a document the skill told it to 
 ### An instruction about how an agent behaves is added to agent-facing text only on evidence from real use `##behaviour-additions-need-real-use`
 
 A defect provable by reading is repaired on reading, and an instruction about how an agent behaves
-is added only on evidence from real use. Real use originates such an addition: a behaviour seen in
-a real session, produced unprompted or asked for by the owner mid-session, with the owner naming
-what the session would have lacked without it, and a one-sentence statement of the mechanism that
+is added only on evidence from real use. Real use originates such an addition: a behaviour seen in a
+real session, produced unprompted or asked for by the owner mid-session, with the owner naming what
+the session would have lacked without it, and a one-sentence statement of the mechanism that
 produced the need. An unprompted behaviour shows the gap, not the wording that fills it. A finding
 of a review or of an audit originates an edit only where its defect is provable by reading: a
 contradiction, a broken trigger, a factual error, an instruction whose words allow two acts, a
-provable gap, divergent verdicts that a review standard and an audit standard give over one text
-of the project, a statement that fails the need test of `design@agent-skills@statement-names-an-act`,
-or a statement placed against the shape of a change, of a kind
-`design@agent-skills@change-shaped-at-the-scale-of-its-texts` adds: a reliance on an unneeded
-instruction, an instruction away from its moment or a group split apart, each shown by the
-statements quoted and the act that applies them, against a rule that binds the writer, as the need
-test's failure is; none predicts how an agent behaves.
-**A text that fails a goal is no class of its own.** A goal states a direction and leaves when, how
-much and by what means to the design, so a reading that finds a text failing a goal finds one of
-those classes, such as a contradiction with the goal's words, or predicts how an agent would behave,
-the case the rule holds to evidence: read widely, the class would admit every instruction a session
-derives from a goal. A
-provable gap predicts no behaviour: it is an input that an act needs, that no text
-supplies and that judgement cannot derive, since it is a fact fixed elsewhere, such as a format the
-checker enforces, a name or a path. So a reading admits its fill, and the fact the gap names
-determines the fill, so the session writes it in every activity, per
-`primer@question-authority`. The rule is scoped to an
-addition about how an agent behaves because its argument is that a predicted behaviour is
-unreliable evidence, and a fact that no text gives is no prediction. A finding that predicts a
-behaviour is parked as an issue, which states what a real session would have to show. Published
-literature and synthetic scenarios originate no edit, a written example of divergent verdicts
-among them, and no run is built to observe how an agent
-follows the workflow's instructions, per `design@agent-skills@synthetic-evidence-not-built`. The rule derives from
-`goal@the-workflow-improves-through-real-use`, which is stated for the whole
-workflow, so it covers every installed skill and every installed agent, a reviewer agent growing
-the same way, one predicted check at a time, and a project's own agent-facing text alike: neither
-part of its argument, that a predicted behaviour is unreliable evidence and that rules grow one per
-interaction, depends on who ships the text, and a project's own text exempt would let its writer
-admit what the audit refuses. The rule is stated in
+provable gap, divergent verdicts that a review standard and an audit standard give over one text of
+the project, a statement that fails the need test of `design@agent-skills@statement-names-an-act`,
+or a statement placed against the shape of a change, of a kind of
+`design@agent-skills@root-cause-repair`: two homes for one moment, a statement kept for an unneeded
+one, an instruction away from its moment or a group split apart, each shown by the statements quoted
+and the act that applies them, against a rule that binds the writer, as the need test's failure is;
+none predicts how an agent behaves. **A text that fails a goal is no class of its own.** A goal
+states a direction and leaves when, how much and by what means to the design, so a reading that
+finds a text failing a goal finds one of those classes, such as a contradiction with the goal's
+words, or predicts how an agent would behave, the case the rule holds to evidence: read widely, the
+class would admit every instruction a session derives from a goal. A provable gap predicts no
+behaviour: it is an input that an act needs, that no text supplies and that judgement cannot derive,
+since it is a fact fixed elsewhere, such as a format the checker enforces, a name or a path. So a
+reading admits its fill, and the fact the gap names determines the fill, so the session writes it in
+every activity, per `primer@question-authority`. The rule is scoped to an addition about how an
+agent behaves because its argument is that a predicted behaviour is unreliable evidence, and a fact
+that no text gives is no prediction. A finding that predicts a behaviour is parked as an issue,
+which states what a real session would have to show. Published literature and synthetic scenarios
+originate no edit, a written example of divergent verdicts among them, and no run is built to
+observe how an agent follows the workflow's instructions, per
+`design@agent-skills@synthetic-evidence-not-built`. The rule derives from
+`goal@the-workflow-improves-through-real-use`, which is stated for the whole workflow, so it covers
+every installed skill and every installed agent, a reviewer agent growing the same way, one
+predicted check at a time, and a project's own agent-facing text alike: neither part of its
+argument, that a predicted behaviour is unreliable evidence and that rules grow one per interaction,
+depends on who ships the text, and a project's own text exempt would let its writer admit what the
+audit refuses. The rule is stated in
 `skill@knowledge-architect-agent-configuration@admission-standard`, per
-`design@agent-skills@admission-rules-home`. The evidence behind it comes from one skill, and the skills and agents forked from thaum have not
-been edited under it, so a text that needs a different standard argues its exception. Two exceptions are argued in heads of their own,
-`design@agent-skills@staged-check-before-each-commit`, and `design@agent-skills@installed-skill-takes-precedence`,
-whose ground is a goal.
+`design@agent-skills@admission-rules-home`. The evidence behind it comes from one skill, and the
+skills and agents forked from thaum have not been edited under it, so a text that needs a different
+standard argues its exception. Two exceptions are argued in heads of their own,
+`design@agent-skills@staged-check-before-each-commit`, and
+`design@agent-skills@installed-skill-takes-precedence`, whose ground is a goal.
 
 ### An installed skill's text carries no size budget `##no-size-budget`
 
@@ -280,25 +279,30 @@ The section "The shape of a change" of
 agent-facing text, a repair of a finding being one case: before writing, the writer reads whole the
 section the change writes into and each section it moves text from or to, and looks there for the
 kinds of cause of `design@agent-skills@root-cause-repair`. Each change counts the instructions it
-adds and removes, per `design@agent-skills@audit-net-growth`, and names its nearest rival, per
-`design@agent-skills@repair-names-its-nearest-rival`. The review reads at the same scale, per
-`design@agent-skills@review-judges-additions`, and the audit over the whole corpus, by its lenses
-L10 and L11, per `design@agent-skills@workflow-axis-lenses`.
+adds and removes, per `design@agent-skills@instruction-count-reported-to-the-owner`, and names its
+nearest rival, per `design@agent-skills@repair-names-its-nearest-rival`. The review reads at the
+same scale, per `design@agent-skills@reviewer-reads-touched-texts-whole`, and the audit over the
+whole corpus, by its lenses L10 and L11, per `design@agent-skills@workflow-axis-lenses`.
 
 The mechanism it answers: a writer and a reviewer that judge the statements of a diff judge none of
 the statements around them, so where an instruction is delivered, what it relies on and whether a
 group applied together stays together decay across edits that each pass. The owner reported the
-evidence from real use: the session that split the plan-execution skill from the planning skill
-and pruned the design skill was carried by asking these questions of each paragraph, and no session
-asks them unprompted. The owner judged that each unneeded block costs every session that loads it,
-and that each misplaced instruction is a chance that the session does not follow it; the second is
-a judgement of what is plausible, attributed as such, and the first is the cost
-`design@agent-skills@context-cost-of-agent-text` counts.
+evidence from real use. The session that split the plan-execution skill from the planning skill and
+pruned the design skill, in the commit "[agent-skills, check, plans] A plan document is carried out
+from a skill of its own", was carried mostly by asking of each paragraph whether it was needed at
+all, whether it was needed only for another statement, and whether it belonged to another
+activity. In it, the design skill's section "What earns a head" was kept only for a paragraph on
+carrying bounded work, which was delivered before its moment, since the work is carried after the
+design is settled, under the skills that govern it; that paragraph removed, the section left with
+it. The owner also reported that sessions carrying such changes never weigh, unless the owner
+raises it, whether instructions are ordered and grouped as they are applied. An unneeded statement
+costs every session that loads it, as `design@agent-skills@context-cost-of-agent-text` counts; the
+owner reported that each misplaced instruction is a chance that a session does not follow it.
 
 The nearest rival, the shape bound to the repair of a finding alone, loses on an instance read
-in the tree: the design skill's section on bounded work held "The loop runs as long as it needs,
+in the tree: the design skill's section on bounded work holds "The loop runs as long as it needs,
 threads and rounds unbounded", a duplicate of its section on decision authority, which the need
-test already forbids, and the reviews that judged the diff that wrote it passed it. A text grows
+test already forbids, and which merged past the review of the diff that wrote it. A text grows
 outside the audit, in the changes that add to it, so a shape that binds the audit's repairs alone
 binds none of the growth; `goal@only-needed-instructions` bounds every instruction, wherever it is
 written. The rival of a separate test of arrangement beside the kinds of cause loses on

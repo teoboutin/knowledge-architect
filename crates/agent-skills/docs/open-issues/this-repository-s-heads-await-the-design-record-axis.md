@@ -70,6 +70,11 @@ The older debts of four heads, found by the design-record auditor at the design 
   child shape as the rule itself, and a split keeping each path named outside the module by a
   re-export from the parent, against callers re-pointed in place of a re-export; the auditor
   proposed cutting the second out as a head of its own.
+- `design@agent-skills@review-judges-additions`, found by the decision-record reviewer of the
+  branch that cut `design@agent-skills@reviewer-reads-touched-texts-whole` out of it: a bundle, the
+  axis's row against an axis of the agent-configuration skill, and the machine-local file judged as
+  a diff against a scratch copy, against the axis reading the file whole at every review, whose
+  rivals lose on different premises.
 
 Five heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
 2026-12-06, state no entry test, and a reading of each finds at best a weak pass, named beside it, against

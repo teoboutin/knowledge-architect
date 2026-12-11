@@ -370,16 +370,10 @@ last review reads.
 
 A row of `skill@knowledge-architect-review@review-axes` holds the axis on agent-facing text,
 applicable to every diff that adds to or changes it, installed or a project's own, whatever activity
-produced the diff. It judges each added or changed statement against
+produced the diff. It judges each added, changed, removed or moved statement against
 `skill@knowledge-architect-agent-configuration@admission-standard`, the standard every writer and
-judge of that text applies, per `design@agent-skills@admission-rules-home`, and reads whole, as the
-harness delivers it to a session, each text the diff changes, searching the corpus for the
-statements that rely on one the diff removes or moves, per
-`design@agent-skills@change-shaped-at-the-scale-of-its-texts`. The rival, the statements of the
-diff judged alone, loses on the instance that head records, a duplicate inside one text that the
-reviews of its diff passed. Reading whole each touched text over judging the diff alone: the owner
-ranked the unneeded and misplaced instructions that accumulate above the reading this adds to each
-review, which no goal ranks. No other axis judges
+judge of that text applies, per `design@agent-skills@admission-rules-home`, at the scale
+`design@agent-skills@reviewer-reads-touched-texts-whole` gives. No other axis judges
 whether a statement is needed: the routing axis judges where it goes, and the reviewer agents leave
 style aside. In the thaum session that wrote the statement the owner judged useless, five review
 axes passed over it, by the message of thaum's commit that added it. The owner holds the review of a
@@ -388,8 +382,9 @@ diff the cheaper place to catch such a statement, against the cost of an audit.
 The row sits in the review skill's table rather than among the axes the
 agent-configuration skill adds to the reviews of its own activity: agent-facing text is also
 edited inside other activities, such as an issue's closure or a plan's harvest, whose reviews an
-axis of that skill would not reach. Text no branch touches is read by the need-test lens of the
-agentic-workflow axis, per `design@agent-skills@workflow-axis-lenses`.
+axis of that skill would not reach. Text no branch touches is read by the lenses of the
+agentic-workflow axis, L9 for need and L10 and L11 for place, per
+`design@agent-skills@workflow-axis-lenses`.
 
 The machine-local instruction file, which no branch holds, per
 `design@agent-skills@local-file-machine-facts`, is judged by the same axis when the work edits it:
@@ -397,6 +392,29 @@ the session copies the file into its scratch directory before its edit, and the 
 beside the file, so the reviewer judges what differs between them as a diff, against the standard as
 it stands, with no list of its own, per `design@agent-skills@workflow-axis-finding-standard`. The
 rival, the axis reading the file whole at every review, loses: most branches do not touch it.
+
+### The agent-facing-text reviewer reads whole each text a diff touches, as the harness delivers it, and searches the corpus for the statements kept for or needing one the diff removes or moves `##reviewer-reads-touched-texts-whole`
+
+The reviewer reads whole each text the diff changes, the installed copy a session loads, before
+judging any statement in it, and judges each added or moved statement for its place there, by the
+kinds of cause of `design@agent-skills@root-cause-repair`. For each statement the diff removes or
+moves, it searches the corpus for the statements kept only for it and those that need it. The
+shape of a change binds every writer at that scale, per
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts`, and the review checks the writer at
+the scale the writer is bound to. The rival, the statements of the diff judged alone, loses on a
+fact: a duplicate inside one text, and an instruction placed away from its moment, are each made by
+a statement and the text around it, which a diff does not show, and the design skill holds the
+duplicate "The loop runs as long as it needs", which merged past the review of the diff that wrote
+it,
+`issue@agent-skills@the-design-skill-states-its-paths-and-its-search-apart-from-where-they-apply`.
+The cost, the reading this adds to each review, is no ground against it, since the rival's defect
+is a fact. A duplicate of an instruction stated in a text the diff does not touch is out of this
+reading's reach: `issue@agent-skills@admission-standard-slips-recur-in-edits-of-agent-facing-text`
+holds it.
+
+**Relies on:**
+
+- `design@agent-skills@change-shaped-at-the-scale-of-its-texts`
 
 ### The review axis on agent-facing text is carried by an installed agent, which holds the standard `##additions-review-agent`
 

@@ -1,13 +1,13 @@
 ---
 kind: design
 ---
-# Tripwires are one activity whose text is spread over the decision-recording and issue-tracking skills, with the admission test copied into four skills
+# Tripwires are one activity whose text is spread over the decision-recording and issue-tracking skills, with the admission test copied into five skills
 
 ## Summary
 
 What a tripwire is, when a cause becomes one, how its entry is shaped, how it leaves its home, and
 who may reword or remove it, are stated across two skills whose own activities are other: recording
-a decision and tracking an issue. The admission test is a fragment that four skills and two agents
+a decision and tracking an issue. The admission test is a fragment that five skills and two agents
 ship whole. Tripwires may be an activity of their own, whose text would be one skill loaded at the
 moments that apply it: a premortem judged, a tripwire fired or met, a tripwire audited.
 
