@@ -41,6 +41,10 @@ Heads that place this text, each read against a move: `design@agent-skills@tripw
 Suspected mechanism: the tripwire register was added beside issues, and its standard beside the
 premortem, so each part landed in the skill whose act first met it.
 
+The owner reported that tripwires are now rarely written, since the tripwire standard was defined,
+while recording a decision and tracking an issue are frequent acts, so most sessions that load those
+two skills never apply the tripwire text they carry.
+
 ### Why it matters
 
 An instruction delivered in a skill whose act does not apply it costs every session that loads that

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-13 entries
+14 entries
 
 | kind | title |
 | --- | --- |
@@ -17,3 +17,4 @@
 | observation | [`transcript show` reads the session's file twice and expects to find the session again](show-reads-the-session-s-file-twice-and-expects-the-session-again.md) |
 | todo | [A tool result the harness persisted is shown as its preview, and no header names it](a-persisted-tool-result-is-named-in-no-header.md) |
 | todo | [A `session_cron_carry` line whose `tasks` is not empty is ignored, its content never measured](a-session-cron-carry-with-tasks-is-ignored-unread.md) |
+| todo | [The header's closing line, which names every line above it a gap of the command, follows the harness's cuts too](the-header-s-gap-line-reads-as-covering-the-harness-cuts.md) |

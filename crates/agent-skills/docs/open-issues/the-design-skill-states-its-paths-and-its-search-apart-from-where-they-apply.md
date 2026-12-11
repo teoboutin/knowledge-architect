@@ -30,7 +30,8 @@ that added the shape of a change:
   proposed, how many threads are opened, or how many rounds the discussion takes"; the section on
   bounded work opens a paragraph with "**The loop runs as long as it needs**, threads and rounds
   unbounded." The same act is stated twice in one text, and the second sits in a section whose
-  subject is the class of the work, not the loop.
+  subject is the class of the work, not the loop. The owner suggested how it got there: the session
+  that wrote it probably took the bound on the discussion's length for the term "bounded work".
 - **The search inside "Ground first".** Step 1 of `skill@knowledge-architect-design@discussion-loop`
   holds the homes read before the first round, the draft of the shapes and, "Once the shapes
   settle, and before any thread closes", the record search with its six sub-steps, from the title
