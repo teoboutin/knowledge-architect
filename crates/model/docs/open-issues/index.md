@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+25 entries
 
 | kind | title |
 | --- | --- |
@@ -15,7 +15,6 @@
 | design | [A Rust item named in prose has no checked form](a-rust-item-named-in-prose-has-no-checked-form.md) |
 | design | [A slug in the definition form inside a quotation is reported as a misplaced definition](a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md) |
 | design | [`entity.rs` is past one read](entity-rs-is-past-one-read.md) |
-| design | [`manifest/tests.rs` is past one read](manifest-tests-rs-is-past-one-read.md) |
 | design | [`resolver.rs` is past one read](resolver-rs-is-past-one-read.md) |
 | design | [Reading string literals in code as prose may cost more than it finds](string-literals-in-code-may-not-need-reading-at-all.md) |
 | design | [The plans layout is read in three units, which no test compares](the-plans-layout-is-read-in-three-units.md) |
