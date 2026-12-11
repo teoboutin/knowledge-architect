@@ -260,8 +260,9 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
      - A gap that defeats a reason, a premise or a criterion a thread closed `approved` or `argued` rests on needs the
        full session. Its converged design goes into the milestone's documents under
        `skill@knowledge-architect-planning`, loaded then, by the rule of
-       `skill@knowledge-architect-planning@spec-contents`, and owes the reviews of
-       `skill@knowledge-architect-planning@plan-reviews`.
+       `skill@knowledge-architect-planning@spec-contents`, on a branch of its own merged before the
+       part that stopped, and owes the reviews of `skill@knowledge-architect-planning@plan-reviews`,
+       which says how the slice's branch then moves onto the main branch.
 
      The part that stopped resumes from the ruling or the converged design.
 

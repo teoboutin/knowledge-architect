@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-121 entries
+120 entries
 
 | kind | title |
 | --- | --- |
@@ -61,7 +61,6 @@
 | design | [An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common](re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md) |
 | design | [A reversal's repair misses texts that restate or depend on the old decision, in several sessions](reversal-repairs-miss-texts-in-several-sessions.md) |
 | design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
-| design | [Sessions misread when a spec on the full path merges apart from its work](sessions-misread-which-course-a-design-discussion-takes.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |

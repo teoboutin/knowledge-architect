@@ -15,6 +15,14 @@ Versions with no category and no class: 0.1.0.
   merge replay refuses an older git. A machine with an older git upgrades it. A project whose root
   `CLAUDE.md` folds a repair or rebases a branch by `git rebase` replaces that procedure with the
   two commands, keeping a hand rebase only for a conflict outside the generated files.
+- Workflow, patch: every plan document, a spec or a milestone document, is merged on a branch of
+  its own before any of its work begins, and its review is the review before that merge, with no
+  second review; a spec no longer lands with its work. On such a branch the transcript reviewer runs
+  twice, alone before the other axes and alone and last. While a default the plan lists awaits the
+  owner, its work may begin on a branch cut from the plan branch's head, moved onto the main branch
+  once the plan has merged by `history move-commits --onto <main> --base <the commit it was cut
+  from>`. A revision a converged design session writes at a design audit goes on a branch of its
+  own too.
 - Workflow, patch: the review skill has the dispatcher tell each subagent it gives a slot of
   `worktree take` to run every cargo command of the project in its slot, since the scratch
   directory a take makes holds a workspace of its own, where such a command refuses.

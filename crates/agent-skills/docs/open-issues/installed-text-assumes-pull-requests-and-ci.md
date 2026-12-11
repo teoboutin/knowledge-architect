@@ -15,9 +15,8 @@ outside an offered shape assumes either. The installed text still assumes both i
 
 - The installed primer's coined terms define a spec as "the plan document of work done in one branch
   and one pull request", and the planning skill's terms as work done "in one branch and one PR", a
-  slice the same way. The decision is `design@agent-skills@document-vocabulary`, and
-  `design@agent-skills@plan-landing-is-not-tied-to-its-work` argues in pull requests too: both are
-  read again with the installed text.
+  slice the same way. The decision is `design@agent-skills@document-vocabulary`, read again with
+  the installed text.
 - The design skill speaks of "several pull requests" for a milestone.
 - The setup skill recommends continuous integration "on every pull request", and its
   gates section says the continuous integration runs the same command.

@@ -582,20 +582,34 @@ and are not written.
 
 ## Reviews of a plan document `##plan-reviews`
 
-A plan document is committed first, on a branch of its own or on its work's branch, and that
+A plan document is committed first, on a branch of its own that holds nothing else, and that
 commit is what the reviewers read; it closes each issue the document schedules, as
 `skill@knowledge-architect-planning@spec-or-milestone` says; a repair lands as
-`skill@knowledge-architect-review@what-review-leaves` says. **It may be merged on its own,
-whatever the time of its work**: a plan document on the main branch keeps the work done meanwhile
-from drifting from it.
-**One whose work's first commit changes what the project's per-commit gate checks is merged
-before that work**, a spec as well as a milestone document: on one branch,
-`primer@branch-commits` would put that commit before the document that plans it, or squash the
-two into one. A change that only a check of the working tree sees does not count. It is read
-again after its decided design changes, by a design session that converges or by a ruling of the
-owner, as at a load-bearing gap of a design audit. A change made in answer to its review, a default written in included, is a
+`skill@knowledge-architect-review@what-review-leaves` says. **It is merged before any of its work
+begins, and its review is the review before that merge**, as
+`skill@knowledge-architect-review@review-axes` defines it: no second review follows it. The work,
+a spec's or a milestone's first slice, begins on a branch of its own once the document is merged.
+A plan document on the main branch keeps the work done meanwhile from drifting from it, and a
+commit of its work that changes what the per-commit gate checks never shares its branch, where
+`primer@branch-commits` would judge the document's commit by the changed checker.
+
+**While a default the document lists awaits the owner**, its branch does not merge, per
+`primer@question-authority`, and the work need not wait: it may begin on a branch cut from the plan
+branch's head. Once the plan has merged, that branch is moved onto the main branch by
+`cargo klarch history move-commits --onto <the main branch> --base <the commit it was cut from>`,
+its plan run then `--apply`, which replays the work's commits alone. The base is that commit, never
+the plan branch's later head: a rebase or a repair of the plan branch after the cut leaves its head
+outside the work's branch, and the range would then hold the plan's commits too.
+
+It is read again after its decided design changes, by a design session that converges or by a ruling of the
+owner, as at a load-bearing gap of a design audit. **A revision that a converged design session
+writes after the document has merged goes on a branch of its own too**, reviewed and merged as the
+document was, before the part of the work that rests on it; the work's branch is then moved onto the
+main branch by `cargo klarch history move-commits --onto <the main branch>`, its plan run then
+`--apply`. A change made in answer to its review, a default written in included, is a
 repair, reviewed again only as `skill@knowledge-architect-review@what-review-leaves` says, and an
-audit applied in place is no revision. Its reviewers are **fresh, never a fork**: a fork inherits the discussion and reads the document as its
+audit applied in place is no revision: it lands on the work's branch, as
+`skill@knowledge-architect-plan-execution@working-a-slice` says. Its reviewers are **fresh, never a fork**: a fork inherits the discussion and reads the document as its
 author. Dispatch them through `skill@knowledge-architect-review`, with the invariants that
 skill lists, the blind brief included, on every axis of its table whose condition holds, among them
 these four:
@@ -617,7 +631,7 @@ these four:
 - `agent@knowledge-architect-transcript-reviewer` reads the discussion's transcripts and checks that
   everything the discussion established that must outlive it is in the document or has another
   durable outcome, and that no ruling of the owner is recorded reversed, relaxed or turned from its
-  direction. Dispatch it on every assembled document, in the batch or alone and last
+  direction. Dispatch it on every assembled document twice, alone and first, then alone and last,
   as `skill@knowledge-architect-review@review-axes` says, and name in its brief the sessions the
   assembly read, with the message where the discussion begins in each.
 

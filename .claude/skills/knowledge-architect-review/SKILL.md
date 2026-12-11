@@ -47,7 +47,7 @@ rather than a diff (`skill@knowledge-architect-project-audit`).
 | code claims | `agent@knowledge-architect-code-claims-reviewer`: is every statement the plan document, or the diff, makes about existing code true of the tree, and does the documentation of each public item the diff adds to or changes in the project's consumer interface state what a caller must respect | the same moment; and at the review before a merge, where the diff writes a statement about code or changes the project's consumer interface |
 | code shape | `agent@knowledge-architect-code-shape-reviewer`: does each unit of code the diff writes or edits keep the default shape and the module guidelines, does each test it adds name its claim and carry the evidence its kind owes, and does a module it edits meet a signal for a split over code the diff does not write | at the review before a merge, where the diff writes or edits code |
 | design conformance | `agent@knowledge-architect-design-conformance-reviewer`: does the plan document fit the project's goals, principles, design heads and rejected designs, and answer the verdicts of its record search | the same moment; and at the review before the merge of a branch whose commit message carries the generated lines of a design grounding's record search, a bounded path's, on that message and the branch's diff, the test's quotations and migration instructions included; its brief names the directory that search's `cargo klarch worklist --out` wrote, where the session still holds it, for the entries the search left out |
-| transcript | `agent@knowledge-architect-transcript-reviewer`: has everything the work's sessions established that must outlive them a durable outcome, and is no ruling of the owner misstated | the transcripts of the sessions that produced the work are available; at the review before a merge, alone and last (below), not also with the other axes; at an earlier review of the branch, only where the work is a plan document assembled from a transcript, in the batch |
+| transcript | `agent@knowledge-architect-transcript-reviewer`: has everything the work's sessions established that must outlive them a durable outcome, and is no ruling of the owner misstated | the transcripts of the sessions that produced the work are available; at the review before a merge, alone and last (below), not also with the other axes; and, where the branch's work is a plan document assembled from a transcript, also alone and first (below) |
 
 **A review owes every axis of this table whose condition holds, and every axis that the skill of an
 activity whose work it reviews adds, where that axis's condition holds.** The review before a merge is the last review of a branch, after
@@ -55,7 +55,7 @@ which only its own repairs land: a commit that lands after it on the owner's ans
 raised, or to meet a gate before the merge, is one of them, and so is the commit
 that deletes a plan document the review read or moves a slice's spec under its milestone's
 `harvested/`, as `skill@knowledge-architect-plan-execution@plan-document-leaves` says. This holds whichever activity's skill dispatched it, such as the review of a
-plan document on a branch of its own; the work it reviews is the whole branch. **An axis named by
+plan document, whose branch holds nothing else; the work it reviews is the whole branch. **An axis named by
 an agent is dispatched as that agent. An axis with no agent is dispatched as a fresh
 general-purpose subagent**, briefed with the axis's question as this table states it, the commit range, and the files that carry the standard. **An axis that applies and was not run is said,
 with the reason, in the record of the review.**
@@ -70,6 +70,14 @@ branch, with the message where the branch's work begins in each. Where that work
 the owner did not type, such as the agent's after a merge, the brief names the owner's last message
 before it and the number of that line, which `cargo klarch transcript search` prints. It is the one axis that can see whether the findings of the others were acted on, since
 their reports reach the session as messages of its transcript.
+
+**First, where the branch's work is a plan document assembled from a transcript, the transcript
+reviewer also runs alone, before every other axis**, and its repairs are committed and every item
+of its report has its outcome before they are dispatched: the assembly can drop a decision, an
+argument or a condition of a long discussion, which no other axis can see, since none reads the
+transcript, and run first its repairs reach the reviewers that judge the document. Its brief names
+the sessions the assembly read, as `skill@knowledge-architect-planning@plan-reviews` says. The last
+transcript review still runs, as above.
 
 **Find each session with `cargo klarch transcript list`, never by a session identifier**: after
 `/clear`, the harness keeps the earlier session's identifier in its paths. `--branch <branch>` lists
