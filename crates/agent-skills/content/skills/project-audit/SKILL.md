@@ -316,6 +316,9 @@ that growth before any repair of the pass is applied: an audit's lenses read the
 the findings of a pass have no bound, and the growth of their sum is a cost no rule ranks. Each pass's commit
 message also gives the corpus's word count before and after the pass, `wc -w` over the corpus's
 files.
+%% The word count is recorded for monitoring, beside the count of instructions that
+%% `design@agent-skills@instruction-count-reported-to-the-owner` argues: the word count recorded
+%% over none, which no goal ranks, is the owner's ranking.
 
 **The outcomes of this axis**, for a finding on the project's own text:
 
