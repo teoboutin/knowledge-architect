@@ -327,8 +327,9 @@ plans lands in that work, the test not applied, since the plan's review covered 
 decision the work does not need goes where the primer's section on what is met outside the task
 sends it.
 
-A decision the current work needs cannot land on a branch apart from that work, so the rival that
-moved its work to a branch of its own fails; only its plan document does. The code already written
+A decision the current work needs cannot be taken out of that work while the rest of the change goes
+on, so the rival that split the decision's work off fails; only the plan document that holds the
+decision goes on a branch of its own, merged before the work's branch moves onto it. The code already written
 stays on the work's branch, so moving the plan document to a branch of its own costs no work: the rival that moved the code written so far to a new branch after the plan
 would rebuild what exists, and the rival that kept the plan document on the work's branch would
 land it with its work, which `design@agent-skills@plan-merges-alone-before-its-work` excludes.
@@ -661,8 +662,8 @@ sessions a choice, and the owner reported that they usually read it three ways: 
 on the spec's branch; merging the spec after a second full review before the merge on top of the
 plan review; and merging it with the plan review read as the review before the merge,
 `rejected@agent-skills@plan-landed-with-its-work-or-alone`. The other single rule, every spec on
-its work's branch, fails on three facts. The owner reported writing plan documents for features not
-built yet, so that the work done meanwhile does not drift from them, which needs the document where
+its work's branch, fails on three facts. The owner reported that they regularly write plan documents for
+features not built yet, so that the work done meanwhile does not drift too much from them, which needs the document where
 every session reads it, on the main branch, and serves `goal@agents-work-without-drift`. A milestone
 document has no one branch of its work. And the work's first commit can change what the per-commit
 gate checks, below.
@@ -683,14 +684,18 @@ second branch shape to choose, which reads several ways as the rejected choice d
 
 **A merged plan document changes on its work's branch only by what the plan-execution skill writes
 there**: the answers of a design audit written in place, among them a change to the slices and the
-owner's ruling on a choice between shapes, the harvest, and the document's leaving. Any other
-change, a revision that a converged design session writes at a load-bearing gap of a design audit,
-or a spec split into a milestone once its work turns out to need several pull requests, goes on a
-branch of its own, reviewed and merged before the part of the work that rests on it; the work's
-branch is then moved onto the main branch that holds it. Such a change on the work's branch would
-bring back the choice between a checkpoint review and the review before the merge that the rule
-removes, and a design audit's answers do not need it, since the audit's own commit lists each
-answer with its gap and the decision it follows from, per `design@agent-skills@milestone-split-by-lifetime`.
+owner's ruling on a choice between shapes, the harvest, and the document's leaving. A revision of
+its decided design that a converged design session writes, at a load-bearing gap of a design audit,
+goes on a branch of its own, reviewed and merged before the part of the work that rests on it; the
+work's branch is then moved onto the main branch that holds it. On the work's branch it would bring
+back the choice between a checkpoint review and the review before the merge that the rule removes,
+and a design audit's answers do not need that review, since the audit's own commit lists each answer
+with its gap and the decision it follows from, per `design@agent-skills@milestone-split-by-lifetime`
+for a slice and `design@agent-skills@design-audit-checks-fit` for a spec. A spec split into a
+milestone, once its work turns out to need several pull requests, writes a milestone document, a
+plan document of its own, which the first paragraph sends to a branch of its own. A change that
+decides nothing, such as a typo, is a fix in a commit of its own, as the primer's section on what is
+met outside the task says.
 
 **Relies on:**
 
