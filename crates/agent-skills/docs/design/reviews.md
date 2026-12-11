@@ -440,8 +440,8 @@ removal has merged.
 
 ### No search of the corpus looks for a duplicate of a statement a diff adds to agent-facing text, and the audit's L10 finds one across texts `##reviewer-searches-no-corpus-for-an-added-statement`
 
-A statement a diff adds is searched for neither by the writer nor by the reviewer beyond the texts
-the diff touches, and by no command: a duplicate of an instruction of a text the diff does not
+A duplicate of a statement a diff adds is searched for neither by the writer nor by the reviewer
+beyond the texts the diff touches, and by no command: a duplicate of an instruction of a text the diff does not
 touch is left to L10, per `design@agent-skills@workflow-axis-lenses`. The rival, a search of the
 installed text for each added sentence's wording, by a command, by the writer or by the reviewer,
 loses on the tally of caught slips: of the seven slips against the admission standard that the
