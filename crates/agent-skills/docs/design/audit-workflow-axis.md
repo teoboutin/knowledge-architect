@@ -322,7 +322,8 @@ The count is of instructions, not of words. A bound on words loses on two facts:
 makes an instruction's intent clearer adds words and no instruction, and would need a ruling it
 decides nothing by; and the words a change adds are known only once the edit is written, where the
 instructions it adds are countable from its proposal. Each pass of the agentic-workflow axis still
-gives the corpus's word count before and after in its commit message, for monitoring.
+gives the corpus's word count before and after in its commit message, for monitoring: the word
+count recorded over none, which no goal ranks, is the owner's ranking.
 
 ### An audit's pass waits for the owner's word on its net growth of instructions, and no other activity holds its changes for that word `##audit-net-growth`
 
