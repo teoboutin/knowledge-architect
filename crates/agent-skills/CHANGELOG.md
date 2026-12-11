@@ -23,6 +23,12 @@ Versions with no category and no class: 0.1.0.
   apart, or in another order than they are applied. Run the agentic-workflow axis of the audit, the
   project-audit skill's section "The agentic-workflow axis", whose two new lenses read a project's
   text for them.
+- Workflow, patch: a Migration entry that names an audit, an axis of the project audit or the
+  review of the whole goal set, keeps a change on the design skill's bounded path: the pin move
+  answers it by the issue the setup skill opens, unless a gate fails or an installed instruction
+  cannot be followed on the existing record until the audit runs. The session that merges a pin
+  move names each owed audit's issue and proposes no default to run it next: the audit runs when
+  the owner schedules it.
 - Workflow, patch: the agent-facing-text reviewer reads whole each text a change touches, as a
   session loads it, judges each added or moved statement for its place there, and searches for the
   statements that rely on each one the change removes or moves. The agentic-workflow axis of the

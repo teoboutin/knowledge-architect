@@ -410,8 +410,9 @@ To move to another version:
    a register until it runs. An axis whose whole corpus is empty when the pin moves, such as the
    tripwire axis in a project that holds no tripwire, is neither run nor opened as an issue: the
    pin move's commit message names it, with the listing that shows its corpus empty. The session
-   that merges the pin move puts each owed audit or review
-   to the owner in the message that reports the merge, its default to run it next. Such a Migration
+   that merges the pin move names each such issue in the message that reports the merge, and the
+   audit or review runs when the owner schedules it: until then the project's record keeps working
+   under the installed text. Such a Migration
    entry changes the rules the project's existing record must meet, and the audit brings that record
    to them.
 

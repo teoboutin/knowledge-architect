@@ -18,7 +18,16 @@ all three hold:
    choice of its own, and none gains a new kind of thing to rely on. A mechanical migration, in which
    every edit a dependent must make follows from the change alone and leaves it no choice, keeps the
    work bounded, even where it breaks the build. A new member of a kind the Component's README or
-   design home already lists is no new kind.
+   design home already lists is no new kind. A Migration entry that names an audit section is a
+   mechanical migration: the pin move's one edit is the issue that holds the owed audit until the
+   owner schedules it, per `design@agent-skills@audit-triggers`, and the project's record keeps
+   working under the installed text meanwhile. Where a gate fails, or an installed instruction
+   cannot be followed on the project's existing record, until the audit runs, the project adapts
+   at the pin move, as the record of a consumer scope does under
+   `design@agent-skills@consumer-scope-met-at-pin-move`. The rival, any change whose Migration
+   entry names an audit taking the full path, sends every change of a rule recorded content must
+   meet through a plan document, though the change leaves the audit's choices to the consuming
+   project, which makes them on its own schedule, not at the pin move.
 3. **One branch.** The work fits one branch and one pull request, since decided design not yet
    built needs a plan document as its home across branches, per
    `design@agent-skills@design-home-is-built-intent`.

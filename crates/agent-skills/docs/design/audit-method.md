@@ -475,12 +475,22 @@ title, verbatim: an audit axis's section of `skill@knowledge-architect-project-a
 goal-setting skill's review of the whole goal set,
 `skill@knowledge-architect-goal-setting@whole-set-review`, per
 `design@knowledge-architect@changelog-entries`. `skill@knowledge-architect-setup@moving-the-pin`
-lists each Migration entry that names such a section and runs each in a branch of its own once the
-pin move has merged, but an axis whose whole corpus is empty, which would read nothing; `skill@knowledge-architect-setup@existing-documentation` runs the
+lists each Migration entry that names such a section and opens an issue for each, which holds the
+owed audit until the owner schedules it, each run in a branch of its own once the pin move has
+merged, but an axis whose whole corpus is empty, which would read nothing; `skill@knowledge-architect-setup@existing-documentation` runs the
 design-record axis at the end of the work that moves a project's documents into the homes. Each
 occasion is one whose own work needs the record read under the rules. The rival, a periodic audit,
 has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for
 one.
+
+The owed audit waits for the owner's schedule, and the pin move does not run it: until it runs, the
+project's record keeps working under the installed text, and a pass of an axis is work of its own,
+beside the pin move's mechanical migrations. The owner reported that adopting projects never run
+such an audit at the pin move, and hold it in an issue run at the owner's discretion; two of them
+show it, `path@elsewhere@thaum/docs/open-issues/agentic-workflow-audit-owed.md`, owed since 0.8.0
+at a pin of 0.11.0, and `path@elsewhere@ventus/docs/open-issues/tripwire-audit-after-0-11.md`. The
+rival, a default to run the audit next, put to the owner when the pin move merges, schedules work
+whose need only the project's owner weighs.
 
 A change under which every record that met the old rules still meets the new ones names no section,
 since an audit at the pin move would find nothing to bring into line; any other change of those
