@@ -336,6 +336,12 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a Migration entry that names an audit, an axis of the project audit or the
+  review of the whole goal set, keeps a change on the design skill's bounded path: the pin move
+  answers it by the issue the setup skill opens, unless a gate fails or an installed instruction
+  cannot be followed on the existing record until the audit runs. The session that merges a pin
+  move names each owed audit's issue and proposes no default to run it next: the audit runs when
+  the owner schedules it.
 - patch: the agent-facing-text reviewer reads whole each text a change touches, as a
   session loads it, judges each added or moved statement for its place there, and searches for the
   statements that rely on each one the change removes or moves. The agentic-workflow axis of the

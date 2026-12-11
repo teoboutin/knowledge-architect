@@ -220,6 +220,11 @@ bounded path, when all three hold:
      wildcard arm absorbs or that falls into an existing path. An enum variant the dependent must
      decide how to handle, a new event kind its exhaustive `match` has to act on, is a new kind: the
      dependent adapts.
+   - A **Migration entry that names an audit**, an axis of the project audit or the review of the
+     whole goal set, is a mechanical migration: the pin move answers it by the issue
+     `skill@knowledge-architect-setup@moving-the-pin` opens, and the audit runs when the owner
+     schedules it. It makes the dependent adapt only where, until the audit runs, a gate fails or
+     an installed instruction cannot be followed on the project's existing record.
    - A new member of a kind the Component's README or design home already lists is no new kind: an
      option of an existing command, a supported platform, a displayed field.
 3. **One branch.** The work fits one branch and one pull request. Work that needs more than one

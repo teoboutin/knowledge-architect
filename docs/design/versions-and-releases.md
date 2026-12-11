@@ -181,7 +181,8 @@ three tests, and its category names that test:
   record that met the old rules still meets the new ones, and a change to the default criteria of a
   Component, per `design@agent-skills@audit-triggers`. It cites none, since a changelog holds
   no reference, per `design@knowledge-architect@changelogs-hold-no-citation`, and the move of the pin
-  lists each entry that names such a section and runs it. Why the title is verbatim, and why
+  lists each entry that names such a section and opens an issue that holds the audit until the
+  owner schedules it. Why the title is verbatim, and why
   neither a category nor a field of its own carries the trigger, is
   `design@agent-skills@audit-triggers`.
   A change to where a consumer finds the entries it must act on is an entry, in the changelogs
