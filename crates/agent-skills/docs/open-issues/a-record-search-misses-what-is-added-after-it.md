@@ -84,7 +84,8 @@ part of the work added after the search ran, with no search of its own:
   thaum, on what its invariant checks read, made false by a check the slice's design audit added to
   the slice after the audit's search; the code-claims reviewer found it.
 - The standing answer of 2026-11-16-knowledge-architect-committed-transcripts-klarch-workflow:
-  `design@agent-skills@plan-landing-is-not-tied-to-its-work` and
+  the head on a plan document's landing, then `plan-landing-is-not-tied-to-its-work`, now
+  `design@agent-skills@plan-merges-alone-before-its-work`, and
   `design@agent-skills@pre-harvest-conformance`. The search had read the draft of an in-change
   commit message, and the spec, written after it, bore on both; the spec's design-conformance
   review found them.

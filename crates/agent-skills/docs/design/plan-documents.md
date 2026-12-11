@@ -311,12 +311,11 @@ classification, and the work moves to the full path:
 - the decision gets a record search of its own, per
   `design@agent-skills@record-searched-before-the-work`;
 - a plan document is written for the whole work, the decision included, a spec or a milestone as
-  the planning skill says, the current branch carrying it or its first slice, and it goes through
-  the plan reviews before the rest is built;
-- where the commits already on the branch change what the per-commit gate checks, the plan document
-  goes on a branch of its own from the main branch, is reviewed and merged, and the work's branch is
-  rebased onto it, per `design@agent-skills@plan-landing-is-not-tied-to-its-work`; otherwise it is
-  committed on the same branch, and the code already written stays there;
+  the planning skill says, and goes through the plan reviews before the rest is built;
+- the plan document goes on a branch of its own from the main branch, is reviewed and merged, and
+  the work's branch, which keeps the code already written and carries the work or its first slice,
+  is moved onto the main branch that holds it, per
+  `design@agent-skills@plan-merges-alone-before-its-work`;
 - the plan document lists the heads the branch's commits already touched, with those its remaining
   work will touch, and conforms them per `design@agent-skills@pre-harvest-conformance`;
 - it gets no separate design audit when the work continues in the session that wrote it; otherwise
@@ -328,15 +327,15 @@ plans lands in that work, the test not applied, since the plan's review covered 
 decision the work does not need goes where the primer's section on what is met outside the task
 sends it.
 
-A decision the current work needs cannot land on a branch apart from that work, so the rival that
-moved it to a branch of its own fails. A spec always written on the same branch fails where the work
-no longer fits one branch, which takes a milestone, or where the branch's commits change what the
-per-commit gate checks, since such a commit cannot precede its plan document.
+The code already written stays on the work's branch, so moving the plan document to a branch of its
+own costs no work: the rival that moved the code written so far to a new branch after the plan
+would rebuild what exists, and the rival that kept the plan document on the work's branch would
+land it with its work, which `design@agent-skills@plan-merges-alone-before-its-work` excludes.
 
 **Relies on:**
 
 - `design@agent-skills@bounded-path-in-design`
-- `design@agent-skills@plan-landing-is-not-tied-to-its-work`
+- `design@agent-skills@plan-merges-alone-before-its-work`
 - `design@agent-skills@pre-harvest-conformance`
 
 ### On the full path the planning skill writes the draft the record search reads and the plan document, and the design skill writes no plan document `##design-hands-off-to-planning`
@@ -644,36 +643,53 @@ repair apart from what it repairs. Its premise is the owner's report: agents kep
 edits, often losing commits, and recovering them from the reflog was itself painful; the owner
 reported that once worked methods and tools for history edits ship, this premise no longer holds.
 
-### A plan document's landing is not tied to its work's, except before work that changes what the per-commit gate checks `##plan-landing-is-not-tied-to-its-work`
+### A plan document merges on a branch of its own before any of its work, and its review is the review before that merge `##plan-merges-alone-before-its-work`
 
-A plan document, a spec or a milestone document, is merged to the main branch in a pull request of
-its own or with its work, whatever the time of its work. An owner
-plans a feature that will not be built yet so that the work done meanwhile does not drift from it,
-which needs the document where every session reads it, on the main branch; that serves
-`goal@agents-work-without-drift`. What "spec" and "milestone" measure is the
-work, one pull request or several, not where the document lands. The document leaves when its work
-lands, per `design@agent-skills@spec-or-milestone-leaves-at-landing`.
+A plan document, a spec or a milestone document, is committed on a branch that holds nothing else,
+and is merged to the main branch before any of its work begins. Its review is the review before
+that branch's merge: every axis of the review skill's table whose condition holds, among them the
+four the planning skill adds. The work, a spec's or a milestone's first slice, begins on a branch
+of its own once the document is merged.
 
-The owner's intent: "It regularly happens that I will prepare a spec/design for a feature that I
-won't be implementing right now, just to ensure that the intermediate tasks I will perform do not
-get misaligned too much with that planned feature. Anyway, what I mean is that writing plan
-document should not be constrained with when its implementation work happens." Asked whether it
-records the owner's intent, the owner answered: "Q1 yes".
+One rule leaves no choice to a session, which `design@agent-skills@no-two-installed-instructions-contradict`
+asks of the installed text. The rival that let a plan document land with its work or alone,
+whatever the time of its work, made sessions choose a path, and they chose three ways: building the
+work on the spec's branch; merging the spec after a second full review before the merge on top of
+the plan review; and merging it with the plan review read as the review before the merge,
+`rejected@agent-skills@plan-landed-with-its-work-or-alone`. A plan document on the main branch also
+keeps the work done meanwhile from drifting from it, which serves `goal@agents-work-without-drift`,
+and is never constrained by when its work happens: the rule asks only that it merge first.
 
-The one exception: a plan document lands before any work that changes what the project's
-per-commit gate checks. The per-commit gate judges each commit of a branch, its tree and its
-message, with the checker at the branch's tip, per `design@check@every-commit-judged-by-the-tip-checker`.
-On one branch, that gate as the work's first commit changes it would judge the
-commit that added the document, whose tree predates the change, and refuse it. A change that only a
-check of the working tree sees, such as installed text that the checker compares on the working
-tree alone, leaves the per-commit gate unchanged and is outside this exception. Keeping both on one branch would force
-the fix the owner called absurd: the plan document committed after the work it plans. So that work
-begins on a branch of its own, after the document is merged. This holds for a spec as for a milestone document, whose slice
-that changes what the per-commit gate checks is the one this exception meets.
+The rule also meets the per-commit gate. That gate judges each commit of a branch, its tree and its
+message, with the checker at the branch's tip, per `design@check@every-commit-judged-by-the-tip-checker`,
+so on one branch a first commit of the work that changes what the gate checks would have it judge
+the commit that added the document, whose tree predates the change, and refuse it. A plan document
+merged first is on the main branch before any such commit exists.
+
+**A default awaiting the owner does not stop the work.** The plan's branch merges once the owner
+has ruled on every default it lists, per `design@agent-skills@default-ruled-before-merge`. Meanwhile
+its work may begin on a branch cut from the plan branch's head, and once the plan has merged, that
+branch is moved onto the main branch with the commit it was cut from as its base, by the rebase of
+`design@history@fold-and-rebase-are-modes`, which then replays the work's commits alone; the plan
+branch's later head, rebased or repaired after the cut, is no ancestor of the work's branch. A
+work that waited for the rulings would interrupt the work, which
+`design@agent-skills@default-ruled-before-merge` rejects on `goal@agents-work-without-drift`, and a
+plan merged with its defaults unruled would put on the main branch a choice the owner has not made,
+against `goal@the-owner-decides`.
+
+**A converged design session that revises a plan document after its merge**, at a load-bearing gap
+of a design audit, writes the revision on a branch of its own as well, reviewed and merged before
+the part of the work that rests on it; the work's branch is then moved onto the main branch that
+holds it. An answer of a design audit applied in place, and the owner's ruling on a choice between
+shapes, are no revision: they land on the work's branch, per
+`design@agent-skills@design-audit-checks-fit`. A revision on the work's branch would bring back the
+choice between a checkpoint review and the review before the merge that the rule removes.
 
 **Relies on:**
 
 - `design@check@every-commit-judged-by-the-tip-checker`
+- `design@agent-skills@default-ruled-before-merge`
+- `design@agent-skills@no-two-installed-instructions-contradict`
 
 ### Undesigned work is an issue `##undesigned-work-is-an-issue`
 

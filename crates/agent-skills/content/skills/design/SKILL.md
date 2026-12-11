@@ -190,15 +190,15 @@ that merely reads it.
   keeps it on the bounded path:
   - the decision gets a record search of its own, as loop step 1 says;
   - a plan document is written for the whole work, the decision included, a spec or a milestone as
-    `skill@knowledge-architect-planning@spec-or-milestone` says, the current branch carrying it or
-    its first slice, and it goes through the plan reviews before the rest is built;
+    `skill@knowledge-architect-planning@spec-or-milestone` says, and it goes through the plan
+    reviews before the rest is built;
 %% The rebase by `move-commits --onto`: `design@history@fold-and-rebase-are-modes`.
-  - where the commits already on the branch change what the project's per-commit gate checks, the
-    plan document goes on a branch of its own from the main branch, is reviewed and merged, and the
-    work's branch is moved onto the main branch that holds it, by
+  - the plan document goes on a branch of its own from the main branch, is reviewed and merged, as
+    every plan document is, per `skill@knowledge-architect-planning@plan-reviews`; the work's
+    branch, which keeps the code already written and carries the work or its first slice, is then
+    moved onto the main branch that holds it, by
     `{{command}} history move-commits --onto <the main branch>`, its plan run then `--apply`, as
-    `primer@branch-commits` runs a fold; otherwise it is committed on the same branch, and the code
-    already written stays there;
+    `primer@branch-commits` runs a fold;
   - the plan document lists the heads the branch's commits already touched, with those its
     remaining work will touch, and conforms them as
     `skill@knowledge-architect-planning@cutting-steps-and-slices` says, since the work is then

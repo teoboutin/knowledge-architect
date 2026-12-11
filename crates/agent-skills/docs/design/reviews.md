@@ -144,6 +144,18 @@ that adds, removes or reverses a design head is reviewed by the decision-record 
 the review ends with that review's repairs; any other is reviewed by no axis again, so the review
 ends, per `design@agent-skills@only-a-head-changing-repair-is-reviewed-again`.
 
+**On a branch whose work is a plan document assembled from a transcript, the transcript reviewer
+also runs first, alone, before the other axes**, its repairs committed before they are dispatched.
+The assembly turns a discussion and its grounding, often long, into the document, and a missing
+decision, argument or condition there is the defect that the other axes cannot see, since none of
+them reads the transcript. Run first, its repairs reach the cold-implementer, code-claims and
+design-conformance reviewers, who then judge the restored content; run in their batch, its repairs
+would be read by the last transcript review alone. The first run reads no answer of the owner to
+the other axes' items, since none exists yet, so it cannot report one as missing. The last run
+still reads whether every finding was acted on. The branch holds only the plan document, per
+`design@agent-skills@plan-merges-alone-before-its-work`, so no earlier review of it exists to
+hold the first run.
+
 ### The last transcript review's repairs land as additional commits, as many as their kinds need `##transcript-review-repairs-are-additional-commits`
 
 The repairs of the last transcript review before a merge land as additional commits, as many as

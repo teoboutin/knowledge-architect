@@ -1169,3 +1169,11 @@ audits, about 35% of the words for 5 of 142. Of the 16 acts, six were real corre
 critical, in the session's reading of each: the session ranked their rework below the reading of
 every neighbour, which no goal ranks.
 The counts and the script are in the message of the commit "[agent-skills, query, cli] The record search is run by the session, with one seed reviewer and a workflow of one step".
+
+### A plan document landed with its work or on a branch of its own, chosen per case `##plan-landed-with-its-work-or-alone`
+
+`live`. The owner reported that sessions read the choice three ways: they built the work on the
+spec's branch; they merged the spec alone after a second full review on top of its plan review; or
+they merged it alone with the plan review read as the review before the merge. The second runs a
+whole review that adds no axis the plan's review had not run. The choice also asked the session to
+tell, before choosing, whether the work's first commit changes what the per-commit gate checks.
