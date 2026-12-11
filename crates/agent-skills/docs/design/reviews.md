@@ -152,7 +152,9 @@ The assembly turns a discussion and its grounding, often long, into the document
 decision, argument or condition there is the defect that the other axes cannot see, since none of
 them reads the transcript. Run first, its repairs reach the cold-implementer, code-claims and
 design-conformance reviewers, who then judge the restored content; run in their batch, its repairs
-would be read by the last transcript review alone. The first run reads no answer of the owner to
+would be read by the last transcript review alone. First alone over in the batch: the session ranked
+the other axes' reading of the restored content above one more serial wait, of one reviewer's
+duration, which no goal ranks; both shapes dispatch two transcript reviews. The first run reads no answer of the owner to
 the other axes' items, since none exists yet, so it cannot report one as missing. The last run
 still reads whether every finding was acted on. The branch holds only the plan document, per
 `design@agent-skills@plan-merges-alone-before-its-work`, so no earlier review of it exists to
