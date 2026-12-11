@@ -294,13 +294,15 @@ counted from the commit that writes this line.
 ## Guarding `design@agent-skills@reviewer-reads-touched-texts-whole`: the agent-facing-text reviewer, reading each touched text whole, catches the statements placed against the shape of a change `##the-reviewer-passes-a-statement-placed-against-the-shape-of-a-change`
 
 The decision has the reviewer read whole each text a diff changes, on the premise that a review at
-that scale catches a statement kept for an unneeded one, an instruction away from its moment and a
-group split apart, kinds of `design@agent-skills@root-cause-repair`, in the text the branch
-touched. A miss passes the review, and its text merges.
+that scale catches two homes for one moment inside one text, a statement kept for an unneeded one,
+an instruction away from its moment and a group split apart, kinds of
+`design@agent-skills@root-cause-repair`, in the text the branch touched. A miss passes the review,
+and its text merges.
 
 **Fires when:** an audit report of the agentic-workflow axis holds a confirmed finding of one of
-those three kinds on a statement that a branch merged after the commit that writes this line added
-or moved, in a text that the branch's diff changed.
+those four kinds, both homes of two homes for one moment in that text, on a statement that a branch
+merged after the commit that writes this line added or moved, in a text that the branch's diff
+changed.
 **Response:** reopen `design@agent-skills@reviewer-reads-touched-texts-whole` on how the reviewer reads a
 touched text, with the instance.
 **Re-entry:** the session's verification of each pass of the agentic-workflow axis.

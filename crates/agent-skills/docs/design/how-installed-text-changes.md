@@ -280,8 +280,8 @@ agent-facing text, a repair of a finding being one case: before writing, the wri
 section the change writes into and each section it moves text from or to, and looks there for the
 kinds of cause of `design@agent-skills@root-cause-repair`. Each change counts the instructions it
 adds and removes, per `design@agent-skills@instruction-count-reported-to-the-owner`, and names its
-nearest rival, per `design@agent-skills@repair-names-its-nearest-rival`. The review reads at the
-same scale, per `design@agent-skills@reviewer-reads-touched-texts-whole`, and the audit over the
+nearest rival, per `design@agent-skills@change-names-its-nearest-rival`. The review reads each
+touched text whole, per `design@agent-skills@reviewer-reads-touched-texts-whole`, and the audit the
 whole corpus, by its lenses L10 and L11, per `design@agent-skills@workflow-axis-lenses`.
 
 The mechanism it answers: a writer and a reviewer that judge the statements of a diff judge none of
@@ -299,19 +299,17 @@ raises it, whether instructions are ordered and grouped as they are applied. An 
 costs every session that loads it, as `design@agent-skills@context-cost-of-agent-text` counts; the
 owner reported that each misplaced instruction is a chance that a session does not follow it.
 
-The nearest rival, the shape bound to the repair of a finding alone, loses on an instance read
-in the tree: the design skill's section on bounded work holds "The loop runs as long as it needs,
-threads and rounds unbounded", a duplicate of its section on decision authority, which the need
-test already forbids, and which merged past the review of the diff that wrote it. A text grows
-outside the audit, in the changes that add to it, so a shape that binds the audit's repairs alone
-binds none of the growth; `goal@only-needed-instructions` bounds every instruction, wherever it is
-written. The rival of a separate test of arrangement beside the kinds of cause loses on
-`design@agent-skills@admission-rules-home`: the existing kinds already concern placement, two homes
-for one moment and an instruction moved to the text loaded at its moment, so two parts would give
-one subject two homes. The rival of a second, generic rule in the installed text on a block that two
-texts apply whole loses the same way: `primer@where-knowledge-goes` already delivers a directive
-longer than one sentence by a pointer to its home read whole, and this repository's realisation of
-that, a fragment, is `design@agent-skills@shared-text-fragment`.
+The nearest rival, the shape bound to the repair of a finding alone, loses on an instance read in
+the tree: the design skill's section on bounded work holds "The loop runs as long as it needs,
+threads and rounds unbounded", a duplicate of its section on decision authority, which the need test
+already forbids, and which merged past the review of the diff that wrote it,
+`issue@agent-skills@the-design-skill-states-its-paths-and-its-search-apart-from-where-they-apply`. A
+text grows outside the audit, in the changes that add to it, so a shape that binds the audit's
+repairs alone binds none of the growth; `goal@only-needed-instructions` bounds every instruction,
+wherever it is written. The rival of a separate test of arrangement beside the kinds of cause loses
+on `design@agent-skills@admission-rules-home`: the existing kind two homes for one moment, and the
+repair that moves an instruction to the text loaded at its moment, already concern placement, so two
+parts would give one subject two homes.
 
 **Relies on:**
 

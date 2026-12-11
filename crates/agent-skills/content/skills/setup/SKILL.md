@@ -395,7 +395,9 @@ Setting up stops at a conformant structure, the goals, and that issue.
 
 ## Moving the pin {{slug:moving-the-pin}}
 
-%% Step 2 lists the sections a Migration entry names, and step 5 runs them, per `design@agent-skills@audit-triggers`.
+%% Step 2 lists the sections a Migration entry names, and step 5 holds them until the owner
+%% schedules them, per `design@agent-skills@audit-triggers` and
+%% `design@agent-skills@owed-audit-waits-for-the-owner-s-schedule`.
 To move to another version:
 
 1. Edit the pin: the three versions in the maintenance crate's `Cargo.toml`, the checker's, the
@@ -426,19 +428,20 @@ To move to another version:
    gates command of `skill@knowledge-architect-setup@setup-gates`, and commit the pin, the installed files and the repairs together, ordered on
    the branch as `primer@branch-commits` says. A new version can change what a command prints,
    which only the tests see.
-5. For each axis that step 2 listed, run it under `skill@knowledge-architect-project-audit`, and
-   for the review of the whole goal set, run it under `skill@knowledge-architect-goal-setting`, each in a
-   branch of its own started from the main branch once the pin move has merged into it, so that
-   the audit's range holds the audit's work alone. The pin move's branch opens one `todo` issue per
-   axis or review listed, in the root Component, which the commit of that audit or review closes, so the owed audit or review is held by
-   a register until it runs. An axis whose whole corpus is empty when the pin moves, such as the
-   tripwire axis in a project that holds no tripwire, is neither run nor opened as an issue: the
-   pin move's commit message names it, with the listing that shows its corpus empty. The session
-   that merges the pin move names each such issue in the message that reports the merge, and the
-   audit or review runs when the owner schedules it: until then the project's record keeps working
-   under the installed text. Such a Migration
-   entry changes the rules the project's existing record must meet, and the audit brings that record
-   to them.
+5. For each axis that step 2 listed, and for the review of the whole goal set, the pin move's branch
+   opens one `todo` issue, in the root Component, which the commit of that audit or review closes,
+   so the owed audit or review is held by a register until it runs. It runs when the owner schedules
+   it, an axis under `skill@knowledge-architect-project-audit` and the review under
+   `skill@knowledge-architect-goal-setting`, each in a branch of its own started from the main
+   branch once the pin move has merged into it, so that the audit's range holds the audit's work
+   alone: until then the project's record keeps working under the installed text, since the pin move
+   makes every other change its Migration entries name. An axis whose whole corpus is empty when the
+   pin moves, such as the tripwire axis in a project that holds no tripwire, is neither run nor
+   opened as an issue: the pin move's commit message names it, with the listing that shows its
+   corpus empty. The session that merges the pin move asks the owner, in the message that reports
+   the merge, whether to run each owed audit or review next, naming its issue, and offers no
+   default. Such a Migration entry changes the rules the project's existing record must meet, and
+   the audit brings that record to them.
 
 ## In a Rust project {{slug:rust-project}}
 

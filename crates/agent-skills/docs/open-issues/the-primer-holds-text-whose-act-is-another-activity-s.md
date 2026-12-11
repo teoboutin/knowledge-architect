@@ -66,6 +66,7 @@ act applies it, rewriting the head, or records why the primer keeps it; then thi
 
 ### Re-entry point
 
-The next change to `primer@checker-model`, `primer@design-heads` or `primer@installed-skills`, or
-the next pass of the agentic-workflow axis, whose lens L10 walks each of these subjects across
-every text.
+The next design discussion that changes `design@agent-skills@checker-model-in-primer`,
+`design@agent-skills@one-home-for-head-rules` or `design@agent-skills@settled-means-recorded`, which
+decide what the primer holds of these subjects, or the next pass of the agentic-workflow axis, whose
+lens L10 walks each of these subjects across every text.

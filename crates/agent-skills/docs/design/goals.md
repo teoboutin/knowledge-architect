@@ -72,8 +72,9 @@ intent clearer to a later reader of the goal, which holds of a direction and not
 
 The goal-setting skill runs at setup, when the owner states, rewords or abandons
 a purpose, when a decision conflicts with a goal and the primer's rule sends the conflict to the
-owner, and for the review of the whole goal set, on the owner's request or at a pin move across a
-version whose Migration entry names it, per `design@agent-skills@goal-set-review-in-goal-setting`.
+owner, and for the review of the whole goal set, on the owner's request, the review a pin move owes
+across a version whose Migration entry names it included, per
+`design@agent-skills@goal-set-review-in-goal-setting`.
 An agent never edits a goal outside it, since a goal binds outright where a decision binds as a
 presumption, per `goal@the-owner-decides`.
 
@@ -618,17 +619,19 @@ serves `goal@the-owner-decides`.
 ### The review of the whole goal set runs inside goal-setting, by the goal reviewer, not as an axis of the project audit `##goal-set-review-in-goal-setting`
 
 `skill@knowledge-architect-goal-setting@whole-set-review` reviews every goal of a project, on the
-owner's request and at a pin move across a version whose Migration entry names it. It follows
+owner's request, and the owner schedules the review that a pin move across a version whose Migration
+entry names it owes, per `design@agent-skills@owed-audit-waits-for-the-owner-s-schedule`. It follows
 goal-setting's methodology, a fresh reviewer and goals ruled by the owner, since the owner rules on
 every goal before it merges, so an audit's split between repairs that merge on the session's word
-and items put to the owner has nothing to split. The owner argued that an activity is its methodology, not the scope of what it
-reads: two activities that follow different methodologies are two, and are not bundled in one skill,
-per `design@agent-skills@one-skill-per-activity`. The review shares means with the audit, rounds of
-fresh reviewers, a committed record and a stop on a count, per
-`design@agent-skills@whole-set-rounds`; its methodology stays goal-setting's because no goal
+and items put to the owner has nothing to split. The owner argued that an activity is its
+methodology, not the scope of what it reads: two activities that follow different methodologies are
+two, and are not bundled in one skill, per `design@agent-skills@one-skill-per-activity`. The review
+shares means with the audit, rounds of fresh reviewers, a committed record and a stop on a count,
+per `design@agent-skills@whole-set-rounds`; its methodology stays goal-setting's because no goal
 merges from the review on the session's word: the owner rules on every goal of the set before the
-branch merges, where an audit's settled repairs merge on the session's word. That argument defeats the rival, a fourth axis of the
-project audit with its saved workflow, `rejected@agent-skills@goal-set-review-as-an-audit-axis`.
+branch merges, where an audit's settled repairs merge on the session's word. That argument defeats
+the rival, a fourth axis of the project audit with its saved workflow,
+`rejected@agent-skills@goal-set-review-as-an-audit-axis`.
 
 **Relies on:**
 

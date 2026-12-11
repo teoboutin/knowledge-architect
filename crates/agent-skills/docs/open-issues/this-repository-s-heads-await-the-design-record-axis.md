@@ -11,9 +11,8 @@ a ranking; and a head that cites a goal states, in one sentence beside the refer
 it derives from that goal. This repository pins the checker it builds, so no pin move opens the
 audit that re-grounds its heads: several still name the owner's intent, or the removed fourth entry
 test, as their ground, and many cite a goal with no constraint stated beside the reference. The
-same pass judges the older debts of four heads that the design-record auditor found at the design
-audit of the slice "the rule in the installed text" of the milestone of the consumer interface,
-which that slice reads and does not touch, so it owes them nothing; and the `rejected` entries that
+same pass judges the older debts of the heads named here, which the change that found each read and
+did not touch, so it owes them nothing; and the `rejected` entries that
 earned their place by entry test 1 on an interface between crates that the rule of the consumer
 interface makes internal.
 
@@ -36,8 +35,9 @@ test that a slug and a title stay aligned with the full scope of the decision. A
 grew by a clause that does not narrow what the title admits may then be shortened, each as a change
 of its head's wording.
 
-The older debts of four heads, found by the design-record auditor at the design audit of the slice
-"the rule in the installed text", each read and not touched by that slice:
+The older debts of these heads, the first four found by the design-record auditor at the design
+audit of the slice "the rule in the installed text" of the milestone of the consumer interface, each
+read and not touched by that slice, and the others by the reviewer each names:
 
 - `design@agent-skills@goal-standard-rules`:
   - its measurement, "In rootpoint's goal history, 9 changes over 7 commits, which
@@ -75,6 +75,13 @@ The older debts of four heads, found by the design-record auditor at the design 
   axis's row against an axis of the agent-configuration skill, and the machine-local file judged as
   a diff against a scratch copy, against the axis reading the file whole at every review, whose
   rivals lose on different premises.
+- `design@agent-skills@audit-triggers`, found by the decision-record reviewer of the branch that
+  cut `design@agent-skills@owed-audit-waits-for-the-owner-s-schedule` out of it: a bundle of four
+  choices whose rivals lose on different premises, the occasion against a period, the Migration
+  entry naming a section for any change of the rules against an exception for a change no recorded
+  content fails, no section for a change to the default criteria of a Component against the
+  design-record axis, and the section's title verbatim against a category or a structured field of
+  the entry.
 
 Five heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
 2026-12-06, state no entry test, and a reading of each finds at best a weak pass, named beside it, against

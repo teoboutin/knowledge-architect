@@ -476,21 +476,13 @@ goal-setting skill's review of the whole goal set,
 `skill@knowledge-architect-goal-setting@whole-set-review`, per
 `design@knowledge-architect@changelog-entries`. `skill@knowledge-architect-setup@moving-the-pin`
 lists each Migration entry that names such a section and opens an issue for each, which holds the
-owed audit until the owner schedules it, each run in a branch of its own once the pin move has
-merged, but an axis whose whole corpus is empty, which would read nothing; `skill@knowledge-architect-setup@existing-documentation` runs the
+owed audit until the owner schedules it, per
+`design@agent-skills@owed-audit-waits-for-the-owner-s-schedule`, but an axis whose whole corpus is
+empty, which would read nothing; `skill@knowledge-architect-setup@existing-documentation` runs the
 design-record axis at the end of the work that moves a project's documents into the homes. Each
 occasion is one whose own work needs the record read under the rules. The rival, a periodic audit,
 has no evidence for a period, and `design@agent-skills@behaviour-additions-need-real-use` asks for
 one.
-
-The owed audit waits for the owner's schedule, and the pin move does not run it: until it runs, the
-project's record keeps working under the installed text, and a pass of an axis is work of its own,
-beside the pin move's mechanical migrations. The owner reported that adopting projects never run
-such an audit at the pin move, and hold it in an issue run at the owner's discretion; two of them
-show it, `path@elsewhere@thaum/docs/open-issues/agentic-workflow-audit-owed.md`, owed since 0.8.0
-at a pin of 0.11.0, and `path@elsewhere@ventus/docs/open-issues/tripwire-audit-after-0-11.md`. The
-rival, a default to run the audit next, put to the owner when the pin move merges, schedules work
-whose need only the project's owner weighs.
 
 A change under which every record that met the old rules still meets the new ones names no section,
 since an audit at the pin move would find nothing to bring into line; any other change of those
@@ -526,6 +518,37 @@ this repository: the grammar of an entry is compiled into the checker for every 
 
 - `design@agent-skills@behaviour-additions-need-real-use`
 - `design@knowledge-architect@changelogs-hold-no-citation`
+
+### An owed audit waits in its issue for the owner's schedule, and the session that merges the pin move asks whether to run it, with no default `##owed-audit-waits-for-the-owner-s-schedule`
+
+The pin move opens one issue for each audit or review a Migration entry owes, per
+`design@agent-skills@audit-triggers`, and runs none of them; each runs when the owner schedules it,
+in a branch of its own started from the main branch once the pin move has merged, and the session
+that merges the pin move asks the owner, in the message that reports the merge, whether to run each
+one next, naming its issue, with no default. Until an audit runs, the project's record keeps working
+under the installed text, since the pin move makes every other change its Migration entries name,
+and a pass of an axis is work of its own, beside the pin move's mechanical migrations.
+
+The owner reported that adopting projects never run such an audit at the pin move, and hold it in
+an issue run at the owner's discretion. Thaum shows it,
+`path@elsewhere@thaum/docs/open-issues/agentic-workflow-audit-owed.md`, owed since 0.8.0 at a pin of
+0.11.0; ventus holds such an issue,
+`path@elsewhere@ventus/docs/open-issues/tripwire-audit-after-0-11.md`, for an axis whose corpus
+there is empty. The owner also reported, in thaum, that the pin move should have asked to run the
+owed tripwire audit: a merge that names no owed audit leaves it to a reading of the issue list that
+no occasion schedules.
+
+Two rivals lose. The pin move running the audit puts a pass of an axis, work of its own, inside a
+change of mechanical migrations, at a moment the project's record needs no audit to keep working.
+The question put with a default to run the audit next,
+`rejected@agent-skills@owed-audit-offered-with-a-default`, schedules the audit against the owner's
+schedule: a default put to the owner is built unless the owner stops it, per
+`primer@question-authority`, so an owner who does not answer gets the audit run next, while only the
+owner weighs when the project needs it.
+
+**Relies on:**
+
+- `design@agent-skills@audit-triggers`
 
 ### Each audit axis has an installed agent of its own, which carries the axis's standard `##audit-agent-per-axis`
 
