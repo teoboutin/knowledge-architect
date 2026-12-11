@@ -1293,7 +1293,7 @@ fn a_run_killed_while_planning_its_patch_leaves_its_scratch_in_the_claim_alone()
             e.as_ref()
                 .expect("an entry")
                 .path()
-                .join("manifest")
+                .join("tree/manifest")
                 .is_file()
         })
         .count();
