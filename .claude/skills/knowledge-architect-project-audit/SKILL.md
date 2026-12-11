@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-project-audit
-description: MUST use when the owner asks to audit one aspect of the whole project rather than the work of one branch; when a pin move crosses a version whose changelog has a Migration entry naming an axis's section of this skill by its title; and when an adopting project's existing documents have been moved into the workflow's homes. Covers what a project audit is, its method (an axis's saved workflow, whose one run per pass delivers a report the session verifies; then one list for the owner, the application, the re-check, the review), the outcome of each kind of finding, where the record of an audit goes, and one section per axis: the design-record axis, which re-applies the rules on design heads and rejected designs to every entry, the agentic-workflow axis, which reads every instruction the harness delivers as one whole for instructions a session cannot follow and statements no act needs, and the tripwire axis, which brings every tripwire to the standard on what earns one and gives each a horizon.
+description: MUST use when the owner asks to audit one aspect of the whole project rather than the work of one branch; when a pin move crosses a version whose changelog has a Migration entry naming an axis's section of this skill by its title; and when an adopting project's existing documents have been moved into the workflow's homes. Covers what a project audit is, its method (an axis's saved workflow, whose one run per pass delivers a report the session verifies; then one list for the owner, the application, the re-check, the review), the outcome of each kind of finding, where the record of an audit goes, and one section per axis: the design-record axis, which re-applies the rules on design heads and rejected designs to every entry, the agentic-workflow axis, which reads every instruction the harness delivers as one whole for instructions a session cannot follow, statements no act needs and statements placed against the shape of a change, and the tripwire axis, which brings every tripwire to the standard on what earns one and gives each a horizon.
 ---
 
 # Auditing a project
@@ -250,7 +250,8 @@ obey, so every agent reads the whole corpus.
 **The rules**: a session can follow every instruction, and needs every statement. A finding is
 admitted when a reading confirms it, in the classes `agent@knowledge-architect-workflow-auditor`
 defines: a contradiction, a broken trigger, a factual error, two readings, a provable gap, divergent
-verdicts, a restatement or a pointer its home does not allow, an unneeded statement. A gap that only predicts
+verdicts, a restatement or a pointer its home does not allow, an unneeded statement, a statement
+placed against the shape of a change. A gap that only predicts
 what an agent would do is a predicted gap, and is never repaired by an edit, since an instruction about how an agent
 behaves is added on evidence from real use. A case no instruction covers and judgement can decide
 is no finding, per `primer@room-to-judge`.
@@ -331,7 +332,7 @@ files.
 
 | outcome | the findings |
 | --- | --- |
-| applied in the branch | a contradiction that a design head, a goal or a source settles, repaired to the side it settles; a rewording that changes no instruction, a two-reading instruction among them where a design head or another instruction states the reading meant; a broken trigger whose target exists under another name; a pointer added to a restatement without one, or to a project text that repeats an installed one; a factual error; a provable gap, filled from the fact it names; a restatement whose content drifted from its home, brought back to it, becoming a pointer when it is longer than one sentence, since the repair edits what it says; an unneeded statement that carries no instruction, deleted, or that is maintainer-only, moved to a comment of the source, as the table of `skill@knowledge-architect-agent-configuration@admission-standard` gives; an instruction whose act no agent performs and that the record settles is no longer wanted, deleted; a group joined, a section reordered or an instruction moved inside one text, where it changes no instruction and no design decision places the text where it is; a statement deleted whose reliance leaves with a statement deleted in the same repair |
+| applied in the branch | a contradiction that a design head, a goal or a source settles, repaired to the side it settles; a rewording that changes no instruction, a two-reading instruction among them where a design head or another instruction states the reading meant; a broken trigger whose target exists under another name; a pointer added to a restatement without one, or to a project text that repeats an installed one; a factual error; a provable gap, filled from the fact it names; a restatement whose content drifted from its home, brought back to it, becoming a pointer when it is longer than one sentence, since the repair edits what it says; an unneeded statement that carries no instruction, deleted, or that is maintainer-only, moved to a comment of the source, as the table of `skill@knowledge-architect-agent-configuration@admission-standard` gives; an instruction whose act no agent performs and that the record settles is no longer wanted, deleted; a group joined, a section reordered or an instruction moved inside one text, where it changes no instruction and no design decision places the text where it is |
 | put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it; a move of text between two texts, a new skill, text that serves an activity no skill covers, and a move of text a design decision places where it is |
 | an issue entry | a predicted gap; a finding the owner defers |
 
@@ -366,22 +367,24 @@ finding at the cause that produced it, not at its site:
   another instruction needs to vary;
 - **a restatement that drifted from its home**;
 - **a rule written for one interaction**: a narrow rule where judgement already decides;
-- **a reliance on an unneeded instruction**: a statement that is there only because another
-  statement needs it, which stands or falls with that statement, judged first;
+- **a statement kept for an unneeded one**: a statement there only because another statement
+  needs it; the statement that needs it is judged first, and where that one fails, both leave;
 - **an instruction away from its moment**: an instruction delivered in a text or a section whose
   act does not apply it, or in the skill of another activity than the one whose act applies it;
 - **a group split apart**: instructions that one act applies together, stated apart in one text,
-  or in another order than the one they are applied in. Within a text, a term or a mechanism is
-  defined in or before the first section that applies it.
+  or in another order than the one they are applied in. Where a text defines a term or a
+  mechanism, it defines it in or before the first section that applies it.
 
-A cause that fits none is a cause of its own, with no kind. The repairs: the homes merged into one
-and the others pointing to it; the structure removed; the restatement brought back to a pointer;
-the narrow rule deleted and the case left to judgement; the statement relied on judged, and the
-reliance leaving with it where it fails; the instruction moved to the text or the section loaded
-at its moment, or deleted where that text already holds it; the group joined, in the order it is
-applied. A move of text between the skills of two activities, a new skill, text that serves an
-activity no skill covers, and a move of text that a design decision places where it is, are
-decisions, read against the record as
+A statement that makes two homes for one moment, or one of the last three kinds, is a defect
+provable by reading, shown by quotation: the statements, the act that applies them, and the text or
+the section where that act is performed. A cause that fits none is a cause of its own, with no kind.
+The repairs: the homes merged into one and the others pointing to it; the structure removed; the
+restatement brought back to a pointer; the narrow rule deleted and the case left to judgement; the
+statement another is kept for judged, and the statement kept for it leaving with it where it fails;
+the instruction moved to the text or the section loaded at its moment, or deleted where that text
+already holds it; the group joined, in the order it is applied. A move of text between the skills of
+two activities, a new skill, text that serves an activity no skill covers, and a move of text that a
+design decision places where it is, are decisions, read against the record as
 `skill@knowledge-architect-agent-configuration@admission-standard` says in its record check. A
 change adds an instruction only where none of these closes the cause. **An instruction** is a
 sentence that tells an agent to do, or not to do, an act at a moment; a rewording that makes an

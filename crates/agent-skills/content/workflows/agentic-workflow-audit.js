@@ -131,7 +131,7 @@ const corpus = () => 'The corpus is the one the section the-corpus of the agent 
   'run no command of the checker, and write only in the directory your brief names.'
 const SECTION = 'the section agentic-workflow-axis of the skill knowledge-architect-project-audit'
 // The cause, its kinds and the repair are stated in the standard of the agent-configuration skill, their one home.
-const KINDS = 'What a cause is, its four kinds, what becomes of a finding that fits none, and ' +
+const KINDS = 'What a cause is, its kinds, what becomes of a finding that fits none, and ' +
   'how a repair is shaped are stated in the section admission-standard of the skill ' +
   'knowledge-architect-agent-configuration; how the repair of a cause is proposed in this run is in ' +
   SECTION + '.'

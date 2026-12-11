@@ -101,17 +101,16 @@ against its home, and L9 whether a statement is needed at all.
 Its two auditors by default rest on the premise above, that a second agent of one lens finds what
 the others missed.
 
-L10 and L11 read for the kinds of cause that
-`design@agent-skills@change-shaped-at-the-scale-of-its-texts` adds, over text no branch touches,
-as the review's axis does over the text a diff touches. L10 takes the subjects of the corpus one at
-a time, a kind of entry, a check or a moment of the work, and lists every text that instructs on it,
-for an instruction away from its moment or two homes for one moment; L11 reads each text in its
-order, for a group split apart. Each auditor reads the whole corpus and reports per subject or per
-text, so the corpus is not shared out. Their nearest rivals are lenses already built: L5 judges a
-restatement against a home it names, and finds no instruction delivered at a moment other than the
-one that applies it where no home is named; L9 judges each statement where it stands, and passes a
-misplaced instruction, since an act differs without it. Their default counts, two for L11 on the premise
-above and one for L10, are the session's to change through `counts`, as every lens's is.
+L10 and L11 read for the kinds of cause of `design@agent-skills@root-cause-repair`, over text no
+branch touches, as the review's axis does over the texts a diff touches. L10 walks each subject of
+the corpus across every text, and L11 reads each text whole in its order; what each reports is
+`agent@knowledge-architect-workflow-auditor@the-lenses`. Each auditor reads the whole corpus and
+reports per subject or per text, so the corpus is not shared out. Their nearest rivals are lenses
+already built: L5 judges a restatement against a home it names, and finds no instruction delivered
+at a moment other than the one that applies it where no home is named; L9 judges each statement
+where it stands, and passes a misplaced instruction, since an act differs without it. Their default
+counts, two for L11 on the premise above and one for L10, are the session's to change through
+`counts`, as every lens's is.
 
 The designs this decision did not keep: `rejected@agent-skills@workflow-corpus-shared-out`,
 `rejected@agent-skills@narrower-two-readings-lens` and
@@ -129,15 +128,17 @@ quoted and the moment both apply; a broken trigger, the instruction and the sear
 target absent; a factual error, the claim and the command that shows it false; two readings, the
 instruction and the two acts its words allow; a provable gap, a requirement and an input to it that
 no text supplies and judgement cannot derive, since it is a fact fixed elsewhere, such as a format
-the checker enforces, a name or a path, not a choice an agent could make; divergent verdicts, one text of the project and the sentence of each standard that judges it; a
-restatement or a pointer its home does not allow; an unneeded statement, the statement and the
-act tried, per `design@agent-skills@statement-names-an-act`; and a statement placed against the
-shape of a change, the statements quoted with the act that applies them and the text or the section
-where that act is performed, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`. A predicted gap, "an agent might misjudge X", leads to no edit:
-on the project's own text it is an issue that states what a real session would have to show, and
-on the installed text it is sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. A case no instruction covers, where judgement can
-decide, is no finding, per `primer@room-to-judge`. A finding about how the owner works is outside
-the axis: the retrospective judges it against an expectation set.
+the checker enforces, a name or a path, not a choice an agent could make; divergent verdicts, one
+text of the project and the sentence of each standard that judges it; a restatement or a pointer its
+home does not allow; an unneeded statement, the statement and the act tried, per
+`design@agent-skills@statement-names-an-act`; and a statement placed against the shape of a change,
+the statements quoted with the act that applies them and the text or the section where that act is
+performed, of a kind of `design@agent-skills@root-cause-repair`. A predicted gap, "an agent might
+misjudge X", leads to no edit: on the project's own text it is an issue that states what a real
+session would have to show, and on the installed text it is sent upstream, per
+`design@agent-skills@installed-text-finding-sent-upstream-per-audit`. A case no instruction covers,
+where judgement can decide, is no finding, per `primer@room-to-judge`. A finding about how the owner
+works is outside the axis: the retrospective judges it against an expectation set.
 `agent@knowledge-architect-workflow-auditor@what-a-finding-is` is the one home of the classes.
 
 The standard derives from `design@agent-skills@behaviour-additions-need-real-use`: a defect provable by
@@ -214,30 +215,32 @@ at a time, the narrow question a tripwire's firing needs.
 
 ### A finding of agent-facing text is repaired at the cause that produced it, not at its site `##root-cause-repair`
 
-A cause is one of seven kinds: two homes for one moment, instructions about one moment or one kind of
-act stated in more than one text; a structure the work did not need, a fixed sequence, count or
+A cause is one of seven kinds: two homes for one moment, instructions about one moment or one kind
+of act stated in more than one text; a structure the work did not need, a fixed sequence, count or
 mapping, imposed on what an agent decides by its judgement, that the work can be carried out as
-intended without and that another instruction needs to vary; a restatement that drifted from its home; a rule
-written for one interaction, a narrow rule where judgement already decides; a reliance on an
-unneeded instruction, a statement there only because another needs it; an instruction away from its
-moment, delivered in a text or a section whose act does not apply it, or in the skill of another
-activity than the one whose act applies it; and a group split apart, instructions one act applies
-together stated apart in one text or out of the order of their application. A finding that fits none
-is a cause of its own. Each kind has its repair: the homes merged into one and the others pointing
-to it, the structure removed, the restatement brought back to a pointer, the narrow rule deleted and
-the case left to judgement, the statement relied on judged and the reliance leaving with it where
-it fails, the instruction moved to the text or the section loaded at its moment, weighed as
+intended without and that another instruction needs to vary; a restatement that drifted from its
+home; a rule written for one interaction, a narrow rule where judgement already decides; a statement
+kept for an unneeded one, a statement there only because another needs it, the one that needs it
+judged first; an instruction away from its moment, delivered in a text or a section whose act does
+not apply it, or in the skill of another activity than the one whose act applies it; and a group
+split apart, instructions one act applies together stated apart in one text or out of the order of
+their application. A finding that fits none is a cause of its own. Each kind has its repair: the
+homes merged into one and the others pointing to it, the structure removed, the restatement brought
+back to a pointer, the narrow rule deleted and the case left to judgement, the statement another is
+kept for judged and the statement kept for it leaving with it where it fails, the instruction moved
+to the text or the section loaded at its moment, weighed as
 `design@agent-skills@one-session-cost-weighed-before-removal` says, and the group joined in the
-order of its application. A move between the skills of two activities, a new skill, and a move of
-text a head places where it is, are decisions, since `design@agent-skills@one-skill-per-activity`
-makes the cut of the activities one, and the record check of
-`skill@knowledge-architect-agent-configuration@admission-standard` reads them. A repair adds an
-instruction only where none of these closes the cause, and says why. The kinds bind every change,
-per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`. One repair is proposed per cause, never one per finding, and each finding takes the
-outcome of its cause's repair. Outside the project that publishes the workflow, a cause whose
-findings are on both sides, the installed text and the project's own, is repaired in two parts: its
-findings on the installed text are sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and
-those on the project's own text take the outcome of its repair's edits on that text.
+order of its application. A move between the skills of two activities, a new skill, text that serves
+an activity no skill covers, and a move of text a head places where it is, are decisions, since
+`design@agent-skills@one-skill-per-activity` makes the cut of the activities one, and the record
+check of `skill@knowledge-architect-agent-configuration@admission-standard` reads them. A repair
+adds an instruction only where none of these closes the cause, and says why. The kinds bind every
+change, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`. One repair is proposed
+per cause, never one per finding, and each finding takes the outcome of its cause's repair. Outside
+the project that publishes the workflow, a cause whose findings are on both sides, the installed
+text and the project's own, is repaired in two parts: its findings on the installed text are sent
+upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and those on the
+project's own text take the outcome of its repair's edits on that text.
 `skill@knowledge-architect-agent-configuration@admission-standard` is the one home of the standard,
 per `design@agent-skills@admission-rules-home`, and the audit and each text that names it read it
 there.
@@ -274,17 +277,9 @@ the second phase, the session grouping the findings alone, lost on the same audi
 sort dropped a finding and left a ruling of the owner off the next pass's kept list.
 
 The last three kinds come from the owner's report of real use, which
-`design@agent-skills@change-shaped-at-the-scale-of-its-texts` records: the cleanup of the design
-and planning skills asked, of each paragraph, whether it was there only for another statement
-whose own need was not shown, whether it was delivered at the moment its act applies it, and whether
-the instructions applied together were stated together. In that cleanup, the commit "[agent-skills,
-check, plans] A plan document is carried out from a skill of its own", the owner reported that the
-design skill's section "What earns a head" was kept only because a paragraph on carrying bounded
-work relied on it, and that the paragraph was delivered before its moment, since the work is carried
-after the design is settled, under the skills that govern it; the reliance removed, the section went
-with it. The rival, each of these
-read as one of the four first kinds, loses on the need test: a misplaced instruction passes it where
-it stands, since an act differs without it, and a split group allows no second act.
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts` records whole. The rival, each of
+these read as one of the four first kinds, loses on the need test: a misplaced instruction passes it
+where it stands, since an act differs without it, and a split group allows no second act.
 
 The designs this decision did not keep: `rejected@agent-skills@one-repair-per-finding` and
 `rejected@agent-skills@workflow-repair-steps-reused`.
@@ -310,37 +305,40 @@ the loss until a later session lacks it. The weighing is the owner's
 argument, recorded on its merits, and the move a repair the owner named; preferring it to a removal
 where it closes the cause is the session's reading of that argument.
 
-### A set of changes to agent-facing text that adds more instructions than it removes is reported to the owner with its net count, and an audit's pass waits for the owner's word on that growth `##audit-net-growth`
+### Each change to agent-facing text counts the instructions it adds and removes, and a set of changes that adds more than it removes is reported to the owner with its net count `##instruction-count-reported-to-the-owner`
 
 An instruction is a sentence that tells an agent to do, or not to do, an act at a moment; a
 rewording that makes an existing instruction's intent clearer adds none, whatever its length. Each
-change counts the instructions it adds and removes, a repair proposal included, per
-`design@agent-skills@change-shaped-at-the-scale-of-its-texts`. When the changes to be applied
-together add more than they remove, the owner is told the net figure, and the record that applies
-them states it, as `skill@knowledge-architect-agent-configuration@admission-standard` says: a text
-grows in the changes that add to it, and a count kept by the audit alone would see none of that
-growth. In a project audit,
-the owner rules on that growth before any repair of a pass is applied, as
-`skill@knowledge-architect-project-audit@agentic-workflow-axis` says, and only there: an audit's
-lenses read the whole corpus, so the findings of a pass have no bound, where the findings of a
-piece of work, a retrospective intake's or a review's, are bounded by real use or by the work's
-diff. That the intake's findings are bounded by real use, and the audit's are not, is the owner's
-argument, given as the owner's view; its extension to a review and to a session writing text is
-the session's reading of it, and the hold in every activity is
-`rejected@agent-skills@growth-held-in-every-activity`. The growth of a sum of instructions is a cost no goal
-ranks, since `goal@only-needed-instructions` judges each instruction. The standard
-holds the count and the report, and the audit's own text the hold, since a fragment names none of
-its hosts that routes differently by host, per `design@agent-skills@admission-standard-routes-no-outcome`. Each pass of the agentic-workflow axis also gives the corpus's word count before and after in its
-commit message, for monitoring.
+change counts the instructions it adds and removes, a repair proposal included, since the shape of
+a change binds every change, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`. When
+the changes to be applied together add more than they remove, the owner is told the net figure, and
+the record that applies them states it, as
+`skill@knowledge-architect-agent-configuration@admission-standard` says. The growth of a sum of
+instructions is a cost no goal ranks, since `goal@only-needed-instructions` judges each
+instruction, so the figure goes to the owner. Each pass of the agentic-workflow axis also gives the
+corpus's word count before and after in its commit message, for monitoring.
 
 The metric is the owner's choice: the owner judged instructions, not words, the measure of growth,
 and asked that the net word count still be monitored and recorded in the commit messages of audit
 repairs. A bound on words loses on the owner's argument that making a sentence's intent clearer may
 add words locally and should need no ruling, and that a net growth in words is hard to account for
-before the edit. An instruction is countable from a
-proposal before the edit. No bound at all loses on the axis's first passes, whose repairs turned
-most findings into added rules that the next pass found interacting, per
-`design@agent-skills@root-cause-repair`.
+before the edit. An instruction is countable from a proposal before the edit.
+
+### An audit's pass waits for the owner's word on its net growth of instructions, and no other activity holds its changes for that word `##audit-net-growth`
+
+In a project audit, the owner rules on the net growth that
+`design@agent-skills@instruction-count-reported-to-the-owner` reports before any repair of a pass is
+applied, as `skill@knowledge-architect-project-audit@agentic-workflow-axis` says, and only there: an
+audit's lenses read the whole corpus, so the findings of a pass have no bound, where the findings
+of a piece of work, a retrospective intake's or a review's, are bounded by real use or by the texts
+the work touches. That the intake's findings are bounded by real use, and the audit's are not, is
+the owner's argument, given as the owner's view; its extension to a review and to a session writing
+text is the session's reading of it, and the hold in every activity is
+`rejected@agent-skills@growth-held-in-every-activity`. The standard holds the count and the report,
+and the audit's own text the hold, since a fragment names none of its hosts that routes differently
+by host, per `design@agent-skills@admission-standard-routes-no-outcome`. No hold at all loses on the
+axis's first passes, whose repairs turned most findings into added rules that the next pass found
+interacting, per `design@agent-skills@root-cause-repair`.
 
 The design this decision did not keep: `rejected@agent-skills@unbounded-repair-growth`.
 
