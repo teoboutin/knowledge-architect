@@ -275,12 +275,13 @@ and their checks together; the report gathers all of it. Its `args`:
 | `history` | a git range whose commit messages record this audit's earlier passes, for the verifiers; the preflight finds the report file of every earlier pass of the axis, of any audit, by its path |
 | `previous` | for a re-check, the commit the previous pass audited, against which each finding is classified as on old or new text |
 | `kept` | for a re-check, the path of the file of entries, texts and rules the owner ruled to keep |
-| `counts` | optional: the auditors per lens, keyed L1 to L9, `clusters` and `repairsPerCause`; a key left out takes its default, written in the script |
+| `counts` | optional: the auditors per lens, keyed L1 to L11, `clusters` and `repairsPerCause`; a key left out takes its default, written in the script |
 | `from` | optional: `verify`, `cluster` or `repairs`, to restart a run from the files it already wrote |
 
 **The lenses**, each described in `agent@knowledge-architect-workflow-auditor@the-lenses`: L1
 contradiction, L2 activity walk, L3 two readings, L4 provable gap, L5 restatement, L6 local against
-installed, L7 checker rules, L8 verdict alignment, L9 need test. Each lens is dispatched at least once; L2's walkers
+installed, L7 checker rules, L8 verdict alignment, L9 need test, L10 subject walk, L11
+arrangement. Each lens is dispatched at least once; L2's walkers
 take its groups of activities in turn, and a group no walker takes is named in the report. Agents
 with the same lens find different things, so a duplicate adds coverage. A project's own skill is
 walked in the group of the activity it serves.
@@ -330,8 +331,8 @@ files.
 
 | outcome | the findings |
 | --- | --- |
-| applied in the branch | a contradiction that a design head, a goal or a source settles, repaired to the side it settles; a rewording that changes no instruction, a two-reading instruction among them where a design head or another instruction states the reading meant; a broken trigger whose target exists under another name; a pointer added to a restatement without one, or to a project text that repeats an installed one; a factual error; a provable gap, filled from the fact it names; a restatement whose content drifted from its home, brought back to it, becoming a pointer when it is longer than one sentence, since the repair edits what it says; an unneeded statement that carries no instruction, deleted, or that is maintainer-only, moved to a comment of the source, as the table of `skill@knowledge-architect-agent-configuration@admission-standard` gives; an instruction whose act no agent performs and that the record settles is no longer wanted, deleted |
-| put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it |
+| applied in the branch | a contradiction that a design head, a goal or a source settles, repaired to the side it settles; a rewording that changes no instruction, a two-reading instruction among them where a design head or another instruction states the reading meant; a broken trigger whose target exists under another name; a pointer added to a restatement without one, or to a project text that repeats an installed one; a factual error; a provable gap, filled from the fact it names; a restatement whose content drifted from its home, brought back to it, becoming a pointer when it is longer than one sentence, since the repair edits what it says; an unneeded statement that carries no instruction, deleted, or that is maintainer-only, moved to a comment of the source, as the table of `skill@knowledge-architect-agent-configuration@admission-standard` gives; an instruction whose act no agent performs and that the record settles is no longer wanted, deleted; a group joined, a section reordered or an instruction moved inside one text, where it changes no instruction and no design decision places the text where it is; a statement deleted whose reliance leaves with a statement deleted in the same repair |
+| put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it; a move of text between two texts, a new skill, text that serves an activity no skill covers, and a move of text a design decision places where it is |
 | an issue entry | a predicted gap; a finding the owner defers |
 
 **A finding on the machine-local instruction file**, which the corpus holds where it exists, takes
@@ -352,8 +353,11 @@ place of what the session did, each finding numbered `W<n>`, and no standing ans
 
 ## How a repair of agent-facing text is shaped `##repair-shape`
 
-**A finding is repaired at the cause that produced it, not at its site**: a repair written for one
-finding adds a rule, and added rules interact at the next pass. A cause is one of four kinds:
+**Every change to agent-facing text is shaped at the scale of the texts it touches, not of its
+diff**, a repair of a finding included: a statement added for one need meets the statements around
+it, and a diff shows none of them. Before writing, read whole the section the change writes into,
+and each section it moves text from or to. Look there for these kinds of cause, and repair a
+finding at the cause that produced it, not at its site:
 
 - **two homes for one moment**: instructions about one moment or one kind of act stated in more
   than one text;
@@ -361,22 +365,34 @@ finding adds a rule, and added rules interact at the next pass. A cause is one o
   agent decides by its judgement, that the work can be carried out as intended without and that
   another instruction needs to vary;
 - **a restatement that drifted from its home**;
-- **a rule written for one interaction**: a narrow rule where judgement already decides.
+- **a rule written for one interaction**: a narrow rule where judgement already decides;
+- **a reliance on an unneeded instruction**: a statement that is there only because another
+  statement needs it, which stands or falls with that statement, judged first;
+- **an instruction away from its moment**: an instruction delivered in a text or a section whose
+  act does not apply it, or in the skill of another activity than the one whose act applies it;
+- **a group split apart**: instructions that one act applies together, stated apart in one text,
+  or in another order than the one they are applied in. Within a text, a term or a mechanism is
+  defined in or before the first section that applies it.
 
-A finding that fits none is a cause of its own, with no kind. A repair is the homes merged into one
-and the others pointing to it, the structure removed, the restatement brought back to a pointer,
-the narrow rule deleted and the case left to judgement, or an instruction needed only at moments
-some sessions never meet moved to the text loaded at those moments. It adds an instruction only
-where none of these closes the cause. **An instruction** is a sentence that tells an agent to do, or
-not to do, an act at a moment; a rewording that makes an existing instruction's intent clearer adds
-none, whatever its length.
+A cause that fits none is a cause of its own, with no kind. The repairs: the homes merged into one
+and the others pointing to it; the structure removed; the restatement brought back to a pointer;
+the narrow rule deleted and the case left to judgement; the statement relied on judged, and the
+reliance leaving with it where it fails; the instruction moved to the text or the section loaded
+at its moment, or deleted where that text already holds it; the group joined, in the order it is
+applied. A move of text between the skills of two activities, a new skill, text that serves an
+activity no skill covers, and a move of text that a design decision places where it is, are
+decisions, read against the record as
+`skill@knowledge-architect-agent-configuration@admission-standard` says in its record check. A
+change adds an instruction only where none of these closes the cause. **An instruction** is a
+sentence that tells an agent to do, or not to do, an act at a moment; a rewording that makes an
+existing instruction's intent clearer adds none, whatever its length.
 **A cost one session met in one task is weighed against every other occasion the instruction
 serves**, its stated reason and the moments it applies to, before the instruction is removed or
-narrowed, and the move above is preferred to a removal where it closes the cause. Each repair
-counts the instructions it adds and removes, and names the nearest rival to itself and the fact
-that decides between them. **When the repairs applied together add more instructions than they
-remove, the owner is told the net figure**, and the record that applies
-them states it.
+narrowed, and a move is preferred to a removal where it closes the cause. Each change counts the
+instructions it adds and removes, and names the nearest rival to itself and the fact that decides
+between them. **When the changes applied together add more instructions than they remove, the
+owner is told the net figure**, and the record that applies them, a commit message or an audit's
+record, states it.
 
 **The size cost of agent-facing text is counted in the context of the sessions that load it, never
 in the text's length.** A statement a session applies to its act costs that session nothing when

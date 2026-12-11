@@ -13,6 +13,14 @@
   merge replay refuses an older git. A machine with an older git upgrades it. A project whose root
   `CLAUDE.md` folds a repair or rebases a branch by `git rebase` replaces that procedure with the
   two commands, keeping a hand rebase only for a conflict outside the generated files.
+- patch: the shape of a change in the agent-configuration skill's section "What enters
+  agent-facing text, and how a change to it is shaped" binds every change to agent-facing text, not
+  only a repair, and gains three kinds of cause: a statement there only because another statement
+  needs it, which falls with that statement; an instruction delivered in a text, a section or the
+  skill of an activity whose act does not apply it; and instructions applied together but stated
+  apart, or in another order than they are applied. Run the agentic-workflow axis of the audit, the
+  project-audit skill's section "The agentic-workflow axis", whose two new lenses read a project's
+  text for them.
 - patch: the design-conformance reviewer reads the outcome of each verdict of a
   discussion's record search in the plan document's `deliberation.md`. In each plan document still
   live, move each row of the table of outcomes in "What is already decided" into `deliberation.md`,
@@ -328,6 +336,13 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: the agent-facing-text reviewer reads whole each text a change touches, as a
+  session loads it, judges each added or moved statement for its place there, and searches for the
+  statements that rely on each one the change removes or moves. The agentic-workflow axis of the
+  audit gains two lenses: L10, which follows each subject through every text, and L11, which reads
+  each text whole in order. A move of text inside one text that changes no instruction, where no
+  design decision places the text, is applied by the audit; a move between texts, or a new skill,
+  goes to the owner.
 - patch: every plan document, a spec or a milestone document, is merged on a branch of
   its own before any of its work begins, and its review is the review before that merge, with no
   second review; a spec no longer lands with its work. On such a branch, for a plan document assembled

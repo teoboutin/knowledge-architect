@@ -34,7 +34,7 @@ that moves text into agent-facing text.
 
 {{fragment:expectation-sets.md}}
 
-### The shape of a repair
+### The shape of a change
 
 {{fragment:admission-repair-shape.md}}
 

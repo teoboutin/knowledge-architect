@@ -23,7 +23,11 @@ each change should take one whole activity at once, so that no activity is left 
 necessarily one change per text. The texts left:
 
 - `design@agent-skills@audit-outcomes` and the audit's outcome tables, which send the owner the
-  removal of an entry, a head in the wrong Component, and any finding no row names;
+  removal of an entry, a head in the wrong Component, and any finding no row names, and, for a
+  statement placed against the shape of a change, a move of text between two texts, a new skill,
+  text that serves an activity no skill covers and a move of text a design decision places where it
+  is, each of which the argument from `design@agent-skills@one-skill-per-activity` and the record
+  may settle;
 - the calibration of the design-record and tripwire axes, which sends the owner a difference
   between groups wherever a rule's text admits both verdicts and no record states the reading,
   where an argument from the goals and the record may still rank the two readings:

@@ -44,7 +44,12 @@ produced the need. An unprompted behaviour shows the gap, not the wording that f
 of a review or of an audit originates an edit only where its defect is provable by reading: a
 contradiction, a broken trigger, a factual error, an instruction whose words allow two acts, a
 provable gap, divergent verdicts that a review standard and an audit standard give over one text
-of the project, or a statement that fails the need test of `design@agent-skills@statement-names-an-act`.
+of the project, a statement that fails the need test of `design@agent-skills@statement-names-an-act`,
+or a statement placed against the shape of a change, of a kind
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts` adds: a reliance on an unneeded
+instruction, an instruction away from its moment or a group split apart, each shown by the
+statements quoted and the act that applies them, against a rule that binds the writer, as the need
+test's failure is; none predicts how an agent behaves.
 **A text that fails a goal is no class of its own.** A goal states a direction and leaves when, how
 much and by what means to the design, so a reading that finds a text failing a goal finds one of
 those classes, such as a contradiction with the goal's words, or predicts how an agent would behave,
@@ -268,6 +273,47 @@ finding names the copy that stays, the one in the section whose subject it is, o
 across the primer and the root `CLAUDE.md`: two passes that each delete the copy they flagged would
 otherwise delete both.
 
+### Every change to agent-facing text is shaped at the scale of the texts it touches, not of its diff `##change-shaped-at-the-scale-of-its-texts`
+
+The section "The shape of a change" of
+`skill@knowledge-architect-agent-configuration@admission-standard` binds every change to
+agent-facing text, a repair of a finding being one case: before writing, the writer reads whole the
+section the change writes into and each section it moves text from or to, and looks there for the
+kinds of cause of `design@agent-skills@root-cause-repair`. Each change counts the instructions it
+adds and removes, per `design@agent-skills@audit-net-growth`, and names its nearest rival, per
+`design@agent-skills@repair-names-its-nearest-rival`. The review reads at the same scale, per
+`design@agent-skills@review-judges-additions`, and the audit over the whole corpus, by its lenses
+L10 and L11, per `design@agent-skills@workflow-axis-lenses`.
+
+The mechanism it answers: a writer and a reviewer that judge the statements of a diff judge none of
+the statements around them, so where an instruction is delivered, what it relies on and whether a
+group applied together stays together decay across edits that each pass. The owner reported the
+evidence from real use: the session that split the plan-execution skill from the planning skill
+and pruned the design skill was carried by asking these questions of each paragraph, and no session
+asks them unprompted. The owner judged that each unneeded block costs every session that loads it,
+and that each misplaced instruction is a chance that the session does not follow it; the second is
+a judgement of what is plausible, attributed as such, and the first is the cost
+`design@agent-skills@context-cost-of-agent-text` counts.
+
+The nearest rival, the shape bound to the repair of a finding alone, loses on an instance read
+in the tree: the design skill's section on bounded work held "The loop runs as long as it needs,
+threads and rounds unbounded", a duplicate of its section on decision authority, which the need
+test already forbids, and the reviews that judged the diff that wrote it passed it. A text grows
+outside the audit, in the changes that add to it, so a shape that binds the audit's repairs alone
+binds none of the growth; `goal@only-needed-instructions` bounds every instruction, wherever it is
+written. The rival of a separate test of arrangement beside the kinds of cause loses on
+`design@agent-skills@admission-rules-home`: the existing kinds already concern placement, two homes
+for one moment and an instruction moved to the text loaded at its moment, so two parts would give
+one subject two homes. The rival of a second, generic rule in the installed text on a block that two
+texts apply whole loses the same way: `primer@where-knowledge-goes` already delivers a directive
+longer than one sentence by a pointer to its home read whole, and this repository's realisation of
+that, a fragment, is `design@agent-skills@shared-text-fragment`.
+
+**Relies on:**
+
+- `design@agent-skills@root-cause-repair`
+- `design@agent-skills@admission-rules-home`
+
 ### A coined term is defined in the text of the activity that coins it, and the primer restates in one sentence with its pointer each one it uses, and only those, and separates the senses of each word used in more than one `##term-defined-at-first-load`
 
 A term the installed text gives a meaning of its own is defined once, in the text of the activity
@@ -312,7 +358,7 @@ lists, run in the agent configuration's directory.
 `skill@knowledge-architect-agent-configuration@admission-standard` holds the need test of
 `design@agent-skills@statement-names-an-act`, the evidence an addition needs, the lapse rule, the
 kind of a gap with the rule on a dispatch an instruction fixes, per
-`design@agent-skills@dispatch-fixed-only-on-a-step-property`, the shape of a repair with its
+`design@agent-skills@dispatch-fixed-only-on-a-step-property`, the shape of a change with its
 instruction count and net growth, the record check, and the outcomes of a need-test failure. Every
 actor that writes or judges agent-facing text applies it at the moment it judges: a session writing
 such text, a skill that moves text into it, the review axis on agent-facing text, the
@@ -322,9 +368,9 @@ decides what an agent-facing text will instruct reach it through the agent-confi
 trigger, the second so that the standard, the expectations included, is read before the instructions
 are chosen, not after: no design session loads the retrospective skill, and an adopting project's
 grounding reads that project's principles, not this repository's. The section is four fragments, the
-need test with the outcomes of its failure, evidence and kind, the shape of a repair, and the record
+need test with the outcomes of its failure, evidence and kind, the shape of a change, and the record
 check, per `design@agent-skills@shared-text-fragment`, with the rule on a text's size cost after the
-shape of a repair, per `design@agent-skills@context-cost-of-agent-text`, and each judging actor's
+shape of a change, per `design@agent-skills@context-cost-of-agent-text`, and each judging actor's
 text hosts those it applies whole, so the standard reaches it at its act; the repair steps of the
 agentic-workflow axis's saved workflow, general-purpose agents, read it by a pointer, since a prompt
 of the workflow can host no fragment. Who decides each outcome the standard names is
