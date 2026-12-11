@@ -601,6 +601,92 @@ fn install_lists_what_it_wrote_when_a_write_fails_after_a_write() {
     }
 }
 
+/// An installed project holding an unshipped skill of the installer's namespace in each of
+/// `names`, each in a directory of its own, the last made read-only, so its removal fails; `None`
+/// where the permissions do not bind the user, such as root.
+#[cfg(unix)]
+fn unshipped_skills_the_last_read_only(name: &str, names: &[&str]) -> Option<Sandbox> {
+    use std::os::unix::fs::PermissionsExt;
+    let sandbox = Sandbox::new(name, "minimal");
+    sandbox.serve_claude();
+    runner::install(&sandbox.dir).expect("the first install runs");
+    let mut last = None;
+    for skill in names {
+        let dir = sandbox.path(&format!(".claude/skills/{skill}"));
+        std::fs::create_dir_all(&dir).expect("the skill's directory");
+        std::fs::write(dir.join("SKILL.md"), "unshipped\n").expect("the skill");
+        last = Some(dir);
+    }
+    let last = last.expect("a skill named");
+    std::fs::set_permissions(&last, std::fs::Permissions::from_mode(0o555)).expect("read-only");
+    if std::fs::write(last.join("probe"), "").is_ok() {
+        std::fs::set_permissions(&last, std::fs::Permissions::from_mode(0o755)).expect("writable");
+        return None;
+    }
+    Some(sandbox)
+}
+
+/// The claim: an install whose removal fails after another removal lists what it removed, with the
+/// failure, and returns no `Err`, as a write that fails after a write does. Mutation checked: in
+/// `install_agent_skills`, the guard `done.written.is_empty() && done.deleted.is_empty()` made
+/// `done.written.is_empty()`, which returns an `Err` after the removal; caught.
+#[cfg(unix)]
+#[test]
+fn install_lists_what_it_removed_when_a_removal_fails_after_a_removal() {
+    let names = ["knowledge-architect-aaa", "knowledge-architect-zzz"];
+    let Some(sandbox) = unshipped_skills_the_last_read_only("install-remove-partway", &names)
+    else {
+        return;
+    };
+    let outcome = runner::install(&sandbox.dir);
+    restore_writable(&sandbox, names[1]);
+    match outcome {
+        Ok(InstallOutcome::Installed {
+            written,
+            deleted,
+            failure: Some(message),
+            ..
+        }) => {
+            assert_eq!(written, Vec::<PathBuf>::new());
+            assert_eq!(
+                deleted,
+                [PathBuf::from(
+                    ".claude/skills/knowledge-architect-aaa/SKILL.md"
+                )]
+            );
+            assert!(message.contains("knowledge-architect-zzz"), "{message}");
+        }
+        other => panic!("the install removes, then fails: {other:?}"),
+    }
+}
+
+/// The claim: an install whose first removal fails, with nothing written or removed before it, is
+/// a could-not-run `Err` naming the path, per `design@check@fix-exit-code-after-a-write`. Mutation
+/// checked: in `install_agent_skills`, the guard made `false`, which returns the failure in the
+/// outcome; caught.
+#[cfg(unix)]
+#[test]
+fn install_whose_first_removal_fails_could_not_run() {
+    let names = ["knowledge-architect-zzz"];
+    let Some(sandbox) = unshipped_skills_the_last_read_only("install-remove-first", &names) else {
+        return;
+    };
+    let outcome = runner::install(&sandbox.dir);
+    restore_writable(&sandbox, names[0]);
+    match outcome {
+        Err(message) => assert!(message.contains("knowledge-architect-zzz"), "{message}"),
+        other => panic!("the install could not run: {other:?}"),
+    }
+}
+
+/// The directory of the skill `name` made writable again, so the sandbox's removal can delete it.
+#[cfg(unix)]
+fn restore_writable(sandbox: &Sandbox, name: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = sandbox.path(&format!(".claude/skills/{name}"));
+    std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o755)).expect("writable");
+}
+
 /// The claim: a directory at the path of a shipped file is left alone by `check --fix` and named
 /// by the run's finding on that path, whether git lists the path or not: the run is judged, writes
 /// nothing over it, and its finding is the one whose repair handles a directory, with no fix, which
