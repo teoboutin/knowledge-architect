@@ -209,11 +209,11 @@ static AT_WHOLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^\s`<>@]*@[^\
 static MD_LINK: LazyLock<Regex> = LazyLock::new(|| {
     // A bare target holds balanced parentheses, as CommonMark's link destination does, so
     // `[a](a(b).rs)` links to `a(b).rs`. The `regex` crate has no recursion, so the pattern nests
-    // three levels of parentheses, the least CommonMark says an implementation should support. A
-    // target nested deeper, or with an unbalanced `(`, falls to the last branch, which reads it up
-    // to its first `)`, so the link check reports it rather than skipping it in silence, per
-    // `design@model@a-failed-parse-is-loud`; written in angle brackets, which the first branch
-    // reads whole, it resolves.
+    // three levels of parentheses, the least CommonMark says an implementation should support, per
+    // `path@model@docs/grounding/commonmark-link-destinations.md`. A target nested deeper, or with
+    // an unbalanced `(`, falls to the last branch, which reads it up to its first `)`, so the link
+    // check reports it rather than skipping it in silence, per `design@model@a-failed-parse-is-loud`;
+    // written in angle brackets, which the first branch reads whole, it resolves.
     Regex::new(concat!(
         r#"\[[^\]]*\]\((?:<([^>]*)>|((?:[^()\s<]|\((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))*\))+)|([^)\s<]+))"#,
         r#"(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)"#
