@@ -207,8 +207,16 @@ static AT_WHOLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^\s`<>@]*@[^\
 /// it in double quotes, single quotes or parentheses. A bare target holds no space; an angle-bracketed one may,
 /// as CommonMark reads it. The target is the first or the second group.
 static MD_LINK: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"\[[^\]]*\]\((?:<([^>]*)>|([^)\s<]+))(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)"#)
-        .unwrap()
+    // A bare target holds balanced parentheses, as CommonMark's link destination does, so
+    // `[a](a(b).rs)` links to `a(b).rs`. The `regex` crate has no recursion, so the pattern nests
+    // two levels of parentheses: a target nested deeper, or with an unbalanced `(`, matches no
+    // link and records nothing, and is written in angle brackets, which the first branch reads
+    // whole.
+    Regex::new(concat!(
+        r#"\[[^\]]*\]\((?:<([^>]*)>|((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))+))"#,
+        r#"(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)"#
+    ))
+    .unwrap()
 });
 /// A markdown link definition, `[label]: target`, at the head of a line: what a
 /// reference-style link `[text][label]` resolves through. A label opening with `^` is a
@@ -1380,6 +1388,19 @@ mod tests {
         assert_eq!(unanchored(text), Vec::<String>::new());
         // A numeric fragment on a file is an issue-like number too, not a heading.
         assert_eq!(unanchored("see `notes/a.md#12`"), Vec::<String>::new());
+    }
+
+    /// The claim: a bare link target holds balanced parentheses, as CommonMark reads a link
+    /// destination, two levels deep, and a parenthesised title after a space is still no part of
+    /// it; a target with an unbalanced `(` is no link. Mutation checked: the bare branch of
+    /// `MD_LINK` set back to `([^)\s<]+)` records `a(b` for the first; caught.
+    #[test]
+    fn a_bare_link_target_holds_balanced_parentheses() {
+        assert_eq!(links("[t](a(b).rs)"), vec!["a(b).rs".to_string()]);
+        assert_eq!(links("[t](a(b(c)).rs)"), vec!["a(b(c)).rs".to_string()]);
+        assert_eq!(links("[t](a(b).rs (A title))"), vec!["a(b).rs".to_string()]);
+        assert_eq!(links("[t](a.md (A title))"), vec!["a.md".to_string()]);
+        assert_eq!(links("[t](a(b)"), Vec::<String>::new());
     }
 
     #[test]

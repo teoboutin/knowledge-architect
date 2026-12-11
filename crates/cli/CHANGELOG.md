@@ -197,6 +197,10 @@ Versions with no category and no class: 0.1.0.
   `[history] base` names; and `Manifest::components`, every Component, the root first, each with its
   name and its path, whose `owning` gives the deepest Component holding a project-relative path,
   whether or not the tree holds it.
+- Migration, patch: the check of relative markdown links reads a bare link target with balanced
+  parentheses, two levels deep, as CommonMark does, so `[a](a(b).rs)` links to `a(b).rs` and no
+  longer gives a finding that `a(b` does not exist; a bare target with an unbalanced `(` is no
+  link and gives no finding. A test that pins such a finding of that check changes it.
 
 ## 0.11.0
 
