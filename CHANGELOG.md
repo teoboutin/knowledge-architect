@@ -177,13 +177,14 @@
   design entry, and the finding on one cited by neither reads "is cited by no design entry and no
   principle". A consumer whose tests pin that finding's text changes them.
 - patch: the check of relative markdown links reads a bare link target with balanced
-  parentheses, two levels deep, as CommonMark does, so `[a](a(b).rs)` links to `a(b).rs` and no
-  longer gives a finding that `a(b` does not exist; a bare target with an unbalanced `(` is no
-  link and gives no finding. A test that pins such a finding of that check changes it.
+  parentheses, three levels deep, the least CommonMark asks of a reader, so `[a](a(b).rs)` links to
+  `a(b).rs` and no longer gives a finding that `a(b` does not exist; a bare target nested deeper,
+  or with an unbalanced `(`, is still read up to its first `)`. A test that pins such a finding of
+  that check changes it.
 - patch: `install-agent-skills` exits 1, not 2, when a write or a removal fails after
   another one was made, and lists what it wrote and removed before the failure; it exits 2 only
-  when it wrote and removed nothing. A script that reads 2 from it as a tree left untouched reads 1
-  as a tree to look at and commit, as it does from `check --fix`.
+  when it wrote and removed nothing. A script that handles exit 2 of it by repairing the path its
+  error names and running it again does the same on exit 1.
 
 #### knowledge-architect-testing
 

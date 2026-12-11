@@ -31,8 +31,11 @@ xtask mutate run --file src/f.rs --patch s.diff --no-baseline -- cat src/f.rs
 It prints "mutation applied to src/f.rs, first changed line 1", then the machine's host name, then
 "src/f.rs restored" and `SURVIVED`, and exits 0. The file then holds its first content. Observed with
 git 2.53.0 on Linux. Ruled out: the place of the scratch, since an adversarial reviewer saw the same
-on the code that kept it in the temporary directory. Not established: a link whose target does not
-exist, and a link into the project.
+on the code that kept it in the temporary directory. A link to `../m.patch`, for a target at the
+project's root, reaches the patch file itself, which sits beside the scratch's repository: the
+mutant is then the patch's text, as an adversarial reviewer saw with git 2.53.0 on Linux, the command
+printing `diff --git a/f b/f` and the verdict `SURVIVED`. Not established: a link whose target does
+not exist, and a link into the project.
 
 ### Why it matters
 

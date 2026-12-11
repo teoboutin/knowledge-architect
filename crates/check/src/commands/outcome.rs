@@ -223,7 +223,8 @@ pub enum InstallOutcome {
         /// which the install says and does not write.
         primer_not_imported: bool,
         /// A write or a deletion that failed after another one was made: the message, naming the
-        /// path and the system's reason. What was written and deleted before it is listed above.
+        /// path, or the directory of the skills for the removal of an empty directory, and the
+        /// system's reason. What was written and deleted before it is listed above.
         failure: Option<String>,
     },
 }

@@ -322,10 +322,6 @@ fn install(outcome: &InstallOutcome) -> ExitCode {
             for rel in deleted {
                 outln!("deleted  {}", slashed(rel));
             }
-            if let Some(message) = failure {
-                error(message);
-                return failed_after(!written.is_empty() || !deleted.is_empty());
-            }
             if written.is_empty() && deleted.is_empty() {
                 outln!("the installed set is already the shipped one");
             }
@@ -335,6 +331,12 @@ fn install(outcome: &InstallOutcome) -> ExitCode {
                      line exactly `{}`, and remove it wherever else it stands",
                     crate::agents::IMPORT_LINE
                 );
+            }
+            if let Some(message) = failure {
+                error(message);
+                // The outcome carries a failure only after a write or a deletion: a failure before
+                // any is the command's `Err`, which exits 2.
+                return ExitCode::FAILURE;
             }
         }
     }

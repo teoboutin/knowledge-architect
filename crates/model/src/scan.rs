@@ -209,11 +209,13 @@ static AT_WHOLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^\s`<>@]*@[^\
 static MD_LINK: LazyLock<Regex> = LazyLock::new(|| {
     // A bare target holds balanced parentheses, as CommonMark's link destination does, so
     // `[a](a(b).rs)` links to `a(b).rs`. The `regex` crate has no recursion, so the pattern nests
-    // two levels of parentheses: a target nested deeper, or with an unbalanced `(`, matches no
-    // link and records nothing, and is written in angle brackets, which the first branch reads
-    // whole.
+    // three levels of parentheses, the least CommonMark says an implementation should support. A
+    // target nested deeper, or with an unbalanced `(`, falls to the last branch, which reads it up
+    // to its first `)`, so the link check reports it rather than skipping it in silence, per
+    // `design@model@a-failed-parse-is-loud`; written in angle brackets, which the first branch
+    // reads whole, it resolves.
     Regex::new(concat!(
-        r#"\[[^\]]*\]\((?:<([^>]*)>|((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))+))"#,
+        r#"\[[^\]]*\]\((?:<([^>]*)>|((?:[^()\s<]|\((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))*\))+)|([^)\s<]+))"#,
         r#"(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)"#
     ))
     .unwrap()
@@ -663,7 +665,7 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 if illustration || data(c.get(0).unwrap()) {
                     continue;
                 }
-                let target = c.get(1).or_else(|| c.get(2)).unwrap();
+                let target = c.get(1).or_else(|| c.get(2)).or_else(|| c.get(3)).unwrap();
                 push(Observation::Link(target.as_str().to_string()));
             }
             if let Some(c) = LINK_DEF.captures(line) {
@@ -1391,16 +1393,33 @@ mod tests {
     }
 
     /// The claim: a bare link target holds balanced parentheses, as CommonMark reads a link
-    /// destination, two levels deep, and a parenthesised title after a space is still no part of
-    /// it; a target with an unbalanced `(` is no link. Mutation checked: the bare branch of
-    /// `MD_LINK` set back to `([^)\s<]+)` records `a(b` for the first; caught.
+    /// destination, three levels deep, and a parenthesised title after a space is still no part of
+    /// it; a target nested four levels deep, or with an unbalanced `(`, is read up to its first
+    /// `)`, so the link check reports it; a group may be empty and holds no space. Mutations
+    /// checked, on the second branch of `MD_LINK`,
+    /// `((?:[^()\s<]|\((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))*\))+)`: set to `([^)\s<]+)`,
+    /// it records `a(b` for the first; caught. Set to its two-level form,
+    /// `((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))+)`, it records `a(b(c(d` for the third;
+    /// caught. And the last branch, `([^)\s<]+)`, set to `(x\A)`, which matches nothing: it records
+    /// nothing for the fourth; caught.
     #[test]
     fn a_bare_link_target_holds_balanced_parentheses() {
         assert_eq!(links("[t](a(b).rs)"), vec!["a(b).rs".to_string()]);
         assert_eq!(links("[t](a(b(c)).rs)"), vec!["a(b(c)).rs".to_string()]);
+        assert_eq!(
+            links("[t](a(b(c(d))).rs)"),
+            vec!["a(b(c(d))).rs".to_string()]
+        );
+        assert_eq!(
+            links("[t](a(b(c(d(e)))).rs)"),
+            vec!["a(b(c(d(e".to_string()]
+        );
         assert_eq!(links("[t](a(b).rs (A title))"), vec!["a(b).rs".to_string()]);
         assert_eq!(links("[t](a.md (A title))"), vec!["a.md".to_string()]);
-        assert_eq!(links("[t](a(b)"), Vec::<String>::new());
+        assert_eq!(links("[t](a(b)"), vec!["a(b".to_string()]);
+        assert_eq!(links("[t](a().md)"), vec!["a().md".to_string()]);
+        assert_eq!(links("[t](a(()).md)"), vec!["a(()).md".to_string()]);
+        assert_eq!(links("[t](a(b c).md)"), Vec::<String>::new());
     }
 
     #[test]

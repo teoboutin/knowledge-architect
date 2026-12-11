@@ -154,8 +154,8 @@ pub fn index(
 /// Write the shipped agent files into the project, per `design@check@installed-files-committed` and
 /// `design@check@owned-namespace-check`.
 ///
-/// The outcome says what was written and deleted, once the installed set is the shipped one, or
-/// that the project declares no harness and nothing is installed. It edits nothing outside the installer's namespace: a primer import line missing from
+/// The outcome says what was written and deleted, by which the installed set becomes the shipped
+/// one, or that the project declares no harness and nothing is installed. It edits nothing outside the installer's namespace: a primer import line missing from
 /// its first line is said, not written, because the root CLAUDE.md belongs to the project.
 /// A write or a deletion the filesystem refuses after another one was made is the outcome's
 /// `failure`, beside what was written and deleted before it, which stays in place, per
@@ -163,9 +163,11 @@ pub fn index(
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message, with nothing written or deleted: when the manifest holds
+/// Returns a could-not-run message, with no file written or deleted: when the manifest holds
 /// refused declarations; when an owned path is a symbolic link, which is refused rather than
-/// followed; and when the filesystem refuses the first write or deletion.
+/// followed; when the filesystem refuses a read of the namespace, or the first write or deletion,
+/// naming the path; and when the removal of the namespace's empty directories fails, naming
+/// the directory of the skills, the directories removed before it holding no file.
 pub fn install_agent_skills(manifest: &Manifest) -> Result<InstallOutcome, String> {
     if !manifest.complaints().is_empty() {
         return Err(format!(
@@ -531,8 +533,8 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 /// Each file written or removed is in the outcome, in order, which the renderer lists before the
 /// report, so a session sees what to commit. A refusal comes before the first write and exits 2,
 /// which promises a caller that the tree is as they left it; a write that fails after another
-/// exits 1, as `index` does. `worklist --out` and `install-agent-skills` make no such promise,
-/// per `path@cli@README.md`.
+/// exits 1, as `index` and `install-agent-skills` do. `worklist --out` makes no such promise, per
+/// `path@cli@README.md`.
 fn fix_then_check(
     manifest: &Manifest,
     checker: &[&Path],

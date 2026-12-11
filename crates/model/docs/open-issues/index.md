@@ -1,11 +1,12 @@
 **Generated — do not edit.** `cargo klarch index`
 
-26 entries
+27 entries
 
 | kind | title |
 | --- | --- |
 | defect | [A pointer or a manifest row holding a backslash or a drive prefix is read by the system's rules, so it passes on Windows and fails on Linux](a-backslash-or-a-drive-prefix-in-a-pointer-is-read-by-the-system.md) |
 | defect | [A heading-shaped line that markdown reads as no heading still defines an entry](a-heading-line-markdown-renders-as-no-heading-defines-an-entry.md) |
+| defect | [A bare link target's backslash escapes, a `<` inside it and a title holding `(` are read unlike CommonMark](a-link-target-s-escapes-and-a-title-s-parentheses-are-read-unlike-commonmark.md) |
 | defect | [A path reference that git reads as a pathspec it refuses stops the whole run, and one it reads as the repository's top is misjudged](a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads.md) |
 | defect | [A backticked span whose head shortens a kind's name, as `arg@<plan>@<id>` for `argument`, passes the check silent](a-span-whose-head-shortens-a-kind-passes-the-check-silent.md) |
 | defect | [A backticked span with an empty head and a slash is reported as malformed, which the candidate rule says is silent](a-span-with-an-empty-head-is-malformed-against-its-head.md) |
