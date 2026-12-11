@@ -57,8 +57,11 @@ a file under `path@agent-skills@fragments/`**, which each host names by a placeh
 `{{fragment:<file>}}`, per `design@agent-skills@shared-text-fragment`. Edit the fragment, never a
 host's installed copy. A fragment cites no entry, as content/ does, and the build refuses one
 holding a heading slug, another fragment, or a build placeholder but `{{command}}`. A review of a
-change to a fragment names each host's installed copy in the brief of the agent-facing-text axis,
-since a sentence true in one host's context can be false in another's; `FRAGMENT_HOSTS` in
+change to content/, fragments/ or snippets/ names, in the brief of the agent-facing-text axis, the
+feature worktree's installed copy of each text the change reaches, each host's for a fragment,
+which the reviewer reads whole, since that copy is what a session loads and a sentence true in one
+host's context can be false in another's, and the source, through `cargo x skill`, for its `%%`
+reasons and as where a repair lands; `FRAGMENT_HOSTS` in
 `path@agent-skills@src/lib.rs` lists each fragment's hosts, and its tests fail while a fragment has
 no row, or ships in other texts than its row names.
 

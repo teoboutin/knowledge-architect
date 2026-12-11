@@ -372,7 +372,14 @@ A row of `skill@knowledge-architect-review@review-axes` holds the axis on agent-
 applicable to every diff that adds to or changes it, installed or a project's own, whatever activity
 produced the diff. It judges each added or changed statement against
 `skill@knowledge-architect-agent-configuration@admission-standard`, the standard every writer and
-judge of that text applies, per `design@agent-skills@admission-rules-home`. No other axis judges
+judge of that text applies, per `design@agent-skills@admission-rules-home`, and reads whole, as the
+harness delivers it to a session, each text the diff changes, searching the corpus for the
+statements that rely on one the diff removes or moves, per
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts`. The rival, the statements of the
+diff judged alone, loses on the instance that head records, a duplicate inside one text that the
+reviews of its diff passed. Reading whole each touched text over judging the diff alone: the owner
+ranked the unneeded and misplaced instructions that accumulate above the reading this adds to each
+review, which no goal ranks. No other axis judges
 whether a statement is needed: the routing axis judges where it goes, and the reviewer agents leave
 style aside. In the thaum session that wrote the statement the owner judged useless, five review
 axes passed over it, by the message of thaum's commit that added it. The owner holds the review of a

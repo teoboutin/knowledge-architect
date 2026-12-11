@@ -41,7 +41,7 @@ reading it, loses: an edit made outside any branch would then have no reader. Th
 
 A lens is one task: what an auditor looks for. The lenses built are L1 contradiction, L2 activity
 walk, L3 two readings, L4 provable gap, L5 restatement, L6 local against installed, L7 checker rules,
-L8 verdict alignment and L9 need test, and `agent@knowledge-architect-workflow-auditor@the-lenses` is the one
+L8 verdict alignment, L9 need test, L10 subject walk and L11 arrangement, and `agent@knowledge-architect-workflow-auditor@the-lenses` is the one
 home of what each looks for. Each lens is dispatched at least once, and the count per lens is the
 session's, passed to the run as `counts`. The saved workflow's lens table holds each lens's default
 count and L2's groups of activities, so the session writes no entry per agent. An L2 walker takes
@@ -101,6 +101,18 @@ against its home, and L9 whether a statement is needed at all.
 Its two auditors by default rest on the premise above, that a second agent of one lens finds what
 the others missed.
 
+L10 and L11 read for the kinds of cause that
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts` adds, over text no branch touches,
+as the review's axis does over the text a diff touches. L10 takes the subjects of the corpus one at
+a time, a kind of entry, a check or a moment of the work, and lists every text that instructs on it,
+for an instruction away from its moment or two homes for one moment; L11 reads each text in its
+order, for a group split apart. Each auditor reads the whole corpus and reports per subject or per
+text, so the corpus is not shared out. Their nearest rivals are lenses already built: L5 judges a
+restatement against a home it names, and finds no instruction delivered at a moment other than the
+one that applies it where no home is named; L9 judges each statement where it stands, and passes a
+misplaced instruction, since an act differs without it. Their default counts, two for L11 on the premise
+above and one for L10, are the session's to change through `counts`, as every lens's is.
+
 The designs this decision did not keep: `rejected@agent-skills@workflow-corpus-shared-out`,
 `rejected@agent-skills@narrower-two-readings-lens` and
 `rejected@agent-skills@divergent-verdicts-without-lens`.
@@ -118,8 +130,10 @@ target absent; a factual error, the claim and the command that shows it false; t
 instruction and the two acts its words allow; a provable gap, a requirement and an input to it that
 no text supplies and judgement cannot derive, since it is a fact fixed elsewhere, such as a format
 the checker enforces, a name or a path, not a choice an agent could make; divergent verdicts, one text of the project and the sentence of each standard that judges it; a
-restatement or a pointer its home does not allow; and an unneeded statement, the statement and the
-act tried, per `design@agent-skills@statement-names-an-act`. A predicted gap, "an agent might misjudge X", leads to no edit:
+restatement or a pointer its home does not allow; an unneeded statement, the statement and the
+act tried, per `design@agent-skills@statement-names-an-act`; and a statement placed against the
+shape of a change, the statements quoted with the act that applies them and the text or the section
+where that act is performed, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`. A predicted gap, "an agent might misjudge X", leads to no edit:
 on the project's own text it is an issue that states what a real session would have to show, and
 on the installed text it is sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. A case no instruction covers, where judgement can
 decide, is no finding, per `primer@room-to-judge`. A finding about how the owner works is outside
@@ -200,17 +214,26 @@ at a time, the narrow question a tripwire's firing needs.
 
 ### A finding of agent-facing text is repaired at the cause that produced it, not at its site `##root-cause-repair`
 
-A cause is one of four kinds: two homes for one moment, instructions about one moment or one kind of
+A cause is one of seven kinds: two homes for one moment, instructions about one moment or one kind of
 act stated in more than one text; a structure the work did not need, a fixed sequence, count or
 mapping, imposed on what an agent decides by its judgement, that the work can be carried out as
-intended without and that another instruction needs to vary; a restatement that drifted from its home; and a rule
-written for one interaction, a narrow rule where judgement already decides. A finding that fits none
+intended without and that another instruction needs to vary; a restatement that drifted from its home; a rule
+written for one interaction, a narrow rule where judgement already decides; a reliance on an
+unneeded instruction, a statement there only because another needs it; an instruction away from its
+moment, delivered in a text or a section whose act does not apply it, or in the skill of another
+activity than the one whose act applies it; and a group split apart, instructions one act applies
+together stated apart in one text or out of the order of their application. A finding that fits none
 is a cause of its own. Each kind has its repair: the homes merged into one and the others pointing
 to it, the structure removed, the restatement brought back to a pointer, the narrow rule deleted and
-the case left to judgement. An instruction needed only at some moments may instead be moved to the
-text loaded at those moments, weighed as
-`design@agent-skills@one-session-cost-weighed-before-removal` says. A repair adds an instruction only where none of these closes the cause,
-and says why. One repair is proposed per cause, never one per finding, and each finding takes the
+the case left to judgement, the statement relied on judged and the reliance leaving with it where
+it fails, the instruction moved to the text or the section loaded at its moment, weighed as
+`design@agent-skills@one-session-cost-weighed-before-removal` says, and the group joined in the
+order of its application. A move between the skills of two activities, a new skill, and a move of
+text a head places where it is, are decisions, since `design@agent-skills@one-skill-per-activity`
+makes the cut of the activities one, and the record check of
+`skill@knowledge-architect-agent-configuration@admission-standard` reads them. A repair adds an
+instruction only where none of these closes the cause, and says why. The kinds bind every change,
+per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`. One repair is proposed per cause, never one per finding, and each finding takes the
 outcome of its cause's repair. Outside the project that publishes the workflow, a cause whose
 findings are on both sides, the installed text and the project's own, is repaired in two parts: its
 findings on the installed text are sent upstream, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`, and
@@ -250,6 +273,19 @@ stops the run: the count did not fall, the repairs move to a method by cause" re
 the second phase, the session grouping the findings alone, lost on the same audit: the session's
 sort dropped a finding and left a ruling of the owner off the next pass's kept list.
 
+The last three kinds come from the owner's report of real use, which
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts` records: the cleanup of the design
+and planning skills asked, of each paragraph, whether it was there only for another statement
+whose own need was not shown, whether it was delivered at the moment its act applies it, and whether
+the instructions applied together were stated together. In that cleanup, the commit "[agent-skills,
+check, plans] A plan document is carried out from a skill of its own", the owner reported that the
+design skill's section "What earns a head" was kept only because a paragraph on carrying bounded
+work relied on it, and that the paragraph was delivered before its moment, since the work is carried
+after the design is settled, under the skills that govern it; the reliance removed, the section went
+with it. The rival, each of these
+read as one of the four first kinds, loses on the need test: a misplaced instruction passes it where
+it stands, since an act differs without it, and a split group allows no second act.
+
 The designs this decision did not keep: `rejected@agent-skills@one-repair-per-finding` and
 `rejected@agent-skills@workflow-repair-steps-reused`.
 
@@ -259,7 +295,7 @@ The designs this decision did not keep: `rejected@agent-skills@one-repair-per-fi
 
 ### A cost one session met is weighed against every other occasion an instruction serves before the instruction is removed or narrowed `##one-session-cost-weighed-before-removal`
 
-The shape of a repair, which every actor that judges agent-facing text applies, per
+The shape of a change, which every actor that writes or judges agent-facing text applies, per
 `design@agent-skills@admission-rules-home`, weighs a cost one session met in one task against the
 instruction's stated reason and every moment it applies to, before the instruction is removed or
 narrowed, and prefers moving an instruction needed only at some moments to the text loaded at those
@@ -274,13 +310,16 @@ the loss until a later session lacks it. The weighing is the owner's
 argument, recorded on its merits, and the move a repair the owner named; preferring it to a removal
 where it closes the cause is the session's reading of that argument.
 
-### A set of repairs that adds more instructions than it removes is reported to the owner with its net count, and an audit's pass waits for the owner's word on that growth `##audit-net-growth`
+### A set of changes to agent-facing text that adds more instructions than it removes is reported to the owner with its net count, and an audit's pass waits for the owner's word on that growth `##audit-net-growth`
 
 An instruction is a sentence that tells an agent to do, or not to do, an act at a moment; a
 rewording that makes an existing instruction's intent clearer adds none, whatever its length. Each
-repair proposal counts the instructions it adds and removes. When the repairs to be applied together
-add more than they remove, the owner is told the net figure, and the record that applies them states
-it, as `skill@knowledge-architect-agent-configuration@admission-standard` says. In a project audit,
+change counts the instructions it adds and removes, a repair proposal included, per
+`design@agent-skills@change-shaped-at-the-scale-of-its-texts`. When the changes to be applied
+together add more than they remove, the owner is told the net figure, and the record that applies
+them states it, as `skill@knowledge-architect-agent-configuration@admission-standard` says: a text
+grows in the changes that add to it, and a count kept by the audit alone would see none of that
+growth. In a project audit,
 the owner rules on that growth before any repair of a pass is applied, as
 `skill@knowledge-architect-project-audit@agentic-workflow-axis` says, and only there: an audit's
 lenses read the whole corpus, so the findings of a pass have no bound, where the findings of a
@@ -355,14 +394,16 @@ repair against the design heads.
 
 The design this decision did not keep: `rejected@agent-skills@repair-check-left-to-session`.
 
-### A repair of agent-facing text names the nearest rival to itself and the fact that decides between them `##repair-names-its-nearest-rival`
+### A change to agent-facing text names the nearest rival to itself and the fact that decides between them `##repair-names-its-nearest-rival`
 
-The fragment `path@agent-skills@fragments/admission-repair-shape.md` states it for every repair of
-agent-facing text, in each text that delivers the fragment,
+The fragment `path@agent-skills@fragments/admission-repair-shape.md` states it for every change to
+agent-facing text, a repair included, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`,
+in each text that delivers the fragment,
 `skill@knowledge-architect-project-audit@repair-shape` among them, and every repair prompt of the
 agentic-workflow axis's run asks for it. The nearest rival, a proposal that argues only its
 addition, why none of the forms of repair closes the cause, names no rival and no deciding fact:
 the owner, who rules on the proposal, is shown one shape, and cannot tell whether the argument
 settled it or left a choice between shapes. It serves `goal@the-owner-decides`: the owner decides
 a choice between shapes that all survive the argument, and sees what the agents decided, which a
-proposal shows only where it names the rival and the fact that decides between them.
+proposal or a commit message shows only where it names the rival and the fact that decides between
+them; a change outside a repair decides what agents are told as a repair does.

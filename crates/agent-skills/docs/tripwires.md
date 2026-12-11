@@ -290,3 +290,20 @@ audit; the review of a branch that changes a consumer interface head it did not 
 **Watches until:** two audit reports of the design-record axis added under docs/audit-reports/, and
 the merge to the main branch of the commit that writes this repository's consumer interface head,
 counted from the commit that writes this line.
+
+## Guarding `design@agent-skills@review-judges-additions`: the agent-facing-text reviewer, reading each touched text whole, catches the statements placed against the shape of a change `##the-reviewer-passes-a-statement-placed-against-the-shape-of-a-change`
+
+The decision has the reviewer read whole each text a diff changes, on the premise that a review at
+that scale catches a reliance on an unneeded instruction, an instruction away from its moment and a
+group split apart, the kinds of `design@agent-skills@change-shaped-at-the-scale-of-its-texts`, in
+the text the branch touched. A miss passes the review, and its text merges.
+
+**Fires when:** an audit report of the agentic-workflow axis holds a confirmed finding of one of
+those three kinds on a statement that a branch merged after the commit that writes this line added
+or moved, in a text whose review before the merge read it whole.
+**Response:** reopen `design@agent-skills@review-judges-additions` on how the reviewer reads a
+touched text, with the instance.
+**Re-entry:** the session's verification of each pass of the agentic-workflow axis.
+**Watches until:** two audit reports of the agentic-workflow axis added under
+`path@knowledge-architect@docs/audit-reports/` on the main branch, counted from the commit that
+writes this line.

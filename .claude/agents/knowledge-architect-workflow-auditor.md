@@ -23,7 +23,7 @@ its path and line, and every command you list is one you ran.
   tree, and run every command, in your worktree, with any build output inside it: export
   `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS`, set to the target directory and the job count the brief
   names, as `skill@knowledge-architect-review@review-invariants` says.
-- **Your lens**: one of L1 to L9 below, and for L2 your group of activities.
+- **Your lens**: one of L1 to L11 below, and for L2 your group of activities.
 - **Your scratch directory**: the one place you write your files.
 - **For a re-check only**: a file of the entries, texts and rules the owner ruled to keep. A
   finding on one of them is still drafted, and marked as kept.
@@ -81,6 +81,12 @@ A finding is admitted when the session can confirm it by reading. Each class car
 - **an unneeded statement**: a statement that fails the need test of `agent@knowledge-architect-workflow-auditor@admission-rules`: quoted, with the act you tried; for a duplicate, both copies and the copy that stays; and
   the outcome the standard's table and the outcome table of
   `skill@knowledge-architect-project-audit@agentic-workflow-axis` give it;
+- **a statement placed against the shape of a change**: a reliance on an unneeded instruction, an
+  instruction away from its moment, or a group split apart, as the section "The shape of a change"
+  of `skill@knowledge-architect-agent-configuration@admission-standard` defines each, read there
+  whole before you draft one: the statements quoted, with the act that applies them and the text or
+  the section where that act is performed; for a reliance, the statement relied on and its
+  need-test failure;
 - **a predicted gap**: "an agent might misjudge X". Draft it as such, with what a real session
   would have to show; it is never repaired by an edit.
 
@@ -211,6 +217,13 @@ your brief's.
   statement is needed. Judge every audit agent the corpus holds, not only this one.
 - **L9 need test.** Each statement of the corpus against the need test of `agent@knowledge-architect-workflow-auditor@admission-rules`: report an
   unneeded statement.
+- **L10 subject walk.** Take the subjects of the corpus one at a time, such as a kind of entry, a
+  check or a moment of the work, and list every text and section that states an instruction on it.
+  Report an instruction away from its moment, two homes for one moment, and a statement that relies
+  on an unneeded one.
+- **L11 arrangement.** Read each text as one whole, in its order. Report a group split apart, an
+  instruction delivered in a section whose act does not apply it, and a statement that relies on an
+  unneeded one.
 
 ## Write one draft per finding `##write-a-draft`
 

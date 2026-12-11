@@ -261,12 +261,13 @@ and their checks together; the report gathers all of it. Its `args`:
 | `history` | a git range whose commit messages record this audit's earlier passes, for the verifiers; the preflight finds the report file of every earlier pass of the axis, of any audit, by its path |
 | `previous` | for a re-check, the commit the previous pass audited, against which each finding is classified as on old or new text |
 | `kept` | for a re-check, the path of the file of entries, texts and rules the owner ruled to keep |
-| `counts` | optional: the auditors per lens, keyed L1 to L9, `clusters` and `repairsPerCause`; a key left out takes its default, written in the script |
+| `counts` | optional: the auditors per lens, keyed L1 to L11, `clusters` and `repairsPerCause`; a key left out takes its default, written in the script |
 | `from` | optional: `verify`, `cluster` or `repairs`, to restart a run from the files it already wrote |
 
 **The lenses**, each described in `agent@knowledge-architect-workflow-auditor@the-lenses`: L1
 contradiction, L2 activity walk, L3 two readings, L4 provable gap, L5 restatement, L6 local against
-installed, L7 checker rules, L8 verdict alignment, L9 need test. Each lens is dispatched at least once; L2's walkers
+installed, L7 checker rules, L8 verdict alignment, L9 need test, L10 subject walk, L11
+arrangement. Each lens is dispatched at least once; L2's walkers
 take its groups of activities in turn, and a group no walker takes is named in the report. Agents
 with the same lens find different things, so a duplicate adds coverage. A project's own skill is
 walked in the group of the activity it serves.
@@ -317,8 +318,8 @@ files.
 
 | outcome | the findings |
 | --- | --- |
-| applied in the branch | a contradiction that a design head, a goal or a source settles, repaired to the side it settles; a rewording that changes no instruction, a two-reading instruction among them where a design head or another instruction states the reading meant; a broken trigger whose target exists under another name; a pointer added to a restatement without one, or to a project text that repeats an installed one; a factual error; a provable gap, filled from the fact it names; a restatement whose content drifted from its home, brought back to it, becoming a pointer when it is longer than one sentence, since the repair edits what it says; an unneeded statement that carries no instruction, deleted, or that is maintainer-only, moved to a comment of the source, as the table of `skill@knowledge-architect-agent-configuration@admission-standard` gives; an instruction whose act no agent performs and that the record settles is no longer wanted, deleted |
-| put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it |
+| applied in the branch | a contradiction that a design head, a goal or a source settles, repaired to the side it settles; a rewording that changes no instruction, a two-reading instruction among them where a design head or another instruction states the reading meant; a broken trigger whose target exists under another name; a pointer added to a restatement without one, or to a project text that repeats an installed one; a factual error; a provable gap, filled from the fact it names; a restatement whose content drifted from its home, brought back to it, becoming a pointer when it is longer than one sentence, since the repair edits what it says; an unneeded statement that carries no instruction, deleted, or that is maintainer-only, moved to a comment of the source, as the table of `skill@knowledge-architect-agent-configuration@admission-standard` gives; an instruction whose act no agent performs and that the record settles is no longer wanted, deleted; a group joined, a section reordered or an instruction moved inside one text, where it changes no instruction and no design decision places the text where it is; a statement deleted whose reliance leaves with a statement deleted in the same repair |
+| put to the owner, on the owner list | which side of a contradiction wins where no design head, goal or source settles it, a loop with no exit among them; which standard wins, for divergent verdicts; a broken trigger or a two-reading instruction whose repair changes what agents are told, which a two-reading instruction is when nothing recorded states the reading meant; an unneeded statement that is an instruction whose act no agent performs, unless the record settles that its act is no longer wanted, since whether it is still wanted is the intent of whoever wrote it; a move of text between two texts, a new skill, text that serves an activity no skill covers, and a move of text a design decision places where it is |
 | an issue entry | a predicted gap; a finding the owner defers |
 
 %% The outcomes: `design@agent-skills@audit-outcomes`; sent upstream:

@@ -354,7 +354,11 @@ to the owner, per `goal@the-owner-decides`, under which each choice the agents m
 that is the owner's reaches the owner, and `design@agent-skills@questions-go-to-their-authority`;
 any finding no case names goes there too. In the agentic-workflow axis, an instruction read two ways
 goes to the owner where nothing recorded states the reading meant, and is applied where a design
-head or another instruction states it. A predicted gap, per
+head or another instruction states it; a statement placed against the shape of a change is applied
+where its repair moves text inside one text and changes no instruction, since the same session
+loads it either way, and goes to the owner where it moves text between two texts, needs a new skill,
+or moves text a head places where it is, which `design@agent-skills@root-cause-repair` makes a
+decision. A predicted gap, per
 `design@agent-skills@behaviour-additions-need-real-use`, becomes an issue on the project's own text
 and is sent upstream on the installed text. A finding on the machine-local instruction file takes
 its outcome from the same table, "applied in the branch" read as applied in the file, in place,

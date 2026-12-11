@@ -13,7 +13,7 @@ export const meta = {
 //   history     a git range whose commit messages record this audit's earlier passes
 //   previous    optional: for a re-check, the commit the previous pass audited
 //   kept        optional: the path of the kept list, for a re-check
-//   counts      optional: { L1 … L9, clusters, repairsPerCause }, each missing key taking its default
+//   counts      optional: { L1 … L11, clusters, repairsPerCause }, each missing key taking its default
 //   from        optional: 'verify', 'cluster' or 'repairs', to restart from the files a run wrote
 // }
 %% An unknown `from` is refused before any step, as the two other audit workflows refuse theirs:
@@ -41,6 +41,8 @@ const LENSES = [
   { id: 'L7', name: 'checker rules', count: 2 },
   { id: 'L8', name: 'verdict alignment', count: 1 },
   { id: 'L9', name: 'need test', count: 2 },
+  { id: 'L10', name: 'subject walk', count: 1 },
+  { id: 'L11', name: 'arrangement', count: 2 },
 ]
 const counts = args.counts || {}
 const at = (...parts) => parts.join('/')

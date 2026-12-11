@@ -179,7 +179,7 @@ output, a commit. A verdict without evidence is labelled an assumption.
 ## The standard on agent-facing text {{slug:admission-rules}}
 
 The four parts of `skill@knowledge-architect-agent-configuration@admission-standard`, with the
-rule on a text's size cost that the standard places after the shape of a repair.
+rule on a text's size cost that the standard places after the shape of a change.
 
 ### The need test
 
@@ -189,7 +189,7 @@ rule on a text's size cost that the standard places after the shape of a repair.
 
 {{fragment:admission-evidence.md}}
 
-### The shape of a repair
+### The shape of a change
 
 {{fragment:admission-repair-shape.md}}
 

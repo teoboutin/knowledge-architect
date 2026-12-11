@@ -1,7 +1,10 @@
 %% Delivered as a fragment: `design@agent-skills@admission-rules-home`.
 **A defect provable by reading needs no other evidence**: a contradiction, a broken trigger, a
 factual error, an instruction whose words allow two acts, a provable gap, divergent verdicts that a
-review standard and an audit standard give over one text, a statement that fails the need test.
+review standard and an audit standard give over one text, a statement that fails the need test,
+a statement placed against the shape of a change: a reliance on an unneeded instruction, an
+instruction away from its moment or a group split apart, each shown by quotation, the statements
+and the act that applies them.
 
 **An instruction about how an agent behaves is added only on evidence from real use**, in the
 installed text and in a project's own text alike: a behaviour seen in a real session, produced
