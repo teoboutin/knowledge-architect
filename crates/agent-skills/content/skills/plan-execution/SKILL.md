@@ -219,7 +219,7 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
 %% find. The rival, an audit for every spec as for every slice, costs a reading with nothing to find;
 %% it is the first candidate of `issue@agent-skills@a-spec-worked-without-its-design-audit-missed-a-critical-gap`,
 %% which reopens this condition.
-**The work of a spec** takes the same points once, for the whole spec, on its one branch:
+**The work of a spec** takes the same points once, for the whole spec, on the one branch of its work:
 
 - point 1, the grounding;
 - point 2, the design audit, only when the work does not start in the session where the discussion

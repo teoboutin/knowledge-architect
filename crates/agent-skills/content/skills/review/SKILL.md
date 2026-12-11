@@ -80,8 +80,7 @@ reviewer also runs alone, before every other axis**, and its repairs are committ
 of its report has its outcome before they are dispatched: the assembly can drop a decision, an
 argument or a condition of a long discussion, which no other axis can see, since none reads the
 transcript, and run first its repairs reach the reviewers that judge the document. Its brief names
-the sessions the assembly read, as `skill@knowledge-architect-planning@plan-reviews` says. The last
-transcript review still runs, as above.
+the sessions the assembly read, as `skill@knowledge-architect-planning@plan-reviews` says.
 
 **Find each session with `{{command}} transcript list`, never by a session identifier**: after
 `/clear`, the harness keeps the earlier session's identifier in its paths. `--branch <branch>` lists

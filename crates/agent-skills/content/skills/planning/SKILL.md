@@ -55,7 +55,8 @@ conditions of each closure.
 
 Propose which one, with the reason, and let the owner rule. A spec whose work turns out to need
 several PRs becomes a milestone: at that moment the spec is split into the milestone document and
-one spec per slice, by the rule of `skill@knowledge-architect-planning@spec-contents`.
+one spec per slice, by the rule of `skill@knowledge-architect-planning@spec-contents`, on a branch
+of its own once the spec has merged, as `skill@knowledge-architect-planning@plan-reviews` says.
 
 **Work that is known but not designed is not a plan document.** It is a `todo` issue, or a
 `deferred` one if an event gates it (the default kinds; a project that declares its own kinds uses
@@ -481,20 +482,24 @@ commit is what the reviewers read; it closes each issue the document schedules, 
 `skill@knowledge-architect-review@what-review-leaves` says. **It is merged before any of its work
 begins, and its review is the review before that merge**, as
 `skill@knowledge-architect-review@review-axes` defines it: no second review follows it. The work,
-a spec's or a milestone's first slice, begins on a branch of its own once the document is merged.
-A plan document on the main branch keeps the work done meanwhile from drifting from it, and a
+a spec's or a milestone's first slice, begins on a branch of its own once the document is merged;
+work found unbounded on the bounded path keeps the code already written on its branch, which is
+moved onto the main branch once the document is merged, as
+`skill@knowledge-architect-design@decision-authority` says. A plan document on the main branch keeps the work done meanwhile from drifting from it, and a
 commit of its work that changes what the per-commit gate checks never shares its branch, where
 `primer@branch-commits` would judge the document's commit by the changed checker.
 
 It is read again after its decided design changes, by a design session that converges or by a ruling of the
-owner, as at a load-bearing gap of a design audit. **A revision that a converged design session
-writes after the document has merged goes on a branch of its own too**, reviewed and merged as the
-document was, before the part of the work that rests on it; the work's branch is then moved onto the
-main branch by `{{command}} history move-commits --onto <the main branch>`, its plan run then
-`--apply`. A change made in answer to its review, a default written in included, is a
-repair, reviewed again only as `skill@knowledge-architect-review@what-review-leaves` says, and an
-audit applied in place is no revision: it lands on the work's branch, as
-`skill@knowledge-architect-plan-execution@working-a-slice` says. Its reviewers are **fresh, never a fork**: a fork inherits the discussion and reads the document as its
+owner, as at a load-bearing gap of a design audit. **Once merged, a plan document changes on its
+work's branch only by what `skill@knowledge-architect-plan-execution` writes there**: a design
+audit's answers written in place, a change to the slices and the owner's ruling on a choice between
+shapes among them, the harvest and the document's leaving. **Any other change goes on a branch of
+its own**, reviewed and merged as the document was, before the part of the work that rests on it: a
+revision that a converged design session writes, and a spec split into a milestone. The work's
+branch is then moved onto the main branch by
+`{{command}} history move-commits --onto <the main branch>`, its plan run then `--apply`. A change
+made in answer to its review, a default written in included, is a repair, reviewed again only as
+`skill@knowledge-architect-review@what-review-leaves` says. Its reviewers are **fresh, never a fork**: a fork inherits the discussion and reads the document as its
 author. Dispatch them through `skill@knowledge-architect-review`, with the invariants that
 skill lists, the blind brief included, on every axis of its table whose condition holds, among them
 these four:

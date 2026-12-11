@@ -24,9 +24,10 @@ trigger met by work that does not go through the design skill has no reader at a
 ### A fresh reviewer reads every plan document against the goals, and the design heads and the rejected alternatives of the Components it touches `##plan-read-against-the-record`
 
 At every moment the installed planning skill sends a plan document's reviewers, it sends the
-design-conformance reviewer beside the cold implementer, the code-claims reviewer, which also reads
+design-conformance reviewer beside the cold implementer and the code-claims reviewer, which also reads
 a branch's diff before its merge, per `design@agent-skills@code-claims-scope`, and the transcript
-reviewer. It reads the document against the goals, which the root's goals home holds, against the
+reviewer alone, before them and again after their repairs, per
+`design@agent-skills@transcript-review-last-before-merge`. The design-conformance reviewer reads the document against the goals, which the root's goals home holds, against the
 principles, which the root's principles home holds, and against the design homes and the rejected
 alternatives of the project's root and of every Component the document touches. It reports a contradiction of a goal always, for the owner; a contradiction of a principle the
 document neither argues nor lists as reversed or rewritten, since a principle binds above a head,
@@ -129,7 +130,7 @@ plan document.
 
 ### Before every merge, the transcript reviewer runs alone and last, and not with the other axes `##transcript-review-last-before-merge`
 
-The installed review skill sends the transcript reviewer before every merge to the main branch once,
+The installed review skill sends the transcript reviewer before every merge to the main branch last,
 after every other axis has run and its repairs are committed, and not also in their batch, over the
 whole branch and the transcripts of every session that worked on it. The findings of the other axes
 reach the session as messages of its transcript, so only a reviewer reading it after their repairs
@@ -244,7 +245,8 @@ no entry. Such a tree is a slip that the gates before the merge catch.
 ### The review before the merge does not wait for the owner's rulings, the merge alone waiting for them `##review-timing`
 
 The review before the merge runs once the work and its harvest are done, whether or not the owner
-has ruled on the defaults the plan document lists. The merge waits for every ruling, per
+has ruled on the defaults the plan document lists. The merge of the branch that builds a default
+waits for its ruling, per
 `design@agent-skills@default-ruled-before-merge`, and a ruling that changes the work is a repair,
 landed as `skill@knowledge-architect-review@what-review-leaves` says. No text gates the review on
 the rulings.
