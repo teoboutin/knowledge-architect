@@ -486,14 +486,6 @@ A plan document on the main branch keeps the work done meanwhile from drifting f
 commit of its work that changes what the per-commit gate checks never shares its branch, where
 `primer@branch-commits` would judge the document's commit by the changed checker.
 
-**While a default the document lists awaits the owner**, its branch does not merge, per
-`primer@question-authority`, and the work need not wait: it may begin on a branch cut from the plan
-branch's head. Once the plan has merged, that branch is moved onto the main branch by
-`{{command}} history move-commits --onto <the main branch> --base <the commit it was cut from>`,
-its plan run then `--apply`, which replays the work's commits alone. The base is that commit, never
-the plan branch's later head: a rebase or a repair of the plan branch after the cut leaves its head
-outside the work's branch, and the range would then hold the plan's commits too.
-
 It is read again after its decided design changes, by a design session that converges or by a ruling of the
 owner, as at a load-bearing gap of a design audit. **A revision that a converged design session
 writes after the document has merged goes on a branch of its own too**, reviewed and merged as the

@@ -666,16 +666,13 @@ so on one branch a first commit of the work that changes what the gate checks wo
 the commit that added the document, whose tree predates the change, and refuse it. A plan document
 merged first is on the main branch before any such commit exists.
 
-**A default awaiting the owner does not stop the work.** The plan's branch merges once the owner
-has ruled on every default it lists, per `design@agent-skills@default-ruled-before-merge`. Meanwhile
-its work may begin on a branch cut from the plan branch's head, and once the plan has merged, that
-branch is moved onto the main branch with the commit it was cut from as its base, by the rebase of
-`design@history@fold-and-rebase-are-modes`, which then replays the work's commits alone; the plan
-branch's later head, rebased or repaired after the cut, is no ancestor of the work's branch. A
-work that waited for the rulings would interrupt the work, which
-`design@agent-skills@default-ruled-before-merge` rejects on `goal@agents-work-without-drift`, and a
-plan merged with its defaults unruled would put on the main branch a choice the owner has not made,
-against `goal@the-owner-decides`.
+**A default awaiting the owner holds no plan's merge.** A default a plan document lists is not
+built: its listing is the review's outcome for that item, the branch that builds it merges once the
+owner has ruled, per `design@agent-skills@default-ruled-before-merge`, and the document leaves only
+once every default it lists is ruled. The rival that held the plan's merge until every ruling would
+make the work wait for the owner, which that head rejects on `goal@agents-work-without-drift`; the
+rival that let the work begin on a branch cut from the unmerged plan branch would give a session a
+second branch shape to choose, against the single path this head exists for.
 
 **A converged design session that revises a plan document after its merge**, at a load-bearing gap
 of a design audit, writes the revision on a branch of its own as well, reviewed and merged before
