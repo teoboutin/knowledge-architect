@@ -1,12 +1,12 @@
 ---
 kind: todo
 ---
-# The order in which the release publishes the crates is spelled by hand in the release workflow and in a head
+# The order in which the release publishes the crates is spelled by hand in the release workflow
 
 ## Summary
 
 The release workflow lists the published crates, in publish order, twice, and spells the order in
-a comment, and `design@knowledge-architect@partial-publish-rerun` spells the same order in its body. Each list is
+a comment. Each list is
 written by hand, so a crate added, renamed or given a new dependency leaves them stale until
 someone notices.
 
@@ -17,12 +17,12 @@ someone notices.
 The three sites:
 
 - `path@knowledge-architect@.github/workflows/release.yml`, the `publish` job's step `publish`: a
-  shell `for` loop over the package name of every published crate, thirteen names, each crate before
+  shell `for` loop over the package name of every published crate, fourteen names, each crate before
   the crates that depend on it and `knowledge-architect` last, which publishes each crate and,
   inside the same loop, skips a version crates.io already holds;
 - the comment above that loop, which states which crates go first and which go before which;
 - the same file, the `verify` job's step "the tag is the version of every published crate": a
-  second `for` loop over the same thirteen names, in the same order.
+  second `for` loop over the same fourteen names, in the same order.
 
 `design@knowledge-architect@partial-publish-rerun` states the rule, each crate before the crates that
 depend on it, and points to the loop for the order, so it is no site.
