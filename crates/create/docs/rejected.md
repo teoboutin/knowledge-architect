@@ -2,12 +2,6 @@
 
 The designs create did not keep, and why.
 
-### A confirmation prompt before `init` writes `##init-asks-for-confirmation`
-
-`live`. It guards against no loss: `init` refuses before its first write and overwrites no
-hand-written file outside the installer's namespace, which every install rewrites. It blocks an agent, whose shell has no terminal, or is answered by a `--yes`
-every caller passes. `cargo init` asks nothing, measured with cargo 1.98.0.
-
 ### A hook through which an extension contributes its manifest tables to `init` `##init-extension-hook`
 
 `live`. It would add a hook to the extension interface for a case the check already reports with

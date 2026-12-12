@@ -52,9 +52,8 @@ judgement stays the agent's.
 ### `reword` takes each new message byte for byte from a file, and none of the triocfd tool's edits of a message `##reword-takes-each-message-from-a-file`
 
 `reword` takes each message byte for byte from a file, `--message-for <commit> <file>`, repeatable,
-or `<commit> --message-file <file>`. The messages it refuses are
-`design@history@reword-refuses-a-message-equal-to-the-commit-s-own`,
-`design@history@reword-refuses-an-empty-message` and
+or `<commit> --message-file <file>`. The messages it refuses are a message equal to the commit's
+current one, `design@history@reword-refuses-an-empty-message` and
 `design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8`. The triocfd tool's literal
 edits of a message, `-m`, `--subject`, `--append`, `--replace`, `--all` and `--replace-re`, and its
 `--filter`, which runs a command the caller names, are not built, and wait for triage in
@@ -62,14 +61,6 @@ edits of a message, `-m`, `--subject`, `--append`, `--replace`, `--all` and `--r
 edits kept, which fix a tag across a range in one call: the session ranked the cost of the edits, an
 order-preserving parse of the options and about twenty tests, above a file per commit for such a
 fix, which no goal ranks.
-
-### `reword` refuses a named commit whose new message is its current message `##reword-refuses-a-message-equal-to-the-commit-s-own`
-
-`reword` refuses, exit 1 in the plan run, each named commit whose new message is byte for byte its
-current message. The rival writes such a message as the file gives it. A run naming only such
-commits then creates a backup ref and moves the branch to the commit it is already on, and a run
-naming others among them hides that a message file was not the one meant: the caller named the
-commit to change its message.
 
 ### `reword` refuses a new message that is empty, as `git commit` does `##reword-refuses-an-empty-message`
 
@@ -154,17 +145,6 @@ it admits a dirty tree and so asks nothing of its state.
 
 - `design@knowledge-architect@history-edited-only-with-a-clean-tree`
 
-## `list-large-paths`
-
-### `list-large-paths` takes a size threshold alone, 512 KiB by default `##list-large-paths-takes-a-size-alone`
-
-`list-large-paths` takes `--min-bytes <size>`, 512 KiB by default, the triocfd tool's value, read as
-reached at or above the size. The triocfd tool's line threshold, `--min-lines`, and its section of
-Git LFS pointers are not built, and wait in
-`issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. The size alone over
-either kept: the session ranked the work each would add to the first commands above its use, which
-no goal ranks.
-
 ## `move-commits` and `squash-scattered`
 
 ### The fold of fixups is `squash-scattered --fixups`, and the rebase onto a moved main is `move-commits --onto`, each a mode of a command and not a command of its own `##fold-and-rebase-are-modes`
@@ -247,16 +227,6 @@ merge along its first parent.
 **Relies on:**
 
 - `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`
-
-### A rewrite runs only where HEAD names a branch under `refs/heads/` `##a-rewrite-runs-on-a-branch-alone`
-
-Every rewrite refuses, exit 1 in the plan run, a detached HEAD and a HEAD that is a symbolic ref to a
-ref outside `refs/heads/`, such as a tag or a remote-tracking ref, naming the target, which
-`full_ref_name` of `HEAD` gives. `current_branch` of `git` answers a branch under `refs/heads/` alone,
-and an error for a failed git, distinct from a detached HEAD, so a failure is exit 2 and a HEAD on no
-branch the refusal of exit 1. A rewrite moves the branch it names by compare-and-swap, per
-`design@git@ref-writes-never-overwrite-another-writer`, and keeps it in the backup ref's name; the
-rival, any ref HEAD points at taken for the branch, moves a tag in `reword --apply`.
 
 ## The tree-changing rewrites
 

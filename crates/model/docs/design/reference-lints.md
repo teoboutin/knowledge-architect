@@ -91,8 +91,7 @@ since every span that parses as a reference is a finding there; at the level `en
 refused where it names an entry or an anchor of the project, and takes the level's finding alone,
 and a span the level admits is resolved as anywhere else. The frozen files of a harvested slice leave the walk,
 and are parsed for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
-reference, per `design@model@grammars-not-prefixes`. Checking the literal parts of a placeholder
-span is `rejected@model@placeholder-literal-part-check`.
+reference, per `design@model@grammars-not-prefixes`.
 
 ### A harness kind is cited with no anchor `##harness-kinds-cited-without-anchor`
 

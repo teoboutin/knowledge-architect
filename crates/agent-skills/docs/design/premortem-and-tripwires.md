@@ -69,10 +69,12 @@ which can record the owner's ranking at a fork, per `design@agent-skills@heads-s
 Giving the owner's word a standing of its own brings back part of
 `rejected@agent-skills@owner-rules-each-tripwire`.
 
+
 **Relies on:**
 
 - `design@agent-skills@tripwire-admission-test`
 - `design@agent-skills@decisions-reported-to-the-owner`
+- `design@agent-skills@slip-is-no-firing`
 
 ### The session removes a recorded tripwire that a condition of the standard excludes, in an audit as elsewhere, but for a removal on the doubt's weight `##session-removes-an-excluded-tripwire`
 

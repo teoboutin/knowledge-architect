@@ -21,8 +21,8 @@ pub struct HistoryArgs {
 }
 
 // Each command line is adapted from the triocfd tool's `history` subcommand, never copied:
-// `design@history@reword-takes-each-message-from-a-file` and
-// `design@history@list-large-paths-takes-a-size-alone` argue their departures.
+// `design@history@reword-takes-each-message-from-a-file` argues the departures of `reword`, and
+// the comment at `ListLargePathsArgs` of the history crate those of `list-large-paths`.
 /// The subcommands of `history`.
 #[derive(Subcommand)]
 pub enum HistoryVerb {

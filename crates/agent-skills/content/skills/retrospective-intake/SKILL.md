@@ -27,7 +27,12 @@ ranking them; and a publication, as the outcome "sent upstream" says.
 
 ## What it takes {{slug:what-it-takes}}
 
-%% The scope is `design@agent-skills@intake-takes-the-project-file`.
+%% The nearest rival, a triage of the workflow file here before it is sent, would judge findings
+%% whose checks read the workflow's history, design homes and rejected alternatives, which a
+%% consuming project does not hold, per `goal@the-workflow-improves-through-real-use`. The file goes
+%% upstream, per `design@agent-skills@retrospective-destination`, its only filter being a slip caught
+%% before the merge named in one line, per `design@agent-skills@caught-slip-is-no-finding`, which
+%% needs no history.
 - **In scope: the project's file of a retrospective**, `<YYYY-MM-DD>-<project>-<subject>.md`, any
   number of them at once. It holds the findings on the project's own instructions (P), the
   project's side of an interaction finding, and the lines of the answer on caught slips that name

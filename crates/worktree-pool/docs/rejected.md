@@ -25,14 +25,6 @@ entry is a one-time setup with no place a project gets it from,
 `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`. The owner also reported that the owner or another target project could want that spawn mode
 later: a project that comes to use it reopens this entry.
 
-### A feature worktree's `target/` seeded from a slot's `##feature-target-seeded-from-a-slot`
-
-`live`. A feature worktree would start with a slot's build, its `target/` linked to the slot's or
-copied from it. It was not kept because a build is tied to its checkout, per
-`design@knowledge-architect@a-build-is-tied-to-its-checkout`, so the seeded build rebuilds; a link
-shares the target with the slot's reviewers; and a copy writes the target whole on a file system
-with no reflink, which `stat -f -c %T .git` names and `du -sh <slot>/target` sizes.
-
 ### A verb that removes a feature worktree once every commit of its branch has landed `##feature-removal-verb-with-a-patch-check`
 
 `live`. A verb would remove a feature worktree and its branch after checking, with `git cherry`,

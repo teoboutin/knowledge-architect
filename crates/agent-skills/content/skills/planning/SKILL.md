@@ -345,8 +345,10 @@ design, as its row says, and its home and the thread's mapping to its entries in
   set is in the decided design, as every condition of a decided thread is.
 %% The file and where it is filed: `design@agent-skills@committed-transcript`; which discussions get
 %% one: `design@agent-skills@transcript-of-a-design-discussion-alone`; its end by `--to`:
-%% `design@agent-skills@transcript-ends-at-the-last-checkpoint`; an agent's report through the
-%% relaying message, without `--full`: `design@agent-skills@agent-reports-relayed`; the end options:
+%% `design@agent-skills@transcript-ends-at-the-last-checkpoint`; an agent's report enters through
+%% the session's message that relays it, which `show` never cuts, so no `--full`: the nearest rival,
+%% `--full`, prints every injected text whole, each skill a session loads among them, into a file
+%% kept for the owner's words; the end options:
 %% `design@transcript@show-bounds-by-the-owner-s-typed-text`.
 - **The transcript of each design discussion that reaches a convergence checkpoint on the full
   path** is committed as `transcripts/<n>.txt` beside the `README.md` of the document it produced

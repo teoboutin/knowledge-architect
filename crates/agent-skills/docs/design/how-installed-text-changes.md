@@ -191,9 +191,8 @@ pays nothing for loading it, per the primer's section on where knowledge goes an
 `design@agent-skills@shared-text-fragment`. The rival, a pointer to the retrospective's section,
 would reach every skill's set as well, so its reader loads them all either way and pays besides the
 pointer's cost, the one the primer's section on where knowledge goes names. The fragment adds no
-pointer, so the reason of
-`rejected@agent-skills@separate-expectation-sets-file`, a file that adds a pointer and removes none,
-does not reach it. The design skill does not host it: a set inside the
+pointer, so the reason that defeats a separate installed file holding the sets, which adds a pointer
+for its readers and removes none, does not reach it. The design skill does not host it: a set inside the
 skill it bounds would be read on every use of that skill, and an agent reading it would check the
 owner against a list; its sessions meet the expectations as principles through the grounding here,
 and through the agent-configuration skill's trigger when the design decides agent-facing text, per
@@ -205,8 +204,6 @@ rule for an abandoned discussion was argued, approved, written and reverted in o
 further review findings about the user's behaviour were queued behind it on the same reasoning.
 Only the design, setup and review skills state a set so far:
 `issue@agent-skills@expectation-sets-for-the-installed-skills`.
-
-The design this decision did not keep: `rejected@agent-skills@separate-expectation-sets-file`.
 
 **Relies on:**
 
@@ -358,9 +355,8 @@ uses and does not define is a defect provable by reading, and so is a word used 
 sense, which lets an instruction that uses it allow two acts while no other text sets its senses
 side by side; so the section needs no evidence of real use; a rule sending every text to point to a term's home at its first use would be an instruction
 to writers with none, and a second home for restatement across texts. The nearest rivals lost to a
-count: a glossary in the primer of every term the workflow coins,
-`rejected@agent-skills@primer-glossary`, and the section holding every term two or more installed
-texts use, `rejected@agent-skills@terms-used-by-two-installed-texts`. At the commit "[plans] The
+count: a glossary in the primer of every term the workflow coins, and the section holding every
+term two or more installed texts use. At the commit "[plans] The
 spec of the primer's terms section and of the record a session reads before a fix", 39 coined terms
 not defined in the primer were used by two or more of the 27 installed texts, 19 of them not used
 by the primer, each of which either rival would add to every session's load as a second definition; the spec as

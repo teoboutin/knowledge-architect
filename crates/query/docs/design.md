@@ -84,10 +84,12 @@ until the install writes the copy, which `check` reports meanwhile, per
 only inside that copy. The rival, `id` consulting the shipped set, answers from another source than
 the table `check` judges the tree by.
 
+
 **Relies on:**
 
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `principle@one-question-one-command`
+- `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 

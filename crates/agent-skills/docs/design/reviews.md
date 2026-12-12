@@ -229,14 +229,15 @@ in sequence, each over the previous round's repairs and each finding a head its 
 bundled, misgrounded or left without a premise; the instance of a split that left heads holding two
 decisions is the one `design@agent-skills@one-decision-per-head` records. The nearest rival of the
 entry verdict, a finding that gives the choices, rivals and groups alone, lost too: five parts of
-splits state no entry test. Four pass one at best weakly, as
+splits state no entry test. Three pass one at best weakly, as
 `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` records of each:
 `design@history@a-stale-base-shows-in-the-plan`,
-`design@history@no-reflog-entry-holds-a-backup-ref-s-commits`,
-`design@worktree-pool@clean-needs-no-owner-word` and
-`design@agent-skills@documentation-lints-recommended-on-other-published-crates`. The fifth, on
-whether a kind of interface is a goal's outcome, passes none and is a `%%` line beside rule 2 of the
-goal standard. None of the split findings of pull requests 108 and 114 stated an entry test per part.
+`design@history@no-reflog-entry-holds-a-backup-ref-s-commits` and
+`design@worktree-pool@clean-needs-no-owner-word`. The other two pass none, and each is a `%%` line
+beside the instruction it explains: one, on whether a kind of interface is a goal's outcome, beside
+rule 2 of the goal standard; the other, on recommending the documentation lints on a published
+crate their ask does not cover, beside the setup skill's lints. None of the split findings of pull
+requests 108 and 114 stated an entry test per part.
 
 **Relies on:**
 

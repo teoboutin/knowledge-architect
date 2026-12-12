@@ -5,8 +5,7 @@ kind: todo
 
 ## Summary
 
-`klarch history list-large-paths` takes `--min-bytes <size>` alone, per
-`design@history@list-large-paths-takes-a-size-alone`. tcfd's `list-large-paths` also
+`klarch history list-large-paths` takes `--min-bytes <size>` alone. tcfd's `list-large-paths` also
 reports, in a section of its own, the Git LFS objects a branch adds, by the size their pointers
 state, and the owner would keep that support. A default size configurable in the
 project's manifest, beside `[history] base`, is the other lead. The session judged both too much
@@ -26,8 +25,8 @@ for the first slice of the milestone, and both wait here.
 - **A default size in the manifest.** The default of `--min-bytes` is 512 KiB, tcfd's value,
   compiled in. A key of the manifest's `[history]` table, beside its `base`, would let a project
   state its own default.
-- tcfd's `--min-lines`, a threshold on the lines of a text blob, is dropped by the same decision;
-  the owner named no use for it.
+- tcfd's `--min-lines`, a threshold on the lines of a text blob, is not built either; the owner
+  named no use for it.
 
 ### Why it matters
 

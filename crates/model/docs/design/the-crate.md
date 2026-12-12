@@ -21,13 +21,6 @@ Nothing is public for this crate's own tests: an item becomes public because a d
 - `principle@integrated-test-through-public-api`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 
-### `model` publishes its entity table and its anchors as they are, not a second set of types `##model-publishes-its-entity-table-as-is`
-
-The entity table and the anchors are public here as they are, since the tools over the
-documents and the checks each need them across a crate boundary. They are published as they are over a
-second set of types no less nameable: the session's ranking, which no goal ranks. The narrow view an extension is to get is `check`'s,
-per `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
-
 ### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`
 
 The function of each kind, in `model::resolve`, returns a `Target`, or a `Cause` holding what its

@@ -13,11 +13,10 @@ project-level file beside it was left for later, once that over-redaction costs 
 
 ### What
 
-`design@transcript@user-level-redaction-file` places `redact.toml` at the user level, and
-`rejected@transcript@ignored-project-file-holds-the-terms` rules out an ignored project-level file as
-the only home of the terms, since an ignored file does not reach a new worktree; that entry says a
-project-level file beside the user-level one is not weighed. The work, if its trigger comes: decide
-whether a project-level file adds terms to the user-level ones, where it sits so that a session in a
+`design@transcript@user-level-redaction-file` places `redact.toml` at the user level, and rules
+out an ignored project-level file as the only home of the terms, since an ignored file does not
+reach a new worktree; a project-level file beside the user-level one has not been weighed. The
+work, if its trigger comes: decide whether a project-level file adds terms to the user-level ones, where it sits so that a session in a
 linked worktree reads it, and whether git ignores it.
 
 ### Why it matters

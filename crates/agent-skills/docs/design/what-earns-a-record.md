@@ -10,7 +10,7 @@ on, which `design@agent-skills@entry-test-1-reads-function-and-contract` reads; 
 respected at more than one site, or at none, whose sites
 `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts; or its argument turns on
 the behaviour of something outside the project, an external specification or a tool's behaviour,
-which `design@agent-skills@entry-test-3-counts-measured-behaviour` reads; or its argument rests on
+documented or measured; or its argument rests on
 evidence that cost work to obtain, which `design@agent-skills@entry-test-4-admits-evidence-that-cost-work`
 reads. The owner's intent is no further test, per `design@agent-skills@owner-intent-earns-no-head`. Every other
 decision lives in a comment at its code, a `%%` line for the installed text, and in the commit that
@@ -170,14 +170,6 @@ already gives the one editor.
 
 - `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 - `design@agent-skills@shared-text-fragment`
-
-### Entry test 3 counts a tool's behaviour measured as well as documented `##entry-test-3-counts-measured-behaviour`
-
-Test 3 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose argument
-turns on an external specification the project implements or on an external tool's behaviour. It
-counts a tool's behaviour measured as well as documented: either way the fact lies outside the
-project, where a session assumes it rather than derives it, however cheaply it reads or measures
-it, and a documented-only test 3, the nearest rival, fails where the documentation is silent.
 
 ### Entry test 4 admits a decision whose nearest rival was refuted by evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command, a rewording of an instruction excepted `##entry-test-4-admits-evidence-that-cost-work`
 

@@ -14,6 +14,10 @@ use std::process::ExitCode;
 /// tcfd's value.
 pub const DEFAULT_MIN_BYTES: u64 = 512 * 1024;
 
+// A size threshold alone: tcfd's line threshold, `--min-lines`, and its section of Git LFS
+// pointers are not built, and wait in
+// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. The session ranked
+// the work each would add to the first commands above its use, which no goal ranks.
 /// The arguments of `list-large-paths`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListLargePathsArgs {

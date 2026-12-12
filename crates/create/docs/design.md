@@ -126,9 +126,6 @@ failure exits 1, not 2, which promises a run that touched nothing, as
 closed early, which ends every command with 2, per `principle@exit-code-ladder`; `check --fix`
 completes such a run.
 
-The design this decision did not keep: `rejected@create@init-asks-for-confirmation`.
-
-
 **Relies on:**
 
 - `design@create@init-follows-cargo-init`

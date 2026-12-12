@@ -203,37 +203,6 @@ fall in it could not be attributed to a new delivery.
 
 - `design@agent-skills@caught-slip-is-no-finding`
 
-### A tool or a procedure a session set up or changed is reported in the retrospective's workflow file, with the part the session finds generic `##tool-report-moment`
-
-The retrospective asks whether the session or one of its subagents set up or changed a tool or a
-procedure that makes the project's development more efficient or the project better, and has the
-answer name, for each, what it does, the part the session finds generic and the part particular to
-the project, and whether the version the session used ships the generic part. It is answered in the
-workflow's file, whatever the session judges of the tool's worth.
-`goal@generic-tools-and-procedures-are-shipped` asks that the generic part of such a tool be
-shipped once knowledge-architect's owner takes it in, and the owner can take in only what reaches
-the owner; the choice is the owner's, per `goal@the-owner-decides`, so the session reports and does
-not filter.
-
-The workflow's file is the one installed channel from a consuming project to this repository. Each
-rival loses on the route it lacks: the project's file goes to the project's own intake, and only a
-fix of the installed text or of the checker leaves it, per
-`design@agent-skills@installed-fix-goes-upstream`, which a tool to ship is not; a review axis at the
-merge leaves its findings in the project; a primer instruction to report a tool when it is set up
-has no file to write into before the retrospective runs. A project's improvement of a shipped tool
-reaches the same file, per `design@agent-skills@upstream-tool-loop`. The cost is that of
-`rejected@agent-skills@retrospective-asks-for-unrecognised-lines`: every retrospective loads the
-question, though most sessions set up no tool. That design lost because a route costing nothing
-existed, the command's header; no such route exists for a tool set up in a project, so the load is
-accepted. A report is lost when no retrospective runs, the loss
-`design@agent-skills@installed-fix-goes-upstream` accepts for an item met outside the task, and so
-is a tool set up after the retrospective of its session ran, since a retrospective is offered once
-per session, per `design@agent-skills@retro-offered-once`.
-
-**Relies on:**
-
-- `design@agent-skills@installed-fix-goes-upstream`
-
 ### A retrospective counts what each branch merged in its session cost in review and in correction `##review-cost-counts`
 
 For each branch merged in its session before it runs, the retrospective counts what the workflow
@@ -325,29 +294,6 @@ of its own, per `design@agent-skills@overlay-by-separate-skills`.
 
 - `design@agent-skills@one-skill-per-activity`
 
-### A project's intake analyses only its own retrospective file `##intake-takes-the-project-file`
-
-The installed intake takes the project's file of a retrospective, and resolves nothing of the
-workflow file of the same retrospective; it writes to that file only under the outcome of
-`design@agent-skills@installed-fix-goes-upstream`. The workflow file goes upstream, per
-`design@agent-skills@retrospective-destination`.
-
-A consuming project does not do the workflow's own job: what real use shows unclear, missing or
-wrong in the workflow reaches knowledge-architect and changes the workflow there, per
-`goal@the-workflow-improves-through-real-use`. The checks that judge a workflow finding,
-whether it still applies, whether it is already recorded, whether its fix reverses a recorded head,
-read the workflow's history, design homes and rejected alternatives, which a consuming project does
-not hold. The nearest rival, a triage of the workflow file in the project before it is sent, would
-judge in the consuming project findings whose checks need that history. The retrospective's own
-filter, a slip caught before the merge named in one line, per
-`design@agent-skills@caught-slip-is-no-finding`, needs no history, and keeps the recurrence of a
-caught slip reaching this repository.
-
-**Relies on:**
-
-- `design@agent-skills@retrospective-destination`
-- `design@agent-skills@caught-slip-is-no-finding`
-
 ### A finding whose fix lies in the installed text or in the checker is sent upstream, added to the workflow file or to the issue that carries it `##installed-fix-goes-upstream`
 
 A finding of the project's file whose fix lies in the installed text or in the checker takes the
@@ -385,8 +331,8 @@ destination of such an item, accepting for now that the item is lost when no ret
 over a shape that writes it down before a retrospective runs, which no goal ranks: the owner's
 ranking. The retrospective stays optional, run only on the owner's word, per
 `design@agent-skills@retro-trigger`, and sent only on it, so that it is imposed on no consuming
-project, and the owner reported having no better shape in view. A
-report of `design@agent-skills@tool-report-moment` carries the same loss. The
+project, and the owner reported having no better shape in view. The
+retrospective's report of a tool or a procedure a session set up or changed carries the same loss. The
 issue entry that `primer@where-knowledge-goes` asks for beside a pointer no checked
 form expresses is still opened in the project, since that pointer must sit beside a reference the
 project's checker resolves; the gap it records goes upstream all the same. The route is a

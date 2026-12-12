@@ -148,8 +148,7 @@ to load the member's manifest, with "cannot override `workspace.lints` in `lints
 The setup asks
 the documentation lints of the crates
 `design@agent-skills@documentation-lints-asked-where-the-review-relies` covers, and recommends them on
-every other published crate, per
-`design@agent-skills@documentation-lints-recommended-on-other-published-crates`; this
+every other published crate; this
 repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
 as `design@knowledge-architect@doc-lints-table` says. A public item's doc comment states what a
 caller must respect, per `skill@knowledge-architect-development@comment-species`, and an internal
@@ -291,8 +290,10 @@ or a test that holds a build there, reopens the decision.
 
 The rivals that remove a killed run's files:
 
-- `rejected@knowledge-architect@mod-tempdir-for-its-sweep`, the nearest: it needs no code of ours, and
-  ties the tests to a crate that is young and little used;
+- the crate mod-tempdir in place of `tempfile`, for its sweep of a killed run's files, the nearest: it
+  needs no code of ours, and ties the tests to a crate that is young and little used, as
+  `curl -s -A curl https://crates.io/api/v1/crates/mod-tempdir | jq '.crate | .created_at, .downloads'`
+  shows;
 - a sweep by a lock file: each process holds a lock on a file for as long as it lives, and a later one
   that takes the lock removes that process's directory. It works on Linux, and needs code of ours:
   - about 100 lines, in a crate of ours around `tempfile`, published or not, since each package that

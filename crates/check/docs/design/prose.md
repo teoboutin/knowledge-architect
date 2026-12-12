@@ -37,8 +37,7 @@ for my $f (@files) { next if grep { $f eq $_ || index($f, s{\.rs$}{/}r) == 0 } k
 ```
 
 The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
-`rejected@check@unit-tests-moved-under-tests`, `rejected@check@literals-as-data-in-every-crate` and
-`rejected@check@no-string-literal-read`.
+`rejected@check@literals-as-data-in-every-crate` and `rejected@check@no-string-literal-read`.
 
 **Relies on:**
 

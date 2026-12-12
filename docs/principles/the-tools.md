@@ -288,10 +288,10 @@ Testing through the public API drives the improvement of that API, shows where i
 its consumers, such as those who write extensions, and shows code that is unreachable or has effects
 a dependent cannot observe, which a unit test inside the crate cannot test either, probably a sign of
 a defect in the design or of dead code. The rule is scoped to the integrated test, and to no mock
-environment in particular, since not every project uses mocks or serves other projects. Its nearest rival, every test through the public API, is
-`rejected@check@unit-tests-moved-under-tests`: as its measurement shows, a unit test often runs over
-private functions, which such a move makes public or whose tests it drops, so the guideline leaves a
-unit test where it is.
+environment in particular, since not every project uses mocks or serves other projects. Its nearest rival, every test through the public API,
+moves the unit tests under a `tests/` directory, whose integration tests reach only public items: a unit test often
+runs over private functions, which such a move makes public or whose tests it drops, so the guideline
+leaves a unit test where it is.
 
 **Constrains:**
 
