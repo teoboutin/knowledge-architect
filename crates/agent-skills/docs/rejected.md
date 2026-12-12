@@ -15,9 +15,8 @@ weigh, as the owner reported that adopting projects hold it in an issue run at t
 `live`. The rejected alternatives would grow by every thread of every discussion, including
 proposals nobody would raise again, and a reader would search through them to find the few whose
 refutation cannot be derived again in one round. It is kept here because a doubt remains: the owner
-judges the filter "still a little imperfect", and
-`goal@design-is-recorded-with-its-arguments` asks for the alternatives that lost
-and why, which the filter records only in part.
+reported the filter still a little imperfect, and `goal@design-is-recorded-with-its-arguments` asks
+for the alternatives that lost and why, which the filter records only in part.
 
 ### A spec plus a separate detailed implementation plan, each step written out with its code `##spec-plus-detailed-plan`
 
@@ -30,18 +29,19 @@ alternative will be proposed again.
 
 ### Reporting a finding met outside the task without recording it ("finish the task, then say what you found") `##finding-reported-not-recorded`
 
-`live`. The owner observed, over real sessions, that an agent left a small defect neither fixed nor
+`live`. The owner reported, from real sessions, that an agent left a small defect neither fixed nor
 recorded, as a one-line mention inside a long report, where it is easy to miss. That observation
 cannot be derived again in one discussion round, and the rule it defeats is the common one.
 
 ### Every design thread closing on its argument, the owner's word only overruling `##every-thread-closed-by-argument`
 
-`live`. The owner chose to keep the discussion an exchange in which the agent does not make every
-choice, judging that the owner's rough designs most of the time, though not always, end up the
-better direction, and that the exchange drives a design's quality; the fork rule keeps that exchange
-where two shapes survive. A doubt remains on the cost of keeping forks with the owner's word, the
-owner's time, which no goal bounds, and this is the candidate if forks put to the
-owner prove to be what keeps the owner answering what the record could settle.
+`live`. The agent closing every choice leaves the owner no proposal to make or challenge, against
+`goal@design-with-agents-as-counterparts`; the owner reported that the owner's rough designs most
+of the time, though not always, end up the better direction, and that the exchange drives a
+design's quality. The fork rule keeps that exchange where two shapes survive. A doubt remains on the
+cost of keeping forks with the owner's word, the owner's time, which no goal bounds, and this is the
+candidate if forks put to the owner prove to be what keeps the owner answering what the record could
+settle.
 
 ### Quoting the owner's words verbatim in a head whose ground is the owner's `##owner-words-quoted-in-head`
 
@@ -120,9 +120,9 @@ file is not measured. The figures are those of the issue the intake's shipping c
 ### A transcript reviewer that reports every clause added inside a ruling, as the agent's addition for the owner to contest `##transcript-reviewer-reports-every-clause`
 
 `live`. It protected the owner's rulings down to their wording, at the cost of a list of additions
-in every review. The owner, who had meant the reviewer to check durability from the start, judged
-from its reports in real sessions that it was focusing more on the wrong side, on the small
-deviations from what the owner approved, and reported that an acceptance of the owner is rarely
+in every review. The owner reported having meant the reviewer to check durability from the start,
+that its reports in real sessions focused more on the wrong side, on the small deviations from what
+the owner approved, and that an acceptance of the owner is rarely
 about the exact wording, so that a detail or a better wording inside a ruling needs no report.
 
 ### A milestone document holding the design of every slice, with slice specs holding only their entry `##milestone-holds-every-slice-design`
@@ -134,10 +134,11 @@ grounding of every slice. That cannot be derived again in one discussion round.
 ### Every decision that earns durable text goes through the design skill `##every-decision-through-design-skill`
 
 `live`. It sends a member a head's argument covers, and a relocation that adds or removes no
-decision, to a full discussion whose outcome the head already records; the owner ruled such a change
-does not need one, and every new member through the design skill cost a reversal for an ordinary
-extension, per `design@agent-skills@title-states-the-rule`. It is kept here because a doubt remains:
-sessions have added to a head members its argument did not cover, with no deliberation, which
+decision, to a full discussion whose outcome the head already records, though such a change decides
+nothing and the review judges whether it is one; and every new member through the design skill cost
+a reversal for an ordinary extension, per `design@agent-skills@title-states-the-rule`. It is kept
+here because a doubt remains: sessions have added to a head members its argument did not cover, with
+no deliberation, which
 `issue@agent-skills@a-member-recorded-directly-lies-beyond-its-head-s-argument` records, and this
 alternative is a candidate where that recurs.
 
@@ -163,8 +164,9 @@ the project states.
 
 `live`. It would have checked the comments while content/ stayed out of the walk, at the cost of a
 key in the manifest format that every consumer's checker reads, built for this repository's use of
-the workflow for its own text. The owner said of the installed files: "I don't want to cater too
-much to this use case in the installed files"; applying it to the checker is the session's argument.
+the workflow for its own text. It is particular to this repository's own use, and
+`goal@every-target-project-can-adopt-it` has what knowledge-architect provides, the checker
+included, hold nothing particular to one target project.
 Taking content/ into the walk checks the comments with no new format. The reason is about a
 declaration serving this repository alone: a declaration of paths that must cite no entry,
 `[walk.citation-free]` at the level `entries`, per `design@check@citation-free-paths`, serves any
@@ -322,12 +324,12 @@ whole, and this alternative is a candidate then.
 ### One workflow auditor agent per lens `##workflow-auditor-per-lens`
 
 `live`. Each agent would repeat the axis's shared standard, the corpus, the finding standard, the
-tags and the draft's shape, which is about half of any one of them, and the owner did not want
-"publishing too many agents and polluting the directory". The concern it answers, one agent holding
+tags and the draft's shape, which is about half of any one of them, and it publishes one more agent
+per lens into every installing project's agent directory. The concern it answers, one agent holding
 every lens drafting mostly under lenses other than its brief's, was counted over the drafts of the
 first agentic-workflow audit of this repository: more than a third of one agent's drafts named
-another lens at passes 1 to 3 and 6, passes 4 and 5 not counted. After the first, the owner kept one
-agent: "multiple agents reporting the same findings is a stronger proof of a problem." That count
+another lens at passes 1 to 3 and 6, passes 4 and 5 not counted. After the first, one agent was
+kept: a finding that several agents report is stronger proof of a problem. That count
 measures what the workflow auditor is told to do, since a finding of another lens met on the way is
 drafted under that lens, so no tripwire watches it.
 
@@ -476,11 +478,11 @@ sees whether they are mostly rejected, and this alternative is the candidate if 
 
 `live`. Writing agent-facing text is not every session's work, and the agent-configuration skill's
 trigger delivers the standard when it is, per `design@agent-skills@primer-limit`; the session that
-wrote the statement its owner judged useless had loaded that skill. It is kept here because a doubt
-remains: a session that edits agent-facing text inside another task may not load the skill whole.
-`issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-development-skills` holds
-the instance seen and the discussion of where such a load is delivered; no addition that fails the
-standard was reported from that instance.
+wrote the statement its owner reported useless had loaded that skill. It is kept here because a
+doubt remains: a session that edits agent-facing text inside another task may not load the skill
+whole. `issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-development-skills`
+holds the instance seen and the discussion of where such a load is delivered; no addition that fails
+the standard was reported from that instance.
 
 ### The checker's model printed by the binary, the primer pointing to the command `##checker-model-printed-by-binary`
 
@@ -492,7 +494,8 @@ primer in every session's context. It would have added a command line, an interf
 `live`. Each entry would name its winner, and `show` on a head would list its losers as a file and a
 line. The head is what a design session reads, so the link
 belongs there; written in both directions it is an inbound list kept by hand, which goes stale at
-the next citation; and the owner judged the framing of a winner and a loser wrong.
+the next citation; and the framing assumes that every design not kept lost to one winner, which
+does not always hold.
 
 ### Both directions of the link between a head and its `rejected` entries written by hand `##both-directions-written-by-hand`
 
@@ -520,15 +523,16 @@ doubt remains that a search at grounding misses what bears on a thread opened la
 
 ### A listing command of design entries, cut into groups of 60 rows `##design-listing-cut-in-groups-of-sixty`
 
-`live`. It would give even groups. It cuts a subject between two agents, and the owner believed that
+`live`. It would give even groups. It cuts a subject between two agents, and the owner reported that
 a grouping by quantity alone would most likely make an agent read unrelated entries and read a
 subject in part, while a subject's kept and rejected entries have to be read together.
 
 ### Groups of whole subjects bounded at 60 design entries, a larger subject cut into consecutive heads `##subject-groups-bounded-at-sixty`
 
 `live`. It applied to design entries a bound of 60 entries, measured on the size of standing
-entries in thaum. The owner would put no numeric limit that cuts a subject, and judged that a subject
-of more than 60 entries is probably not divided enough, which an agent should probably report; the
+entries in thaum. Cutting along whole subjects alone over a numeric bound, which no goal ranks: the
+owner's ranking; and the owner reported that a subject of more than 60 entries is probably not divided enough, which an agent
+should probably report; the
 record searcher reports a subject whose size strained its reading, and the notice of
 `design@query@clusters-packed-under-a-word-bound` names a cluster above its bound in words. A doubt
 remains whether one agent reads a large subject reliably; this is the candidate if reports of large
@@ -589,11 +593,12 @@ changed since would have met none of them.
 
 ### A standing question of the retrospective on transcript lines the command did not recognise `##retrospective-asks-for-unrecognised-lines`
 
-`live`. The owner chose the route through the command's header and the transcript reviewer's report,
-which costs nothing in a session that never runs the command, where a standing question is loaded
-and answered by every retrospective of every project. It is kept because a doubt remains: the
-chosen route relies on the session carrying the header's line into its retrospective, and this
-question would not.
+`live`. The route through the command's header and the transcript reviewer's report over this
+question: the owner ranked a question loaded and answered by every retrospective of every project
+above the risk that a session does not carry the header's line into its retrospective, which no
+goal ranks; the route costs nothing in a session that never runs the command. It is kept because a
+doubt remains: the chosen route relies on the session carrying the header's line into its
+retrospective, and this question would not.
 
 ### A `may-bear` grade on any entry the searcher cannot rule out, with a doubt that names nothing `##may-bear-on-a-doubt-naming-nothing`
 
@@ -710,8 +715,8 @@ session that argues from a goal applies it whole, so a longer goal costs it noth
 ### A goal judged only in use measured by the evidence from its use, where that evidence can be gathered `##goal-measured-by-evidence-from-use`
 
 `live`. As a rule of the goal standard it puts a measure in the goal, which
-`design@agent-skills@what-shows-a-goal-met-is-design` refuses; and the owner argued that a measure
-on use has limited feasibility. It is kept because a doubt remains that goals
+`design@agent-skills@what-shows-a-goal-met-is-design` refuses; and a measure on use has limited
+feasibility. It is kept because a doubt remains that goals
 with no measure hold the work to them, and a head that says how a goal is shown met may take its
 evidence from use where that evidence can be gathered.
 
@@ -743,7 +748,7 @@ its own gives its design enough to be judged against.
 ### The review of the whole goal set as a fourth axis of the project audit, with a saved workflow of its own `##goal-set-review-as-an-audit-axis`
 
 `live`. The owner rules on every goal before it merges, so the audit's split between repairs that
-merge on the session's word and items put to the owner has nothing to split, and the owner argued that an activity is its
+merge on the session's word and items put to the owner has nothing to split, and an activity is its
 methodology, goal-setting's for goals. Its machinery is sized for hundreds of entries, while the
 owner reported, unsure, that a project's root goals stay in the tens and that one agent reads at
 least 100 goals. It stays the design to reach for if a goal set grows past what one agent reads.
@@ -871,8 +876,9 @@ discussion that weighed it, extracted with `klarch transcript show`, held about 
 owner's and the session's lines, which beside 40,000 words of entries predicted a searcher's peak
 above the 250,000 tokens of `design@query@worklist-bound-is-40000-words`, by the token fit of that
 discussion's own searchers, or more agents at a lower bound; and a raw transcript holds positions
-the discussion later dropped, which a searcher would have to tell apart. The owner judged the cost
-somewhat too high, and doubted that it is worth it.
+the discussion later dropped, which a searcher would have to tell apart. The draft of
+`design@agent-skills@search-reads-the-draft` over the transcript as the search's work: the owner
+ranked the transcript's cost above the reading it would give each searcher, which no goal ranks.
 
 ### The work divided by a judgement between the session and the agents it dispatches, so that the main session's context stays for the design `##work-divided-by-judgement`
 
@@ -883,13 +889,14 @@ agent's is rebuilt by dispatching it again. Its evidence of real use was the own
 main session nearly never dispatched where the owner believed it useful, on which the rival of no
 text, `primer@room-to-judge` alone, lost. The goal it served was abandoned on the owner's word,
 with no goal in its place. The owner then reported that unexpected and unintended behaviours were
-seen under it, and that a slice carried by its session went faster, judging that a good part of the
-time and tokens lost under the division went to briefs likely close to the work, in an agent's second grounding, and in the verification
-a returned conclusion owes; work that needs the design needs it in the context of whoever carries
-it. Kept because a doubt remains: a session that carries its work grows its context, and each later
-turn costs more. https://platform.claude.com/docs/en/build-with-claude/working-with-messages says
-"The Messages API is stateless, which means that you always send the full conversational history to
-the API.", so each request carries, and is billed for, the whole conversation, cached or not;
+seen under it, that a slice carried by its session went faster, and that, the owner thinks, a good
+part of the time and tokens lost under the division went to briefs likely close to the work, in an
+agent's second grounding, and in the verification a returned conclusion owes; work that needs the
+design needs it in the context of whoever carries it. Kept because a doubt remains: a session that
+carries its work grows its context, and each later turn costs more.
+https://platform.claude.com/docs/en/build-with-claude/working-with-messages says "The Messages API
+is stateless, which means that you always send the full conversational history to the API.", so each
+request carries, and is billed for, the whole conversation, cached or not;
 https://platform.claude.com/docs/en/build-with-claude/prompt-caching prices a cache read at "10
 percent of base input token price", with per-model exceptions. A fresh agent first reloads about
 36,000 tokens of instructions, per `rejected@query@one-search-agent-per-anchor`. Where long sessions
