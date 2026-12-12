@@ -537,6 +537,7 @@ lists, which its tests read:
 | fragment | what it holds | its hosts beside the decision-recording skill, the decision-record reviewer and the design-record auditor, which host every fragment below |
 | --- | --- | --- |
 | `path@agent-skills@fragments/head-entry-tests.md` | what earns a head, and the backstop | the development skill, whose implementation meets choices that earn no head, judged with no recording skill loaded, and the planning skill, whose assembly of a plan document gives each decision its entry verdict |
+| `path@agent-skills@fragments/function-and-contract.md` | what keeping a Component's function and keeping the contract mean: adapting, a mechanical migration, a change of surface, and an intended consumer | the development and planning skills, beside the entry tests, and the design skill, whose test of bounded work applies the same words |
 | `path@agent-skills@fragments/new-member-routing.md` | the routing of a new member of a head by its ground | the development and planning skills, beside the entry tests, and the design-conformance reviewer, which judges a widening of a head |
 | `path@agent-skills@fragments/head-ground.md` | the standing argument, the table of what the owner brings and the reading of a ground that cites the owner | the design skill, whose discussion lands what the owner brings |
 | `path@agent-skills@fragments/reading-a-ground.md` | the weak form, and what a ground means to a later session | the primer, in `primer@reading-heads`, and the design skill |

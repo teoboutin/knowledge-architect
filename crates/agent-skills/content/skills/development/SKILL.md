@@ -317,6 +317,8 @@ Neither carries the history of a change: that lives in the commit message.
 
 %% The entry tests are hosted here because a choice met while implementing is judged by them,
 %% with no recording skill loaded: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:function-and-contract.md}}
+
 {{fragment:head-entry-tests.md}}
 
 {{fragment:new-member-routing.md}}

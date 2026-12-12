@@ -14,10 +14,11 @@ all three hold:
    head of the root's design home that argues the Component's existence, stays true, and the change
    needs no new statement there. Where the Component has no purpose head, the session states its
    function from its README and its code, as its own reading, for the owner to contest.
-2. **Contract.** No other Component and no consumer has to adapt, that is, change its behaviour or a
-   choice of its own, and none gains a new kind of thing to rely on. A mechanical migration, in
-   which every edit a dependent must make follows from the change alone and leaves it no choice,
-   keeps the work bounded, even where it breaks the build. A new member of a kind the Component's
+2. **Contract.** No other Component and no intended consumer has to adapt, that is, lose something
+   it could do or have to decide something, and none gains a new kind of thing to rely on. A
+   mechanical migration, in which every edit a dependent must make follows from the change alone and
+   leaves it no choice, keeps the work bounded, even where it breaks the build, and so does a change
+   of surface, which keeps every capability and leaves nothing to decide. A new member of a kind the Component's
    README or design home already lists is no new kind. A Migration entry that names an audit section
    is a mechanical migration: the pin move's one edit is the issue that holds the owed audit until
    the owner schedules it, per `design@agent-skills@owed-audit-waits-for-the-owner-s-schedule`, and
@@ -44,6 +45,15 @@ contested from the record. The move of an adopting project's existing documents 
 whatever the test says, per `design@agent-skills@adopting-existing-docs`. Neither the number of
 decisions nor whether one earns a head decides the class: the bounded path writes and reverses
 heads, recorded at its landing.
+
+The words of tests 1 and 2, a Component's function, the contract, adapting, a mechanical migration,
+a change of surface and an intended consumer, are one fragment of
+`design@agent-skills@shared-text-fragment`, which the design skill and every host of the entry
+tests include, since entry test 1 reads a decision's reversal by the same words, per
+`design@agent-skills@entry-test-1-reads-function-and-contract`: a test of a change's scope and a
+test of a decision's record then read "adapt" one way. The rival, entry test 1 pointing to the
+design skill's section, has every reader of the entry tests leave its text to follow the pointer,
+and a restatement in each would drift.
 
 The test serves `goal@agents-get-a-complete-workflow`: a session that cannot tell which procedure
 applies follows the wrong one. The function of a Component in the project, with a change of

@@ -29,6 +29,13 @@ needs a premise of its own. Its Migration entry names "The design-record axis", 
 narrowed pass applied: the heads that case splits are found only by running the partition step on
 every head, the pass's own work, so a pass narrowed to the affected entries would select every head.
 
+The third instance: entry test 1 read on whether a reversal keeps a Component's function and the
+contract, per `design@agent-skills@entry-test-1-reads-function-and-contract`, and the recording tests
+of a `rejected` entry without their test on an interface, per
+`design@agent-skills@losing-alternatives-filter`. Its Migration entry names "The design-record axis",
+the whole pass: no head records which entry test admitted it, so the heads that rested on the old
+test 1 alone are found only by judging every head again, and a narrowed pass would select every head.
+
 The suspected mechanism, in one sentence: an audit axis's method selects its corpus by the kind of
 entry, never by the rule a change touched, so a Migration entry can trigger only a whole axis.
 

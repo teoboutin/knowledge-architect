@@ -5,9 +5,8 @@
 ### A decision earns a design head only when an entry test passes `##a-head-is-owed-by-an-entry-test`
 
 A decision earns a head in a design home only when one of the three entry tests of
-`skill@knowledge-architect-decision-recording@what-earns-a-head` passes: reversing it would change the project's consumer interface, which
-`design@agent-skills@entry-test-1-reads-the-consumer-interface` and
-`design@agent-skills@entry-test-1-covers-every-kind-of-interface` read; the same reason must be
+`skill@knowledge-architect-decision-recording@what-earns-a-head` passes: reversing it would not keep a Component's function or the contract its dependents rely
+on, which `design@agent-skills@entry-test-1-reads-function-and-contract` reads; the same reason must be
 respected at more than one site, or at none, whose sites
 `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts; or its argument turns on
 the behaviour of something outside the project, an external specification or a tool's behaviour,
@@ -60,42 +59,43 @@ the owner to confirm most decisions. The design this decision did not keep:
 
 - `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
 
-### Entry test 1 covers every kind of interface in the consumer interface, not only a type or a signature `##entry-test-1-covers-every-kind-of-interface`
+### Entry test 1 admits a decision whose reversal would not keep a Component's function or the contract, a mechanical migration and a change of surface admitting none `##entry-test-1-reads-function-and-contract`
 
-Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` counts a change to the project's
-consumer interface, which `design@agent-skills@entry-test-1-reads-the-consumer-interface` reads: a
-type or a signature crossing a separately built unit, a file format, a document grammar or a
-command line that an intended consumer uses. It covers every such kind, not only a type or a
-signature: a grammar, a file format or a command an intended consumer uses changes for that
-consumer as a type does, and under a strict test 1, the nearest rival, a head on such an interface
-enforced in one module would pass no test.
-The head-entry-tests fragment states the reading, in each of its hosts; whether those hosts are
-separate sites for entry test 2 is
-`issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`.
+Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reversal
+would make a statement of a Component's purpose head false, or need a new one, or would make
+another Component or an intended consumer adapt: lose something it could do, or have to decide
+something, such as how to act on a new kind of thing. A reversal whose every edit follows from the
+change alone, a mechanical migration, and one that keeps every capability and leaves nothing to
+decide, a change of surface, admit nothing. The words are those of the bounded test, which the two
+tests share, per `design@agent-skills@bounded-path-in-design`.
 
-### Entry test 1 admits no interface between two internal Components, which test 2 may still admit `##entry-test-1-reads-the-consumer-interface`
+A head exists so that a later session can tell what it may change and what a change costs, per
+`goal@design-is-recorded-with-its-arguments`. The cost of a mechanical migration is read from the
+change itself, every edit following from it, so no head is needed to tell it. A lost capability, or
+a choice forced on a dependent, cannot be read from the change, and a session that reverses the
+decision without its head imposes it unknowingly. The test reads what the reversal does, not what
+the project exposes: an interface between internal Components passes where its reversal makes the
+other Component decide something, where test 2 also admits it, two sites respecting one reason, and
+fails where its reversal is a rename the same change carries.
 
-Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test`, "an interface others consume",
-reads the project's consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals`
-defines it: reversing the decision would change what an intended consumer uses. A type or a
-signature that crosses the boundary between two internal Components passes no test 1, since its
-reversal is a mechanical migration made in the same change, every caller being in the project, and
-no consumer adapts to it; test 2 still admits it where one reason must be respected at more than
-one site. The head-entry-tests fragment states the reading, in each of its hosts; whether those
-hosts are separate sites for entry test 2 is
-`issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`.
-
-The nearest rival reads test 1 literally: every item the language makes reachable crosses the boundary
-of a separately built unit, so in a workspace of several crates every public item of every crate
-passes. It lost: a head on an interface between internal Components records a decision whose
-reversal no consumer meets, and costs every later grounding and review the reading that
-`design@agent-skills@a-head-is-owed-by-an-entry-test` keeps few, for nothing a reader must
-respect beyond what test 2 already admits. The owner reported thinking that, in projects
-following the workflow, various interfaces gain design heads that might not be warranted.
+The nearest rival reads test 1 on the consumer interface, as
+`design@agent-skills@consumer-interface-argued-from-goals` defines it: reversing the decision would
+change what an intended consumer uses. The consumer interface lists what is exposed, not what a
+reversal costs. Read with `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`, it
+admits every decision on an installed instruction, though a consuming project edits nothing and
+decides nothing when an instruction changes and is installed again, which
+`design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site` leaves to a `%%` line
+beside a text that states it alone; it admits the name of a skill, a command or a crate, whose
+reversal is a rename; and, read widely, it admits the place or the colour of a button in a program's
+window, whose change keeps every capability. A wider rival, every item the language makes reachable,
+admits every public item of every crate of a workspace, and loses on the same ground: a reversal no
+dependent adapts to costs every later grounding and review the reading of a head that tells it
+nothing. The owner reported thinking that, in projects following the workflow, various interfaces
+gain design heads that might not be warranted.
 
 **Relies on:**
 
-- `design@agent-skills@consumer-interface-argued-from-goals`
+- `design@agent-skills@bounded-path-in-design`
 
 ### Entry test 2 counts the sites that must respect one reason, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
 
@@ -121,7 +121,7 @@ The design this decision did not keep: `rejected@agent-skills@entry-test-for-unb
 
 - `design@agent-skills@design-home-is-built-intent`
 
-### Entry test 2 counts each text that states an agent-facing instruction as one site, a head that restates it included and the decision's own excluded `##entry-test-2-counts-each-instruction-text-as-a-site`
+### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, a head that restates it included and the decision's own excluded `##entry-test-2-counts-each-instruction-text-as-a-site`
 
 For agent-facing text, test 2 of `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 counts each text that states the instruction as one site, a design head that restates it included,
@@ -139,6 +139,15 @@ test 2 to the decision-recording skill's wording, which counts "a restatement of
 own", leaves the head-entry-tests fragment, the text every auditor judges against, with the
 narrower reading.
 
+A fragment of `design@agent-skills@shared-text-fragment` is one site, whatever the number of texts
+that include it: the build copies each host's text from the one file, no host's copy is edited, and
+an edit of the instruction is made in the fragment, where a `%%` line beside it holds its reason for
+the one place a maintainer edits. A host's own text can still make a fragment's sentence false in
+that host, which `design@agent-skills@reviewer-judges-the-installed-copy` has a review read; that is
+a check that the fragment fits its host, not a reason the host must respect. The rival, one site per
+host, gives a head to every decision a fragment alone states, which a `%%` line in the fragment
+already gives the one editor.
+
 ### Entry test 3 counts a tool's behaviour measured as well as documented `##entry-test-3-counts-measured-behaviour`
 
 Test 3 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose argument
@@ -147,19 +156,30 @@ counts a tool's behaviour measured as well as documented: a measurement costs as
 as a documentation reading to derive again, and a documented-only test 3, the nearest rival, fails
 where the documentation is silent.
 
-### A design not kept earns an entry by the recording tests, not by having been rejected `##losing-alternatives-filter`
+### A design not kept earns an entry by the recording tests, on a refutation that costs work to obtain again or a doubt that remains, not by having been rejected `##losing-alternatives-filter`
 
 A design not kept earns an entry in the `rejected` home only if it passes the tests of the
-installed decision-recording skill: it would change an interface others consume, as entry test 1
-of `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it, its reason rests on a reading of an external
-specification the project implements, it was refuted by evidence that cost work, or a doubt
-remains that the design kept meets every goal. The rest stay in the spec and the commit message.
+installed decision-recording skill: its reason rests on a reading of an external specification the
+project implements, it was refuted by evidence that cost work to obtain, such as a measurement, a
+prototype, a survey of other projects or a failure observed in real use, or a doubt remains that
+the design kept meets every goal. The rest stay in the spec and the commit message.
 `goal@design-is-recorded-with-its-arguments` asks that a later session need not
 derive an argument again: an alternative refuted by reasoning is derived again in the one round its
-proposal costs, and one refuted by evidence is not. Recording every losing thread of
-every discussion would grow the `rejected` homes by proposals nobody would raise again, and a
-reader proposing an alternative would have to search through them to find the few whose refutation
-cannot be derived again in one round.
+proposal costs, and one refuted by evidence is not, so the evidence test is argued by derivation and
+the other two stand alone. A design refuted by evidence earns its entry even where the head that
+kept the other shape cites the evidence, since the entry is where a reader about to propose that
+design meets it. The list of evidence is open: what decides is the work it would cost to obtain the
+evidence again. Recording every losing thread of every discussion would grow the `rejected` homes
+by proposals nobody would raise again, and a reader proposing an alternative would have to search
+through them to find the few whose refutation cannot be derived again in one round.
+
+The nearest rival admits, beside these, every design that would change an interface others
+consume. Whether a rival touches the consumer interface, a contract or a function says how much the
+decision weighs, which the head that kept the other shape records, not whether the rival's
+refutation costs work to obtain again: an argument any reader rebuilds in one round needs no entry
+whatever interface it would change, and a feature not provided has its head of absence, which a
+reader proposing it meets. Admitted, it recorded every rival name of a command, a crate or a kind,
+and every rival of an interface head whose refutation the head states.
 
 The design this decision did not keep: `rejected@agent-skills@every-losing-thread-recorded`.
 
@@ -481,8 +501,8 @@ rival is `rejected@agent-skills@decision-lined-in-the-commit-that-writes-its-hea
 The installed text defines a project's consumer interface as what its goals name an intended
 consumer for: an item, a command, an option, a file format or a document grammar is in it where a
 goal needs it there, or where the goals support an intended consumer of it, and it enters when a
-goal that supports it enters the project. Everything else the project exposes is internal: it earns
-no head by entry test 1, per `design@agent-skills@entry-test-1-reads-the-consumer-interface`. A goal names the consumers and their use, never the items,
+goal that supports it enters the project. Everything else the project exposes is internal. A goal
+names the consumers and their use, never the items,
 per `design@agent-skills@goal-outcome-survives-empty-skeleton`; the heads that record the interface
 name the items, per `design@agent-skills@consumer-interface-recorded-in-heads`.
 

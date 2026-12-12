@@ -44,6 +44,8 @@ ruling that picks another shape is a repair, landed as
 
 ## What earns a head {{slug:what-earns-a-head}}
 
+{{fragment:function-and-contract.md}}
+
 {{fragment:head-entry-tests.md}}
 
 {{fragment:new-member-routing.md}}
@@ -54,8 +56,8 @@ ruling that picks another shape is a repair, landed as
 %% `design@agent-skills@crate-status-line-cites-the-interface-head` and the re-exported item
 %% `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`; a ruling by scope,
 %% stated here alone, is admitted as the owner's choice over an item-by-item opt-in.
-**A project records its consumer interface, as entry test 1 defines it, in design heads, each
-argued from its goals.**
+**A project records its consumer interface, as the section on what earns a head defines it, in
+design heads, each argued from its goals.**
 
 - The root's design home holds one head listing the Components in the consumer interface, and in a
   Rust project the crates, each argued from the goals that name its intended consumers and their use.

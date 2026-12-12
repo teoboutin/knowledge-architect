@@ -179,8 +179,8 @@ stem, or the prefix the build adds to the file would namespace nothing, per
 
 ### The shipped text carries comments for this repository, `%%` lines the build removes `##shipped-text-line-comments`
 
-A line of a file of content/ whose first two characters are `%%` is a comment for this
-repository's maintainers. It sits beside the instruction it explains, and it may cite design heads
+A line of a file of content/ or of fragments/ whose first two characters are `%%` is a comment for
+this repository's maintainers. It sits beside the instruction it explains, and it may cite design heads
 and issues, per `design@agent-skills@content-is-in-the-walk`. The build removes it whole, so no
 installed file holds it; a `%%` line inside a fenced block, or one with leading spaces, fails the
 build rather than ship. The crate's published source holds the comment lines as written, with their

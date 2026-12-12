@@ -184,30 +184,19 @@ a design head or a failing test already states what the owner asks for or propos
 decides nothing: a typo, a stale pointer, a rewording. A request or a proposal of the owner does
 not by itself settle a design; a ruling of the owner on a question the session put is no proposal.
 
+{{fragment:function-and-contract.md}}
+
 **The test.** After the grounding and its record search, the work is **bounded**, and takes the
 bounded path, when all three hold:
 
-1. **Function.** For each Component the work writes into, every statement of its **purpose head**,
-   the head of the root's design home that argues the Component's existence, stays true, and the
-   change needs no new statement there. Where the Component has no purpose head, state the
-   Component's function from its README and its code, as your own reading, in the message that
-   states the class, for the owner to contest.
-2. **Contract.** No other Component and no consumer has to adapt, and none gains a new kind of
-   thing to rely on.
-   - A dependent **adapts** when it must change what it does: its behaviour, or a choice of its own.
-   - A **mechanical migration**, in which every edit a dependent must make follows from the change
-     alone and leaves it no choice, keeps the work bounded, even where it breaks the build: a
-     function moved or renamed; a signature reordered with the same meaning; an enum variant that a
-     wildcard arm absorbs or that falls into an existing path. An enum variant the dependent must
-     decide how to handle, a new event kind its exhaustive `match` has to act on, is a new kind: the
-     dependent adapts.
+1. **Function.** The work keeps the function of each Component it writes into. A reading of the
+   function of a Component with no purpose head goes in the message that states the class.
+2. **Contract.** The work keeps the contract.
    - A **Migration entry that names an audit**, an axis of the project audit or the review of the
      whole goal set, is a mechanical migration: the pin move answers it as
      `skill@knowledge-architect-setup@moving-the-pin` says, and the audit runs when the owner
      schedules it. It makes the dependent adapt only where, until the audit runs, a gate fails or
      an installed instruction cannot be followed on the project's existing record.
-   - A new member of a kind the Component's README or design home already lists is no new kind: an
-     option of an existing command, a supported platform, a displayed field.
 3. **One branch.** The work fits one branch and one pull request. Work that needs more than one
    takes the full path, since decided design not yet built needs a home across branches, and that
    home is a plan document.
@@ -265,12 +254,14 @@ before the discussion opened does not decide it either.
   at the owner's ruling, with no premortem.
 
 %% The premortem runs where a reversal would be costly, depth being proportionate to the cost of
-%% being wrong.
+%% being wrong. Its second kind reads the contract as the bounded test does, so that a reversal a
+%% dependent meets only as a rename or a change of surface calls for none:
+%% `design@agent-skills@entry-test-1-reads-function-and-contract`.
 On the bounded path, the premortem runs when a later reversal of this decision would touch any of
 the four; the four never decide which path is taken.
 To decide, state what that reversal would touch, in nouns. The four: stored
-data that would have to be migrated; an interface other code or other
-people already consume; behavior users have adapted to, in the sense
+data that would have to be migrated; a contract another Component or an
+intended consumer relies on, which the reversal would make it adapt to; behavior users have adapted to, in the sense
 Keep-or-change uses — a document that argues it, or observed use —
 which is not the same as any user-visible string; or a decided thread
 that would have to be REOPENED if this one changed, as opposed to one

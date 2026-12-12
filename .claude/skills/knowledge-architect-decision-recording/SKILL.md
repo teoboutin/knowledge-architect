@@ -97,18 +97,42 @@ change, which for a decision a plan document carries is its harvest, per
 
 ## What earns a head `##what-earns-a-head`
 
+**An intended consumer** is one that the project's goals name, with its use. What it uses is the
+project's **consumer interface**, such as a type or a signature that crosses the boundary of a
+separately built unit (a crate, a package, a library, a module others import), a file format, a
+document grammar or a command line. Everything else the project exposes is **internal**.
+
+**A change keeps a Component's function** when every statement of its **purpose head**, the head of
+the root's design home that argues why the Component exists, stays true, and the change needs no new
+statement there. Where the Component has no purpose head, read its function from its README and its
+code, and state that reading for the owner to contest.
+
+**A change keeps the contract** when no other Component and no intended consumer has to adapt, and
+none gains a new kind of thing to rely on. Ask of each one: after the change, can it no longer do
+something it did, or must it decide something? If neither, it does not adapt.
+
+- It **adapts** when the change takes away something it could do, or leaves it a choice to make: how
+  to handle a new kind of thing it must act on, such as an event kind its exhaustive `match` must
+  handle, or what to do instead of what it can no longer do.
+- It makes a **mechanical migration**, and does not adapt, when every edit it must make follows from
+  the change alone and leaves it no choice, even where the change breaks its build: a function, a
+  file, a skill or a section moved or renamed; a signature reordered with the same meaning; an enum
+  variant that a wildcard arm absorbs or that falls into an existing path.
+- It meets **a change of surface**, and does not adapt, when every capability stays and it has
+  nothing to decide: a button moved or recoloured, a message reworded, an instruction it only
+  installs again.
+- A new member of a kind that the Component's README or design home already lists is no new kind: an
+  option of an existing command, a supported platform, a displayed field.
+
 Most implementation choices earn no head. A unit of work produces dozens of them, and a design home that
 records dozens per unit of work stops being readable and stops being ranked.
 
 **A decision earns an entry in a design home only if at least one of these holds:**
 
-1. reversing it would change **an interface others consume**, the project's **consumer
-   interface**: what its goals name an intended consumer for, such as a type or a signature that
-   crosses the boundary of a separately built unit (a crate, a package, a library, a module others
-   import), a file format, a document grammar or a command line that an intended consumer uses.
-   Everything else the project exposes is **internal**, and an interface between two internal
-   Components earns no head by this test, since reversing it is a mechanical migration made in the
-   same change; test 2 may still admit it;
+1. reversing it would not keep a Component's **function**, or would not keep the **contract**, in
+   the words defined above these tests: a statement of a purpose head turns false, or another
+   Component or an intended consumer adapts. A mechanical migration and a change of surface earn no
+   head by this test; test 2 may still admit them;
 2. **the same reason must be respected at more than one site, or at none.** A reason is an argument
    against a rival someone could plausibly propose; a name, a path or a value repeated for
    consistency is not one, since nothing argues for changing it and a stale copy is found by a
@@ -178,8 +202,8 @@ design skill, `skill@knowledge-architect-design`, before its text is written.
 
 ## Where the consumer interface is recorded `##consumer-interface-record`
 
-**A project records its consumer interface, as entry test 1 defines it, in design heads, each
-argued from its goals.**
+**A project records its consumer interface, as the section on what earns a head defines it, in
+design heads, each argued from its goals.**
 
 - The root's design home holds one head listing the Components in the consumer interface, and in a
   Rust project the crates, each argued from the goals that name its intended consumers and their use.
@@ -646,19 +670,20 @@ question is whether **a shape lost to an argument**.
 
 **A design earns an entry only if at least one of these holds:**
 
-1. it would change an interface others consume, as entry test 1 of
-   `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it;
-2. its reason rests on a reading of an external specification the project implements;
-3. it was refuted by **evidence that cost work to obtain**: a measurement, a prototype, a survey of
-   other projects;
-4. there is still some doubt that the design kept will achieve every goal of the project.
+1. its reason rests on a reading of an external specification the project implements;
+2. it was refuted by **evidence that cost work to obtain**, such as a measurement, a prototype, a
+   survey of other projects or a failure observed in real use;
+3. there is still some doubt that the design kept will achieve every goal of the project.
 
-Test 3 is the load-bearing one. Proposing something again costs one discussion round, and that is
+Test 2 is the load-bearing one. Proposing something again costs one discussion round, and that is
 healthy. What decides an entry is whether the refutation can be derived again inside that round.
 Reasoning derives again for free, so a design refuted by an argument any competent reader
-reconstructs needs no entry. Evidence does not, so a design refuted by measurement does.
+reconstructs needs no entry, whatever interface, contract or function it would change: the head
+that kept the other shape states the argument, and a feature not provided has its head of absence.
+Evidence does not, so a design refuted by evidence earns its entry, even where that head cites the
+evidence, since the entry is where a reader about to propose the design meets it.
 
-Test 4 gives future design sessions the designs that were not kept, so they can start from
+Test 3 gives future design sessions the designs that were not kept, so they can start from
 somewhere when the one kept proves insufficient.
 
 A design meeting none of those stays in the deliberation, where
@@ -707,9 +732,10 @@ somewhere and does not say where.
 **A rejected design that is reopened, chosen and implemented moves out of the home.** The home
 must not describe as rejected a design the project now has.
 
-**An entry also leaves when the owner rules that it fails every recording test**, as an audit may
-propose, **or when no design head or principle cites it any longer and no head of absence is
-written for it**,
+**An entry also leaves when it fails every recording test**, removed by the session, which lists
+each removal in its "Decided" section, unless it carries a ranking or a report its text attributes
+to the owner, or only the doubt of test 3 keeps it, which the owner rules; **or when no design head
+or principle cites it any longer and no head of absence is written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
 or when what it lost to is an instruction that no head states: the line beside that instruction then
 names the design and the reason it was not kept, so a session that reopens the instruction still
