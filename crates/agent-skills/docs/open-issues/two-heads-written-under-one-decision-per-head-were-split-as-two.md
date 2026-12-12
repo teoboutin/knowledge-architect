@@ -61,5 +61,6 @@ ruling that both readings are admitted, recorded in the head.
 
 The design discussion that reopens `design@agent-skills@one-decision-per-head`, with the definition
 of a premise the head's argument states among what is argued, as the deleted tripwire's response
-said; raised at the next design-record pass of a project audit, or at the next change of the
-partition step of `skill@knowledge-architect-decision-recording`, whichever comes first.
+said; raised at the next design-record pass of a project audit, or at the next change of the test
+of one decision in the partition step of `skill@knowledge-architect-decision-recording`, a change
+of the step's moment alone not meeting it, whichever comes first.

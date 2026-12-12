@@ -14,7 +14,8 @@ existing plan document, such as at a slice's design audit.
 
 - **The design discussion** that produces the converged design:
   `skill@knowledge-architect-design`. On its full path, it ends at convergence and the premortem,
-  its causes named and its acceptance criteria written, and hands off to this skill; its
+  its causes and the acceptance criteria it proposes named, and hands off to this skill, which
+  admits the criteria; its
   bounded path writes no plan document.
 - **Carrying a plan document out**: a slice's or a spec's work, from its grounding and its design
   audit to its harvest, and the move or the deletion that ends the document's life:
@@ -338,8 +339,9 @@ design, as its row says, and its home and the thread's mapping to its entries in
 **The partition step.** Before a head is written, or judged to hold one decision, each choice of its
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
-decision that comes from a design discussion, this runs when the record of its deliberation is
-written: the plan document's assembly on the full path, the commit message on the bounded path. A choice is a sentence that
+decision that comes from a design discussion, this runs before the first head of its decisions is
+written, on the rivals the discussion argued, and the record of its deliberation states its groups:
+the plan document's assembly on the full path, the draft of the commit message on the bounded path. A choice is a sentence that
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
 cover), its parameter (a value the rule takes) and its delivery (where the rule is stated or

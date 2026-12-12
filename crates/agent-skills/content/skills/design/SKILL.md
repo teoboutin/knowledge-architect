@@ -245,7 +245,7 @@ before the discussion opened does not decide it either.
   whatever the test says, since a plan document carries work. No plan document is written, no
   code-split scout is dispatched, no plan review runs, and no transcript is committed. The session
   builds the design right after convergence, in the change that decided it, carried from
-  `skill@knowledge-architect-bounded-work`, which it loads at convergence, and it records the
+  `skill@knowledge-architect-bounded-work`, and it records the
   deliberation in that change's commit message, as
   `skill@knowledge-architect-decision-recording@three-homes` says. Where the premortem runs, nothing of the decision is implemented or committed before it
   has run, so the record carries its causes and its criteria.
@@ -273,7 +273,7 @@ that merely reads it.
 %% bound the discussion, against `design@agent-skills@structure-the-flow`, at the cost of a long
 %% commit message when the discussion grows, and the one message on a default is
 %% `design@agent-skills@derived-decision-proceeds-on-default`.
-**The loop runs as long as it needs**, threads and rounds unbounded. Where after the search no
+**The loop runs as long as it needs**, with no bound on what is proposed, on threads or on rounds. Where after the search no
 thread has a surviving rival, send **one message**: what the grounding found, the class with the
 test's quotations and instructions, the proposal, the nearest rival of each decision it carries with
 the fact that defeats it, the consequences the owner must know, and the default, which you then
@@ -840,9 +840,10 @@ choices whose option space genuinely is closed and consequence-free.
    `primer@decided-section`.
 
 8. **On the full path, hand off to `skill@knowledge-architect-planning`, in this
-   session.** On the bounded path there is no hand-off: the work
-   continues in the change, and the deltas are the draft of the commit
-   message that carries the deliberation.
+   session.** On the bounded path there is no hand-off: at convergence,
+   load `skill@knowledge-architect-bounded-work`, which carries the work in
+   the change, and the deltas are the draft of the commit message that
+   carries the deliberation.
    The ledger, the criteria table, the arguments and the facts they
    depended on, the designs as they were presented to the owner, the
    premortem, its causes and its acceptance criteria live in this
@@ -886,7 +887,7 @@ the same exchange, plus:
   in ignorance of an unaffordable migration is not a decision — the
   cost will be discovered later and force the decision to be remade.
 - **Verdicts must be falsifiable.** Every verdict on an incumbent design
-  names the specific evidence that would flip it, as causes judged as
+  names the specific evidence that would flip it, as causes named as
   step 7 says.
   "Each bug has a fix" is the unfalsifiable non-answer.
 - **Compress before concluding.** The recurring cost is not

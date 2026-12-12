@@ -21,7 +21,7 @@ writing into a design home; a design decision has been made or reversed." Its de
 `design@agent-skills@design-home-write-loads-recording`, which names further deliveries, built after
 the three instances below began: the review skill's outcome step,
 `skill@knowledge-architect-review@what-review-leaves`, loads the skill before an item on a design
-home is given its outcome; the work list of `skill@knowledge-architect-bounded-work@work-list`
+home is given its outcome; the task list of `skill@knowledge-architect-bounded-work@task-list`
 loads it at its first group, before the record and the design entries of bounded work are written;
 the plan-execution skill's harvest loads it before it writes into a design home. The primer's line
 now reads "before writing into a design home, the principles home or a `rejected` home", with no
@@ -66,7 +66,8 @@ The rivals, none ranked by the record:
 - a delivery at the write: a sentence where the other tasks that write heads are delivered, beside
   the review skill's outcome step that already holds one, which widens
   `design@agent-skills@new-or-reshaped-head-needs-design`; built at two moments, the plan-execution
-  skill's harvest and the design skill's bounded path, which now load the decision-recording skill,
+  skill's harvest and the task list of `skill@knowledge-architect-bounded-work`, which now load the
+  decision-recording skill,
   and still open at the other writes, such as a head moved between homes or a ruling recorded;
 - no change, the review catching the content; the second and third instances defeat it, a head
   merged unflagged in each.

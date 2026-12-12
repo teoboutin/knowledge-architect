@@ -15,7 +15,8 @@ existing plan document, such as at a slice's design audit.
 
 - **The design discussion** that produces the converged design:
   `skill@knowledge-architect-design`. On its full path, it ends at convergence and the premortem,
-  its causes named and its acceptance criteria written, and hands off to this skill; its
+  its causes and the acceptance criteria it proposes named, and hands off to this skill, which
+  admits the criteria; its
   bounded path writes no plan document.
 - **Carrying a plan document out**: a slice's or a spec's work, from its grounding and its design
   audit to its harvest, and the move or the deletion that ends the document's life:
