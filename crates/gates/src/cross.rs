@@ -4,7 +4,7 @@
 //! cannot link, which nothing else of the gates rests on, per `design@gates@cross-clippy-stub`. Why it
 //! is offered, and outside the recommended list, is `design@gates@cross-clippy-gate`.
 
-use crate::gates::{Distiller, Gate};
+use crate::gates::{Check, Distiller, Gate};
 
 /// The program named as the compiler and the archiver of the target: it succeeds and makes nothing.
 const STUB: &str = "true";
@@ -65,11 +65,13 @@ fn gate_on(target: &str, machine: &str) -> Option<Gate> {
     envs.push(("RUSTC_WRAPPER".to_owned(), String::new()));
     Some(Gate {
         name: format!("clippy-{target}"),
-        program: "cargo".to_owned(),
-        args: args.iter().map(|a| (*a).to_owned()).collect(),
-        envs,
-        resolves: true,
-        rebased_only: false,
+        check: Check::Command {
+            program: "cargo".to_owned(),
+            args: args.iter().map(|a| (*a).to_owned()).collect(),
+            envs,
+            resolves: true,
+        },
+        merge_ready_only: false,
         distiller: Distiller::WithoutProgress,
     })
 }
@@ -104,9 +106,18 @@ mod tests {
     fn the_gate_runs_clippy_for_the_target_under_the_stub() {
         let gate = gate_on("x86_64-pc-windows-gnu", "linux").expect("a gate");
         assert_eq!(gate.name, "clippy-x86_64-pc-windows-gnu");
-        assert_eq!(gate.program, "cargo");
+        let Check::Command {
+            program,
+            args,
+            envs,
+            resolves,
+        } = &gate.check
+        else {
+            panic!("the gate runs a command");
+        };
+        assert_eq!(program, "cargo");
         assert_eq!(
-            gate.args,
+            *args,
             [
                 "clippy",
                 "--workspace",
@@ -118,11 +129,7 @@ mod tests {
                 "warnings"
             ]
         );
-        let envs: Vec<(&str, &str)> = gate
-            .envs
-            .iter()
-            .map(|(k, v)| (k.as_str(), v.as_str()))
-            .collect();
+        let envs: Vec<(&str, &str)> = envs.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
         assert_eq!(
             envs,
             [
@@ -135,7 +142,7 @@ mod tests {
                 ("RUSTC_WRAPPER", ""),
             ]
         );
-        assert!(gate.resolves && !gate.rebased_only);
+        assert!(*resolves && !gate.merge_ready_only);
         assert_eq!(gate.distiller, Distiller::WithoutProgress);
     }
 

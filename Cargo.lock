@@ -275,6 +275,7 @@ name = "knowledge-architect-gates"
 version = "0.11.0"
 dependencies = [
  "clap",
+ "knowledge-architect-git",
 ]
 
 [[package]]

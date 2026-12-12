@@ -81,7 +81,7 @@ where it judges commits, the commits of the branch alone: `commits` takes an exp
 starts at the branch's base, per `design@check@check-reads-no-range-of-history`, and no check
 compares a file with its content at a tag, a release or any commit before that base. A question to
 git about the base itself is within the rule: the gate `rebased` of `path@gates@src/gates.rs`, which
-`--require-rebased` runs, per `design@gates@rebase-checks-behind-a-flag`, asks whether the base the
+`--merge-ready` runs, per `design@gates@merge-checks-behind-one-flag`, asks whether the base the
 project passes is an ancestor of `HEAD`, by `git merge-base --is-ancestor`, and a check that asks whether the range it lists is complete, as
 `issue@git@a-shallow-clone-shortens-the-range-commits-judges` needs, asks the same kind of question.
 

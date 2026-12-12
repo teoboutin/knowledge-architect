@@ -42,7 +42,7 @@ not established.
     alone, so neither passes the pinned checker a flag it could refuse.
   - `rust_project`, the gate list, is byte-identical in the two versions.
   - `GatesArgs` differs only by the flag `--ci`, which 0.10.0 adds. The scaffold's CI command,
-    `path@agent-skills@snippets/ci.yml`, passes `--locked --fail-fast --require-rebased --full --ci`,
+    `path@agent-skills@snippets/ci.yml`, passes `--locked --fail-fast --merge-ready --full --ci`,
     so it parses under 0.10.0 and later alone: under 0.8.0 it is refused.
 - **Not established:** whether a maintenance crate pinning the checker at 0.10.0 and `gates` at
   0.8.0 builds and runs, which the reading above predicts it does (an assumption until built); how

@@ -93,9 +93,9 @@ pub use refs::{
     list_refs, move_ref, noted_objects, ref_last_moved, ListedRef,
 };
 pub use repository::{
-    commit_of, init_repository, inside_work_tree, is_shallow, main_worktree_path, resolve_revision,
-    rev_parse, top_level, untracked_entries, version, worktree_clean, worktree_prefix, GitVersion,
-    Resolved,
+    commit_of, hidden_index_entries, init_repository, inside_work_tree, is_shallow,
+    main_worktree_path, resolve_revision, rev_parse, top_level, untracked_entries, version,
+    worktree_clean, worktree_prefix, GitVersion, Resolved,
 };
 pub use rewrite::{
     check_message, fold, merge_tree, replay, reword, reword_object_refusal, reword_refusals, Fold,

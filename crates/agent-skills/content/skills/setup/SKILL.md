@@ -330,9 +330,9 @@ consumers. Propose two shapes for it to the owner. A project that adopts one rec
 head, argued like any decision, under `skill@knowledge-architect-decision-recording`:
 
 - **The one command of the paragraph above gives the one verdict on a merge.** Its list holds the
-  rebase check too, where the project requires a branch to contain the main branch before it
-  merges, and runs it only when asked. Run with the rebase check, its exit code is the one
-  verdict, on the working tree and the branch's commits, on whether the gates let the branch merge:
+  checks only a merge needs too, such as the rebase check, where the project requires a branch to
+  contain the main branch before it merges, and the clean tree, and runs them only when asked. Run
+  with them, its exit code is the one verdict, on the working tree and the branch's commits, on whether the gates let the branch merge:
   wherever that verdict is taken, it is taken from this command, never from another list of gates.
 - **The local part of a mechanical task the project's own instructions require repeatedly is a
   command of the tool**, so it runs the same way each time. Such a task needs no judgement and
@@ -540,7 +540,9 @@ checker, using the library only for `MANIFEST_NAME`, does not.
 {{snippet:xtask-main.rs}}
 ```
 
-**The gates.** `rust_project` gives, in cost order: `rebased` behind `--require-rebased`, `fmt`,
+**The gates.** `rust_project` gives, in cost order: `rebased` and `clean`, the tree holding only
+what HEAD holds, both behind `--merge-ready`, which also passes `--locked` and is run as
+`cargo --locked x gates --merge-ready`, `fmt`,
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add
 a gate the project owes by pushing a `Gate` to that list, with the distiller that shows its failure;
