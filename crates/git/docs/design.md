@@ -125,8 +125,8 @@ variable names the index of the commit being made, against which a `checkout` an
 another worktree would run. So does `update_worktree`, which brings the index and the working tree
 to a rewrite's new tip: under the variable it would bring another index to the new tip while the
 repository's own stays at the old one, per `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`.
-So does `worktree_clean` of `path@git@src/repository.rs`, the clean-tree check before a rewrite,
-since it belongs to no commit. So does every command of `klarch history`, at the history crate's
+So do `worktree_clean` of `path@git@src/repository.rs`, the clean-tree check before a rewrite,
+and `untracked_entries` beside it, since neither belongs to a commit. So does every command of `klarch history`, at the history crate's
 entry, per `design@history@every-command-refuses-the-index-file-variable-at-the-entry`.
 
 For the worktree operations, refusing over dropping the variable for them, as the repository
