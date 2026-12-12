@@ -1428,9 +1428,45 @@ fn titled_graph() -> Graph {
             "---\nkind: design\n---\n# By a bold label\n\n## Details\n\nx\n\n\
              **Re-entry point:** the next pass.\n",
         ),
+        (
+            "docs/open-issues/by-a-lower-case-label.md",
+            "---\nkind: design\n---\n# By a lower-case label\n\n## Details\n\n\
+             re-entry point: the next tag.\n",
+        ),
+        (
+            "docs/open-issues/by-label-words-with-no-colon.md",
+            "---\nkind: design\n---\n# By label words with no colon\n\n## Details\n\n\
+             The re-entry point is met by later work.\n\nNothing else.\n",
+        ),
+        (
+            "docs/open-issues/by-two-labels.md",
+            "---\nkind: design\n---\n# By two labels\n\n## Details\n\n\
+             Re-entry point: the first.\n\nRe-entry point: the second.\n",
+        ),
+        (
+            "docs/open-issues/by-a-label-alone.md",
+            "---\nkind: design\n---\n# By a label alone\n\n## Summary\n\n\
+             A summary that names a re-entry point in passing.\n\n## Details\n\n\
+             Re-entry point:\n\n- the next release.\n",
+        ),
+        (
+            "docs/open-issues/by-a-label-alone-at-the-end.md",
+            "---\nkind: design\n---\n# By a label alone at the end\n\n## Details\n\n\
+             x\n\n**Re-entry point:**\n",
+        ),
         ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n"),
     ]);
     graph::graph(&model, &anchors, &entities)
+}
+
+/// The line `titles::line` writes for the entry of `g` whose reference is `reference`.
+fn title_line(g: &Graph, reference: &str) -> String {
+    let entry = g
+        .entries
+        .iter()
+        .find(|e| e.reference() == reference)
+        .expect("the entry");
+    super::titles::line(entry)
 }
 
 /// The claim: the listing gives each entry's title; an issue's trigger, a wrapped line opening
@@ -1443,11 +1479,12 @@ fn titled_graph() -> Graph {
 /// `} else if is_atx_heading(l) {` made `} else if l.starts_with('#') {`, which cuts the trigger at
 /// `#a-thread`, and `let kind = if fenced {` made `let kind = if false {`, which reads the fenced
 /// heading as the re-entry point; in `line`, `.or_else(|| re_entry_paragraph(body))` removed;
-/// `RE_ENTRY` made `["Re-entry point"]`, which misses the short subsection; in
+/// `const RE_ENTRY: [&str; 2] = ["Re-entry", "Re-entry point"];` made
+/// `const RE_ENTRY: [&str; 1] = ["Re-entry point"];`, which misses the short subsection; in
 /// `re_entry_paragraph`, `p.replace("**", "").to_lowercase()` made `p.clone()`, which misses
 /// the phrase in another case; in `label_dropped`, `.or_else(|| after.strip_prefix("**:"))`
-/// removed, which keeps `**The re-entry point**:`; `RE_ENTRY_LABELS` made `["Re-entry point"]`,
-/// which keeps `The re-entry point:`; in `paragraphs`,
+/// removed, which keeps `**The re-entry point**:`; `RE_ENTRY_LABELS` made
+/// `[&str; 1] = ["Re-entry point"]`, which keeps `The re-entry point:`; in `paragraphs`,
 /// `if kind == Kind::Prose && !l.trim().is_empty() {` made
 /// `if kind != Kind::Fenced && !l.trim().is_empty() {`, which runs a paragraph on past its
 /// heading; and in `firing_clause`, `|| (n > 0 && opens_a_bold_label(l))` removed, which takes the
@@ -1455,14 +1492,7 @@ fn titled_graph() -> Graph {
 #[test]
 fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firing_clause() {
     let g = titled_graph();
-    let listed = |reference: &str| -> String {
-        let entry = g
-            .entries
-            .iter()
-            .find(|e| e.reference() == reference)
-            .expect("the entry");
-        super::titles::line(entry)
-    };
+    let listed = |reference: &str| title_line(&g, reference);
     assert_eq!(
         listed("issue@a-project@by-subsection"),
         "- issue@a-project@by-subsection  By subsection\n  Trigger: The trigger #a-thread whole.\n  \
@@ -1504,20 +1534,14 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
 /// The claim: where an issue states its re-entry point in a paragraph that opens with its label,
 /// the listing gives that paragraph, though an earlier paragraph names a re-entry point in
 /// passing; and it drops the label bold too, `**Re-entry point:**`. Mutations checked, each caught:
-/// in `re_entry_paragraph`, `found.iter().find_map(|p| label_dropped(p))` made `None::<&str>`,
-/// which takes the summary that names the phrase in passing; and in `label_dropped`,
+/// in `re_entry_paragraph`, `.find_map(|(n, p)| label_dropped(p).map(|rest| (n, rest.trim())));`
+/// made `.find_map(|_| None::<(usize, &str)>);`, which takes the summary that names the phrase in
+/// passing; and in `label_dropped`,
 /// `.strip_prefix(":**")` made `.strip_prefix(":**X")`, which keeps the bold label.
 #[test]
 fn the_title_listing_prefers_a_labelled_re_entry_paragraph_and_drops_a_bold_label() {
     let g = titled_graph();
-    let listed = |reference: &str| -> String {
-        let entry = g
-            .entries
-            .iter()
-            .find(|e| e.reference() == reference)
-            .expect("the entry");
-        super::titles::line(entry)
-    };
+    let listed = |reference: &str| title_line(&g, reference);
     assert_eq!(
         listed("issue@a-project@by-a-later-label"),
         "- issue@a-project@by-a-later-label  By a later label\n  Re-entry point: the next \
@@ -1526,6 +1550,47 @@ fn the_title_listing_prefers_a_labelled_re_entry_paragraph_and_drops_a_bold_labe
     assert_eq!(
         listed("issue@a-project@by-a-bold-label"),
         "- issue@a-project@by-a-bold-label  By a bold label\n  Re-entry point: the next pass.\n"
+    );
+}
+
+/// The claim: a label is read in any case, and only with its colon, so a paragraph that opens with
+/// the label's words and no colon falls to the fallback, whole; the first labelled paragraph wins
+/// over a later one; and a label that stands alone gives the paragraph after it, or no re-entry
+/// point where none follows. Mutations checked, each caught: in `label_dropped`,
+/// `.filter(|words| words.eq_ignore_ascii_case(label))` made
+/// `.filter(|words| *words == *label)`, which misses the lower-case label, and
+/// `after.strip_prefix(':')` made `Some(after.strip_prefix(':').unwrap_or(after))`, which reads
+/// the label's words with no colon as a label; and in `re_entry_paragraph`, `.rev()` added after
+/// `.enumerate()`, which takes the second label, and
+/// `Some((n, "")) => found.get(n + 1)?.clone(),` made `Some((_, "")) => return None,`, which
+/// lists no point for the label alone.
+#[test]
+fn the_title_listing_reads_a_label_in_any_case_with_its_colon_the_first_and_one_alone_before_its_text(
+) {
+    let g = titled_graph();
+    let listed = |reference: &str| title_line(&g, reference);
+    assert_eq!(
+        listed("issue@a-project@by-a-lower-case-label"),
+        "- issue@a-project@by-a-lower-case-label  By a lower-case label\n  Re-entry point: the \
+         next tag.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-label-words-with-no-colon"),
+        "- issue@a-project@by-label-words-with-no-colon  By label words with no colon\n  \
+         Re-entry point: The re-entry point is met by later work.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-two-labels"),
+        "- issue@a-project@by-two-labels  By two labels\n  Re-entry point: the first.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-a-label-alone"),
+        "- issue@a-project@by-a-label-alone  By a label alone\n  Re-entry point: - the next \
+         release.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-a-label-alone-at-the-end"),
+        "- issue@a-project@by-a-label-alone-at-the-end  By a label alone at the end\n"
     );
 }
 
