@@ -284,6 +284,38 @@ swept is refused, so it is taken from committed work, `git diff <base> HEAD`; an
 ignores the rust flags set in a cargo configuration file, so a project that sets flags there runs the sweep with builds that
 differ from its gates. It replaces no recorded mutation check: it chooses its own mutants.
 
+## Operating conditions `##operating-conditions`
+
+**Code is designed for the operating conditions its Component states, where it states any.** A
+failure that only a situation outside them produces is no defect, and a repair that serves only
+such a situation is not made. With none stated, every situation is in scope. Whether a Component
+states operating conditions, and which, is its project's choice.
+
+- **Where they are stated.** In one head of the Component's design home, written when a design or
+  the triage of an adversarial review first needs it. A situation is **inside** the operating
+  conditions where no such head of the Component excludes it. The **intended use** is the uses the
+  project's goals serve. Whether the line falls between a concurrent actor during a run and an
+  unusual state that exists before it is each Component's to decide in that head.
+- **What is still owed outside them.** No correct result, no recovery and no cleanup. A guard is
+  kept, or added, only where it is one check at a site that already performs the operation, such as
+  a compare-and-swap, or a read of the destinations before a batch of writes; a guard that needs
+  special cases at more than one site, or an extra pass over the state, is not owed. A failure the
+  code itself observes is still reported, by the exit code its command owes.
+- **When a situation is added to them.** Where it is outside the intended use, and covering it
+  needs handling at more than one site or an extra pass over the state. A situation that a system
+  the project is developed or delivered on produces in ordinary use is never outside the intended
+  use. The session
+  argues the exclusion and records it in the head; an exclusion of a situation an actor reaches
+  through an input the code accepts argues why no review need cover it, since the adversarial
+  review is the one that attacks accepted inputs. Where only one of the two holds, the situation
+  stays inside: inside the intended use, it is never excluded; outside it, with a cover that fits
+  one site, the cover is a guard of one check, and is made.
+- **One site, at design.** Where the operating conditions leave a case the code would handle at
+  several sites, look for a shape that handles it at one site, in the design discussion and when
+  writing the code. For example, a command that writes several files computes each write as a path
+  and its bytes from pure functions, checks every destination once, then writes all: a concurrent
+  writer during the writes leaves a state not cleaned up, outside the operating conditions.
+
 ## Performance on a declared path `##declared-performance-paths`
 
 A project may declare a code path performance-critical in one of its design heads, naming the paths

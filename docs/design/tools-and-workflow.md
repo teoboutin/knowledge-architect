@@ -46,3 +46,56 @@ unseen, which no goal ranks.
 
 - `principle@ask-checked-where-cheaper`
 - `design@knowledge-architect@changelog-the-pin-reads`
+
+### No head of the root states an operating condition shared by every tool `##no-root-operating-condition`
+
+Each Component states its own operating conditions, per
+`principle@code-designed-for-its-operating-conditions`, and no head of the root states one that
+every tool of this repository shares. The nearest rival, a root head with the condition "while a
+command runs, no other process writes the refs, the index or the files it reads or writes", holds
+for no tool as written: the worktree pool exists for concurrent agents of one clone, per
+`design@worktree-pool@slot-lease`; `mutate` keeps an edit made to a file while a run is under way,
+per `design@mutate@restore-by-comparison`, and a later run safe against a command a killed run left,
+per `design@mutate@hard-kill-leaves-the-command`; and several agents may share one tree on disjoint
+files, which `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` records as safe. A
+shared condition with one exception per tool is the per-Component statement written in one place,
+and it states bounds for Components that no design or triage needed.
+
+**Relies on:**
+
+- `principle@code-designed-for-its-operating-conditions`
+
+### An operating condition of a tool knowledge-architect ships is an ask of the second source, stated by the tool's operating conditions head and listed by the setup skill and the tool's README `##shipped-tool-operating-condition-is-an-ask`
+
+An operating condition of a shipped tool, a command or a library of knowledge-architect that a
+target project runs, meets the second source of `principle@ask-by-reliance`: a property of a target
+project that the tool needs, where knowledge-architect ships no other mode that serves its absence,
+and without which the tool gives a wrong result. The tool's operating conditions head states it and
+holds it on its argument; the setup skill lists it among the asks, per
+`design@agent-skills@asks-stated-in-installed-text`; the tool's README lists it among what a user
+must respect.
+
+What sets it apart from an expectation of `principle@workflow-designed-within-expectations`, the
+owner's argument: an expectation is how the owner drives the agents, or the shape of the project,
+which no agent can bring about; an operating condition of a shipped tool is how an agent uses that
+tool in a target project, which the agents doing the work can follow. So that principle's sentence
+on asks, which speaks of an expectation, does not reach it.
+
+It reads `goal@serves-one-kind-of-project` so: knowledge-architect guarantees its working as far as a
+project follows its asks, and an operating condition of a shipped tool is one of them, listed to
+the adopter. The rival reading, an operating condition that is no ask and bounds the guarantee
+unlisted, loses: a project that follows every ask would lose the guarantee without being told at
+adoption. The intended use that bounds such a condition, per
+`principle@code-designed-for-its-operating-conditions`, is every use a target project may make of
+the tool under the conditions and the asks of that goal; that no current target project makes a use
+is no ground to hold it outside, per the goal's last paragraph.
+
+The rival that reserves each such condition to the owner's word, as an addition to the asks
+`goal@serves-one-kind-of-project` names, needs a change of `goal@the-owner-decides` or a reversal of
+`principle@ask-by-reliance`, and was declined on the owner's word.
+
+**Relies on:**
+
+- `principle@ask-by-reliance`
+- `design@agent-skills@asks-stated-in-installed-text`
+- `principle@code-designed-for-its-operating-conditions`

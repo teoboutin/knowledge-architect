@@ -648,15 +648,26 @@ A project with no specification never dispatches it, so it costs such a project 
 generic form of thaum's rules-first axis. A general-purpose reviewer briefed with the procedure would
 judge unevenly, per `rejected@agent-skills@one-generic-auditor-agent`, so it is an installed agent.
 
-### Adversarial reviewers are scoped to one subsystem, family of claims or boundary each, pick their tests, and run the wider suite before reporting a survivor `##adversarial-scoping`
+### An adversarial reviewer's running time is kept down by its scope and by the tests it picks for each mutation, the wider suite run before it reports a survivor, never by a cap `##adversarial-scoping`
 
-`agent@knowledge-architect-adversarial-reviewer` chooses its own mutations within the scope its
-brief names, runs the tests that bear on each, and runs the package's wider suite before it reports
-a mutation as surviving; several may be dispatched, their scopes overlapping, a gap the dispatcher's
-to justify. It has no cap on its running time. The owner reported, from thaum, that scoping reduced
-the time a reviewer takes enough to fix its running time, with no cap that might stop it finding
-more; whether scoped reviewers still run unbounded in real use is what a retrospective would report.
-The rival, a cap on a reviewer's time, would stop the reviewer at an arbitrary point of its attack.
+`agent@knowledge-architect-adversarial-reviewer` attacks the subsystem, family of claims or boundary
+its brief names; several may be dispatched, their scopes overlapping, a gap the dispatcher's to
+justify. For each mutation it runs the tests that bear on it, and it runs the package's wider suite
+before it reports a mutation as surviving, since a test outside the narrow run can catch the mutant.
+It has no cap on its running time. The owner reported, from thaum, that dispatching several
+reviewers, each on a smaller scoped set of the changes and told to run partial tests, has so far
+reduced the time a reviewer takes to report enough that no cap is needed, a cap that might stop it
+finding more; whether scoped reviewers still run unbounded in real use is what a retrospective would
+report. The rival, a cap on a reviewer's time, would stop the reviewer at an arbitrary point of its
+attack.
+
+### What an adversarial reviewer attacks within its scope is its own choice, never its brief's `##adversarial-reviewer-chooses-its-mutations`
+
+`agent@knowledge-architect-adversarial-reviewer` chooses the mutations it runs within the scope its
+brief names, and the brief that `skill@knowledge-architect-development` has the session write says
+nothing of what to find. The rival, a brief that names the mutations or the claims to attack,
+points the reviewer at what the author already mutated: the author mutated what each claim is about,
+and the survivors sit next to it.
 
 ### An axis for code whose late finding would unbuild work runs at each development checkpoint, and the others once per branch, before the transcript reviewer `##review-cadence`
 

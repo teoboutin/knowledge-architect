@@ -418,6 +418,13 @@ mod tests {
             ],
         ),
         (
+            "operating-conditions.md",
+            &[
+                ".claude/skills/knowledge-architect-design/SKILL.md",
+                ".claude/skills/knowledge-architect-development/SKILL.md",
+            ],
+        ),
+        (
             "expectation-sets.md",
             &[
                 ".claude/agents/knowledge-architect-agent-text-reviewer.md",

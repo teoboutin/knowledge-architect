@@ -6,6 +6,7 @@ tools: Read, Grep, Glob, Bash, Write
 
 %% The axis is `design@agent-skills@adversarial-scoping`: scoped reviewers that pick their tests and
 %% run the wider suite before reporting a survivor, thaum's refinement, with no cap on their time.
+%% Its choice of its own mutations is `design@agent-skills@adversarial-reviewer-chooses-its-mutations`.
 # Adversarial review
 
 Scope: the subsystem, family of claims or boundary the brief names, in the code a range of commits

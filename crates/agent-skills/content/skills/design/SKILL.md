@@ -707,6 +707,14 @@ choices whose option space genuinely is closed and consequence-free.
 2. **Name the criteria**: state early what the decision must
    achieve — the constraints and goals proposals will be judged
    against. Criteria are argued and refined like anything else.
+%% The conditions thread is `design@agent-skills@structure-the-flow`'s kind: it opens a question and
+%% fixes no answer; its trigger keeps it from pure code, which it would bound in nothing, per
+%% `principle@code-designed-for-its-operating-conditions`.
+   Where the work's code reads or writes state another actor can
+   change, such as files, git refs, processes or the network, open a
+   thread on its operating conditions, as
+   `skill@knowledge-architect-design@operating-conditions` says: they
+   bound what the proposals are judged against.
 3. **Round**: bring argued proposals, including your own new ideas.
    The proposal space is wider than the literal request — the request
    is where the discussion starts, not a limit on what may be
@@ -862,6 +870,10 @@ choices whose option space genuinely is closed and consequence-free.
 {{fragment:when-to-split.md}}
 
 {{fragment:how-to-split.md}}
+
+## Operating conditions {{slug:operating-conditions}}
+
+{{fragment:operating-conditions.md}}
 
 ## Keep-or-change (evaluating an incumbent design) {{slug:incumbent-evaluation}}
 
