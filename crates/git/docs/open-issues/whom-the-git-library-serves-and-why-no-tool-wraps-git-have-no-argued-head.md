@@ -8,7 +8,7 @@ kind: design
 Two statements about the `git` crate bound the project while a goal of the Component held them,
 and no design head states either of them. `design@knowledge-architect@git-crate` is the head on their
 subject: it argues the crate against the checker's git module made public, and has it wrap git for
-the checker's tools and for the pool of worktrees, the six crates that ask git through it. Nobody has argued the two statements
+the checker's tools and for the pool of worktrees, the eight crates that ask git through it. Nobody has argued the two statements
 against a rival.
 
 ## Details

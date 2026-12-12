@@ -228,7 +228,7 @@ interface changes with git, as a floor on git's version, `design@git@git-floor-f
 and the floor of the merge replay, which `merge_tree` checks itself, `design@git@merge-replay-needs-git-2-40`,
 or an operation in git's terms a tool needs, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
-model changes. Its own tests sit beside its modules, in `path@git@src/`, with one test binary of
+model changes. Its own tests sit beside its modules, in `path@git@src/`, with three test binaries of
 its own in `path@git@tests/`, and the tests of the checker and of the pool over scratch repositories exercise it too, which pays because a change of git's behaviour, or
 of the floor on its version, is caught in the one crate that asks git. It takes the decisions of one
 domain, how git is asked, in `register@git@design`, which pays because the environment and the
