@@ -73,9 +73,10 @@ design entries of its agent.
 ### Search units below half the bound packed into the room the agents of larger ones leave `##small-units-in-large-units-room`
 
 `live`. It packs fewer agents than `design@query@search-unit-above-half-the-bound-alone`, and lost
-at a fork that no goal ranks: the owner's ranking. It is kept because a doubt remains: the owner
-reported that a large Component's entries probably interact, so that an agent's attention is better
-kept on them alone, and that report has no measurement behind it.
+at a fork: the owner ranked an agent's attention kept undivided over a large Component above the
+cost of more agents than this design packs, which no goal ranks, per that head. It is kept because a
+doubt remains: the owner reported that a large Component's entries probably interact, so that an
+agent's attention is better kept on them alone, and that report has no measurement behind it.
 
 ### One search agent per anchor `##one-search-agent-per-anchor`
 

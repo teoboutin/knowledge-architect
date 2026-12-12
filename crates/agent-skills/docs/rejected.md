@@ -596,7 +596,8 @@ changed since would have met none of them.
 `live`. The route through the command's header and the transcript reviewer's report over this
 question: the owner ranked a question loaded and answered by every retrospective of every project
 above the risk that a session does not carry the header's line into its retrospective, which no
-goal ranks; the route costs nothing in a session that never runs the command. It is kept because a
+goal ranks, per `design@agent-skills@unrecognised-entries-reach-upstream`; the route costs nothing
+in a session that never runs the command. It is kept because a
 doubt remains: the chosen route relies on the session carrying the header's line into its
 retrospective, and this question would not.
 
@@ -878,7 +879,8 @@ above the 250,000 tokens of `design@query@worklist-bound-is-40000-words`, by the
 discussion's own searchers, or more agents at a lower bound; and a raw transcript holds positions
 the discussion later dropped, which a searcher would have to tell apart. The draft of
 `design@agent-skills@search-reads-the-draft` over the transcript as the search's work: the owner
-ranked the transcript's cost above the reading it would give each searcher, which no goal ranks.
+ranked the transcript's cost above the reading it would give each searcher, judging the cost
+somewhat too high and doubting that the reading is worth it, which no goal ranks.
 
 ### The work divided by a judgement between the session and the agents it dispatches, so that the main session's context stays for the design `##work-divided-by-judgement`
 

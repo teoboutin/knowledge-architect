@@ -869,8 +869,9 @@ staged in part passes a check of the working tree and fails the commit's own.
 asked for by the owner with the lack named. The owner asked for the shipped workflow
 changes this feature needs, and, on the refusal of `--fix` for a partial commit, named what a
 session does instead: run `check` without `--fix`, restricted to the staged tree, and fix the
-findings by hand, which might need `index` to accept running on the staged changes. The rival, the
-skills naming only the working-tree forms, leaves that action undelivered.
+findings by hand, where fixing an index might need `index` to accept running on the staged
+changes. The rival, the skills naming only the working-tree forms, leaves that action
+undelivered.
 
 ### A Rust project runs the tools of knowledge-architect it pins, and its other repeated tasks, from one maintenance crate `##xtask-pins-checker`
 

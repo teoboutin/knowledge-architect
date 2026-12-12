@@ -292,11 +292,10 @@ harness, and is to be argued again, per `issue@agent-skills@heads-argued-from-an
 A saved workflow is a mechanism of that harness, which every target project's agents run under: it
 is particular to no target project, which `goal@every-target-project-can-adopt-it`
 excludes, and it is no instruction from outside what knowledge-architect provides and what the
-project adds, which `goal@agents-get-a-complete-workflow` excludes. The dependency on the harness
-over a workflow that relies on no mechanism of it, which no goal ranks: the owner's ranking, on the
-owner's report, a judgement of expected use, that the owner personally uses only Claude Code and
-does not really expect anyone else to start using the workflow, beyond the owner's own use in more
-projects than thaum. The cost of shipping them: each saved workflow is listed in every session of
+project adds, which `goal@agents-get-a-complete-workflow` excludes. The owner reported, a
+judgement of expected use, that the owner personally uses only Claude Code and does not really
+expect anyone else to start using the workflow, beyond the owner's own use in more projects than
+thaum. The cost of shipping them: each saved workflow is listed in every session of
 every project that installs the workflow, one that never audits included.
 
 The designs this decision did not keep: `rejected@agent-skills@manual-fallback-file-per-axis` and

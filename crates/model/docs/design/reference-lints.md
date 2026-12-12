@@ -148,11 +148,11 @@ count alone, so a declared register, a component-scoped one and every other kind
   the resolver, is the cost this form accepts, as `design@model@harness-kinds-cited-without-anchor`
   accepts it for the harness kinds. A declared register keeps its anchor because a manifest edit
   changes its carriers, not because the tool cannot read them.
-- **The choice is the owner's at a fork**: the owner chose this form over `*` read as every anchor
-  that carries the register, `rejected@model@star-names-every-carrier-of-a-register`, a new
-  reserved anchor word for the root, `rejected@model@reserved-word-for-the-root`, and the root's
-  goals home named in words with no reference, which no goal ranks. The plan registers keep their
-  anchor, `rejected@model@plan-register-references-have-no-anchor`.
+- **The choice is the owner's at a fork**: this form over `*` read as every anchor that carries the
+  register, `rejected@model@star-names-every-carrier-of-a-register`, a new reserved anchor word for
+  the root, `rejected@model@reserved-word-for-the-root`, and the root's goals home named in words
+  with no reference, which no goal ranks: the owner's ranking. The plan registers keep their anchor,
+  `rejected@model@plan-register-references-have-no-anchor`.
 
 It serves `goal@documentation-has-a-structure-and-a-model`: a reference is written the same in
 every project, with one reading, and a goal named by its id alone is written so in every project

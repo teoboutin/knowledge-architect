@@ -26,21 +26,21 @@ listed here, and an edit that adds one checks it against the list:
 | `G` | the questions of a goal-setting batch or of a review of the whole goal set put to the owner | the record of the batch under docs/goal-reviews/ |
 | `Q` | every label that stays in the conversation | none |
 
-The owner reported, of a premortem message that mixed causes, tripwires and findings, being unable
-to tell how many items there were to rule on, or what each was about. A ruling given in words then
-matches items by guess. The questions of an entry test on the owner's intent,
-`rejected@agent-skills@owner-intent-entry-test`, had been numbered before, and the owner reported
-judging the pattern recurring, across everything the owner rules on by name. A label that reaches no
-document reuses `Q`, since searching for unique letters would in the end need more letters than
-exist. The structure passes `design@agent-skills@capabilities-not-structure`, since the owner
-reported the lack and the label's scope follows the record that carries it. The numbering is stated once, in `primer@labelled-items`,
-since labels are given in sessions of every activity and a range stated per skill drifted: three
-skills gave `T`, `AC` and `F` three different ranges. Each installed skill that asks for such
-rulings restates its own prefix where it asks. A project audit's findings sent upstream reuse `W`:
-its upstream file takes the shape of the retrospective's workflow file and reaches the same
-receiver, which cites each finding by its id and its file's stem, so one prefix names one kind of
-finding in one kind of file. An `F` item is numbered within the audit report file of its pass,
-which holds the item and the owner's ruling on it, per `design@agent-skills@committed-audit-report`.
+The owner reported, of a premortem message that mixed causes, tripwires and findings, finding it
+often quite hard to rule on tripwires, from never being certain how many there are and what each is
+about. A ruling given in words then matches items by guess. A label for everything the owner rules
+on by name, over a label for some kinds of item alone, which no goal ranks: the owner's ranking. A
+label that reaches no document reuses `Q`, since searching for unique letters would in the end need
+more letters than exist. The structure passes `design@agent-skills@capabilities-not-structure`,
+since the owner reported the lack and the label's scope follows the record that carries it. The
+numbering is stated once, in `primer@labelled-items`, since labels are given in sessions of every
+activity and a range stated per skill drifted: three skills gave `T`, `AC` and `F` three different
+ranges. Each installed skill that asks for such rulings restates its own prefix where it asks. A
+project audit's findings sent upstream reuse `W`: its upstream file takes the shape of the
+retrospective's workflow file and reaches the same receiver, which cites each finding by its id and
+its file's stem, so one prefix names one kind of finding in one kind of file. An `F` item is
+numbered within the audit report file of its pass, which holds the item and the owner's ruling on
+it, per `design@agent-skills@committed-audit-report`.
 
 ### A design home holds built intent, and a plan document holds unbuilt intent, except on the bounded path, which builds it in the change that decided it `##design-home-is-built-intent`
 

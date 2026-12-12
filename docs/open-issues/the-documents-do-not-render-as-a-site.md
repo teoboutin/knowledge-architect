@@ -15,9 +15,10 @@ alone. Nothing builds it yet.
 
 ### What
 
-A preprocessing pass that rewrites each reference into a link to its entry, and a build of the result,
-which a target project runs over its own documents and can host when it releases. The owner's lead is mdbook, a design lead the goal does not name; nothing about the
-shape is decided.
+A preprocessing pass that rewrites each reference into a link to its entry, and a build of the
+result, which a target project runs over its own documents and can host when it releases. The owner
+reported mdbook as a lead, a design lead the goal does not name; nothing about the shape is
+decided.
 
 Two consequences of the goal for that work. A resolving `path` reference to a source file must render as a link, where the site
 holds Markdown documents, so whether the site holds source files or links out of itself is that work's to decide. And the documents of a project

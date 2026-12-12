@@ -152,21 +152,21 @@ with `dir = "."`, the root's plans directory, or the directory of another regist
 phase-1 finding, and that Component does not carry it.
 
 **The rule**: a Component is always required to carry the registers the workflow needs to function,
-and a project may add any kind of register to any Component, the root included: under
+and a project may add any kind of register to any Component, the root included. Under
 `goal@documentation-has-a-structure-and-a-model` a project declares kinds of entries of its own, to
-record the knowledge of its domain, which the workflow's registers do not hold, and a part of that
-knowledge belongs to whatever Component it concerns. The floor holds for
-every project, one that installs no agent harness included, on the owner's report that such a
-project is still supposed, in most cases, to have people working by the workflow, without which the
-checker has little use. Which registers can be attached is the session's argued limit within that
-rule: a register the project declares, since a built-in component register is carried by every
-Component already, `goal` and `principle` by the root alone, per
-`design@model@goal-register-carried-by-the-root-alone` and `design@model@design-principles`, and a
-plan register belongs to the plans layout, per `design@model@plan-register`. A register attached
-adds obligations and removes none, per `design@check@the-regime-has-no-opt-out`. Against a location
-carrying the register at its own path, per `design@model@home-at-the-carrier-path`, attaching costs
-one key, invents no anchor name, and cites what the register holds under the Component's name. The
-rival, a Component's register list fixed by the word _component_, is
+record the knowledge of its domain, which the workflow's registers do not hold; where such a
+register's home sits is argued below, on cost. The floor holds for every project, one that installs
+no agent harness included, on the owner's report that such a project is still supposed, in most
+cases, to have people working by the workflow, without which the checker has little use. Which
+registers can be attached is an argued limit within that rule: a register the project declares,
+since a built-in component register is carried by every Component already, `goal` and `principle` by
+the root alone, per `design@model@goal-register-carried-by-the-root-alone` and
+`design@model@design-principles`, and a plan register belongs to the plans layout, per
+`design@model@plan-register`. A register attached adds obligations and removes none, per
+`design@check@the-regime-has-no-opt-out`. Against a location carrying the register at its own path,
+per `design@model@home-at-the-carrier-path`, attaching a register to a Component costs one key,
+invents no anchor name, and cites what the register holds under the Component's name. The rival, a
+Component's register list fixed by the word _component_, is
 `rejected@model@component-register-list-fixed`.
 
 **The list is the register's**, beside its `scope`, because a Component is declared by its path in

@@ -7,11 +7,11 @@ kind: deferred
 
 A dispatched agent's report is written in one pass, in its last messages, and the session that
 dispatched it acts on that report after an independent verification, per
-`design@agent-skills@at-least-one-independent-verification`. The owner proposed report files that
-agents write and that a verifier can edit, which might reduce that gap; the session refined it
-into a file written as the agent works and annotated by the verifier finding by finding, rather
-than rewritten. The proposal waits for a real session whose returned
-report could not be acted on without redoing the work.
+`design@agent-skills@at-least-one-independent-verification`. The owner reported a proposal of report
+files that agents write and that a verifier can edit, which might reduce that gap; the session
+refined it into a file written as the agent works and annotated by the verifier finding by finding,
+rather than rewritten. The proposal waits for a real session whose returned report could not be
+acted on without redoing the work.
 
 ## Details
 

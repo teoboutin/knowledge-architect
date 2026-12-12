@@ -57,8 +57,9 @@ forces no untested code into the tree to meet it. The owner reported, from detai
 use, that an implementer given only the plan often takes it as absolute truth and makes its code
 snippets work at any cost, sometimes breaking everything else, and often keeps comments in
 snippets, meant as guidelines for the implementer, verbatim in the project. A detailed design with
-a concise implementation sequence therefore serves better than a very detailed plan, and a plan
-that holds code keeps a disclaimer that its content rests on assumptions and might not be perfect.
+a concise implementation sequence therefore serves better than a very detailed plan. A detailed
+plan, where one is written, keeps a disclaimer that its content rests on assumptions and might not
+be perfect.
 The rival, a plan document whose snippets read as instructions, is not prevented by one document
 per layer, since a spec with no separate plan can still carry them.
 

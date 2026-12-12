@@ -11,9 +11,10 @@ passes. `check --staged` and `commits` read a snapshot and refuse the tree, tell
 replace the link with the manifest file. The staged comparison of `check --fix` finds no manifest
 file in the index and skips itself in silence.
 
-The owner's inclination for the fix, to confirm in a design discussion: symbolic links are refused project-wide, early, before or at the
-walk, under every condition, with no `skip-files` or `exclude` row to silence one. This is work for
-a later branch, and it reverses part of `design@model@links-are-no-documents`.
+The owner reported a proposed fix, to confirm in a design discussion: symbolic links are refused
+project-wide, early, before or at the walk, under every condition, with no `skip-files` or `exclude`
+row to silence one. This is work for a later branch, and it reverses part of
+`design@model@links-are-no-documents`.
 
 ## Details
 
@@ -47,17 +48,18 @@ Ruled out: the refusal's text is not the defect. It names the one repair that ma
 readers accept the tree, per `principle@finding-names-the-repair`. The defect is that the
 readers disagree, and that the third skips its guard.
 
-**The owner's inclination**, given while this entry was written and to be confirmed by the owner
-under discussion and argument when the work starts: every symbolic link in the project
+**The proposed fix**, which the owner reported while this entry was written, to be confirmed by
+the owner under discussion and argument when the work starts: every symbolic link in the project
 is refused, before or at the walk, and no `skip-files` or `exclude` row silences one. Its grounds:
-the owner reported that a project has little reason to hold a symbolic link; a target project is to
-build on Windows in every case, as `principle@no-system-a-target-project-uses-is-excluded` argues;
-and a consequence to weigh, that the refusal becomes something every adopting project is asked to
-do.
+the owner reported that a project has little reason to hold a symbolic link, and wanting the
+owner's projects to build on Windows in every case, where
+`principle@no-system-a-target-project-uses-is-excluded` serves a target project developed or
+delivered on Windows; and a consequence to weigh, that the refusal becomes something every adopting
+project is asked to do.
 
 - **What it reverses**: the half of `design@model@links-are-no-documents` that keeps a symlink as a
   declared silence, a `skip-files` row. That reversal goes through `skill@knowledge-architect-design`
-  when the work is done. A gitlink is outside the inclination: its `exclude` row stays.
+  when the work is done. A gitlink is outside the proposed fix: its `exclude` row stays.
 - **The cost to weigh there**: a project that keeps AGENTS.md or CLAUDE.md as a link to the other
   must replace it with a file to adopt the checker, against `goal@adoption-is-easy`.
 - **What it fixes**: the disagreement above between `check`, `check --staged` and `commits`; the
@@ -68,7 +70,7 @@ do.
 - **What leaves with it**: repair texts this branch wrote become unreachable: the symbolic-link case
   of `read_tree`'s refusal of a manifest held as a link, its gitlink case staying, and the finding on
   a symlink at a generated path in `declarations` of `path@model@src/tree.rs`.
-- The reason that a target project builds on Windows needs no goal of its own: it is read
+- That the owner's projects build on Windows needs no goal of its own: it is read
   from `goal@every-target-project-can-adopt-it` and `goal@serves-one-kind-of-project`, neither of
   which excludes a platform. That reading, with its rival, is argued in
   `principle@no-system-a-target-project-uses-is-excluded`.

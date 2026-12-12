@@ -92,10 +92,11 @@ built, so these are leads for this work's own design session:
   depends on `bundle` as a build-dependency.
 - **The checker keeps the comparison** of the installed copies, as a check family of the last
   phase, `path@check@src/check/agents.rs`, and the command
-  `install-agent-skills`, which would call the install of `bundle`. The owner's lead, at the
-  milestone's D3: the logic that verifies every shipped text is installed may belong to `bundle`
+  `install-agent-skills`, which would call the install of `bundle`. A lead the owner reported, at
+  the milestone's D3: the logic that verifies every shipped text is installed may belong to `bundle`
   rather than to the checker.
-- The owner's lead, at the slice that moved the installed-file check to the last phase, for a later session to discuss:
+- A lead the owner reported, at the slice that moved the installed-file check to the last phase,
+  for a later session to discuss:
   the model, and perhaps the checks, of the content and the structure of an agent skill may belong in a small crate of
   their own, which both `model` and `bundle` depend on. The three tests of `path@model@src/shipped_set.rs` and the family
   `agents` of `path@check@src/check/agents.rs` stay where they are until then. The argument for that discussion: the

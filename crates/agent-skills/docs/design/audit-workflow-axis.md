@@ -77,23 +77,22 @@ Two lenses read beside the corpus. L7 starts from the checker's user documentati
 the version the project uses and the help of each command, and reports a rule the corpus states
 wrongly, and a rule on what an agent writes that no installed text states, when its finding message
 does not name its repair. It judges the installed text alone, since a project text restating the
-checker's rules would hide a gap the installed text leaves every adopting project. Agents cannot
-work efficiently without knowing what the checker refuses and allows them to write.
-Its rival, the README given to L4, loses: L4 starts from a requirement the corpus states, and a rule
-no text mentions is invisible from there. A rule whose message names its repair costs one check and
-one repair when it is broken, while a rule that shapes writing from the start, such as the
-reference grammar, must be known before writing. L8 reads each pair of a review standard and an
-audit standard that judge one subject, side by side, for a text of the project that one reports as
-a finding and the other must not, the class of divergent verdicts. The reviews and the audit axis
-are to agree on what they count as findings. Two standards that no single session obeys together
-are no contradiction, so no other lens drafts such a pair, and none of the drafts of the axis's
-first four passes compared what two standards count as a finding. The rival,
-the class with no lens of its own, loses on that.
+checker's rules would hide a gap the installed text leaves every adopting project. The owner
+reported judging that agents cannot work efficiently without knowing what the checker refuses and
+allows them to write. Its rival, the README given to L4, loses: L4 starts from a requirement the
+corpus states, and a rule no text mentions is invisible from there. A rule whose message names its
+repair costs one check and one repair when it is broken, while a rule that shapes writing from the
+start, such as the reference grammar, must be known before writing. L8 reads each pair of a review
+standard and an audit standard that judge one subject, side by side, for a text of the project that
+one reports as a finding and the other must not, the class of divergent verdicts. The owner reported
+judging it quite important that the reviews and the audit axis agree on what they count as findings.
+Two standards that no single session obeys together are no contradiction, so no other lens drafts
+such a pair, and none of the drafts of the axis's first four passes compared what two standards
+count as a finding. The rival, the class with no lens of its own, loses on that.
 
-L5 reads each restatement of a directive against its home, since the checker cannot compare
-prose. The restatements are in this axis rather than in the design-record axis, where they were
-first proposed: reading a restatement against its home reads another thing than the design-record
-axis reads.
+L5 reads each restatement of a directive against its home, since the checker cannot compare prose.
+The restatements are in this axis rather than in the design-record axis: reading a restatement
+against its home reads another thing than the design-record axis reads.
 
 L9 reads each statement of the corpus against the need test of `design@agent-skills@statement-names-an-act`, so
 that the audit and the review axis on agent-facing text judge one statement by one standard, per

@@ -10,8 +10,8 @@ the project's file, the project's main commit, per
 `design@agent-skills@version-line-names-the-main-commit`; it names neither the harness the session
 ran in nor that harness's version. A finding that turns on how the harness behaves, such as when a
 dispatched agent hands back, can then not be matched to the harness's own reports, whose behaviour
-changes between versions. The owner proposed at the intake of twenty files that the line name the
-exact harness and its version.
+changes between versions. The owner reported a proposal, at the intake of twenty files, that the
+line name the exact harness and its version.
 
 ## Details
 

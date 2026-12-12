@@ -219,9 +219,10 @@ the same clause kept only in what a goal requires or rules out still produced cl
 question of how much.
 
 A goal that closes a question of when, how much or by what means holds a detail decided with no
-argument and no rival proposed, which then binds outright: a major defect of this repository's
-goals as they stood. Its cost is what the rule is for: two sessions may resolve an open point differently until a head settles it, and a head an agent can
-reverse on argument settles it. The rule is the drafter's and the reviewer's: an agent that applies
+argument and no rival proposed, which then binds outright; the owner reported judging that a major
+defect of this repository's goals as they stood. Its cost is what the rule is for: two sessions may
+resolve an open point differently until a head settles it, and a head an agent can reverse on
+argument settles it. The rule is the drafter's and the reviewer's: an agent that applies
 a goal and finds it open gets no rule for resolving it, per
 `design@agent-skills@no-instruction-for-a-goal-read-two-ways`, and reports the reading it takes,
 per `design@agent-skills@a-goal-reading-is-reported`.
@@ -489,14 +490,14 @@ paragraph of this head says: a second sense that moves no agent changes nothing 
 The rival, `asks`, sends the owner a question that no intent of the owner answers.
 
 The evidence is the review of thaum's whole goal set at its pin move to knowledge-architect 0.10.0,
-by that project's retrospective report, not re-measured here: a line the reporting session added
-to each brief, "Plausible misreading:", naming that act, read "none" or "low" for all ten `blocks`
+by that project's retrospective report, not re-measured here: a line the reporting session added to
+each brief, "Plausible misreading:", naming that act, read "none" or "low" for all ten `blocks`
 findings on old wording of one round, and the rounds stopped only once thaum's owner counted the
 findings that named one. The message of the commit "[agent-skills] The goal reviewer grades a
 two-sense term `blocks` only where the report names the act the other sense would produce" keeps
-that evidence. The generic part of that "Plausible misreading:" line is shipped, in the grading
-shape of this head, per `goal@generic-tools-and-procedures-are-shipped`, so that a term with no
-plausible misreading does not block the rounds.
+that evidence. On the owner's word, the generic part of that "Plausible misreading:" line is
+shipped, in the grading shape of this head, per `goal@generic-tools-and-procedures-are-shipped`, so
+that a term with no plausible misreading does not block the rounds.
 
 A departure from words the owner approved as a default of the drafter is `asks`, routed `intent`,
 never a contradiction of a part of the owner's statements dropped. An approval approves the idea and
@@ -548,8 +549,8 @@ the owner answers at each, a cost no goal ranks.
   words a repair wrote.
 - **It counts `blocks` findings alone**, the grade that changes what an agent builds, per
   `design@agent-skills@goal-finding-grades`; an `asks` finding goes to the owner beside the goals.
-  The owner reported that use would show whether a stop on zero `blocks` findings is reachable. In
-  the same review, the `blocks` findings on old wording
+  The owner reported leaning to a stop that probably asks `blocks` findings to reach zero, and that
+  use would show whether zero is reachable. In the same review, the `blocks` findings on old wording
   went from 3 at round 2 to 1 at round 3, and the owner stopped the rounds by word after round 3's
   repairs, so that review does not show zero reached.
 - **One round with no `blocks` finding is weak evidence that none remain.** The grounding,
@@ -570,9 +571,10 @@ the owner answers at each, a cost no goal ranks.
   at the cost of its reviewers, for a comparison the standing contradiction already decides. A
   contradiction left out of the count, the rival, would let the rounds stop with it unanswered, as
   a stop on the `settled` findings alone would.
-- **The stop goes to the owner when the count does not fall**, which ends a review of goals after a
-  few rounds by a mechanism with no fixed count of rounds, which nothing measured would set. The comparison applies from the third round, since the first round sorts no
-  wording, so the second round has no earlier count on old wording to compare with.
+- **The stop goes to the owner when the count does not fall**, so that a review whose count does
+  not fall runs no further round without the owner's word, with no fixed count of rounds, which
+  nothing measured would set. The comparison applies from the third round, since the first round
+  sorts no wording, so the second round has no earlier count on old wording to compare with.
 - **The owner's stop after a round's repairs prevails over another round**, since the rule admits
   the owner's word as a stop, and a further round run against it would override the owner. The
   repairs are named as unreviewed so that the owner rules knowing it, and the merge mode reads the

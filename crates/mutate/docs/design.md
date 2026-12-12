@@ -18,9 +18,9 @@ function survives, not whether the test written for one claim catches the wrong 
 that claim. That is why cargo-mutants, which generates its own, is no substitute,
 `rejected@mutate@cargo-mutants-instrument`, and why thaum's sweep, which enumerates the
 invariant-check sites of one directory of its engine, is not taken in,
-`rejected@mutate@sweep-shipped`. A run takes one mutation: the owner chose that over a recorded
-list of mutations, the sweep generalised, which no goal ranks, and which waits for a second real
-use.
+`rejected@mutate@sweep-shipped`. One mutation per run over a recorded list of
+mutations, the sweep generalised, which no goal ranks: the owner's ranking; the list waits for a
+second real use.
 
 It serves `goal@generic-tools-and-procedures-are-shipped`: the generic part of
 thaum's tool, which its owner took in, and `goal@tasks-a-tool-does-better-are-the-tool-s`,
@@ -32,8 +32,8 @@ each step to a session.
 `run` takes the one file `--file` names; a `--patch` that names any other path is refused with 2,
 before the baseline. The record, its comparison and its restore are per file, and a patch whose
 other hunks the run would drop gives a verdict about a mutant that is not the one the caller wrote.
-This is the current limit of the tool, not its scope: the owner chose a crate that applies a
-mutation of several files over one limited to one file, which no goal ranks, and
+This is the current limit of the tool, not its scope: a crate that applies a mutation of
+several files over one limited to one file, which no goal ranks: the owner's ranking;
 `issue@mutate@a-mutation-of-several-files` holds the work.
 
 ### The apply, the run and the restore are one command `##one-command-owns-the-interval`
@@ -190,8 +190,9 @@ command changed is left as it is and reported. Whether a command a session passe
 target is not established. Stopping the command would take what `std::process` does not offer: a
 `SIGKILL` runs no handler, so only `prctl(PR_SET_PDEATHSIG)` through `libc` reaches the child, a
 call the prctl(2) manual page marks Linux-specific, and a process group of the command's own
-reaches it on the signals a handler can catch, never on `SIGKILL`. The session chose the stray
-process over a dependency on `libc` and code for one platform, which no goal ranks.
+reaches it on the signals a handler can catch, never on `SIGKILL`. The stray process over a
+dependency on `libc`: the session ranked a dependency on `libc` and code for one platform above a
+stray process that can write into a file a later run has claimed, which no goal ranks.
 
 **Relies on:**
 

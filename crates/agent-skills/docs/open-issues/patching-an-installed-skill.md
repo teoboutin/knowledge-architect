@@ -17,10 +17,10 @@ is met here, not only in an adopting project.
 
 ### What
 
-The owner's leads, from the owner list of the first run of the agentic-workflow axis (F26): a
-project is allowed to supersede installed text, but this is not recommended. A supersession is
-documented in the root CLAUDE.md, either by holding the superseding instruction or by a table that
-maps every superseding instruction, and each says what is superseded, where the superseding
+The leads the owner reported, from the owner list of the first run of the agentic-workflow axis
+(F26): a project is allowed to supersede installed text, but this is not recommended. A supersession
+is documented in the root CLAUDE.md, either by holding the superseding instruction or by a table
+that maps every superseding instruction, and each says what is superseded, where the superseding
 instruction is, and why it is needed, concisely. For instance, a project's own `<project>-review`
 skill could hold instructions that supersede some of `skill@knowledge-architect-review`.
 
@@ -67,7 +67,7 @@ retrospective asks about the need at every session, per
 ### What would close it
 
 A design discussion under `skill@knowledge-architect-design` that decides the shape from the
-owner's leads, and its work landed: the agent-configuration skill and
+leads the owner reported, and its work landed: the agent-configuration skill and
 `design@agent-skills@overlay-by-separate-skills` say how a project supersedes installed text and
 where it documents each supersession, and this repository's root CLAUDE.md documents its three in
 that shape.
