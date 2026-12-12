@@ -21,21 +21,22 @@ The standing argument:
   `rejected@agent-skills@work-divided-by-judgement`. The goal that division served, that the main
   session hand the work to agents so that its context stays for the design, was abandoned on the
   owner's word, with no goal in its place. The owner reported that unexpected and unintended
-  behaviours were seen under that division, which in the owner's opinion creates more issues than
-  it helps, and that compaction now triggers on shorter sessions with no loss of quality in most
-  cases. The owner reported that a slice carried by its session, with only the fixed dispatches,
-  went faster than most branches under the division, and judged that a good part of the time and
-  tokens lost under it went three ways: a brief likely close to the work it hands on; a dispatched agent grounding again on each
-  subject it touches, to meet the primer's rules on checking claims; and the verification a
-  conclusion that comes back owes, which work the session carries itself does not. Work that needs
-  the design needs it in the context of whoever carries it, and a brief carries it only in part; a
-  piece whose result alone the session needs, as a survey's or an investigation's, needs none of
-  it, so dispatch fits that piece, and a conclusion that comes back, still verified once, comes less
-  often. The cost accepted: a session that carries its work grows its context, every later turn
-  costs more, and a long session compacts more often; the readings that price it are in the
-  `rejected` entry. The work carried over guidance on how an orchestrator briefs its agents: the
-  owner ranked the cost and difficulty of that guidance above longer sessions that compact more
-  often, which no goal ranks, while subagents stay available for a task and for parallel work.
+  behaviours were seen under that division, reported judging that it creates more issues than it
+  helps, and reported that compaction now triggers on shorter sessions with no loss of quality in
+  most cases. The owner reported that a slice carried by its session, with only the fixed
+  dispatches, went faster than most branches under the division, and reported judging that a good
+  part of the time and tokens lost under it went three ways: a brief likely close to the work it
+  hands on; a dispatched agent grounding again on each subject it touches, to meet the primer's
+  rules on checking claims; and the verification a conclusion that comes back owes, which work the
+  session carries itself does not. Work that needs the design needs it in the context of whoever
+  carries it, and a brief carries it only in part; a piece whose result alone the session needs, as
+  a survey's or an investigation's, needs none of it, so dispatch fits that piece, and a conclusion
+  that comes back, still verified once, comes less often. The cost accepted: a session that carries
+  its work grows its context, every later turn costs more, and a long session compacts more often;
+  the readings that price it are in the `rejected` entry. The work carried over guidance on how an
+  orchestrator briefs its agents: the owner ranked the cost and difficulty of that guidance above
+  longer sessions that compact more often, which no goal ranks, while subagents stay available for a
+  task and for parallel work.
 - **The harness's default agrees.** Claude Code's Agent tool description, read in the tool list of
   a session running 2.1.321 and found again in the 2.1.322 binary, says "Do the work yourself when
   it is a handful of tool calls … When in doubt, don't spawn.", beside "Reach for this when you
@@ -127,9 +128,9 @@ The standing argument:
   which is why a session other than the claim's author verifies it. A measurement of how often
   another instruction lapsed in real sessions agrees: dispatchers saved condensed copies of reports,
   or none, in 7 of 12 sessions, per `design@agent-skills@reviewer-writes-its-report`.
-- **One verification weighs the same whoever makes it.** The owner holds that no more trust is due
-  to the main session than to a subagent, so one verification by a session other than the author is
-  enough. A verification may therefore be dispatched, or made by the dispatching session.
+- **One verification weighs the same whoever makes it.** No more trust is due to the main session
+  than to a subagent, so one verification by a session other than the author is enough. A
+  verification may therefore be dispatched, or made by the dispatching session.
 - **It earns a head by test 2**: the same reason is respected at the sites listed above and in the
   primer section.
 - **The boundary is a claim the work acts on.** A claim whose effect is that nothing is done, a

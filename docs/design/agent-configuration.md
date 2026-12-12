@@ -20,8 +20,8 @@ outcomes of a finding on the project's own text, and no upstream file is written
 only carry the findings back to the session that found them. Each repair of such a finding, its
 proposal and its check included, is an edit of the installed text, so it passes the standard that
 `path@agent-skills@CLAUDE.md` sends every such edit through. The installed text holds no branch for
-the project that publishes it, as the owner stated of this repository's use of the workflow for its
-own text: the owner did not want the installed files to cater too much to that use. So the root
+the project that publishes it: such a branch would serve this repository's use of the workflow for
+its own text, and every adopting project's sessions would load it, none applying it. So the root
 `CLAUDE.md` states this case, in `instructions@repository-skills`.
 
 An item a session meets outside its task whose fix lies in the installed text or in the checker
@@ -39,8 +39,8 @@ issue entry or a fix here is the workflow's own, and a finding on it would only 
 repository what it already holds. The root `CLAUDE.md` states this case beside the others, in
 `instructions@repository-skills`.
 
-The rule is the owner's: the owner chose the rule over a list of the first three members above;
-the rule admits all four.
+The rule over a list of the first three members above, which no goal ranks: the owner's ranking.
+The rule admits all four.
 
 **Relies on:**
 

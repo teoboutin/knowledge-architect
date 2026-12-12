@@ -252,8 +252,8 @@ doubt kept judged again, its removal the owner's; its decision is reversed; a co
 standard excludes it; another entry guards the same premise; or a firing's repair adds a check that
 makes the failure loud.
 
-The owner asked for a retirement clause, since a tripwire watches only a decision's failure and so
-nothing observed ever retires one. The registers showed it: 250 tripwires added here and in thaum
+A tripwire takes a retirement clause, since it watches only a decision's failure and so nothing
+observed ever retires one. The registers showed it: 250 tripwires added here and in thaum
 since their start, 194 standing, none retired, one of 194 stating when it stopped being needed. The
 firings came early: the 9 entries of this repository removed on firing had fired between 0 and 34
 days after they were written. Two rivals lose: a count of occasions survived, kept in the entry,

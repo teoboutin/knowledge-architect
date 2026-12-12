@@ -102,8 +102,8 @@ verdicts the groups gave on the sample. Where they differ and one follows the ru
 proposes that reading, with the rule's sentence; where the text admits both, the difference goes on
 the owner list. Each verifier then judges again, under a proposed reading, its group's drafts the
 reading bears on. The session confirms each reading at its verification; a reading it rejects is
-corrected in the calibration file, and the run starts again from its verify step. The rerun is the
-owner's choice: "With a rerun, as you proposed." The calibration is the auditor's, since judging
+corrected in the calibration file, and the run starts again from its verify step. The calibration
+is the auditor's, since judging
 which verdict follows a rule's text is judging against the axis's standard, per
 `design@agent-skills@audit-agent-per-axis`.
 
@@ -152,9 +152,9 @@ has it. The session verifies the drafts.
 - **A point of view apart.** The auditor judges the heads by the rules on heads, apart from the
   session that wrote the plan, the property `design@agent-skills@dispatch-fixed-only-on-a-step-property` asks of
   a dispatch an instruction fixes at a step.
-- **The list alone, not a pass.** The owner chose, in the discussion that planned this, one
-  auditor or a few on the heads the work is expected to touch over a full audit; no goal ranks the
-  two. A pass reads the whole record, on the occasions of `design@agent-skills@audit-triggers`.
+- **The list alone, not a pass.** One auditor or a few on the heads the work is expected to touch
+  over a full audit, which no goal ranks: the owner's ranking. A pass reads the whole record, on the
+  occasions of `design@agent-skills@audit-triggers`.
 - **The axis's bound, sample and check carry over** for the reasons those heads give: the bound
   rests on what an auditor reads per head, which a scoped dispatch reads too; agents dispatched
   together do not read a rule alike, whatever dispatched them; a head created by a split, judged

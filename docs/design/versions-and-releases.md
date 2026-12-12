@@ -53,15 +53,14 @@ which depend on no crate of this workspace and which no published package depend
 pin carries a version to them, `rejected@knowledge-architect@independent-leaf-crates`. What it saves,
 the versions with identical code of the two libraries on crates.io, reaches no target project, since
 each pins the three crates together, so no argument from the goals defeats either shape. That saving
-is small now: the owner expects every crate to change at most releases in the short term, and the
-crates to stabilize in the longer term, a report open to challenge. The lockstep over that rival:
-the session ranked the cost every target project meets at each pin move, a mapping from the
-checker's version to the versions of the two libraries, above the versions with identical code on
-crates.io, which no goal ranks. Versioning every crate on its own
-still gives a new version to every crate that pins a changed one,
-`rejected@knowledge-architect@per-crate-versions`, and one version line on which a crate with no
-entry is left unpublished breaks Cargo's reading of a later patch,
-`rejected@knowledge-architect@sparse-version-line`.
+is small now: the owner reported expecting every crate to change at most releases in the short
+term, and the crates to stabilize in the longer term, a report open to challenge. The lockstep over
+that rival: the session ranked the cost every target project meets at each pin move, a mapping from
+the checker's version to the versions of the two libraries, above the versions with identical code
+on crates.io, which no goal ranks. Versioning every crate on its own still gives a new version to
+every crate that pins a changed one, `rejected@knowledge-architect@per-crate-versions`, and one
+version line on which a crate with no entry is left unpublished breaks Cargo's reading of a later
+patch, `rejected@knowledge-architect@sparse-version-line`.
 
 **Relies on:**
 
@@ -596,11 +595,13 @@ The argument:
 The rival, the real first versions published by hand between runs of the release workflow, each once
 the crates it pins are on crates.io, keeps crates.io free of any version that holds no code, and
 costs, at each release that adds a crate pinning an existing one, real versions published outside an
-approved run and a stop of the workflow with a re-run for each layer of new crates. The owner chose
-the placeholder over it, which no goal ranks, weighing that the placeholder is the same step for
-every later new crate. Lifting "Require trusted publishing" on an existing crate for one release
-loses to `design@knowledge-architect@publish-credential`, under which no stored credential can
-publish a version of these crates.
+approved run and a stop of the workflow with a re-run for each layer of new crates. The placeholder
+over it: the owner ranked real versions published outside an approved run, and a stop of the
+workflow with a re-run for each layer of new crates, above a version on crates.io that holds no
+code, which no goal ranks. The placeholder is the same step for every later new crate. Lifting
+"Require trusted publishing" on an existing crate for one release loses to
+`design@knowledge-architect@publish-credential`, under which no stored credential can publish a
+version of these crates.
 
 **Relies on:**
 
@@ -633,11 +634,12 @@ so it can come before any tag.
 
 The rival, a placeholder published only in the release that publishes the crate's real version,
 keeps the placeholder clear of any reading of the policy, and leaves the name open to another
-publisher, under crates.io's first-come rule read in the same file, until that release. The owner
-chose a placeholder taken once the crate's work is under way over it, which no goal ranks, on the
-argument that a README naming the crate's development shows that development under way; the moment,
-the merge rather than the start of the crate's work, is the session's choice, which no goal ranks,
-and the owner approved it.
+publisher, under crates.io's first-come rule read in the same file, until that release. A
+placeholder taken once the crate's work is under way over it: the owner ranked the name left open to
+another publisher until that release above a placeholder that rests on a reading of the policy,
+which no goal ranks; a README naming the crate's development shows that development under way. The
+moment, the merge rather than the start of the crate's work, is the session's ranking, which no goal
+ranks.
 
 **Relies on:**
 
