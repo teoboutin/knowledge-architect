@@ -155,6 +155,10 @@ the failure `design@model@git-supplies-the-walk` exists against.
 Outside Unix the code diverges: `as_path` of `path@git@src/invocation.rs` decodes a listed name, and
 `issue@git@paths-are-decoded-outside-the-listings` holds the defect.
 
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
 ### On Windows a path is named to git with `/` `##paths-to-git-with-slashes`
 
 `named_to_git` of `path@git@src/invocation.rs`, private to the crate, spells a path with `/` on Windows, and

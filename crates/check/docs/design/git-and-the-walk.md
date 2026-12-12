@@ -57,6 +57,10 @@ files passes a tree CI fails. Two reads stay the working tree's: the ignore rule
 asks, as for `commits`, and the version pin, compared before any command per
 `design@check@installed-binary-version-check`.
 
+**Relies on:**
+
+- `design@check@installed-files-compared-by-bytes`
+
 ### `check` judges no given commit's tree; `commits` does `##check-judges-no-given-commit`
 
 `commits <rev>~1..<rev>`, or `commits <rev>` for a root commit, judges a given commit's tree with

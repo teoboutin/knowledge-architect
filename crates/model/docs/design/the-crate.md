@@ -80,10 +80,6 @@ The rival, a path and one line, loses: a finding over several lines, a commit me
 a commit's tree have no faithful form in it, and under it `commits` writes a label into the path
 to name the commit, which a consumer then has to parse.
 
-**Relies on:**
-
-- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
-
 ### What a tool reads of the working tree for phases 1 to 3 and the resolver is gathered in `model`, the ignore batch included `##tree-inputs-gathered-here`
 
 `Gathered` reads it from the working tree: one survey and the two git batches. The

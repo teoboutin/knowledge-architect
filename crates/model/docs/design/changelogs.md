@@ -241,7 +241,9 @@ which would refuse, per `principle@finding-names-the-repair`. The three writers 
 function of `model`, over the parsed changelogs and the texts the gathering already reads of each
 generated path, so no writer refuses what another would write over.
 
+
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `design@check@category-order-in-preamble`

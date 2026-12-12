@@ -90,10 +90,6 @@ harness's working directory, where the harness may ask for a permission at each 
 The feature worktrees lie beside the slots, per
 `design@worktree-pool@feature-worktrees-under-the-common-directory`.
 
-**Relies on:**
-
-- `design@git@failed-git-is-an-error`
-
 ### Slots are numbered, and the pool grows only when no slot is free `##slot-naming`
 
 A slot is `<n>`, a number from 1, and names no agent and no axis. A take leases a free slot for each
@@ -571,10 +567,10 @@ later change of `design@worktree-pool@pool-location` breaks with no check report
 - **No verb removes a feature worktree**: the session's exit does, per
   `design@agent-skills@feature-exit-in-plain-git`.
 
+
 **Relies on:**
 
 - `design@worktree-pool@feature-worktrees-under-the-common-directory`
-- `design@worktree-pool@slot-naming`
 - `principle@exit-code-ladder`
 
 ### A run of `klarch worktree feature` that it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##a-failed-feature-run-leaves-nothing-of-its-own`

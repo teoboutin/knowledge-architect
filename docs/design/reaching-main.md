@@ -113,7 +113,8 @@ systems" re-takes.
 
 `path@knowledge-architect@.github/workflows/platforms.yml` runs on the same events as `ci.yml` and
 calls `path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS at the pull
-request's head; the ruleset does not require it, per `design@knowledge-architect@one-required-context`.
+request's head; the ruleset does not require it, per `design@knowledge-architect@one-required-context`,
+and it blocks no merge, since Linux alone blocks one, per `design@knowledge-architect@blocking-jobs`.
 A failure that one of those systems alone shows is then seen on the pull request that caused it,
 and read after the merge, per `design@knowledge-architect@post-merge-platform-read`, while the work's
 context is at hand. Its run passes no `--merge-ready`, since its job can start after the merge,
@@ -127,6 +128,8 @@ above the runner minutes the schedule saves, which no goal ranks.
 **Relies on:**
 
 - `design@knowledge-architect@post-merge-platform-read`
+- `design@knowledge-architect@one-required-context`
+- `design@knowledge-architect@blocking-jobs`
 
 ### CI checks every push to an open pull request, and a branch has no pull request until its work is ready `##ci-trigger-shape`
 
@@ -149,6 +152,10 @@ is turned back to a draft and marked ready after every push; its one gain, the d
 a view of the work under way, the owner reported not using. The other rivals are
 `rejected@knowledge-architect@ci-skips-a-draft` and
 `rejected@knowledge-architect@ready-and-dispatched-runs`.
+
+**Relies on:**
+
+- `design@xtask@gates-list-primary-home`
 
 ### A session waits for CI by watching the run of the head commit `##watch-the-head-run`
 

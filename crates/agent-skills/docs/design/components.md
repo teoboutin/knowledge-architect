@@ -275,10 +275,12 @@ The rivals lost:
   crate. An intermediate
   Component without Rust code over it, which no goal ranks: the owner's ranking.
 
+
 **Relies on:**
 
 - `design@agent-skills@component-crate-mapping`
 - `design@agent-skills@dependency-decision-home`
+- `design@model@design-principles`
 
 ### The installed text states no occasion on which an intermediate Component is created `##no-installed-rule-on-when-an-intermediate-component-exists`
 

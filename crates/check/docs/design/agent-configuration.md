@@ -72,7 +72,13 @@ answered by the rules, per `design@check@local-file-ignored`, and by the phase-2
 `design@model@tracked-and-ignored-is-a-finding` where the rules cover a tracked file. The nearest
 rival, relying on that phase-2 finding for a commit too, loses: a commit's tree holds no index, so a
 branch that forced the file into one commit and untracked it before the next passed every check of
-its tip, and a rebase merge then carries one machine's file into the main branch's history.
+its tip, and a rebase merge then carries one machine's file into the main branch's history, which
+every clone holds, while the file holds the facts of one machine, per
+`design@agent-skills@local-file-machine-facts`.
+
+**Relies on:**
+
+- `design@agent-skills@local-file-machine-facts`
 
 ### Whether the `.gitignore` files cover the machine-local instruction file is asked of those files alone, whatever the index, the clone or the disk says `##local-file-asked-of-gitignore-files`
 
@@ -157,10 +163,12 @@ to be told what its installed text cites.
 The cost accepted: the finding names the installed copy, not the source its repair edits, and its
 message is the same in every project, whether or not it holds that source.
 
+
 **Relies on:**
 
 - `design@check@the-regime-has-no-opt-out`
 - `design@check@installed-files-outside-the-walk`
+- `design@model@section-homes-carry-slugs`
 
 ### Ownership of an installed file is decided by a name, in a namespace the installer owns `##owned-namespace-check`
 

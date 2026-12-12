@@ -426,10 +426,6 @@ The nearest rival, one flag per check, as a flag for the rebase check beside one
 tree, changes that invocation whenever a check is added, and no run needs one of the checks
 without the others.
 
-**Relies on:**
-
-- `design@gates@the-clean-gate`
-
 ### The clean gate fails on any path `git status` lists and on any index entry a mark hides from it, over the whole worktree `##the-clean-gate`
 
 `clean` fails when the working tree holds what HEAD does not, over the whole worktree the project

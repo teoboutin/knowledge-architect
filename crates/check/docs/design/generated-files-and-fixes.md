@@ -102,9 +102,11 @@ written a file of its own, and no write while the file would omit what a changel
 comes before the first write, exit 2. A write that fails for another reason exits 2 when nothing
 was written before it, and 1 once something was, naming what it wrote.
 
+
 **Relies on:**
 
 - `principle@generated-files-are-pure`
+- `design@model@assembled-file-not-overwritten`
 
 ### Whether a generated file is current is answered by the check `generated`, not by `index` `##a-generated-file-s-currency-is-the-check-s-question`
 

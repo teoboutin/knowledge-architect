@@ -73,10 +73,12 @@ Rust files it covered, so the state is visible in every run. A directory exempts
 it sits inside the tree being checked: a tree that sits inside it instead, such as a project an extension's
 crate keeps as a mock, is a foreign project and every literal in it is prose.
 
+
 **Relies on:**
 
 - `design@check@checker-source-literals-are-data`
 - `design@check@the-regime-has-no-opt-out`
+- `design@check@a-foreign-build-is-refused`
 
 ### A binary built from another checkout of the tool is refused before any command `##a-foreign-build-is-refused`
 

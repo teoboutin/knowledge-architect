@@ -167,10 +167,12 @@ The case does not admit the firing of the tripwire on a member beyond a head's a
 instances reviews repaired as slips, which `rejected@agent-skills@recurrence-of-slips-fires`
 admitted: that loss is within the ranking.
 
+
 **Relies on:**
 
 - `design@agent-skills@context-cost-of-agent-text`
 - `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@seed-review`
 
 ### A cause the four conditions of the standard leave in doubt is kept with a short horizon, unless the owner would see its failure anyway `##doubt-keeps-the-cause`
 
@@ -178,12 +180,17 @@ A cause in doubt is one that no condition clearly excludes and that the conditio
 admit. The doubt is part of the standard, the fragment
 `path@agent-skills@fragments/tripwire-standard.md`, hosted after the four conditions that
 `design@agent-skills@tripwire-admission-test` argues. It keeps the cause because horizons make the
-two errors unequal: a wrong keep costs reading until its horizon, a wrong drop loses the evidence
+two errors unequal, a kept cause leaving once its horizon passes, per
+`design@agent-skills@tripwire-horizon`: a wrong keep costs reading until its horizon, a wrong drop loses the evidence
 for good. The rival, dropping a cause in doubt, makes the costlier error. Dropping over keeping a
 cause in doubt whose failure the owner would see anyway, by using the project or by carrying work
 with its agents: the owner ranked the reading such a cause costs until its horizon above the loss of
 its evidence, which no goal ranks. It weighs a doubt, never a reason to refuse a cause the
 conditions admit.
+
+**Relies on:**
+
+- `design@agent-skills@tripwire-horizon`
 
 ### A clause on how sessions follow an instruction fires only on a failure that a later procedure reports, never on what the review or a check of its own work reports, however often that recurs, unless it watches whether an earlier procedure catches what it exists to catch, or what a decision gives in real use `##slip-is-no-firing`
 

@@ -45,6 +45,10 @@ search" shows, per `design@agent-skills@verdicts-reach-the-conformance-review`.
 **Declarations go in the manifest because its header promises that what is checked is said in one
 place.** Its bulk is comments, which is what a declaration owes a reader.
 
+**Relies on:**
+
+- `design@query@seeded-selection`
+
 ### The register `goal` is carried by the project's root alone, by a scope compiled in that no declaration gives or changes `##goal-register-carried-by-the-root-alone`
 
 A goal is what the project is for, so it names no part of the project, and which
@@ -85,9 +89,9 @@ since the tool fixes its one carrier, the reference names no anchor. The list of
 principle constrains replaces the placement by Component that a design home gives a head, since a
 principle bound to the Components of its home would miss the Components it binds elsewhere.
 
+
 **Relies on:**
 
-- `design@check@heading-register-two-shapes`
 - `design@model@root-register-reference-has-no-anchor`
 
 ### A design head or a principle may end with a `**Relies on:**` list naming the heads and principles it stands on, each also cited in its body `##relies-on-list`

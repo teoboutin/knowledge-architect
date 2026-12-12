@@ -74,6 +74,10 @@ The job UI names the failing gate through
 `design@gates@annotations-under-actions`, and the logs reach the reader as the workflow's
 artifact `gate-logs-<system>`, uploaded when the job of that system fails.
 
+**Relies on:**
+
+- `design@gates@cross-clippy-stub`
+
 ### CI and a local run differ in what they run by flags alone `##ci-differs-by-flags`
 
 Where CI and a local run differ in what they run, the difference is a flag that CI passes and a

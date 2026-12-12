@@ -493,6 +493,12 @@ bound on re-review rounds, lost because every round of the three sessions the sa
 on unbounded re-reviews found real defects. A head a plan's list missed owes the third case's scope
 over being conformed in the change that touches it, which no goal ranks: the owner's ranking.
 
+**Relies on:**
+
+- `design@agent-skills@recorded-finding-waits-only-on-a-reason`
+- `design@agent-skills@audit-repairs-the-whole-record`
+- `design@agent-skills@pre-harvest-conformance`
+
 ### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 
 A plan document lists, in its section "What is already decided", the heads its work or its harvest
