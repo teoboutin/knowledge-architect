@@ -27,10 +27,10 @@ run. Set as a prefix of one command, `SHELLOPTS=pipefail bash -c …`, the varia
 read-only and the command runs without the option, so the setting goes in the environment the
 harness gives its shells.
 
-The owner ruled that the setup sets it, over a recommendation, and that existing projects are told
-by a Migration entry. The rivals: an option of `check` and `commits` that prints the verdict alone,
-`rejected@check@verdict-only-output`, which removes the motive for a session that uses it and stops
-no pipe; the checker refusing a pipe,
+The setup sets it over a recommendation, which no goal ranks: the owner's ranking; existing
+projects are told by a Migration entry. The rivals: an option of `check` and `commits` that prints
+the verdict alone, `rejected@check@verdict-only-output`, which removes the motive for a session that
+uses it and stops no pipe; the checker refusing a pipe,
 `rejected@check@check-refusing-a-pipe`, which a shell without the option makes powerless and the
 option makes needless; the install writing the setting, which edits a file outside the installer's
 namespace, against `design@check@owned-namespace-check`.
@@ -207,12 +207,12 @@ is no pointer of the grammar, no project on a released checker wrote it as one, 
 it would teach every session a form none needs. Two rules stand in the section, each where the
 premise below fails for it. The first is `check --fix`'s refusal and the two repairs it names:
 sessions of an adopting project routed around that finding in real use, and the owner asked for a
-short explanation in the primer; its placement in this section was the session's proposal, which the
-owner approved. The second is the rule on an ignored target, in one clause at the escape's
-definition, as at the primer's other definition of the escape in `primer@where-knowledge-goes`: no
-finding fires on an escape written for a path of this project that its ignore rules cover, per
-`design@model@escape-anchor-elsewhere`, so no finding reaches the writer of one. A rule a writer of
-every `path` reference needs stays in `primer@where-knowledge-goes`.
+short explanation in the primer, which this section holds. The second is the rule on an ignored
+target, in one clause at the escape's definition, as at the primer's other definition of the escape
+in `primer@where-knowledge-goes`: no finding fires on an escape written for a path of this project
+that its ignore rules cover, per `design@model@escape-anchor-elsewhere`, so no finding reaches the
+writer of one. A rule a writer of every `path` reference needs stays in
+`primer@where-knowledge-goes`.
 
 A rarer rule is needed only by a session that writes a reference of an uncommon shape, and the
 checker's finding then names the repair, while the model is needed by every session before it
@@ -366,21 +366,22 @@ sends every question to the owner, and records every answer as a ruling. In thau
 the eleven questions one session put to the owner were answered by the rules, and in this
 repository the owner reported many defaults put back to the owner that, the owner believes, the
 recorded design heads should answer, and which appear to have been proposed without reading those
-heads; the owner thinks the workflow sends such a question to the owner before it looks at the
-heads. The nearest rival, a sentence that gives an external specification alone a rank above
+heads, and that, the owner thinks, the workflow sends such a question to the owner before it looks
+at the heads. The nearest rival, a sentence that gives an external specification alone a rank above
 the owner's word, loses on that second instance: the mechanism runs in a project that implements
 no specification. A second rival, sending to the owner every choice that weighs a cost, sends every
 choice, since nearly every choice has a cost or can be made to have one. The rank sentence holds because an edit of a skill can bring
 back a routing to the owner, and with it no session meets two instructions it cannot both obey:
 a precedence the installed text states between two leaves the move the prevailing one asks, per
 `design@agent-skills@no-two-installed-instructions-contradict`. The
-owner thought that a list keeping only goals, contradictions and irreversible actions with the
-owner left too large a scope to agents. The fork is the fusion of that list with one that kept scope and weighing with the
-owner too, and keeps with the owner only the weighing no argument settles. A merge is no action that
-cannot be undone, since a revert commit undoes it, and whether agents merge is left to each project,
-as the owner directed. A fact only the owner holds is among the kinds because a premise of a head
-can be one, per `design@agent-skills@heads-stand-on-argument`, and a ruling on intent is defined by
-these kinds: an intent that states a purpose, a scope or a ranking is a goal to set, per
+owner reported that a list keeping only goals, contradictions and irreversible actions with the
+owner left, the owner thinks, too large a scope to agents. The fork is the fusion of that list with
+one that kept scope and weighing with the owner too, and keeps with the owner only the weighing no
+argument settles. A merge is no action that cannot be undone, since a revert commit undoes it, and
+whether agents merge is left to each project, which can reserve the merge in its own instructions. A
+fact only the owner holds is among the kinds because a premise of a head can be one, per
+`design@agent-skills@heads-stand-on-argument`, and a ruling on intent is defined by these kinds: an
+intent that states a purpose, a scope or a ranking is a goal to set, per
 `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, and a weighing the owner makes is
 the owner's at a fork.
 
@@ -400,7 +401,7 @@ readings the source permits.
 
 It serves `goal@the-owner-decides`, which sends to the owner only what the
 argument leaves open, so every other decision is recorded on its own ground. An answer recorded as a ruling
-weighs on every later session as the owner's intent: the owner observed that questioning such
+weighs on every later session as the owner's intent: the owner reported that questioning such
 answers is discouraged, or that they come back to the owner even when the answer is obvious and the
 owner may not hold it. The nearest rival, leaving
 the recording rules as they are since fewer such questions reach the owner under
@@ -464,11 +465,11 @@ edit of an instruction changes behaviour. A turn that met anything ends with a s
 listing every item and its outcome, the local file's fix listed as fixed in the local file, and a subagent that edits nothing reports each item to the
 session that dispatched it, which routes it.
 
-A one-line mention inside a long report is easy to miss: the owner saw an agent find a small issue,
-judge it too small for an issue entry, not fix it, and report it in the conversation in one line,
-so every outcome leaves a record or a listed line. A fix under the second outcome needs no word of
-the owner's: the owner accepts such an autonomous fix as long as it passes the test the session
-wrote. The directive sits
+A one-line mention inside a long report is easy to miss: the owner reported seeing an agent find a
+small issue, judge it too small for an issue entry, not fix it, and report it in the conversation in
+one line, so every outcome leaves a record or a listed line. A fix under the second outcome needs no
+word of the owner's: the outcome's test admits only a fix that changes no behaviour, no decision and
+no test outcome. The directive sits
 in the primer since every session meets something outside its task.
 
 The design this decision did not keep: `rejected@agent-skills@finding-reported-not-recorded`.
@@ -510,17 +511,17 @@ question the goal leaves open, of when, how much or by what means, or takes one 
 where the goal's words alone rule the rival out, no reading is taken. A goal states a direction and
 leaves such questions to design, per `design@agent-skills@goal-one-meaning-any-breadth`, so a
 session often decides by reading a goal, and a line that gave the goal's reference alone would show
-the owner a goal applied by its words. The owner asked for the report, from which, by the session's
-argument, a reading can be contested, and counts a reading of a goal among the items the owner brings value to. The reading stated
-beside a goal reference by a design head, per `design@agent-skills@standing-argument-in-head`,
-does not serve: a decision that earns no head states it nowhere. The rival, asking the owner
-before each such decision, loses on the owner's argument that a question on which the owner can
-give only an approval brings little value: a reading closed by an argument is the session's, and where no argument ranks two
-readings that move in different directions the question is already the owner's, per
-`design@agent-skills@no-instruction-for-a-goal-read-two-ways`. It adds one instruction on how an
-agent behaves, admitted per `design@agent-skills@behaviour-additions-need-real-use` on a behaviour
-the owner asked for, what a session lacks without it being any way to tell the owner that it read
-a goal.
+the owner a goal applied by its words. The owner asked for the report, from which a reading can be
+contested, and reported counting a reading of a goal among the items the owner brings value to. The
+reading stated beside a goal reference by a design head, per
+`design@agent-skills@standing-argument-in-head`, does not serve: a decision that earns no head
+states it nowhere. The rival, asking the owner before each such decision, loses because a question
+on which the owner can give only an approval brings little value: a reading closed by an argument is
+the session's, and where no argument ranks two readings that move in different directions the
+question is already the owner's, per `design@agent-skills@no-instruction-for-a-goal-read-two-ways`.
+It adds one instruction on how an agent behaves, admitted per
+`design@agent-skills@behaviour-additions-need-real-use` on a behaviour the owner asked for, what a
+session lacks without it being any way to tell the owner that it read a goal.
 
 **Relies on:**
 
@@ -630,8 +631,8 @@ directive. A sweep would convert at once every long restatement a project holds,
 delivery choice of its owner, where a conversion at an edit costs one read of a text the change
 already reads. The rule is the primer's `primer@where-knowledge-goes`.
 
-The test is the owner's proposal: a restatement significantly bigger than a pointer is replaced by
-the pointer. Its reason is the owner's too: restating a directive wherever it is delivered is meant
+The test: a restatement significantly bigger than a pointer is replaced by the pointer. Its reason:
+restating a directive wherever it is delivered is meant
 to keep unrelated text out of a session's load, a path or a file name costs no more than its
 pointer, and a skill cannot be restated inside every other one. One sentence is the checkable form of that size, since a pointer with its instruction to
 read the home whole is itself about one sentence. A partial copy drifts, and its reader takes it for
@@ -657,19 +658,18 @@ loads a statement its act does not apply. It is a fragment, per
 beside the restatement rule, and every host of the shape of a change of
 `skill@knowledge-architect-agent-configuration@admission-standard` hosts it after that fragment.
 
-The rule is the owner's proposal: the owner thinks sessions of this project tend to count as a cost
-the length of a text a session already had to read, and asked for a rule on how a size cost is
-weighed. Its wording and its two locations stand on their
-arguments, which the owner approved. The primer reaches the sessions that weigh where a text goes
-without loading the agent-configuration skill: both misattributions of the session that wrote the
-rule were made with that skill unloaded, one mapping the installed text, one discussing a design,
-which defeats the rival that keeps the rule in the admission standard alone. The rival that keeps
-it in this repository's root `CLAUDE.md` loses because every project that installs the workflow
-weighs where its text goes, in its audits, retrospectives and repairs. The rule agrees with
-`design@agent-skills@restatement-size-test`, whose restatement keeps unrelated text out of a
-session's load, and `design@agent-skills@primer-limit` admits it, since every session weighs where
-a text goes. Its cost is the rule's length in every session, re-taken with `wc -w` over the
-fragment's lines but its `%%` line.
+The owner reported that sessions of this project, the owner thinks, tend to count as a cost the
+length of a text a session already had to read, and asked for a rule on how a size cost is weighed.
+Its wording and its two locations stand on their arguments. The primer reaches the sessions that
+weigh where a text goes without loading the agent-configuration skill: both misattributions of the
+session that wrote the rule were made with that skill unloaded, one mapping the installed text, one
+discussing a design, which defeats the rival that keeps the rule in the admission standard alone.
+The rival that keeps it in this repository's root `CLAUDE.md` loses because every project that
+installs the workflow weighs where its text goes, in its audits, retrospectives and repairs. The
+rule agrees with `design@agent-skills@restatement-size-test`, whose restatement keeps unrelated text
+out of a session's load, and `design@agent-skills@primer-limit` admits it, since every session
+weighs where a text goes. Its cost is the rule's length in every session, re-taken with `wc -w` over
+the fragment's lines but its `%%` line.
 
 **Relies on:**
 
@@ -866,12 +866,11 @@ part of the working tree. Both commands are `check`'s, `design@check@staged-tree
 `design@check@index-staged-write`. The staged tree is the one the commit records, and a change
 staged in part passes a check of the working tree and fails the commit's own.
 `design@agent-skills@behaviour-additions-need-real-use` asks of an addition a behaviour seen in real use, or
-asked for by the owner with the lack named. The owner asked for the delivery, "identify shipped
-workflow changes needed to deliver this new feature", and, on the refusal of `--fix` for a partial
-commit, named what a session does instead: "the recommended action would be to run check without
---fix and restricted to staged area, and fix findings manually (fixing indexes might need index to
-accept running on staged changes)". The rival, the skills naming only the working-tree forms, leaves
-that action undelivered.
+asked for by the owner with the lack named. The owner asked for the shipped workflow
+changes this feature needs, and, on the refusal of `--fix` for a partial commit, named what a
+session does instead: run `check` without `--fix`, restricted to the staged tree, and fix the
+findings by hand, which might need `index` to accept running on the staged changes. The rival, the
+skills naming only the working-tree forms, leaves that action undelivered.
 
 ### A Rust project runs the tools of knowledge-architect it pins, and its other repeated tasks, from one maintenance crate `##xtask-pins-checker`
 
@@ -989,7 +988,7 @@ crates at 1 at setup, re-take the iteration of `design@agent-skills@workspace-op
 at both levels before its gates, and keep the shorter.
 
 The standing argument: where the suite spends its time moves as the project grows. In a new
-project, as the owner judged, the workspace's crates at 0 very likely give the shorter iteration,
+project, the owner reported, the workspace's crates at 0 very likely give the shorter iteration,
 and as its features and its suite grow the answer can reverse. So a choice made once, at setup,
 goes stale, and it is made again at a later occasion: the pin move, since every adopting project
 performs it and its section is read whole each time. That occasion is not the moment
@@ -1112,5 +1111,4 @@ goal and no head argues for them.
 The installed skills name a project's prefix rule, per `design@agent-skills@project-name-prefix`,
 and say nothing of a project whose name is the installer's namespace. Outside this repository the
 collision is unlikely, and a rule for it in the shipped text would be read by every installing
-project. The owner: "The collision risk outside of this exact project is ridiculously small. This
-would only add noise to every project that uses this workflow".
+project. The owner reported that risk very small outside this repository.

@@ -111,31 +111,32 @@ one does would take the repeated runs this rule refuses.
   instruction, agents listing the statements the instruction would touch. Its listing names
   statements a session then reads and judges; no count of it, nor the agreement of two of its
   agents, chooses a shape or refines the instruction, since a count reads an agent's silence on a
-  statement as a verdict on it. The owner chose this reading of the goal, over admitting the census
-  as real use and over refusing it outright. A count drawn from a run done for the work, of what it
-  found against what another run gave, is admitted as a lead too: what the work acts on is real
-  use, and the count is a sample of one that reads the agent's silence as a verdict.
+  statement as a verdict on it. The owner chose this reading among those the goal's words permit,
+  over admitting the census as real use and over refusing it outright. A count drawn from a run done
+  for the work, of what it found against what another run gave, is admitted as a lead too: what the
+  work acts on is real use, and the count is a sample of one that reads the agent's silence as a
+  verdict.
 
 The rule derives from `goal@the-workflow-improves-through-real-use`, under
 which real use is the test of how an agent behaves under the workflow: a run built to observe an
-agent is no real use. The owner's argument: synthetic evidence is too unreliable, since
-reading it soundly would need at least a statistical analysis, which costs too much, and a proper
-mock task needs a design and a test of its own, so it cannot be created on demand. One run of an agent is a sample of one. The
+agent is no real use. Synthetic evidence is too unreliable: reading it soundly would need at least a
+statistical analysis, which costs too much, and a proper mock task needs a design and a test of its
+own, so it cannot be created on demand. One run of an agent is a sample of one. The
 evidence the rule gives up is supplied otherwise: retrospectives of real work reach this repository,
 and this repository installs its own skills, so its own sessions use each change before a release
 reaches a consumer. The cost accepted is that a defect in a new text is found at its first real use,
 not before its merge. The cost is small: the defect a run would catch first is a text's mechanics,
 such as a new agent's tools or report format, and this repository's own next review is that text's
-first real dispatch, where such a failure shows at once and costs one re-dispatch. The owner judged
-that loss small, if it is the only one the session could name, since most of what this repository
-does is already well proven to work. Two instances in this repository grounded the rule. A spec's
-acceptance criterion, a replay of a search agent over another project's history, was ruled out by
-the owner at the step that ran it, on the owner's experience that such testing methods are not very reliable, and drive the
-workflow toward wrong directions more often than toward good ones. A slice's criterion, a subagent
+first real dispatch, where such a failure shows at once and costs one re-dispatch. The owner
+reported that loss small, if it is the only one the session could name, since most of what this
+repository does is already well proven to work. Two instances in this repository grounded the rule.
+A spec's acceptance criterion, a replay of a search agent over another project's history, was ruled
+out by the owner at the step that ran it, the owner reporting from experience that such testing
+methods are not very reliable, and drive the workflow toward wrong directions more often than toward
+good ones. A slice's criterion, a subagent
 classifying decisions written for the check, was dropped at the slice's design audit. The boundary
-is a property of the verdict, not a list of subjects: the owner preferred that the head name a wider
-category matching the owner's intent, since a narrow wording reduces the intent behind it to
-something lesser.
+is a property of the verdict, not a list of subjects: a wider category keeps the intent behind the
+rule, where a narrow wording reduces it to something lesser.
 The nearest rival, a list of exempt subjects naming harness mechanics, leaves out the installer and
 the checker.
 
@@ -249,25 +250,25 @@ reads it, and, where it is an instruction no agent performs, a decision, which
 longer wanted, and otherwise put to the owner, since whether the act is still wanted is the intent
 of whoever wrote it, a fact only the owner holds. A reason passes when
 it states a mechanism or a failure prevented, and is written where the act needs it, not beside
-every instruction: the owner argued that most instructions are followed without their reason, and
-that a reason given everywhere no longer marks the instructions it weighs and dilutes them. A
+every instruction: most instructions are followed without their reason, and a reason given
+everywhere no longer marks the instructions it weighs and dilutes them. A
 second reason that names no other mechanism, a duplicate inside one text, a lead, an emphasis and a
 remark about the text fail, since a loaded text is read whole and they add no act. A statement
 about state outside the project is suspect, and is written only where an act needs it.
 
-The question the test asks is the owner's proposal, made on a statement an agent had written into a project's root
-`CLAUDE.md` about another project's issue, which the owner judged useless to an agent and liable to
-go stale with no work in the project. Whose act counts is the owner's ruling: an agent that
-maintains the text counts, a statement for the maintainer alone is at most one sentence, and in
-the installed text it is a `%%` line, per `design@agent-skills@shipped-text-line-comments`, since
-no installing project maintains the installed text. Where the standard left it open, the owner chose
-to count the primer and the root `CLAUDE.md` that imports it as one text, since the two are loaded
-together, and ruled that the primer's copy is the one that stays. The test's reach, stripping what
-is not fully necessary at the price of some variation between its readers, is the owner's
-weighing: a statement one reader passes is met by a later pass.
+The question the test asks arose on a statement an agent had written into a project's root
+`CLAUDE.md` about another project's issue, which the owner reported useless to an agent and liable
+to go stale with no work in the project. Whose act counts: an agent that maintains the text counts;
+a statement for the maintainer alone is kept concise, at most one sentence, so that it takes little
+room in the text other agents read; and in the installed text it is a `%%` line, per
+`design@agent-skills@shipped-text-line-comments`, since no installing project maintains the
+installed text. The primer and the root `CLAUDE.md` that imports it count as one text, since the
+two are loaded together; the primer's copy stays over the root's, which no goal ranks: the owner's
+ranking. The test's reach strips what is not fully necessary, at the price of some variation
+between its readers: a statement one reader passes is met by a later pass.
 
 The nearest rival, a narrower test under which a second reason, a duplicate inside one text, a
-lead and an emphasis pass, loses on that weighing: it leaves whole classes of statements no act
+lead and an emphasis pass, loses on that argument: it leaves whole classes of statements no act
 needs in place. A content rule naming each kind of unneeded statement, such as "no state of another
 project" beside "current reality only", grows one clause per case observed, the mechanism
 `design@agent-skills@capabilities-not-structure` records, and would refuse a statement an act needs,

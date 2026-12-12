@@ -125,14 +125,13 @@ rule.
 own carries its argument and the alternatives that lost, so that a later session can tell what a
 change costs without deriving the argument again. A Component's existence is such a decision, and a
 split or a merge of it is the change a later session weighs, against the criteria and the signals
-the project ships. The argument is the owner's: the argument for a Component's existence reasons
-over the guidelines the project ships, not only over the project's local circumstances, and keeps
-why a guideline followed paid and the argument or the cost of one not followed. The criteria stay
-guidelines the head argues over, never conditions it meets, per
-`design@agent-skills@component-criteria-are-guidelines`, so an argued departure is no defect of the
-head. The nearest rival, a head that states the Component's purpose alone and is required to argue
-over no criterion, leaves the session that weighs a split or a merge no argument to defeat, which
-the goal rules out.
+the project ships. The argument for a Component's existence reasons over the guidelines the project
+ships, not only over the project's local circumstances, and keeps why a guideline followed paid and
+the argument or the cost of one not followed. The criteria stay guidelines the head argues over,
+never conditions it meets, per `design@agent-skills@component-criteria-are-guidelines`, so an argued
+departure is no defect of the head. The nearest rival, a head that states the Component's purpose
+alone and is required to argue over no criterion, leaves the session that weighs a split or a merge
+no argument to defeat, which the goal rules out.
 
 The rule is one of the shape rules on a head, delivered by
 `path@agent-skills@fragments/head-shape.md`, per `design@agent-skills@one-home-for-head-rules`: the
@@ -157,16 +156,14 @@ refuses a dependency cycle outside dev-dependencies, and neither rule argues it:
   split, a part depending on another crate Y means X depended on Y, and Y depending on a part means
   Y depended on X, so a cycle through Y existed before the split and Cargo refused it. A split whose
   parts would depend on each other is, by `design@agent-skills@component-split-signals`, probably
-  cut in the wrong place: its parts belong in one crate, or the split belongs on another axis, the
-  owner's argument.
+  cut in the wrong place: its parts belong in one crate, or the split belongs on another axis.
 - **A publication.** A publication the project would not make for one part alone is the cost that
-  `design@agent-skills@split-cost-by-publication` weighs as low. The owner reports that the rules,
-  applied to this repository, proposed a number of crates the owner judged sane, with no Component
-  as a module.
+  `design@agent-skills@split-cost-by-publication` weighs as low. The owner reported that the rules,
+  applied to this repository, proposed a sane number of crates, with no Component as a module.
 
-Every Component that holds Rust code has one shape, a crate, which the owner argued leaves a session
-one shape fewer to weigh in a split and to search for in a project, against no measured gain of the
-module shape. What argues cutting code out as that crate is
+Every Component that holds Rust code has one shape, a crate, which leaves a session one shape fewer
+to weigh in a split and to search for in a project, against no measured gain of the module shape.
+What argues cutting code out as that crate is
 `design@agent-skills@component-cut-grounds`; a second reason to change alone argues a module, as the
 reading of one responsibility of
 `design@agent-skills@one-responsibility-read-as-one-reason-to-change` and the module guidelines of
@@ -180,13 +177,12 @@ reading of one responsibility of
 ### The cost of the crate a split creates is weighed by whether the project publishes `##split-cost-by-publication`
 
 For a project that never publishes, the crate a split creates costs nothing, and its boundary is the
-stronger isolation. For a project that publishes, or plans to, the owner argued that, if Rust
-practice accepts many small published crates, more crates can probably be counted a low cost; the
-practice does accept them, as gitoxide's crates read in
-`path@agent-skills@docs/grounding/crate-boundaries.md` show. The cost is a publication of every crate a
-published crate depends on, a release in dependency order and a version bump for each crate. The
-skill reads the publication status from the project's record, asks the owner where the record
-states none, and weighs the project's policy without setting it, per
+stronger isolation. For a project that publishes, or plans to, more crates can probably be counted a
+low cost if Rust practice accepts many small published crates; the practice does accept them, as
+gitoxide's crates read in `path@agent-skills@docs/grounding/crate-boundaries.md` show. The cost is a
+publication of every crate a published crate depends on, a release in dependency order and a version
+bump for each crate. The skill reads the publication status from the project's record, asks the
+owner where the record states none, and weighs the project's policy without setting it, per
 `goal@agents-get-a-complete-workflow`.
 
 ### A split is weighed against what it costs between its parts `##component-split-signals`
@@ -194,9 +190,9 @@ states none, and weighs the project's policy without setting it, per
 The skill and the fragment state the same signals, which a session judges: a split that needs many
 new dependencies between its parts, creates a dependency cycle, or has every expected change cross
 its boundary is probably cut in the wrong place. The expected changes count those the goals already
-predict, not only those of the history. The first two are the owner's argument that a split
-multiplying dependencies or creating a cycle is cut wrongly. The third is the session's, derived from
-the grounds for a Component of `design@agent-skills@component-cut-grounds`: a boundary every change
+predict, not only those of the history. For the first two, the owner reported that a split
+multiplying dependencies or creating a cycle is cut wrongly. The third derives from the grounds for
+a Component of `design@agent-skills@component-cut-grounds`: a boundary every change
 crosses separates no domain, and leaves no user that needs one side alone. The rival the session
 weighed splits on the default criteria alone, which reads a ground for a Component in a unit and
 cuts it with no regard to what the cut costs between the parts; no rival was offered in the discussion. The cost of the signals
@@ -235,13 +231,13 @@ list naming the Components whose design it binds, so that its rule is stated onc
 Components it binds, where a rule placed by the homes of the Components it binds was found stated
 piecewise in three of them. Two decisions binding several Components are the root's whatever encloses them: a decision on their
 shape, packaging or layout, as which Components exist and how they depend on each other, per
-`design@agent-skills@dependency-decision-home`, on the owner's condition, which the session argued
-by extending the owner's argument for dependency decisions, that the layout is then read in one
-place, at the cost of loading it on sessions outside the Components it binds; and a principle stated
-for every Component of a kind, a property a Component has whatever part of the project it belongs to and can gain or lose without moving, such as being published,
-since a Component anywhere in the tree can gain it. The component-creation skill states what an
-intermediate Component is, and point 3 of the decision-recording skill's rule on the owning
-Component places the decision. How a reading reaches the intermediate's design is
+`design@agent-skills@dependency-decision-home`, whose argument extends to them: the layout is then
+read in one place, at the cost of loading it on sessions outside the Components it binds; and a
+principle stated for every Component of a kind, a property a Component has whatever part of the
+project it belongs to and can gain or lose without moving, such as being published, since a
+Component anywhere in the tree can gain it. The component-creation skill states what an intermediate
+Component is, and point 3 of the decision-recording skill's rule on the owning Component places the
+decision. How a reading reaches the intermediate's design is
 `design@agent-skills@enclosing-design-read-at-grounding`. When one is created is
 `design@agent-skills@no-installed-rule-on-when-an-intermediate-component-exists`.
 
@@ -258,17 +254,15 @@ The rivals lost:
   session, since every change to code reads the root's design home, per
   `skill@knowledge-architect-development@ground-before-editing`, against
   `goal@projects-are-split-into-modular-units`, under which an agent reads one unit
-  whole: a Component's design stays small enough for that. The owner's earlier choice over it was of an
-  intermediate Component created for a purpose stated in goals, an occasion no text states: the
-  rival loses on the argument above, not on that choice.
+  whole: a Component's design stays small enough for that.
 - **An intermediate Component as a declared set of Components rather than a directory.**
-  A Component is what the checker's manifest declares, a directory or the project's root, and the
-  owner keeps each Component tied to the filesystem tree.
+  A Component is what the checker's manifest declares, a directory or the project's root. A
+  directory over a declared set, which no goal ranks: the owner's ranking.
 - **An intermediate Component that is a crate whose nested Components are its modules.** Its crate
   root holds Rust code, a public interface, a dependency list and a version, which an
   intermediate Component, holding no Rust code, excludes; and every dependency of one nested Component reaches every consumer of the
-  crate, the fact `rejected@knowledge-architect@git-module-made-public` lost on. The owner chose to
-  keep an intermediate Component without Rust code.
+  crate, the fact `rejected@knowledge-architect@git-module-made-public` lost on. An intermediate
+  Component without Rust code gives the Components more homogeneous shapes.
 
 ### The installed text states no occasion on which an intermediate Component is created `##no-installed-rule-on-when-an-intermediate-component-exists`
 
@@ -280,8 +274,9 @@ No occasion has an instance in use, and an instruction on how an agent behaves n
 `design@agent-skills@behaviour-additions-need-real-use`. The rival, an occasion stated, has one
 candidate with a ground in the record: a purpose the nested Components serve together, stated in
 the intermediate Component's goals home and refined by their goals. It needs goals of a Component,
-which `design@agent-skills@goals-home-at-the-root-only` excludes. The owner chose silence over a
-guideline that no use supports, to learn from the first project that creates one.
+which `design@agent-skills@goals-home-at-the-root-only` excludes. Silence is kept over a guideline
+that no use supports, since no guideline is better than a flawed one, and the first project that
+creates one shows what works and why.
 
 **Relies on:**
 
@@ -303,8 +298,8 @@ it as the root's bind the Components they concern, per
 root's beside the Component's, restates the binding in one sentence with its pointer to the primer,
 as `primer@where-knowledge-goes` admits.
 
-The session chose one paragraph of the primer over a clause in each of those five texts, which no
-goal ranks; the owner approved it. The five clauses state one fact five times, and a sixth list
+One paragraph of the primer over a clause in each of those five texts, which no goal ranks: the
+session's ranking. The five clauses state one fact five times, and a sixth list
 written later would miss it; the paragraph costs a place in every session's load, which
 `design@agent-skills@primer-limit` admits for what every reading of a design home meets.
 
@@ -357,9 +352,9 @@ The rivals lost:
   one unit whole: a Component's design stays small enough for that.
 - **The lowest Component enclosing every Component the decision constrains.** It keeps the root
   smaller, and moves every dependency decision among a group into the intermediate Component that
-  encloses it, with the references to them. The owner chose the root over it, which no goal ranks, so that
-  every constraint crossing Components stays in one place, where the project's whole dependency
-  constraints can be read.
+  encloses it, with the references to them. The root over it: the owner ranked every
+  constraint crossing Components kept in one place, where the project's whole dependency constraints
+  can be read, above a smaller root, which no goal ranks.
 
 ### A shared test Component depends on the Components it tests, never the reverse, and holds the integrated tests that cross them, whose fixtures no unit test of a tested Component uses `##shared-test-component`
 
