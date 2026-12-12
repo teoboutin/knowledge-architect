@@ -74,18 +74,21 @@ L531. Its shape is in the README's decided design, "shipping-form".
 Proposed by the session, L159 (`argument@operating-conditions@arg-21`). Final state: approved: the owner ruled at L162 "no sweep".
 Its shape is in the README's decided design, "existing-guards".
 
-### In knowledge-architect, an operating condition of a shipped tool is argued by its head and reported to the owner `##guarantee-reading`
+### In knowledge-architect, an operating condition of a shipped tool is an ask of the second source, argued by its head `##guarantee-reading`
 
-Opened by the session after the record search, L483 (`argument@operating-conditions@arg-39`), on a verdict citing
-`goal@serves-one-kind-of-project` and `goal@the-owner-decides`. The owner took reading A at L493
-(`argument@operating-conditions@arg-51`), as an ask of target projects in knowledge-architect only; the session corrected the
-premise at L513 on `principle@ask-by-reliance` (`argument@operating-conditions@arg-52` to `argument@operating-conditions@arg-56`); at L517 the owner declined A′,
-the reservation of each condition to the owner's word, and confirmed the session's reading that
-such a condition is a second-source ask, argued by its head. Final state: approved. The reading
-gives way to its source: a sentence of `principle@workflow-designed-within-expectations` says an
-ask is a property the setup skill lists and verifies, and a situation no check can verify is no
-ask; a searcher's verdict had named it before L517, and the session missed it. So the condition is
-a situation, argued by its head, as the README's decided design says. Its shape is in the README's decided design, "guarantee-reading".
+Opened by the session after the record search, L483 (`argument@operating-conditions@arg-39`), on a
+verdict citing `goal@serves-one-kind-of-project` and `goal@the-owner-decides`. The owner took reading
+A at L493 (`argument@operating-conditions@arg-51`), as an ask of target projects in
+knowledge-architect only; the session corrected the premise at L513 on `principle@ask-by-reliance`
+(`argument@operating-conditions@arg-52` to `argument@operating-conditions@arg-56`); at L517 the owner
+ruled B′: a second-source ask, argued by its head, declining A′. Final state: approved, on that
+ruling. At the first transcript review of this spec the session took the sentence on asks of
+`principle@workflow-designed-within-expectations` to defeat the ruling's premise and recorded the
+condition as no ask; the design-conformance and decision-record reviews showed the condition meets
+every term of the second source, and that sentence speaks of an expectation, which an operating
+condition is not; the owner's ruling stands, and the setup skill lists such an ask, per
+`design@agent-skills@asks-stated-in-installed-text` (`argument@operating-conditions@arg-61`). Its
+shape is in the README's decided design, "guarantee-reading".
 
 ## Arguments
 
@@ -365,6 +368,8 @@ L483, session; `thread@operating-conditions@shipping-form`, transcript 1.
 
 "The fragment holds the principle, the floor, the admission test and the centralise rule, and is hosted by the design and development skills. The triage table lives in the development skill alone, since a host must apply the whole fragment (`design@agent-skills@shared-text-fragment`)."
 
+(Refined at the review of this spec: the fragment holds the design half of the centralise rule alone, its review half going to the development skill.)
+
 ### No new agent-skills head is needed `##arg-47`
 
 L483, session; `thread@operating-conditions@shipping-form`, transcript 1.
@@ -450,8 +455,8 @@ L521, session; acceptance criteria, transcript 1.
 
 ### The outcome of each verdict of the record search that asks the work to act or to respect a sentence `##arg-60`
 
-Session, at the review of this spec; the round after the search, transcript 1, L483, named the
-act verdicts, and this item gives every other verdict whose action is not `none` its outcome. The
+Session, at the review of this spec: this item gives every verdict whose action is not `none` its
+outcome, those the round after the search, transcript 1, L483, named included. The
 verdicts are the lines of the search, which the README links.
 
 | entry | verdict, action | outcome |
@@ -460,17 +465,17 @@ verdicts are the lines of the search, which the README links.
 | `issue@agent-skills@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment` | worsens, respect | answered: the re-entry point names a design that writes the handling, `argument@operating-conditions@arg-42` |
 | `design@agent-skills@capabilities-not-structure` | constrains, respect | respected: the conditions thread and the triage are argued as structure the work needs, by `argument@operating-conditions@arg-49`, and the thread opens a question with no answer fixed |
 | `issue@agent-skills@an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause` | touches, respect | respected: the fragment asks for no code change outside a design or a triage that weighs it, and the plan then write shape stays an example |
-| `design@agent-skills@moving-unwritten-code-is-a-split` | constrains, respect | respected: a centralising shape that moves code between modules is a split, stated in the decided design of `thread@operating-conditions@centralize-or-issue` |
+| `design@agent-skills@moving-unwritten-code-is-a-split` | constrains, respect | respected: a centralising shape that moves code a change does not write between modules is a split, stated in the decided design of `thread@operating-conditions@centralize-or-issue` |
 | `design@agent-skills@split-issue-reenters-at-planning` | constrains, respect | respected: where the centralising shape moves code, the issue is a split issue, and its re-entry point is the one this head fixes |
 | `issue@agent-skills@a-split-issue-met-by-bounded-work-is-weighed-by-no-work` | touches, respect | respected: the re-entry point names a design whose work writes the handling, which bounded work that only touches the code does not meet; the gap the issue records stays its own, named as a premortem cause |
-| `design@agent-skills@undesigned-work-is-an-issue` | constrains, respect | repaired at this review: the issue takes kind `design` where the centralising shape is still to be designed, and `todo` where it is known |
+| `design@agent-skills@undesigned-work-is-an-issue` | constrains, respect | respected: the centralise rule's issue is no work known and not designed, since its shape is still to be designed; it takes kind `design`, as a split not carried out does |
 | `goal@design-is-recorded-with-its-arguments` | constrains, respect | respected: each exclusion is argued and recorded in an operating conditions head, and a guard leaves by a reversal |
 | `goal@design-with-agents-as-counterparts` | constrains, respect | respected: the conditions thread is a thread of the discussion, argued as any other |
 | `goal@the-workflow-leads-to-better-code` | constrains, respect | respected: the floor keeps the one-site guards, and the centralise rule moves handling to one site |
 | `principle@an-operation-in-git-s-terms-is-the-library-s` | constrains, respect | repaired at this review: in this repository, the one site of a guard or a centralising shape that is an operation in git's terms is the `git` library |
 | `design@git@ref-writes-never-overwrite-another-writer` | conflicts, check-reversal | answered at L483: no root head excludes the writer it argues from, so its argument stands unchanged |
 | `design@mutate@hard-kill-leaves-the-command` | conflicts, check-reversal | answered at L483: the same |
-| `goal@serves-one-kind-of-project` | conflicts, goal-setting | answered by `thread@operating-conditions@guarantee-reading`: an operating condition of a shipped tool is argued by its head and reported to the owner; no goal changes |
+| `goal@serves-one-kind-of-project` | conflicts, goal-setting | answered by `thread@operating-conditions@guarantee-reading`: an operating condition of a shipped tool is an ask, listed by the setup skill, so the guarantee holds as far as a project follows the asks, the reading the decided design names; and "intended use" is bounded by the goal's conditions and asks, never by what current target projects do; no goal changes |
 | `goal@the-owner-decides` | constrains, respect | respected: the same thread; an exclusion reaches the owner under "Decided" |
 | `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | conflicts, check-reversal | answered: the rule gains its bound, its list keeps every member, and with no root head no member's guard falls outside a stated operating condition; whether an edit during `cargo x mutate` is intended use waits for a head of `mutate` |
 | `design@git@lease-file-owner` | constrains, respect | respected: no root head is written, so the lease needs no exception |
@@ -483,8 +488,8 @@ verdicts are the lines of the search, which the README links.
 | `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` | touches, respect | respected: no root head excludes agents working in one tree |
 | `goal@every-target-project-can-adopt-it` | constrains, respect | respected: the fragment holds nothing particular to this repository |
 | `goal@records-reach-their-reader` | constrains, respect | respected: a triage outcome and a guard left out cite the operating conditions head |
-| `goal@the-owner-s-word-is-verified` | constrains, respect | respected: the threads held for the search closed after it, and the owner's Q1 answer was checked against the record at L513, and again in the default it led to |
-| `principle@ask-by-reliance` | constrains, respect | answered by `thread@operating-conditions@guarantee-reading` |
+| `goal@the-owner-s-word-is-verified` | constrains, respect | respected: the threads held for the search closed after it, and the owner's Q1 answer was checked against the record at L513, and its classification checked again at the reviews of this spec, which kept it |
+| `principle@ask-by-reliance` | constrains, respect | answered by `thread@operating-conditions@guarantee-reading`: an operating condition of a shipped tool is an ask of its second source |
 | `principle@no-system-a-target-project-uses-is-excluded` | constrains, respect | respected: a limb of the admission test, `argument@operating-conditions@arg-45` |
 | `principle@reviews-judge-by-the-writer-s-criteria` | conflicts, check-reversal | answered at L483: the reviewer reads the operating conditions heads, `argument@operating-conditions@arg-41` |
 | `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` | touches, respect | respected: a leftover owned file is a static state that one refusal covers, so the added sentence leaves that refusal owed |
@@ -492,15 +497,15 @@ verdicts are the lines of the search, which the README links.
 | `design@agent-skills@expectation-set-bounds-scope` | constrains, respect | respected: the design skill hosts the new fragment because it applies it in the conditions thread, which the expectations' reason for keeping them out of the design skill, checking the owner against a list, does not reach |
 | `design@agent-skills@principle-standard` | constrains, respect | respected: the principle argues its rule, and the plan then write shape stays an example |
 | `rejected@agent-skills@directive-restated-everywhere` | constrains, respect | respected: one fragment copied by the build, no restatement |
-| `principle@workflow-designed-within-expectations` | constrains, respect | respected: the two bounds stay apart, and its sentence on asks decides the reading of `thread@operating-conditions@guarantee-reading` |
+| `principle@workflow-designed-within-expectations` | constrains, respect | respected: the two bounds stay apart, and its sentence on asks speaks of an expectation, which an operating condition is not |
 | `issue@agent-skills@texts-send-the-owner-more-than-the-closed-list` | worsens, respect | answered: a fork only where nothing ranks repairing against excluding, `argument@operating-conditions@arg-43` |
-| `design@agent-skills@no-two-installed-instructions-contradict` | constrains, respect | respected: the triage's outcomes are the review skill's three, a repair, an issue or nothing, an added exclusion being a repair of the record |
+| `design@agent-skills@no-two-installed-instructions-contradict` | constrains, respect | respected: the triage's rows are disjoint, and their outcomes are the review skill's three, a repair, an issue or nothing, an added exclusion being a repair of the record |
 | `design@agent-skills@no-security-axis` | constrains, respect | repaired at this review: an exclusion of a situation an actor reaches through an input the code accepts is argued against this head in the operating conditions head |
 | `design@create@init-asks-no-confirmation` | constrains, respect | respected: its guard is one check at the site that creates the file, kept by the floor |
 | `goal@agents-work-without-drift` | constrains, respect | respected: a guard leaves only by the reversal of its head |
 | `design@check@fixes-after-a-full-check` | constrains, respect | respected: the principle's example agrees with it, a built instance |
 | `design@check@fix-exit-code-after-a-write` | constrains, respect | respected: a clause of the floor, `argument@operating-conditions@arg-44` |
-| `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` | constrains, respect | respected: its refusal is one read of the destinations, kept by the floor |
+| `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` | constrains, respect | respected: each of its two refusals, of a tree that is not clean and of an untracked entry at a destination, is one check at the site that performs the operation, kept by the floor |
 | `design@agent-skills@default-code-shape` | constrains, respect | respected: the plan then write shape is cited as an instance of it |
 | `design@agent-skills@instruction-record-is-minimal` | constrains, respect | respected: no new agent-skills head; the triage's reason is a `%%` comment at its one site |
 | `design@agent-skills@admission-rules-home` | constrains, respect | respected: the agent-text axis judges the added statements by the admission standard, a claim of step 3 |
@@ -520,9 +525,23 @@ verdicts are the lines of the search, which the README links.
 | `design@knowledge-architect@skill-change-is-a-patch` | constrains, respect | respected: the same |
 | `design@agent-skills@statement-names-an-act` | constrains, respect | respected: each statement of the fragment names an act of the design or the development skill, judged by the agent-text axis |
 | `rejected@agent-skills@separate-expectation-sets-file` | constrains, respect | respected: a fragment copied into its hosts, no file read by a pointer |
-| `design@agent-skills@shared-text-fragment` | constrains, respect | repaired at this review: the fragment holds only what both hosts apply; the triage table and the review half of the centralise rule are in the development skill alone |
+| `design@agent-skills@shared-text-fragment` | constrains, respect | repaired at this review: the triage table and the review half of the centralise rule are in the development skill alone; the development skill applies the fragment's design half when the session writes code, and the head's list gains the fragment |
 | `design@agent-skills@host-lists-are-the-session-s` | constrains, respect | respected: the host list is reported under "Decided" |
-| `issue@agent-skills@the-shared-text-fragment-head-bundles-its-members` | touches, respect | respected: the head's text is not edited, and the owner's deferral stands |
+| `issue@agent-skills@the-shared-text-fragment-head-bundles-its-members` | touches, respect | respected: the head's list is brought true and gains the new fragment, and its bundling stays deferred on the owner's word |
 | `goal@generic-tools-and-procedures-are-shipped` | constrains, respect | respected: the generic part ships, this repository's part stays in its heads |
 | `design@agent-skills@structure-the-flow` | constrains, respect | respected: the thread opens a question and fixes no answer |
 | `goal@adoption-is-easy` | constrains, respect | respected: no adoption step |
+
+### The condition meets every term of the second source, and the sentence on asks speaks of expectations `##arg-61`
+
+Design-conformance and decision-record reviews of this spec, relayed by the session. The second
+source of `principle@ask-by-reliance` reads "a property of a target project that an instruction of
+the installed text, or a tool of knowledge-architect, needs, where knowledge-architect ships no
+other mode that serves its absence: in a project that lacks it, the instruction fails or the tool
+gives a wrong result", which an operating condition of a shipped tool meets in every term. The
+sentence of `principle@workflow-designed-within-expectations` on asks speaks of an expectation, and
+the spec keeps operating conditions apart from expectations, so it does not reach them.
+`design@agent-skills@asks-stated-in-installed-text` has the setup skill list each ask, so the reading
+of `goal@serves-one-kind-of-project` that an operating condition bounds the guarantee unlisted loses:
+a project that follows every ask would lose the guarantee without being told at adoption. The
+owner's ruling at L517 stands.
