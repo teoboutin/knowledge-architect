@@ -778,11 +778,11 @@ A row of the roadmap is added or moved on the owner's word, since ordering known
 goal or decision ranks one piece of it over another, so the order is the owner's, per
 `goal@the-owner-decides`. The rival, any session ordering the work, would make
 the order a session's choice where no argument settles it. Three edits decide no order, so they need no word, per
-`design@agent-skills@roadmap-orders-issues`: two keep a row pointing at the same work, rewriting
-the row of an issue a new plan document closes and removing the row of a plan document that
-leaves; the third removes the row of an issue closed with no plan document scheduling it, since the
-order the owner holds is that of outstanding work, and a closed issue holds none. Keeping that row
-until the owner's word would leave a row the check reports as dangling, with no order at stake.
+`design@agent-skills@roadmap-orders-issues`: rewriting the row of an issue a new plan document
+closes keeps the row pointing at the same work; removing the row of a plan document that leaves,
+or of an issue closed with no plan document scheduling it, removes work that is done, and the order
+the owner holds is that of outstanding work. Keeping such a row until the owner's word would leave
+a row the check reports as dangling, with no order at stake.
 
 ### No record of landed work is kept `##no-progress-record`
 
