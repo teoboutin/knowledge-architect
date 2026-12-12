@@ -142,6 +142,5 @@ The standing argument:
   which `primer@decided-section` brings to the owner.
 
 The retrospective watches this decision with its standing question on a returned conclusion that
-proved wrong after its independent verification, or was verified again where no skill asked, per
-`design@agent-skills@retrospective-asks-about-verified-conclusions`. The wording that made the rule a ceiling lost:
+proved wrong after its independent verification, or was verified again where no skill asked. The wording that made the rule a ceiling lost:
 `rejected@agent-skills@a-check-is-not-checked-again`.

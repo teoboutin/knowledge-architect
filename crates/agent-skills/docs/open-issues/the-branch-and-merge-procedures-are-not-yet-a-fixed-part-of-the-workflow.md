@@ -63,7 +63,7 @@ The session adds to those leads:
   `cargo --locked x gates --merge-ready`;
 - the first shape is the one thaum's record argues, in
   `path@elsewhere@thaum/tools/xtask/docs/design.md`, and the second the one this repository follows,
-  per `design@knowledge-architect@git-flow`;
+  per `design@knowledge-architect@main-is-guarded-by-a-ruleset`;
 - both shapes run the same invocation, before the merge or in the CI run the merge waits for, which
   is what lets one procedure serve both.
 

@@ -38,7 +38,7 @@ table alone, prepares no extension.
 **`check`'s summary prints its own count lines, then each extension's**, and the list of checks
 performed names `check`'s checks, then each extension's.
 
-The hooks over an extension that drives the run itself, `rejected@check@extension-drives-the-run`:
+The hooks over an extension that drives the run itself:
 what each hook returns is needed at a point of the run that only the checker's sequence reaches,
 and every command of `cli::run` then serves the extension with no code of its own.
 
@@ -68,8 +68,6 @@ commit. thaum's rules extension lists its `changes` and `corpus` checks as not r
 extension that lists nothing skips them silently. An extension that wants more under `--staged`
 reads `Snapshot::revision()`.
 
-The design this decision did not keep: `rejected@check@third-tree-variant-for-index`.
-
 ### An extension reads a snapshot through `check`'s batch reader, never by its own reads of git `##an-extension-reads-a-snapshot-through-the-batch-reader`
 
 Over a snapshot, `Tree::Snapshot` of `design@check@an-extension-reads-a-snapshot`, an extension
@@ -88,8 +86,9 @@ in the model it was given.
 This is what keeps `check` free of any one project's subject, which
 `goal@every-target-project-can-adopt-it` requires. A model generic over an extension's
 observation type would carry a type parameter into every check signature for the same data, and
-a type-erased slot per document would hold it inside `check` with no type checking; both are
-`rejected@check@model-generic-over-extension` and `rejected@check@type-erased-document-slot`.
+a type-erased slot per document would hold it inside `check` behind a downcast that can fail at
+run time, where the extension keeps it with its type checked at compile time. The first is
+`rejected@check@model-generic-over-extension`.
 
 **The cost is the extension's own scans.** Each document is still read once and parsed once, per
 `design@check@model-then-checks`, and an extension scans the parse as often as its checks
@@ -142,14 +141,14 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
   `principle@integrated-test-through-public-api`: where what the test needs has an effect a dependent could see, the
   facade is what is fixed, and where it has none, the claim is a unit test's. For the same reason an item that `cli`
   or `testing` re-exports stays public while an intended consumer may need it, which no search of the
-  workspace shows, so a documentation lint that warns on it is never answered by narrowing it,
-  `rejected@knowledge-architect@narrowing-instead-of-documenting`.
+  workspace shows, so a documentation lint that warns on it is never answered by narrowing it.
 - `Manifest::command` is public although thaum's extension does not call it: an extension's
   finding that names a repair command owes the project's declared command, per
   `design@check@declared-command`.
 
-The designs this decision did not keep: `rejected@check@doc-hidden-test-items` and
-`rejected@check@testing-feature-for-test-items`.
+Such an item is not kept public under `#[doc(hidden)]`, which publishes a second contract that
+nothing states, nor behind a `testing` feature, which would exist for `check`'s own tests alone,
+where a unit-test module inside the crate reaches the item with no feature.
 
 **Relies on:**
 
@@ -182,8 +181,6 @@ compiles unchanged, its checks silently do not run in the new mode, and the run 
 `check --staged` adds no hook: it hands an extension a snapshot, as `commits` does, and what an
 extension runs over one is its own, per `design@check@an-extension-reads-a-snapshot`, which records
 where that falls short of this argument.
-
-The design this decision did not keep: `rejected@check@no-op-hook-defaults`.
 
 **Relies on:**
 

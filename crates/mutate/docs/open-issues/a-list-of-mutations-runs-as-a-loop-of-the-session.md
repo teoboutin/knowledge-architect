@@ -18,8 +18,8 @@ second real use, which this is, so the choice reopens.
   sweep generalised, which no goal ranks: the owner's ranking; the list waits for a second real use.
   `run` takes one `--replace` or one `--patch`, per `path@mutate@README.md`, "The two input
   forms".
-- `rejected@mutate@sweep-shipped`: "A generic sweep would need each project to declare its sites
-  and its mutation, a recorded list that no second project has asked for."
+- `design@mutate@mutation-command`, on thaum's sweep: "a generic sweep would need each project to
+  declare its sites and its mutation, a recorded list that no second project has asked for."
 
 The instance: the session on the transcript reader's gaps in this repository, 2026-11-12, C1 of its
 workflow file. It ran 36 mutations, each an invocation of `cargo x mutate run` with its own build
@@ -33,9 +33,9 @@ ranks the shapes, per `skill@knowledge-architect-decision-recording@head-shape`,
 the fact it waits for. The first real use was thaum's sweep; this loop is a second, a list of 36
 mutations each written and named by its caller, in a second project, this repository.
 
-The new argument `rejected@mutate@sweep-shipped` needs: a batch of caller-written mutations is no
-sweep, since the tool would still generate and enumerate none; and the second project that entry
-says has not asked is this repository, whose session asked.
+The new argument needed against that reason, that a generic sweep waits for a second project: a batch of caller-written mutations is
+no sweep, since the tool would still generate and enumerate none; and the second project that
+reason says has not asked is this repository, whose session asked.
 
 Bounds: `design@mutate@one-file-per-run` and `design@mutate@one-command-owns-the-interval` stand
 under a batch: each mutation still names one file, and each apply, run and restore stays inside the
@@ -58,6 +58,6 @@ reads as shown, or a batch is run twice; the task follows from the list with no 
 ### What would close it
 
 The discussion rewrites `design@mutate@mutation-command` for a batch of caller-written mutations,
-argued against `rejected@mutate@sweep-shipped`, built with a test in `path@mutate@tests/modes.rs`
+argued against that head's reason against a generic sweep, built with a test in `path@mutate@tests/modes.rs`
 of a list printing one verdict per mutation; or it keeps one mutation per run on an argument the
 discussion records, and this entry is deleted with it.

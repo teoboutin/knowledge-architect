@@ -36,8 +36,10 @@ it.
    `skill@knowledge-architect-decision-recording@head-shape` says. A statement about one part
    of the project is design too, since the part exists by a design choice: a Component's purpose is
    the statement of the design head that argues its existence.
-%% `design@agent-skills@goal-outcome-survives-empty-skeleton`, and for a kind of interface,
-%% `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`. Cases: thaum's library goal stated
+%% `design@agent-skills@goal-outcome-survives-empty-skeleton`. A kind of interface is an outcome
+%% where it passes the purpose test of `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`,
+%% since a project whose purpose is to provide a command line is for something else without one; an
+%% absolute list of what a goal never names would rule out a kind that passes that test. Cases: thaum's library goal stated
 %% "the stream shape that meets this"; thaum's fuzzing goal stated "a lower-rate second arm" and two
 %% mechanisms; knowledge-architect's goals named "the rules the core compiles in" and "an mdbook
 %% build".

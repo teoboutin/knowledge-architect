@@ -52,17 +52,6 @@ briefs it sent and the reports it received, and a subagent's transcript where an
 The retrospective skill never states how many standing questions it asks, so adding one changes no
 count.
 
-### A retrospective asks whether the session needed to change an installed file `##retrospective-asks-about-installed-edits`
-
-Every retrospective asks whether the session needed to change an installed file. The
-question watches `design@agent-skills@overlay-by-separate-skills`, whose failure would be seen in
-real sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
-
-**Relies on:**
-
-- `design@agent-skills@overlay-by-separate-skills`
-- `design@agent-skills@premortem-as-watch-points`
-
 ### A retrospective names, one line each, the instructions, installed or the project's own, whose slips a review, a check or the session itself caught before the merge, except a slip another text keeps a finding `##caught-slips-named-by-instruction`
 
 Every retrospective asks which instructions, installed or the project's own, a review, a check or
@@ -107,20 +96,6 @@ the recurrence out in the consuming project, against that goal.
 - `design@agent-skills@intake-shares-the-admission-standard`
 - `design@agent-skills@version-line-names-the-main-commit`
 
-### A retrospective asks whether the session wrote a reference or a path without backticks because no checked form expresses it `##retrospective-asks-about-pointers-without-backticks`
-
-Every retrospective asks whether the session needed to write a reference or a path without
-backticks because no checked form expresses it. The question watches
-`principle@plain-text-is-no-repair`, whose failure would be seen in real sessions before
-any check could see it, per `design@agent-skills@premortem-as-watch-points`. It is the one channel
-by which a checked form missing from the checker, met in a consumer project, reaches this
-repository, since the consumer's own entry for it is not citable here.
-
-**Relies on:**
-
-- `principle@plain-text-is-no-repair`
-- `design@agent-skills@premortem-as-watch-points`
-
 ### A retrospective asks whether an installed rule about code or about a split proved too hard or too strict, or was followed against the work's interest `##retrospective-asks-about-rules-on-code-and-splits`
 
 Every retrospective asks whether an installed rule or guideline about code or tests, or about
@@ -136,18 +111,6 @@ guidelines and the subject standard that serve them are learned from use, per
 
 **Relies on:**
 
-- `design@agent-skills@premortem-as-watch-points`
-
-### A retrospective asks whether a returned conclusion proved wrong after its independent verification, or was verified again where no skill asked `##retrospective-asks-about-verified-conclusions`
-
-Every retrospective asks whether a returned conclusion proved wrong after its independent
-verification, or was verified again where no skill asked. The question watches
-`design@agent-skills@at-least-one-independent-verification`, whose failure would be seen in real
-sessions before any check could see it, per `design@agent-skills@premortem-as-watch-points`.
-
-**Relies on:**
-
-- `design@agent-skills@at-least-one-independent-verification`
 - `design@agent-skills@premortem-as-watch-points`
 
 ### A retrospective asks whether a review, the owner or a later step found an entry bearing on the work that the record search had not returned, and why the search missed it `##retrospective-asks-about-missed-entries`
@@ -397,7 +360,7 @@ project takes from the workflow without owning them, and the workflow's reposito
 outcome reaches, maintains both and nothing else. The three other outcomes each lose such a
 finding: handled now, it has
 nothing the project can edit; as an issue, it sits in the project's register, where it cannot
-close and which the upstream cannot cite, per `design@agent-skills@retrospective-asks-about-pointers-without-backticks`; as
+close and which the upstream cannot cite, since a reference cannot reach another project; as
 no change, it is dropped. The audit sends its findings on the installed text upstream for the same
 reason, per `design@agent-skills@installed-text-finding-sent-upstream-per-audit`. Adding a finding to a workflow file not yet sent
 is the session's, since the file stays on the machine and the owner reads it whole before it leaves;

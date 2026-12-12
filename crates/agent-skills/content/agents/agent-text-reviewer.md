@@ -58,9 +58,12 @@ copy from before the edit, which no branch holds, the statements that differ bet
 the file are judged as a diff's.
 
 %% The scale is `design@agent-skills@reviewer-reads-touched-texts-whole`, the text judged
-%% `design@agent-skills@reviewer-judges-the-installed-copy`, the search
-%% `design@agent-skills@reviewer-searches-the-corpus-for-dependants` and
-%% `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`.
+%% `design@agent-skills@reviewer-judges-the-installed-copy`, and no search for an added statement's
+%% duplicate `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`. The search for
+%% what depends on a removed or moved statement covers the corpus, since such a statement can sit in
+%% a text the diff does not touch and the writer reads only the sections its change touches, per
+%% `design@agent-skills@change-shaped-at-the-scale-of-its-texts`; without it, such a statement is left
+%% to the audit's L10, after the removal has merged.
 **Read whole each text the diff changes, as the harness delivers it to a session**, before judging
 any of its statements: the kinds of the standard's shape of a change are found only at the scale
 of the text, and a duplicate inside one text only by a reader who holds both copies. For each

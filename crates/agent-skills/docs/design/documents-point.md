@@ -155,8 +155,6 @@ The third exception is a quotation, which none of the lints on ids reads, per
 `design@check@quotation-read-by-no-id-lint`, where its definition and its argument are. A quotation
 of the writer's own words, made to clear a finding, is the evasion the principle refuses.
 
-The design this decision did not keep: `rejected@agent-skills@checked-commit-form-by-subject`.
-
 **Relies on:**
 
 - `principle@plain-text-is-no-repair`

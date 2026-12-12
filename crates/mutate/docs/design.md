@@ -17,8 +17,9 @@ and a tool that generates its own mutants answers another question: whether some
 function survives, not whether the test written for one claim catches the wrong implementation of
 that claim. That is why cargo-mutants, which generates its own, is no substitute,
 `rejected@mutate@cargo-mutants-instrument`, and why thaum's sweep, which enumerates the
-invariant-check sites of one directory of its engine, is not taken in,
-`rejected@mutate@sweep-shipped`. One mutation per run over a recorded list of
+invariant-check sites of one directory of its engine, is not taken in: a generic sweep would need
+each project to declare its sites and its mutation, a recorded list that no second project has asked
+for. One mutation per run over a recorded list of
 mutations, the sweep generalised, which no goal ranks: the owner's ranking; the list waits for a
 second real use.
 

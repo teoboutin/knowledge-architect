@@ -34,7 +34,7 @@ literals that are rule-shaped on purpose, which the walk would read as prose, si
 `design@check@checker-directories-are-compiled-in`, as copying them under a directory the walk reads and running `cargo klarch check` shows. The row is kept over binding each
 literal to a name and over `klarch` naming this directory in its own source, which reopens that head; no goal ranks the three: the owner ranked the cost of building a shape above its other costs, and the row is the easiest of the three to build. The cost is that a reference in a comment of these files is
 checked by nobody, which `issue@model@string-literals-in-code-may-not-need-reading-at-all` holds until the question of reading literals at all is settled. The row names
-this repository's directory and exempts nothing else, and a project can write such a row today, so it opens no way around a rule that `rejected@check@exempt-directory-manifest-row` kept shut: that row exempted literals in files the walk still reads.
+this repository's directory and exempts nothing else, and a project can write such a row today, so it opens no way around the rule against a manifest row that exempts literals in files the walk still reads, which would let the tree declaring it decide what conformance means, as `design@check@the-regime-has-no-opt-out` refuses.
 
 **Relies on:**
 

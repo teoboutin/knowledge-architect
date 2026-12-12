@@ -571,8 +571,9 @@ pub enum Judged {
 /// caller prints an absolute path, or one the user gave, as the system writes it, per
 /// `principle@printed-paths-with-slashes`; and so a name that holds `\` as a character,
 /// which git can list there from a commit or an index written on another system, is spelled as another
-/// file's. A name that is not UTF-8 is decoded with replacement characters. Why it is here is
-/// `design@model@path-spelling-home`.
+/// file's. A name that is not UTF-8 is decoded with replacement characters. It is here, not a
+/// public function of `git`, because printing a path is no operation on a repository, per
+/// `principle@an-operation-in-git-s-terms-is-the-library-s`.
 pub fn slashed(path: &Path) -> String {
     respelled(&path.to_string_lossy(), cfg!(windows))
 }

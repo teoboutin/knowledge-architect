@@ -91,8 +91,7 @@ what the selection missed lands in the review records, where it is counted, per
 lines a plan document or a commit message keeps cannot give it, since a pull-in graded `unrelated`
 has no line and the planned files are in no lines file, and a committed list would be a second
 record of the search beside its generated lines, per
-`design@agent-skills@search-record-kept-per-occasion`:
-`rejected@agent-skills@left-out-list-committed`.
+`design@agent-skills@search-record-kept-per-occasion`.
 
 The session acts on each verdict as `design@agent-skills@session-acts-on-the-verdicts` says, after
 the verdict's one independent verification, per `design@agent-skills@at-least-one-independent-verification`; this reviewer's
@@ -215,14 +214,14 @@ in sequence, each over the previous round's repairs and each finding a head its 
 bundled, misgrounded or left without a premise; the instance of a split that left heads holding two
 decisions is the one `design@agent-skills@one-decision-per-head` records. The nearest rival of the
 entry verdict, a finding that gives the choices, rivals and groups alone, lost too: five parts of
-splits on the main branch state no entry test and pass one at best weakly, as
-`issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` records of each,
+splits state no entry test. Four pass one at best weakly, as
+`issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` records of each:
 `design@history@a-stale-base-shows-in-the-plan`,
 `design@history@no-reflog-entry-holds-a-backup-ref-s-commits`,
-`design@worktree-pool@clean-needs-no-owner-word`,
-`design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test` and
-`design@agent-skills@documentation-lints-recommended-on-other-published-crates`, and none of the
-split findings of pull requests 108 and 114 stated an entry test per part.
+`design@worktree-pool@clean-needs-no-owner-word` and
+`design@agent-skills@documentation-lints-recommended-on-other-published-crates`. The fifth, on
+whether a kind of interface is a goal's outcome, passes none and is a `%%` line beside rule 2 of the
+goal standard. None of the split findings of pull requests 108 and 114 stated an entry test per part.
 
 **Relies on:**
 
@@ -373,8 +372,9 @@ produced the diff. It judges each added, changed, removed or moved statement aga
 `skill@knowledge-architect-agent-configuration@admission-standard`, the standard every writer and
 judge of that text applies, per `design@agent-skills@admission-rules-home`, at the scale
 `design@agent-skills@reviewer-reads-touched-texts-whole` gives, on the text
-`design@agent-skills@reviewer-judges-the-installed-copy` names, with the search
-`design@agent-skills@reviewer-searches-the-corpus-for-dependants` gives, and no search for an added
+`design@agent-skills@reviewer-judges-the-installed-copy` names, with a search of
+the corpus for the statements that depend on one the diff removes or moves, argued beside the
+reviewer's instruction, and no search for an added
 statement's duplicate, per `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`.
 No other axis judges whether a statement is needed: the routing axis judges where it goes, and the
 reviewer agents leave style aside. In the thaum session that wrote a statement failing the need
@@ -423,19 +423,6 @@ which the installed reviewer and `path@agent-skills@CLAUDE.md` both state; the s
 source as the text judged, loses: the source holds placeholders and `%%` lines that no session
 receives, and a fragment, per `design@agent-skills@shared-text-fragment`, is one source read in
 several hosts, where one of its sentences can be true in one host's context and false in another's.
-
-### The agent-facing-text reviewer searches the corpus beyond the touched texts only for the statements that depend on one the diff removes or moves `##reviewer-searches-the-corpus-for-dependants`
-
-For each statement the diff removes or moves, the reviewer searches the corpus for the statements
-kept only for it and for those that need it: such a statement can sit in any text, one the diff
-does not touch included, since the installed texts point to one another, and the writer reads only
-the sections its change touches, per `design@agent-skills@change-shaped-at-the-scale-of-its-texts`.
-The rival, no search beyond the touched texts, leaves such a statement to the audit's L10, after the
-removal has merged.
-
-**Relies on:**
-
-- `design@agent-skills@change-shaped-at-the-scale-of-its-texts`
 
 ### No search of the corpus looks for a duplicate of a statement a diff adds to agent-facing text, and the audit's L10 finds one across texts `##reviewer-searches-no-corpus-for-an-added-statement`
 

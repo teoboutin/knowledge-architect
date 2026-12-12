@@ -395,7 +395,7 @@ cargo klarch changelog knowledge-architect --from 0.10.0
 - **What it prints** is the layout of an assembled changelog with no generated header: each version
   as `## <version>`, newest first; under it each category, in the order of first appearance in the
   preambles, the named package's first; under it each crate, the named package first, then the
-  others by package name, per `design@query@consumer-crate-order`. In a version a crate's preamble
+  others by package name. In a version a crate's preamble
   lists as unclassed, that crate has no category level, and its block comes before the categories.
   Where nothing is printed, a line says the range holds no entry, where it holds none and nothing
   is listed below; otherwise it says that nothing of the range is printed, and what the layout

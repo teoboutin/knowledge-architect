@@ -10,13 +10,6 @@ reason holds, and is marked `void` when it no longer does.
 component at that path, the check stopped in phase 1, because the directory's basename and the
 project's name are the same anchor. A crate directory is named by its role.
 
-### One published package holding both the checker and the installed text `##single-published-package`
-
-`live`. cargo packages only the files under a package directory, so a single package holding both
-components must be rooted at crates/. That makes crates/ a package holding two components, which
-mixes a crate with the directories around it, and a third crate could not live under it. Users name
-one crate either way, because cargo fetches a dependency without being asked.
-
 ### The agent workflow as a plugin published on a marketplace `##workflow-as-marketplace-plugin`
 
 `live`. A Claude Code plugin is how the harness distributes skills, and it was designed in full: a
@@ -43,38 +36,6 @@ It is kept as a starting point because a doubt remains on the design kept: an en
 crate whose consumers do not meet the change is seen by none of them, no check tells a misplaced
 entry from a placed one, and the shared file put every entry before every reader.
 
-### The gates library as the host of the hand mutation `##gates-library-hosts-the-mutation`
-
-`live`. The gates library would have carried the mutation's run and restore, which a maintenance
-crate already depends on. Every project that runs its gates through the library would then build
-the mutation code, which no gate uses, and the library would hold a tool that judges nothing about
-a branch's merge, against the purpose `design@knowledge-architect@gates-crate` gives it.
-
-### The checker's git module made public, for the other tools that need git `##git-module-made-public`
-
-`live`. A tool that needs git would depend on the whole checker to reach it, and build the
-checker's parsers, tree-sitter, pulldown-cmark and toml, which no question to git needs; the
-module's interface would change with every release of the checker.
-
-### Cargo read by a module of the model `##cargo-read-in-model`
-
-`live`. The model would take the decisions of a domain its purpose does not cover, what the tools
-read of Cargo and how `cargo metadata` is run, beside those on the forms of a project's documents,
-so a change of Cargo's manifest format would ship as a change of the library that reads a project's
-record.
-
-### The model left inside the checker `##model-inside-the-checker`
-
-`live`. A tool over the record would then link every check, and a renderer of the site would read the
-resolution through the lints, with a finding attached. It would change an interface others consume.
-
-### The library and the binary as one crate `##single-crate`
-
-`live`. The binary and the library as two targets of one package save a second package name to publish and to pin. It
-holds while one crate contributes every command. Once the commands span crates, the binary's crate depends on them all,
-so a commands module inside one of them forms a cycle with the others, and a binary crate that depends on them saves its
-users no dependency it would otherwise be spared. It would change an interface others consume.
-
 ### The implementation's module tree as the public API, with only its visibility narrowed `##module-tree-as-public-api`
 
 `live`. A consumer would learn the internal layout: thaum's rules extension at thaum's e98e296 named
@@ -86,19 +47,6 @@ than read in one file.
 ### The harness kept a role module of `check`, re-exported by `cli` at `knowledge_architect::testing`, with the shared test crate unpublished `##harness-kept-in-check`
 
 `live`. It spares an extension's tests one change of import and one more dependency, and the project one first publish. It is the import path extension writers use. It loses on a ranking, per `design@knowledge-architect@testing-crate`: the owner ranked a harness that an extension's tests do not pull separately, which the owner reported believing less natural, above the costs it spares, which no goal ranks.
-
-### A `gates` command of the checker's binary, with the gate list declared in the manifest `##gates-command-of-the-checker`
-
-`live`. It would have changed the manifest's format and the checker's command line, and needed no
-code in a project. It would make `klarch` run cargo, the linter and the tests, and `klarch` runs no
-command in a checkout whose manifest is no TOML or whose pin the binary does not meet, `init` and
-`history` running only where no manifest of the repository is found,
-where the gates are what report it.
-
-### A published gates binary configured by a file `##gates-binary-configured-by-file`
-
-`live`. It would have added a configuration file format, which a gate list in Rust does not need,
-and it leaves a project no binary of its own for its other repeated tasks.
 
 ### No gates code shipped: each project writes its own runner `##each-project-writes-its-runner`
 
@@ -150,20 +98,6 @@ manifest, whatever set those crates are: every published crate, or the crates of
 interface alone.
 The run that shows it is the one `design@knowledge-architect@doc-lints-table` names.
 
-### Narrowing an item of the consumer interface to `pub(crate)` instead of documenting it, where no crate of the workspace uses it `##narrowing-instead-of-documenting`
-
-`live`. Narrowing an item of the consumer interface removes it from an interface its intended
-consumers use, to answer a documentation lint. The scope is the item, wherever it is defined: an
-item a crate of the consumer interface publishes or re-exports, at the path its consumer uses, and
-each public field or method a consumer can call on it there, such as a type of `check`, `model` or
-`git` that `cli` re-exports, per
-`design@knowledge-architect@this-repository-s-consumer-interface`. Its test, that no crate of the
-workspace uses the item, is the wrong one: an extension outside the workspace may use it, and no
-search of the workspace sees that. Whether such an item stays public is the facade's decision, made
-for an intended consumer, as `design@check@the-facade-publishes-what-a-consumer-needs` argues, not a
-lint pass's. An internal item, in `git`, `check`, `model` or any other crate, is outside it: every
-caller of an internal item is a crate of the workspace, which a search sees.
-
 ### The crate mod-tempdir in place of `tempfile`, for its sweep of a killed run's files `##mod-tempdir-for-its-sweep`
 
 `live`. It loses to a ranking, which `design@knowledge-architect@nothing-sweeps-a-killed-run` states:
@@ -185,37 +119,6 @@ drop, so a run that passes leaves its files, which
 `design@knowledge-architect@scratch-removed-by-a-guard` excludes. Its default place is the target
 directory, inside this worktree, where a test whose project must lie outside every worktree cannot
 work. It brings `cargo_metadata` and `sysinfo` into each package's tests.
-
-### One program per tool of knowledge-architect `##one-program-per-tool`
-
-`live`. A tool beside `klarch` reaches a project only once that project adds a subcommand to the main
-of its maintenance crate, or installs a second program, a change per tool in every project, where
-a command of `klarch` reaches every project by its pin move alone; and each program repeats the
-refusals of a foreign build and of a version other than the pin.
-
-### The gates library and the mutation library versioned on their own, every other crate in the lockstep `##independent-leaf-crates`
-
-`live`. What it saves is the versions with identical code of the two libraries on crates.io, which
-no target project's act meets, since every project knowledge-architect builds for pins the checker
-beside them and moves the three in one change. What it costs, every target project meets at each
-pin move: a mapping from
-the checker's version to the versions of the two libraries, which no installed text carries, since
-no placeholder of the shipped text fills in a crate's version, and `klarch init --rust` writes the
-checker's version into all three pins of the maintenance crate, per `design@create@rust-scaffold`.
-The release workflow's check that the tag is the version of every crate, the root changelog
-assembled over one version line, the bump check's lockstep reading of every crate's file,
-`design@check@changelog-bump-check`, and the one range of the `changelog` command over every crate,
-`design@query@changelog-range-excludes-the-old-pin`, each change with it. The lockstep over it: the
-session ranked that mapping, met at each pin move, above the versions with identical code on
-crates.io, which no goal ranks.
-
-### Every published crate on a version of its own `##per-crate-versions`
-
-`live`. Every normal dependency between the crates of this workspace is an exact pin, so a release
-that changes the installed text, the agent-skills crate's, gives a new version to the check, create,
-testing and cli crates too, which pin it directly or through `check`; and each crate's bump class
-would have to carry the changes of its dependencies that cross its public API, which the lockstep's
-highest class over every crate covers.
 
 ### One version line on which a crate with no entry in a version is left unpublished `##sparse-version-line`
 
@@ -285,42 +188,6 @@ Windows, which clippy for Windows run on Linux had passed. A scheduled workflow 
 branch alone, and is turned off after 60 days with no activity in a public repository, per
 `path@knowledge-architect@docs/grounding/github-actions.md`.
 
-### The pool of worktrees in one Component with the history tasks a session runs `##pool-shared-with-the-history-tasks`
-
-`live`. One Component, "the git tasks a session runs", would hold the pool of worktrees beside a
-command that rewrites a branch's history. It was not kept because that is a list of tasks, not one
-purpose: a history edit and a pool of worktrees share no type, no invariant and no failure mode, so
-neither's decisions would be read with the other's.
-
-### The history commands' queries hosted in `query` `##history-queries-hosted-in-query`
-
-`live`. The read-only commands over a branch's history, such as `list-large-paths`, would be commands of `query`. It
-was not kept because `query`'s purpose head covers a project's record and the changelogs of its dependencies, and the
-blobs and commits of a branch are neither; and because the commands run in a repository no manifest governs, where
-`query`, which reads a project's record through the model, has nothing to read. It would change an interface others
-consume, the packages a consumer depends on for the commands.
-
-### The history crate named `rewrite` `##history-crate-named-rewrite`
-
-`live`. The crate and its command would be named after the rewrites, as the work's first lead had it. It was not kept
-because the crate also holds queries that rewrite nothing, such as `list-large-paths`, which the name would misdescribe.
-It would change an interface others consume, a package name and a command name.
-
-### The pool's logic in `check`, `query`, `create` or `git` `##pool-in-an-existing-crate`
-
-`live`. The pool would be a module of an existing crate. It was not kept because each one's purpose
-head covers another domain: `check`, `query` and `create` take decisions about a project's
-documents, and `git` holds operations stated in git's own terms, never a step that decides for a
-tool's matter, such as which slot a take leases, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`.
-
-### The findings on the installed agent files kept before the last phase `##installed-files-before-the-last-phase`
-
-`live`. It would change what a command does over a stale install: every writer refused, and a run reporting no
-reference beside the install finding. No check reads these findings, and the model is complete without them,
-whichever crate held the check and whichever of the files was missing: over a missing one the model is built
-of the tree as it is, and a reference to what it defined is reported as unresolved.
-
 ### `#[non_exhaustive]` on every public enum expected to grow `##non-exhaustive-on-growing-enums`
 
 `live`. It assumed the attribute prevents breakage. It relabels a break that hits only the consumers
@@ -333,23 +200,6 @@ no version number, because major and minor both bump 0.MINOR.
 its site formats. The site writes both, so the kind can disagree with the text, and a test that
 compares the kind passes over a wrong text; a kind held as a string also fails silently when it is
 renamed, as the classifiers that told a finding by its text did.
-
-### An extension that builds the checker's variants and gets their text `##extension-builds-the-checker-s-variants`
-
-`live`. An extension would raise a kind of the checker, such as a dangling reference, and get the
-checker's text for it. Every variant and its bricks would then be consumer interface, so a check
-removed with its variant, or a variant reshaped, would be a breaking change of the library. It
-stays live as a fork's choice: the session ranked internal variants above one text per kind for an
-extension, which no goal ranks.
-
-### Every form of `klarch` the installed text has an agent read made consumer interface `##forms-the-installed-text-reads-made-interface`
-
-`live`. Each printed form of `klarch` that an installed skill or agent reads and acts on, such as a
-finding's line, the notice naming the phases a stopped run did not judge, or a command's summary,
-would be consumer interface of `cli`, so a change of its wording would take a changelog entry and a
-bump, from `goal@agents-get-a-complete-workflow`: a change of such a form changes what a project's
-agents do. The installed text and the binary ship in one version, at one exact pin, so a change of
-the form reaches a project only with the text that reads it.
 
 ### A machine-readable form of the checker's output made consumer interface `##machine-readable-checker-output`
 

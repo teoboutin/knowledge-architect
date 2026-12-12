@@ -2,38 +2,6 @@
 
 ## 4. How work reaches main
 
-### A branch is pushed from its first commit `##git-flow`
-
-Work reaches main through a branch, since the ruleset of
-`design@knowledge-architect@main-is-guarded-by-a-ruleset` requires a pull request and refuses a
-direct push, and the branch is pushed to origin from its first commit, whatever the work's size or
-kind. A history edit of the branch then drops no pushed commit, which is the loss
-`design@knowledge-architect@no-operation-loses-content` names for a commit no other reference holds:
-origin's branch holds the last pushed head until the edited branch is force-pushed over it. The
-nearest rival, a branch pushed only once its work is ready, keeps every commit of the work in one
-checkout until then, where a history edit or the loss of the checkout loses them. The branch has no pull request until its work is ready, per
-`design@knowledge-architect@ci-trigger-shape`. A scratch worktree made only for temporary testing
-holds no work in this sense, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
-
-**Relies on:**
-
-- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
-- `design@knowledge-architect@no-operation-loses-content`
-
-### A branch is rebased on main before its review `##rebased-before-review`
-
-The ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it
-is up to date with main, so that the tree CI judged is the tree main receives, and the same holds of
-the review: rebased before it, the branch the review reads is the tree that lands. The nearest
-rival, a rebase at the merge alone, has the review read a tree that does not land, and every line
-the rebase then changes is read again, as a repair, as the merge predicate of
-`instructions@git-workflow` says of a rebase after the review; rebased first, only main's moves
-after the review give such lines.
-
-**Relies on:**
-
-- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
-
 ### A GitHub ruleset with no bypass guards main `##main-is-guarded-by-a-ruleset`
 
 A GitHub ruleset on main, with no bypass, the owner included, requires a pull request, the status

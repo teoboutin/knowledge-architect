@@ -42,9 +42,6 @@ model, the model the table, and every check consumes the table. A future check w
 another check reads would be a second chain, and nothing prevents one: such a check is a phase,
 not a check of the last one, and it goes before its consumers.
 
-The design this decision did not keep beside its inline rival:
-`rejected@knowledge-architect@installed-files-before-the-last-phase`.
-
 ### A command whose output an incomplete model would make false runs the first three phases first, and refuses over it `##a-writer-refuses-over-an-incomplete-model`
 
 The phases are those of `design@knowledge-architect@phases-gate-the-report`. **A writer refuses over an incomplete model**: `index`,
@@ -66,8 +63,7 @@ no message's references against a commit whose tree stops early, and says so, si
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
 range by SHA needs no entity table, so it still reads that message, per
 `design@check@branch-shas-are-refused`. What a writer writes is read off the walked documents, so
-no writer needs to refuse a stale install, as `rejected@knowledge-architect@installed-files-before-the-last-phase`
-would have every writer do.
+no writer needs to refuse a stale install.
 
 **Relies on:**
 

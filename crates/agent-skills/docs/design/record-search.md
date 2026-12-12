@@ -14,8 +14,7 @@ per `design@query@goal-context-once`.
 
 One agent grades every kind of entry, since a cluster holds a head beside the `rejected` entries it
 cites and the issues and tripwires that cite it, per `design@query@cluster-rooted-at-a-subject`: an
-agent per kind would read half of every cluster. The design this decision did not keep:
-`rejected@agent-skills@searches-split-by-kind`. The search runs in subagents, a dispatch fixed on a
+agent per kind would read half of every cluster. The search runs in subagents, a dispatch fixed on a
 property of its step, an output whose form a command checks, per
 `design@agent-skills@dispatch-fixed-only-on-a-step-property`: the session acts on the checked
 reports, and the reading of the record is the agents'.

@@ -420,7 +420,7 @@ one more marked gate, and no command that runs it changes, so a procedure can na
 invocation every project runs before a merge, per `goal@generic-tools-and-procedures-are-shipped`.
 The nearest rival, one flag per check, as a flag for the rebase check beside one for the clean
 tree, changes that invocation whenever a check is added, and no run needs one of the checks
-without the others: `rejected@gates@one-flag-per-merge-check`.
+without the others.
 
 **Relies on:**
 
@@ -503,8 +503,7 @@ holds it. A field
 on `Gate` saying how its command passes cannot express the clean tree's second question of git.
 The library running the clean tree outside the project's list falsifies that the project's list
 holds the gates its run owes, and its one gain, that no project can remove the gate, is given
-exactly where it is needed by the reliance that makes an ask:
-`rejected@gates@clean-gate-outside-the-list`.
+exactly where it is needed by the reliance that makes an ask.
 
 **Relies on:**
 

@@ -72,7 +72,7 @@ by `check`, per `design@model@anchors-are-components-and-locations`. The rule on
 refuses an id stays with the reader, since another reader, such as a new entry of another
 register, has another rule. The nearest rival, a test of one named anchor's design and `rejected`
 entries, answers for a design entry's slug alone, while the listing answers the same question for
-an id of every kind: `rejected@query@slug-test-of-one-anchor`.
+an id of every kind.
 
 `id` answers over the tree as it is, so its `free` for a section of a missing installed copy holds
 until the install writes the copy, which `check` reports meanwhile, per
@@ -456,7 +456,7 @@ with the entry's own text alone. `--verify` reads no model, so the session reads
 judged, whatever the tree has become since. The rival, an assembly that reads the model when
 `--verify` runs, either makes `--verify` read a model, which a tree that gained a finding of the
 first three phases since `--out` would then block, or adds a third command step to every grounding,
-for an inbound list current to the minute: `rejected@query@gather-reads-the-model`.
+for an inbound list current to the minute.
 
 ### A passing `worklist --verify` writes the files each occasion of the search reads or records, so that no session assembles them by a script `##occasion-shaped-output`
 
@@ -648,8 +648,8 @@ It serves `goal@generic-tools-and-procedures-are-shipped`, under which the readi
 is done by a tool that serves every target project: the rule reads no name of this project, and
 reaches every crate a project publishes from one repository, which a project's maintenance crate
 depends on apart, as `design@agent-skills@xtask-pins-checker` pins the checker, the gates library
-and the mutation library. The nearest rival, the named package's dependency closure,
-`rejected@query@selection-by-dependency-closure`, misses the crates a project depends on beside it:
+and the mutation library. The nearest rival, the named package's dependency closure, misses the
+crates a project depends on beside it:
 `path@cli@Cargo.toml` depends on neither `knowledge-architect-gates` nor
 `knowledge-architect-mutate`.
 
@@ -713,13 +713,3 @@ could-not-run, per `principle@exit-code-ladder`. Measured, as
 `path@cargo-reader@docs/grounding/cargo-metadata.md` records: run in a directory with no
 `Cargo.toml` inside a package, `cargo metadata` reads the enclosing package's graph, which would
 print the changelogs of another project's dependencies with exit 0.
-
-### `changelog` prints the named package first, then the other selected crates by package name `##consumer-crate-order`
-
-Under each category, the crates follow the named package, then the others in the order of their
-package names. No file a consumer receives states the publisher's order of the Components, which
-`design@model@assembled-crates-in-the-manifest-s-order` fixes for the assembled file, so the output
-holds the publisher's entries, its crates in another order than the publisher's file. The nearest
-rival, each preamble stating the project's crates in the manifest's order,
-`rejected@query@crate-order-stated-in-the-preamble`, changes the preamble every changelog crate
-holds and its check, where the order it buys changes no entry a pin move reads.

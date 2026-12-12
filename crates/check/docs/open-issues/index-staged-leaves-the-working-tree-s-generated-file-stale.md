@@ -54,8 +54,8 @@ The shapes:
    `design@check@generated-text-compared-without-line-endings` names the line among the places that ask,
    so a removal of the line rewrites that head;
 2. `index --staged` also writes the working tree's copy where that copy equals HEAD's, the dispatch
-   judgement's proposal; it brings back `rejected@check@index-staged-writes-working-file`, whose
-   reason it answers only in part: where an unstaged change undoes the staged one for that
+   judgement's proposal; it brings back the rival `design@check@index-staged-write` defeats, the
+   staged rows written into the working-tree file, and answers its reason only in part: where an unstaged change undoes the staged one for that
    register, the copy equal to HEAD's is current for the working tree, and the staged rows written
    there make plain `check` fail, the case the reason names;
 3. `index --staged` also writes each working-tree generated file from the working tree, as plain

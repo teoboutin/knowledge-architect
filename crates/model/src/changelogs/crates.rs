@@ -1,12 +1,13 @@
 //! Which Components hold a changelog, read from each one's `Cargo.toml` through `cargo-reader`,
 //! per `design@model@changelog-crates-are-listed-or-published`.
 //!
-//! **Read before the walk**, per `design@model@changelog-crates-read-before-the-walk`. The
-//! assembled file is a generated path, outside the walk, only where two changelog crates or more
-//! are assembled, and which Components are changelog crates is what their `Cargo.toml` says where
-//! `[changelog] components` lists none. So the read happens where the model is built, from the
-//! listing and the reader of the tree the model is built from, the disk or a snapshot's blobs, so
-//! `check`, `check --staged` and `commits` read one set.
+//! **Read before the walk.** The assembled file is a generated path, outside the walk, only where
+//! two changelog crates or more are assembled, and which Components are changelog crates is what
+//! their `Cargo.toml` says where `[changelog] components` lists none. So the read happens where the
+//! model is built, from the listing and the reader of the tree the model is built from, the disk or
+//! a snapshot's blobs, so `check`, `check --staged` and `commits` read one set. The rival, reading
+//! each `Cargo.toml` from the files the survey hands over after the walk, would decide the walk
+//! from what the walk produces.
 //!
 //! **A `Cargo.toml` this read cannot use is a fact kept for the last phase, never a failure of
 //! the build**: the model is built whatever a manifest holds, so a parent tree of `commits`

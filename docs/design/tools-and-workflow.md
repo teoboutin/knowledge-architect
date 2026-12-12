@@ -5,8 +5,8 @@
 ### A printed project-relative path is spelled where it is printed, not where it is joined `##a-printed-path-is-spelled-where-it-is-printed`
 
 A project-relative path that `model`, `check`, `query`, `create` or `xtask` prints, or writes in a
-repair it suggests, is spelled as `principle@printed-paths-with-slashes` has it through the function
-of `design@model@path-spelling-home`. `git` spells the paths it prints by a function of its own, per
+repair it suggests, is spelled as `principle@printed-paths-with-slashes` has it through `model`'s
+function `slashed`. `git` spells the paths it prints by a function of its own, per
 `design@git@paths-to-git-with-slashes`. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
 `path@transcript@src/reader.rs` gives them, and under `show --redact` their private part is written
@@ -16,7 +16,7 @@ them, as `principle@printed-paths-with-slashes` has an absolute path printed. Th
 repository that `history` reports are relative to the top level of the repository whose history it
 reads, and printed as git names them, from git's own output, which spells them with `/` on every
 system, so `history` needs no spelling function, and `git` publishes none: a public function of
-`git` that spells a path for what is printed is `rejected@model@path-spelling-in-git`, lost to
+`git` that spells a path for what is printed loses to
 `principle@an-operation-in-git-s-terms-is-the-library-s`. The path of a message file `reword` cannot
 read, printed as the caller gave it, and the working directory `cli` names in an error of
 `klarch history`, printed as the system writes it, are no paths of the repository. `gates` prints a

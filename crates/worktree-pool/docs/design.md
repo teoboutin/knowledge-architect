@@ -82,7 +82,8 @@ directory a take makes holds a workspace of its own, per
 agent's working directory.
 
 The nearest rival, `.klarch/worktrees/` in the project's tree, needs an ignore rule and a rule of
-the checker requiring it: `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`.
+the checker requiring it, while git walks no file of its common directory, so a pool under
+`<common>/klarch/` needs neither.
 `target/klarch-worktrees/` is deleted by `cargo clean`, which leaves git's records of the slots
 stale until `git worktree prune`; a user cache directory outside the project lies outside the
 harness's working directory, where the harness may ask for a permission at each action of an agent.
@@ -102,8 +103,7 @@ peak number of agents leased at once. A new slot's directory is created exclusiv
 one number at once never add two worktrees at one path: the loser moves to the next number.
 
 The nearest rival names slots by axis, such as `adversarial-1`: two sessions then compete for one
-name, and every name ever used keeps a warm `target/` of its own:
-`rejected@worktree-pool@slots-named-by-axis`.
+name, and every name ever used keeps a warm `target/` of its own.
 
 ### A kind word prefers a free slot whose last take had it, and partitions nothing `##kind-is-a-preference`
 
@@ -392,8 +392,8 @@ write.
 
 The scratch directories sit outside every slot, so the clean of a slot never reaches them. Naming
 the scratch by the agent within a take tells whose report a directory holds with slots that stay
-anonymous; the rival that names the slot by its agent for that keeps the costs of
-`rejected@worktree-pool@slots-named-by-axis`.
+anonymous; the rival that names the slot by its agent for that keeps the costs of slots named by
+axis: two sessions compete for one name, and every name ever used keeps a warm `target/` of its own.
 
 ### Each agent's scratch directory holds the `Cargo.toml` of a workspace of its own `##scratch-holds-a-workspace-of-its-own`
 
@@ -442,7 +442,7 @@ A take creates every scratch directory of its batch under `<common>/klarch/scrat
 each beside its slot, so the caller chooses and passes no path, and every take's reports sit in one
 place, where they are found later. The nearest rival, a root the caller names, `take --scratch
 <root>`, costs the dispatcher a path to choose at each batch and spreads the reports over as many
-places as callers chose: `rejected@worktree-pool@scratch-root-named-by-the-caller`.
+places as callers chose.
 
 ## Pruning
 
@@ -485,7 +485,7 @@ and a take run in a feature worktree leases a slot of the one pool.
 The nearest rival is the harness's own directory, `path@agent-config@worktrees/`, where Claude
 Code's `--worktree` makes a worktree on a branch `worktree-<name>`, per
 `path@agent-skills@docs/grounding/claude-code-worktrees.md`. It costs an ignore rule in every
-project that lacks one, the ground of `rejected@worktree-pool@pool-in-a-project-directory-with-a-checker-rule`,
+project that lacks one, the ground on which a pool in a directory of the project's tree lost,
 a location computed apart from the pool's, and, for a worktree `--worktree` makes, a prefix on every
 branch; the owner reported that a project that uses Claude Code likely ignores the harness's
 directory already, which lowers the first cost and leaves the two others. The location chosen costs

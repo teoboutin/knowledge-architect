@@ -33,7 +33,7 @@ against a rival.
 needed no argument, so none was written against a rival when the crate was split out.
 
 **What a reading of the record found**: the argument of `design@knowledge-architect@git-crate`
-against `rejected@knowledge-architect@git-module-made-public` has a tool that needs git reach it
+against the checker's git module made public has a tool that needs git reach it
 without the checker's parsers, which is not statement 2, though `worktree-pool`, a tool beside the
 checker's, now asks git through the crate alone: fifteen files outside the crate start git
 themselves, as `issue@git@tools-run-git-past-the-wrapper` lists, and `mutate` and the maintenance

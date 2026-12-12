@@ -16,8 +16,6 @@ A user names only `knowledge-architect`, and cargo fetches every other crate it 
 one included. All of them are published together, at one version, per
 `design@knowledge-architect@version-lockstep`.
 
-The design this decision did not keep: `rejected@knowledge-architect@single-published-package`.
-
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the text a project installs,
 pays here because every adopting project's sessions read that text, which changes with each
 instruction the workflow gains, while the code that installs it does not. Its interface, the list of
@@ -120,8 +118,8 @@ It serves
 `goal@documentation-has-a-structure-and-a-model`, which asks for a model that
 reports no breach of a rule on what a document says and lets a tool tell whether what it read is complete and
 right, and `goal@documents-render-as-a-linked-site`, whose site is built from
-what each reference names. The nearest rival
-is `rejected@knowledge-architect@model-inside-the-checker`.
+what each reference names. The nearest rival, the model left inside the checker, has every tool
+over the record link every check.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, what a run reads of a project,
 pays because every tool over the record needs it and none of them needs the checks. Its interface,
@@ -155,8 +153,7 @@ extension links.
 
 Two rivals lost. The checks inside the binary's crate, `cli`, form a cycle: `create` ends `init`
 and `new-component` as `check --fix` ends, per `design@knowledge-architect@create-crate`, and `cli`
-depends on `create`, as `rejected@knowledge-architect@single-crate` says of any library kept with
-the binary once the commands span crates. The checks in one crate with the model put every check
+depends on `create`. The checks in one crate with the model put every check
 into the build of a tool over the record, such as `query`, which depends on nothing of the checks,
 per `design@knowledge-architect@model-crate` and `design@query@query-depends-on-no-check`.
 
@@ -222,7 +219,7 @@ these crates asks git through it, and that no tool needs a wrapper of git of its
 no head, which
 `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` holds. The nearest rival, the checker's git
 module made public, puts the checker's own dependencies into the build of every tool that needs
-git: `rejected@knowledge-architect@git-module-made-public`.
+git.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, asking git in git's own terms
 for the checker's tools, pays because the environment it sets reaches every question the checker's
@@ -265,7 +262,7 @@ way, for the resolved graph of a consumer whose dependencies' changelogs `klarch
 the direction `goal@projects-are-split-into-modular-units` gives the parts of a project. The
 nearest rival, a module of `model`, puts into the model the decisions of a domain its purpose does
 not cover, what the tools read of Cargo and how `cargo metadata` is run, beside the forms of a
-project's documents: `rejected@knowledge-architect@cargo-read-in-model`.
+project's documents.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, reading
 what the tools need of Cargo, pays because Cargo's formats then change in one crate, which the
@@ -428,9 +425,8 @@ it would copy the location or depend on the pool for it, and every change of the
 
 The nearest rivals lose. One Component shared with the history tasks a session runs, such as the commands that rewrite
 a branch's history, `design@knowledge-architect@history-crate`, groups a list
-of tasks, not one purpose, `rejected@knowledge-architect@pool-shared-with-the-history-tasks`. The pool's logic in `check`,
-`query`, `create` or `git` puts its decisions in a crate whose purpose head covers another domain,
-`rejected@knowledge-architect@pool-in-an-existing-crate`.
+of tasks, not one purpose. The pool's logic in `check`,
+`query`, `create` or `git` puts its decisions in a crate whose purpose head covers another domain.
 
 **Relies on:**
 
@@ -470,7 +466,7 @@ purpose, editing and reading a branch's history for an agent, pays because the d
 range, the plan, the backup ref, the verification and the move, change together and apart from every other crate's. It
 is cut out on the domain ground: no existing Component's purpose covers the commands. `query` reads "a project's
 record, or the changelogs of its dependencies", per `design@knowledge-architect@query-crate`, and the commits and blobs
-of a branch are neither, `rejected@knowledge-architect@history-queries-hosted-in-query`; `check` and `create` take
+of a branch are neither; `check` and `create` take
 decisions about a project's documents; and `git` holds no function that decides for a tool's matter, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`, which keeps the write side and the reads the commands compose in
 `git` and the choice of which commits, with which messages, and what the verification must find here. The use ground does
@@ -488,22 +484,13 @@ declaration, the cost every command pays under `design@cli@command-parsing-home`
 needs crosses into `git`, the cost the principle accepts.
 
 The nearest rivals lose. The commands in one Component with the pool of worktrees group a list of tasks, not one
-purpose, `rejected@knowledge-architect@pool-shared-with-the-history-tasks`. The queries in `query` put the reading of a
-branch's blobs in a crate whose purpose head covers another domain,
-`rejected@knowledge-architect@history-queries-hosted-in-query`.
+purpose. The queries in `query` put the reading of a
+branch's blobs in a crate whose purpose head covers another domain.
 
 **Relies on:**
 
 - `design@knowledge-architect@one-program-for-the-tools`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
-
-### The history crate is `history` and its command `klarch history` `##history-and-klarch-history-names`
-
-The Component, its directory crates/history and its package `knowledge-architect-history` are named `history`, and the
-command `cli` declares for it is `klarch history`, with a subcommand per command. The name covers what the crate holds:
-rewrites of a branch's history and queries over it, such as `list-large-paths`, which rewrite nothing. The rival,
-`rewrite`, names the rewrites alone, `rejected@knowledge-architect@history-crate-named-rewrite`. `git` is taken by the
-library, and `check`'s private module `history` takes no anchor or package name, so it is no collision.
 
 ### Creating a project, or a Component in one, is a crate of its own, above the checks `##create-crate`
 
@@ -536,9 +523,8 @@ the crate that holds it, per `design@cli@command-parsing-home`; a project names 
 such crate that depends on it, so the module sits above them all, per
 `design@agent-skills@top-level-binary-crate`. A frontend of this project that is no command line, should one be written,
 depends on the crates below it, with no parser in them. `cli` flattens no command of `gates`,
-per `design@knowledge-architect@build-or-test-tools-outside-klarch` and
-`rejected@knowledge-architect@gates-command-of-the-checker`. The rival, the library and the binary as one crate, saves no
-dependency once the commands span crates: `rejected@knowledge-architect@single-crate`.
+per `design@knowledge-architect@build-or-test-tools-outside-klarch`. The rival, the library and the binary as one crate, saves no
+dependency once the commands span crates.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the program's command line, pays
 because each frontend of this project then pulls the logic from the crates below with no parser in them. It is
@@ -553,7 +539,7 @@ are decided once, not in each crate that contributes a command. Of the signals o
 every crate that contributes a command, the many-dependencies signal, which a crate above them all
 has by construction and which keeps the graph free of the cycle its rival forms; every new command
 crosses its boundary, touching the crate of its logic and this one, the cost
-`design@cli@command-parsing-home` accepts against `rejected@cli@each-crate-parses-its-commands`, and a
+`design@cli@command-parsing-home` accepts against each crate parsing its own commands, and a
 change of a command's logic alone crosses nothing.
 
 **Relies on:**
@@ -573,7 +559,7 @@ executables to find and to tell apart, a prefix on each name avoiding a collisio
 set of subcommands that no one `--help` lists.
 
 The fact that defeats the nearest rival, one program per tool, such as a binary of its own for the
-transcripts, `rejected@knowledge-architect@one-program-per-tool`: a command of `klarch` reaches every target project by its pin move alone. Every binary
+transcripts: a command of `klarch` reaches every target project by its pin move alone. Every binary
 that offers the checker flattens `cli::Command`, per `design@cli@the-commands-are-a-library-module`,
 and a Rust project's maintenance crate offers it as one subcommand, `klarch`, as the main its setup
 shows does, `path@agent-skills@snippets/xtask-main.rs`; a tool beside it reaches a project only once
@@ -606,8 +592,8 @@ wording, a result that does not exist without the run, over a tool that runs the
 its tests, which places every tool the same way and which no goal ranks: the session's ranking.
 The owner reported being unsure of the criterion.
 
-The fact that defeats the nearest rival, a `gates` command of `klarch`,
-`rejected@knowledge-architect@gates-command-of-the-checker`: `klarch` locates the manifest and
+The fact that defeats the nearest rival, a `gates` command of `klarch`:
+`klarch` locates the manifest and
 refuses a version other than the pin before it dispatches any command but `init`, and `history`
 where no manifest of the repository is found, per
 `design@check@installed-binary-version-check`, and a manifest that is no TOML refuses the locate
@@ -817,9 +803,7 @@ result does not exist without running the project's build or its tests is no com
 per `design@knowledge-architect@build-or-test-tools-outside-klarch`. A published binary configured by a file lost because it leaves the project no place for its
 other repeated tasks, and adds a configuration format a list in Rust does not need.
 
-The designs this decision did not keep: `rejected@knowledge-architect@gates-command-of-the-checker`,
-`rejected@knowledge-architect@gates-binary-configured-by-file` and
-`rejected@knowledge-architect@each-project-writes-its-runner`.
+The design this decision did not keep: `rejected@knowledge-architect@each-project-writes-its-runner`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, running a project's merge gates,
 pays because each project then keeps its list and nothing of the runner. Its interface, the runner a
@@ -877,7 +861,7 @@ the gates library, and neither of them links it.
 The maintenance crate holds the project's repeated tasks beside its gates, per
 `design@agent-skills@xtask-pins-checker`, and every Rust target project has one. The gates library
 runs a project's merge gates, per `design@knowledge-architect@gates-crate`, and a mutation is no gate: hosted
-there, every user of the gates would build the mutation code, `rejected@knowledge-architect@gates-library-hosts-the-mutation`.
+there, every user of the gates would build the mutation code.
 `klarch` is no host either: the hand mutation's result does not exist without running the
 project's tests, so it is no command of `klarch`, per
 `design@knowledge-architect@build-or-test-tools-outside-klarch`, as the gates are not. A crate of its
@@ -923,8 +907,7 @@ what knowledge-architect ships.
 The nearest rival puts these commands in the published program, as commands of `klarch`. Two
 facts defeat it. The command line of `klarch` is offered by every adopting project's binary, and a
 task local to this repository either finds nothing to work on in another project or ships this
-repository's sources in every binary, as `rejected@xtask@source-view-in-the-checker` records of the
-source view. And `gates` and `mutate` run the project's build or its tests, which no command of
+repository's sources in every binary, as a source view of the shipped text would. And `gates` and `mutate` run the project's build or its tests, which no command of
 `klarch` does, per `design@knowledge-architect@mutation-command-host`.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, this repository's maintenance

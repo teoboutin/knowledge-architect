@@ -19,9 +19,7 @@ passed before can fail, are rare here is not established.
   puts that change in its first commit or is squashed before its review, and the cost is accepted
   since such branches are rare. Its rival, building each commit's own checker, costs one release
   build per commit on every branch.
-- The owner's report, which the head `design@knowledge-architect@git-flow` carried as the reason a
-  review repair is folded here, until a change brought that head to the rules and the report left
-  it, since no decision rests on it: this repository keeps rewriting its checker, so a repair that changes what it
+- The owner's report, which no head carries, since no decision rests on it: this repository keeps rewriting its checker, so a repair that changes what it
   judges is no rare case.
 - The count, taken by a reviewer and recorded in the message of the commit "[review] Four reviewers
   read the retrospective's repairs: restatements of the repair rule found and repaired, the shipped

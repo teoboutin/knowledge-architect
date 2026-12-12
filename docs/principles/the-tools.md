@@ -249,8 +249,7 @@ document is a run that checked nothing and said so as a clean verdict, and a man
 stating nothing, or a failed `cargo metadata` read as a graph with no dependency, is a verdict on a
 project Cargo itself refuses. Both are against `goal@documentation-stays-consistent`: a tree that
 passes the checker conforms, in the texts the checker reads, to every rule it holds, which needs a
-verdict to be about the project's own tree. That is why
-`rejected@cargo-reader@an-empty-answer-on-failure` lost.
+verdict to be about the project's own tree.
 
 The invocations of git this covers are `design@git@failed-git-is-an-error`, and the reads of Cargo
 `design@cargo-reader@failed-cargo-is-an-error`.

@@ -49,8 +49,8 @@ names their paths before the walk and renders their bytes when prepared, and the
 gate both take them from those two calls, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. **So is the assembled changelog**, where
 two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`: its bytes
-are rendered from the parsed changelogs, and its path is named before the walk, per
-`design@model@changelog-crates-read-before-the-walk`.
+are rendered from the parsed changelogs, and its path is named before the walk, from the
+changelog crates the model reads before the walk.
 
 ### `check` publishes the generated files of a commit's tree, and `cli` adapts them to the hook of the history commands `##check-publishes-the-generated-files-of-a-commit`
 
@@ -146,8 +146,6 @@ whose bytes the staged tree determines, so no bytes a writer meant are lost. The
 the staged rows into the working-tree file, lost: after it, plain `check` fails, since that file no
 longer matches the working tree, and `check --staged` fails until the file is staged.
 
-The design this decision did not keep: `rejected@check@index-staged-writes-working-file`.
-
 ### `check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the full check `##check-fix-flag`
 
 `cargo klarch check --fix` applies the safe fixes `design@check@fix-scope` admits, lists each file
@@ -233,8 +231,6 @@ extension's `Custom` included, and the whole set of fixes with it. An extension'
 of its own generated list is of the generated kind. So a finding that carries a fix of an unlisted
 kind is refused at the one place every writer passes, and no producer of a fix can widen the list.
 
-The design this decision did not keep: `rejected@check@fix-converting-old-entries`.
-
 **Relies on:**
 
 - `principle@safe-fix-definition`
@@ -256,11 +252,10 @@ exit code are the run's. With no fix to apply, the first check is the run's.
 The fixes are data the findings carry, so one full check decides what is wrong and what `--fix`
 repairs: each judgement is made once, and a reader of the report sees which findings a fix repairs.
 A fix as data, a write of a text to a path or a removal of a path, can be compared by a test and
-checked by `apply` before it is written, which a fix that applies itself cannot,
-`rejected@check@fix-as-a-trait-object`.
+checked by `apply` before it is written, which a fix that applies itself cannot.
 The nearest rival repairs the installed files before the gate of phases 1 to 3, since their bytes
-do not depend on the model, from a comparison made apart from the findings,
-`rejected@check@installed-repairs-before-the-gate`. One source of fixes over that rival: the session
+do not depend on the model, from a comparison made apart from the findings, so that each judgement
+of an installed file is made twice and the two can disagree. One source of fixes over that rival: the session
 ranked a single source of fixes above the repair of the installed files in a run stopped at phases 1
 to 3, which no goal ranks. The cost falls on a pin move whose manifest phase 1 refuses, after which
 `--fix` installs none of the skills that explain the migration; `install-agent-skills` still

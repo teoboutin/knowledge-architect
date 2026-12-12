@@ -49,8 +49,8 @@ The costs accepted:
   released; growth of that list is the evidence that reopens this head.
 
 The nearest rival keeps the lockstep for every crate but the gates library and the mutation library,
-on which no published package depends, so no exact pin carries a version to them,
-`rejected@knowledge-architect@independent-leaf-crates`; the gates library depends on the git library,
+on which no published package depends, so no exact pin carries a version to them;
+the gates library depends on the git library,
 pinned exactly, so under that rival its own versions would each still name one version of the git
 library. What it saves,
 the versions with identical code of the two libraries on crates.io, reaches no target project, since
@@ -60,7 +60,7 @@ term, and the crates to stabilize in the longer term, a report open to challenge
 that rival: the session ranked the cost every target project meets at each pin move, a mapping from
 the checker's version to the versions of the two libraries, above the versions with identical code
 on crates.io, which no goal ranks. Versioning every crate on its own still gives a new version to
-every crate that pins a changed one, `rejected@knowledge-architect@per-crate-versions`, and one
+every crate that pins a changed one, and one
 version line on which a crate with no entry is left unpublished breaks Cargo's reading of a later
 patch, `rejected@knowledge-architect@sparse-version-line`.
 
@@ -249,8 +249,7 @@ re-exported item loses for the same reader: no consumer's build names `check` or
 their changelogs. A source file at the root for the
 entries of no single crate loses too: the reader of one crate alone never reads it, and the root's
 name, `knowledge-architect`, is the binary's package's, so its heading would collide with the
-binary's in the assembled file, which names each crate by its package, per
-`design@model@assembled-crates-named-by-package`.
+binary's in the assembled file, which names each crate by its package.
 
 **Relies on:**
 

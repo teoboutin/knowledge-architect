@@ -54,7 +54,8 @@ The same holds for every variant of `ModelFinding`, per
 its bricks, so a refusal of a writer that runs no check, or a tool over `model` alone, prints them.
 A tool over the documents needs them and no check, per `design@knowledge-architect@model-crate`.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
-The nearest rival is `rejected@model@cause-words-in-the-lints`.
+The nearest rival, the words of a cause in the lints of the checks, would leave a tool that prints
+a refusal to link the checks or write the words again.
 
 **Relies on:**
 
@@ -88,28 +89,13 @@ to name the commit, which a consumer then has to parse.
 resolver reads the ignore answers, so a tool that links no check needs the batch here, or it reads a
 target the rules cover as absent, against `design@model@ignored-targets-are-not-asserted`. A run over a
 tree git holds gathers its own in `check`, per `design@check@staged-tree-source`, since no working tree
-holds what it reads. The nearest rival is `rejected@model@ignore-batch-in-the-checks`.
+holds what it reads. The nearest rival, the batch gathered with the checks, would leave a tool that
+reads a project through the resolver and links no check, as `query` does, reading each such target
+as absent.
 
 **Relies on:**
 
 - `design@model@ignored-targets-are-not-asserted`
-
-### The function that spells a printed project-relative path is `model`'s `##path-spelling-home`
-
-`slashed`, public beside `escaped`, spells a path as
-`principle@printed-paths-with-slashes` has it, and `check`, `query`, `create` and
-`xtask` call it. `check`'s module `extension` publishes it beside `rel_from`, so the findings and the
-generated files of an extension spell a path as the checker's do, per
-`goal@projects-add-their-own-checks`, under which a project's checks report with the checker's own.
-
-The nearest rival is one public function of `git`, which `check`, `query` and `create` depend on and
-`xtask` reaches through them, `rejected@model@path-spelling-in-git`. It loses to
-`principle@an-operation-in-git-s-terms-is-the-library-s`: who calls a function is no ground for a place
-there, and printing a path is no operation on a repository.
-
-**Relies on:**
-
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
 
 ### An extension's phase-1 contribution reaches the model as data `##contribution-is-data`
 
@@ -117,8 +103,9 @@ there, and printing a path is no operation on a repository.
 declared paths and their generated files, and `contribute` records them. `check` computes the value
 from each extension's `tables` and `resolve`, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. Phase 1 is then a pure function a test drives
-with a value, and a tool with no extension has no trait to name. The nearest rival is
-`rejected@model@contribution-as-a-trait`.
+with a value, and a tool with no extension has no trait to name. The nearest rival, the
+contribution as a second trait, would have phase 1 call an extension's code, so a test of phase 1
+would need an extension.
 
 **Relies on:**
 
@@ -139,8 +126,9 @@ which extensions run over a tree, and the manifest cannot remove one: `klarch` r
 manifest that declares thaum's `[rules]` table reports the table as unclaimed, rather than
 skipping the regime in silence.
 
-**A table keeps the extension's own name at the top level.** A namespace for extension tables is
-`rejected@model@extension-table-namespace`.
+**A table keeps the extension's own name at the top level.** A namespace for extension tables,
+`[extensions.<name>]`, loses because the refusal of an unclaimed table already reports a table
+nobody owns.
 
 **Relies on:**
 

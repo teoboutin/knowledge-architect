@@ -109,9 +109,9 @@ list marks the premises without changing the argument, and the body citation kee
 the argument: a list with no citation in the body would state a reliance nobody argued. A list of
 principles alone, on the premise that a principle stands on no built shape, lost: stating no built
 shape is not standing on none, as `principle@no-history-beyond-the-branch` argues from
-`design@check@check-reads-no-range-of-history`, `rejected@check@principle-relies-on-principles-only`.
-The list is a syntax of its own, unlike the `void` marker of
-`rejected@check@validity-marker-checked`, which no entry carried: every entry that opts in carries
+`design@check@check-reads-no-range-of-history`.
+The list is a syntax of its own, unlike the `void` marker, which the checker does not read: no entry
+carried it when the register was built. Every entry that opts in carries
 the list, and the reversal check of `skill@knowledge-architect-decision-recording@reversal-check`
 reads it. The record search's selection does not read it, per `design@query@seeded-selection`, since
 the lists are partial.
@@ -137,8 +137,7 @@ document of the anchor holding it.
 home one segment under the location, at `<path>/<dir>/`, a directory level the records do not need.
 A home under a Component's `docs/` is placed by attaching the register to the Component, per
 `design@model@a-component-carries-what-a-project-attaches`, with no location to name. This key is
-kept beside that attachment rather than replaced by it:
-`rejected@model@carrier-dir-replaced-by-components`.
+kept beside that attachment rather than replaced by it, for the homes the attachment cannot place.
 
 **Relies on:**
 
@@ -157,8 +156,6 @@ row is not in its list, so nothing acts on it and its consequences are never rep
 the tree. An extension's tables follow the same rule, per
 `design@model@an-extension-claims-its-manifest-tables`: its complaints are phase-1 findings, and a
 run that holds one stops before the extension reads anything.
-
-The design this decision did not keep: `rejected@model@refusing-a-wrong-declaration`.
 
 ### An entry's frontmatter is a small subset, refused loudly outside it `##frontmatter-subset`
 
@@ -221,7 +218,7 @@ to express without anything of the project compiled in. Adding a subject is crea
 not a manifest edit, and moving the home is one manifest edit, the property
 `design@check@deepest-anchor-wins` buys for every anchor. A location declared per subject costs a manifest row
 per subject. The rival that makes each subdirectory of a location an anchor, with no Directory
-register, is `rejected@model@subdirectory-anchors-location`.
+register, gives a subject no reference of its own and no generated listing of the subjects.
 
 **Relies on:**
 

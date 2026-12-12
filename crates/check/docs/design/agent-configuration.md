@@ -136,8 +136,7 @@ tip's checker where the manifest that commit holds declares the glob, per
 
 The copies hold the shipped text as an installing project reads it: the fragments inlined, the
 placeholders filled, the `%%` comment lines removed. The rival, the level applied to the source of
-the shipped text with its `%%` comments exempt, is
-`rejected@check@citation-free-entries-over-the-source`: it would render the source as the build
+the shipped text with its `%%` comments exempt, would render the source as the build
 does, and exempt a syntax this repository's source alone holds, in a checker whose rules are the
 same in every tree, per `design@check@the-regime-has-no-opt-out`. The reason of
 `design@check@installed-files-outside-the-walk` keeps every other rule, since the copies are read
@@ -159,8 +158,8 @@ is the prefix `knowledge-architect-` among the skill directories, the agent file
 files of `.claude/`, and the directory .claude/knowledge-architect/. A project's own skill takes a name of
 its own, so ownership is decided by a name, with no record and no history: a renamed skill shows as the old
 file to remove and the new one missing; one install repairs both, and the removal awaits staging like any
-deletion, which the check names until it is staged. The rival, a record of installed files, is
-`rejected@check@install-record-file`.
+deletion, which the check names until it is staged. The rival, a record of installed files, is one
+more committed file, which can itself be edited.
 
 The install edits nothing outside the namespace. A change a project needs to an installed skill belongs in a
 skill of its own, per `design@agent-skills@overlay-by-separate-skills`.

@@ -261,7 +261,7 @@ The rivals lost:
 - **An intermediate Component that is a crate whose nested Components are its modules.** Its crate
   root holds Rust code, a public interface, a dependency list and a version, which an
   intermediate Component, holding no Rust code, excludes; and every dependency of one nested Component reaches every consumer of the
-  crate, the fact `rejected@knowledge-architect@git-module-made-public` lost on. An intermediate
+  crate. An intermediate
   Component without Rust code over it, which no goal ranks: the owner's ranking.
 
 ### The installed text states no occasion on which an intermediate Component is created `##no-installed-rule-on-when-an-intermediate-component-exists`

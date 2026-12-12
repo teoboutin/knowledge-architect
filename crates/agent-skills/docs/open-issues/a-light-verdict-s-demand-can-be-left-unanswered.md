@@ -82,9 +82,9 @@ its own, each found by a review or not at all before it:
 
 - 2026-11-27-knowledge-architect-changelog-checks-slice-klarch-workflow, W2, knowledge-architect
   built from main at `v0.10.0-401-gedf879ce`: the search graded
-  `rejected@knowledge-architect@cargo-read-in-model` `constrains, respect`, and the slice put
-  Cargo's publish rule and its workspace search into the crate that entry keeps Cargo's formats out
-  of. The code-split scout and the decision-record reviewer raised the point; only the transcript
+  the `rejected` entry on Cargo read by a module of the model `constrains, respect`, and the slice
+  put Cargo's publish rule and its workspace search into the model, the crate that entry kept
+  Cargo's formats out of. The code-split scout and the decision-record reviewer raised the point; only the transcript
   reviewer, last, found that it had no outcome.
 - 2026-11-27-thaum-cost-parts-klarch-workflow, W6, in a project that pins the checker at `0.10.0`:
   a design head of the project, `constrains, respect`, one of 301 fit lines in the audit's commit

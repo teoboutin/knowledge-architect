@@ -40,8 +40,6 @@ once that splitting the directory would make sense, and that plans tend to break
 is designed before the other is implemented, which one directory keeps in one view. The reference
 grammar names the anchor, so a later split adds anchors and rewrites no citation.
 
-The design this decision did not keep: `rejected@model@plans-directory-per-component`.
-
 ### The plans directory holds its README and two homes, specs/ and milestones/, and nothing else `##plans-split-dirs`
 
 A spec is one directory under specs/, and a milestone one directory under milestones/, per
@@ -96,9 +94,8 @@ search reads, not inside it, per `design@agent-skills@discussion-record-apart`, 
 lines of its searches and the transcripts of its design discussions are kept beside the document they
 record, per `design@agent-skills@plan-commits-the-generated-lines` and
 `design@agent-skills@committed-transcript`. A spec as one file could hold none of them
-beside it without a second home for each, of a kind no register has: that rival is
-`rejected@model@spec-as-one-file`. The layout is a file format every adopting project writes, so a
-change to it is a Migration entry of the checker's changelog.
+beside it without a second home for each, of a kind no register has. The layout is a file format every
+adopting project writes, so a change to it is a Migration entry of the checker's changelog.
 
 **Relies on:**
 
@@ -122,7 +119,6 @@ the sections its documents owe are compiled in, per `design@check@plan-document-
 spec departs the same ways, with four item registers. Extending the generic shape to admit them
 breaks that head, or holds each departure as a condition on a register's name inside a shape a
 project declares, which then changes whenever the planning skill changes what a plan document holds.
-That rival is `rejected@model@plans-on-the-directory-shape`.
 
 **Relies on:**
 
@@ -181,17 +177,6 @@ between plans that matters while few plans are open at once.
 
 The design this decision did not keep: `rejected@model@cross-plan-item-citation`.
 
-### Item registers are the plan's own register shape, `Section`, whose home is the plan's documents `##items-as-section-registers`
-
-The four item registers have the shape `Section`: each names its level-two section, its entries
-sit at level three, and its home is the `README.md` and the `deliberation.md` of each plan document
-of the plan anchor's directory, which the plan shape's homes already judge, so a `Section` register
-owes no home of its own in phase 2, no index and no walk check. A harvested slice's documents count
-for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. The kind is read from
-the level-two heading in force above an item, out of the heading records the scanner makes. Four
-ordinary heading registers at one home would each claim the same file, and only the first would
-define anything.
-
 ### The item registers are built in, and carried by the plan anchors alone `##item-registers-built-in`
 
 Like `spec` and `milestone`, the item registers are the tool's, because their storage is the plan
@@ -226,7 +211,10 @@ a choice no goal ranks, and the owner's ranking.
 The milestone is the anchor of every file under its directory, its slices' included, so it owns
 their items, per `design@model@an-entity-belongs-to-its-anchor`, and its slices and itself share one
 namespace of items, which the duplicate check reads whole, and the citation forms through the
-milestone need no slice anchor. The rival is `rejected@model@slice-directory-as-an-anchor`.
+milestone need no slice anchor. The rival, a slice's directory as an anchor of its own, would take
+a slice's items out of the milestone's namespace and its citation forms, and put a slice's name in
+the anchor position, where two milestones' slices of one name collide, per
+`design@model@a-placed-name-reads-as-nothing-else`.
 
 **Relies on:**
 

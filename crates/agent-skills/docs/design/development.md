@@ -32,8 +32,8 @@ tests through its public API, as a dependent would, per
 `path@agent-skills@fragments/default-code-shape.md`, hosted by the development skill and the
 code-shape reviewer, per `design@agent-skills@shared-text-fragment`, so the reviewer applies the
 standard it reads. A departure the review reports in
-code a change writes is restructured or argued in a comment at the code; which lines the shape
-binds is `design@agent-skills@shape-binds-the-lines-a-change-writes`.
+code a change writes is restructured or argued in a comment at the code; in a unit the change
+edits, the shape binds only the lines the change writes.
 
 `goal@the-workflow-leads-to-better-code` has what the workflow says about code
 aim at code of better quality, and states no property of it, since a property is a mechanism and no
@@ -50,20 +50,6 @@ the retrospective asks whether a rule about code proved too hard or too strict, 
 `goal@the-workflow-improves-through-real-use`. The nearest rival, a definition
 of quality fixed as a rule every unit must meet, leaves a session whose code the definition fits
 badly no move but to break the rule or to act against the code's interest.
-
-### The default shape of code binds the lines a change writes, not every unit the change touches `##shape-binds-the-lines-a-change-writes`
-
-The default shape of `design@agent-skills@default-code-shape` binds the lines a change writes: in a
-unit the change edits, only the lines the change writes are weighed.
-
-The nearest rival, the shape weighed over the whole unit a change touches, would leave a one-line
-fix in a long function only two moves, both against the change's interest: restructuring the
-function, which nobody asked for, or arguing at the code a departure the writer has no argument
-for.
-
-**Relies on:**
-
-- `design@agent-skills@default-code-shape`
 
 ### One responsibility per unit is read as one reason to change, a test a finding can apply `##one-responsibility-read-as-one-reason-to-change`
 
@@ -217,8 +203,7 @@ meets the rest is its own, per `principle@ask-by-reliance`.
 The review relies on the lints there, which makes them an ask, per `principle@ask-by-reliance`,
 held on this head's argument; how they are turned into failures is
 `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. The rival, the ask on every
-published crate, `rejected@agent-skills@documentation-lints-asked-of-every-published-crate`, fails
-that principle: the question on what a documentation leaves out reads the
+published crate, fails that principle: the question on what a documentation leaves out reads the
 consumer interface alone, per
 `design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, so with the
 defining crates of re-exported items covered, no instruction of the installed text and no tool

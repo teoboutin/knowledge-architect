@@ -61,8 +61,8 @@ whose need is a contradiction is left two moves: report it to this repository, o
 and the overlay rule with it. That threatens `goal@every-target-project-can-adopt-it`.
 This repository's own three supersessions stand against the agent-configuration skill's "never
 contradicts it" as written, which the first run of the agentic-workflow axis reported. The
-retrospective asks about the need at every session, per
-`design@agent-skills@retrospective-asks-about-installed-edits`.
+retrospective asks about the need at every session, by a standing question of
+`skill@knowledge-architect-retrospective@what-it-examines`.
 
 ### What would close it
 

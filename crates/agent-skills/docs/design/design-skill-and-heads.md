@@ -348,7 +348,8 @@ one Component both hold mixes the history of a design kept with that of one not 
 `goal@records-reach-their-reader`, under which a session changing a recorded item can list what to
 read again. The rival that checks only the slug of a thread's decision lost: a head written from no
 thread meets the same collision. The refusal stays inside the Component: a slug unique across the
-whole project is `rejected@model@project-wide-unique-slug`.
+whole project would make every Component's vocabulary global, so that two Components could not
+each decide something they call by the same word.
 
 ### A head holds one decision: a rule's exception, parameter and delivery join its head, and any other choice joins it unless the argument that defeats its nearest rival needs a premise of its own `##one-decision-per-head`
 

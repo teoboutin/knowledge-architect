@@ -95,8 +95,8 @@ pub struct ChangelogRequest {
 /// entries by the categories and the unclassed versions its own preamble states, per
 /// `design@query@changelog-places-each-crate-by-its-own-preamble`; and prints the
 /// sections of the range in the layout of an assembled changelog with no generated header, the
-/// named package first under each category, then the others by package name, per
-/// `design@query@consumer-crate-order`. A version none of them holds an entry of is not printed.
+/// named package first under each category, then the others by package name. A version none of
+/// them holds an entry of is not printed.
 /// Where nothing is printed and nothing is listed below, a line says the range holds no entry;
 /// where nothing is printed and something is listed, a line says nothing of the range is printed.
 ///
@@ -197,8 +197,8 @@ fn output(assembled: &Assembled) -> (String, u8) {
 
 /// The packages of the graph `packages` that a request selects, per
 /// `design@query@changelog-selects-by-repository`, in the order of the output: the named package
-/// first, then the others by package name, per `design@query@consumer-crate-order`, each once; each
-/// in its newest version, as the comment below says why.
+/// first, then the others by package name, each once; each in its newest version, as the comment
+/// below says why.
 fn select<'m>(
     packages: &'m [MetadataPackage],
     named: &str,
@@ -224,6 +224,11 @@ fn select<'m>(
              that `cargo metadata` lists in the project, as its `Cargo.toml` depends on it"
         )
     };
+    // The named package first, then the others by package name: no file a consumer receives
+    // states the publisher's order of the Components, which the assembled file follows, per
+    // `design@model@assembled-crates-in-the-manifest-s-order`. The rival, each crate's preamble
+    // stating the project's crates in the manifest's order, changes the preamble every changelog
+    // crate holds and its check, for an order that changes no entry a pin move reads.
     let first = *newest.get(named).ok_or_else(|| absent(named))?;
     let mut out = vec![first];
     let mut take = |package: &'m MetadataPackage| {

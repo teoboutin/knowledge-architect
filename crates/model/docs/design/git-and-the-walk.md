@@ -89,7 +89,7 @@ that level would hold findings that no edit of the project's own text removes. A
 is matched against the walked files and against the installed markdown copies git lists, which the
 walk leaves out, per `design@check@installed-files-outside-the-walk`, since the level `entries`
 reads the installed copies, per `design@check@installed-copies-read-at-the-level-entries`, and not
-their source, `rejected@check@citation-free-entries-over-the-source`. A generated file is in
+their source. A generated file is in
 neither set, so no glob matches it: its findings are its sources'. The resolved table is
 `Manifest::citation_free`, and the library's `declared` module names `CitationFree`, `Glob` and
 `Level`.
