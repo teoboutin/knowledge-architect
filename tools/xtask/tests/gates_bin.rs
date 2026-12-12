@@ -82,8 +82,20 @@ fn with_history(project: &Path, origin_at: &str) {
         String::from_utf8_lossy(&out.stdout).trim().to_string()
     };
     git(&["init", "-q"]);
-    git(&["config", "user.name", "fixture"]);
-    git(&["config", "user.email", "fixture@example.invalid"]);
+    // The repository's own configuration sets each setting of the machine's that would reach the
+    // run, per `issue@check@the-tests-read-the-machine-s-git-configuration`: `core.ignoreStat`
+    // among them, under which every tracked file reads as hidden to the clean gate.
+    let hooks = project.join(".git").join("no-hooks");
+    for (key, value) in [
+        ("user.name", "fixture"),
+        ("user.email", "fixture@example.invalid"),
+        ("commit.gpgsign", "false"),
+        ("core.hooksPath", hooks.to_str().expect("a UTF-8 path")),
+        ("core.autocrlf", "false"),
+        ("core.ignoreStat", "false"),
+    ] {
+        git(&["config", key, value]);
+    }
     std::fs::write(project.join(".gitignore"), "bin/\ntarget/\nstdout.txt\n")
         .expect("the ignore file");
     git(&["add", "-A"]);
@@ -188,7 +200,7 @@ fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     );
 }
 
-// The claim, per the doc comment of `Gate::envs`: a gate's own variable replaces one of the same
+// The claim, per the doc comment of `Check::Command`'s `envs`: a gate's own variable replaces one of the same
 // name the caller exported, so an exported `CARGO_ENCODED_RUSTDOCFLAGS` cannot drop the doc gate's
 // deny, per `design@gates@doc-gate-denial`; a gate that sets no such variable inherits the export.
 // Mutation check: in `run_captured` of `path@gates@src/process.rs`,
@@ -312,7 +324,8 @@ fn ci_reaches_every_gate() {
 }
 
 // The claim: under `--merge-ready`, a HEAD that does not contain origin/main fails the
-// `rebased` gate, and one that does passes it. Mutation check: inverting the ancestry arguments
+// `rebased` gate, and one that does passes it, and a fresh history with nothing uncommitted passes
+// `clean`. Mutation check: inverting the ancestry arguments
 // passes the unrebased case and fails the rebased one.
 #[test]
 fn merge_ready_fails_a_branch_main_has_moved_past() {
@@ -337,6 +350,8 @@ fn merge_ready_fails_a_branch_main_has_moved_past() {
 }
 
 // The claim: without `--merge-ready` neither merge check runs, on a branch that fails both.
+// Mutation check: `|| true` added to the filter of `selected` in `path@gates@src/gates.rs`;
+// caught.
 #[test]
 fn without_merge_ready_no_merge_check_runs() {
     let scratch = fake_project("nomerge");
@@ -354,12 +369,12 @@ fn without_merge_ready_no_merge_check_runs() {
 // The claim: under `--merge-ready`, an untracked file no ignore rule covers, a modified tracked
 // file, and an edit hidden by an assume-unchanged mark each fail the `clean` gate, whose extract
 // names the path; the gates after it still run. Mutation check: in `clean_tree` of
-// `path@gates@src/gates.rs`, the hidden entries replaced by an empty list passes the hidden case.
+// `path@gates@src/clean.rs`, the hidden entries replaced by an empty list passes the hidden case.
 #[test]
 fn merge_ready_fails_a_tree_that_holds_what_head_does_not() {
     for (case, prepare) in [
         ("untracked", "untracked.rs"),
-        ("modified", ".gitignore"),
+        ("modified", "knowledge-architect.toml"),
         ("hidden", "knowledge-architect.toml"),
     ] {
         let scratch = fake_project(case);
@@ -385,9 +400,24 @@ fn merge_ready_fails_a_tree_that_holds_what_head_does_not() {
     }
 }
 
+// The claim: under `--full`, a failing `clean`, which streams nothing, prints its output once it
+// completes, and its extract, so each path shows twice. Mutation check: in `run` of
+// `path@gates@src/gates.rs`, the echo of the clean gate's output under `--full` guarded by
+// `args.full && false`; caught.
+#[test]
+fn full_prints_a_failing_clean_gate_s_output_and_its_extract() {
+    let scratch = fake_project("full-clean");
+    let project = scratch.path();
+    with_history(project, "base");
+    std::fs::write(project.join("untracked.rs"), "").expect("an untracked file");
+    let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready", "--full"], &[]);
+    assert!(!status.success(), "{stdout}");
+    assert_eq!(stdout.matches("  untracked.rs\n").count(), 2, "{stdout}");
+}
+
 // The claim: `--merge-ready` passes `--locked` to every gate that resolves dependencies, as
-// `--locked` does. Mutation check: in `run` of `path@gates@src/gates.rs`,
-// `args.locked || args.merge_ready` made `args.locked`; caught.
+// `--locked` does. Mutation check: in `locked` of `path@gates@src/gates.rs`,
+// `args.locked || args.merge_ready` made `args.locked || (args.merge_ready && false)`; caught.
 #[test]
 fn merge_ready_passes_locked() {
     let scratch = fake_project("merge-locked");
