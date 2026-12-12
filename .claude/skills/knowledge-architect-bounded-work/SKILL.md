@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-bounded-work
-description: MUST use once a design discussion on the bounded path of the design skill has converged, before the first edit of its work, and until that work is sent to review. Covers the task list that organises the work's tasks by activity before they are carried out, the load of each activity's skill when its tasks start, the admission of the premortem's acceptance criteria and the judgement of its causes at the end of the work, and the check of every act the work owes before its review. Not for the discussion and the class of the work, which the design skill covers, nor for carrying out a plan document, which the plan-execution skill covers.
+description: MUST use once a design discussion on the bounded path of the design skill has converged, before the first edit of its work, and until that work is sent to review. Covers the task list that organises the work's tasks by activity before they are carried out, the load of each activity's skill when its tasks start, the admission of the premortem's acceptance criteria and, at the end of the work, the judgement of its causes by the decision-recording skill's section on them, and the check of every act the work owes before its review. Not for the discussion and the class of the work, which the design skill covers, nor for carrying out a plan document, which the plan-execution skill covers.
 ---
 
 # Carrying bounded work
@@ -49,8 +49,8 @@ change, such as a changelog entry or a generated file, copied in from its root `
   change applies it as a test. No criterion is put to the owner.
 - **At the end of the work, in the commit that records the decision, each surviving cause is
   judged on its wording then, and its outcome recorded**, a tripwire written or the condition that
-  drops the cause, as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, read in
-  the decision-recording group.
+  drops the cause, as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, read
+  again whole at the decision-recording group's second appearance, at the end of the task list.
 
 The four conditions of the standard:
 

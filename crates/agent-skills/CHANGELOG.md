@@ -15,10 +15,10 @@ Versions with no category and no class: 0.1.0.
   branch's commits: the record in the commit message, each premortem cause with its outcome, and
   the claims of each commit message. The partition of a design discussion's decisions runs before
   the first of their heads is written, on the bounded path into the draft of the commit message,
-  where it ran when the commit message was written. The new skill, not the design skill, admits the bounded path's
-  acceptance criteria and judges its causes. The decision-recording skill is loaded before a write
-  into a design home, the principles home or a rejected home, and no longer when a decision is
-  made.
+  where it ran when the commit message was written. The new skill, not the design skill, admits the
+  bounded path's acceptance criteria, and the decision-recording skill's section on a premortem's
+  tripwires judges its causes. The decision-recording skill is loaded before a write into a design
+  home, the principles home or a rejected home, and no longer when a decision is made.
 - Migration, patch: knowledge-architect asks every target project that its machines run git 2.40
   or newer, as the setup skill's section "What knowledge-architect asks of a project" lists, since
   the primer folds a repair into an earlier commit by `history squash-scattered --fixups`, and the

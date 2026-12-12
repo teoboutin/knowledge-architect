@@ -343,10 +343,10 @@
   branch's commits: the record in the commit message, each premortem cause with its outcome, and
   the claims of each commit message. The partition of a design discussion's decisions runs before
   the first of their heads is written, on the bounded path into the draft of the commit message,
-  where it ran when the commit message was written. The new skill, not the design skill, admits the bounded path's
-  acceptance criteria and judges its causes. The decision-recording skill is loaded before a write
-  into a design home, the principles home or a rejected home, and no longer when a decision is
-  made.
+  where it ran when the commit message was written. The new skill, not the design skill, admits the
+  bounded path's acceptance criteria, and the decision-recording skill's section on a premortem's
+  tripwires judges its causes. The decision-recording skill is loaded before a write into a design
+  home, the principles home or a rejected home, and no longer when a decision is made.
 - patch: a Migration entry that names an audit, an axis of the project audit or the
   review of the whole goal set, keeps a change on the design skill's bounded path: the pin move
   answers it by the issue the setup skill opens, unless a gate fails or an installed instruction

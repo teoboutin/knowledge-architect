@@ -1185,6 +1185,10 @@ tell, before choosing, whether the work's first commit changes what the per-comm
 ### The partition step run when the record of a design discussion's deliberation is written, on the bounded path at the commit `##partition-run-when-the-record-is-written`
 
 `live`. On the bounded path the heads are written before the commit that completes the record, so
-the writer of each head has no groups to apply when it writes; the step reads the rivals the
-discussion argued, which the session holds from convergence, so it runs before the first head, per
-`design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`.
+the writer of each head has no groups to apply when it writes.
+
+### A text that judges a premortem's cause hosting the first fragment of the tripwire standard alone `##a-text-that-judges-a-cause-hosts-the-admission-alone`
+
+`live`. Judging a cause applies the second fragment's rules on a doubt, which keeps a cause with a
+short horizon, and on a slip, which is no firing; a text holding the four conditions alone leaves
+the session to judge without them.
