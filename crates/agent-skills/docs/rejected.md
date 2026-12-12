@@ -228,7 +228,7 @@ better.
 
 ### A head citing every ruling of the owner as its ground `##head-cites-every-owner-ruling`
 
-`live`. An audit of the heads added or rewritten in the week entry test 4 was added, up to commit
+`live`. An audit of the heads added or rewritten in the week an entry test of the owner's intent was added, up to commit
 eee5176f, found about two in five of their citations of the owner to be an approval of the agent's
 position, often a batch word, which made an approved default read as the owner's intent, and the
 citation, deleted, took no argument with it. The figure is re-taken by a fresh read-only audit of

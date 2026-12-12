@@ -337,8 +337,10 @@ entity the project defines under the candidate, per `design@query@id-lookup-comm
 to its reader the rule on which collision refuses an id. For such a slug the rule is that a design
 entry or a `rejected` entry of the same Component refuses it, whatever the decision's origin, a
 thread of a design discussion or none. The text is the writing procedure's fragment,
-`path@agent-skills@fragments/head-writing.md`, and `design@query@id-lookup-command` restates the
-rule as the first use it gives `id`, so the rule has two sites and earns its head by entry test 2.
+`path@agent-skills@fragments/head-writing.md`, which `design@query@id-lookup-command` restates as
+the first use it gives `id`; a restatement is no site of entry test 2, so whether the rule earns its
+head is judged by the second judging pass that
+`issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` plans.
 
 The nearest rival refuses only a slug the design home already holds, as the uniqueness of an id in
 its home and the checker's duplicates, keyed on the kind, do. It lost: an entry moves between the

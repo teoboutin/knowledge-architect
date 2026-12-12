@@ -16,7 +16,7 @@ question is whether **a shape lost to an argument**.
 | withdrawn with no defeating reason | the deliberation only. It carries no argument a later reader could test. |
 | superseded, when the absorbing thread carries its shape whole | the deliberation only |
 | superseded, when a distinct shape lost | judged by the tests below, as a ruled-out thread |
-| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits, and which cites the entry |
+| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry; where one instruction forbids it, the line beside that instruction names the design and its reason instead |
 | a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
 **A design earns an entry only if at least one of these holds:**
@@ -89,7 +89,7 @@ must not describe as rejected a design the project now has.
 **An entry also leaves when it fails every recording test**, removed by the session, which lists
 each removal in its "Decided" section. The owner rules the removal of an entry that carries a
 ranking or a report its text attributes to the owner, and of one where the only question is whether
-the doubt of test 3 still holds. A removal loses nothing: the entry stays in the history, where
+the doubt of test 3 still holds. A removal loses no text: the entry stays in the history, where
 `git log -G'<slug>'` finds it. **It also leaves when no design head or principle cites it any
 longer and no head of absence is written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,

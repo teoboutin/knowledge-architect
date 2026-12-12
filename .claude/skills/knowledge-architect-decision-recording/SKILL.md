@@ -140,26 +140,28 @@ records dozens per unit of work stops being readable and stops being ranked.
    policy that no code and no text of the project states. An instruction that forbids an act is a
    text that states it, and is counted as a site like any other. For a decision about agent-facing
    text, a skill, an agent or a `CLAUDE.md`, each text that states the instruction is one site,
-   other than the decision's own: a decision stated by one text has one site, and its reason lives
-   in that text, beside the instruction. Another design head or principle is a site only where its
-   `**Relies on:**` list names the decision, since a reversal makes its argument be argued again; a
-   head that restates the decision's rule is no site but a second home of one decision, and a
+   other than the decision's own head: a decision stated by one text has one site, and its reason
+   lives in that text, beside the instruction. Another design head or principle is a site only where
+   its argument stands on the decision, since a reversal makes that argument be argued again; its
+   `**Relies on:**` list marks the reliance, and a reliance its body argues that the list leaves out
+   counts too, and gains its item. A head that restates the decision's rule is no site, and a
    reference alone makes none. A text that a plan document will write is no site until it is
    written;
 3. **its argument turns on the behaviour of something outside the project**: an external
    specification the project implements (a standard, a protocol, a rule set), or an external tool's
    behaviour, read in its documentation or measured; or
-4. **its argument rests on evidence that cost work to obtain**, such as a measurement, a prototype,
-   a survey of other projects or a failure observed in real use. Evidence costs work to obtain when
-   a session cannot obtain it again from the present tree by one command: a count or a search over
-   the tree is no such evidence; a measurement over runs or over a corpus the tree does not hold, a
-   prototype built for it, a survey, or a failure seen in real use is. A rewording of an
-   instruction earns no head by this test, whatever its evidence.
+4. **its nearest rival was refuted by evidence that cost work to obtain**, such as a measurement,
+   a prototype, a survey of other projects or a failure observed in real use. Evidence costs work to
+   obtain when a session cannot obtain it again from the present tree by one command: a count or a
+   search over the tree is no such evidence; a measurement over runs or over a corpus the tree does
+   not hold, a prototype built for it, a survey, or a failure seen in real use is. The evidence that
+   an instruction is needed at all, which every instruction about how an agent behaves carries,
+   earns no head by itself, and neither does a rewording of an instruction, whatever its evidence.
 
 **A head that passes none of these leaves its home**: its reason moves to a comment at the code or
 beside the instruction it explains, and the removal is listed in the turn's "Decided" section. The
 owner rules the removal of a head that carries a ranking or a report it attributes to the owner. A
-removal loses nothing: the entry stays in the history, where `git log -G'<slug>'` finds it.
+removal loses no text: the entry stays in the history, where `git log -G'<slug>'` finds it.
 
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
@@ -679,7 +681,7 @@ question is whether **a shape lost to an argument**.
 | withdrawn with no defeating reason | the deliberation only. It carries no argument a later reader could test. |
 | superseded, when the absorbing thread carries its shape whole | the deliberation only |
 | superseded, when a distinct shape lost | judged by the tests below, as a ruled-out thread |
-| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits, and which cites the entry |
+| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry; where one instruction forbids it, the line beside that instruction names the design and its reason instead |
 | a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
 **A design earns an entry only if at least one of these holds:**
@@ -750,7 +752,7 @@ must not describe as rejected a design the project now has.
 **An entry also leaves when it fails every recording test**, removed by the session, which lists
 each removal in its "Decided" section. The owner rules the removal of an entry that carries a
 ranking or a report its text attributes to the owner, and of one where the only question is whether
-the doubt of test 3 still holds. A removal loses nothing: the entry stays in the history, where
+the doubt of test 3 still holds. A removal loses no text: the entry stays in the history, where
 `git log -G'<slug>'` finds it. **It also leaves when no design head or principle cites it any
 longer and no head of absence is written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
