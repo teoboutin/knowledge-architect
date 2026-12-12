@@ -1202,3 +1202,10 @@ the writer of each head has no groups to apply when it writes.
 `live`. Judging a cause applies the second fragment's rules on a doubt, which keeps a cause with a
 short horizon, and on a slip, which is no firing; a text holding the four conditions alone leaves
 the session to judge without them.
+
+### The adversarial reviewer not told the operating conditions, the dispatcher alone sorting its failures `##reviewer-not-told-the-operating-conditions`
+
+`live`. A reviewer that does not know the writer's operating conditions reports, as findings,
+failures the writer's criteria exclude, and the next round raises them again, since the writer's
+instructions give them no repair. A doubt remains on the design kept: a reviewer told the operating
+conditions may stop attacking outside them, the one place a head drawn too narrowly shows.
