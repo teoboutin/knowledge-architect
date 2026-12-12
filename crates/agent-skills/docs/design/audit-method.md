@@ -315,15 +315,15 @@ content of a finding on the machine-local instruction file, which the agentic-wo
 each says only that the file was read and how many of its statements were repaired, per
 `design@agent-skills@committed-text-names-the-local-file`.
 
-The proposal is the owner's: "I think it might be a good thing for the audit report to be kept in
-history, committed somewhere (maybe docs/audit-reports) and deleted once acted upon, just like retro
-intake reports.", and so is its scope, every axis: "every axis for the report". A working file of
-the session is lost with its scratch directory, and the evidence of a pass, its drafts and their
-quoted texts, was needed after the pass, to classify its findings again as on old or new text. The
-nearest rival, the commit messages alone, keeps the outcomes and loses the evidence, and a commit
-that records rulings and changes no file is dropped by GitHub's rebase merge, as
-`design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file` measured. History grows
-by the report's size at each pass, and the tree by nothing once the file leaves.
+A working file of the session is lost with its scratch directory, and the evidence of a pass, its
+drafts and their quoted texts, was needed after a pass of the agentic-workflow axis, to classify its
+findings again as on old or new text. The nearest rival, the commit messages alone, keeps the
+outcomes and loses the evidence, and a commit that records rulings and changes no file is dropped by
+GitHub's rebase merge, as `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
+measured. History grows by the report's size at each pass, and the tree by nothing once the file
+leaves. The scope, every axis, over the agentic-workflow axis alone, whose pass is where the
+evidence was needed: the session ranked the evidence of every axis kept above the history's growth
+by one report per pass of the other axes, which no goal ranks.
 
 The design this decision did not keep: `rejected@agent-skills@commit-messages-as-audit-record`.
 
