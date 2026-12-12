@@ -465,4 +465,4 @@ Where a tool knowledge-architect ships, which the project does not maintain, fal
 work, the project may build the
 improvement as a tool of its own beside the shipped one, never a patch of the shipped one, and
 reports it in the workflow file of `skill@knowledge-architect-retrospective`. The project's own tool
-stays until the improvement ships.
+stays until the project moves its pin to a version that ships the improvement.

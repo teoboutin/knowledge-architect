@@ -501,9 +501,10 @@ Claims:
   directory).
 - `GIT_INDEX_FILE` set refuses the question (`path@git@tests/worktree_refusal.rs`).
 - An entry carrying both marks is tagged `s` and listed (the test of a scratch repository).
-- Every new test over a scratch repository or a fake project reads none of the machine's git
-  configuration, as `issue@check@the-tests-read-the-machine-s-git-configuration` asks of a test
-  that builds a repository.
+- Every new test over a scratch repository or a fake project sets, in the repository's own
+  configuration, each setting of the machine's that would reach it, `core.ignoreStat` among them,
+  as `issue@check@the-tests-read-the-machine-s-git-configuration` asks of a test that builds a
+  repository.
 - Its doc comment's `# Errors` states the error of an entry with no tag as the library's own, not
   git's reason, and its account of the tags says `s` for an entry carrying both marks.
 
