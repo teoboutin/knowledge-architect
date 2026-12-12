@@ -35,11 +35,11 @@ pub(super) const TITLES_FILE: &str = "titles.md";
 /// The issue subsection that holds its trigger, at level three.
 const TRIGGER: &str = "Trigger";
 /// The issue subsections that hold its re-entry point, at level three, in any case; the phrase a
-/// paragraph that holds it otherwise names, in lower case; and the label that opens such a
-/// paragraph, which the listing drops, since it writes its own.
+/// paragraph that holds it otherwise names, in lower case; and the words of the labels that open
+/// such a paragraph, before their colon, which the listing drops, since it writes its own.
 const RE_ENTRY: [&str; 2] = ["Re-entry", "Re-entry point"];
 const RE_ENTRY_PHRASE: &str = "re-entry point";
-const RE_ENTRY_PARAGRAPH: &str = "Re-entry point:";
+const RE_ENTRY_LABELS: [&str; 2] = ["The re-entry point", "Re-entry point"];
 /// The opening of a tripwire's firing clause.
 const FIRES_WHEN: &str = "**Fires when:**";
 
@@ -240,25 +240,47 @@ pub(super) fn subsection(body: &str, names: &[&str]) -> Option<String> {
     (!text.is_empty()).then(|| text.join(" "))
 }
 
-/// An issue's re-entry point stated in a paragraph rather than a subsection: the first paragraph
-/// outside a fenced block whose text, its bold marks removed, names a re-entry point in any case,
-/// its lines joined by one space, an opening `Re-entry point:` dropped. The issue entry prescribes
-/// no form for it, and the issues state it as `Re-entry point:`, `The re-entry point:`,
-/// `**The re-entry point**:` or `Its re-entry point is` in the middle of a paragraph, so the
-/// phrase is read wherever it stands; a paragraph that names the phrase in passing is read too,
-/// which costs a line of the listing where a missed point would cost an unread issue.
+/// An issue's re-entry point stated in a paragraph rather than a subsection, outside a fenced
+/// block, its lines joined by one space: the first paragraph that opens with a label that
+/// `label_dropped` reads, without it; or else the first whose text, its bold marks removed, names a
+/// re-entry point in any case. The issue entry prescribes no form for it, and the issues state it
+/// as `Re-entry point:`, `The re-entry point:`, `**Re-entry point:**`, `**The re-entry point**:`
+/// or `Its re-entry point is` in the middle of a paragraph. A labelled paragraph comes first,
+/// since a summary can name the phrase in passing before it; the fallback reads the phrase
+/// wherever it stands, which costs a line of the listing where a missed point would cost an
+/// unread issue.
 pub(super) fn re_entry_paragraph(body: &str) -> Option<String> {
-    let found = paragraphs(&marked(body))
-        .into_iter()
-        .find(|p| p.replace("**", "").to_lowercase().contains(RE_ENTRY_PHRASE))?;
-    let opened = match found.get(..RE_ENTRY_PARAGRAPH.len()) {
-        Some(label) if label.eq_ignore_ascii_case(RE_ENTRY_PARAGRAPH) => {
-            &found[RE_ENTRY_PARAGRAPH.len()..]
-        }
-        _ => found.as_str(),
+    let found = paragraphs(&marked(body));
+    let text = match found.iter().find_map(|p| label_dropped(p)) {
+        Some(labelled) => labelled.trim().to_string(),
+        None => found
+            .into_iter()
+            .find(|p| p.replace("**", "").to_lowercase().contains(RE_ENTRY_PHRASE))?,
     };
-    let text = opened.trim().to_string();
     (!text.is_empty()).then_some(text)
+}
+
+/// `paragraph` after its opening label, where it opens with one of `RE_ENTRY_LABELS`, in any case,
+/// then a colon, the whole label bold or not: `Re-entry point:`, `**Re-entry point:**` or
+/// `**Re-entry point**:`; `None` where it opens with none.
+fn label_dropped(paragraph: &str) -> Option<&str> {
+    let (bold, rest) = match paragraph.strip_prefix("**") {
+        Some(rest) => (true, rest),
+        None => (false, paragraph),
+    };
+    RE_ENTRY_LABELS.iter().find_map(|label| {
+        let after = rest
+            .get(..label.len())
+            .filter(|words| words.eq_ignore_ascii_case(label))
+            .map(|_| &rest[label.len()..])?;
+        if bold {
+            after
+                .strip_prefix(":**")
+                .or_else(|| after.strip_prefix("**:"))
+        } else {
+            after.strip_prefix(':')
+        }
+    })
 }
 
 /// A tripwire's firing clause: from the line that opens with `**Fires when:**`, outside a fenced

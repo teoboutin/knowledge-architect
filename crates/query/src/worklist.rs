@@ -101,8 +101,10 @@ pub enum WorklistMode {
     /// that `Write`, given the same seeds, planned files and Components, selects, each with the
     /// numbers of the seeds that select it; and it lists every other entry, an issue with its
     /// trigger, from a `### Trigger` subsection, and its re-entry point, from a `### Re-entry` or
-    /// `### Re-entry point` subsection or else from the first paragraph that names a re-entry
-    /// point, in any case, and a tripwire with its firing clause, the text after `**Fires when:**`
+    /// `### Re-entry point` subsection, or else from the first paragraph that opens with
+    /// `Re-entry point:` or `The re-entry point:`, bold or not, the label dropped, or else from the
+    /// first paragraph that names a re-entry point, in any case, and a tripwire with its firing
+    /// clause, the text after `**Fires when:**`
     /// up to the entry's next bold label; both lists by search unit. A goal is listed as a seed
     /// alone. A planned file that is the project's root is listed as `.`.
     Titles {

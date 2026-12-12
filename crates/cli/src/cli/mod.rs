@@ -251,9 +251,11 @@ pub struct WorklistArgs {
     /// lists the entries `--out` would select from the same `--seed`, `--seeds-from`, `--planned`
     /// and `--component`, each with the numbers of the seeds that select it; and it lists every
     /// other entry, an issue with its trigger, from a `### Trigger` subsection, and its re-entry
-    /// point, from a `### Re-entry` or `### Re-entry point` subsection or else from the first
-    /// paragraph that names a re-entry point, in any case, and a tripwire with its firing clause,
-    /// up to the entry's next bold label; both lists by search unit.
+    /// point, from a `### Re-entry` or `### Re-entry point` subsection, or else from the first
+    /// paragraph that opens with `Re-entry point:` or `The re-entry point:`, bold or not, the label
+    /// dropped, or else from the first paragraph that names a re-entry point, in any case, and a
+    /// tripwire with its firing clause, up to the entry's next bold label; both lists by search
+    /// unit.
     #[arg(long, value_name = "DIR", conflicts_with_all = ["verify", "left_out"])]
     pub titles: Option<std::path::PathBuf>,
     /// Print the left-out list of the search whose work list `--out` wrote into DIR: every entry
