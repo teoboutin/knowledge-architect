@@ -65,8 +65,10 @@ ends "the moment, the merge rather than the start of the crate's work, is the se
 which no goal ranks, and the owner approved it", an approval named in a head.
 
 `design@agent-skills@workflow-axis-lenses` holds the defect in forms the grep above misses: "The
-shape is the owner's: the owner judged …", "which the owner judged error prone", "The owner proposed
-it" and "is the owner's choice". On 2026-12-12 a read-only survey, which joined wrapped lines and
+shape is the owner's: the owner judged …", "which the owner judged error prone", "The owner raised
+it, judging …", "The owner proposed it, holding it quite important", the last words the owner's own,
+"on the owner's word … as the owner's opinion", "is the owner's choice", and the ranking of a count
+per lens over a total budget, which states no cost the owner weighed. On 2026-12-12 a read-only survey, which joined wrapped lines and
 widened the phrases to the verbs and nouns an attribution takes, graded about 270 items in scope
 across the design, `rejected` and tripwire homes and the issue entries of every anchor, among them
 15 whose record names no rival or no reason, so that each is a question to the owner. The count is

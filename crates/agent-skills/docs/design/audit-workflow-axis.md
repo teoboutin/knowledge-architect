@@ -61,9 +61,9 @@ or narrowing its scope lost on the fifth pass of the axis on this repository: th
 session confirmed 37 of its 38 findings, each lens with more than one agent produced findings no
 other agent of that lens reported, and 14 of the 15 findings of two readings, L3's class, were
 confirmed, the session rejecting one, while 9 of the 15 sat on text written for the axis itself. The plan document of that work holds the
-measurement, and `git log --diff-filter=D --name-only -- docs/plans/` finds it. The count per lens
-rather than a total budget keeps the share of each lens with the session, where a total budget
-leaves that share to the script to dispatch. The table lives in the script, since the agents' entries written by
+measurement, and `git log --diff-filter=D --name-only -- docs/plans/` finds it. A count per lens
+over a total budget: the owner ranked, with a hedge, the session setting the share of each lens
+above the script dispatching a total, which no goal ranks. The table lives in the script, since the agents' entries written by
 hand were a run's largest input and the source of its slips, which the owner judged error
 prone. A fixed count stated in the installed text, for the session to apply by its judgement,
 would be a structure another instruction needs to vary, against

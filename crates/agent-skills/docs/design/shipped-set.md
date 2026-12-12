@@ -82,8 +82,7 @@ but the planning skill and the skill that carries bounded work for the first fra
 tripwire standard, the one exception
 `design@agent-skills@tripwire-admission-test` argues. `FRAGMENT_HOSTS` in
 `path@agent-skills@src/lib.rs` holds each fragment's hosts, which its tests read, and who decides
-them is `design@agent-skills@host-lists-are-the-session-s`. Each head that decides a fragment's
-content cites this head; any other fragment is one by this rule alone.
+them is `design@agent-skills@host-lists-are-the-session-s`.
 
 Two activities that need the same block can receive it written in each text, through a pointer to
 one home, as a file the build copies, a fragment or a snippet, or through a harness hook. Written
