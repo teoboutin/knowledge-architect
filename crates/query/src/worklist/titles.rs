@@ -242,22 +242,32 @@ pub(super) fn subsection(body: &str, names: &[&str]) -> Option<String> {
 
 /// An issue's re-entry point stated in a paragraph rather than a subsection, outside a fenced
 /// block, its lines joined by one space: the first paragraph that opens with a label that
-/// `label_dropped` reads, without it; or else the first whose text, its bold marks removed, names a
-/// re-entry point in any case. The issue entry prescribes no form for it, and the issues state it
-/// as `Re-entry point:`, `The re-entry point:`, `**Re-entry point:**`, `**The re-entry point**:`
-/// or `Its re-entry point is` in the middle of a paragraph. A labelled paragraph comes first,
-/// since a summary can name the phrase in passing before it; the fallback reads the phrase
-/// wherever it stands, which costs a line of the listing where a missed point would cost an
-/// unread issue.
+/// `label_dropped` reads, without it, or the paragraph after it where the label stands alone, as
+/// before a list; or else the first whose text, its bold marks removed, names a re-entry point in
+/// any case. The issue entry prescribes no form for it, and the issues state it as
+/// `Re-entry point:`, `The re-entry point:`, `**Re-entry point:**`, `**The re-entry point**:` or
+/// `Its re-entry point is` in the middle of a paragraph. A labelled paragraph comes first, since a
+/// summary can name the phrase in passing before it; the fallback reads the phrase wherever it
+/// stands, which costs a line of the listing where a missed point would cost an unread issue. A
+/// paragraph is read as `marked` reads the body, so a label inside a block `marked` takes for prose
+/// is read as one, per
+/// `issue@query@the-title-listing-reads-indented-code-html-blocks-and-a-mismatched-fence-as-prose`.
 pub(super) fn re_entry_paragraph(body: &str) -> Option<String> {
     let found = paragraphs(&marked(body));
-    let text = match found.iter().find_map(|p| label_dropped(p)) {
-        Some(labelled) => labelled.trim().to_string(),
+    let labelled = found
+        .iter()
+        .enumerate()
+        .find_map(|(n, p)| label_dropped(p).map(|rest| (n, rest.trim())));
+    let text = match labelled {
+        Some((n, "")) => found.get(n + 1)?.clone(),
+        Some((_, rest)) => rest.to_string(),
         None => found
             .into_iter()
             .find(|p| p.replace("**", "").to_lowercase().contains(RE_ENTRY_PHRASE))?,
     };
-    (!text.is_empty()).then_some(text)
+    // Never empty: `paragraphs` keeps no empty paragraph, and a labelled one with nothing after its
+    // label gives the next paragraph.
+    Some(text)
 }
 
 /// `paragraph` after its opening label, where it opens with one of `RE_ENTRY_LABELS`, in any case,

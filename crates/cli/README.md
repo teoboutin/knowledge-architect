@@ -524,9 +524,9 @@ touch:
 - every other entry, by search unit, each with its title and, indented below it, an issue's
   `Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
   `### Re-entry point` subsection, in any case, or else from the first paragraph that opens with
-  `Re-entry point:` or `The re-entry point:`, bold or not, in any case, its label dropped, or else
-  from the first paragraph that names a re-entry point, in any case, and a tripwire's
-  `Fires when:`, up to the entry's next bold label.
+  `Re-entry point:` or `The re-entry point:`, bold or not, in any case, its label dropped, or the
+  paragraph after it where the label stands alone, or else from the first paragraph that names a
+  re-entry point, in any case, and a tripwire's `Fires when:`, up to the entry's next bold label.
 
 A goal is listed as a seed alone. It prints the selection's size, the Components the work touches
 and the seeds `--seeds-from` took, as `--out` does, then the file with its words, and refuses what

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-18 entries
+20 entries
 
 | kind | title |
 | --- | --- |
@@ -8,8 +8,10 @@
 | defect | [A register's home given as a file of the work is read twice, and its words leave every agent's bound](a-register-home-given-as-work-is-read-twice-and-shrinks-every-agent-s-bound.md) |
 | defect | [`show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown](show-answers-otherwise-than-the-check-on-some-references.md) |
 | defect | [A goals home in the directory shape gives no goal agent its README, where the definitions its goals share sit](the-goals-home-s-readme-reaches-no-goal-agent.md) |
+| defect | [The title listing reads an indented code block, an HTML block and a fence closed by the wrong mark as prose, so a label inside one can give an issue's re-entry point](the-title-listing-reads-indented-code-html-blocks-and-a-mismatched-fence-as-prose.md) |
 | design | [No line of `generated-lines.md` tells an act verdict from a light one](no-generated-line-tells-an-act-verdict-from-a-light-one.md) |
 | design | [The rejected entries a selected head cites yield few act verdicts, and stay in the selection on their small size](the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts.md) |
+| design | [`worklist/tests.rs`, the unit tests of `worklist`, is past one read](worklist-tests-rs-is-past-one-read.md) |
 | todo | [A record searcher fills its report by a script or a whole rewrite of its own](a-searcher-fills-its-report-by-a-script-of-its-own.md) |
 | todo | [No command counts a tripwire's horizon](no-command-counts-a-tripwire-s-horizon.md) |
 | todo | [No command lists the entries two commits differ by](no-command-lists-the-entries-two-commits-differ-by.md) |
