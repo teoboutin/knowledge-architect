@@ -208,6 +208,14 @@ session at the act. `issue@agent-skills@the-claim-check-of-a-commit-message-is-r
 records the mechanism in real use for another rule of the primer. It is kept here by test 2: its
 refutation rests on that failure observed in real use.
 
+### The rules on design heads as one fragment, hosted by the primer and by every text that writes or judges a head `##head-rules-one-fragment`
+
+`live`. It keeps in every session's primer the shape rules that no act there applies, measured with
+`wc -w` over `path@agent-skills@fragments/head-shape.md` but its `%%` lines, the size cost
+`design@agent-skills@context-cost-of-agent-text` counts. It is kept here by test 2: that no act
+there applies them is the result of the survey of `design@agent-skills@one-home-for-head-rules`,
+evidence that cost work.
+
 ### A directive restated wherever it has to be delivered `##directive-restated-everywhere`
 
 `live`. An inventory of the installed text at commit eee5176f found about ten texts restating parts

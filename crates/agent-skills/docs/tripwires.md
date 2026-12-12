@@ -345,7 +345,7 @@ reports, from the commit that writes this line.
 
 The decision rests on the premise that a session reading whether a reversal leaves a dependent "a
 choice to make" counts a choice the dependent must make of its own, and not an edit every caller
-makes the same way, so that test 1 admits fewer decisions than the consumer interface did.
+makes the same way, so that test 1 admits fewer decisions than the consumer interface admits.
 
 **Fires when:** a pass of the design-record axis, or the pruning of the record by the entry tests
 that `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` plans, finds on the
