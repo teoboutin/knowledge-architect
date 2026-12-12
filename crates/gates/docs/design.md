@@ -250,7 +250,9 @@ difference between CI and a local run, and a second requirement adds no flag. Th
 apart, `--locked`, `--fail-fast`, `--merge-ready` and `--full`, keep their own. Three shapes were weighed: a test reading the `CI` variable every
 CI system sets, which needs no flag and leaves CI's verdict out of the command a reader copies; one
 flag per requirement, which keeps the command whole and adds a flag at each requirement; and one
-flag setting one variable. The owner chose the last over both, which no goal ranks. The flag is the
+flag setting one variable. One flag over both: the owner ranked CI's verdict stated in the command a reader copies above a
+command with no flag of its own, and one flag for every later requirement above a flag per
+requirement, which no goal ranks. The flag is the
 library's, per `design@gates@the-library-owns-the-flags`: a requirement a project's tests read is
 met by the same flag in every project.
 

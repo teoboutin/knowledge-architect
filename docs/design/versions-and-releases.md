@@ -646,10 +646,9 @@ and the owner approved it.
 
 ### A publish that stopped part-way is completed by re-running the job, which skips a version crates.io already holds `##partial-publish-rerun`
 
-The publish job publishes the crates one at a time, each before the crates that depend on it, the
-`git` and `cargo-reader` crates before the `model` crate, `model`, `cargo-reader` and agent-skills before `check`, `model` and `cargo-reader` before `query`, `git` before `transcript`, `worktree-pool` and `history`,
-`check` before `create` and `testing`, and every crate before `cli`, and skips a crate when crates.io's API already
-returns the version. A re-run of the failed job runs on the same commit and tag, so it publishes
+The publish job publishes the crates one at a time, each before the crates that depend on it and
+every crate before `cli`, in the order its loop in `path@knowledge-architect@.github/workflows/release.yml`
+lists, and skips a crate when crates.io's API already returns the version. A re-run of the failed job runs on the same commit and tag, so it publishes
 only what is missing, and a release that stopped part-way completes with no change to the code
 and no new tag. The nearest rival, one `cargo publish --workspace`, cannot be re-run that way: its `--help` under the pinned toolchain
 lists no option that skips a version crates.io already holds, and `--exclude` names crates, which

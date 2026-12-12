@@ -7,7 +7,7 @@
 A project-relative path that `model`, `check`, `query`, `create` or `xtask` prints, or writes in a
 repair it suggests, is spelled as `principle@printed-paths-with-slashes` has it through the function
 of `design@model@path-spelling-home`. `git` spells the paths it prints by a function of its own, per
-`design@git@paths-to-git-with-slashes`. Four other crates print a path. Those of `transcript` are no
+`design@git@paths-to-git-with-slashes`. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
 `path@transcript@src/reader.rs` gives them, and under `show --redact` their private part is written
 as a placeholder, per `design@transcript@home-paths-from-tilde`. Those of `worktree-pool` are no

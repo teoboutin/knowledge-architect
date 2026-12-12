@@ -14,7 +14,7 @@ someone notices.
 
 ### What
 
-The four sites:
+The three sites:
 
 - `path@knowledge-architect@.github/workflows/release.yml`, the `publish` job's step `publish`: a
   shell `for` loop over the package name of every published crate, thirteen names, each crate before
@@ -22,9 +22,10 @@ The four sites:
   inside the same loop, skips a version crates.io already holds;
 - the comment above that loop, which states which crates go first and which go before which;
 - the same file, the `verify` job's step "the tag is the version of every published crate": a
-  second `for` loop over the same thirteen names, in the same order;
-- `design@knowledge-architect@partial-publish-rerun`, whose body spells which crate goes before
-  which.
+  second `for` loop over the same thirteen names, in the same order.
+
+`design@knowledge-architect@partial-publish-rerun` states the rule, each crate before the crates that
+depend on it, and points to the loop for the order, so it is no site.
 
 The drift of hand-written crate lists is recorded in retrospective files of four sessions of this
 repository: the release of 0.9.0, 2026-11-01, where the release skill's package list missed
@@ -50,7 +51,7 @@ Constraints on a fix: `design@knowledge-architect@partial-publish-rerun` publish
 the crates that depend on it and skips a version crates.io holds;
 every published crate holds a changelog of its own, which the check named `changelog` requires of
 each such Component, per `design@model@changelog-crates-are-listed-or-published`. Ruled out: a test comparing the
-lists of the four sites, which keeps each of them written by hand.
+lists of the three sites, which keeps each of them written by hand.
 
 A lead for the source of the order: `cargo-reader` runs `cargo metadata` and reads the packages it
 lists and the resolved graph, in `path@cargo-reader@src/metadata.rs`, and reads a `Cargo.toml`'s
@@ -70,4 +71,4 @@ crate list that had drifted.
 
 One source of the publish order that the release workflow runs, such as a `cargo x` command that
 prints the crates under crates/ in dependency order, with a test over this workspace; the two loops
-reading it, and the head's body pointing to it instead of spelling the order.
+reading it.

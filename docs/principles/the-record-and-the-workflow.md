@@ -235,8 +235,8 @@ gate that no ask needs included, per `design@gates@a-project-holds-its-gate-list
 asks that no behaviour of knowledge-architect depends on, since nothing fails in a project without
 them. `goal@the-workflow-leads-to-better-code` is served by the recommendation, which
 `klarch init --rust` writes, per `design@create@rust-scaffold`: an ask would add only that a project
-which removes a gate does not follow it. The rival also needed a definition of a tool that judges
-quality, and that definition left the hand mutation and cargo-mutants to argument.
+which removes a gate does not follow it. The rival also needs a definition of a tool that judges
+quality, and that definition leaves the hand mutation and cargo-mutants to argument.
 
 **Constrains:**
 
