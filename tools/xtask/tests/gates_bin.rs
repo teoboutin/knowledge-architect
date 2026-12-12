@@ -438,6 +438,10 @@ fn clean_names_the_rule_for_the_run_s_own_logs() {
     assert!(!status.success(), "{stdout}");
     assert!(stdout.contains("  target/gates/"), "{stdout}");
     assert!(
+        stdout.contains("add the rule `/target/` to the `.gitignore` at the project's root"),
+        "{stdout}"
+    );
+    assert!(
         stdout.contains("`/target/` to `.git/info/exclude`"),
         "{stdout}"
     );

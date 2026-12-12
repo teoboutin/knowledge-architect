@@ -515,7 +515,7 @@ mod tests {
     /// are hidden, each with an edit `worktree_clean` does not report, and a plain entry is not.
     /// The second half is a measurement of git's `status`, with git 2.53.0, which no mutation of
     /// this crate reaches; the first half is caught by the mutations of
-    /// `the_hidden_entries_of_the_whole_worktree_are_listed_from_below_its_top`.
+    /// `the_hidden_paths_are_the_assume_unchanged_and_the_skip_worktree`.
     #[test]
     fn an_edit_behind_a_mark_is_hidden_and_status_misses_it() {
         let scratch = isolated_repository("hidden");
@@ -813,10 +813,11 @@ mod tests {
     }
 
     /// The claim: the top of a work tree whose path holds a byte no UTF-8 decoding accepts is that
-    /// path, byte for byte, so git can start in it, per `design@git@a-path-is-bytes`. Mutation
-    /// checked, in `top_level`: `crate::invocation::as_path(` made
-    /// `PathBuf::from(String::from_utf8_lossy(` with its closing parenthesis; caught.
-    #[cfg(unix)]
+    /// path, byte for byte, so git can start in it, per `design@git@a-path-is-bytes`. Windows and
+    /// macOS refuse the name, per `design@knowledge-architect@platform-skips`. Mutation checked, in
+    /// `top_level`: the path decoded first, `out.strip_suffix(b"\n").unwrap_or(&out),` made
+    /// `String::from_utf8_lossy(out.strip_suffix(b"\n").unwrap_or(&out)).as_bytes(),`; caught.
+    #[cfg(target_os = "linux")]
     #[test]
     fn the_top_level_of_a_work_tree_is_its_path_as_bytes() {
         use std::os::unix::ffi::OsStrExt;

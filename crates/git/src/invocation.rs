@@ -454,6 +454,7 @@ pub(crate) mod tests {
             vec!["config", "commit.gpgsign", "false"],
             vec!["config", "core.hooksPath", hooks],
             vec!["config", "core.autocrlf", "false"],
+            vec!["config", "core.ignoreStat", "false"],
         ] {
             git(repo).args(args).output().expect("a repository");
         }

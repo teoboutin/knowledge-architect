@@ -32,3 +32,15 @@ clean and writes nothing.
 - **The section "BACKGROUND REFRESH" of git-status(1)** on that machine: "By default, git status
   will automatically refresh the index, updating the cached stat information from the working tree
   and writing out the result", and scripts "should consider using git --no-optional-locks status".
+
+## `ls-files -v` and the fsmonitor mark
+
+It grounds the tag parse of `hidden_index_entries` of `path@git@src/repository.rs`, through
+`tagged_entries` of `path@git@src/snapshot.rs`, which reads a lower-case tag as an entry marked
+assume-unchanged, and `design@gates@the-clean-gate`, which fails on each such entry.
+
+- **The manual of `git ls-files`**, `man git-ls-files` on that machine, option `-v`: "Similar to
+  -t, but use lowercase letters for files that are marked as assume unchanged"; option `-f`:
+  "Similar to -t, but use lowercase letters for files that are marked as fsmonitor valid". So the
+  fsmonitor mark changes a tag's case only under `-f`, which `hidden_index_entries` does not pass,
+  and under `-v` a lower-case tag is the assume-unchanged mark alone.

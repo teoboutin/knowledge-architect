@@ -27,7 +27,7 @@ owner takes it in.
 
 The one gate logic a project holds beyond its list is a gate behaviour of its own that the version of
 the library its pin gives does not ship, as thaum, which pins no version of the library, keeps its
-own runner with its own merge flag: the copy goes when the project moves its pin to a version that
+own runner with its own merge flag: such a behaviour goes when the project moves its pin to a version that
 ships the behaviour, per `design@agent-skills@upstream-tool-loop`.
 
 **Relies on:**
@@ -250,7 +250,8 @@ clap's major version is therefore part of the library's interface, as it is of `
 ### `--ci` sets one variable in every command gate's environment, which every later requirement CI holds and a local run does not reads `##ci-flag-for-ci-only-requirements`
 
 Under `--ci`, every command gate's child runs with `KNOWLEDGE_ARCHITECT_CI=1`, the library's
-`CI_VAR`, beside the environment it inherits; the clean gate starts no child through the spawn helper. A project's test that
+`CI_VAR`, beside the environment it inherits; the clean gate starts no child through the spawn
+helper. A project's test that
 needs a tool a machine may lack, such as a
 JavaScript runtime, reads it: unset, the test skips where the tool is missing, so a machine without
 the tool can run the gates; set, it fails there, so CI, which passes the flag, never passes with the
@@ -261,8 +262,8 @@ before it, `--locked`, `--fail-fast`, `--merge-ready` and `--full`, keep their o
 were weighed: a test reading the `CI` variable every CI system sets, which needs no flag and leaves
 CI's verdict out of the command a reader copies; one flag per requirement, which keeps the command
 whole and adds a flag at each requirement; and one flag setting one variable. One flag per requirement loses on its cost: both it and one
-flag keep CI's command whole, and it alone adds a flag at each requirement. The `CI` variable over
-one flag: the owner ranked CI's verdict stated in the command a reader copies above a command with
+flag keep CI's command whole, and it alone adds a flag at each requirement. One flag over the `CI`
+variable: the owner ranked CI's verdict stated in the command a reader copies above a command with
 no flag of its own, which no goal ranks. The flag is the library's, per
 `design@gates@the-library-owns-the-flags`: a requirement a project's tests read is met by the same
 flag in every project.
@@ -446,7 +447,8 @@ argues. A mark hides an edit: with git 2.53.0, a file edited after
 nothing, which the test `an_edit_behind_a_mark_is_hidden_and_status_misses_it` of
 `path@git@src/repository.rs` takes again. The tags hold over a split index, measured with git 2.53.0
 after `git update-index --split-index`, and the fsmonitor mark changes a tag's case only under
-`ls-files -f`, which the gate does not pass, per git's manual of `git ls-files`. Under
+`ls-files -f`, which the gate does not pass, per git's manual of `git ls-files`, read in
+`path@git@docs/grounding/git.md`. Under
 `core.ignoreStat=true` git marks assume-unchanged every entry it writes into the index, so the gate
 lists each of them, every entry of a clone or a checkout made under it: `git status` sees no edit
 of them, and the tree's cleanness cannot be read.
@@ -469,8 +471,8 @@ and, for a marked entry, `git update-index --no-assume-unchanged <path>` and
 `git update-index --no-skip-worktree <path>`, or, under a sparse checkout,
 `git sparse-checkout disable`.
 
-The gate asks git through the git library, `worktree_clean` and `hidden_index_entries`, each one
-operation in git's terms, per `principle@an-operation-in-git-s-terms-is-the-library-s` and
+The gate asks git through the git library, `worktree_clean`, `hidden_index_entries` and
+`worktree_prefix`, each one operation in git's terms, per `principle@an-operation-in-git-s-terms-is-the-library-s` and
 `design@knowledge-architect@gates-asks-git-through-the-git-library`.
 
 The nearest rival, `git status` alone, passes an edit behind a mark, which the measurement above
