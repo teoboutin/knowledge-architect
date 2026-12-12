@@ -30,7 +30,7 @@ among the Components the manifest declares, by what each one's `Cargo.toml` hold
 ### The changelog crates are read where the model is built, before the walk `##changelog-crates-read-before-the-walk`
 
 The walk leaves out every path of the generated list, per
-`design@model@git-supplies-the-walk`, and whether the assembled changelog is on that list
+`design@model@every-declared-path-is-checkable`, and whether the assembled changelog is on that list
 depends on how many changelog crates there are, per `design@model@assembled-changelog-from-two-crates`,
 which each Component's `Cargo.toml` decides where `[changelog] components` lists none. So each
 `Cargo.toml` is read where the model is built, from the tree the model is built from: the disk for
@@ -40,7 +40,7 @@ hands over after the walk, would decide the walk from what the walk produces.
 
 **Relies on:**
 
-- `design@model@git-supplies-the-walk`
+- `design@model@every-declared-path-is-checkable`
 - `design@model@assembled-changelog-from-two-crates`
 
 ### A changelog entry is one list item that tags its category and its class, under no category heading `##changelog-entry-categories`
@@ -101,7 +101,7 @@ adds an empty heading to each file a release does not change.
 
 The assembled changelog, the one changelog of the whole project, is generated at the path
 `[changelog] assembled` names, `CHANGELOG.md` at the project's root where the key is absent. The path
-is spelled as git lists it and read as a `[walk]` row is, per `design@model@git-supplies-the-walk`,
+is spelled as git lists it and read as a `[walk]` row is, per `design@model@declared-path-spelled-as-git-lists-it`,
 and it is committed for the readers of the repository.
 
 The constraint derives from `goal@every-target-project-can-adopt-it`: what the checker provides

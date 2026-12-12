@@ -29,7 +29,8 @@ machines running the same commit and reading a different set of files, with both
 
 **Fires when:** the walked-file count CI prints for a commit differs from the count a local run
 prints for the same commit. Both are the `walk: n file(s)` line of the summary block, which every
-`cargo klarch check` prints on a stop as on a pass.
+`cargo klarch check` prints on a stop as on a pass, per
+`design@model@summary-prints-the-walked-file-count`.
 **Response:** open a `defect` naming both counts and the two git versions.
 **Re-entry:** each time CI's output is read against a local run, and at any change to the walk.
 **Watches until:** the third release tag after the commit that closes
