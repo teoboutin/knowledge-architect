@@ -41,7 +41,7 @@ from 22 to 34 commits, spent about 4 minutes in it. Retaken by
 
 A shape needs no change to the checker: after each commit and before each
 push, `commits` over the commits not yet pushed, `origin/<branch>..HEAD`; the whole range once,
-before the merge, where `cargo x gates --require-rebased` already runs it. A citation of a branch
+before the merge, where `cargo --locked x gates --merge-ready` already runs it. A citation of a branch
 commit's SHA is then found at the merge, and repaired by a history edit of pushed commits rather
 than an amend. `klarch history reword`, which `instructions@git-workflow` point 2 names, makes that
 edit of the messages as one command. This shape changes the root CLAUDE.md's `## Verify mechanically` and `## Git`, and the

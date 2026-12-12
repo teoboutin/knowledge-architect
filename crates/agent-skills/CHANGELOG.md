@@ -18,6 +18,9 @@ Versions with no category and no class: 0.1.0.
   the repair needs more than one site; the adversarial reviewer still attacks everywhere and lists
   the failures an operating conditions head excludes under a heading of its own. Stating operating
   conditions stays optional: with none stated, every situation is in scope, as before.
+- Workflow, patch: the setup skill's continuous integration runs the gates with `--merge-ready` in
+  place of `--require-rebased`, and its account of the recommended gates names the gate `clean`
+  beside `rebased`, both behind that flag.
 - Migration, patch: the primer's section "Design heads" is replaced by its section "Reading a
   design head", which holds what a head is, the backstop's first sentence, the weak form and what a
   head's ground means to a later session. The other rules on heads are in the skills and the agents

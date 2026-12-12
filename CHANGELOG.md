@@ -116,6 +116,18 @@
   one that cites the design skill's section "What earns a
   head" cites the decision-recording skill's.
 
+#### knowledge-architect-gates
+
+- major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
+  its place, the run before a merge. A command that passed `--require-rebased`, such as a CI
+  workflow's, passes `--merge-ready` instead, and is run as `cargo --locked x gates --merge-ready`.
+  Under it the run also requires a clean tree and passes `--locked` to every gate that resolves
+  dependencies, so a CI step that writes a file no ignore rule covers into the checkout before the
+  gates fails the gate `clean`.
+- major: a `Gate`'s command moves into its new field `check`: a value built with its
+  fields named wraps `program`, `args`, `envs` and `resolves` in `Check::Command { .. }`, and renames
+  `rebased_only` to `merge_ready_only`.
+
 #### knowledge-architect
 
 - major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`
@@ -235,6 +247,13 @@
   request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
   the gates library at 0.10.0 or later. A project may bring its own workflow to it.
+
+#### knowledge-architect-gates
+
+- minor: the gate `clean` of the recommended list `rust_project`, behind
+  `--merge-ready`, which fails on any path `git status` lists and on any index entry marked
+  assume-unchanged or skip-worktree, its check `Check::CleanTree`, which a project can also give a
+  gate of its own list.
 
 #### knowledge-architect
 
@@ -361,6 +380,9 @@
   the repair needs more than one site; the adversarial reviewer still attacks everywhere and lists
   the failures an operating conditions head excludes under a heading of its own. Stating operating
   conditions stays optional: with none stated, every situation is in scope, as before.
+- patch: the setup skill's continuous integration runs the gates with `--merge-ready` in
+  place of `--require-rebased`, and its account of the recommended gates names the gate `clean`
+  beside `rebased`, both behind that flag.
 - patch: bounded work is carried from a new installed skill of its own, which the
   design skill's bounded path loads at convergence. Before the first edit, the session writes a task
   list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when

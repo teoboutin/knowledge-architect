@@ -24,15 +24,15 @@ fn lines(workflow: &str) -> Vec<&str> {
 /// composed name, per `design@knowledge-architect@one-required-context`; a pull request alone starts
 /// the workflow, on the default activity types, and no job holds a condition on the draft flag, per
 /// `design@knowledge-architect@ci-trigger-shape`; and the gates command is `gates.yml`'s with
-/// ci.yml's own flag, `--require-rebased`, per
-/// `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`. The whole file but its
+/// ci.yml's own flag, `--merge-ready`, per
+/// `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The whole file but its
 /// comments is compared, since a line added beside those, in any spelling YAML takes, can add a
 /// system, let a failure pass or leave a step out; a change of the workflow is made here too. The command holds `--ci`, so a
 /// test that needs a tool a machine may lack fails there without it, per
 /// `design@gates@ci-flag-for-ci-only-requirements`. Mutations checked, each caught:
 /// `runs-on: ubuntu-latest` turned into `runs-on: ${{ matrix.os }}` under a matrix of
 /// `[ubuntu-latest, windows-latest]`; `--fail-fast` removed from the command of `gates.yml`;
-/// `--require-rebased` removed from the command of `ci.yml`;
+/// `--merge-ready` removed from the command of `ci.yml`;
 /// `"continue-on-error": true` added to the job; `shell: bash -c "exit 0" {0}` added to the gates
 /// step; `--ci` made a comment of the command, ` # --ci`; `if: ${{ !github.event.pull_request.draft }}`
 /// added to the job; `types: [opened, synchronize, reopened, ready_for_review]` added under
@@ -67,7 +67,7 @@ jobs:
           rustc -vV
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
       - name: gates
-        run: cargo --locked x gates --locked --fail-fast --require-rebased --full --ci
+        run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
       - name: gate logs
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -79,7 +79,7 @@ jobs:
 
     let ci = gates_command(workflow);
     let called = gates_command(include_str!("../../../.github/workflows/gates.yml"));
-    assert_eq!(ci.replace(" --require-rebased", ""), called);
+    assert_eq!(ci.replace(" --merge-ready", ""), called);
 }
 
 /// The command of a workflow's step `gates`: the value of the one `run:` line that runs
@@ -97,8 +97,8 @@ fn gates_command(workflow: &str) -> String {
 /// The claims: `gates.yml` starts on a call alone, and one matrix job runs CI's gates command on
 /// each system of its input `systems`, at the commit of its input `ref` with its history, under a
 /// timeout, with one artifact per system, the command being ci.yml's without its
-/// `--require-rebased`, which no caller passes, per
-/// `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`. The whole file but its
+/// `--merge-ready`, which no caller passes, per
+/// `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The whole file but its
 /// comments is compared, as for ci.yml. Mutations checked, each caught:
 /// `exclude: [{ os: windows-latest }]` added to the matrix; `shell: bash -c "exit 0" {0}` added to
 /// the gates step; `"continue-on-error": true` added to the job; `"if": runner.os == 'Linux'` added

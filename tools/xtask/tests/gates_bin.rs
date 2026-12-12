@@ -62,7 +62,8 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
 /// Make the fake project a git repository with a base commit and one branch commit on it at
 /// HEAD, and a remote-tracking origin/main at `origin_at`: `"base"` for the base, which HEAD
 /// contains and which does not contain HEAD, anything else for a commit on a side line from the
-/// base, which HEAD does not contain.
+/// base, which HEAD does not contain. The base commits the manifest and an ignore file that covers
+/// what a run writes and the fake cargo, so the tree is clean after it.
 fn with_history(project: &Path, origin_at: &str) {
     let git = |args: &[&str]| {
         let out = Command::new("git")
@@ -83,7 +84,10 @@ fn with_history(project: &Path, origin_at: &str) {
     git(&["init", "-q"]);
     git(&["config", "user.name", "fixture"]);
     git(&["config", "user.email", "fixture@example.invalid"]);
-    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    std::fs::write(project.join(".gitignore"), "bin/\ntarget/\nstdout.txt\n")
+        .expect("the ignore file");
+    git(&["add", "-A"]);
+    git(&["commit", "-q", "-m", "base"]);
     let base = git(&["rev-parse", "HEAD"]);
     git(&["commit", "-q", "--allow-empty", "-m", "the branch"]);
     let target = if origin_at == "base" {
@@ -307,15 +311,15 @@ fn ci_reaches_every_gate() {
     }
 }
 
-// The claim: under `--require-rebased`, a HEAD that does not contain origin/main fails the
-// `rebased` gate, and one that does passes it; without the flag no such gate runs. Mutation
-// check: inverting the ancestry arguments passes the unrebased case and fails the rebased one.
+// The claim: under `--merge-ready`, a HEAD that does not contain origin/main fails the
+// `rebased` gate, and one that does passes it. Mutation check: inverting the ancestry arguments
+// passes the unrebased case and fails the rebased one.
 #[test]
-fn require_rebased_fails_a_branch_main_has_moved_past() {
+fn merge_ready_fails_a_branch_main_has_moved_past() {
     let scratch = fake_project("unrebased");
     let project = scratch.path();
     with_history(project, "side");
-    let (status, stdout, _) = gates_output_with(project, "", &["--require-rebased"], &[]);
+    let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
     assert!(!status.success(), "{stdout}");
     assert!(stdout.contains("rebased    FAILED"), "{stdout}");
     assert!(
@@ -326,20 +330,78 @@ fn require_rebased_fails_a_branch_main_has_moved_past() {
     let scratch = fake_project("rebased");
     let project = scratch.path();
     with_history(project, "base");
-    let (status, stdout, _) = gates_output_with(project, "", &["--require-rebased"], &[]);
+    let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
     assert!(status.success(), "{stdout}");
     assert!(stdout.contains("rebased    ok"), "{stdout}");
+    assert!(stdout.contains("clean      ok"), "{stdout}");
 }
 
+// The claim: without `--merge-ready` neither merge check runs, on a branch that fails both.
 #[test]
-fn without_require_rebased_no_rebased_gate_runs() {
-    let scratch = fake_project("norebase");
+fn without_merge_ready_no_merge_check_runs() {
+    let scratch = fake_project("nomerge");
     let project = scratch.path();
     with_history(project, "side");
+    std::fs::write(project.join("untracked.rs"), "").expect("an untracked file");
     let (status, stdout, _) = gates_output_with(project, "", &[], &[]);
     assert!(status.success(), "{stdout}");
     assert!(!stdout.contains("rebased"), "{stdout}");
+    assert!(!stdout.contains("clean"), "{stdout}");
     assert!(!project.join("target/gates/rebased.log").exists());
+    assert!(!project.join("target/gates/clean.log").exists());
+}
+
+// The claim: under `--merge-ready`, an untracked file no ignore rule covers, a modified tracked
+// file, and an edit hidden by an assume-unchanged mark each fail the `clean` gate, whose extract
+// names the path; the gates after it still run. Mutation check: in `clean_tree` of
+// `path@gates@src/gates.rs`, the hidden entries replaced by an empty list passes the hidden case.
+#[test]
+fn merge_ready_fails_a_tree_that_holds_what_head_does_not() {
+    for (case, prepare) in [
+        ("untracked", "untracked.rs"),
+        ("modified", ".gitignore"),
+        ("hidden", "knowledge-architect.toml"),
+    ] {
+        let scratch = fake_project(case);
+        let project = scratch.path();
+        with_history(project, "base");
+        std::fs::write(project.join(prepare), "changed\n").expect("a change");
+        if case == "hidden" {
+            let out = Command::new("git")
+                .args(["update-index", "--assume-unchanged", prepare])
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_INDEX_FILE")
+                .env_remove("GIT_WORK_TREE")
+                .current_dir(project)
+                .output()
+                .expect("git runs");
+            assert!(out.status.success());
+        }
+        let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
+        assert!(!status.success(), "{case}: {stdout}");
+        assert!(stdout.contains("clean      FAILED"), "{case}: {stdout}");
+        assert!(stdout.contains(&format!("  {prepare}")), "{case}: {stdout}");
+        assert!(stdout.contains("test       ok"), "{case}: {stdout}");
+    }
+}
+
+// The claim: `--merge-ready` passes `--locked` to every gate that resolves dependencies, as
+// `--locked` does. Mutation check: in `run` of `path@gates@src/gates.rs`,
+// `args.locked || args.merge_ready` made `args.locked`; caught.
+#[test]
+fn merge_ready_passes_locked() {
+    let scratch = fake_project("merge-locked");
+    let project = scratch.path();
+    with_history(project, "base");
+    let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
+    assert!(status.success(), "{stdout}");
+    let test = std::fs::read_to_string(project.join("target/gates/test.log")).expect("the log");
+    assert!(
+        test.contains("test --workspace --no-fail-fast --locked"),
+        "{test}"
+    );
+    let fmt = std::fs::read_to_string(project.join("target/gates/fmt.log")).expect("the log");
+    assert!(!fmt.contains("--locked"), "{fmt}");
 }
 
 // The claim: the variable must say `true`; any other value leaves the refusal in place.

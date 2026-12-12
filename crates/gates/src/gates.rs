@@ -25,9 +25,10 @@ pub struct GatesArgs {
     #[arg(long)]
     pub locked: bool,
 
-    /// Run the gates marked as rebase checks: fail unless HEAD contains the main branch.
+    /// The run before a merge: run the gates marked as merge checks, such as `rebased` and
+    /// `clean`, and pass `--locked` as that flag does, per `design@gates@merge-checks-behind-one-flag`.
     #[arg(long)]
-    pub require_rebased: bool,
+    pub merge_ready: bool,
 
     /// Hold the requirements CI holds and a local run does not: set [`CI_VAR`] in every gate's
     /// environment, so a test that needs a tool a machine may lack fails without it instead of
@@ -64,25 +65,40 @@ pub enum Distiller {
     },
 }
 
-/// One gate: a name for the log file and the summary, the command it runs, and how its failure
-/// is shown.
+/// One gate: a name for the log file and the summary, what it checks, and how its failure is
+/// shown.
 #[derive(Clone, Debug)]
 pub struct Gate {
     /// The gate's name, which names its log, `target/gates/<name>.log`.
     pub name: String,
-    /// The program the gate runs.
-    pub program: String,
-    /// Its arguments.
-    pub args: Vec<String>,
-    /// Variables set in the child's environment, beside the one it inherits: a variable of the
-    /// same name as an inherited one replaces its value.
-    pub envs: Vec<(String, String)>,
-    /// Whether the command resolves dependencies, and so takes `--locked` under that flag.
-    pub resolves: bool,
-    /// Whether the gate runs only under `--require-rebased`.
-    pub rebased_only: bool,
+    /// What the gate checks.
+    pub check: Check,
+    /// Whether the gate runs only under `--merge-ready`.
+    pub merge_ready_only: bool,
     /// How a failure of this gate is shown.
     pub distiller: Distiller,
+}
+
+/// What a gate checks: a closed set the library holds, per `design@gates@gate-checks-are-a-closed-set`.
+#[derive(Clone, Debug)]
+pub enum Check {
+    /// A command the gate runs: it passes when the command exits with success.
+    Command {
+        /// The program the gate runs.
+        program: String,
+        /// Its arguments.
+        args: Vec<String>,
+        /// Variables set in the child's environment, beside the one it inherits: a variable of the
+        /// same name as an inherited one replaces its value.
+        envs: Vec<(String, String)>,
+        /// Whether the command resolves dependencies, and so takes `--locked` under that flag.
+        resolves: bool,
+    },
+    /// The working tree holds only what HEAD holds, as git answers it: no modified, staged or
+    /// untracked file that no ignore rule covers, and no index entry marked assume-unchanged or
+    /// skip-worktree, which `git status` does not report, per `design@gates@the-clean-gate`. It
+    /// fails where git cannot answer. Its output names each path that fails it.
+    CleanTree,
 }
 
 /// How a Rust project runs its checker through cargo: the package whose binary is the checker,
@@ -97,7 +113,7 @@ pub struct Checker<'a> {
 }
 
 /// The recommended gates of a Rust project that uses the checker, in cost order: the rebase
-/// check behind its flag, formatting, the document check, the commit messages of the branch,
+/// check and the clean tree, both behind `--merge-ready`, formatting, the document check, the commit messages of the branch,
 /// clippy, the documentation build with rustdoc's warnings denied, and the tests. `base` is the
 /// main branch as git names it, such as origin/main. A project adds, removes or reorders gates in
 /// the list it is given.
@@ -120,19 +136,22 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
     };
     let gate = |name: &str, program: &str, args: Vec<String>, resolves: bool, distiller| Gate {
         name: name.to_owned(),
-        program: program.to_owned(),
-        args,
-        envs: Vec::new(),
-        resolves,
-        rebased_only: false,
+        check: Check::Command {
+            program: program.to_owned(),
+            args,
+            envs: Vec::new(),
+            resolves,
+        },
+        merge_ready_only: false,
         distiller,
     };
     let range = format!("{base}..HEAD");
     vec![
         Gate {
-            // First because it builds nothing. Behind a flag because a branch not yet rebased is
-            // normal while it is worked on, per `design@gates@rebase-checks-behind-a-flag`.
-            rebased_only: true,
+            // First, with `clean`, because neither builds anything. Behind the flag because a
+            // branch not yet rebased is normal while it is worked on, per
+            // `design@gates@merge-checks-behind-one-flag`.
+            merge_ready_only: true,
             ..gate(
                 "rebased",
                 "git",
@@ -142,6 +161,15 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
                     base: base.to_owned(),
                 },
             )
+        },
+        // Before every gate that reads the files on disk, since their verdict is the commit's only
+        // when the tree holds only what HEAD holds. It is read once: a file changed while the later
+        // gates run is not seen.
+        Gate {
+            name: "clean".to_owned(),
+            check: Check::CleanTree,
+            merge_ready_only: true,
+            distiller: Distiller::Whole,
         },
         gate(
             "fmt",
@@ -192,17 +220,18 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
         // what one run shows, and clippy's extract is the fuller report on a missing doc, which
         // both gates report.
         Gate {
-            envs: vec![(
-                "CARGO_ENCODED_RUSTDOCFLAGS".to_owned(),
-                "-D\u{1f}warnings".to_owned(),
-            )],
-            ..gate(
-                "doc",
-                "cargo",
-                owned(&["doc", "--workspace", "--no-deps"]),
-                true,
-                Distiller::WithoutProgress,
-            )
+            name: "doc".to_owned(),
+            check: Check::Command {
+                program: "cargo".to_owned(),
+                args: owned(&["doc", "--workspace", "--no-deps"]),
+                envs: vec![(
+                    "CARGO_ENCODED_RUSTDOCFLAGS".to_owned(),
+                    "-D\u{1f}warnings".to_owned(),
+                )],
+                resolves: true,
+            },
+            merge_ready_only: false,
+            distiller: Distiller::WithoutProgress,
         },
         // Plain on purpose: this is the verdict run, and CI runs it too. The gates only surface
         // libtest's own over-60-seconds warnings. `--no-fail-fast`, under the gates' own
@@ -217,35 +246,31 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
     ]
 }
 
-/// The gates this run executes: every gate, minus the rebase checks unless the flag asks for them.
-fn selected(gates: &[Gate], require_rebased: bool) -> Vec<&Gate> {
+/// The gates this run executes: every gate, minus the merge checks unless the flag asks for them.
+fn selected(gates: &[Gate], merge_ready: bool) -> Vec<&Gate> {
     gates
         .iter()
-        .filter(|gate| require_rebased || !gate.rebased_only)
+        .filter(|gate| merge_ready || !gate.merge_ready_only)
         .collect()
 }
 
-/// A gate's environment beside the one it inherits: its own variables, and [`CI_VAR`] set to `1`
-/// under `--ci`, per `design@gates@ci-flag-for-ci-only-requirements`.
-fn gate_envs(gate: &Gate, ci: bool) -> Vec<(&str, &str)> {
-    let mut envs: Vec<(&str, &str)> = gate
-        .envs
-        .iter()
-        .map(|(k, v)| (k.as_str(), v.as_str()))
-        .collect();
+/// A command's environment beside the one it inherits: its own variables, and [`CI_VAR`] set to
+/// `1` under `--ci`, per `design@gates@ci-flag-for-ci-only-requirements`.
+fn gate_envs(own: &[(String, String)], ci: bool) -> Vec<(&str, &str)> {
+    let mut envs: Vec<(&str, &str)> = own.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     if ci {
         envs.push((CI_VAR, "1"));
     }
     envs
 }
 
-/// A gate's arguments, with `--locked` inserted when asked for and the gate resolves.
+/// A command's arguments, with `--locked` inserted when asked for and the command resolves.
 ///
 /// The flag is cargo's, so it goes before the first `--`: after it, it would be an argument
 /// of the child cargo runs, which `check` and `clippy` would refuse or ignore.
-fn gate_args(gate: &Gate, locked: bool) -> Vec<&str> {
-    let mut args: Vec<&str> = gate.args.iter().map(String::as_str).collect();
-    if locked && gate.resolves {
+fn gate_args(args: &[String], resolves: bool, locked: bool) -> Vec<&str> {
+    let mut args: Vec<&str> = args.iter().map(String::as_str).collect();
+    if locked && resolves {
         let at = args.iter().position(|a| *a == "--").unwrap_or(args.len());
         args.insert(at, "--locked");
     }
@@ -302,7 +327,10 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     }
 
     let mut spawn_failure = false;
-    let gates = selected(gates, args.require_rebased);
+    let gates = selected(gates, args.merge_ready);
+    // `--merge-ready` passes `--locked`: at a merge `Cargo.lock` is committed, so a drift is what
+    // must fail, per `design@gates@merge-checks-behind-one-flag`.
+    let locked = args.locked || args.merge_ready;
     let outcomes = execute(
         &gates,
         args.fail_fast,
@@ -320,17 +348,29 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
             } else {
                 announce(&gate.name);
             }
-            let gate_args = gate_args(gate, args.locked);
-            let envs = gate_envs(gate, args.ci);
-            run_captured(
-                &Spec {
-                    program: &gate.program,
-                    args: &gate_args,
-                    envs: &envs,
-                    cwd: root,
-                },
-                args.full,
-            )
+            match &gate.check {
+                Check::Command {
+                    program,
+                    args: own_args,
+                    envs,
+                    resolves,
+                } => run_captured(
+                    &Spec {
+                        program,
+                        args: &gate_args(own_args, *resolves, locked),
+                        envs: &gate_envs(envs, args.ci),
+                        cwd: root,
+                    },
+                    args.full,
+                ),
+                Check::CleanTree => {
+                    let done = crate::clean::clean_tree(root);
+                    if args.full {
+                        say(&String::from_utf8_lossy(&done.output));
+                    }
+                    Ok(done)
+                }
+            }
         },
         |outcome| {
             if let Err(error) = std::fs::write(log_path(&log_dir, outcome.name()), &outcome.output)
@@ -642,13 +682,39 @@ mod tests {
     fn gate(name: &str, distiller: Distiller) -> Gate {
         Gate {
             name: name.to_owned(),
-            program: String::new(),
-            args: Vec::new(),
-            envs: Vec::new(),
-            resolves: false,
-            rebased_only: false,
+            check: Check::Command {
+                program: String::new(),
+                args: Vec::new(),
+                envs: Vec::new(),
+                resolves: false,
+            },
+            merge_ready_only: false,
             distiller,
         }
+    }
+
+    /// The program, the arguments, the variables and the resolve flag of a gate that runs a
+    /// command; a test that reaches another gate is wrong.
+    fn command(gate: &Gate) -> (&str, &[String], &[(String, String)], bool) {
+        match &gate.check {
+            Check::Command {
+                program,
+                args,
+                envs,
+                resolves,
+            } => (program, args, envs, *resolves),
+            Check::CleanTree => panic!("{} runs no command", gate.name),
+        }
+    }
+
+    fn the_list() -> Vec<Gate> {
+        rust_project(
+            Checker {
+                package: "p",
+                prefix: &[],
+            },
+            "origin/main",
+        )
     }
 
     fn fake<'a>(gate: &'a Gate, success: bool, output: &str) -> Outcome<'a> {
@@ -789,12 +855,13 @@ mod tests {
             .iter()
             .find(|gate| gate.name == "check")
             .expect("a check gate");
-        assert_eq!(check.args.last().map(String::as_str), Some("check"));
-        assert!(!check.args.iter().any(|arg| arg == "--fix"));
+        let (_, args, _, _) = command(check);
+        assert_eq!(args.last().map(String::as_str), Some("check"));
+        assert!(!args.iter().any(|arg| arg == "--fix"));
     }
 
-    /// The claim: the recommended list is in cost order, keeps the rebase check behind its
-    /// flag, holds the range check over the branch's own commits, and runs the checker through
+    /// The claim: the recommended list is in cost order, keeps the rebase check and the clean tree
+    /// behind `--merge-ready`, holds the range check over the branch's own commits, and runs the checker through
     /// the package and prefix it is given.
     ///
     /// A project's CI runs the list it builds from this one, so a silent reorder or a dropped
@@ -811,13 +878,15 @@ mod tests {
         let names: Vec<&str> = gates.iter().map(|gate| gate.name.as_str()).collect();
         assert_eq!(
             names,
-            ["rebased", "fmt", "check", "commits", "clippy", "doc", "test"]
+            ["rebased", "clean", "fmt", "check", "commits", "clippy", "doc", "test"]
         );
-        assert!(gates[0].rebased_only);
-        assert!(gates[1..].iter().all(|gate| !gate.rebased_only));
-        let commits = &gates[3];
+        assert!(gates[..2].iter().all(|gate| gate.merge_ready_only));
+        assert!(gates[2..].iter().all(|gate| !gate.merge_ready_only));
+        assert!(matches!(gates[1].check, Check::CleanTree));
+        assert_eq!(gates[1].distiller, Distiller::Whole);
+        let commits = &gates[4];
         assert_eq!(
-            commits.args,
+            command(commits).1,
             [
                 "run",
                 "-q",
@@ -844,23 +913,18 @@ mod tests {
     // is caught by the assertion on the arguments.
     #[test]
     fn the_test_gate_runs_every_binary() {
-        let gates = rust_project(
-            Checker {
-                package: "p",
-                prefix: &[],
-            },
-            "origin/main",
-        );
+        let gates = the_list();
         let test = gates
             .iter()
             .find(|gate| gate.name == "test")
             .expect("a test gate");
-        assert_eq!(test.program, "cargo");
-        assert_eq!(test.args, ["test", "--workspace", "--no-fail-fast"]);
-        assert!(test.resolves);
-        assert!(!test.rebased_only);
+        let (program, args, envs, resolves) = command(test);
+        assert_eq!(program, "cargo");
+        assert_eq!(args, ["test", "--workspace", "--no-fail-fast"]);
+        assert!(resolves);
+        assert!(!test.merge_ready_only);
         assert_eq!(test.distiller, Distiller::Tests);
-        assert!(test.envs.is_empty());
+        assert!(envs.is_empty());
     }
 
     // The claim, on the gate's configuration alone: the doc gate builds the workspace's
@@ -874,24 +938,19 @@ mod tests {
     // last assertion.
     #[test]
     fn the_doc_gate_denies_rustdoc_warnings() {
-        let gates = rust_project(
-            Checker {
-                package: "p",
-                prefix: &[],
-            },
-            "origin/main",
-        );
+        let gates = the_list();
         let doc = gates
             .iter()
             .find(|gate| gate.name == "doc")
             .expect("a doc gate");
-        assert_eq!(doc.program, "cargo");
-        assert_eq!(doc.args, ["doc", "--workspace", "--no-deps"]);
-        assert!(doc.resolves);
-        assert!(!doc.rebased_only);
+        let (program, args, envs, resolves) = command(doc);
+        assert_eq!(program, "cargo");
+        assert_eq!(args, ["doc", "--workspace", "--no-deps"]);
+        assert!(resolves);
+        assert!(!doc.merge_ready_only);
         assert_eq!(doc.distiller, Distiller::WithoutProgress);
         assert_eq!(
-            doc.envs,
+            envs,
             [(
                 "CARGO_ENCODED_RUSTDOCFLAGS".to_owned(),
                 "-D\u{1f}warnings".to_owned()
@@ -904,36 +963,24 @@ mod tests {
     // `gate_envs` fails the second assertion, and `if false {` the first.
     #[test]
     fn ci_adds_the_ci_variable_to_a_gate_s_own() {
-        let mut gate = rust_project(
-            Checker {
-                package: "p",
-                prefix: &[],
-            },
-            "origin/main",
-        )
-        .remove(0);
-        gate.envs = vec![("OWN".to_string(), "x".to_string())];
-        assert_eq!(gate_envs(&gate, true), [("OWN", "x"), (CI_VAR, "1")]);
-        assert_eq!(gate_envs(&gate, false), [("OWN", "x")]);
+        let own = [("OWN".to_string(), "x".to_string())];
+        assert_eq!(gate_envs(&own, true), [("OWN", "x"), (CI_VAR, "1")]);
+        assert_eq!(gate_envs(&own, false), [("OWN", "x")]);
     }
 
     // The claim: `--locked` goes before the first `--`, and only into a gate that resolves.
     // Mutation check: appending at the end is caught by the check gate's position assertion.
     #[test]
     fn locked_goes_before_the_separator_of_a_resolving_gate() {
-        let gates = rust_project(
-            Checker {
-                package: "p",
-                prefix: &[],
-            },
-            "origin/main",
-        );
-        let check = gate_args(&gates[2], true);
+        let gates = the_list();
+        let (_, args, _, resolves) = command(&gates[3]);
+        let check = gate_args(args, resolves, true);
         assert_eq!(
             check[..6],
             ["run", "-q", "--release", "-p", "p", "--locked"]
         );
-        assert!(!gate_args(&gates[1], true).contains(&"--locked"));
+        let (_, args, _, resolves) = command(&gates[2]);
+        assert!(!gate_args(args, resolves, true).contains(&"--locked"));
     }
 
     #[test]

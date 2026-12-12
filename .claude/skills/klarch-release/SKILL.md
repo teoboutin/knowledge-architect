@@ -121,7 +121,7 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    gives a pin move. Then each tripwire whose horizon passes at this release's tag is deleted on
    this branch, ahead of the tag, in a commit that names the tag as the occasion, as its horizon's
    exit says: no branch is opened between this branch's merge and the tag of step 11, and the
-   review below reads the deletion. Then `cargo x gates --require-rebased`, then the push, and the
+   review below reads the deletion. Then `cargo --locked x gates --merge-ready`, then the push, and the
    review
    under `skill@knowledge-architect-review`. Its axes include
    `agent@klarch-changelog-reviewer`, dispatched on `v<previous>..<commit under review>`, the head's commit at the dispatch: every change of the range

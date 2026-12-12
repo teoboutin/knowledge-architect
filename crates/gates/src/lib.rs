@@ -1,6 +1,6 @@
 //! A project's merge gates as one command: every check a branch must pass before it merges, run
 //! in order, each one's complete output kept in a log, a distilled extract of what failed, and
-//! one verdict taken from the children's exit codes alone.
+//! one verdict taken from the gates' own results, never from their output.
 //!
 //! Part of knowledge-architect's consumer interface, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
@@ -51,10 +51,11 @@
 // cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod clean;
 mod cross;
 mod gates;
 pub mod process;
 
 pub use cross::cross_clippy;
-pub use gates::{run, rust_project, Checker, Distiller, Gate, GatesArgs, CI_VAR};
+pub use gates::{run, rust_project, Check, Checker, Distiller, Gate, GatesArgs, CI_VAR};
 pub use process::project_root;

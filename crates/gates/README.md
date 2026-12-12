@@ -2,7 +2,7 @@
 
 Runs a project's merge gates as one command: every check a branch must pass before it merges, run
 in order, each one's complete output kept under target/gates/, a distilled extract of what
-failed, and one verdict taken from the children's exit codes alone.
+failed, and one verdict taken from the gates' own results, never from their output.
 
 A project calls it from its own maintenance binary, conventionally a crate named `xtask` run
 through the cargo alias `cargo x`. The binary holds the project's gate list, usually the
@@ -31,7 +31,7 @@ line naming it.
 | `--fail-fast` | stop at the first failing gate; by default every gate runs |
 | `--full` | stream each gate's raw output live as well |
 | `--locked` | pass `--locked` to every gate that resolves dependencies |
-| `--require-rebased` | run the rebase checks: HEAD must contain the main branch |
+| `--merge-ready` | the run before a merge: add the gates marked `merge_ready_only`, in the recommended list `rebased`, HEAD containing the main branch, and `clean`, the tree holding only what HEAD holds; and pass `--locked` as that flag does. Run it as `cargo --locked x gates --merge-ready`, the outer `--locked` being cargo's, which the alias needs |
 | `--ci` | set `KNOWLEDGE_ARCHITECT_CI=1` in every gate's environment, `CI_VAR`, so a test that needs a tool a machine may lack fails without it instead of skipping |
 
 ## Clippy for another system
