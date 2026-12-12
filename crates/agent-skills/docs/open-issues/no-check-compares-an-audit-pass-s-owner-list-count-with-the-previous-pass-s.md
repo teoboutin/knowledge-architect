@@ -20,7 +20,7 @@ discussion that made `design@agent-skills@root-cause-repair`: from one pass to t
 violations left on old text fall, and the severe ones among them, those whose outcome is the owner
 list, fall while above zero. Old text is text the previous pass also read, whose words are
 unchanged since the commit it audited, per `design@agent-skills@convergence-count-scope`; a first
-pass is not counted. The owner ruled its tripwire removed, judging it, in the owner's view, no
+pass is not counted. Its tripwire was removed on the owner's word; the owner reported holding it no
 tripwire but a recurring acceptance criterion of the work that creates or changes an audit. Its
 second half meets the four conditions of the tripwire standard, so the removal rests on the owner's
 word, not on a condition. Of its

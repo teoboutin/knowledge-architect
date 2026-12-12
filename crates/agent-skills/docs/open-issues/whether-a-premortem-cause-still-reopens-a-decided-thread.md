@@ -7,9 +7,9 @@ kind: question
 
 The design skill runs the premortem before a discussion converges, and on the bounded path before
 anything of the decision is committed, on the ground that a cause can surface a material finding
-that reopens a decided thread. The owner thinks that a premortem cause no longer reopens a thread
-at all, and reported that it did when the design skill was less thorough. Not established: no
-measurement over recent design discussions was taken.
+that reopens a decided thread. The owner reported thinking that a premortem cause no longer
+reopens a thread at all, and that it did when the design skill was less thorough. Not established:
+no measurement over recent design discussions was taken.
 
 ## Details
 

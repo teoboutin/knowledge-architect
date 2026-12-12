@@ -48,9 +48,9 @@ crates too finely; that this repository could hold the `klarch` binary as one cr
 modules, with crates for `mutate` and `gates`, which would be easier to manage; and that the design
 concentrated in one Component this way might no longer matter much, now that the design search
 procedures and other parts of the workflow are narrowed. The session's hypothesis for the last
-point, not measured: the record search packs its units by subject, not by Component. Merging this
-repository's crates is not taken now, on the owner's word, the owner judging it too large a change.
-The installed criteria of a
+point, not measured: the record search packs its units by subject, not by Component. Not merging
+this repository's crates now, over merging them: the owner ranked the size of that change above the
+easier management the owner reported for one crate, which no goal ranks. The installed criteria of a
 Component, `skill@knowledge-architect-component-creation`, decided in
 `design@agent-skills@component-cut-grounds`, already refuse a second reason to change as a ground
 for a split; whether the crates of this repository each meet a ground they admit is not

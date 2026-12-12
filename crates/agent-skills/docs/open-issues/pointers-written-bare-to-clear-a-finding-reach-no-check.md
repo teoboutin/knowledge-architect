@@ -32,9 +32,9 @@ The instances:
   session's retrospective workflow file.
 - This repository's session that shipped the retrospective intake: a spec and several commit
   messages named the skill the work would create in plain text, beside no issue, since a reference
-  to a skill that does not exist is a finding. On the owner's word, a record of a deliberation now
-  names a skill or an agent its work removes or will create by its bare name in backticks, as it
-  names such an entry. C1 of that session's retrospective workflow file.
+  to a skill that does not exist is a finding. A record of a deliberation now names a skill or an
+  agent its work removes or will create by its bare name in backticks, as it names such an entry,
+  per `primer@where-knowledge-goes`. C1 of that session's retrospective workflow file.
 
 The suspected mechanism, in one sentence: a writer who meets a finding with no form it recognises
 removes the backticks, and nothing reads text outside backticks unless it is reference-shaped.

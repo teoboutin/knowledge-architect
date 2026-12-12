@@ -29,8 +29,8 @@ The instances, in `register@agent-skills@tripwire`:
   `design@agent-skills@plain-text-exceptions`, named a
   cause it could not guard: a consumer's own entry for a gap of the checker stays open, with its
   plain-text sites, after a release ships the checked form, because nothing tells the consumer.
-  The evidence is in the consumer's sessions, so the owner ruled that it gets no tripwire and is
-  recorded here as one more instance. The retrospective's standing question on references written without backticks,
+  The evidence is in the consumer's sessions, so it gets no tripwire and is recorded here as one
+  more instance. The retrospective's standing question on references written without backticks,
   per `design@agent-skills@retrospective-asks-about-pointers-without-backticks`, is the one channel that carries such a gap
   to this repository.
 - The premortem of the work that built `design@agent-skills@settled-means-recorded` named two causes of agent behaviour
@@ -80,14 +80,14 @@ word. An incoming retrospective file is analysed under
 reads the firing clause of every tripwire its selection does not hold against the file, and names
 a tripwire it meets, which a searcher then reads whole, as it reads each tripwire the selection
 holds.
-That search reads only what the file carries. The shape the owner is considering,
-in their words: "add re-entry points 'when receiving retrospectives' to tripwires that look at agent
-behaviors under the workflow, and to record the watched behaviors in the shipped retrospective skill
-itself (or bundled in the agent skill crate under a command, to avoid polluting what gets committed
-in other projects)." The owner calls it larger design work. In a later discussion, about where the
-search for the issues and tripwires a piece of work bears on runs, the owner stated the aim of that
-work: "My later goal is to automate the retrospective skill to look at the tripwires of this
-project, without requiring a manual edit of the questions the retrospective skill asks."
+That search reads only what the file carries. The owner reported a shape under consideration:
+tripwires that watch agent behaviour under the workflow get a re-entry point at the receipt of a
+retrospective, and the watched behaviours are recorded in the shipped retrospective skill itself, or
+in the agent-skills crate behind a command, so that they are not committed in other projects. The
+owner reported it as larger design work. In a later discussion, about where the search for the
+issues and tripwires a piece of work bears on runs, the owner reported the later aim of that work:
+the retrospective skill reads the tripwires of this project with no hand edit of the questions it
+asks.
 `klarch transcript search`, with `--all-projects` and `--subagents`, reads every session on a
 machine, consumers' included, which that work can use, per
 `design@transcript@transcript-query-verbs`.

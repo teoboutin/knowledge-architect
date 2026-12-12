@@ -20,8 +20,8 @@ writes "the owner" and the singular "they", as "Their explicit word" in
 `path@agent-skills@content/skills/design/SKILL.md`, and never a gendered pronoun. No installed text
 says how to refer to the owner.
 
-The owner ruled that the pronoun is part of a larger problem: the workflow expects one unnamed
-owner, which cannot work in a project with several contributors. The owner asked for an issue on
+The pronoun is part of a larger problem: the workflow expects one unnamed owner, which cannot work
+in a project with several contributors. The owner asked for an issue on
 that larger problem, not handled at once, and has a solution in mind, to be detailed in the design
 discussion that handles this issue. The owner gave its goal as referring to contributors by name in
 a project's documents.

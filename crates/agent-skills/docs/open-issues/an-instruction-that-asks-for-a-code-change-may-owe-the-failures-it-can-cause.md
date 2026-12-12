@@ -11,8 +11,9 @@ An instruction the workflow ships which asks a project to change its code may ow
 failures of carrying it out without thought, even with no evidence of a defect: the workflow
 causes the change, so the cost of a change made without those conditions is the workflow's. As a
 general rule this is a new class of admission. The owner reported that it could be useful, and that
-it needs a scope, since one instruction can cause many failures; on the owner's word it waits here
-for a later design discussion, so that the change where it arose stayed bounded.
+it needs a scope, since one instruction can cause many failures. It waits here for a later design
+discussion, so that the change where it arose stayed bounded, over a decision in that change, which
+no goal ranks: the owner's ranking.
 
 ## Details
 
@@ -38,8 +39,9 @@ today wherever no reading defect exists: a statement of a failure an instruction
 real session that met it, predicts how an agent would behave.
 
 **The scope.** The owner reported that the rule could be useful, and that it needs a proper scope,
-since one instruction can cause many failures; on the owner's word it is kept as an issue for a
-later design discussion, to keep the change on W1 bounded.
+since one instruction can cause many failures. It is kept as an issue for a later design
+discussion, to keep the change on W1 bounded, over a decision in that change, which no goal ranks:
+the owner's ranking.
 
 **Suspected mechanism**, in one sentence: an instruction that causes a code change carries a cost
 in the project's code when an agent applies it without the conditions its author had in mind, and

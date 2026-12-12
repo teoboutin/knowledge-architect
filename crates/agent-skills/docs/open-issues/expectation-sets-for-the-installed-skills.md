@@ -16,8 +16,9 @@ about them cannot be judged against one.
 ### What
 
 An expectation set lists the assumptions an installed skill makes about the owner's behaviour and
-the project's shape, each naming what degrades when it does not hold. The owner: "It is probably a
-model worth following for the other installed skills (not necessarily with the same set)." Each
+the project's shape, each naming what degrades when it does not hold. The owner reported judging it
+probably a model worth following for the other installed skills, not necessarily with the same
+set. Each
 set states assumptions about the owner's behaviour, which rest on the owner's report of how the
 owner works, so each is written with the owner, item by item, argued as
 `principle@workflow-designed-within-expectations` says, and lands as one principle per expectation

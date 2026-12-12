@@ -41,9 +41,9 @@ and `wc -l`: the primer is 688 lines; `primer@checker-model` 101, `primer@instal
 Suspected mechanism: the primer is the one text every session holds, so a rule needed at an early
 moment of some activity was placed there whole, with its parts needed only later in that activity.
 
-The owner's lead, wider than a move: most of the anchor detail is needed only on occasion, and a
-session can find it by investigation when it is. It would remove text from the primer, not move
-it.
+A lead, wider than a move: the owner reported that most of the anchor detail is needed only on
+occasion, and that a session can find it by investigation when it is. It would remove text from the
+primer, not move it.
 
 ### Why it matters
 

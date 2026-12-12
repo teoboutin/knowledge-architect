@@ -6,9 +6,9 @@ kind: design
 ## Summary
 
 A retrospective intake receives a batch of files, each holding findings on unrelated subjects, and
-grounds them in one record search. The owner doubts that one verdict file per cluster
-of findings, which `design@query@occasion-shaped-output` states, is enough, and believes the intake
-may need a different procedure with more steps to partition its work. The discussion
+grounds them in one record search. The owner reported doubting that one verdict file per cluster
+of findings, which `design@query@occasion-shaped-output` states, is enough, and that the intake may
+need a different procedure with more steps to partition its work. The discussion
 waits for the first intake run under a text that lets agents establish any item.
 
 ## Details
@@ -24,7 +24,7 @@ files, whose session read 64 standing entries whole, about 167 KB, as
 `design@agent-skills@one-record-searcher` stated in the tree of the commit "[intake] The analyses of
 forty received retrospective files, three outcomes for the owner".
 
-The owner's statement, in the design discussion of the record search: the search suits the design
+The owner reported, in the design discussion of the record search, that the search suits the design
 skill better than the design audit and the intake; the intake may have a deeper problem, since its
 nature has it handle many unrelated small problems, so it often ends up covering the whole design
 record; one verdict file per subject of the work may not fully solve it, and a significantly

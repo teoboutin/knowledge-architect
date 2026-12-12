@@ -64,8 +64,8 @@ second instance of this case: the review of the whole goal set, which step 5 run
 goal-setting, dispatches `agent@knowledge-architect-goal-reviewer`, an agent type the version that adds the review also adds; its closing occasion is a pin move across such a version that runs the review. One observation bears on the saved workflow, not on an agent: the session
 that ran the fourth pass saw the new workflow listed right after its install, per the message of the
 commit "[audit] Pass 4 of the agentic-workflow axis, run through the saved workflow: 36 findings
-confirmed, 23 causes repaired". That pass's F94 deleted a sentence asking a session to reload the
-harness's skills, on the owner's approval.
+confirmed, 23 causes repaired". That pass's F94, ruled on that pass's owner list, deleted a sentence
+asking a session to reload the harness's skills.
 
 An observation of the same harness fact, from real use and not from a pin move: in the session that
 ran that fifth pass, the root CLAUDE.md delivered to the session, and the one delivered to the
