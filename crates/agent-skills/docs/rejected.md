@@ -273,10 +273,10 @@ the conformance the list exists for reaches only the heads it names.
 
 ### A head's title stating the instance built, the members or the mechanism that exist `##title-states-built-instance`
 
-`live`. An audit of this repository's design heads at commit eee5176f found the instance stated as
-the rule in 27 of its 189 heads, and its history holds rewrites of such heads, with their slugs and
-tripwires renamed, that a member the argument already admitted forced; the count is re-taken by a
-fresh read-only audit of the heads at that commit.
+`live`. At commit eee5176f, 27 of this repository's 189 design heads stated the instance as the
+rule, and their history holds rewrites of such heads, with their slugs and tripwires renamed, that a
+member the argument already admitted forced. The count is a judgement of each head that no command
+takes again; its readings are where `design@agent-skills@title-states-the-rule` names them.
 
 ### An audit method with no calibration and no re-check `##audit-without-calibration-or-recheck`
 
