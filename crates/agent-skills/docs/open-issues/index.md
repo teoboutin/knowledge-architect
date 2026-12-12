@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-118 entries
+117 entries
 
 | kind | title |
 | --- | --- |
@@ -117,7 +117,6 @@
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |
 | todo | [The shape and the life of a retrospective intake's analysis, fixed on one branch](the-intake-analysis-s-sections-on-one-branch.md) |
 | todo | [The design skill's duty to bring back a material finding has no design head](the-material-finding-duty-has-no-head.md) |
-| todo | [The head on the roadmap's order names two edits that need no word, where the planning skill names three](the-roadmap-head-names-two-edits-where-the-skill-names-three.md) |
 | todo | [The setup asks no question on the actions a project reserves to its owner, so a project states none until a session stops short](the-setup-asks-no-action-the-project-reserves-to-its-owner.md) |
 | todo | [The workflow shapes no branch's work for a person's review](the-workflow-shapes-no-branch-s-work-for-review.md) |
 | todo | [This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here](this-repository-s-heads-await-the-design-record-axis.md) |

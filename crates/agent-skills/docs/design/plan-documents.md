@@ -760,7 +760,8 @@ directory, so what is outstanding still has its one home, per
 `design@agent-skills@knowledge-table-home`; the roadmap adds only the order. A
 row dangles when its issue closes or its plan document leaves, and the check reports it, so the
 order cannot drift from the work unnoticed. The commit that adds a plan document rewrites the row
-of the issue it closes, and the commit that deletes one removes its row. The need is observed in
+of the issue it closes, the commit that deletes one removes its row, and the commit that closes an
+issue no plan document schedules removes its row. The need is observed in
 real use: thaum kept a file of its next milestones as an exception to the installed skill. A
 roadmap register of its own, holding undesigned work, lost: two registers would each hold known,
 undesigned work, which needs a routing rule and hides one of them from the issue listing.
@@ -776,9 +777,12 @@ The design this decision did not keep: `rejected@agent-skills@no-roadmap`.
 A row of the roadmap is added or moved on the owner's word, since ordering known work is a fork: no
 goal or decision ranks one piece of it over another, so the order is the owner's, per
 `goal@the-owner-decides`. The rival, any session ordering the work, would make
-the order a session's choice where no argument settles it. The two edits that keep a row pointing at the same work, rewriting
+the order a session's choice where no argument settles it. Three edits decide no order, so they need no word, per
+`design@agent-skills@roadmap-orders-issues`: two keep a row pointing at the same work, rewriting
 the row of an issue a new plan document closes and removing the row of a plan document that
-leaves, need no word, per `design@agent-skills@roadmap-orders-issues`.
+leaves; the third removes the row of an issue closed with no plan document scheduling it, since the
+order the owner holds is that of outstanding work, and a closed issue holds none. Keeping that row
+until the owner's word would leave a row the check reports as dangling, with no order at stake.
 
 ### No record of landed work is kept `##no-progress-record`
 
