@@ -43,11 +43,3 @@ untested ones can read as covered, and a mutation the author wrote cannot be exp
 also an external install that a project's build does not pin. Running it over a branch's changed
 code, as a source of leads beside the hand mutation, is another question, which this entry does not
 cover.
-
-### Shipping thaum's sweep of invariant-check sites with the run and the restore `##sweep-shipped`
-
-`live`. thaum's third mode deletes each invariant check of one directory of its engine in turn, and
-its enumeration is tied to that directory and to the shape `return violation(` of a check there. A
-generic sweep would need each project to declare its sites and its mutation, a recorded list that
-no second project has asked for. The run and the restore are the generic part, which the crate
-ships.

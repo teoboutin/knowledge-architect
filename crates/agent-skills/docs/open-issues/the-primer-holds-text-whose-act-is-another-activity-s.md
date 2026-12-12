@@ -28,7 +28,7 @@ and `wc -l`: the primer is 688 lines; `primer@checker-model` 101, `primer@instal
   reference; the construction is applied when writing a plan document, a register declaration or a
   directory register's entry, whose skills load at those moments. Its placement is
   `design@agent-skills@checker-model-in-primer`, whose nearest rival is
-  `rejected@agent-skills@checker-model-printed-by-binary`.
+  the binary printing the model, which reaches a session only if it thinks of running the command.
 - **The design skill's trigger.** The entry for `skill@knowledge-architect-design` in
   `primer@installed-skills` restates the exceptions that open
   `skill@knowledge-architect-design@bounded-work`, "unless a plan document, an outcome the owner

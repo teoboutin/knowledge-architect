@@ -161,8 +161,6 @@ rather than by writing the file and reading it back.
 timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
 check would report a file stale that nobody had changed, and `index` would rewrite on every run.
 
-The design this decision did not keep: `rejected@model@index-last-change-date`.
-
 **Constrains:**
 
 - `model`

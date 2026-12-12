@@ -49,8 +49,8 @@ documentation, where a component's is source code.
 
 **A location exists so that a directory outside every component can be cited.** Naming the
 directory gives every entry in it a reference and makes relocating it one manifest edit, the property
-`design@check@deepest-anchor-wins` buys everywhere else. What a location is instead of
-is `rejected@model@additional-trackers-file-list`.
+`design@check@deepest-anchor-wins` buys everywhere else. A list of files outside every component,
+the rival, gives a file in it no anchor, so nothing in the project could cite what it holds.
 
 **A location declares no register the tool gives an anchor**: a plan register is the plan
 anchors', per `design@model@registers-are-declared`, and `goal` and `principle` the root's, per
@@ -166,8 +166,8 @@ the root alone, per `design@model@goal-register-carried-by-the-root-alone` and
 `design@check@the-regime-has-no-opt-out`. Against a location carrying the register at its own path,
 per `design@model@home-at-the-carrier-path`, attaching a register to a Component costs one key,
 invents no anchor name, and cites what the register holds under the Component's name. The rival, a
-Component's register list fixed by the word _component_, is
-`rejected@model@component-register-list-fixed`.
+Component's register list fixed by the word _component_, would need such a location, a manifest
+row and an invented anchor name for each placement.
 
 **The list is the register's**, beside its `scope`, because a Component is declared by its path in
 `[project] components` and has no table of its own: a table per Component would declare the

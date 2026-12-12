@@ -50,10 +50,12 @@ happen is a message with a finding reaching it, and the range check before the m
 No hook judges a draft before the commit exists. A hook repeats the range check's message half, not
 its tree half, at every commit; it is per-clone state a session has to install and check; and it
 resolves a message against HEAD, which under an amend, a reword or a squash is the commit being
-replaced, so it refuses history edits the range check accepts.
+replaced, so it refuses history edits the range check accepts. A `commit` subcommand that runs the
+checks and then `git commit` loses on the same HEAD, and guards nothing, since a session can still
+call `git commit` directly.
 
-The designs this decision did not keep: `rejected@check@check-refusing-a-pipe`,
-`rejected@check@commit-subcommand` and `rejected@check@commit-msg-hook`.
+The designs this decision did not keep: `rejected@check@check-refusing-a-pipe` and
+`rejected@check@commit-msg-hook`.
 
 ### Every commit of the range is judged by the tip checker, and a tree that fails is a finding `##every-commit-judged-by-the-tip-checker`
 

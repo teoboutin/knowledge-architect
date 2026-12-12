@@ -128,6 +128,9 @@ pub enum Command {
     /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD;
     /// the messages of commits replaced, every tree kept; commits moved, gathered or folded into
     /// their targets by a merge replay; and the backup refs a rewrite leaves.
+    // Named `history`, as the crate is: the name covers rewrites of a branch's history and queries
+    // over it, such as `list-large-paths`, which rewrites nothing. The rival, `rewrite`, names the
+    // rewrites alone; `git` is the name of the library that wraps git.
     History(HistoryArgs),
 }
 

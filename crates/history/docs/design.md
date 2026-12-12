@@ -501,8 +501,8 @@ per `design@model@an-extension-claims-its-manifest-tables`, which `Manifest::his
 is found, the key cannot exist, so `--base` is needed there. The rivals lose: the base always
 required, as `commits` takes its range, meets no criterion the key fails, at the cost of an argument
 at every run, while `principle@nothing-of-a-project-is-compiled-in` has a project's own files declare
-what a tool reads, `rejected@history@base-always-required`; `origin/HEAD` as the default is a guess
-the project cannot correct, `rejected@history@origin-head-as-the-default-base`.
+what a tool reads; `origin/HEAD` as the default is a guess the project cannot correct, since a clone
+may have no such ref, or one naming another branch than the one the project merges into.
 
 **Relies on:**
 
@@ -583,7 +583,7 @@ a verification that fails are exit 1, no ref moved; a failure of git before any 
 moved is exit 2; a failure after is exit 1, since code 2 promises an untouched tree, per
 `design@check@fix-exit-code-after-a-write`. The rival, apply by default with a dry run on request,
 saves one call and loses the moment where the agent reads the plan before it acts, which serves an
-agent's safety, `rejected@history@apply-by-default`.
+agent's safety.
 
 **Relies on:**
 
@@ -636,7 +636,7 @@ loses content, per `design@knowledge-architect@no-operation-loses-content`; dele
 commit stays an operation by hand, `git update-ref -d <ref>`, which `goal@the-owner-decides` reserves
 to the owner as an action that cannot be undone. The rivals, a drop by age or by name whatever the
 backup ref holds, lose a commit no other ref holds for a branch never pushed, or after a rewrite that
-changes trees, `rejected@history@a-backup-dropped-whatever-it-holds`.
+changes trees.
 
 **Relies on:**
 

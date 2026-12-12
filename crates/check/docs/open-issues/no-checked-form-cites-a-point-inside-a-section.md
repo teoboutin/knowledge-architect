@@ -36,8 +36,8 @@ start, and only a reviewer reading by hand found them.
   and a failure case could not be added as steps of their own, since each insertion renumbers the
   steps those citations name; the session opened an existing step with them instead. It proposes
   citing the steps by section or by the step's name.
-- `check`'s rejected design on register entries at level three,
-  `rejected@model@slug-at-any-heading-or-cell`, concerns defining entries, not citing sections.
+- The one heading level a register's entries sit at, `design@model@an-entry-is-a-heading-at-the-register-level`,
+  concerns defining entries, not citing sections.
 
 The suspected mechanism, in one sentence: the citable unit is the level-two section, and the
 installed text argues and cross-refers at the level of a point inside one.

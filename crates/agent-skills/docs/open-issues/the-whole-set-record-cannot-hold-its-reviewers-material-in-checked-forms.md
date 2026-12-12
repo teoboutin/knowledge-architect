@@ -53,8 +53,8 @@ The shapes:
 
 `design@agent-skills@goal-draft-shows-reach` keeps blocks out of the goals home wherever they are
 kept. Ruled out for naming a round's version: a checked form for a commit named by its subject,
-`rejected@agent-skills@checked-commit-form-by-subject`, against which the file brings no new
-argument; each round's drafts are committed, per
+which would read the history on every run to check names that git does not make permanent, and
+against which the file brings no new argument; each round's drafts are committed, per
 `design@agent-skills@goal-batch-drafts-committed-each-round`, so each round's version is a commit
 with a subject until a squash removes it.
 

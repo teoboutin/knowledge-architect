@@ -1,6 +1,5 @@
-%% The default shape and its force are `design@agent-skills@default-code-shape`, the lines it binds
-%% `design@agent-skills@shape-binds-the-lines-a-change-writes`, and the reading of one responsibility
-%% `design@agent-skills@one-responsibility-read-as-one-reason-to-change`; test economy is
+%% The default shape and its force are `design@agent-skills@default-code-shape`, and the reading of
+%% one responsibility `design@agent-skills@one-responsibility-read-as-one-reason-to-change`; test economy is
 %% `design@agent-skills@test-economy`. One fragment, hosted by the development skill and the
 %% code-shape reviewer, per `design@agent-skills@shared-text-fragment`.
 **The default shape of the code a change writes or edits** holds five properties:
@@ -24,6 +23,9 @@
   the wrong place for it. Code that no integrated test can reach and no dependent can observe is
   suspect: before removing any of it, read its record as `primer@intent-and-claims` says.
 
+%% Only the lines a change writes are weighed: the shape weighed over the whole unit a change touches
+%% would leave a one-line fix in a long function only a restructuring nobody asked for, or a
+%% departure argued at the code with no argument for it.
 **A departure is argued, where a review reports one.** In code the change writes, the writer
 restructures it, or argues it in a comment at the code. In an existing unit the change edits, only
 the lines the change writes are weighed; the rest of the unit is a lead, never an obligation.

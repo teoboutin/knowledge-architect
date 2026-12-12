@@ -102,14 +102,14 @@ question.
 
 A further instance, on the work that changed how CI runs on this repository's pull requests and
 releases, pull request 97, 2026-12-02. Its work rewrote one bullet of
-`design@knowledge-architect@git-flow`, the draft pull request at a branch's first commit. That edit met
+the head on how work reaches main, the draft pull request at a branch's first commit. That edit met
 the re-entry point of the `design` issue on the head's bundled statements, "the next change that
 edits the head", which the first record search of its design discussion graded `trigger-met`. The
 plan reviews of its spec put it to the owner as a default awaiting a ruling: bring the whole head to
 the rules on design heads in that branch, against deferring again. The owner ruled the default after
 the plan reviews, during the implementation, so the branch did that work in a step of its own: the
 head kept one decision, a branch pushed from its first commit, the rebase before the review took a
-head of its own, `design@knowledge-architect@rebased-before-review`, argued in that step's commit
+head of its own, argued in that step's commit
 for want of any argument in the record, and the design-record auditor's check of the two heads found
 four points the step repaired. The work the trigger brought in was a head about how work reaches
 main as a whole, where the change needed one bullet of it.

@@ -59,8 +59,7 @@ of the tree. The root and the compiled path are canonicalised before
 the prefix test, so a symlinked checkout does not defeat it; a symlink inside the tree is not
 followed. A manifest row is not an option, because a row can be pointed at any directory, which
 is the shape `design@check@the-regime-has-no-opt-out` exists to refuse: only the checker's own source
-can ever be exempt, and it is exempt by construction. The row's entry is
-`rejected@check@exempt-directory-manifest-row`. `klarch` links nothing of `testing`, so the test files there are outside
+can ever be exempt, and it is exempt by construction. `klarch` links nothing of `testing`, so the test files there are outside
 this list; a row of this repository's manifest takes them out of the walk whole, comments included, per
 `design@testing@test-files-outside-the-walk`, which exempts no literal of a file the walk reads.
 

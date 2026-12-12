@@ -1,7 +1,12 @@
 %% Shared by the test of bounded work and entry test 1, so that a test of a change's scope and a
 %% test of a decision's record read "adapt" one way: `design@agent-skills@bounded-path-in-design`,
 %% `design@agent-skills@entry-test-1-reads-function-and-contract`. The consumer interface is
-%% argued from the goals: `design@agent-skills@consumer-interface-argued-from-goals`.
+%% argued from the goals: `design@agent-skills@consumer-interface-argued-from-goals`. "Consumer
+%% interface" and "internal" won over "external", which also names a crate the project depends on;
+%% "unstable", which says an item will become stable; "the public API", since "public" keeps Rust's
+%% meaning of visibility, which an internal crate's items keep, per
+%% `principle@integrated-test-through-public-api`; "supported", which suggests a support service;
+%% and "contract", which already names what a caller must respect. "Consumer interface" also covers commands, options, file formats and printed output.
 The project's **consumer interface** is what its goals name an **intended consumer** for, such as a
 type or a signature that crosses the boundary of a separately built unit (a crate, a package, a
 library, a module others import), a file format, a document grammar or a command line that an

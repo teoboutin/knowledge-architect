@@ -64,13 +64,12 @@ pub fn expected_preamble(
 /// Components. `command` is the command the generated header names, as in `<command> index`.
 ///
 /// The layout, per `design@model@assembled-changelog-layout`, the crates in the manifest's order,
-/// per `design@model@assembled-crates-in-the-manifest-s-order`, and named by package, per
-/// `design@model@assembled-crates-named-by-package`: the generated header; then each
-/// version, `Next release` first and the released ones in descending order, as `## <version>`;
-/// under it each category in its declared order, as `### <category>`; under it each crate, as
-/// `#### <package>`; under it the crate's entries of that category, `- <class>: <text>`, in the
-/// order of its file. A version `unclassed` lists has no category level: `#### <package>`, then
-/// `- <text>`. An empty level is omitted.
+/// per `design@model@assembled-crates-in-the-manifest-s-order`, and named by package: the
+/// generated header; then each version, `Next release` first and the released ones in
+/// descending order, as `## <version>`; under it each category in its declared order, as
+/// `### <category>`; under it each crate, as `#### <package>`; under it the crate's entries of
+/// that category, `- <class>: <text>`, in the order of its file. A version `unclassed` lists has
+/// no category level: `#### <package>`, then `- <text>`. An empty level is omitted.
 ///
 /// It omits every crate's preamble, a line the parse could not read, an entry with no tag in a
 /// classed version, and an entry whose category the manifest does not admit for its crate: a caller that must lose
@@ -521,6 +520,10 @@ fn block(package: &str, entries: &[String]) -> String {
     if entries.is_empty() {
         return String::new();
     }
+    // The heading is the package name, the name a consumer meets the crate by, in its own
+    // `Cargo.toml`, on its registry and in its documentation, and the name the crate's own
+    // preamble gives, per `design@check@category-order-in-preamble`. The rival, the Component's
+    // name, is a name of the project's own tree, which a consumer needs nowhere else.
     format!("\n#### {package}\n\n{}\n", entries.join("\n"))
 }
 

@@ -12,15 +12,6 @@ lost to a measurement with git 2.53.0, a pre-commit hook printing `env | grep '^
 records, while `.git/index` still holds what was staged before, so `check --staged` run from the
 hook would judge another tree than the commit's.
 
-### The lock of a worktree written by the tool that uses it, under git's common directory `##worktree-lock-written-by-its-caller`
-
-`live`. A tool such as `worktree-pool` would write a worktree's `locked` file itself, at a path it
-derives under git's common directory. It was not kept because the file's name and its directory
-are git's administrative layout, which only the library that owns git knows, so the layout would
-be known in two crates, and "lock this worktree" is an operation in git's terms, which
-`principle@an-operation-in-git-s-terms-is-the-library-s` gives to the library; adopting it removes
-`lock_worktree`, `worktree_lock_holder` and `unlock_worktree` from the library's interface.
-
 ### An option of each operation that reads an index, naming the index its caller chooses `##index-named-by-the-caller`
 
 `live`. Each operation that reads an index would take an option naming one, set by its caller, the checker passing the

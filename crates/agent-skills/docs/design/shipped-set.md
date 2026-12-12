@@ -211,9 +211,6 @@ add a key to the manifest format that every consumer's checker reads, built for 
 use alone, as a branch for that use would in the installed files, per
 `design@knowledge-architect@workflow-findings-stay-here`.
 
-The design this decision did not keep:
-`rejected@agent-skills@published-checker-reads-percent-lines`.
-
 **Relies on:**
 
 - `design@agent-skills@shipped-text-line-comments`

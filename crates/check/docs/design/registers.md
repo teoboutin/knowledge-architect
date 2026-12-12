@@ -25,9 +25,7 @@ finding a register of alternatives alone a bit odd; the home is named after it, 
 and avoids a confusion point. Which designs earn an entry is
 `design@agent-skills@losing-alternatives-filter`.
 
-The designs this decision did not keep: `rejected@check@paragraphs-with-show-printing-them`,
-`rejected@check@kind-named-rejected-alternative`, `rejected@check@home-keeping-the-old-file-name` and
-`rejected@check@validity-marker-checked`.
+The design this decision did not keep: `rejected@check@kind-named-rejected-alternative`.
 
 ### The checker does not check a tripwire's horizon line, for now `##tripwire-horizon-unchecked`
 
@@ -68,8 +66,7 @@ an entry that a goal alone makes reachable, which no goal ranks; a principle's c
 designs it did not keep are `rejected` entries it cites, per `design@agent-skills@principle-standard`; a citation counts by
 the reference rule of `design@agent-skills@a-reference-claims-a-revisit`.
 
-The designs this decision did not keep: `rejected@check@goal-citing-a-rejected-entry`,
-`rejected@check@entry-reachable-by-citing-a-goal` and `rejected@check@no-orphan-check`.
+The design this decision did not keep: `rejected@check@entry-reachable-by-citing-a-goal`.
 
 **Relies on:**
 
@@ -82,8 +79,6 @@ the manifest without a table keyed by anchor, and the shape that avoids the tabl
 at the root — would put one component's groups in another's directory. Today the only such option
 is `groups`. A key other than `groups` is a finding, a file with no `groups` is a finding, and a
 `register.toml` beside a heading register is one too.
-
-The design this decision did not keep: `rejected@check@instance-options-at-root`.
 
 ### A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `##heading-register-two-shapes`
 
@@ -147,9 +142,6 @@ left, and a listing nobody generates is one that silently stops listing. This he
 index exists; what it holds is `design@model@a-file-register-index-is-rows`, and that it is generated
 rather than written by hand is `principle@generated-files-are-pure`.
 
-The designs this decision did not keep: `rejected@check@index-introduction-in-manifest` and
-`rejected@check@optional-index`.
-
 ### The groups of a file register and of specs/ are subdirectories, declared beside the instance `##groups-are-subdirectories`
 
 A subdirectory is visible to `ls` and to a listing without parsing anything, and the group is not
@@ -163,8 +155,6 @@ the two apart. Dropping the groups would take from an adopting project a capabil
 documents' move into directories does not ask to take, which
 `design@knowledge-architect@capability-cost-before-migration` counts before any migration.
 
-The design this decision did not keep: `rejected@check@theme-metadata-key`.
-
 **Relies on:**
 
 - `design@knowledge-architect@capability-cost-before-migration`
@@ -173,7 +163,7 @@ The design this decision did not keep: `rejected@check@theme-metadata-key`.
 
 An unknown kind is a finding naming the list, and adding one is a reviewed manifest diff. The kind
 decides which subsections the entry owes, so an unknown one would owe the wrong three in silence, which is what makes refusing it load-bearing
-rather than tidy. The open set is `rejected@check@open-issue-kind-set`.
+rather than tidy.
 
 ### A labelled list a session acts on is judged by the checker on the model's one parse, and a list or a label no check reads is a finding `##labelled-lists-checked`
 
@@ -193,7 +183,8 @@ stands, what a bullet is, which lines continue an item and which end the list.
   neither a design head nor a principle, where an item is not one reference to a design head or a
   principle, where the body does not cite an item, where an item names the entry itself or is
   named twice, where the list holds no item, and where it is not the entry's last block. A principle's
-  list may hold heads: `rejected@check@principle-relies-on-principles-only`.
+  list may hold heads, since a principle can state a rule and rely on a built fact, as
+  `principle@no-history-beyond-the-branch` argues from `design@check@check-reads-no-range-of-history`.
 - **A label no check of an entry reads is a finding, for both labels**: a list outside every entry,
   and a line a reader takes for a label that the parse reads as none, such as `**Relies on**:` or a
   label in a block quote, each of which would hold a list a reader sees and no check judges.

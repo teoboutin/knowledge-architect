@@ -30,10 +30,10 @@ knowledge-architect's owner has taken the task in, so that each session of a tar
 task of the installed text that the owner has taken in is therefore published, and this tool is
 published to nobody. The rival, a local task as a command of `klarch`,
 puts in the command line of every adopting project's checker a command that serves this repository
-alone, as `design@xtask@source-view-in-the-tool` argues of the source view against
-`rejected@xtask@source-view-in-the-checker`, and as the inventory of the transcripts' line kinds,
-which only this repository's instructions ask for, in `path@transcript@CLAUDE.md`, takes against
-`rejected@xtask@line-kinds-a-verb-of-transcript`. The line stops where a task is the installed text's: as
+alone, as `design@xtask@source-view-in-the-tool` argues of the source view against a subcommand of
+the checker, and as the inventory of the transcripts' line kinds, which only this repository's
+instructions ask for, in `path@transcript@CLAUDE.md`, takes against a verb of `klarch transcript`.
+The line stops where a task is the installed text's: as
 a command of this tool it would leave a project that adopts the workflow, such as thaum, with no
 copy, as `design@transcript@transcript-command-reads-any-project` argues of the transcripts.
 
@@ -168,9 +168,8 @@ of this repository grounds in a shipped text through it, per `instructions@repos
 That source is this repository's alone: no adopting project holds content/, its fragments or its
 comments. Reading it is a task local to this repository, so it is this tool's, per
 `design@xtask@a-local-task-is-the-maintenance-tool-s`. The rival, a subcommand of the checker,
-`rejected@xtask@source-view-in-the-checker`, would put in the command line of every adopting
-project's checker a command that either finds no source there or ships this repository's in every
-binary.
+would put in the command line of every adopting project's checker a command that either finds no
+source there or ships this repository's in every binary.
 
 **Relies on:**
 

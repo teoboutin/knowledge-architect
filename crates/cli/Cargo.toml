@@ -12,7 +12,9 @@ keywords.workspace = true
 include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
 
 # The library is imported as `knowledge_architect`; the binary is `klarch`, short to type, as the
-# default command a project runs.
+# default command a project types at every run, while the package's name is typed once, in a
+# dependency or an install, so it is descriptive, as ripgrep installs `rg`. The rival, the binary
+# named after its package, lengthens every command a project types.
 [lib]
 path = "src/lib.rs"
 

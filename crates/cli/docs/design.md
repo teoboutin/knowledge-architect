@@ -49,8 +49,8 @@ which `cli::history` then refuses with its reason; and `true` while `GIT_INDEX_F
 `design@history@every-command-refuses-the-index-file-variable-at-the-entry`. Otherwise `history` goes through the
 refusals and `cli::run` like every other command. `cli::history` refuses a build from another checkout over the top
 level of the repository the working directory is in and calls the history crate, so a binary links that crate through
-`cli` alone and the setup snippet gains no dependency; each site calling the history crate itself is
-`rejected@cli@each-binary-calls-the-history-crate`. `cli::history` passes no hook, so the run
+`cli` alone and the setup snippet gains no dependency; the rival, each binary calling the history crate itself, adds
+that dependency to each project's maintenance crate and a copy of the refusal to each binary. `cli::history` passes no hook, so the run
 regenerates nothing outside a project; `cli::run` passes the adapter that regenerates a commit's
 generated files that
 `design@check@check-publishes-the-generated-files-of-a-commit` publishes, in `cli` per
@@ -80,7 +80,8 @@ The typed forms `Manifest::find_typed`, `FindError` and `cli::locate_typed` sit 
 `cli::locate`, which keep their signatures, and tell no manifest, `NotFound`, from a manifest found but unreadable or a
 working directory that cannot be read, `Unreadable`, which is refused like any command. A second walk for the manifest
 file at each site could disagree with the one `Manifest::find` makes. The rival, the two functions changed to answer
-`FindError`, is `rejected@cli@locate-answers-the-typed-error`.
+`FindError`, breaks the build of every extension binary whose `cli::locate().and_then(...)` closure answers a `String`
+error.
 
 ### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`
 
@@ -91,7 +92,7 @@ type in it, or is assembled here from those functions, so those crates' APIs hol
 `principle@exit-code-ladder` among them, have one home.
 
 The
-nearest rival is `rejected@cli@each-crate-parses-its-commands`. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since
+nearest rival, each domain crate parsing its own commands, flattened by this crate, puts clap's types in each crate's interface. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since
 the binary that offers them is each project's own maintenance binary, which no shared crate sits above.
 
 **Relies on:**
@@ -130,11 +131,3 @@ would detect, which no goal ranks.
 **Relies on:**
 
 - `principle@a-refusal-by-arguments-writes-nothing`
-
-### The binary is named `klarch` `##binary-name`
-
-The package is `knowledge-architect`; the binary it installs is `klarch`, as the crate ripgrep
-installs `rg`. The binary's name is typed at every run, so it is short; the package's name is typed
-once, in a dependency or an install, so it is descriptive.
-
-The design this decision did not keep: `rejected@cli@binary-named-after-package`.

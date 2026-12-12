@@ -53,7 +53,7 @@ any heading register the project declares, each in either shape of
 The directory's `README.md` is the head: it defines nothing and owes no slug, for every register
 and not only design. A plan's items are the one register family read otherwise: their home is the
 `README.md` and the `deliberation.md` of each plan document of the plan's directory, and the section
-a heading sits under gives its kind, per `design@model@items-as-section-registers`. Which anchor owns a definition is where its document sits, per
+a heading sits under gives its kind. Which anchor owns a definition is where its document sits, per
 `design@model@an-entity-belongs-to-its-anchor`.
 
 **The section homes of the harness keep the same rule at level two**, a skill's, an agent's, the
@@ -70,8 +70,6 @@ other.
 table defines from every home shape of every heading register the anchor carries, and reports a
 definition that sits where none may; whether the home is there at all, and in which shape, is
 `tree`'s.
-
-The design this decision did not keep: `rejected@model@slug-at-any-heading-or-cell`.
 
 ### Every id the checker defines has two segments or more `##two-segment-ids`
 
@@ -94,7 +92,7 @@ that names the subject without a claim, such as `combat-coverage`, keeps the sta
 own name had. The nearest rival, one-word ids exempt from the lints, leaves every mention of such an
 id unchecked for good: `rejected@model@one-word-id-exception`. A second rival, plan items exempt
 from the grammar since they are scoped to their plan, adds an exception justified by nothing but
-that scope: `rejected@model@plan-items-exempt-from-the-grammar`. The census figures are those of
+that scope. The census figures are those of
 the design discussion, kept in its spec, `path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`. They are re-taken over a
 tree that still holds one-word ids, as a project's at its upgrade, by counting the plain words and
 the backticked words equal to each, `git grep -nwF` on each id, since the lints read ids of two
@@ -140,8 +138,6 @@ definition site is a heading, and the scanner already reads no heading inside a 
 stance covers both. This is the one place a fence still suppresses anything in the grammar —
 references are live in a fence for every kind, per `design@model@a-reference-is-live-in-every-prose`.
 
-The design this decision did not keep: `rejected@model@table-cell-definition-site`.
-
 ### A heading is a line that opens with `#` marks, and a heading markdown reads in any other shape is reported `##headings-open-with-hash-marks`
 
 The checker reads a heading where markdown reads an ATX heading at the start of a line: one to six
@@ -183,7 +179,8 @@ A definition is owned by where its document sits — the deepest anchor whose pa
 the register whose home holds it — rather than by anything the line says, so moving a document
 moves the entities in it. Two anchors may therefore each record an entity they call the same
 word, and two registers of one anchor may too, which is what naming the kind and the anchor in a
-reference buys. The id of a heading-register entity is called a slug.
+reference buys. A reference with no anchor, read as one inside its own anchor, would name different
+entries depending on the file it sits in, so moving a document would silently retarget it. The id of a heading-register entity is called a slug.
 
 **A harness kind names no anchor**, per `design@model@harness-kinds-cited-without-anchor`: its entities live
 where the harness puts them, one namespace per kind, so an anchor would carry no information.
@@ -192,10 +189,7 @@ where the harness puts them, one namespace per kind, so an anchor would carry no
 which the tool fixes, and the reference is read there. The refusal of a reference that names no
 anchor holds for every other kind.
 
-The designs this decision did not keep: `rejected@model@project-wide-unique-slug`,
-`rejected@model@implicit-own-component-reference`, `rejected@model@hash-reference-separator`,
-`rejected@model@configurable-reference-separator` and
-`rejected@model@register-reference-without-anchor`.
+The design this decision did not keep: `rejected@model@hash-reference-separator`.
 
 ### A reference that resolves to nothing is reported, with the repair its failing segment needs `##an-unresolved-reference-is-reported`
 

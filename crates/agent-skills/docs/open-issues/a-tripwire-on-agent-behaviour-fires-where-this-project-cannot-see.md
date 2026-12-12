@@ -31,7 +31,7 @@ The instances, in `register@agent-skills@tripwire`:
   plain-text sites, after a release ships the checked form, because nothing tells the consumer.
   The evidence is in the consumer's sessions, so it gets no tripwire and is recorded here as one
   more instance. The retrospective's standing question on references written without backticks,
-  per `design@agent-skills@retrospective-asks-about-pointers-without-backticks`, is the one channel that carries such a gap
+  in `skill@knowledge-architect-retrospective@what-it-examines`, is the one channel that carries such a gap
   to this repository.
 - The premortem of the work that built `design@agent-skills@settled-means-recorded` named two causes of agent behaviour
   whose evidence is only in sessions: the paragraph that opens the primer's list of installed skills

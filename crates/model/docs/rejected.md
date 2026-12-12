@@ -4,13 +4,6 @@ The designs the Component model did not keep, each with the reason it was not ke
 design heads of `register@model@design` whose argument covers it. An entry stays `live` while its reason
 holds, and is marked `void` when it no longer does.
 
-### A planned path legal in every document `##planned-path-in-every-document`
-
-`live`. An issue entry could then name the file its fix would create. It lost because an issue
-states what is missing rather than the shape of its fix, and a hypothetical file there is served by
-the escape anchor. It is recorded because it would change the document grammar: the documents in
-which a `planned` reference is legal.
-
 ### A hand-rolled gitignore matcher reading the root file alone, with the walk pruning what it covered `##hand-rolled-gitignore-matcher`
 
 `live`. It needed no `git` on the path and no process per run, and its supported subset was chosen
@@ -24,26 +17,6 @@ manifest; and every pattern the matcher could not honour — a negation, `**`, `
 and dropping a negation makes it read less, and both are silent. Git answers all three by
 construction, and the walked-file count over thaum's tree was identical under the two.
 
-### A slug unique across the whole project, with the component named for the reader only `##project-wide-unique-slug`
-
-`live`. It keeps one meaning per word everywhere and needs no lookup to resolve a reference. It
-loses because it makes every component's vocabulary global: two components cannot each decide
-something they call the same word, and the second one to want the word has to take a worse one.
-
-### A reference with no component read as one inside its own component `##implicit-own-component-reference`
-
-`live`. It would leave a pointer inside a component as short as it was before components existed,
-and qualify only the crossings. It loses on what a reference has to carry by itself: the same text
-would name different decisions depending on which file it sits in, so moving a document between
-components would silently retarget every unqualified reference in it.
-
-### A fenced reference read as an illustration, the stance slug references took before the `@` grammar `##fenced-reference-as-illustration`
-
-`live`. It let a document explaining the convention hold an example without inventing a slug. It
-loses on consistency: path references were already live in a fence, so one kind had two stances, and
-a sketch in a design document names its decisions as deliberately as it names its paths. The
-illustration is a placeholder in angle brackets, which the tokenizer does not record.
-
 ### `#` as the reference separator, the incumbent of `` `<component>#<slug>` `` `##hash-reference-separator`
 
 `live`. `design@model@an-entity-belongs-to-its-anchor` fixes the separator `@`. It costs no migration
@@ -52,22 +25,6 @@ marker, both of which sit inside code spans in thaum's tree, and `:` — the oth
 Rust path separator; `@` meets almost nothing in Rust and only email addresses in prose, which never
 sit in backticks here. It entered the tree with the first migration to qualified references,
 carrying no argument of its own.
-
-### A configurable reference separator `##configurable-reference-separator`
-
-`live`. `design@model@an-entity-belongs-to-its-anchor` fixes the separator `@`. A project could pick
-the character its prose collides with least. It loses because every instruction and every skill
-would be parameterised on it, and `@` already meets almost nothing in Rust and only email addresses
-in prose, which never sit in backticks here.
-
-### A register reference with no anchor, `<kind>@<id>`, for a register a project declares or carries in every Component `##register-reference-without-anchor`
-
-`live`. It is shorter for the common case. It loses, for a register a project declares or carries
-in every Component, because the extracted tool cannot know which such register is single-instance in
-a given project, and one three-part grammar serves every kind without a special case in the resolver
-or in the instructions. Its first reason does not hold for a kind whose namespace the harness fixes,
-nor for a register the tool gives to the root alone, whose one carrier no declaration moves; the second stands as the cost
-of a form with no anchor wherever one is written.
 
 ### `*` read under `register` as every anchor that carries the register, so that the goals home with `*` as its anchor names the root's `##star-names-every-carrier-of-a-register`
 
@@ -94,18 +51,6 @@ beside `spec@<milestone>@<slice>`, which no goal ranks: the owner's ranking. The
 at that fork: `spec` has two carriers, `plans` and each milestone, so a spec cited by its id alone
 would read the anchor from the segment count within one kind, the special case the form with no
 anchor refuses.
-
-### The anchored goal form kept resolving beside the form with no anchor, as a second spelling `##anchored-goal-form-as-a-second-spelling`
-
-`live`. It keeps every goal reference written with an anchor resolving. It loses on shape: two
-spellings of one entry put two shapes on one meaning, the reason
-`rejected@model@at-prefix-root-relative-path` gives.
-
-### An anchor the tool constructs for the agent configuration, so that a skill, an agent and their sections keep three segments, as `skill@<cfg>@<name>` `##agent-configuration-anchor`
-
-`live`. It keeps one arity for every kind. It loses because the anchor carries no information, one
-namespace per harness, and every word for it stutters, as `skill@skills@<name>`, or names one
-provider, which a skill served to two harnesses would cite two ways.
 
 ### A kind of its own for a section, as `section@<skill>@<slug>` `##section-kind`
 
@@ -159,65 +104,6 @@ the checker reported six in three crates, an address, formatted figures a displa
 line of tool output a parser is fed, and the class recurs wherever a test displays a three-digit
 float.
 
-### `additional-trackers` kept as a file list `##additional-trackers-file-list`
-
-`live`. It named each tracker outside every component directly, needed no second kind of anchor, and
-every check that read it worked. It loses because a file in that list had no anchor: nothing in the
-project could cite what was open there, and the register thaum's rules directory holds could not be
-named at all. The whole of this tool is about citing, so a recorded thing with no name is the one
-shape it may not have.
-
-### A summary column in a file register's index `##index-summary-column`
-
-`live`. It would let a reader take in what an instance holds without opening a file, which is the
-whole point of a listing. The summary loses on churn: it changes on every wording edit of every
-entry, so an index that today is regenerated on create, delete, retitle, regroup and a metadata
-change would go stale on each one and fail the gate. It is answered by a command instead,
-`show <ref>` for the body.
-
-### A last-change date in a file register's index `##index-last-change-date`
-
-`live`. It would let a reader take in what an instance holds without opening a file, which is the
-whole point of a listing. The date loses outright to `principle@generated-files-are-pure`: the
-last change is git's, not the walked tree's, so a generator reading it would rewrite the file on a
-rebase and report a file stale that nobody had touched. It is answered by a command instead,
-`issues` for the dates.
-
-### Refusing to load a manifest whose register declaration is wrong `##refusing-a-wrong-declaration`
-
-`live`. A declaration the tool cannot act on is a could-not-run by `principle@exit-code-ladder`,
-and exiting 2 is what a manifest the grammar cannot parse does, a key of `[project]` it does not
-know included. It loses for the case where the tool CAN act: a bad `dir` on a built-in has a
-compiled default to fall back on, so refusing the whole run would report nothing at all about the
-tree — and nothing at all is what a session reads as conformance. An unknown key keeps the refusal
-because there is no default to fall back on.
-
-### A slug defined at the end of any level-two or level-three heading, or in a table cell, with no level declared by the register `##slug-at-any-heading-or-cell`
-
-`live`. It needed no manifest key, it let a register keep entries at either level, and the table
-cell served decision tables written before the heading form. It loses because it cannot tell a
-heading that is no entry from an entry whose slug is missing: a tripwire written without a slug is
-defined nowhere, listed by no `tripwires` run and reported by no check, and a reviewer reading the
-listing as the list of what to re-read never opens it. With one declared level per register, every
-heading at that level is an entry and one without a slug is a finding. A table row has no heading,
-so a decision defined in a cell is missing from the document outline, which is the index the heading
-form exists to give.
-
-### Table cells kept as a second definition site, behind a per-register manifest key `##table-cell-definition-site`
-
-`live`. It would have kept decision tables readable as tables, and left the declared level to govern
-headings alone. It loses because one register would then have two definition sites, and the outline
-would again fail to list every entry of a register that opts in. The one home that held cell
-definitions converts to headings without losing any content.
-
-### A plans directory in every component `##plans-directory-per-component`
-
-`live`. It lets a large project keep each component's plans beside it. It loses on the premises
-`design@model@plans-at-root` states: most work spans components, so its plans sit at the root
-anyway; no project should hold enough open plans for a split to help; and plans designed before
-another is built break each other, which separate directories hide from each other. A further cost:
-every component would owe a plans home that holds nothing.
-
 ### Citing an item of another plan `##cross-plan-item-citation`
 
 `live`. It lets a plan name the exact thread of another plan it depends on. It loses because
@@ -251,41 +137,6 @@ this entry keeps, against `goal@adoption-is-easy`.
 It loses at a fork, which no goal ranks: the owner ranked how `home` reads, which the owner
 reported finding odd, above this match, per `design@model@register-home-reference`.
 
-### A `path` that resolves to either shape of a heading register's home `##path-to-either-home-shape`
-
-`live`. A path claims its target's kind by its trailing slash, per
-`design@model@trailing-slash-claims-directory`; one that matches either shape asserts no claim and
-puts a special case into path resolution.
-
-### A `path` reference to a register's home accepted beside the `register` form `##path-to-home-beside-register-form`
-
-`live`. Under the generic anchor it accepted every shape of a component register's home, whether or
-not any component used that shape yet, so a text that must hold in every project could name both
-shapes and pass. The `register` form serves that need with one span. Kept legal, the path form keeps
-being written, and a home that changes shape dangles every one of them.
-
-### Every subdirectory of a location an anchor, with no Directory register `##subdirectory-anchors-location`
-
-`live`. A flag on a location would have made each of its subdirectories an anchor. It loses because
-it gives a subject no reference of its own and no generated listing of the subjects.
-
-### A Component's register list fixed by the word _component_ `##component-register-list-fixed`
-
-`live`. Every Component carried the component registers and nothing else, so one mechanism, the
-location, placed every other register, and a Component's register list stayed a fact about the word
-_component_. It loses on cost to a project attaching any kind of register to any Component, the root
-included, per `design@model@a-component-carries-what-a-project-attaches`: under it, a register's
-home at `<component>/docs/<dir>/` needs a location carrying the register at its own path, a manifest
-row and an anchor name invented for each placement, where attaching costs one key.
-
-### A Component's attachment in place of `dir = "."` `##carrier-dir-replaced-by-components`
-
-`live`. Attaching a register to a Component places its home under that Component's `docs/`, and the
-key `dir = "."` with its rule, that a location carrying such a register carries no other, would have
-left the manifest. It loses because only a location at its own path places a home directly at a
-directory outside every Component's `docs/`, with no directory level between the location and the
-entries.
-
 ### One-word ids exempt from the lints on ids `##one-word-id-exception`
 
 `live`. A defined id of one segment would be silent wherever it is written alone or as a word, so
@@ -295,61 +146,6 @@ its spec, `path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`: i
 feature area, such as an issue on combat cited 68 times, and under the exemption no mention of such
 an issue would ever be checked. A rename to a second segment costs no capability.
 
-### Plan argument items exempt from the two-segment grammar `##plan-items-exempt-from-the-grammar`
-
-`live`. An item of a plan document would keep a one-segment id, numbered `a1`, `a2`, since an item
-is cited from inside its own plan only, so no lint outside it would meet the word. It loses because
-it adds an exception to the grammar every project's documents follow, justified by nothing but the
-item's scope, while numbering the items `arg-1`, `arg-2` costs no capability.
-
-### The phase-1 contribution as a second trait `##contribution-as-a-trait`
-
-`live`. Phase 1 would call an extension's code, so a test of it would need an extension, and a tool
-with no extension would name a trait it implements nowhere. It would change an interface others consume.
-
-### The words of a cause in the lints of the checks `##cause-words-in-the-lints`
-
-`live`. A tool that prints a refusal would then have to link the checks or write the words again. It
-would change an interface others consume.
-
-### The check-ignore batch of the working tree gathered with the checks `##ignore-batch-in-the-checks`
-
-`live`. A crate of this repository that reads a project through the resolver and links no check, as
-`query` does, would read each target the ignore rules cover as absent. It would change an interface others consume. A run over a tree git holds does ask in `check`,
-since no gathering of the working tree reads that tree.
-
-### A spec as one file of specs/ `##spec-as-one-file`
-
-`live`. A spec would stay one Markdown file, its anchor the file, and a milestone's slices files
-beside its `README.md`. It loses because a plan document now has files with no other home, its
-`deliberation.md`, its `search/` and its `transcripts/`, which a file cannot hold beside it without
-a second home for each. Reverting to it would move every adopting project's specs back into files.
-
-### The Directory shape extended to carry the plan documents `##plans-on-the-directory-shape`
-
-`live`. `spec` and `milestone` would be registers of the Directory shape a project declares, the
-plans layout held as conditions on their names. It loses because a milestone carries five registers
-where a declared Directory register carries one, per `design@model@declarable-directory-register`,
-carries no `path` kind, and owes sections compiled in; admitting those in the shape a project
-declares breaks that head, or makes the shape change whenever the planning skill changes what a plan
-document holds. It would change an interface others consume, the Directory shape a project declares
-in its manifest.
-
-### A slice's directory as an anchor of its own `##slice-directory-as-an-anchor`
-
-`live`. Each slice of a milestone would be an anchor at its directory. It loses because the deepest
-anchor owns the definitions of the files under it, per `design@model@an-entity-belongs-to-its-anchor`,
-so a slice's items would leave the milestone's namespace and its citation forms, and a slice's name
-would sit in the anchor position, where two milestones' slices of one name collide, per
-`design@model@a-placed-name-reads-as-nothing-else`. It would change how every slice's items are cited.
-
-### One public function of `git` that spells a path, for what is printed and for what git is asked `##path-spelling-in-git`
-
-`live`. It would hold the spelling once, where `git` keeps a private function of its own beside
-`model`'s. It lost because the functions of `git` are operations on a repository, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`, and printing a path is none. It is recorded
-because it would change an interface others consume, the public functions of two libraries.
-
 ### A bare root-relative path form, with a targeted check on the collision cases `##bare-root-relative-path`
 
 `live`. It keeps prose short and costs no migration. It loses on what was counted: the required
@@ -358,36 +154,6 @@ component silently names the project's file — twelve candidate sites in one co
 them wrong, counted by hand when the defect was recorded. A targeted check patrols the collision;
 retiring the form makes it unrepresentable, and an anchored reference is what a fixed-string grep
 can find.
-
-### Paths without the kind prefix, keeping `` `<anchor>@<path>` `` beside `` `<kind>@<anchor>@<id>` `` `##path-without-kind-prefix`
-
-`live`. It costs no migration of the path references. It loses on what it leaves in the scanner: two
-grammars, told apart by segment count, and an unsupported-shape lint that keeps its heuristic
-instead of becoming "unknown kind". Five characters at every path reference bought one tokenizer and
-one candidate rule.
-
-### The `@` prefix reused as the root-relative spelling `##at-prefix-root-relative-path`
-
-`live`. It is one character where the project's name is several. It loses on shape: the root is a
-component and already has a spelling under the one grammar, so a second one puts two shapes on one
-meaning. Its second reason, that it spends the prefix the census of the entry "Keeping the `@`
-prefix as the escape" shows is needed for the generic and escape meanings, no longer holds:
-`design@model@reserved-anchors` spells those meanings with the anchor words `elsewhere` and `*`, so
-the prefix carries none of them.
-
-### Widening the retired form's suffix set by one entry, `.rs` `##retired-form-rs-suffix`
-
-`live`. It was the repair a defect proposed: relocating thaum's nine game-driving suites moved every
-backticked Rust path across five of its knowledge documents, and the checker reported none of them,
-because no suffix in the set covered them; the sweep had to be grep-driven. It loses because the
-form that carried the set is retired: a path reference names its kind and its anchor and is
-checked whatever its suffix, so no set is left to widen and no suffix can be missing from one.
-
-### A namespace for an extension's tables, `[extensions.<name>]` `##extension-table-namespace`
-
-`live`. It shows in the manifest itself which tables are an extension's. It loses because the
-refusal of an unclaimed table already reports a table nobody owns, and because it changes the
-manifest format of every project and every mock for no check that reads the difference.
 
 ### A principles home in every Component `##principle-home-in-every-component`
 

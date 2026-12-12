@@ -90,8 +90,7 @@ spans at its level, per `design@check@citation-free-paths`: at the level `all` n
 since every span that parses as a reference is a finding there; at the level `entries` a span is
 refused where it names an entry or an anchor of the project, and takes the level's finding alone,
 and a span the level admits is resolved as anywhere else. The frozen files of a harvested slice leave the walk,
-and are parsed for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. Reading a fenced slug reference as an illustration is
-`rejected@model@fenced-reference-as-illustration`. A string literal bound to a name in Rust yields no
+and are parsed for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
 reference, per `design@model@grammars-not-prefixes`. Checking the literal parts of a placeholder
 span is `rejected@model@placeholder-literal-part-check`.
 
@@ -111,8 +110,8 @@ section belongs to a skill or to an agent.
   `design@model@plans-is-a-reserved-anchor` makes for `plans`. A reference to a harness kind loses nothing of what
   `design@check@deepest-anchor-wins` buys, a relocation that edits one line of the manifest
   and no document: nothing a harness kind names moves with a manifest edit.
-- **The rejected design "A register reference with no anchor"**,
-  `rejected@model@register-reference-without-anchor`, lost on two reasons. Its first, that the tool cannot
+- **A register reference with no anchor, `<kind>@<id>`, for a register a project declares or
+  carries in every Component**, loses on two reasons. Its first, that the tool cannot
   know which register is single-instance in a project, does not hold here: the tool fixes the four
   kinds and their layout, and no project declares one. Its second, one grammar with no special case
   in the resolver, is the cost of this form.
@@ -123,8 +122,7 @@ section belongs to a skill or to an agent.
   `issue@check@configuration-for-several-agent-providers`.
 
 The nearest rival, an anchor the tool constructs for the agent configuration with three segments
-everywhere, lost: every name for it stutters or names a provider, and it carries nothing. It is
-`rejected@model@agent-configuration-anchor`. Serves `goal@every-target-project-can-adopt-it`:
+everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@every-target-project-can-adopt-it`:
 one grammar, the same in every project, with a global namespace naming no anchor.
 
 The design this decision did not keep: `rejected@model@section-kind`.
@@ -141,9 +139,9 @@ count alone, so a declared register, a component-scoped one and every other kind
 `<kind>@<anchor>@<id>`. What becomes of the same reference written with an anchor is
 `design@model@anchored-root-register-reference-is-malformed`.
 
-- **No anchor, because the tool fixes the register's one carrier**:
-  `rejected@model@register-reference-without-anchor` lost on two reasons. Its first, that the tool
-  cannot know which register has one instance in a project, fails here, since the tool gives the
+- **No anchor, because the tool fixes the register's one carrier**: a register reference with no
+  anchor, for a register a project declares or carries in every Component, loses on two reasons.
+  Its first, that the tool cannot know which register has one instance in a project, fails here, since the tool gives the
   register to the root and no declaration moves it. Its second, one grammar with no special case in
   the resolver, is the cost this form accepts, as `design@model@harness-kinds-cited-without-anchor`
   accepts it for the harness kinds. A declared register keeps its anchor because a manifest edit
@@ -165,9 +163,8 @@ A reference to a register the root alone carries, per
 `<kind>@<anchor>@<id>`, `register@<anchor>@<register>` or `register@*@<register>`, is malformed,
 its one repair the form with no anchor.
 
-- **One shape per meaning**: two spellings of one entry would put two shapes on one meaning, the
-  reason `rejected@model@at-prefix-root-relative-path` gives. The anchored goal form kept resolving
-  beside the form with no anchor is `rejected@model@anchored-goal-form-as-a-second-spelling`.
+- **One shape per meaning**: two spellings of one entry would put two shapes on one meaning, so the
+  anchored form is not kept resolving beside the form with no anchor as a second spelling.
 - **Installed text could not write the anchored form**: the root's name differs in each project.
 
 It serves `goal@documentation-has-a-structure-and-a-model`: each entry has one reference, with one

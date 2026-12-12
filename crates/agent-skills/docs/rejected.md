@@ -160,28 +160,6 @@ Designed work that is not built has its home in a plan document, per
 admit but a policy, which the test that replaced it admits as a decision that no code and no text of
 the project states.
 
-### A manifest declaration in the published checker that reads only the `%%` lines of a path `##published-checker-reads-percent-lines`
-
-`live`. It would have checked the comments while content/ stayed out of the walk, at the cost of a
-key in the manifest format that every consumer's checker reads, built for this repository's use of
-the workflow for its own text. It is particular to this repository's own use, and
-`goal@every-target-project-can-adopt-it` has what knowledge-architect provides, the checker
-included, hold nothing particular to one target project.
-Taking content/ into the walk checks the comments with no new format. The reason is about a
-declaration serving this repository alone: a declaration of paths that must cite no entry,
-`[walk.citation-free]` at the level `entries`, per `design@check@citation-free-paths`, serves any
-project that ships text, and is not covered by it.
-
-### A checked form for a commit, resolved by its subject `##checked-commit-form-by-subject`
-
-`live`. A commit of the branch is named by its subject, and nothing checks that a commit with that
-subject exists. A checked form would read the history on every run, a cost that grows with the age
-of the project, to check names that git itself does not make permanent. A check bounded to the range
-`commits` judges fails too: a later branch's documents and messages cite, by subject, commits that
-are no longer in its range, so the check must either load every commit or issue no finding on them,
-and it then only confirms citations that are already correct. Its value is low, and a subject
-written in prose escapes no check: it names history, not the tree.
-
 ### The rules on design heads in one section of the decision-recording skill `##head-rules-in-decision-recording`
 
 `live`. The primer's own sections apply the reading of a head's ground at moments where no skill and
@@ -483,31 +461,6 @@ whole. `issue@agent-config@a-rust-edit-inside-another-task-is-made-without-the-d
 holds the instance seen and the discussion of where such a load is delivered; no addition that fails
 the standard was reported from that instance.
 
-### The checker's model printed by the binary, the primer pointing to the command `##checker-model-printed-by-binary`
-
-`live`. A command reaches a session only if it thinks of running it, while the harness puts the
-primer in every session's context. It would have added a command line, an interface others consume.
-
-### A `rejected` entry naming the decision it lost to `##entry-names-the-decision-it-lost-to`
-
-`live`. Each entry would name its winner, and `show` on a head would list its losers as a file and a
-line. The head is what a design session reads, so the link
-belongs there; written in both directions it is an inbound list kept by hand, which goes stale at
-the next citation; and the framing assumes that every design not kept lost to one winner, which
-does not always hold.
-
-### Both directions of the link between a head and its `rejected` entries written by hand `##both-directions-written-by-hand`
-
-`live`. Each side would name the other. An entry never lists what references it, since a list kept
-by hand is stale at the next reference written elsewhere, per
-`design@agent-skills@a-reference-claims-a-revisit`; the entry's side is `show`'s to compute.
-
-### Both directions written, with a check that they agree `##both-directions-checked-for-symmetry`
-
-`live`. It would keep both directions and catch their drift. The check needs to tell a citation of
-a winner from any other reference in an entry's body, and a heading register has no field for it,
-so it needs a syntax of its own that the head-only direction does not.
-
 ### The design-conformance reviewer dispatched on a discussion's checkpoint `##conformance-reader-at-the-checkpoint`
 
 `live`. It would read the proposals as they stand at convergence, with an existing agent, against
@@ -576,13 +529,6 @@ argument's reach catches, a title stating a rule its body does not argue, is cau
 a title that misleads, per `design@agent-skills@title-misleads-bar`. Kept on a doubt: reviewers may
 read "misleads" more narrowly than the two tests, so that a title wider than its argument reaches
 the main branch, which `tripwire@agent-skills@misleading-title-found-on-main` watches.
-
-### Two searchers, one for the design entries of a Component and one for the issues and tripwires `##searches-split-by-kind`
-
-`live`. A cluster holds a head beside the `rejected` entries it cites and the issues and tripwires
-that cite it, per `design@query@cluster-rooted-at-a-subject`, so a searcher per kind reads half of
-every cluster; and a searcher that derives its own group by hand can drop an entry, where the work
-list of `design@query@worklist-writes-and-verifies-the-reports` gives every agent its entries whole.
 
 ### A second search at convergence, of the entries changed since the first `##delta-search-at-convergence`
 
@@ -765,15 +711,6 @@ holds.
 audit's lenses read the whole corpus. It is kept here because a doubt remains that the bound holds
 without the hold, which `tripwire@agent-skills@intake-repairs-interact-unheld` watches; this design
 is the candidate if it fires.
-
-### A Rust project that runs the checker from a local install and builds its own gates `##rust-project-on-a-local-install`
-
-`live`. The setup skill offered a Rust project that is one package with no workspace the choice of
-installing the binary into a directory of its own, and building its
-own gates command, so that its build gained no workspace. Such a project has no `cargo x`, so a
-command of the installed text, such as the hand mutation `cargo x mutate`, has no name there, and
-its gates run outside the published gates library the setup skill recommends. The cost it avoided is a workspace in a
-one-package project, which `design@agent-skills@maintenance-crate-ask` accepts.
 
 ### The design skill's record search run right after the first challenge `##search-after-the-first-challenge`
 
@@ -974,13 +911,6 @@ runs the gates, and Windows refuses, "failed to remove file", "Access is denied.
 the replacement passes with no sign. The workflow of the run is in the message of the commit that
 `design@agent-skills@release-maintenance-build` names.
 
-### A cargo profile of its own for the maintenance crate `##maintenance-crate-in-a-profile-of-its-own`
-
-`live`. It would keep a project's slow release settings out of that crate. It builds the maintenance crate's
-dependencies once more than
-`design@agent-skills@release-maintenance-build`, under which the alias `klarch` and the gates `check` and
-`commits` build that crate in release already, in every project of that shape.
-
 ### A target directory of its own for the maintenance crate `##maintenance-crate-in-a-target-directory-of-its-own`
 
 `live`. Cargo reads the path that `--target-dir` gives from the working directory, so an alias run from a
@@ -1035,16 +965,6 @@ entries recorded days before the searches that missed them, and a head graded `u
 decided a question of the work. It is kept here because a doubt remains: the selection misses
 direction changes a title does not show, which the label "left out by the search" counts, and this
 is the candidate should those labels recur.
-
-### The left-out list of a record search committed as a file `##left-out-list-committed`
-
-`live`. The lines a plan document or a commit message keeps cannot give the list, since a pull-in
-graded `unrelated` has no line and the planned files are in no lines file, so a committed list would
-be a file of its own beside the generated lines, a second record of one search in a plan document's
-directory, whose layout admits the generated lines alone, against
-`design@agent-skills@search-record-kept-per-occasion`; and it would go stale as the record changes,
-while the snapshot of `klarch worklist --out` holds the selection as the search read it. It would
-change a plan document's layout, a format every project's checker reads.
 
 ### Bounded work classed by three conditions: no recorded decision reversed, no decision that earns a head, no second defensible shape `##bounded-by-three-conditions`
 
@@ -1132,18 +1052,6 @@ would be left to no lint while the code-claims reviewer leaves its documentation
 lints. The measurement, with the workspace that re-takes it, is in
 `design@agent-skills@documentation-lints-asked-where-the-review-relies`.
 
-### The documentation lints asked of every crate a target project publishes `##documentation-lints-asked-of-every-published-crate`
-
-`live`. A crate a target project publishes warned on the three lints, its clippy gate turning them
-into failures, since the code-claims axis does not judge whether an item is documented and the
-review relied on the lints for every public item it reads. Not kept: the question on what a
-documentation leaves out reads the consumer interface alone, per
-`design@agent-skills@documentation-completeness-read-on-the-consumer-interface-alone`, so outside the
-crates of the consumer interface and the crates that define what they re-export, no instruction of
-the installed text and no tool relies on whether an item is documented, since reading a doc
-comment for truth asks nothing of an item that has none, and
-`principle@ask-by-reliance` admits no ask that nothing relies on.
-
 ### The slice's spec alone as the work of the slice's design audit `##slice-spec-alone-as-audit-work`
 
 `live`. It would halve the work every agent of the audit's search reads. Not kept: the design and the
@@ -1199,17 +1107,6 @@ they merged it alone with the plan review read as the review before the merge. A
 recalled, sessions read it for a milestone document too, taking the second or the third. The second runs a
 whole review that adds no axis the plan's review had not run. The choice also asked the session to
 tell, before choosing, whether the work's first commit changes what the per-commit gate checks.
-
-### The partition step run when the record of a design discussion's deliberation is written, on the bounded path at the commit `##partition-run-when-the-record-is-written`
-
-`live`. On the bounded path the heads are written before the commit that completes the record, so
-the writer of each head has no groups to apply when it writes.
-
-### A text that judges a premortem's cause hosting the first fragment of the tripwire standard alone `##a-text-that-judges-a-cause-hosts-the-admission-alone`
-
-`live`. Judging a cause applies the second fragment's rules on a doubt, which keeps a cause with a
-short horizon, and on a slip, which is no firing; a text holding the four conditions alone leaves
-the session to judge without them.
 
 ### The adversarial reviewer not told the operating conditions, the dispatcher alone sorting its failures `##reviewer-not-told-the-operating-conditions`
 

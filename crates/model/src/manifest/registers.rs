@@ -25,6 +25,10 @@ pub enum Shape {
     Directory,
     /// Entries are level-three headings carrying a slug, under the level-two section the register
     /// names, in the documents of a plan anchor. Only the four item registers have it.
+    // A shape of its own, not four heading registers at one home: those would each claim the same
+    // file, and only the first would define anything. Its home is the plan documents, which the
+    // plan shape's homes already judge, so it owes no home of its own in phase 2, no index and no
+    // walk check.
     Section,
     /// Entries are plan documents, each a directory holding a `README.md` and the files the plans
     /// layout admits beside it. Only `spec` and `milestone` have it: the plans layout is the

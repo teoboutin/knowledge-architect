@@ -257,8 +257,7 @@ is one function of the library however many git commands it takes, zero included
 worktree shows, and that refusal says nothing of two that run at once.
 
 The nearest rival, the caller writing the file under the common directory itself, puts the
-knowledge of git's administrative layout outside the library that owns git:
-`rejected@git@worktree-lock-written-by-its-caller`.
+knowledge of git's administrative layout outside the library that owns git.
 
 **Relies on:**
 

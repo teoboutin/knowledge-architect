@@ -84,7 +84,7 @@ layers and as a direction, and holds eight numbered rules, each argued in a head
 
 - rule 1, the three kinds, `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`;
 - rule 2, `design@agent-skills@goal-outcome-survives-empty-skeleton`, and its reading of a kind of
-  interface, `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`;
+  interface, argued beside the rule in the fragment's source;
 - rule 3, `design@agent-skills@goal-one-meaning-any-breadth`;
 - rule 4, `design@agent-skills@goal-reach-is-what-the-owner-ruled-knowingly`;
 - rule 6 and the layers, `design@agent-skills@requires-admits-rules-out`, with rule 6's
@@ -182,22 +182,8 @@ test, which a reviewer applies directly by deleting the project and reading the 
 a command leaves the project for what the owner intends, so a kind of interface's exact form, a
 command's name, a flag or a signature, is a decision, which earns a head where an entry test
 admits it, as `design@agent-skills@entry-test-1-reads-function-and-contract` reads test 1; its
-rival, a goal that states the exact form, binds a mechanism the owner may see renamed. Whether the kind of interface itself is an outcome is
-`design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
-
-### A kind of interface is a goal's outcome where it passes the purpose test `##interface-kind-is-a-goal-outcome-by-the-purpose-test`
-
-The outcome test of `design@agent-skills@goal-outcome-survives-empty-skeleton` reads against the
-owner's intent: a project whose purpose is to provide a command line is for something else without
-one, so a kind of interface is an outcome where it passes the purpose test of
-`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`. The nearest
-rival, an absolute list of what a goal never names, rules out a kind of interface that passes the
-purpose test.
-
-**Relies on:**
-
-- `design@agent-skills@goal-outcome-survives-empty-skeleton`
-- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
+rival, a goal that states the exact form, binds a mechanism the owner may see renamed. Whether the kind of interface itself is an outcome is read by the purpose
+test, as rule 2 of the goal standard says.
 
 ### A goal's rule of one direction judges ambiguity, never breadth, and leaves a question of when, how much or by what means to design `##goal-one-meaning-any-breadth`
 

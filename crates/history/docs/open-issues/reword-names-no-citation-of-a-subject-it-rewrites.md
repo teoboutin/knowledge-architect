@@ -34,8 +34,8 @@ hand. The reword holds both subjects and reads the range, so its plan could name
   that quotes a subject it rewrites, the reword being the cheaper home "since it holds both
   subjects". Extended here to the files of HEAD's tree, where the second file's citations were.
 - The rival that stays refused: a check by `commits` that a quoted subject names a commit, which
-  `rejected@agent-skills@checked-commit-form-by-subject` records as lost on the cost of reading the
-  history on every run and on citations outside the judged range, and which
+  lost on the cost of reading the history on every run and on citations outside the judged range,
+  and which
   `principle@no-history-beyond-the-branch` bounds. The reword's warning runs once, at the edit that
   makes the citation stale, over the range and the subjects the command already reads.
 - Constraints on the shape: a subject of several lines, which `git log --format=%s` joins, per

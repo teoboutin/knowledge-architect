@@ -36,21 +36,6 @@ entries rested on their mean size in thaum, 1.6 KB, and on no measurement of rec
 no head among them, so the group grows with the project: 14 entries here at ed9dd60, 55 in thaum at
 its commit edd2cb5d, counted with the scripts the message of the commit "[review] Repairs of the transcript review of one search of the whole record, with the scripts of its measurements" holds.
 
-### An assembly of the graded entries that reads the model again when `worklist --verify` runs `##gather-reads-the-model`
-
-`live`. It would have changed the command line, by `--verify` reading a model or by a third mode of
-`worklist`. Reading a model in `--verify` lets a tree that gained a finding of the first three
-phases since `--out` block a check of reports that no longer depend on the tree; a third mode adds a
-command step to every grounding. Its one gain, an inbound list current to the minute, is lost only
-for the minutes between `--out` and `--verify`.
-
-### A slug test of the design and `rejected` entries of one named anchor `##slug-test-of-one-anchor`
-
-`live`. It would have changed the command line `id` takes. It answers for a design entry's slug
-alone, while a new issue's, tripwire's or plan item's id raises the same question, each with its
-own rule on which collision refuses it; listing every kind and anchor answers every one of them,
-and leaves each rule to its reader.
-
 ### Every goal a cluster's entries cite copied into that cluster, with the goals it refines `##goals-copied-into-every-cluster`
 
 `live`. A goal of the root is cited by heads of most subjects, so it was read in nearly every agent:
@@ -98,20 +83,6 @@ lines had let all three through. The run's twelve cross-check files stayed in th
 space; the spec of that work, added by the commit "[plans] The spec of the record search's saved
 workflow, with the closing sections and the verdict order a passing `worklist --verify` writes",
 names the three entries.
-
-### `changelog` selecting the named package's dependency closure `##selection-by-dependency-closure`
-
-`live`. The closure of the binary's package misses the crates a project depends on beside it:
-`path@cli@Cargo.toml` depends on neither `knowledge-architect-gates` nor
-`knowledge-architect-mutate`, which a project's maintenance crate pins with the checker, so a pin
-move would miss their Migration entries.
-
-### Each crate's preamble stating the project's crates in the manifest's order, for `changelog` to follow `##crate-order-stated-in-the-preamble`
-
-`live`. It would change the preamble every changelog crate holds and the check of it, every crate's
-preamble changing when a changelog crate is added, removed or moved, and a graph holding two
-versions of a project's crates whose lists differ would need a rule for which wins; the output order
-it buys, the publisher's, changes no entry a pin move reads.
 
 ### Every head of the level-two subject of each selected head selected too `##subject-expansion`
 

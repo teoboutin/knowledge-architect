@@ -40,7 +40,6 @@ main branch past a review, naming a live entry, defeats the owner's premise and 
 
 A bare `R` followed by digits, the entry number of an interpretation register, is text. The numbers
 were thaum's own, and a lint naming them would belong to thaum's extension rather than to `check`.
-Keeping that lint permanently is `rejected@check@permanent-interpretation-number-form`.
 
 ### A reference-shaped token outside backticks is a finding in every prose region the checker reads, unless a backticked reference to an issue entry stands in the same paragraph `##reference-shape-outside-span`
 
@@ -266,7 +265,8 @@ other checks name their repair in such a file is
 **The declaration adds obligations and removes none**, so it is a member of
 `design@check@the-regime-has-no-opt-out`: a matched file that passes would pass unmatched. This serves `goal@documentation-stays-consistent`: a file a project
 holds free of citations is held so by the check, not by a reading. The nearest rival, one level that
-refuses every reference, is `rejected@check@one-citation-free-level`.
+refuses every reference, would refuse the citations the installed copies hold on purpose, so that no
+installed copy could be declared.
 
 **Relies on:**
 

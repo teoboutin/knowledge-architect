@@ -112,8 +112,7 @@ register, per `design@model@registers-are-declared`. The cost the form keeps: a 
 tool does not see the file a reference names, which
 `issue@knowledge-architect@the-documents-do-not-render-as-a-site` would turn into a link.
 
-The designs this decision did not keep: `rejected@model@home-kind-word` and
-`rejected@model@path-to-either-home-shape`.
+The design this decision did not keep: `rejected@model@home-kind-word`.
 
 **Relies on:**
 
@@ -147,8 +146,6 @@ changes shape then dangles every one of them, which `design@model@register-home-
 prevent. The finding repairs nothing by itself:
 no fix of `check --fix` respells it.
 
-The design this decision did not keep: `rejected@model@path-to-home-beside-register-form`.
-
 **Relies on:**
 
 - `design@model@register-home-reference`
@@ -178,9 +175,7 @@ illustration that needs a fake path writes the escape anchor or an angle-bracket
 file at the level `all` of `[walk.citation-free]`, which refuses the escape anchor as it refuses
 every reference, a placeholder alone, per `design@check@citation-free-paths`.
 
-The designs this decision did not keep: `rejected@model@bare-root-relative-path`,
-`rejected@model@path-without-kind-prefix`, `rejected@model@at-prefix-root-relative-path` and
-`rejected@model@retired-form-rs-suffix`.
+The design this decision did not keep: `rejected@model@bare-root-relative-path`.
 
 **Relies on:**
 
@@ -243,8 +238,6 @@ would otherwise send to plain text: the escape anchor is refused once the work c
 The escape anchor as the planned form lost on the anchor: it names none, so the deepest-anchor rule goes unchecked until the file
 exists and the conversion cannot be done by the kind word alone. `planned` is a reserved kind, and
 the manifest refuses a register of that name, as it refuses `path`.
-
-The design this decision did not keep: `rejected@model@planned-path-in-every-document`.
 
 **Relies on:**
 

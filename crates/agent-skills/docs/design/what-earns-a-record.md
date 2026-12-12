@@ -248,10 +248,9 @@ the work, and a design session reads heads. The hand-written direction sits in t
 the link back is `show`'s to compute, since an entry never lists what references it, per
 `design@agent-skills@a-reference-claims-a-revisit`. A framing of a winner and a loser rests on there
 always being a winning and a losing side, a wrong way to put a design not kept, and an entry that
-names no winner drops it. The designs this decision did not keep:
-`rejected@agent-skills@entry-names-the-decision-it-lost-to`,
-`rejected@agent-skills@both-directions-written-by-hand` and
-`rejected@agent-skills@both-directions-checked-for-symmetry`.
+names no winner drops it. Both directions written with a check that they agree loses too: the check
+needs a syntax of its own to tell a citation of a winner from any other reference in an entry's
+body, since a heading register has no field for it.
 
 **Relies on:**
 
@@ -338,8 +337,9 @@ ed9dd60 and over thaum by the scripts the message of the commit "[review] Repair
 stays a judgement. `goal@only-needed-instructions` is read as covering a choice where either shape
 leaves the workflow working, against the reading that it covers every instruction a workflow could
 run without; the split is what keeps the workflow working, so the goal does not refuse it. The delivery to a judge by a pointer loses to the fragment by
-`design@agent-skills@shared-text-fragment`. The design this decision did not keep:
-`rejected@check@split-enforced-by-a-check`.
+`design@agent-skills@shared-text-fragment`. A check failing the tree on a subject above the bound
+loses: the bound rests on the loads agents read with no strain reported, not on a measurement of
+recall, so the check would fail a tree on a number with no basis.
 
 **Relies on:**
 
@@ -386,7 +386,7 @@ them.
 
 The rival that runs the step when the record is written, at the commit on the bounded path, lost:
 the bounded path writes its heads before the commit that completes its record, so the writer of a
-head had no groups to apply, `rejected@agent-skills@partition-run-when-the-record-is-written`, and wrote a head that bundled the decisions of its thread, as the
+head had no groups to apply, and wrote a head that bundled the decisions of its thread, as the
 session that wrote the commit "[agent-skills, agent-config] Bounded work is carried from a skill of
 its own, loaded at convergence" did with the head of that skill before its review.
 
@@ -563,28 +563,6 @@ follows, whose RFCs declare classes of breaking change allowed in a minor releas
   public item would make every item it touches a promise to keep.
 
 The design this decision did not keep: `rejected@agent-skills@semver-for-every-public-item`.
-
-### "Consumer interface" names what an intended consumer is meant to use, "internal" the rest, and "public" keeps Rust's meaning of visibility `##consumer-interface-and-internal-terms`
-
-The installed text calls the part of what a project exposes that its goals name an intended consumer
-for its consumer interface, and the rest internal, as
-`design@agent-skills@consumer-interface-argued-from-goals` defines them; "public" keeps its Rust
-meaning of visibility, so an internal crate still has a public API, through which its integrated
-tests drive it, per `principle@integrated-test-through-public-api`.
-
-The rivals lost:
-
-- **external and internal**: "external" also names a crate the project depends on;
-- **stable and unstable**: "unstable" says the item will become stable, which an internal item need
-  not;
-- **the public API**: "public" already names Rust's visibility, which an internal crate's items
-  keep;
-- **supported**: it suggests a support service the project offers;
-- **contract**: it already names what a caller must respect to use a type or a function, and what
-  a README states a user must respect, in the primer's knowledge table.
-
-"Consumer interface" also covers what "API" does not: commands, options, manifest keys, file
-formats and the output a head names.
 
 ### A project records its consumer interface in design heads argued from its goals, an ask of every target project `##consumer-interface-recorded-in-heads`
 

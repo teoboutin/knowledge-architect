@@ -87,6 +87,10 @@ pub struct TranscriptShowArgs {
     /// home directory; other users' homes; the user name as a whole path segment, the last one
     /// included; the e-mail addresses; the terms of `redact.toml`; and the hostname. The counts of
     /// the replacements print last.
+    // Named `--redact`, not `--anonymize`: the output can still name the owner, by a GitHub login
+    // in a repository's address, which the user row replaces only where it equals the local user
+    // name as a whole path segment, or by a person's name git prints beside an address, which no
+    // row replaces unless listed as a term; `--anonymize` would promise a result it does not give.
     #[arg(long)]
     pub redact: bool,
 }

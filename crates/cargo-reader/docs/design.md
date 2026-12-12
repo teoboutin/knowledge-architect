@@ -14,7 +14,7 @@ an error for an output of another shape or another format version. These items o
 named in prose, since no checked form names a Rust item, per
 `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Each carries the reason, per
 `principle@failed-git-or-cargo-is-an-error`, whose argument defeats the rival of these functions,
-an empty answer on a failure, `rejected@cargo-reader@an-empty-answer-on-failure`.
+an empty answer on a failure.
 
 **Relies on:**
 
@@ -82,5 +82,5 @@ search of the parent directories; these items are named in prose, per
 `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. The read of a manifest is then a
 function of its text: it touches no file, and its unit tests hold their fixtures inline. The
 caller holds the files already, as the checker holds the tree it walks, so a lookup in the reader
-would read again what the caller read: that is why
-`rejected@cargo-reader@workspace-manifest-found-by-the-reader` lost.
+would read again what the caller read: that is why the rival, the reader finding the workspace's
+manifest itself, lost.

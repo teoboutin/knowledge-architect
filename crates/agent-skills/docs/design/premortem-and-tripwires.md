@@ -127,8 +127,7 @@ bounded work, would load the second fragment, the rules on a recorded tripwire a
 and horizon, which their act of admitting a criterion does not apply. The rival that has the skill
 carrying bounded work judge the causes itself, hosting both fragments, loads the second fragment
 twice into a bounded session, whose decision-recording group holds the section that hosts both. A
-text that judges a cause hosting the first fragment alone,
-`rejected@agent-skills@a-text-that-judges-a-cause-hosts-the-admission-alone`, leaves it without the
+text that judges a cause hosting the first fragment alone leaves it without the
 rules on a doubt and on a slip that its judgement applies.
 
 A tripwire earns its reading only by delivering a fact no other procedure delivers. Condition 1,

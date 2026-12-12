@@ -30,8 +30,6 @@ The instances, found by the review before the merge of the branch that narrowed 
   edit the user's settings file, the Claude Code documentation on hooks
   (https://code.claude.com/docs/en/hooks) also weakens, since it lists a project's committed
   settings file as a scope a hook may be configured in;
-  `rejected@model@agent-configuration-anchor`, whose second
-  reason is a skill served to two harnesses;
 - the `instructions` bullet of `design@model@harness-kinds-cited-without-anchor`, which names a
   second harness.
 

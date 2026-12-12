@@ -29,7 +29,7 @@ harness gives its shells.
 
 The setup sets it over a recommendation, which no goal ranks: the owner's ranking; existing
 projects are told by a Migration entry. The rivals: an option of `check` and `commits` that prints
-the verdict alone, `rejected@check@verdict-only-output`, which removes the motive for a session that
+the verdict alone, which removes the motive for a session that
 uses it and stops no pipe; the checker refusing a pipe,
 `rejected@check@check-refusing-a-pipe`, which a shell without the option makes powerless and the
 option makes needless; the install writing the setting, which edits a file outside the installer's
@@ -193,8 +193,6 @@ only if it thinks of running it. Drift between the primer and the checker is bou
 `design@knowledge-architect@version-lockstep`, and by the checker's test
 `the_primer_s_model_section_names_every_kind_and_reserved_word`, which fails when a reference kind,
 a built-in register or a reserved anchor word is missing from the section.
-
-The design this decision did not keep: `rejected@agent-skills@checker-model-printed-by-binary`.
 
 ### The rarer checker rules reach a session through their findings, not through the primer `##rarer-checker-rules-by-findings`
 
@@ -676,18 +674,6 @@ the fragment's lines but its `%%` line.
 
 - `design@agent-skills@primer-limit`
 
-### The primer names the plans directory the checker fixes `##plans-directory-in-primer`
-
-The plans directory is docs/plans/ in every project, per `design@model@plans-dir-fixed`, so the
-primer's row for unbuilt work names it, and the installed skills name it in plain text. A project's
-own row for it would only repeat the primer's, and is removed, per
-`design@agent-skills@knowledge-table-home`. A row each project declared lost: once the checker
-fixes the path, a declared one could name no other.
-
-**Relies on:**
-
-- `design@model@plans-dir-fixed`
-
 ### A project skill reaches a session through its own description and through the skill of the activity it serves, with no table mapping it to an installed skill `##no-routing-table`
 
 A project's root `CLAUDE.md` carries no table of which project skill adds to which installed one.
@@ -926,7 +912,7 @@ the project's own release settings, where they are slow; and no debug assertions
 maintenance commands.
 
 The nearest rival is a cargo profile for the maintenance crate, which keeps a project's release settings
-out and builds its dependencies once more, `rejected@agent-skills@maintenance-crate-in-a-profile-of-its-own`. It loses since the alias `klarch` builds that crate in release
+out and builds its dependencies once more. It loses since the alias `klarch` builds that crate in release
 already, in every project of this shape. Two others lost. A target directory of its own is
 `rejected@agent-skills@maintenance-crate-in-a-target-directory-of-its-own`. A library that renames or copies the program that runs
 loses since the file has two hard links, the second being where cargo links it, as
@@ -1025,8 +1011,7 @@ built by Cargo, per `goal@serves-one-kind-of-project`. It is an ask per
 names `cargo x mutate`, per `design@agent-skills@hand-mutation-ask`, and a Rust project runs its
 pinned checker through the crate, per `design@agent-skills@pinned-binary-runs-inside-the-project`.
 The setup skill states it, and offers a Rust project no local install of the checker, which would
-leave it with no maintenance crate and a gates command of its own:
-`rejected@agent-skills@rust-project-on-a-local-install`. The local install would serve only a
+leave it with no maintenance crate and a gates command of its own. The local install would serve only a
 project that does not follow the ask. `goal@serves-one-kind-of-project` admits making what
 knowledge-architect provides usable where a project does not follow an ask, never owes it, and puts
 a use that follows the asks first wherever the two compete: a local install offered to a Rust

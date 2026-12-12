@@ -113,8 +113,7 @@ built: data a consumer needs is offered by the Rust library, as the finding type
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 `rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
 
-The nearest rival, `rejected@knowledge-architect@forms-the-installed-text-reads-made-interface`,
-names each form the installed text has an agent read and act on, from
+The nearest rival names each form the installed text has an agent read and act on, from
 `goal@agents-get-a-complete-workflow`: a change of such a form would change what a project's agents
 do. It loses because the form and the text ship in one version, so that change reaches a project
 only with the text that reads it, and the changelog entry the goal needs is owed under the row of
@@ -227,8 +226,8 @@ knowledge-architect raises `Custom`. The enums are exhaustive, per
 - **A kind and a text built at the site, beside it, lose**,
   `rejected@knowledge-architect@finding-kind-beside-its-text`: the site writes both, so a kind can
   disagree with its text, and a test of the kind passes over a wrong text.
-- **One renderer of every variant, in `check` or in `cli`, loses**: it would bring back
-  `rejected@model@cause-words-in-the-lints`, since `show` and a writer's refusal print the words of
+- **One renderer of every variant, in `check` or in `cli`, loses**: it would put the words
+  of a cause in the lints of the checks, since `show` and a writer's refusal print the words of
   `model`'s variants with no check linked, per `design@model@cause-words-in-the-resolver`; and in
   `cli` it would make a cycle, since `model` and `query` render causes and `cli` depends on both.
 
@@ -256,8 +255,7 @@ a brick that is also the type of an item of the interface elsewhere, as `Trouble
 parse at `knowledge_architect::document`, is interface there. So a check removed with its variant, or a variant whose bricks change, changes no consumer
 interface.
 
-The rival, an extension that builds the checker's variants and gets their text,
-`rejected@knowledge-architect@extension-builds-the-checker-s-variants`, loses on a ranking: the
+The rival, an extension that builds the checker's variants and gets their text, loses on a ranking: the
 session ranked a check removed or a variant reshaped with no change of the consumer interface above
 one text per kind for an extension, which no goal ranks. The owner reported, as a judgement of
 expected use, little reason for now for an extension to match on the checker's variants.

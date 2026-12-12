@@ -112,7 +112,8 @@ finding gets one id in each file, each naming the other, since the two files may
 
 **Always ask these standing questions**, and answer each with what the session shows:
 
-%% The question is `design@agent-skills@retrospective-asks-about-installed-edits`.
+%% The question watches `design@agent-skills@overlay-by-separate-skills`, whose failure only real use
+%% shows, per `design@agent-skills@premortem-as-watch-points`.
 - Did this session need to change an installed file, and what for?
 %% The question is `design@agent-skills@caught-slips-named-by-instruction`.
 - Which instructions, installed or the project's own, did a review, a check or the session itself
@@ -122,7 +123,10 @@ finding gets one id in each file, each naming the other, since the two files may
 %% The question watches `design@agent-skills@no-routing-table`, whose failure only real use shows, per
 %% `design@agent-skills@premortem-as-watch-points`.
 - Did this session miss something a project skill adds to an installed skill?
-%% The question is `design@agent-skills@retrospective-asks-about-pointers-without-backticks`.
+%% The question watches `principle@plain-text-is-no-repair`, whose failure only real use shows, per
+%% `design@agent-skills@premortem-as-watch-points`. It is the one channel by which a checked form
+%% missing from the checker, met in a consumer project, reaches this repository, since the
+%% consumer's own entry for it is not citable here.
 - Did this session need to write a reference or a path without backticks, because no checked form
   expresses what it points at? For each: what it pointed at, the checked form that was missing, and
   whether it was written beside a reference to an issue entry of the project or bare. A missing
@@ -149,7 +153,8 @@ finding gets one id in each file, each naming the other, since the two files may
   or a subject of a design home, prove too hard or too strict to follow, or get followed against the
   project's interest? For each: the rule, the code or the split, and what following it cost. Each is a finding on the installed text, in the workflow's
   file.
-%% The question is `design@agent-skills@retrospective-asks-about-verified-conclusions`; a subagent's
+%% The question watches `design@agent-skills@at-least-one-independent-verification`, whose failure
+%% only real use shows, per `design@agent-skills@premortem-as-watch-points`; a subagent's
 %% transcript is read with `{{command}} transcript show --subagents` where an answer needs it.
 - Did this session act on a returned conclusion that proved wrong after its independent
   verification, or verify a conclusion again where no skill asked for it? For each: the

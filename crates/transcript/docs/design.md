@@ -77,7 +77,7 @@ tool knowledge-architect provides once its owner has taken the task in: on the o
 owner took the transcript commands' tasks in. The inventory of the transcripts' line kinds, the measurement taken before a value of the
 format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
 alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
-and not a verb, `rejected@xtask@line-kinds-a-verb-of-transcript`.
+and not a verb.
 
 ### `list --branch` and `search --branch` find a branch's sessions by the `gitBranch` field of their lines, or by a `cwd` inside the branch's feature worktree `##branch-sessions-by-git-branch-or-worktree`
 
@@ -339,16 +339,6 @@ for a reader in the session.
 **Relies on:**
 
 - `design@agent-skills@transcript-removal-step`
-
-### The option is named `--redact`, not `--anonymize`, since its output still names the owner `##option-named-redact`
-
-The output of `show --redact` can still name the owner: by a GitHub login in a repository's
-address, which the user row replaces only where the login equals the local user name and stands as
-a whole path segment, and which the repository's own address publishes anyway; or by a person's
-name that git prints beside an address, which no row replaces unless the owner lists it as a term.
-Every e-mail address, the owner's included, is written `<email>`, per
-`design@transcript@email-addresses-replaced`. The rival name, `--anonymize`, promises a result the
-option does not give.
 
 ### The e-mail addresses, then the owner's terms, then the hostname are the last rows the redaction applies `##email-then-terms-then-hostname`
 

@@ -27,22 +27,6 @@ consequences, so a review sees a list left behind. Reading `publish` discovers n
 it picks among the Components the manifest declares, by what each one's `Cargo.toml` holds, per
 `design@model@components-carry-the-same-documents`.
 
-### The changelog crates are read where the model is built, before the walk `##changelog-crates-read-before-the-walk`
-
-The walk leaves out every path of the generated list, per
-`design@model@every-declared-path-is-checkable`, and whether the assembled changelog is on that list
-depends on how many changelog crates there are, per `design@model@assembled-changelog-from-two-crates`,
-which each Component's `Cargo.toml` decides where `[changelog] components` lists none. So each
-`Cargo.toml` is read where the model is built, from the tree the model is built from: the disk for
-the working tree, a snapshot's blobs for `check --staged` and `commits`, so every run over one tree
-reads one set of changelog crates. The rival, reading each `Cargo.toml` from the files the survey
-hands over after the walk, would decide the walk from what the walk produces.
-
-**Relies on:**
-
-- `design@model@every-declared-path-is-checkable`
-- `design@model@assembled-changelog-from-two-crates`
-
 ### A changelog entry is one list item that tags its category and its class, under no category heading `##changelog-entry-categories`
 
 A crate's changelog is its preamble, per `design@check@category-order-in-preamble`; then
@@ -186,9 +170,8 @@ crate is its root, it would take the place of that crate's own `CHANGELOG.md`.
 The assembled changelog opens with a generated header, as an `index.md` does; then each version,
 `Next release` first, as `## <version>`; under it each category in its declared order, as
 `### <category>`; under it each changelog crate, in the order of
-`design@model@assembled-crates-in-the-manifest-s-order`, as `#### <package name>`, per
-`design@model@assembled-crates-named-by-package`; under it the crate's entries of that category,
-each `- <class>: <text>`, in the order of the crate's file. A version that `unclassed` lists has no
+`design@model@assembled-crates-in-the-manifest-s-order`, as `#### <package name>`; under it the
+crate's entries of that category, each `- <class>: <text>`, in the order of the crate's file. A version that `unclassed` lists has no
 category level: `#### <package name>`, then `- <text>`. An empty level is omitted. The rendering is a
 pure function of the parsed changelogs and the manifest, which raises no finding. Where each crate
 is placed by a table of its own, as a consumer's `klarch changelog` places the crates it reads, per
@@ -210,15 +193,6 @@ follow the order in which the manifest declares the Components. That order is a 
 already sets, so it needs no option of its own, where the project would have no say in the
 alphabetical order. The nearest rival, the alphabetical order of the package
 names, puts the binary first only by chance.
-
-### The assembled changelog names each crate by the package name it is published under `##assembled-crates-named-by-package`
-
-Each crate's heading in the assembled changelog is its package name, as its `Cargo.toml` gives it.
-A consumer meets a crate by that name, in its own
-`Cargo.toml`, on its registry and in its documentation, and the crate's own changelog names it so
-in its preamble, per `design@check@category-order-in-preamble`. The nearest rival, the Component's
-name, is a name of the project's own tree, which a consumer of the published crates needs nowhere
-else.
 
 ### Every writer of the assembled changelog refuses, writing nothing, over a file at its path without the generated header and while the file would omit what a changelog crate holds `##assembled-file-not-overwritten`
 

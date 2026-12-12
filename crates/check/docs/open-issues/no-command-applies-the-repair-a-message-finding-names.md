@@ -61,8 +61,8 @@ Three classes of finding differ, and only the first follows from the finding:
 The nearest rival, from one of the files: `commits` writing the repaired message of a commit it
 judged to a file, after the commit exists, for `git commit --amend -F`, "never amending by itself".
 It edits no history, keeps the amend the session's, and does not judge a draft before the commit,
-which `rejected@check@commit-subcommand`, a subcommand judging the tree and the message at the
-moment of committing, records as lost. A `--fix` that rewrites a message file is the other shape a
+which `design@check@one-command-judges-messages-after-the-commit` refuses to a hook and to a
+subcommand judging the tree and the message at the moment of committing. A `--fix` that rewrites a message file is the other shape a
 file proposed. The same respellings in documents are applied by no command either:
 `design@check@fix-scope` admits no respelling of a hand-written file, per
 `design@check@id-lints-write-no-fix`. Six instances of such respellings applied by script in

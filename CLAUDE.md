@@ -224,10 +224,10 @@ those two homes.
 
 Linear history, no merge commits, and no direct push to main, per `goal@serves-one-kind-of-project`,
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` and
-`design@knowledge-architect@rebase-merge-alone`. This section is a restatement. Its home is
-`design@knowledge-architect@git-flow`, except where a point or one of its bullets names another, and
-the review before a merge is the installed workflow's, `skill@knowledge-architect-review`; the
-commands and procedures that carry those rules out are this file's own. **A scratch worktree made
+`design@knowledge-architect@rebase-merge-alone`. Where a point or one of its bullets names a home,
+it restates that home; the review before a merge is the installed workflow's,
+`skill@knowledge-architect-review`; the rest, and the commands and procedures that carry those rules
+out, are this file's own. **A scratch worktree made
 only for temporary testing is outside every rule of this section**, such as the one an
 adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` from its `take` to its
 `release`, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
@@ -237,6 +237,11 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 - No exception by size or kind.
 - Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
   pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-trigger-shape`.
+  A history edit of the branch then drops no pushed commit, the loss
+  `design@knowledge-architect@no-operation-loses-content` names: origin holds the last pushed head
+  until the edited branch is force-pushed over it. A branch pushed only once its work is ready keeps
+  every commit in one checkout until then, where a history edit or the loss of the checkout loses
+  them.
 - **A commit is pushed only after `cargo klarch commits` has passed on it**: in a command of its
   own, or behind `&&` on the bare check. A push after `;`, or after a check whose output went
   through a pipe in a shell without `pipefail`, runs whatever the check found. Its home is
@@ -296,9 +301,11 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 - **Confirm that what you committed is what you wrote** before moving on. A file reverted to an
   earlier state passes every check it passed then, so only this comparison finds it.
 
-3. **The branch is rebased on main before review and merge**, per
-   `design@knowledge-architect@rebased-before-review`. GitHub's ruleset refuses to merge a pull
-   request whose branch is behind main; the local check below finds it earlier.
+3. **The branch is rebased on main before review and merge**, so the tree the review reads is the
+   tree that lands: rebased only at the merge, every line the rebase changes is read again, as a
+   repair, per the merge predicate of point 5. GitHub's ruleset refuses to merge a pull request whose
+   branch is behind main, per `design@knowledge-architect@main-is-guarded-by-a-ruleset`; the local
+   check below finds it earlier.
 
 ```sh
 git fetch origin main
