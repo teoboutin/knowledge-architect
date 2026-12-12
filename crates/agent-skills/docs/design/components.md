@@ -193,9 +193,8 @@ its boundary is probably cut in the wrong place. The expected changes count thos
 predict, not only those of the history. For the first two, the owner reported that a split
 multiplying dependencies or creating a cycle is cut wrongly. The third derives from the grounds for
 a Component of `design@agent-skills@component-cut-grounds`: a boundary every change
-crosses separates no domain, and leaves no user that needs one side alone. The rival the session
-weighed splits on the default criteria alone, which reads a ground for a Component in a unit and
-cuts it with no regard to what the cut costs between the parts; no rival was offered in the discussion. The cost of the signals
+crosses separates no domain, and leaves no user that needs one side alone. The nearest rival splits on the default criteria alone, which reads a ground for a Component in a unit and
+cuts it with no regard to what the cut costs between the parts. The cost of the signals
 is that they are judged, never computed, so two sessions can weigh one split differently. The rival
 reading of the third signal, against the changes of the history alone, lost on its first use in real
 use: the session that applied it counted past commits only, and kept in one Component two parts that
