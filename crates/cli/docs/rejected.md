@@ -5,7 +5,7 @@ The designs the command line did not keep, and why.
 ### The binary named knowledge-architect, after its package `##binary-named-after-package`
 
 `live`. The binary's name is the default of the declared command, which a project types at every
-run, and the owner wanted it short to type. Renaming the binary is a change to the command-line
+run, so a short name serves it. Renaming the binary is a change to the command-line
 surface every installing project scripts against, so the alternative will be raised again whenever
 the name is questioned.
 

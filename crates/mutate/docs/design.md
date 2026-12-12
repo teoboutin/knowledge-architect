@@ -104,9 +104,9 @@ because no answer about a subject is the tool's to give.
 
 A mutant that does not compile makes the command fail for a reason that is no test noticing. With
 `--build`, a probe that fails reads `unmutatable here`; without one, a failing command reads
-`caught` with the words that it cannot tell the two apart. On the owner's word, a verdict tells two
-causes apart from a catch, this one and a base on which the command already fails, which is
-`design@mutate@baseline-runs-by-default`. The probe is the caller's, because the
+`caught` with the words that it cannot tell the two apart. A verdict tells two causes apart from a
+catch, since neither is a test noticing: this one, and a base on which the command already fails,
+which is `design@mutate@baseline-runs-by-default`. The probe is the caller's, because the
 command is: the tool cannot know which build a command implies. Where the baseline runs, the probe
 runs over the unmutated tree first, per `design@mutate@baseline-runs-by-default`, so a probe that
 always fails, or cannot start, refuses the run before the target is written. Under
@@ -191,8 +191,7 @@ target is not established. Stopping the command would take what `std::process` d
 `SIGKILL` runs no handler, so only `prctl(PR_SET_PDEATHSIG)` through `libc` reaches the child, a
 call the prctl(2) manual page marks Linux-specific, and a process group of the command's own
 reaches it on the signals a handler can catch, never on `SIGKILL`. The session chose the stray
-process over a dependency on `libc` and code for one platform, which no goal ranks; the owner
-approved it.
+process over a dependency on `libc` and code for one platform, which no goal ranks.
 
 **Relies on:**
 

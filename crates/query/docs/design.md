@@ -184,17 +184,18 @@ whose load fits the bound goes to one agent whole; one above it is split into it
 remainder, packed per `design@query@clusters-packed-under-a-word-bound`, an entry its clusters share
 kept in one of them, per `design@query@shared-entry-in-its-most-tied-cluster`.
 
-It serves `goal@agents-work-without-drift`, under which what agents build stays
-within the recorded design, so an issue is judged beside the design of its own Component; and
-`goal@every-target-project-can-adopt-it`, by which what knowledge-architect provides holds
-nothing particular to one target project, so a project of one Component or with a large location, as thaum's `rules`, is
-packed by what its manifest declares. The owner judged an agent that grades an issue of a Component
-whose design it saw none of a major defect, and narrowed it to an issue that cites a head, which the
-rule of `design@query@cluster-rooted-at-a-subject` covers inside a search unit and
-`design@query@context-entries-given-whole` across them. The nearest rival, clusters packed under the
-bound whatever their Component: `rejected@query@clusters-packed-across-search-units`. Small search units share agents rather than taking one
-each, which answers `rejected@query@one-search-agent-per-anchor`: the split above the bound
-bounds what an anchor does not. Where a search unit stands above or below half the bound is
+It serves `goal@agents-work-without-drift`, under which what agents build stays within the recorded
+design, so an issue is judged beside the design of its own Component; and
+`goal@every-target-project-can-adopt-it`, by which what knowledge-architect provides holds nothing
+particular to one target project, so a project of one Component or with a large location, as thaum's
+`rules`, is packed by what its manifest declares. The owner reported an agent that grades an issue
+of a Component whose design it saw none of as a major defect, then narrowed that to an issue that
+cites a head, which the rule of `design@query@cluster-rooted-at-a-subject` covers inside a search
+unit and `design@query@context-entries-given-whole` across them. The nearest rival, clusters packed
+under the bound whatever their Component: `rejected@query@clusters-packed-across-search-units`.
+Small search units share agents rather than taking one each, which answers
+`rejected@query@one-search-agent-per-anchor`: the split above the bound bounds what an anchor does
+not. Where a search unit stands above or below half the bound is
 `design@query@search-unit-above-half-the-bound-alone`.
 
 ### An entry of an anchor the tool constructs belongs to the search unit that holds its home `##constructed-anchor-in-its-home-s-unit`
@@ -235,13 +236,13 @@ units whose load is at most half the bound left are packed together, each whole,
 Goals follow the same rule in the goal agents, per `design@query@goal-context-once`.
 
 Two search units each above half the bound can never share an agent, since together they exceed it,
-so at half the rule only keeps a small search unit out of a large one's agent. The owner chose it, on
-the owner's judgement that a large Component is likely more critical to the project, so that an
-agent's attention is better not divided over it, and that its entries probably interact, a judgement
-the owner held to be somewhat arbitrary, with no measurement behind it. The owner chose the rule over small
-search units packed into the room large ones leave, which no goal ranks, at a cost of more agents
-than the rival packs: the loads `klarch worklist --out` prints for each item re-take it, packed both
-ways. The rival is `rejected@query@small-units-in-large-units-room`.
+so at half the rule only keeps a small search unit out of a large one's agent. The rule over small
+search units packed into the room large ones leave, which no goal ranks: the owner ranked an agent's
+attention kept undivided over a large Component above the cost of more agents than the rival packs,
+on the owner's report that a large Component is likely more critical to the project and that its
+entries probably interact, a report the owner gave as somewhat arbitrary, with no measurement behind
+it. The loads `klarch worklist --out` prints for each item re-take that cost, packed both ways. The
+rival is `rejected@query@small-units-in-large-units-room`.
 
 ### Every entry of a unit register is in one unit, cut by the headings or the groups of its home, and a cluster is rooted at a unit, never at a goal `##cluster-rooted-at-a-subject`
 
@@ -260,8 +261,8 @@ read in part where the selection holds part of it: what the search reads follows
 not the subject's size, which is the point of the selection.
 
 It serves `goal@every-target-project-can-adopt-it`, by which what knowledge-architect provides
-holds nothing particular to one target project: every unit comes from what the manifest declares and the tree holds. A subject groups what the work reads together: the owner
-chose that grouping for design entries, since a subject's kept and rejected entries have to be read
+holds nothing particular to one target project: every unit comes from what the manifest declares and the tree holds. A subject groups what the work reads together: design
+entries are grouped by subject, since a subject's kept and rejected entries have to be read
 together, and a standing entry joins the cluster of the heads it cites, since it is judged beside
 them, and `design@query@context-entries-given-whole` carries that across search units and across the
 agents of a split one. The nearest rival of the rooting, a cluster rooted at a goal, reached 342 of the 677 entries of this repository
@@ -309,7 +310,7 @@ and the searcher reads a goal whole before a verdict rests on it, per
 `design@agent-skills@searcher-grades-goals`. The nearest rival, every goal a cluster's entries cite
 copied into that cluster with the goals they refine: `rejected@query@goals-copied-into-every-cluster`.
 One goal agent for the whole goals home loses to a goals home that can exceed the bound, as the
-owner judged. Goals that bring in their citers: `rejected@query@goals-pull-their-citers`.
+owner reported. Goals that bring in their citers: `rejected@query@goals-pull-their-citers`.
 
 **Relies on:**
 
@@ -597,8 +598,8 @@ the project's size, and no agent is spent on a remnant.
 
 What an agent reads is counted, not only what it grades: a bound on the graded entries alone would
 let an agent's reading exceed it by every context entry and title line the agent is given. The work's words leave the
-bound, since every agent reads the work whole. Words rather than entries or bytes: in the owner's
-estimate, words translate a bit better to an agent's tokens; an entry's mean size ranged from 0.5
+bound, since every agent reads the work whole. Words rather than entries or bytes: the owner reported
+that words translate a bit better to an agent's tokens; an entry's mean size ranged from 0.5
 KB, a `rejected` entry, to 2.9 KB, an issue, over this repository at ed9dd60, so a count of entries
 bounds a load poorly, while words and bytes differed by about 15% across kinds. First-fit-decreasing
 uses at most 11/9 of the optimal number of agents plus 6/9, by the bound György Dósa proved tight in

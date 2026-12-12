@@ -47,12 +47,11 @@ change of what a Component carries reaches `init` with no edit to it, per
 ### `init` follows `cargo init` wherever no argument departs from it `##init-follows-cargo-init`
 
 Rust is the language of every project knowledge-architect serves, per
-`goal@serves-one-kind-of-project`, and `cargo init` is the command its users
-already type to start a project. The owner holds that following `cargo init`'s usage as far as
-possible is probably best, so a user's habits carry over to `init`: a choice about
-`init` that `cargo init` already makes is made the same way unless an argument departs from it. The
-owner holds this argument as the one that may shape later changes of `init`. The
-members today are the name and PATH of `design@create@init-name-and-path`, the absence of a prompt of
+`goal@serves-one-kind-of-project`, and `cargo init` is the command its users already type to start a
+project. Following `cargo init`'s usage as far as possible carries a user's habits over to `init`: a
+choice about `init` that `cargo init` already makes is made the same way unless an argument departs
+from it. This argument may shape later changes of `init`. The members today are the name and PATH of
+`design@create@init-name-and-path`, the absence of a prompt of
 `design@create@init-asks-no-confirmation`, the repository and `--vcs` of
 `design@create@init-runs-git-init`, and the `.gitignore` append and the refusal of an existing
 package of `design@create@rust-scaffold`. The departures, each argued in the head that makes it: the
@@ -134,10 +133,11 @@ A README.md, a CLAUDE.md or a register home that exists, in either shape of its 
 byte for byte and listed as `kept`; the check then reports what it lacks, such as the primer's
 import line. The installed set is the install's, and the install writes and deletes there, per
 `design@check@owned-namespace-check`: inside a worktree as `check --fix` repairs it, from git's
-listing, and outside one as `install-agent-skills` does. On the owner's word, `init` serves an
-existing project, one the owner would migrate being the owner's example, and refusing whenever a
-destination exists would leave every such project with the hand procedure. A manifest at PATH still refuses the run:
-that project exists, and `new-component` is what extends it.
+listing, and outside one as `install-agent-skills` does. `init` serves an existing project, which
+`goal@every-target-project-can-adopt-it` admits beside a new one, and the owner reported an existing
+project the owner would migrate; refusing whenever a destination exists would leave every such
+project with the hand procedure. A manifest at PATH still refuses the run: that project exists, and
+`new-component` is what extends it.
 
 ### Outside every git worktree, `init` creates a repository in a new or empty directory, and refuses one holding files unless `--vcs` decides `##init-runs-git-init`
 
@@ -167,11 +167,12 @@ whose check reports it in phase 2 until an ignore rule or `[walk] skip-dirs` nam
 finding says. Outside one, the checker cannot run without a repository, per
 `design@git@failed-git-is-an-error`, and `cargo init` creates one: cargo 1.98.0 creates `.git` and
 `.gitignore` in a directory outside every repository and none in a subdirectory of one. A departure
-from `cargo init`, per `design@create@init-follows-cargo-init`, is the refusal of a directory holding
-files, chosen by the owner over following `cargo init` exactly: after `cargo init` in such a
-directory, `git status --short` lists the files that were there as untracked beside the new ones, so the cleanup of a mistaken run is
-not `git clean`, which deletes both. Whether PATH is inside a worktree is asked through
-`path@git@src/repository.rs`, per `design@knowledge-architect@checker-asks-git-through-the-crate`.
+from `cargo init`, per `design@create@init-follows-cargo-init`, is the refusal of a directory
+holding files, over following `cargo init` exactly: after `cargo init` in such a directory,
+`git status --short` lists the files that were there as untracked beside the new ones, so the
+cleanup of a mistaken run is not `git clean`, which deletes both. Whether PATH is inside a worktree
+is asked through `path@git@src/repository.rs`, per
+`design@knowledge-architect@checker-asks-git-through-the-crate`.
 
 The designs this decision did not keep: `rejected@create@init-git-init-anywhere-outside-a-worktree`
 and `rejected@create@init-refused-outside-a-repository-root`.
@@ -242,15 +243,14 @@ shape of `design@agent-skills@xtask-pins-checker`, and it gives a new project th
 ### `init --rust` writes no CI workflow `##init-writes-no-ci-workflow`
 
 The setup skill's block for a CI workflow is the one snippet of
-`design@agent-skills@rust-templates-one-home` that `init --rust` does not write, on the owner's
-word. A workflow file assumes a host, and the setup skill's block stays the route to one.
+`design@agent-skills@rust-templates-one-home` that `init --rust` does not write: a workflow file
+assumes a host, and the setup skill's block stays the route to one.
 
 ### `init` takes no contribution from an extension `##init-has-no-extension-hook`
 
 An extension binary that dispatches `cli::init` writes a manifest holding none of the extension's
 tables, and its first check reports each, with its repair, per
-`design@model@an-extension-claims-its-manifest-tables`. On the owner's word, a project with an
-extension would not need to run `klarch init`, so a hook would serve no adoption the owner
-expects.
+`design@model@an-extension-claims-its-manifest-tables`. The owner reported that a project with an
+extension would not need to run `klarch init`, so a hook would serve no adoption the owner expects.
 
 The design this decision did not keep: `rejected@create@init-extension-hook`.

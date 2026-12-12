@@ -104,13 +104,13 @@ The nearest rival is a `path` that resolves to either shape; it loses on
 `design@model@trailing-slash-claims-directory`, since a path claims its target's kind, and a path
 that matches either shape asserts no claim and puts a special case into path resolution.
 
-**The kind's word is the owner's choice**: the owner chose `register` over `home`, which the owner found to
-read oddly. The rival word, `home`, matched the documents' phrase "design home" better and cost the same refusal of
-an anchor name. A kind's name is refused for every anchor, per
-`design@model@kind-names-refused-as-anchors`, and for a declared register, per
-`design@model@registers-are-declared`. The cost the form keeps: a reader outside the tool does not
-see the file a reference names, which `issue@knowledge-architect@the-documents-do-not-render-as-a-site` would turn
-into a link.
+**The kind's word is a choice at a fork**: `register` over `home`, which no goal ranks: the owner
+ranked how `home` reads, which the owner reported finding odd, above its better match with the
+documents' phrase "design home". Both cost the same refusal of an anchor name. A kind's name is
+refused for every anchor, per `design@model@kind-names-refused-as-anchors`, and for a declared
+register, per `design@model@registers-are-declared`. The cost the form keeps: a reader outside the
+tool does not see the file a reference names, which
+`issue@knowledge-architect@the-documents-do-not-render-as-a-site` would turn into a link.
 
 The designs this decision did not keep: `rejected@model@home-kind-word` and
 `rejected@model@path-to-either-home-shape`.

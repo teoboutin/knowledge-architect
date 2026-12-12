@@ -140,17 +140,16 @@ before a merge judges each commit of the branch against it. A frozen file is out
 read for its definitions alone, per `design@model@a-harvested-slice-is-frozen`, so after its slice
 was live no rule of the checker judges it.
 
-The owner chose the review over a clause of `commits`, which no goal ranks, on the argument that a
-check cannot reliably cover every sequence of actions a session may take on the frozen files, and
-that a review handles those sequences more flexibly. The record bears it out: the clause built for
-it admits a slice moved out of harvested/, edited while live and moved back, each commit passing,
-and refusing the move out would also refuse the removal of a mistaken harvest or of a stray file;
-the three edits an adversarial reviewer of its code reached only narrowed the clause's first
-wording to that sequence. It strains no
-goal: `goal@documentation-stays-consistent` binds in the texts the checker reads, and a frozen file,
-parsed for definitions only, is none, a reading the owner confirmed. Its cost is an edit of a
-frozen file that the review misses, which reaches the main branch with nothing reporting it. The
-design not kept: `rejected@check@commits-refuses-a-change-under-harvested`.
+The review is kept over a clause of `commits`: a check cannot reliably cover every sequence of
+actions a session may take on the frozen files, and a review handles those sequences more flexibly.
+The record bears it out: the clause built for it admits a slice moved out of harvested/, edited
+while live and moved back, each commit passing, and refusing the move out would also refuse the
+removal of a mistaken harvest or of a stray file; the three edits an adversarial reviewer of its
+code reached only narrowed the clause's first wording to that sequence. It strains no goal:
+`goal@documentation-stays-consistent` binds in the texts the checker reads, and a frozen file,
+parsed for definitions only, is none. Its cost is an edit of a frozen file that the review misses,
+which reaches the main branch with nothing reporting it. The design not kept:
+`rejected@check@commits-refuses-a-change-under-harvested`.
 
 **Relies on:**
 

@@ -19,12 +19,12 @@ read through `cargo-reader`, per `design@knowledge-architect@tools-read-cargo-th
 
 **The published crates are a list each `Cargo.toml` already declares.** A list written by hand in
 the manifest beside it drifts, and the drift it hides, a new published crate with no changelog, is
-what the changelog checks exist to report. The `components` key stays beside it because a
-changelog is not tied to publishing alone: the owner reported that a project may want a checked
-changelog for a crate it does not publish, and judged that a crate published with no changelog on
-purpose is rarer. The owner also judged its drift unlikely, since a Component is created rarely and
-with strong consequences, so a review sees a list left behind. Reading `publish` discovers nothing by filename: it picks
-among the Components the manifest declares, by what each one's `Cargo.toml` holds, per
+what the changelog checks exist to report. The `components` key stays beside it because a changelog
+is not tied to publishing alone: the owner reported that a project may want a checked changelog for
+a crate it does not publish, and that a crate published with no changelog on purpose is rarer. The
+owner also reported its drift as unlikely, since a Component is created rarely and with strong
+consequences, so a review sees a list left behind. Reading `publish` discovers nothing by filename:
+it picks among the Components the manifest declares, by what each one's `Cargo.toml` holds, per
 `design@model@components-carry-the-same-documents`.
 
 ### The changelog crates are read where the model is built, before the walk `##changelog-crates-read-before-the-walk`

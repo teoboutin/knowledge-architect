@@ -132,12 +132,13 @@ keep the home at its own `docs/`, among its other homes. A register at `.` has n
 shape, which would be `<path>.md`, outside the location: a file beside the location is one more
 document of the anchor holding it.
 
-**It serves a home directly at a directory outside every Component's `docs/`**, such as subjects
-at `<path>/<subject>/` under the project's root. Its nearest rival is an ordinary `dir`, which puts
-the home one segment under the location, at `<path>/<dir>/`, a directory level the records do not
-need. A home under a Component's `docs/` is placed by attaching the register to the Component, per
-`design@model@a-component-carries-what-a-project-attaches`, with no location to name. The owner chose
-to keep this key beside that attachment rather than replace it: `rejected@model@carrier-dir-replaced-by-components`.
+**It serves a home directly at a directory outside every Component's `docs/`**, such as subjects at
+`<path>/<subject>/` under the project's root. Its nearest rival is an ordinary `dir`, which puts the
+home one segment under the location, at `<path>/<dir>/`, a directory level the records do not need.
+A home under a Component's `docs/` is placed by attaching the register to the Component, per
+`design@model@a-component-carries-what-a-project-attaches`, with no location to name. This key is
+kept beside that attachment rather than replaced by it:
+`rejected@model@carrier-dir-replaced-by-components`.
 
 **Relies on:**
 
@@ -207,11 +208,11 @@ that file, as a File entry the walk leaves out defines nothing, and it is cited
 `opt-in` register of the heading or file shape, one a location could carry: a component-scoped
 register is carried by every component already, a plan register by the plan anchors alone, and a
 Directory register carried by an entry would nest anchors inside anchors, which no case has asked
-for. **One register, on the owner's ruling**: a second would keep its home at the same directory,
-one path with two meanings, which `design@model@anchor-collisions-refused` refuses for every other
-anchor, and a home of its own under the entry would put a directory level between a subject and
-its files. How a carried home is shaped is `design@model@entry-anchor-carries`, and what names an
-entry's files is `design@model@entry-anchor-path-kind`.
+for. **One register**: a second would keep its home at the same directory, one path with two
+meanings, which `design@model@anchor-collisions-refused` refuses for every other anchor, and a home
+of its own under the entry would put a directory level between a subject and its files. How a
+carried home is shaped is `design@model@entry-anchor-carries`, and what names an entry's files is
+`design@model@entry-anchor-path-kind`.
 
 **It is declared because a project can hold records whose subjects are directories**, as a game's
 design split by subject: one subject per directory, several files each, every entry cited

@@ -12,18 +12,17 @@ heading that names the design not kept, its slug last, and its body opens with a
 whole with every text that cites it, and a plan item, a review finding, a commit message or a head
 can name one design.
 
-It serves `goal@design-is-recorded-with-its-arguments`, which asks for the
-alternatives that lost and why, and `goal@records-reach-their-reader`, which asks that a
-recorded entry reach whoever needs it through checked references: an entry with no slug can be
-cited by nothing, and `show` prints an entry whole only when it is one. The home stays apart from
-the design home, on the owner's argument: an agent reading a decision file partly, by grep, could
-take a rejected design for what is built, and separating the two at the level of the files keeps a
-grep hit on one from reading as the other. The nearest rival, the paragraphs of a compiled
-document with `show` printing each one that cites a head, delivers only to a session that runs
-`show` on the right head, and leaves nothing for an item, a finding or a message to cite. The name
-is `rejected`, and the home is named after it, both on the owner's word: the owner proposed the
-name for a shorter citation, finding a register of alternatives alone a bit odd, and judged the
-new home's name to read better and to avoid a confusion point. Which designs earn an entry is
+It serves `goal@design-is-recorded-with-its-arguments`, which asks for the alternatives that lost
+and why, and `goal@records-reach-their-reader`, which asks that a recorded entry reach whoever needs
+it through checked references: an entry with no slug can be cited by nothing, and `show` prints an
+entry whole only when it is one. The home stays apart from the design home: an agent reading a
+decision file partly, by grep, could take a rejected design for what is built, and separating the
+two at the level of the files keeps a grep hit on one from reading as the other. The nearest rival,
+the paragraphs of a compiled document with `show` printing each one that cites a head, delivers only
+to a session that runs `show` on the right head, and leaves nothing for an item, a finding or a
+message to cite. The name is `rejected`, which gives a shorter citation, and the owner reported
+finding a register of alternatives alone a bit odd; the home is named after it, which reads better
+and avoids a confusion point. Which designs earn an entry is
 `design@agent-skills@losing-alternatives-filter`.
 
 The designs this decision did not keep: `rejected@check@paragraphs-with-show-printing-them`,
@@ -34,14 +33,13 @@ The designs this decision did not keep: `rejected@check@paragraphs-with-show-pri
 
 A tripwire's `**Watches until:**` line, which `design@agent-skills@tripwire-horizon` gives every
 entry, is written and read by the sessions and the reviewers that the installed workflow sends, and
-no check of `check` reads it. Whether a horizon has passed is an event over the history the
-checker does not judge. A presence check of the line, which a labelled line the model parses as it
-parses the lists of `design@model@relies-on-list` would serve, loses to the line kept out of the
-checker for now, which no goal ranks: the owner's ranking, the owner judging such a check not yet
-needed. The tripwire axis of the
-project audit brings every entry to the line, per `design@agent-skills@tripwire-audit-axis`, and the
-standing-state reviewer reads each entry written after it, per
-`design@agent-skills@standing-state-review-before-every-merge`.
+no check of `check` reads it. Whether a horizon has passed is an event over the history the checker
+does not judge. A presence check of the line, which a labelled line the model parses as it parses
+the lists of `design@model@relies-on-list` would serve, loses to the line kept out of the checker
+for now, which no goal ranks: the owner's ranking, on the owner's report that such a check is not
+yet needed. The tripwire axis of the project audit brings every entry to the line, per
+`design@agent-skills@tripwire-audit-axis`, and the standing-state reviewer reads each entry written
+after it, per `design@agent-skills@standing-state-review-before-every-merge`.
 
 **Relies on:**
 

@@ -72,8 +72,9 @@ tests, most over private functions, so the move makes those public or drops the 
 
 ### Literals as data in every `cfg(test)` module of every crate `##literals-as-data-in-every-crate`
 
-`live`. Zero members outside the tool today, and the owner's ruling is that a rule cited in another
-crate's unit test stays checked.
+`live`. Zero members outside the tool today. Under it, a rule cited in another crate's unit test
+would be checked by nothing. The tool's own directories over every crate's test modules, which no
+goal ranks: the owner's ranking.
 
 ### Reading no string literal anywhere `##no-string-literal-read`
 
@@ -194,10 +195,10 @@ nothing here. Its reason: without it, a slug reference the migration to the `@` 
 one copied out of a commit history that holds the form, would be checked by nothing. It loses
 because no released checker read the form as a reference: the `@` grammar landed before the first
 release, so only the histories written before it hold the form, this repository's and thaum's, the
-latter at least 500 commits back on the owner's report; the owner judged a copy from there unlikely,
-and a slip of the same shape very likely caught by review. thaum's history holds the form in 63 of
-the 500 messages before its commit e95c4210, "[knowledge] Record the core and family split: three
-new heads, five rewritten in place", as this command counts, run in thaum:
+latter at least 500 commits back on the owner's report; the owner reported a copy from there as
+unlikely, and a slip of the same shape as very likely caught by review. thaum's history holds the
+form in 63 of the 500 messages before its commit e95c4210, "[knowledge] Record the core and family
+split: three new heads, five rewritten in place", as this command counts, run in thaum:
 `git rev-list -500 e95c4210^ | while read c; do git log -1 --format=%B $c | grep -qP '\x60(\.?[A-Za-z0-9][A-Za-z0-9._-]*)?#[a-z0-9][a-z0-9-]{2,}\x60' && echo; done | wc -l`.
 
 ### The retired slug reference reported whatever it names `##retired-slug-reference-always-reported`
@@ -297,15 +298,15 @@ cite, since a paragraph has no slug.
 ### The kind named `rejected-alternative` `##kind-named-rejected-alternative`
 
 `live`. It names what most entries are. The span is 12 characters longer, `-alternative`, in a
-reference that never crosses a line break, the slug already names the design, and the owner found
-a register of alternatives alone a bit odd.
+reference that never crosses a line break, the slug already names the design, and the owner reported
+finding a register of alternatives alone a bit odd.
 
 ### The home keeping the file name of the rejected-alternatives document `##home-keeping-the-old-file-name`
 
 `live`. It would leave the file a reader already knows. Every pointer to the file changed anyway,
 since a `path` span to a register's home is a finding whose repair is the `register` form, so it
-saves no edit, and it leaves a home named otherwise than its kind; the owner judged the new name to
-read better and to avoid a confusion point.
+saves no edit, and it leaves a home named otherwise than its kind: the new name reads better and
+avoids a confusion point.
 
 ### A validity marker the checker reads `##validity-marker-checked`
 
@@ -326,9 +327,10 @@ reference rule and is decoration, and a goal is written only on the owner's word
 ### A `rejected` entry made reachable by its own citation of a goal `##entry-reachable-by-citing-a-goal`
 
 `live`. It keeps reachable an entry whose design lost to a goal alone, and its citation passes the
-revisit test. The owner judged that only a design entry
-should count, and that a head of absence is the right home where nothing is built; it is the
-candidate if heads of absence prove to be written only to satisfy the check.
+revisit test. It loses at a fork, which no goal ranks: the owner ranked writing a head of absence
+for a design not built above an entry that a goal alone makes reachable, per
+`design@check@orphan-rejected-entry`. It is the candidate if heads of absence prove to be written
+only to satisfy the check.
 
 ### No check of uncited `rejected` entries `##no-orphan-check`
 
@@ -376,14 +378,13 @@ and a split as a fix of its own carry the incentive instead.
 
 ### `commits` refusing a change of a file under harvested/ other than the freezing move and a deletion `##commits-refuses-a-change-under-harvested`
 
-`live`. The owner chose the review before a merge over this check, which no goal ranks, on the
-argument that a check cannot reliably cover every sequence of actions a session may take on the
-frozen files, and that a review handles those sequences more flexibly. It was built, and a
-sequence it admits stays: a slice moved out of harvested/, edited while live, and moved back, each
-commit passing, the record rewritten; refusing the move out would also refuse the removal of a
-mistaken harvest or of a stray file. An adversarial reviewer's three edits of the frozen record,
-which the clause's first wording admitted, only narrowed it to this one. The
-design kept is `design@check@a-frozen-file-is-guarded-by-the-review`.
+`live`. It loses to the review before a merge: a check cannot reliably cover every sequence of
+actions a session may take on the frozen files, and a review handles those sequences more flexibly.
+It was built, and a sequence it admits stays: a slice moved out of harvested/, edited while live,
+and moved back, each commit passing, the record rewritten; refusing the move out would also refuse
+the removal of a mistaken harvest or of a stray file. An adversarial reviewer's three edits of the
+frozen record, which the clause's first wording admitted, only narrowed it to this one. The design
+kept is `design@check@a-frozen-file-is-guarded-by-the-review`.
 
 ### A generated file compared with its text byte for byte, line endings included `##generated-file-compared-by-exact-bytes`
 
