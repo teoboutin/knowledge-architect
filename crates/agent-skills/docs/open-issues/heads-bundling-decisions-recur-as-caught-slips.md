@@ -58,6 +58,16 @@ The suspected mechanism, in one sentence: the one-decision test is applied by th
 first draft and not again at each repair that adds to a head, where the instances concentrate; this
 is an assumption read from the files' wording, not measured.
 
+A further instance, in this repository's session that added `skill@knowledge-architect-bounded-work`:
+the session wrote that skill's head from one thread of its bounded discussion, bundling the work
+list, its check against the tree, the classification and the premortem's outcomes, until the owner
+asked whether the partition step had run; it had not. Besides the moment of the step, which
+`design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded` now places before the
+first head, the session named two suspected mechanisms: everything a design discussion displays is
+per thread, the ledger, the deltas and the checkpoint, so a thread is read as one decision; and the
+draft of the commit message written at the grounding named a head per thread before any partition.
+Not established: one instance, the session's own account.
+
 Re-entry point: a design discussion under `skill@knowledge-architect-design` on where the
 instruction is delivered, raised by the next change to the section that delivers it,
 `skill@knowledge-architect-decision-recording@head-shape`, or to the review skill's repair step, or
