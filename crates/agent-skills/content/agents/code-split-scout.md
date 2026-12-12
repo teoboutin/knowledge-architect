@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash, Write
 %% module guidelines are `design@agent-skills@module-split-guidelines`, and a Component's moments
 %% `design@agent-skills@component-skill-delivery`. It hosts the module
 %% guidelines and the fragment on when to split, not the default code shape, whose test rules it
-%% applies none of, per `design@agent-skills@shared-text-fragment`. Its dispatch is fixed on a point
+%% applies none of, per `design@agent-skills@module-split-guidelines`. Its dispatch is fixed on a point
 %% of view apart from the session's, per
 %% `design@agent-skills@dispatch-fixed-only-on-a-step-property`.
 # Code-split scout

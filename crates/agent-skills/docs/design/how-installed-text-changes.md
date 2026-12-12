@@ -184,9 +184,12 @@ The fragment's hosts are the texts that apply it: the retrospective skill; the i
 of a finding's kind; the admission standard of the agent-configuration skill, which every judge of
 agent-facing text reads; and the agent-text reviewer, which applies the standard. All run in the
 installing project, so a set they apply has to ship. Each host applies the whole fragment, so it
-pays nothing for loading it, per the primer's section on where knowledge goes, and the fragment adds
-no pointer, so the reason of `rejected@agent-skills@separate-expectation-sets-file`, a file that adds
-a pointer and removes none, does not reach it. The design skill does not host it: a set inside the
+pays nothing for loading it, per the primer's section on where knowledge goes and
+`design@agent-skills@shared-text-fragment`. The rival, a pointer to the retrospective's section,
+would reach every skill's set as well, so its reader loads them all either way and pays the
+pointer's cost besides. The fragment adds no pointer, so the reason of
+`rejected@agent-skills@separate-expectation-sets-file`, a file that adds a pointer and removes none,
+does not reach it. The design skill does not host it: a set inside the
 skill it bounds would be read on every use of that skill, and an agent reading it would check the
 owner against a list; its sessions meet the expectations as principles through the grounding here,
 and through the agent-configuration skill's trigger when the design decides agent-facing text, per

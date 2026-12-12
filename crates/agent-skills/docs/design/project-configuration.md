@@ -652,7 +652,8 @@ The rule is `path@agent-skills@fragments/context-cost.md`: a statement a session
 costs that session nothing when the text it loads delivers it; a pointer the session must follow
 costs more, the reference resolved, the location found and the target read, in context and in time,
 and the risk that the session acts from memory instead; a size cost exists only for a session that
-loads a statement its act does not apply. The primer hosts it in `primer@where-knowledge-goes`,
+loads a statement its act does not apply. It is a fragment, per
+`design@agent-skills@shared-text-fragment`. The primer hosts it in `primer@where-knowledge-goes`,
 beside the restatement rule, and every host of the shape of a change of
 `skill@knowledge-architect-agent-configuration@admission-standard` hosts it after that fragment.
 

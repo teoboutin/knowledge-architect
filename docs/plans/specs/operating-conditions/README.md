@@ -117,8 +117,10 @@ Outside the work:
   operating conditions for its code is its own choice, `thread@operating-conditions@envelope-principle`.
 - **The reviewer's scope**, `design@agent-skills@adversarial-scoping`, stays as it is: the reviewer
   attacks everywhere, `thread@operating-conditions@review-scope`.
-- **The bundling of `design@agent-skills@shared-text-fragment`**, which
-  `issue@agent-skills@the-shared-text-fragment-head-bundles-its-members` records, stays deferred on
+- **The bundling of `design@agent-skills@shared-text-fragment`**, which an issue recorded until
+  the commit "[agent-skills] The head on a shared text fragment states the rule alone: its list of
+  fragments leaves, and each fragment's own argument goes to the head of that fragment" closed it,
+  stays deferred on
   the owner's word, to the next pass of the design-record axis of
   `skill@knowledge-architect-project-audit`; step 0 conforms the head's other defects only.
 - `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2` stays open:

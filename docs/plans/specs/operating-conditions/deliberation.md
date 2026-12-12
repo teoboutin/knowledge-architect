@@ -531,7 +531,7 @@ verdicts are the lines of the search, which the README links.
 | `rejected@agent-skills@separate-expectation-sets-file` | constrains, respect | respected: a fragment copied into its hosts, no file read by a pointer |
 | `design@agent-skills@shared-text-fragment` | constrains, respect | repaired at this review: the triage table and the review half of the centralise rule are in the development skill alone; the development skill applies the fragment's design half when the session writes code, and the head's list gains the fragment |
 | `design@agent-skills@host-lists-are-the-session-s` | constrains, respect | respected: the host list is reported under "Decided" |
-| `issue@agent-skills@the-shared-text-fragment-head-bundles-its-members` | touches, respect | respected: the head's list is brought true and gains the new fragment, and its bundling stays deferred on the owner's word |
+| the issue on the bundling of `design@agent-skills@shared-text-fragment`, closed by the commit "[agent-skills] The head on a shared text fragment states the rule alone: its list of fragments leaves, and each fragment's own argument goes to the head of that fragment" | touches, respect | respected: the head's list is brought true and gains the new fragment, and its bundling stays deferred on the owner's word |
 | `goal@generic-tools-and-procedures-are-shipped` | constrains, respect | respected: the generic part ships, this repository's part stays in its heads |
 | `design@agent-skills@structure-the-flow` | constrains, respect | respected: the thread opens a question and fixes no answer |
 | `goal@adoption-is-easy` | constrains, respect | respected: no adoption step |
