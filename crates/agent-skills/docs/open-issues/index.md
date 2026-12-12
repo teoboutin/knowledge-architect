@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-118 entries
+119 entries
 
 | kind | title |
 | --- | --- |
@@ -15,6 +15,7 @@
 | deferred | [A project cannot use an unreleased change to a shipped tool through a Cargo patch](co-development-through-a-cargo-patch.md) |
 | deferred | [A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps](dispatched-agents-write-their-report-as-they-work.md) |
 | deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
+| deferred | [The head on the recommended shape of the gates command states its shape and no argument](the-gates-convention-head-states-no-argument.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
 | design | [A conforming edit that writes a new argument has no grounding an agent carrying it can run](a-conforming-edit-that-writes-an-argument-has-no-stated-grounding.md) |
