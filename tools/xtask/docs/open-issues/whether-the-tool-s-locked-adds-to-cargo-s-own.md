@@ -18,6 +18,10 @@ drifted stops cargo before the tool starts, as `cargo --locked x --help` exits 1
 deleted. The tool's flag would then catch only a lock that changes while the gates run, and
 `design@xtask@ci-differs-by-flags`, which names it, gives "lock drift must fail" for both.
 
+The gates library's `--merge-ready` implies the tool's `--locked`, per
+`design@gates@merge-checks-behind-one-flag`, which argues it from a lock that drifts while the gates
+run, the one case this question leaves the tool's flag; the question bears on the merge mode too.
+
 ### Why it matters
 
 The command of CI holds a flag that a reader cannot explain, and a design that is stated without defeating its

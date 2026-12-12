@@ -308,14 +308,17 @@ holds it on this argument, the setup skill lists it, per
 `design@agent-skills@asks-stated-in-installed-text`, and the crate's README states it. **The take's
 refusal holds the ask, not a rule of the checker**, a departure from
 `principle@ask-checked-where-cheaper`: the take asks the question mechanically, under the rules
-that count, at each use and before any write, and names the rule to add, so the one tool that relies
+that count, at each use and before any write, and names the rule to add, so each tool that relies
 on the ask checks it where it relies on it, and a project that never takes a slot meets no finding.
 `klarch worktree feature` relies on it too and refuses the same way, per
 `design@worktree-pool@feature-worktree-verb`, since `git worktree remove` refuses a feature worktree
 holding an untracked build. `klarch history move-commits` and `klarch history squash-scattered`
 rely on it too: `worktree_clean` runs under the same pin, so their refusal of a working tree that
 is not clean, per `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`,
-reads such a `target/` as untracked and refuses every rewrite, naming the two homes of a rule.
+reads such a `target/` as untracked and refuses every rewrite, naming the two homes of a rule. The
+gates library's gate `clean` relies on it too, per `design@gates@the-clean-gate`: it reads the tree
+through `worktree_clean` after the run has written its logs under `target/`, and names the rule to
+add where a path it lists lies there.
 The checker does not check it, so a Migration entry names it, per
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 

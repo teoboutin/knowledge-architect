@@ -42,8 +42,16 @@ not established.
     alone, so neither passes the pinned checker a flag it could refuse.
   - `rust_project`, the gate list, is byte-identical in the two versions.
   - `GatesArgs` differs only by the flag `--ci`, which 0.10.0 adds. The scaffold's CI command,
-    `path@agent-skills@snippets/ci.yml`, passes `--locked --fail-fast --merge-ready --full --ci`,
-    so it parses under 0.10.0 and later alone: under 0.8.0 it is refused.
+    `path@agent-skills@snippets/ci.yml`, passes `--locked --fail-fast --merge-ready --full --ci`;
+    `--merge-ready` replaces `--require-rebased` in the version after 0.11.0, which held the latter,
+    so the command parses under that version and later alone, and is refused under 0.11.0 and
+    every earlier one.
+- **From the version after 0.11.0, read in this repository's tree:** the gates library depends on
+  the git library, pinned at the exact version as every crate of the workspace pins another, so a
+  checker and a gates library of one minor whose patch versions differ fail to resolve, two exact
+  versions of the git library in one compatible range; gates libraries of different minors resolve
+  beside the checker, each with its own git library. Both follow from Cargo's rule that one
+  compatible range of a crate resolves to one version (`not established` here by a build).
 - **Not established:** whether a maintenance crate pinning the checker at 0.10.0 and `gates` at
   0.8.0 builds and runs, which the reading above predicts it does (an assumption until built); how
   `run` behaves under each version; for every other pair of versions, which differences between

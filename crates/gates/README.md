@@ -15,7 +15,8 @@ installs; the library's interface is at <https://docs.rs/knowledge-architect-gat
 - **stdout**: one verdict line per gate, and for each failed gate a distilled extract, headed by
   the path of its log. A run refuses to write into a pipe outside GitHub Actions: a pipe's reader
   replaces the exit code, and a filter drops lines. Redirect to a file when the text is wanted.
-- **`target/gates/<gate>.log`**: the gate's complete output, both streams, always written.
+- **`target/gates/<gate>.log`**: the gate's complete output, a command gate's two streams or the
+  clean gate's own lines, always written.
 - **A slow-tests line** whenever libtest warned that a test ran over 60 seconds.
 - **Exit code**: 0 exactly when every gate ran and passed, 1 when a gate failed or could not be
   started, and 2 when the run could not start, refused before any gate ran. Output handling never
@@ -29,10 +30,18 @@ line naming it.
 | flag | effect |
 | --- | --- |
 | `--fail-fast` | stop at the first failing gate; by default every gate runs |
-| `--full` | stream each gate's raw output live as well |
+| `--full` | stream each command gate's raw output live as well, and print the clean gate's output once it completes |
 | `--locked` | pass `--locked` to every gate that resolves dependencies |
 | `--merge-ready` | the run before a merge: add the gates marked `merge_ready_only`, in the recommended list `rebased`, HEAD containing the main branch, and `clean`, the tree holding only what HEAD holds; and pass `--locked` as that flag does. Run it as `cargo --locked x gates --merge-ready`, the outer `--locked` being cargo's, which the alias needs |
-| `--ci` | set `KNOWLEDGE_ARCHITECT_CI=1` in every gate's environment, `CI_VAR`, so a test that needs a tool a machine may lack fails without it instead of skipping |
+| `--ci` | set `KNOWLEDGE_ARCHITECT_CI=1` in every command gate's environment, `CI_VAR`, so a test that needs a tool a machine may lack fails without it instead of skipping |
+
+The gate `clean` reads the whole worktree the project lies in, from its top, and asks of a project:
+
+- an ignore rule covering `target/`, in the project's ignore files or the clone's
+  `.git/info/exclude`, since the run writes its logs there before `clean` reads the tree; without
+  one, `clean` fails on those logs and names the rule to add;
+- no `GIT_INDEX_FILE` set, which it refuses;
+- no file that only the per-user ignore file ignores, a file it counts as untracked.
 
 ## Clippy for another system
 

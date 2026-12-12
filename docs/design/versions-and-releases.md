@@ -49,8 +49,10 @@ The costs accepted:
   released; growth of that list is the evidence that reopens this head.
 
 The nearest rival keeps the lockstep for every crate but the gates library and the mutation library,
-which depend on no crate of this workspace and which no published package depends on, so no exact
-pin carries a version to them, `rejected@knowledge-architect@independent-leaf-crates`. What it saves,
+on which no published package depends, so no exact pin carries a version to them,
+`rejected@knowledge-architect@independent-leaf-crates`; the gates library depends on the git library,
+pinned exactly, so under that rival its own versions would each still name one version of the git
+library. What it saves,
 the versions with identical code of the two libraries on crates.io, reaches no target project, since
 each pins the three crates together, so no argument from the goals defeats either shape. That saving
 is small now: the owner reported expecting every crate to change in most releases in the short

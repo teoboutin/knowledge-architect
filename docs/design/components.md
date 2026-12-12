@@ -208,7 +208,7 @@ path and by exact version, per
 `design@knowledge-architect@version-lockstep`, and ask git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`; `cli` depends on it the same way,
 for the crate's directory and package name, which it compiles in, and `gates` for the clean tree, per
-`design@gates@gate-checks-are-a-closed-set`, its rebase gate running git as a gate's command, which
+`design@knowledge-architect@gates-crate`, its rebase gate running git as a gate's command, which
 `issue@git@tools-run-git-past-the-wrapper` lists. The crate's interface changes for reasons of its
 own: a git question or a git version that another tool needs and the checker does not, as the
 worktree operations `worktree-pool` composes, and the write side `history` composes, commit objects
@@ -613,8 +613,9 @@ where no manifest of the repository is found, per
 itself (`Manifest::find` in `path@model@src/manifest.rs`), each with exit 2. Hosted there, the gates
 and the hand mutation would not run in a checkout in that state, where the gates are what report
 it, beside the build, the lints and the tests. Neither tool needs the checker:
-`cargo tree -e normal -p knowledge-architect-gates` and the same for `knowledge-architect-mutate`
-list `clap` alone. `history` skips the refusals only where no manifest of the repository is found,
+`cargo tree -e normal -p knowledge-architect-gates --depth 1` lists `clap` and
+`knowledge-architect-git`, whose own dependencies hold no crate of this workspace, and the same for
+`knowledge-architect-mutate` lists `clap` alone. `history` skips the refusals only where no manifest of the repository is found,
 so it is no exception here: a broken manifest refuses it too, where the gates must still run.
 
 **Relies on:**
@@ -750,7 +751,7 @@ ignores its error, per `design@knowledge-architect@stderr-written-with-its-error
 
 The nearest rival restores `SIGPIPE`'s default action at start. It loses on two facts. The process
 then dies by a signal, with no exit code of its binary's contract: `principle@exit-code-ladder` for
-`klarch`, and, for a project's maintenance tool, `design@gates@verdict-from-exit-codes` and
+`klarch`, and, for a project's maintenance tool, `design@gates@verdict-from-each-gate-s-own-result` and
 `design@mutate@report-not-gate`. And the signal would also kill the process on a write to a git
 child that exited early, where `path@git@src/invocation.rs` reads the error and reports git's own
 message.
@@ -758,7 +759,7 @@ message.
 **Relies on:**
 
 - `principle@exit-code-ladder`
-- `design@gates@verdict-from-exit-codes`
+- `design@gates@verdict-from-each-gate-s-own-result`
 - `design@mutate@report-not-gate`
 
 ### A write to stderr ignores its error, never through `eprintln!` or `eprint!` `##stderr-written-with-its-error-ignored`
@@ -779,7 +780,7 @@ writes stderr runs under one:
   whose exit code `principle@exit-code-ladder` governs;
 - `gates` runs in a project's maintenance tool, this repository's included, where every stdout and
   stderr write of a gates run is best-effort, so a write error never changes the exit code, per
-  `design@gates@verdict-from-exit-codes`; the maintenance tool writes stderr through the gates'
+  `design@gates@verdict-from-each-gate-s-own-result`; the maintenance tool writes stderr through the gates'
   `complain`;
 - `mutate` runs in the maintenance tool, whose exit code says whether the run started and whether
   the tree is owed a look, per `design@mutate@report-not-gate`, and where a panic between the
@@ -795,7 +796,7 @@ head, since they land in another project, where no reference to this one resolve
 
 - `design@knowledge-architect@sigpipe-stays-ignored`
 - `principle@exit-code-ladder`
-- `design@gates@verdict-from-exit-codes`
+- `design@gates@verdict-from-each-gate-s-own-result`
 - `design@mutate@report-not-gate`
 - `design@gates@a-refusal-exits-two`
 
@@ -828,15 +829,27 @@ stays as it is when the checker changes. Its own tests are the unit tests beside
 runner is judged apart from any project's list of gates. It takes the decisions of one domain, how
 the gates run, in `register@gates@design`, which pays because a project that adopts the runner reads
 how a gate runs with none of the checker's rules. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on one
-crate of the workspace, `git`, for the clean tree, per `design@gates@gate-checks-are-a-closed-set`,
-and `git` depends on none, so no cycle forms; a gate a project adds changes that project's list alone,
-per `design@gates@a-project-holds-its-gate-list`, and what of a gate's behaviour a project may keep
-in its own code is planned by `spec@plans@gates-merge-mode`.
+crate of the workspace, `git`, per `design@knowledge-architect@git-crate`, and `git` depends on none,
+so no cycle forms; a gate a project adds
+changes that project's list alone, per `design@gates@a-project-holds-its-gate-list`, and what of a
+gate's behaviour a project may keep in its own code is `design@agent-skills@upstream-tool-loop`,
+which that head cites as its exception.
+
+The dependency on `git` serves the clean gate of `design@gates@the-clean-gate`: through the git
+library, its questions get the environment the library sets for every question, the repository
+variables dropped and the per-user ignore file pinned, per `design@git@repository-variables-dropped`
+and `design@git@per-user-ignore-file-pinned`, and its refusal of `GIT_INDEX_FILE` for them, per
+`design@git@index-file-variable-kept`. The nearest rival, two git commands started through the gates'
+own spawn helper, would get none of it unless the helper copied the git library's rules into a
+second home; the helper's merge of stdout and stderr alone would be answered by extending it. The
+dependency is pinned at the exact version, as every crate of the workspace pins another, per
+`design@knowledge-architect@version-lockstep`.
 
 **Relies on:**
 
 - `design@agent-skills@maintenance-crate-ask`
 - `design@knowledge-architect@build-or-test-tools-outside-klarch`
+- `design@knowledge-architect@git-crate`
 
 ### The hand mutation is a published crate of its own, which a project's maintenance crate depends on, and no crate of the checker or the gates links `##mutation-command-host`
 

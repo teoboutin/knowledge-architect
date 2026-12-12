@@ -19,7 +19,10 @@ system, so `history` needs no spelling function, and `git` publishes none: a pub
 `git` that spells a path for what is printed is `rejected@model@path-spelling-in-git`, lost to
 `principle@an-operation-in-git-s-terms-is-the-library-s`. The path of a message file `reword` cannot
 read, printed as the caller gave it, and the working directory `cli` names in an error of
-`klarch history`, printed as the system writes it, are no paths of the repository. What `mutate` prints on Windows is outstanding, in
+`klarch history`, printed as the system writes it, are no paths of the repository. `gates` prints a
+gate's log path, written `target/gates/<gate>.log` with `/` in its own text, and the clean gate's
+paths as git prints them, with `/` on every system, as `history` does; the log directory it names
+when it cannot create it is printed as the system writes it, a path the caller's own system reads. What `mutate` prints on Windows is outstanding, in
 `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`.
 
 The nearest rival builds every `PathBuf` with `/`: its sites are each `join` and each `push`, more than
