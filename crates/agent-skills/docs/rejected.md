@@ -640,7 +640,7 @@ defeat. It is kept because a doubt remains: a choice that reopens on a new argum
 reversed back and forth by sessions, which a guard, a reopening only on what the fork's record does
 not hold, is meant to stop.
 
-### A fourth entry test, the owner's own intent confirmed when asked `##owner-intent-entry-test`
+### An entry test of the owner's own intent confirmed when asked `##owner-intent-entry-test`
 
 `live`. A decision earned a head when the owner, asked under a label, confirmed that a ruling an
 agent could reverse as a small fix, or an argument the owner wanted kept, recorded the owner's

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-115 entries
+116 entries
 
 | kind | title |
 | --- | --- |
@@ -31,6 +31,7 @@
 | design | [A record of a deliberation has no admitted form for an entry another branch renamed or closed before the merge](a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed.md) |
 | design | [A record search misses what bears on a part of the work added after it ran](a-record-search-misses-what-is-added-after-it.md) |
 | design | [A record search owed inside a dispatched agent is dispatched by hand, step by step](a-record-search-owed-inside-an-agent-is-dispatched-by-hand.md) |
+| design | [A `rejected` entry could sit, with its slug, under the design head it lost to](a-rejected-entry-could-sit-under-the-head-it-lost-to.md) |
 | design | [A repair of the last transcript review can meet another axis's condition, and the review skill reads two ways on whether that axis is owed](a-repair-of-the-last-transcript-review-can-make-another-axis-owed.md) |
 | design | [A review repair that changes code is read by no code axis again](a-review-repair-that-changes-code-is-read-by-no-code-axis-again.md) |
 | design | [The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change](a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md) |

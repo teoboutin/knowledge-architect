@@ -207,8 +207,8 @@ the plan document's committed transcript or the session's, and check that it kee
 `skill@knowledge-architect-decision-recording@head-shape` asks.
 
 Then apply the tests of `skill@knowledge-architect-decision-recording@what-earns-a-head` again to each decision of the change, and to each
-head it writes or extends, now that every text of it is written: a site the change itself wrote counts, a skill or a restatement of the project's own
-included. A decision judged while its texts were still being written misses the second site the
+head it writes or extends, now that every text of it is written: a site the change itself wrote counts, a skill of the project's own or a head whose
+`**Relies on:**` list names the decision included. A decision judged while its texts were still being written misses the second site the
 same change adds.
 
 Then, for each head the change edits, whatever the edit, run `{{command}} show` on it and read

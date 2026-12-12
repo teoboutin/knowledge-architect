@@ -22,8 +22,8 @@ question is whether **a shape lost to an argument**.
 **A design earns an entry only if at least one of these holds:**
 
 1. its reason rests on a reading of an external specification the project implements;
-2. it was refuted by **evidence that cost work to obtain**, such as a measurement, a prototype, a
-   survey of other projects or a failure observed in real use;
+2. it was refuted by **evidence that cost work to obtain**, as the entry tests above define it, such
+   as a measurement, a prototype, a survey of other projects or a failure observed in real use;
 3. there is still some doubt that the design kept will achieve every goal of the project.
 
 Test 2 is the load-bearing one. Proposing something again costs one discussion round, and that is
@@ -89,7 +89,8 @@ must not describe as rejected a design the project now has.
 **An entry also leaves when it fails every recording test**, removed by the session, which lists
 each removal in its "Decided" section. The owner rules the removal of an entry that carries a
 ranking or a report its text attributes to the owner, and of one where the only question is whether
-the doubt of test 3 still holds. **It also leaves when no design head or principle cites it any
+the doubt of test 3 still holds. A removal loses nothing: the entry stays in the history, where
+`git log -G'<slug>'` finds it. **It also leaves when no design head or principle cites it any
 longer and no head of absence is written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
 or when what it lost to is an instruction that no head states: the line beside that instruction then

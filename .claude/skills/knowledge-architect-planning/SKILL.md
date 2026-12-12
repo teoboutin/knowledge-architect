@@ -392,19 +392,30 @@ records dozens per unit of work stops being readable and stops being ranked.
    against a rival someone could plausibly propose; a name, a path or a value repeated for
    consistency is not one, since nothing argues for changing it and a stale copy is found by a
    search. At more than one site, the reason needs a home each site can cite, and a comment cannot
-   be cited. At none: a decision about an absence ("we do not do X"), or a policy that no code and
-   no text of the project states. For a decision about agent-facing text, a skill, an agent or a
-   `CLAUDE.md`, each text that states the instruction is one site, a design head of the project
-   that restates it included, other than the decision's own: a decision stated by one text
-   has one site, and its reason lives in that text, beside the instruction. A text that a plan
-   document will write is no site until it is written; or
+   be cited. At none: a feature or a practice the project does not build ("we do not do X"), or a
+   policy that no code and no text of the project states. An instruction that forbids an act is a
+   text that states it, and is counted as a site like any other. For a decision about agent-facing
+   text, a skill, an agent or a `CLAUDE.md`, each text that states the instruction is one site,
+   other than the decision's own: a decision stated by one text has one site, and its reason lives
+   in that text, beside the instruction. Another design head or principle is a site only where its
+   `**Relies on:**` list names the decision, since a reversal makes its argument be argued again; a
+   head that restates the decision's rule is no site but a second home of one decision, and a
+   reference alone makes none. A text that a plan document will write is no site until it is
+   written;
 3. **its argument turns on the behaviour of something outside the project**: an external
    specification the project implements (a standard, a protocol, a rule set), or an external tool's
-   behaviour, read in its documentation or measured.
+   behaviour, read in its documentation or measured; or
+4. **its argument rests on evidence that cost work to obtain**, such as a measurement, a prototype,
+   a survey of other projects or a failure observed in real use. Evidence costs work to obtain when
+   a session cannot obtain it again from the present tree by one command: a count or a search over
+   the tree is no such evidence; a measurement over runs or over a corpus the tree does not hold, a
+   prototype built for it, a survey, or a failure seen in real use is. A rewording of an
+   instruction earns no head by this test, whatever its evidence.
 
 **A head that passes none of these leaves its home**: its reason moves to a comment at the code or
 beside the instruction it explains, and the removal is listed in the turn's "Decided" section. The
-owner rules the removal of a head that carries a ranking or a report it attributes to the owner.
+owner rules the removal of a head that carries a ranking or a report it attributes to the owner. A
+removal loses nothing: the entry stays in the history, where `git log -G'<slug>'` finds it.
 
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
