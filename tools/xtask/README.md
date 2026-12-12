@@ -58,7 +58,8 @@ itself, and each gate is wrapped in `::group::` and, when it fails, one `::error
 
 - **stdout**: one verdict line per gate. Each failed gate adds a distilled extract, headed by
   the path of its log.
-- **`target/gates/<gate>.log`**: the gate's complete output, both streams, always written.
+- **`target/gates/<gate>.log`**: the gate's complete output, a command gate's two streams or the
+  clean gate's own lines, always written.
   When the distilled view is not enough, read the log; nothing is ever only on stdout.
 - **A slow-tests line** whenever libtest warned that a test ran over 60 seconds, naming the
   tests.
