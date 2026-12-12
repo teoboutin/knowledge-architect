@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-31 entries
+30 entries
 
 | kind | title |
 | --- | --- |
@@ -22,7 +22,6 @@
 | todo | [A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | todo | [A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
 | todo | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |
-| todo | [Design heads name the owner as the source of an argument](design-heads-name-the-owner-as-the-source-of-an-argument.md) |
 | todo | [Design heads stand on heads they do not cite, so no list names the reliance](heads-stand-on-heads-they-do-not-cite.md) |
 | todo | [No command renames an entry or a Component, or moves entries between Components](no-command-renames-or-moves-an-entry-or-a-component.md) |
 | todo | [No release procedure is shipped to a consuming project](no-release-procedure-is-shipped-to-a-consuming-project.md) |
