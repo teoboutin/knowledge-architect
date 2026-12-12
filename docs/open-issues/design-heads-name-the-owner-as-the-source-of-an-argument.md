@@ -1,5 +1,5 @@
 ---
-kind: deferred
+kind: todo
 ---
 # Design heads name the owner as the source of an argument
 
@@ -36,7 +36,9 @@ Two more instances, older than that branch, which its harvest met:
 
 - an issue entry, which `skill@knowledge-architect-decision-recording@head-shape` binds as it binds a head:
   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` says "The
-  session's choice to keep the printing, which the owner approved", an approval named in an entry;
+  owner wants findings returned in the end, and not only printed, and rests that on the development
+  guidelines", an argument named as the owner's, where it said before an approval named in an
+  entry;
 - `design@testing@test-files-outside-the-walk` says "On the owner's word to take the easiest shape
   to build, the session chose the row", which grounds a choice at a fork on the owner's word, where
   the attribution table admits "on the owner's word" only for an act a goal reserves to the owner,
@@ -77,6 +79,66 @@ the survey's agents' reading of each item, kept in no file of the tree.
 Some of the 34 lines, and those reasons, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 
+### The owner's ruling on the work
+
+The owner ruled, on the branch that brought six other heads to the rules, that this work is a
+branch of its own, after that one, which brings every attribution of the owner to the rules and
+nothing else, so that its review judges one aspect. The owner said the request that opened that
+branch had not asked for every attribution at once.
+
+### The survey and its questions
+
+The survey of 2026-12-12 searched, over every design, `rejected`, tripwire and principle home and
+every issue entry, for about 50 verb and noun forms that name the owner as a source, "argued",
+"proposed", "chose", "approved", "judged", "preferred", "ruled", "the owner's word", "the owner's
+choice" and their like, and for the owner's words quoted, on text whose wrapped lines it joined, so
+that a phrase split over two lines matches. Its agents read each candidate whole, its commit and
+its plan document, and graded it; the grades are the agents' reading, kept in no file of the tree.
+Fifteen items name no rival or no reason in their record, so each is a question to the owner, with
+the default the survey proposed:
+
+- `design@agent-skills@component-split-signals`: the owner gave a dependency count or a cycle as a
+  sign of a wrong split, with no reason. Default: written as the owner's report.
+- the head that grounds a fix on the owner accepting an autonomous fix, in
+  `path@agent-skills@docs/design/project-configuration.md`. Default: grounded on the test of row 2
+  of `primer@met-outside-the-task`.
+- two `rejected` entries of `register@agent-skills@rejected` grounded on the owner's choice. Default:
+  each cites `goal@design-with-agents-as-counterparts` or `goal@every-target-project-can-adopt-it`.
+- the corpus of the agentic-workflow axis, "the owner's choice", with no rival. Default: the
+  attribution dropped.
+- `design@agent-skills@existing-heads-on-touch`, whose ruling's label no longer resolves. Default:
+  "the owner's ranking".
+- the head on the vocabulary of plan documents, a choice with no rival. Default: grounded on
+  `goal@adoption-is-easy`.
+- `design@agent-skills@no-untested-snippet-is-authority`, whose ground reads as a principle.
+  Default: the sentence dropped, no principle opened.
+- two heads, in `path@knowledge-architect@docs/design/agent-configuration.md` and
+  `path@agent-skills@docs/design/shipped-set.md`, grounded on the owner's words that a use case is
+  not to be catered to, with no reason and no rival. Default: argued on the size cost of
+  `primer@where-knowledge-goes` and the cost of a manifest key that
+  `rejected@agent-skills@published-checker-reads-percent-lines` names.
+- a head of `path@agent-skills@docs/design/retrospective.md` whose ground, a requirement imposed on
+  no consuming project, may be a goal. Default: a fork's choice in the weak form.
+- `design@testing@binary-tests-in-testing`, "on the owner's word" where a goal of a Component
+  stood, with no rival. Default: no attribution.
+- `rejected@check@literals-as-data-in-every-crate`, whose record names the rival's cost and not
+  the kept shape's. Default: "which no goal ranks: the owner's ranking".
+- an issue entry on a tripwire on agent behaviour, holding two quotations of the owner's plan.
+  Default: attributed; else kept, marked as quoted on the owner's request.
+- an issue entry on the view an extension gets, whose ground reads as an approval. Default: "the
+  session's ranking".
+- two quotations of the owner, unmarked, in issue entries of other anchors. Default: attributed.
+- two issue entries of other anchors with no rival and no cost. Default: each stated on the
+  argument it already holds.
+
+The same survey met three items of this subject outside the grep's reach: the commit "[goals] The one
+pass: 21 goals in the root's goals home, under the standard of three kinds, and no goal in any
+Component" wrote "on the owner's word" in about 15 places where a goal of a Component stood,
+in the design homes of mutate, testing and transcript and elsewhere; a sentence of history in a
+head of `path@agent-skills@docs/design/components.md`; and "The owner asked for a single package"
+in `register@knowledge-architect@rejected`. A rerun of the survey from these forms re-derives the
+items; the work owes each a grade.
+
 ### Why it matters
 
 A head that names the owner as the source of an argument reads as standing on the owner's word,
@@ -86,9 +148,5 @@ later session may then send to the owner a question the argument answers. It str
 
 ### What would close it
 
-Each line states its argument on its merits, or attributes in a form the table admits.
-
-### Trigger
-
-The next pass of the design-record axis of a project audit over this repository, which acts on it,
-per `design@agent-skills@recorded-finding-waits-only-on-a-reason`.
+The branch the owner ruled: each line states its argument on its merits, or attributes in a form
+the table admits, the questions above put to the owner in one batch.
