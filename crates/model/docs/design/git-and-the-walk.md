@@ -2,64 +2,88 @@
 
 ## The walk
 
-### Git supplies the walk, and the manifest declares only what git tracks `##git-supplies-the-walk`
+### The walk is git's listing, from which no ignore rule can take a tracked file `##git-supplies-the-walk`
 
 The walked set is git's listing from the manifest's directory, `git ls-files --cached --others
 --exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
-generated files, the installed agent files and the frozen files of a harvested slice removed by
-construction, the last per `design@model@a-harvested-slice-is-frozen`. No generated path is
-declared by a `[walk]` row: `target` and `path@agent-config@worktrees/` are covered by the ignore
-rules, so no row names them. A path
-reference whose target the ignore rules cover is exempt from assertion the same way, per
-`design@model@ignored-targets-are-not-asserted`.
+generated files, per `design@model@every-declared-path-is-checkable`, the installed agent files and
+the frozen files of a harvested slice removed by construction, the last per
+`design@model@a-harvested-slice-is-frozen`.
+
+`--cached` is unaffected by the ignore rules, so no ignore line, however written, can take a live
+document out of every check. What leaves the walk does so by the manifest or by the layout the tool
+fixes: a declared row, an exclusion derived from a declaration, as the generated indexes and the
+installed agent files are, per `design@check@installed-files-outside-the-walk`, or the frozen
+location of the plans layout, as the files of a harvested slice are. That is what a hand-rolled
+matcher cannot promise, and it is the property the whole walk is chosen for; the matcher and the
+three things it could not do are `rejected@model@hand-rolled-gitignore-matcher`.
+
+A tracked path the working tree does not hold, a deletion nobody has staged, stays in the walk and
+is reported, for the same property: dropping it would take a live document out of every check on
+the strength of a working-tree state.
+
+**This is the working tree's walk, the one plain `check` reads.** `check --staged` and `commits`
+read a snapshot instead, from git objects alone, per `design@check@staged-tree-source` and
+`design@check@a-commit-message-is-a-document`.
+
+### Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `##every-declared-path-is-checkable`
+
+No generated path is declared by a `[walk]` row: `target` and `path@agent-config@worktrees/` are
+covered by the ignore rules, which the walk of `design@model@git-supplies-the-walk` reads, so no row
+names them. A path reference whose target the ignore rules cover is exempt from assertion the same
+way, per `design@model@ignored-targets-are-not-asserted`.
 
 **A generated index is outside the walk by construction, so its rows are read by nothing.** The
 tool derives the set from the register instances rather than from a declared row, which is why no
 `[walk] skip-files` row names a file-register index and a new instance cannot arrive with its
 index inside the walk; an extension's generated files, such as thaum's rule index, are in the same
 set, so no row names them either, and so is the assembled changelog, where two changelog crates or
-more are read, per `design@model@assembled-changelog-from-two-crates`. Outside the walk also means outside the files the survey hands
-over as unwalked: a listing is a function of the tree rather than a claim anybody wrote, so no
-check reads its rows as one.
+more are read, per `design@model@assembled-changelog-from-two-crates`. Outside the walk also means
+outside the files the survey hands over as unwalked: a listing is a function of the tree rather
+than a claim anybody wrote, so no check reads its rows as one.
 
-**Every remaining declaration is checkable.** A generated path cannot be asserted to exist: a
-fresh clone may have none of them. A manifest naming one as a row holds a row no check can ask
-about: nobody is told the row is dead, and a file later created at that path inherits what the row
-granted. One generated path is declared, the assembled changelog's, `[changelog] assembled`, per
-`design@model@assembled-changelog-location`, and no file at it escapes a check: the
-generated-files check holds the file to the bytes it generates and reports it missing or out of
-date, as it reports an index, so `tree` does not assert that it exists. With one changelog crate the
-key generates nothing, per `design@model@assembled-changelog-from-two-crates`: the path is then
-walked as any other, so a file at it inherits nothing from the key, and one that opens with the
-generated header is a finding, per `design@check@generated-header-at-an-unassembled-path`. Every other path in the manifest is one
-git tracks, and `tree` asserts each one exists. **A declared path is spelled the way git lists
-it**, with no `.` segment, no empty segment, no `..` segment and no leading `/`: a `.` segment
-and an empty segment, as in `a//b`, are dropped when the manifest loads, so two spellings of one
-directory are one declaration, and a row holding
-`..` or an absolute path is refused as a finding and acted on by nothing, because what it
-names depends on where the manifest sits rather than on the tree.
+A generated path cannot be asserted to exist: a fresh clone may have none of them. A manifest
+naming one as a row holds a row no check can ask about: nobody is told the row is dead, and a file
+later created at that path inherits what the row granted. One generated path is declared, the
+assembled changelog's, `[changelog] assembled`, per `design@model@assembled-changelog-location`, and
+no file at it escapes a check: the generated-files check holds the file to the bytes it generates
+and reports it missing or out of date, as it reports an index, so `tree` does not assert that it
+exists. With one changelog crate the key generates nothing, per
+`design@model@assembled-changelog-from-two-crates`: the path is then walked as any other, so a file
+at it inherits nothing from the key, and one that opens with the generated header is a finding, per
+`design@check@generated-header-at-an-unassembled-path`. Every other path in the manifest is one git
+tracks, and `tree` asserts each one exists.
 
-**No ignore rule can take a tracked file out of the walk.** `--cached` is unaffected by the ignore
-rules, so no ignore line, however written, can take a live document out of every check. What
-leaves the walk does so by the manifest or by the layout the tool fixes: a declared row, an
-exclusion derived from a declaration, as the generated indexes and the installed agent files are,
-per `design@check@installed-files-outside-the-walk`, or the frozen location of the plans layout, as
-the files of a harvested slice are. That is what a
-hand-rolled matcher cannot promise, and it is the property the whole walk is
-chosen for; the matcher and the three things it could not do are
-`rejected@model@hand-rolled-gitignore-matcher`.
+**Relies on:**
 
-A tracked path the working tree does not hold, a deletion nobody has staged, stays
-in the walk and is reported, because dropping it would take a live document out of every check on
-the strength of a working-tree state.
+- `design@model@git-supplies-the-walk`
 
-**The summary block prints the walked-file count**, so two machines disagreeing about the walk is
-visible in the output rather than inferred from a finding list. The tripwire is in
-`register@model@tripwire`.
+### A declared path is spelled the way git lists it: a `.` and an empty segment are dropped, a `..` segment and a leading `/` refused `##declared-path-spelled-as-git-lists-it`
 
-**This is the working tree's walk, the one plain `check` reads.** `check --staged` and `commits`
-read a snapshot instead, from git objects alone, per `design@check@staged-tree-source` and
-`design@check@a-commit-message-is-a-document`.
+A path the manifest declares holds no `.` segment, no empty segment, no `..` segment and no leading
+`/`, the way git lists a path in the walk of `design@model@git-supplies-the-walk`. A `.` segment and
+an empty segment, as in `a//b`, are dropped when the manifest loads, so two spellings of one
+directory are one declaration, where the rival, each spelling a declaration of its own, would hold
+two declarations of one directory, one of which names no path git lists. A row holding `..` or an
+absolute path is refused as a finding and acted on by nothing, because what it names depends on
+where the manifest sits rather than on the tree.
+
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
+### The summary block prints the walked-file count `##summary-prints-the-walked-file-count`
+
+Every `cargo klarch check` prints `walk: n file(s)` in its summary block, on a stop as on a pass, so
+two machines disagreeing about the walk is visible in the output rather than inferred from a
+finding list. The walk is a `git` invocation, per `design@model@git-supplies-the-walk`, so the set
+it reads depends on the git installed and on the per-clone configuration it reads; the rival, no
+count, shows a disagreement only where a file read on one machine alone holds a finding.
+`tripwire@model@walked-count-differs-between-machines` fires on the count.
+
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
 
 ### A glob of `[walk.citation-free]` at the level `all` is matched against the walked files, and one at the level `entries` against those and the installed copies `##citation-free-globs`
 
@@ -86,7 +110,7 @@ neither set, so no glob matches it: its findings are its sources'. The resolved 
 ### A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `##citation-free-glob-matches-nothing`
 
 **A glob is checkable, as every other declaration of the walk is**, per
-`design@model@git-supplies-the-walk`. A glob of `all` that matches no walked file, and one of
+`design@model@every-declared-path-is-checkable`. A glob of `all` that matches no walked file, and one of
 `entries` that matches no walked file and no installed copy, is a phase-2 finding at the manifest:
 it declares nothing, and silently covers whatever file is next created at a matching path, the case
 of a `skip-files` row that names no file. A glob of `entries` that matches only installed files that
@@ -102,11 +126,11 @@ that matches nothing: a finding at the glob would send the writer to delete a co
 repair that reaches it; `commits` compares no installed file, per
 `design@check@only-check-compares-installed-files`, so under it such a copy is reported by nothing.
 The rival, a glob that matches nothing passing in silence, is the dead row that
-`design@model@git-supplies-the-walk` refuses for every declared path.
+`design@model@every-declared-path-is-checkable` refuses for every declared path.
 
 **Relies on:**
 
-- `design@model@git-supplies-the-walk`
+- `design@model@every-declared-path-is-checkable`
 
 ### A walked file that a glob of each level of `[walk.citation-free]` matches is a phase-2 finding at the file `##citation-free-levels-overlap`
 
@@ -149,7 +173,7 @@ a complaint of the manifest's resolve, and declares nothing, written by `Glob::p
 `path@model@src/citation_free.rs`.
 
 A declared `[walk]` path is refused for a leading `/` or a `..` segment alike, per
-`design@model@git-supplies-the-walk`, the rule this one departs from for the other two. The
+`design@model@declared-path-spelled-as-git-lists-it`, the rule this one departs from for the other two. The
 nearest rival is the drop a `[walk]` path takes when the manifest loads: its `.` segment, per that
 head, and its empty segment with it, since `normalise_one` in `path@model@src/manifest.rs` reads
 the path by its components. A `[walk]` path names one path, which the drop leaves the same, while a

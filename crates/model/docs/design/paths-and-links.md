@@ -263,7 +263,7 @@ home is no `path` target, so its two shapes take no claim: the `register` kind n
 
 Resolution asks `git check-ignore` whether the ignore rules cover the target before asking
 whether it is present. Covered means accepted with no existence or kind assertion: a generated
-path cannot be asserted to exist, per `design@model@git-supplies-the-walk`, and deciding by the
+path cannot be asserted to exist, per `design@model@every-declared-path-is-checkable`, and deciding by the
 RULES rather than by presence makes the verdict identical on a fresh clone and a built tree. A
 verdict that depends on the checking machine's build state is a check nobody can trust twice.
 The exemption is exactly as wide as git's own answer, deliberately, nested ignore files included.
@@ -274,4 +274,4 @@ is a directory, and a target that does not exist yet is a directory only if the 
 
 **Relies on:**
 
-- `design@model@git-supplies-the-walk`
+- `design@model@every-declared-path-is-checkable`

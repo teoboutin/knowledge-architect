@@ -295,7 +295,7 @@ finding whether or not it resolves, and no span resolves, per `design@check@cita
 span that names something of the project is written in words, or as a placeholder in angle brackets
 where it illustrates the grammar, never with its backticks removed, per
 `principle@plain-text-is-no-repair`. The assembled file at the root is a generated file,
-outside the walk, per `design@model@git-supplies-the-walk`, so its spans, the crates' own, are
+outside the walk, per `design@model@every-declared-path-is-checkable`, so its spans, the crates' own, are
 judged once, in the crates' files.
 
 A changelog faces outward: it is read in a consumer's registry sources and in the
