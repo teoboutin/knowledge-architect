@@ -538,10 +538,15 @@ conditions head and listed by the setup skill and the tool's README", id
   asks, and an operating condition of a shipped tool is one of them, listed to the adopter. The
   rival reading, an operating condition that is no ask and bounds the guarantee unlisted, loses: a
   project that follows every ask would lose the guarantee without being told at adoption.
-- The sentence of `principle@workflow-designed-within-expectations` on asks speaks of an
-  expectation, which an operating condition is not, so it does not reach this case.
-- How the setup skill reads such an ask, which no check at adoption verifies, is decided by the
-  design that writes the first operating conditions head of a shipped tool: this work writes none.
+- What sets it apart from an expectation, the owner's argument: an expectation is how the owner
+  drives the agents, or the shape of the project, which no agent can bring about; an operating
+  condition of a shipped tool is how an agent uses that tool in a target project, which the agents
+  doing the work can follow. So the sentence of `principle@workflow-designed-within-expectations` on
+  asks, which speaks of an expectation, does not reach it.
+- How the setup skill reads such an ask, which no check at adoption verifies, and which installed
+  text delivers it to the agents that use the tool, since they are the ones who follow it, are
+  decided by the design that writes the first operating conditions head of a shipped tool: this work
+  writes none.
 - Rival A′: each such condition reserved to the owner's word. Defeated on the owner's ruling at
   L517 of transcript 1: it needs a change of `goal@the-owner-decides` or a reversal of
   `principle@ask-by-reliance`.
@@ -724,6 +729,7 @@ reason.
 
 - The first design or triage that needs a Component's operating conditions writes its
   operating conditions head; for a shipped tool, the setup skill and the tool's README list each
-  condition, and that design decides how the setup skill reads an ask no check verifies.
+  condition, and that design decides how the setup skill reads an ask no check verifies, and where
+  the installed text that has an agent run the tool states the condition to that agent.
 - A guard of `history`, `git`, `create`, `mutate` or `worktree-pool` that such a head excludes is
   reversed when a change touches its code.
