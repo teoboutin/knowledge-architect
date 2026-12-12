@@ -25,9 +25,11 @@ what the asks rule out.
 - The README of `worktree-pool` states the conditions in one sentence with its pointer to the
   goal, the limit of the guarantee, and the ask its `take` relies on, that the project's ignore
   files or the clone's `.git/info/exclude` ignore `target/`.
+- The README of `gates` states what its gate `clean` asks of a project, an ignore rule covering
+  `target/` among them, and neither the five conditions nor the limit of the guarantee.
 - The READMEs of the published crates other than `model`, `check`, `cli`, `query`, `transcript`,
-  `create`, `testing` and `worktree-pool` state neither the five conditions, nor the asks, nor the
-  limit of the guarantee.
+  `create`, `testing`, `worktree-pool` and `gates` state neither the five conditions, nor the asks,
+  nor the limit of the guarantee.
 - A text still offers what the asks rule out: `init --vcs none`, per
   `design@create@init-runs-git-init`, writes a project that is no git repository, a state that does
   not follow the git ask and whose working the goal does not guarantee.

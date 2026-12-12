@@ -1,8 +1,8 @@
 # knowledge-architect-git
 
 A library that wraps git for the tools of knowledge-architect: the checker of a project's documents
-asks git through it today, and it holds the operations the linked worktrees knowledge-architect's tools keep need, and the objects, refs and rewords a rewrite of a branch's history needs. A project that uses knowledge-architect names the package
-`knowledge-architect` alone, which depends on this one, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
+asks git through it today, and it holds the operations the linked worktrees knowledge-architect's tools keep need, the objects, refs and rewords a rewrite of a branch's history needs, and the clean tree the gates library's gate `clean` asks of git. A project that uses knowledge-architect names the packages
+`knowledge-architect` and, for its gates, `knowledge-architect-gates`, which depend on this one, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
 `design@knowledge-architect@this-repository-s-consumer-interface`; its API is at
 <https://docs.rs/knowledge-architect-git>.
 
@@ -25,7 +25,7 @@ asks git through it today, and it holds the operations the linked worktrees know
 - **The worktrees**: the repository's common directory, which fails with git's reason where git
   cannot say; a directory's path from its worktree's top; a linked worktree added detached at a commit, detached at another, asked whether its
   tracked files differ from HEAD in its work tree or its index, asked for a commit its HEAD
-  reaches past a given commit that no ref reaches, and cleaned of the untracked files no ignore rule covers; a path in its git directory; its lock, an exclusive create of the
+  reaches past a given commit that no ref reaches, and cleaned of the untracked files no ignore rule covers; the paths of a worktree that are not clean, as `git status` lists them, and its index entries marked assume-unchanged or skip-worktree, which `git status` does not report; a path in its git directory; its lock, an exclusive create of the
   `locked` file git reads, in the directory git names, its holder and its removal; a worktree
   removed without `--force`, and the records of removed worktrees pruned.
 - **Objects**: a commit object read raw, or built from bytes the caller holds, every header and the message kept, its parents read from
@@ -75,7 +75,7 @@ asks git through it today, and it holds the operations the linked worktrees know
 - **Every invocation runs from the directory it is given**, with the per-user ignore file pointed at
   the null device, without the variables that point git at another repository, and with
   `GIT_INDEX_FILE` kept, so a pre-commit hook reads the index its commit records. The worktree
-  operations, `update_worktree` and `worktree_clean` refuse to run while `GIT_INDEX_FILE` is set,
+  operations, `update_worktree`, `worktree_clean`, `untracked_entries` and `hidden_index_entries` refuse to run while `GIT_INDEX_FILE` is set,
   before running anything, since they belong to no commit. Every invocation that writes an object
   or a ref, and `update_worktree`, runs with `gc.auto=0`, so no write starts a `git gc` in the
   caller's repository.

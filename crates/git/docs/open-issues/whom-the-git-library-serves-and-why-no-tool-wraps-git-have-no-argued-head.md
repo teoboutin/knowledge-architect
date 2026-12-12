@@ -36,8 +36,9 @@ needed no argument, so none was written against a rival when the crate was split
 against `rejected@knowledge-architect@git-module-made-public` has a tool that needs git reach it
 without the checker's parsers, which is not statement 2, though `worktree-pool`, a tool beside the
 checker's, now asks git through the crate alone: fifteen files outside the crate start git
-themselves, as `issue@git@tools-run-git-past-the-wrapper` lists, and `mutate`, `gates` and the
-maintenance tool declare no dependency on the crate. Statement 1 is wider than that head, which
+themselves, as `issue@git@tools-run-git-past-the-wrapper` lists, and `mutate` and the maintenance
+tool declare no dependency on the crate, while `gates` depends on it for its clean gate, its rebase
+gate starting git as a gate's command. Statement 1 is wider than that head, which
 names the checker's tools and the pool alone. A third statement the goal held, that the library knows nothing of
 a project's documents or of the workflow, and depends on no part of knowledge-architect that does,
 is argued in part: that it depends on no crate of knowledge-architect and reads no document of a

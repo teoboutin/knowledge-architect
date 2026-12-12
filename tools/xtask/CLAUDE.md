@@ -12,7 +12,7 @@ The library's output helpers, `knowledge_architect_gates::process::{say, complai
 errors, so a reader that closes the pipe truncates output instead of panicking the run into exit
 101. xtask prints through them too, as its `abort` does; a bare `println!` or `eprintln!` added
 here reintroduces that panic. This is a restatement; its home is
-`design@gates@verdict-from-exit-codes`.
+`design@gates@verdict-from-each-gate-s-own-result`.
 
 ## No test here may invoke the gates
 

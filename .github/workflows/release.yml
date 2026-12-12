@@ -80,7 +80,7 @@ jobs:
       - name: publish
         # One crate at a time, each before the crates that depend on it: the git crate and the
         # cargo-reader crate first, since neither depends on a crate of the workspace, agent-skills
-        # before `check`, the git crate before worktree-pool and the history crate, and every crate
+        # before `check`, the git crate before worktree-pool, the history crate and gates, and every crate
         # before `cli`; each skipped when crates.io already holds the version, per
         # `design@knowledge-architect@partial-publish-rerun`.
         env:

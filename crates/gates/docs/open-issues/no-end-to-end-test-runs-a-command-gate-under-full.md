@@ -5,16 +5,18 @@ kind: todo
 
 ## Summary
 
-`--full` prints a gate's whole output live as it runs, beside the extract of a failing gate. No test
-of `path@xtask@tests/gates_bin.rs` passes `--full`, so the live stream of a command gate is checked
-by no test through the binary.
+`--full` prints a command gate's whole output live as it runs, beside the extract of a failing gate.
+The one test of `path@xtask@tests/gates_bin.rs` that passes `--full` runs the clean gate, which
+streams nothing, so the live stream of a command gate is checked by no test through the binary.
 
 ## Details
 
 ### What
 
-`git grep -n -- '--full' tools/xtask/tests/` finds the flag only in `path@xtask@tests/workflows.rs`,
-which checks the workflows' command lines, never a run. The run's handling of `--full`, in `run` of
+`git grep -n -- '--full' tools/xtask/tests/` finds the flag in `path@xtask@tests/workflows.rs`,
+which checks the workflows' command lines, never a run, and in
+`full_prints_a_failing_clean_gate_s_output_and_its_extract` of `path@xtask@tests/gates_bin.rs`,
+whose gate starts no child. The run's handling of `--full`, in `run` of
 `path@gates@src/gates.rs`, streams a command gate's child output to the terminal; a test over a fake
 project, as `path@xtask@tests/gates_bin.rs` builds, could run a failing gate under it and read both
 the stream and the extract. Found in the review of the first build of the gates' merge mode, which

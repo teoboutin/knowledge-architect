@@ -1,7 +1,7 @@
 # Gates — design
 
 The library that runs a project's merge gates: every check a branch must pass before it merges,
-run in order, with complete logs, distilled failures and one verdict from exit codes. That it is
+run in order, with complete logs, distilled failures and one verdict from each gate's own result. That it is
 a published library of its own, which a project's maintenance crate calls, is
 `design@knowledge-architect@gates-crate`. The designs
 it did not keep are `register@gates@rejected`, each cited by the heads whose argument covers it.
@@ -25,10 +25,17 @@ particular to one project, which `goal@generic-tools-and-procedures-are-shipped`
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.
 
+The one gate logic a project holds beyond its list is a copy of a gate behaviour that the version of
+the library it pins does not ship, as thaum keeps its own runner and its own merge flag: the copy
+goes when the project moves its pin to a version that ships the behaviour, per
+`design@agent-skills@upstream-tool-loop`, and in this repository, which pins the checker it builds,
+in the merge that ships it.
+
 **Relies on:**
 
 - `design@knowledge-architect@gates-crate`
 - `principle@ask-by-reliance`
+- `design@agent-skills@upstream-tool-loop`
 
 ### The library offers a recommended gate list to a Rust project that uses the checker `##recommended-gate-list`
 
@@ -55,7 +62,8 @@ Where two gates' costs do not separate, the reason for their order is a comment 
 The list is the generic part of a Rust project's gates, and
 `goal@generic-tools-and-procedures-are-shipped` ships such a part to each target project that
 carries out its activity once knowledge-architect's owner takes it in. So a gate enters the list on
-the owner's word, which is that taking-in: the owner took the documentation build in. A gate taken
+the owner's word, which is that taking-in: the owner took the documentation build and the clean
+tree in. A gate taken
 in can also be offered beside the list, for a project to add, as `design@gates@cross-clippy-gate`
 is. The nearest rival, no recommended list, leaves each project to write its own list, so no gate
 the owner took in reaches a target project.
@@ -131,7 +139,7 @@ among them, and the project declares nothing for it, as the clippy gate denies i
 `CARGO_ENCODED_RUSTDOCFLAGS`, then `RUSTDOCFLAGS`, then every matching
 `target.<triple>.rustdocflags` and `target.<cfg>.rustdocflags` of the configuration, joined, then
 its `build.rustdocflags`, as the cargo reference's entry on `build.rustdocflags` says. The gate's variable replaces in its child one of the same name the
-caller exported, as the doc comment of `Gate::envs` says of any variable it names, so it is the
+caller exported, as the doc comment of `Check::Command`'s `envs` says of any variable it names, so it is the
 source cargo uses.
 
 The standing argument is how cargo and rustdoc behave, observed on cargo and rustdoc 1.98.0 over a
@@ -232,17 +240,19 @@ same command without the flag, and comparing their warnings.
 
 The flags of a gates run are the library's `GatesArgs`, which derives clap's `Args`, so a project's
 binary flattens them into its own command and every project's gates take the same flags: the flags
-are gate logic, of which a project writes none, per `design@gates@a-project-holds-its-gate-list`.
+are gate logic, of which a project writes none, per `design@gates@a-project-holds-its-gate-list`,
+but a copy of a flag its pinned version does not ship, which that head's exception admits.
 clap's major version is therefore part of the library's interface, as it is of `cli`'s.
 
 **Relies on:**
 
 - `design@gates@a-project-holds-its-gate-list`
 
-### `--ci` sets one variable in every gate's environment, which every later requirement CI holds and a local run does not reads `##ci-flag-for-ci-only-requirements`
+### `--ci` sets one variable in every command gate's environment, which every later requirement CI holds and a local run does not reads `##ci-flag-for-ci-only-requirements`
 
-Under `--ci`, every gate's child runs with `KNOWLEDGE_ARCHITECT_CI=1`, the library's `CI_VAR`,
-beside the environment it inherits. A project's test that needs a tool a machine may lack, such as a
+Under `--ci`, every command gate's child runs with `KNOWLEDGE_ARCHITECT_CI=1`, the library's
+`CI_VAR`, beside the environment it inherits; the clean gate starts no child. A project's test that
+needs a tool a machine may lack, such as a
 JavaScript runtime, reads it: unset, the test skips where the tool is missing, so a machine without
 the tool can run the gates; set, it fails there, so CI, which passes the flag, never passes with the
 check unrun. It is one flag for every such requirement, a behaviour made stricter on CI as much as a
@@ -279,11 +289,16 @@ every child loses `RUSTC_BOOTSTRAP`, per `design@gates@gates-scrub-rustc-bootstr
 stdin, and has both streams drained concurrently, per `design@gates@streams-through-two-pipes`.
 The nearest rival, each gate or each command of a project spawning its child by its own code,
 repeats each of those at every site, and a site that misses the scrub passes nightly-gated code
-that CI rejects, the false green the gates exist to exclude. A gate with a need the helper does
-not meet is met by extending the helper, so every child keeps the contracts. The command
-`grep -rn 'Command::new' crates/gates/src` finds the one site. The clean tree runs no command of
-its own: it asks git through the git library, whose own invocation sets git's environment, per
-`design@gates@gate-checks-are-a-closed-set`, and git reads no `RUSTC_BOOTSTRAP`.
+that CI rejects, the false green the gates exist to exclude. A command gate with a need the helper
+does not meet is met by extending the helper, so every child keeps the contracts. The command
+`grep -rn 'Command::new' crates/gates/src` finds the one site.
+
+The clean tree is the one check that starts no child through the helper: it asks git through the
+git library, whose invocation sets git's environment, the repository variables dropped and the
+per-user ignore file pinned, per `design@gates@the-clean-gate`. Extending the helper would answer
+the clean tree's need of stdout read apart from stderr, and not that environment, which the helper
+would give only by copying the git library's rules into a second home. git reads no
+`RUSTC_BOOTSTRAP`.
 
 **Relies on:**
 
@@ -323,7 +338,7 @@ doc-test; `cargo test --no-fail-fast` exits 101 after running all three, and end
 package and running both commands in it.
 
 The gate's verdict is cargo's exit status in both modes, so the flag changes no tree's verdict,
-per `design@gates@verdict-from-exit-codes`; it changes what the run reports. The default run's
+per `design@gates@verdict-from-each-gate-s-own-result`; it changes what the run reports. The default run's
 deliverable is the complete work list of `design@gates@gates-run-all`, which a test run stopped at
 its first failing binary does not give.
 
@@ -335,14 +350,14 @@ list, so the flag saves no later gate there either way.
 **Relies on:**
 
 - `design@gates@gates-run-all`
-- `design@gates@verdict-from-exit-codes`
+- `design@gates@verdict-from-each-gate-s-own-result`
 
-### The verdict comes from each command's exit code and from git's answer on the clean tree, never from output handling `##verdict-from-exit-codes`
+### The verdict comes from each gate's own result, a command's exit code or git's answer on the clean tree, never from output handling `##verdict-from-each-gate-s-own-result`
 
 The run exits 0 exactly when every gate ran and passed. A command gate passes when its child exits
 with success, and the clean tree when git answers that no path fails it, per
 `design@gates@the-clean-gate`; the reading of that answer is the one function `tree_verdict` of
-`path@gates@src/gates.rs`, tested on each case. No distiller, no log writing, no
+`path@gates@src/clean.rs`, tested on each case. No distiller, no log writing, no
 slow-test extraction sits between a gate's result and the run's own: a bug in output
 handling can degrade what is printed, never flip a verdict. Printing itself is inside the
 contract: every stdout and stderr write is best-effort, so a write error truncates the report
@@ -386,7 +401,11 @@ neither builds anything:
   base, so a caller fetches first.
 - `clean`: the tree holds only what HEAD holds, per `design@gates@the-clean-gate`.
 
-`--locked` is implied because at a merge `Cargo.lock` is committed, so a drift is what must fail.
+`--locked` is implied because at a merge `Cargo.lock` is committed, so a drift is what must fail:
+a lock that drifts while the gates run is one the merged commit does not hold, a check the merge
+owes like the others, and an invocation that had to pass `--locked` beside the flag is one a
+procedure can leave out. Whether the tool's `--locked` adds anything to cargo's own is
+`issue@xtask@whether-the-tool-s-locked-adds-to-cargo-s-own`.
 The two gates are behind a flag because a branch not yet rebased, or a tree holding work not yet
 committed, is normal while a branch is worked on. The run a merge waits for passes the flag, the CI
 run of a pull request or the local run before a fast-forward merge, and a run that judges a commit
@@ -394,7 +413,12 @@ already on the main branch, such as a release's, or that can start after the mer
 The invocation is `cargo --locked x gates --merge-ready`: the outer `--locked` is cargo's, which
 the alias needs before the tool starts, per `design@xtask@ci-passes-locked-ahead-of-the-alias`, and
 a run that forgets it rewrites a drifted lock, which `clean` then reports as a modified
-`Cargo.lock`.
+`Cargo.lock`, as thaum observed with cargo 1.98.0 over a committed `Cargo.lock` missing one package
+entry, where `cargo --locked x gates --merge-ready` refused to start, per thaum's head on its merge
+flag in `path@elsewhere@thaum/tools/xtask/docs/design.md`.
+
+Its name, `--merge-ready`, names the moment: that name over a name of the checks, which no goal
+ranks, is the owner's ranking, the owner having chosen it for being explicit.
 
 The flag names the moment, a merge, and not a check: a check that moment later needs joins it as
 one more marked gate, and no command that runs it changes, so a procedure can name the one
@@ -407,74 +431,83 @@ without the others: `rejected@gates@one-flag-per-merge-check`.
 
 - `design@gates@the-clean-gate`
 
-### The clean gate fails on any path `git status` lists and on any index entry a mark hides from it `##the-clean-gate`
+### The clean gate fails on any path `git status` lists and on any index entry a mark hides from it, over the whole worktree, asked of git through the git library `##the-clean-gate`
 
-`clean` fails when the working tree holds what HEAD does not: a modified, staged or untracked file
-that no ignore rule covers, which `git status --porcelain --untracked-files=all` lists, or an index
-entry marked assume-unchanged or skip-worktree, which `git status` does not list whatever its file
-holds. The other gates read the files on disk, so their verdict is the commit's only when the tree
-is clean: a test that reads a fixture never added passes on the merging machine and fails on every
-fresh clone. A mark hides an edit: with git 2.53.0, a file edited after
+`clean` fails when the working tree holds what HEAD does not, over the whole worktree the project
+lies in, read from its top whatever directory of it the project's root is:
+
+- a modified, staged or untracked file that no ignore rule covers, which
+  `git status --porcelain --untracked-files=all --ignore-submodules=untracked` lists;
+- an index entry marked assume-unchanged or skip-worktree, which `git status` does not list
+  whatever its file holds: `git ls-files -v` run at the worktree's top, with no pathspec, tags it in
+  lower case, `s` where it carries both marks, or `S`;
+- any failure of git, and `GIT_INDEX_FILE` set, which the git library refuses for these
+  questions: no answer is no clean tree.
+
+The other gates read the files on disk, so their verdict is the commit's only when the tree is
+clean: a test that reads a fixture never added passes on the merging machine and fails on every
+fresh clone, as thaum's head on its merge flag in `path@elsewhere@thaum/tools/xtask/docs/design.md`
+argues. A mark hides an edit: with git 2.53.0, a file edited after
 `git update-index --assume-unchanged` or `--skip-worktree` makes `git status --porcelain` print
-nothing, and `git ls-files -v` tags the entry `h` or `S`, which the test
-`an_edit_behind_a_mark_is_hidden_and_status_misses_it` of `path@git@src/repository.rs` takes again.
-A file an ignore rule of the project covers is not the commit's and does not count, `target/` among
-them; the per-user ignore file is not read, as the git library pins it for every question, per
-`design@git@per-user-ignore-file-pinned`, so a file only that file ignores counts. The gate reads
-the tree once, before the gates that build: a file changed while they run is not seen. A failure of
-git fails the gate, since no answer is no clean tree.
+nothing, which the test `an_edit_behind_a_mark_is_hidden_and_status_misses_it` of
+`path@git@src/repository.rs` takes again; the tags hold over a split index, and the fsmonitor mark
+changes a tag's case only under `ls-files -f`, which the gate does not pass. Under
+`core.ignoreStat=true` git marks every entry it adds assume-unchanged, so the gate lists every
+tracked file: `git status` then sees no edit of them, and the tree's cleanness cannot be read.
+
+A file an ignore rule git reads covers is not the commit's and does not count: the project's ignore
+files and the clone's `.git/info/exclude`. The per-user ignore file is not read, as the git library
+pins it, per `design@git@per-user-ignore-file-pinned`, so a file only that file ignores counts. An
+untracked file inside a submodule does not count. The run writes its logs under the project's
+`target/` before the gate reads the tree, so the gate relies on an ignore rule covering `target/`,
+the ask `design@worktree-pool@clean-under-the-pin` holds, and where a listed path lies under it, the
+gate names the rule to add, as that head argues a tool relying on the ask does. The gate reads the
+tree once, before the gates that build: a file changed while they run is not seen.
+
+Its failure prints each path under the cause that lists it, the rule `/target/` where it applies,
+and, for a marked entry, `git update-index --no-assume-unchanged <path>` and
+`git update-index --no-skip-worktree <path>`, or, under a sparse checkout,
+`git sparse-checkout disable`.
+
+The gate asks git through the git library, `worktree_clean` and `hidden_index_entries`, each one
+operation in git's terms, per `principle@an-operation-in-git-s-terms-is-the-library-s`; that the
+gates library depends on the git library for it is `design@knowledge-architect@gates-crate`.
 
 The nearest rival, `git status` alone, passes an edit behind a mark, which the measurement above
-shows.
+shows: `rejected@gates@git-status-alone-as-the-clean-tree`. The project root's subtree alone, in
+place of the whole worktree, passes a hidden edit outside a root below the worktree's top.
 
 **Relies on:**
 
 - `design@git@per-user-ignore-file-pinned`
+- `design@worktree-pool@clean-under-the-pin`
+- `design@knowledge-architect@gates-crate`
 
 ### What a gate checks is a closed set: a command, or the clean tree, which the library asks of git itself `##gate-checks-are-a-closed-set`
 
 A gate's `check` is a `Check`: `Command`, a program the gate runs, which passes when it exits with
-success; or `CleanTree`, which the library answers itself through the git library,
-`worktree_clean` and `hidden_index_entries`, per `design@knowledge-architect@git-crate`. No single
-git command exits with a failure on an untracked file, so the clean tree is a reading of git's
-answer, not one exit code. A project chooses a check for each gate of its list, as it chooses a
-distiller, and cannot add its own, so every check is tested here, as
-`design@gates@distillers-are-a-closed-set` argues of the distillers. The clean gate stays a gate of
-the project's list, per `design@gates@a-project-holds-its-gate-list`, so a project that relies on
-`--merge-ready` keeps it there, as it keeps any gate an ask needs.
-
-Through the git library, the question gets the environment that library sets for every question:
-the repository variables dropped, `GIT_INDEX_FILE` refused, the per-user ignore file pinned, and
-output read in a form no configuration changes, per `design@git@repository-variables-dropped`,
-`design@git@index-file-variable-kept` and `design@git@git-output-read-in-a-form-no-configuration-changes`.
-The spawn helper of `design@gates@one-spawn-helper` would read the answer from one buffer holding
-both streams, where a warning git writes on stderr reads as a path.
+success; or `CleanTree`, which the library answers itself, per `design@gates@the-clean-gate`. The
+clean tree reads two answers of git, so it is no one command's exit code. A project chooses a check
+for each gate of its list, as it chooses a distiller, and cannot add its own, so every check is
+tested here, as `design@gates@distillers-are-a-closed-set` argues of the distillers. The clean gate
+stays a gate of the project's list, per `design@gates@a-project-holds-its-gate-list`: a project may
+remove it on its owner's word while no procedure relies on `--merge-ready`, and a procedure that
+comes to rely on the flag makes that reliance an ask, per `principle@ask-by-reliance`, under which
+a project removes no gate the ask needs.
 
 Three shapes were weighed. A script run by `sh -c` as a command gate needs `sh` on every machine
-that runs a merge, and Windows is served, per `design@knowledge-architect@platforms-served`. The
-library running the clean tree outside the project's list falsifies that the project's list holds
-the gates its run owes, and its one gain, that no project can remove the gate, the ask a project's
-list keeps already gives: `rejected@gates@clean-gate-outside-the-list`.
+that runs a merge, and Windows is served, per `design@knowledge-architect@platforms-served`. A field
+on `Gate` saying how its command passes cannot express the clean tree's second question of git.
+The library running the clean tree outside the project's list falsifies that the project's list
+holds the gates its run owes, and its one gain, that no project can remove the gate, is given
+exactly where it is needed by the reliance that makes an ask:
+`rejected@gates@clean-gate-outside-the-list`.
 
 **Relies on:**
 
 - `design@gates@a-project-holds-its-gate-list`
 - `design@gates@distillers-are-a-closed-set`
-
-### A project's own copy of a gate behaviour goes at its own move to a version of the library that ships it `##a-project-s-copy-goes-at-its-move`
-
-A project may write in its maintenance crate a gate behaviour that no version of the library it
-pins ships, as thaum keeps its own runner and its own `--merge-ready`. The copy goes in the change
-that moves the project's pin to a version that ships the behaviour, and in this repository, which
-runs the library it builds, in the merge that ships it. The nearest rival, the copy going at the
-release that ships it, asks a project to change before its own pin holds the behaviour, which its
-build then cannot use. A copy kept after the move is a second implementation the project
-maintains, against `design@gates@a-project-holds-its-gate-list`, which leaves a project no gate
-logic beyond its list.
-
-**Relies on:**
-
-- `design@gates@a-project-holds-its-gate-list`
+- `principle@ask-by-reliance`
 
 ### Under GitHub Actions, the run marks each gate with workflow commands, so the job's log and summary name it `##annotations-under-actions`
 
@@ -486,7 +519,8 @@ Actions none of it is printed.
 
 ### A failed gate's stdout is a distilled extract of a log that keeps its full output `##distill-over-full-logs`
 
-Every gate's full output — both streams — is always written to `target/gates/<gate>.log`,
+Every gate's full output, a command gate's two streams or the clean gate's own lines, is always
+written to `target/gates/<gate>.log`,
 under `target/` so it is ignored and leaves with the build. stdout gets one verdict line per
 gate and, for each failed gate, a distilled extract headed by its log path. A distiller is named on its gate
 and chooses what to print from the full text; it can be aggressively
@@ -498,7 +532,7 @@ buries what failed: a test run's log holds one line per passing test, which
 log's length, `wc -l target/gates/test.log`. The rival reopens if those lines become a small part
 of the log.
 
-### No gate inherits `RUSTC_BOOTSTRAP` from its caller `##gates-scrub-rustc-bootstrap`
+### No command gate inherits `RUSTC_BOOTSTRAP` from its caller `##gates-scrub-rustc-bootstrap`
 
 The spawn helper removes `RUSTC_BOOTSTRAP` from the environment of every child it starts, every
 command gate included, and a child that needs a value sets it explicitly. `RUSTC_BOOTSTRAP=1` makes a

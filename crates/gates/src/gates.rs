@@ -1,7 +1,8 @@
 //! Running the gates: each gate in order, every byte of its output in a log, a distilled extract
-//! of what failed, and one verdict from the children's exit codes.
+//! of what failed, and one verdict from each gate's own result: a command's exit code, or git's answer on the
+//! clean tree.
 //!
-//! The output and exit-code contract is `design@gates@verdict-from-exit-codes`,
+//! The output and exit-code contract is `design@gates@verdict-from-each-gate-s-own-result`,
 //! `design@gates@a-refusal-exits-two` and `design@gates@distill-over-full-logs`. Which gates a project runs is its own list, per
 //! `design@gates@a-project-holds-its-gate-list`.
 
@@ -30,14 +31,14 @@ pub struct GatesArgs {
     #[arg(long)]
     pub merge_ready: bool,
 
-    /// Hold the requirements CI holds and a local run does not: set [`CI_VAR`] in every gate's
-    /// environment, so a test that needs a tool a machine may lack fails without it instead of
+    /// Hold the requirements CI holds and a local run does not: set [`CI_VAR`] in every command
+    /// gate's environment, so a test that needs a tool a machine may lack fails without it instead of
     /// skipping, per `design@gates@ci-flag-for-ci-only-requirements`.
     #[arg(long)]
     pub ci: bool,
 }
 
-/// The variable `--ci` sets to `1` in every gate's environment. A project's test that needs a tool
+/// The variable `--ci` sets to `1` in every command gate's environment. A project's test that needs a tool
 /// a machine may lack, such as a JavaScript runtime, reads it: set, the test fails without the tool;
 /// unset, it skips.
 pub const CI_VAR: &str = "KNOWLEDGE_ARCHITECT_CI";
@@ -425,7 +426,7 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     );
 
     // Everything from here to the exit reads the outcomes and cannot change them, per
-    // `design@gates@verdict-from-exit-codes`.
+    // `design@gates@verdict-from-each-gate-s-own-result`.
     for test_outcome in outcomes
         .iter()
         .filter(|outcome| outcome.gate.distiller == Distiller::Tests)
@@ -498,7 +499,7 @@ fn execute<'a>(
 }
 
 /// The whole exit contract: true iff every gate that ran passed. Nothing about output
-/// handling participates, per `design@gates@verdict-from-exit-codes`.
+/// handling participates, per `design@gates@verdict-from-each-gate-s-own-result`.
 fn verdict(outcomes: &[Outcome]) -> bool {
     outcomes.iter().all(|outcome| outcome.success)
 }
@@ -759,7 +760,7 @@ mod tests {
         }
     }
 
-    // The claim behind `design@gates@verdict-from-exit-codes`: one failed gate fails the run,
+    // The claim behind `design@gates@verdict-from-each-gate-s-own-result`: one failed gate fails the run,
     // whichever position it holds. Mutation check: replacing `all` with a check of the
     // last outcome alone is caught by `one_failure_anywhere_fails_the_run`'s first case.
     #[test]

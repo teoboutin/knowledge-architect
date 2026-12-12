@@ -133,7 +133,7 @@ unless a step names it:
 | --- | --- | --- |
 | `rebase-checks-behind-a-flag` | reversed into `design@gates@merge-checks-behind-one-flag`; the reversed decision, one flag per check, moves into `rejected@gates@one-flag-per-merge-check` (new) | every mention of `--require-rebased`, `rebased_only` and the old slug: the root `CLAUDE.md` (`path@knowledge-architect@CLAUDE.md`), `skill@klarch-release`, the setup skill's source and its CI snippet, `path@testing@tests/scaffold.rs`, the four workflows under `path@knowledge-architect@.github/workflows/`, `path@xtask@README.md`, `path@xtask@tests/workflows.rs`, `path@xtask@tests/gates_bin.rs`, `path@xtask@src/gates.rs`, `path@gates@src/cross.rs`, `path@gates@README.md`, `path@knowledge-architect@docs/principles/the-checker.md`, `path@knowledge-architect@docs/design/reaching-main.md`, `path@knowledge-architect@docs/design/versions-and-releases.md`, the history milestone's README, and the present-tense mentions in `issue@check@branch-sha-citations-are-judged-within-the-range-only`, `issue@git@a-shallow-clone-shortens-the-range-commits-judges`, `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` and `issue@agent-skills@the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow`, whose account of the merge invocations and whose citations of this spec are rewritten (the past-tense mentions in the mutate and transcript issues stay) |
 | `only-the-run-a-merge-waits-for-requires-rebased` | renamed `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`, its member renamed | its citations; `design@xtask@ci-differs-by-flags`, `design@xtask@gates-list-primary-home`, `design@knowledge-architect@ci-trigger-shape`, `design@knowledge-architect@other-systems-on-each-pull-request`, `design@knowledge-architect@release-platform-check` (flag name) |
-| `design@gates@verdict-from-exit-codes` | rewritten: the clean tree's verdict is git's answer, read by one tested function; slug renamed `verdict-from-each-gate-s-own-result`, since the clean gate's verdict is no exit code | its citations; the design home's preface, the module doc of `path@gates@src/gates.rs`, the description in `path@gates@Cargo.toml`, `path@gates@src/lib.rs`, `path@gates@README.md`, `path@gates@CRATES-IO.md`, `path@gates@CLAUDE.md`, `path@xtask@CLAUDE.md` |
+| `verdict-from-exit-codes` | rewritten: the clean tree's verdict is git's answer, read by one tested function; slug renamed `design@gates@verdict-from-each-gate-s-own-result`, since the clean gate's verdict is no exit code | its citations; the design home's preface, the module doc of `path@gates@src/gates.rs`, the description in `path@gates@Cargo.toml`, `path@gates@src/lib.rs`, `path@gates@README.md`, `path@gates@CRATES-IO.md`, `path@gates@CLAUDE.md`, `path@xtask@CLAUDE.md` |
 | `design@gates@one-spawn-helper` | its rule "a gate with a need the helper does not meet is met by extending the helper" reversed for a check that runs no program of the project's list, the clean tree, on the ground of `argument@gates-merge-mode@arg-17`; narrowed to command gates | `path@xtask@src/gates.rs`'s mentions of "every child" |
 | `design@gates@gates-scrub-rustc-bootstrap` | narrowed to command gates: the clean tree starts no child of the run, and git reads no `RUSTC_BOOTSTRAP` | its title and body |
 | `design@gates@doc-gate-denial` | its pointer to the doc comment of `Gate::envs` re-pointed to `Check::Command`'s `envs` | the comment of `path@xtask@tests/gates_bin.rs` that names `Gate::envs` |
@@ -230,9 +230,9 @@ crates/git/src/snapshot.rs    the private parse of `ls-files -v` tags, shared wi
 crates/git/src/lib.rs         pub use repository::hidden_index_entries
 gate name                     clean, its log target/gates/clean.log
 gates design                  `design@gates@merge-checks-behind-one-flag`, `design@gates@the-clean-gate`, `design@gates@gate-checks-are-a-closed-set`,
-                              verdict-from-each-gate-s-own-result
+                              `design@gates@verdict-from-each-gate-s-own-result`
 gates rejected                `rejected@gates@one-flag-per-merge-check`, `rejected@gates@clean-gate-outside-the-list`,
-                              git-status-alone-as-the-clean-tree
+                              `rejected@gates@git-status-alone-as-the-clean-tree`
 xtask design                  `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`
 ```
 
@@ -333,7 +333,7 @@ git could not say whether the tree is clean: <git's reason or the library's>
 
 - Decision: the definition above. Nearest rival: `git status` alone; defeated by the measurement
   that an edit behind either mark makes it print nothing (`argument@gates-merge-mode@arg-10`),
-  recorded as `git-status-alone-as-the-clean-tree`.
+  recorded as `rejected@gates@git-status-alone-as-the-clean-tree`.
 - Decision: the whole worktree from its top. Nearest rival: the project root's subtree; defeated
   because the root may lie below the top, where `ls-files` lists only the root's subtree and a
   hidden edit outside it passes (`argument@gates-merge-mode@arg-14`).
@@ -440,7 +440,7 @@ the owner chose before this discussion reversed it.
   again from the merge's owing every check.
 - Both flags kept, under `thread@gates-merge-mode@require-rebased-fate`: no entry; its defeat is
   derived again from `argument@gates-merge-mode@arg-3`.
-- `git status` alone, under `thread@gates-merge-mode@clean-gate`: `git-status-alone-as-the-clean-tree`,
+- `git status` alone, under `thread@gates-merge-mode@clean-gate`: `rejected@gates@git-status-alone-as-the-clean-tree`,
   test 3, refuted by a measurement.
 - The root's subtree, under the same thread: no entry; its defeat follows from git's documented
   behaviour of `ls-files` below the top, which a reader derives again.
@@ -595,7 +595,7 @@ gates library and of the agent skills, the git library being internal per
 `cargo --locked x gates --merge-ready` on the branch.
 
 Still owed beyond the first build: every repair the review of the work branch and the plan reviews
-of this spec added to the tables above, `git-status-alone-as-the-clean-tree`, and the judgement of
+of this spec added to the tables above, `rejected@gates@git-status-alone-as-the-clean-tree`, and the judgement of
 the causes.
 
 Fails alone on: a text that still states the reversed decisions.
@@ -617,8 +617,8 @@ None.
 | harvests | thread | home | mapping |
 | --- | --- | --- | --- |
 | the merge mode | #merge-ready-flag, #require-rebased-fate | `register@gates@design`, `register@gates@rejected`, `register@xtask@design` | #merge-ready-flag → `design@gates@merge-checks-behind-one-flag`, `rejected@gates@one-flag-per-merge-check`; #require-rebased-fate → `design@gates@merge-checks-behind-one-flag`, `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready` |
-| the clean gate | #clean-gate, #clean-in-the-list | `register@gates@design`, `register@gates@rejected`, `register@git@design`, `register@knowledge-architect@design`, `register@principle` | #clean-gate → `design@gates@the-clean-gate`, `git-status-alone-as-the-clean-tree`, `design@knowledge-architect@gates-crate`, `design@gates@one-spawn-helper`, `design@gates@gates-scrub-rustc-bootstrap`, `design@gates@distill-over-full-logs`, `design@gates@ci-flag-for-ci-only-requirements`, `design@git@index-file-variable-kept`, `principle@ask-by-reliance`; #clean-in-the-list → `design@gates@recommended-gate-list` |
-| the mechanism | #clean-gate-mechanism | `register@gates@design`, `register@gates@rejected`, `register@knowledge-architect@design`, `register@principle` | #clean-gate-mechanism → `design@gates@gate-checks-are-a-closed-set`, `rejected@gates@clean-gate-outside-the-list`, `verdict-from-each-gate-s-own-result`, `design@knowledge-architect@gates-crate`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@version-lockstep`, `design@knowledge-architect@build-or-test-tools-outside-klarch`, `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`, `principle@an-operation-in-git-s-terms-is-the-library-s` |
+| the clean gate | #clean-gate, #clean-in-the-list | `register@gates@design`, `register@gates@rejected`, `register@git@design`, `register@knowledge-architect@design`, `register@principle` | #clean-gate → `design@gates@the-clean-gate`, `rejected@gates@git-status-alone-as-the-clean-tree`, `design@knowledge-architect@gates-crate`, `design@gates@one-spawn-helper`, `design@gates@gates-scrub-rustc-bootstrap`, `design@gates@distill-over-full-logs`, `design@gates@ci-flag-for-ci-only-requirements`, `design@git@index-file-variable-kept`, `principle@ask-by-reliance`; #clean-in-the-list → `design@gates@recommended-gate-list` |
+| the mechanism | #clean-gate-mechanism | `register@gates@design`, `register@gates@rejected`, `register@knowledge-architect@design`, `register@principle` | #clean-gate-mechanism → `design@gates@gate-checks-are-a-closed-set`, `rejected@gates@clean-gate-outside-the-list`, `design@gates@verdict-from-each-gate-s-own-result`, `design@knowledge-architect@gates-crate`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@version-lockstep`, `design@knowledge-architect@build-or-test-tools-outside-klarch`, `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`, `principle@an-operation-in-git-s-terms-is-the-library-s` |
 | the copy rule | #copy-rule-home | `register@agent-skills@design`, `register@gates@design` | #copy-rule-home → `design@agent-skills@upstream-tool-loop`, `design@gates@a-project-holds-its-gate-list`, `design@gates@the-library-owns-the-flags` |
 | the modules | #clean-module, #hidden-entries-home | comments at the code | — |
 

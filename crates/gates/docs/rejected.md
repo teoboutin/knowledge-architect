@@ -77,6 +77,15 @@ none. It is recorded because it would change an interface others consume, the li
 `live`. The library would run the check under `--merge-ready` before the list, so no project could
 remove or reorder it. It lost because the project's list would no longer hold every gate its run
 owes, the statement of `design@gates@a-project-holds-its-gate-list` and of the setup's gates
-convention, and because the one gain is already given by the rule that a project removes no gate an
-ask needs. It is recorded because it would change an interface others consume, the list a project
+convention, and because its one gain, that no project can remove the gate, matters only to a
+procedure that relies on `--merge-ready`, and that reliance makes the flag an ask, under which a
+project removes no gate the ask needs. It is recorded because it would change an interface others consume, the list a project
 receives.
+
+### `git status` alone as the clean tree's question `##git-status-alone-as-the-clean-tree`
+
+`live`. Refuted by a measurement: with git 2.53.0, a file edited after
+`git update-index --assume-unchanged` or `--skip-worktree` makes `git status --porcelain` print
+nothing, so the check would pass a tree whose file differs from HEAD's. The test
+`an_edit_behind_a_mark_is_hidden_and_status_misses_it` of `path@git@src/repository.rs` takes it
+again.

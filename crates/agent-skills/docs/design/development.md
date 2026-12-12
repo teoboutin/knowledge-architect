@@ -162,8 +162,12 @@ its own mutants, per `rejected@mutate@cargo-mutants-instrument`.
 
 The improvement is never a patch of the shipped tool: a fix of the installed text or of the checker
 goes upstream, per `design@agent-skills@installed-fix-goes-upstream`, and what a project adds stays
-its own. The project's own tool stays until the improvement ships, and the report goes to the
-retrospective's workflow file. A consumer that no longer owns a tool may otherwise stop improving
+its own. The project's own tool stays until the project moves its pin to a version that ships the
+improvement, and the report goes to the retrospective's workflow file. The moment is the pin move,
+not the release that ships it: a project's build uses only what its pin holds, so a project that
+dropped its tool at the release would lose the behaviour until its pin moved. A copy before then is
+permitted, since the shipped tools take a behaviour in from a project that ran it first, as the
+gates runner came from thaum's, per `design@knowledge-architect@gates-crate`. A consumer that no longer owns a tool may otherwise stop improving
 it, and thaum's mutation tool was built because outside tools fell short. Co-developing a shipped
 tool through a Cargo `[patch]` waits for a first real need, `issue@agent-skills@co-development-through-a-cargo-patch`.
 
@@ -249,7 +253,7 @@ The three lints of `design@agent-skills@documentation-presence-is-linted` are as
 the crates `design@agent-skills@documentation-lints-asked-where-the-review-relies` covers, and the clippy gate of the project's gates command,
 `design@agent-skills@one-gates-command-ask`, run with warnings denied, turns them into failures; the
 gate is part of the ask, so a project with a crate the ask covers removes no such gate from its
-list, the one exception of `design@gates@a-project-holds-its-gate-list`. The
+list, an exception of `design@gates@a-project-holds-its-gate-list`. The
 rival, the lints at `"deny"` with no gate asked, fails: `missing_errors_doc` and
 `missing_panics_doc` are clippy's lints, so clippy runs either way, and a gate asked to run it
 denying warnings asks nothing more.

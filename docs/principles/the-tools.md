@@ -234,6 +234,7 @@ the code move after the fact.
 - `transcript`
 - `worktree-pool`
 - `history`
+- `gates`
 
 **Relies on:**
 

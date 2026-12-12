@@ -8,7 +8,7 @@ kind: todo
 The owner reported a plan to make a large part of the procedures of work on a branch, of git and of
 the merge a fixed part of the workflow. Under that plan, the installed text relies on the gates
 library and on one merge invocation of the gates command, `cargo --locked x gates --merge-ready`,
-which `spec@plans@gates-merge-mode` plans, and both become asks of every target project, per
+the gates library's merge mode, per `design@gates@merge-checks-behind-one-flag`, and both become asks of every target project, per
 `principle@ask-by-reliance`. Today no installed text relies on either, so neither is an ask; the
 gates command itself is one, per `design@agent-skills@one-gates-command-ask`.
 
@@ -22,10 +22,9 @@ gates command itself is one, per `design@agent-skills@one-gates-command-ask`.
   invocation the installed text names is the one the setup skill's CI snippet runs, an offered
   shape a project takes or leaves whole; no installed instruction relies on a merge invocation.
 - The merge invocations differ between target projects: this repository merges on
-  `cargo x gates --require-rebased`, thaum on `cargo --locked x gates --merge-ready` of a runner of
-  its own, rootpoint on bare `cargo x gates`, and ventus on `--require-rebased`.
-  `spec@plans@gates-merge-mode` plans the gates library's merge mode, `--merge-ready`, which
-  replaces `--require-rebased`.
+  `cargo --locked x gates --merge-ready`, thaum on the same invocation of a runner of its own,
+  rootpoint on bare `cargo x gates`, and ventus on `--require-rebased`, which the gates library
+  takes up to 0.11.0 and replaces with `--merge-ready` after it.
 - The fixed procedures keep to
   `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`: they run locally, or are
   an offered shape a project takes or leaves whole.
@@ -68,6 +67,6 @@ The session adds to those leads:
   is what lets one procedure serve both.
 
 thaum's move to the published library is the owner's plan, as the gates issue on the library's
-merge verdict recorded before `spec@plans@gates-merge-mode` closed it. Its moment is thaum's move of
-its pin to a version that ships the merge mode, where its own runner, which holds its own
-`--merge-ready`, goes, by the rule the spec plans for a project's own copy of a shipped tool.
+merge verdict recorded before it closed. Its moment is thaum's move of its pin to a version that
+ships the merge mode, where its own runner, which holds its own `--merge-ready`, goes, by the rule of
+`design@agent-skills@upstream-tool-loop` for a project's own copy of a shipped tool.

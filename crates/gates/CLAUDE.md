@@ -25,4 +25,4 @@ compile on stable, so a verdict taken under it passes code CI rejects, per
 Every stdout and stderr write in the gates path ignores write errors, so a reader that closes
 the pipe truncates output instead of panicking the run into exit 101. A bare `println!` or
 `eprintln!` added here reintroduces that panic. This is a restatement; its home is
-`design@gates@verdict-from-exit-codes`.
+`design@gates@verdict-from-each-gate-s-own-result`.

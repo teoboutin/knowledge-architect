@@ -65,7 +65,7 @@ itself, and each gate is wrapped in `::group::` and, when it fails, one `::error
 - **Exit code**: 0 exactly when every gate ran and passed, 1 when a gate failed or could not be
   started, and 2 when the run could not start, refused before any gate ran, per
   `design@gates@a-refusal-exits-two`. Output handling never changes it,
-  per `design@gates@verdict-from-exit-codes` — so scripts and sessions can trust the code without
+  per `design@gates@verdict-from-each-gate-s-own-result` — so scripts and sessions can trust the code without
   reading anything.
 
 ## What to respect
