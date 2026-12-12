@@ -117,9 +117,10 @@ pub enum Check {
     ///   `core.ignoreStat=true` on each entry git wrote into the index under it;
     /// - a file in the tree that no ignore rule covers fails it, a file the run's own report is
     ///   redirected into included;
-    /// - it relies on an ignore rule covering the project's `target/`, where the run writes its
-    ///   logs before this check reads the tree; without one, it fails on the run's own logs and
-    ///   names the rule to add.
+    /// - it relies on an ignore rule covering the project's `target/`, where each gate that runs
+    ///   before it, as `rebased` does in the recommended list, has written its log by the time it
+    ///   reads the tree; without one, it fails on those logs and names the rule to add. A list that
+    ///   runs it first meets only the logs of an earlier run.
     ///
     /// Its output names each path that fails it, under its cause.
     CleanTree,

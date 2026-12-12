@@ -40,8 +40,9 @@ line naming it.
 The gate `clean` reads the whole worktree the project lies in, from its top, and asks of a project:
 
 - an ignore rule covering `target/`, in the project's ignore files or the clone's
-  `.git/info/exclude`, since the run writes its logs there before `clean` reads the tree; without
-  one, `clean` fails on those logs and names the rule to add;
+  `.git/info/exclude`, since each gate that runs before `clean`, as `rebased` does in the
+  recommended list, writes its log there; without one, `clean` fails on those logs and names the
+  rule to add, and in a list that runs it first, on the logs of an earlier run alone;
 - no `GIT_INDEX_FILE` set, which it refuses;
 - no file that only the per-user ignore file ignores, a file it counts as untracked.
 
