@@ -20,7 +20,10 @@ Versions with no category and no class: 0.1.0.
   conditions stays optional: with none stated, every situation is in scope, as before.
 - Workflow, patch: the setup skill's continuous integration runs the gates with `--merge-ready` in
   place of `--require-rebased`, and its account of the recommended gates names the gate `clean`
-  beside `rebased`, both behind that flag.
+  beside `rebased`, both behind that flag, with what `clean` requires of a project; its list of the
+  asks names `clean` among the tools that rely on an ignored `target/`.
+- Workflow, patch: the development skill says a project's own improvement of a shipped tool stays
+  until the project moves its pin to a version that ships the improvement.
 - Migration, patch: the primer's section "Design heads" is replaced by its section "Reading a
   design head", which holds what a head is, the backstop's first sentence, the weak form and what a
   head's ground means to a later session. The other rules on heads are in the skills and the agents

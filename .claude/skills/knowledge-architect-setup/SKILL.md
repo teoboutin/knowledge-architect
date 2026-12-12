@@ -79,8 +79,9 @@ where one is not followed.
   deletes a slot's untracked files that no such rule covers, a rule of the per-user ignore file not
   counting, and refuses to run where that rule is missing, naming the rule to add; so does
   `cargo klarch worktree feature`, since `git worktree remove` refuses a worktree holding an
-  untracked build; and `cargo klarch history move-commits` and `squash-scattered` refuse a working
-  tree holding one.
+  untracked build; `cargo klarch history move-commits` and `squash-scattered` refuse a working
+  tree holding one; and the gates library's gate `clean`, behind `--merge-ready`, fails on the
+  logs its run writes under `target/` where no such rule covers it, and names the rule to add.
 - Its main checkout, the first worktree `git worktree list` prints, holds the main branch with no
   uncommitted change, and moves by fast-forward alone: `cargo klarch worktree feature` starts a
   session's branch from its HEAD, and the exit of `primer@feature-worktrees` lands each branch
@@ -621,7 +622,9 @@ fn main() -> ExitCode {
 ```
 
 **The gates.** `rust_project` gives, in cost order: `rebased` and `clean`, the tree holding only
-what HEAD holds, both behind `--merge-ready`, which also passes `--locked` and is run as
+what HEAD holds, over the whole worktree, which fails while `GIT_INDEX_FILE` is set, on a file only
+the per-user ignore file ignores, and on the run's own logs where no rule ignores `target/`, both
+behind `--merge-ready`, which also passes `--locked` and is run as
 `cargo --locked x gates --merge-ready`, `fmt`,
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add

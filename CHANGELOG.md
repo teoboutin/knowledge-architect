@@ -382,7 +382,10 @@
   conditions stays optional: with none stated, every situation is in scope, as before.
 - patch: the setup skill's continuous integration runs the gates with `--merge-ready` in
   place of `--require-rebased`, and its account of the recommended gates names the gate `clean`
-  beside `rebased`, both behind that flag.
+  beside `rebased`, both behind that flag, with what `clean` requires of a project; its list of the
+  asks names `clean` among the tools that rely on an ignored `target/`.
+- patch: the development skill says a project's own improvement of a shipped tool stays
+  until the project moves its pin to a version that ships the improvement.
 - patch: bounded work is carried from a new installed skill of its own, which the
   design skill's bounded path loads at convergence. Before the first edit, the session writes a task
   list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when
