@@ -15,7 +15,7 @@ interface member the same way, so that such an interface no longer calls for a p
 
 ### What
 
-- The trigger is in `skill@knowledge-architect-design@decision-authority`. The primer, which every
+- The trigger is in `skill@knowledge-architect-design@bounded-work`. The primer, which every
   design session holds, hosts the head-entry-tests fragment, which defines "an interface others consume" as the consumer
   interface for entry test 1; the trigger's wording, "other code or other people", is its own.
 - `design@agent-skills@entry-test-1-reads-the-consumer-interface` argues that the reversal of an

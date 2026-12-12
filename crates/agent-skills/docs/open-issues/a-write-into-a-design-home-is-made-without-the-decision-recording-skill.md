@@ -21,9 +21,11 @@ writing into a design home; a design decision has been made or reversed." Its de
 `design@agent-skills@design-home-write-loads-recording`, which names further deliveries, built after
 the three instances below began: the review skill's outcome step,
 `skill@knowledge-architect-review@what-review-leaves`, loads the skill before an item on a design
-home is given its outcome; the design skill's bounded path loads it before its record and its
-design entries are written; the plan-execution skill's harvest loads it before it writes into a
-design home. Those deliveries reach a review repair, the end of a bounded discussion and a harvest,
+home is given its outcome; the work list of `skill@knowledge-architect-bounded-work@work-list`
+loads it at its first group, before the record and the design entries of bounded work are written;
+the plan-execution skill's harvest loads it before it writes into a design home. The primer's line
+now reads "before writing into a design home, the principles home or a `rejected` home", with no
+load when a decision is made. Those deliveries reach a review repair, the end of a bounded discussion and a harvest,
 and no other moment of a write: a head moved between homes, a ruling recorded.
 
 Instances, from received workflow files:

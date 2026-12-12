@@ -18,7 +18,8 @@ instruction recurs under `design@knowledge-architect@received-caught-slips-talli
 The instruction: "Repair every text that points at or describes the old behaviour ... Grep the
 behaviour's wording as well as the slug", with its rules on keeping the old slug and closing the
 issue that asked the question. Most instances are restatements in other words that the grep missed.
-The section is delivered by the decision-recording skill, loaded when a decision is reversed.
+The section is delivered by the decision-recording skill, loaded before the write into a design
+home that a reversal makes.
 
 The instances, one per line of a received workflow file of the intake of seventy-nine retrospective
 files of 2026-11-26 to 2026-12-07, as its stem and the version it names. The files no older than the

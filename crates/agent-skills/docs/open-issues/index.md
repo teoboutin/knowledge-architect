@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-123 entries
+122 entries
 
 | kind | title |
 | --- | --- |
@@ -46,7 +46,6 @@
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
 | design | [Slips against the primer's section on design heads recur as caught slips, its attributions most often](attributions-to-the-owner-recur-as-caught-slips.md) |
-| design | [Bounded work has no skill that orders the activities it carries, and the premortem's outcomes are ruled in the design skill](bounded-work-has-no-skill-that-orders-its-activities.md) |
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
 | design | [Entry test 1, read literally, gives every decision on the installed text a head, which the one-site reading of test 2 denies](entry-test-1-read-literally-gives-every-decision-on-installed-text-a-head.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
@@ -62,7 +61,7 @@
 | design | [A reversal's repair misses texts that restate or depend on the old decision, in several sessions](reversal-repairs-miss-texts-in-several-sessions.md) |
 | design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
-| design | [The design skill states its two paths, its unbounded loop and its record search apart from the sections that apply them](the-design-skill-states-its-paths-and-its-search-apart-from-where-they-apply.md) |
+| design | [The design skill states its record search inside the loop's step 1, apart from the moment the search runs](the-design-skill-states-its-record-search-inside-its-grounding-step.md) |
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |

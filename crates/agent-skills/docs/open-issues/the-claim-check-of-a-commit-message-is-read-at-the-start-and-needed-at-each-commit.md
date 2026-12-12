@@ -10,7 +10,9 @@ checked before the commit. The primer is read at the session's start; the act ha
 commit, and two texts restate it at the commit: the development skill's commit step, for a commit
 of Rust code, and the final check of `skill@knowledge-architect-decision-recording@head-writing`,
 for a commit that writes a design head. A commit made outside both meets no text that restates it;
-this entry stands for those commits. Eleven of the twelve workflow files of one intake
+this entry stands for those commits. A third text restates it after the commits are made:
+`skill@knowledge-architect-bounded-work@before-review`, for the commits of bounded work, where a
+history edit still repairs a message, which a delivery at the commit spares. Eleven of the twelve workflow files of one intake
 report the rule acted on as if absent, in three projects, and twenty-one of the 23 of a later one,
 nine of this repository's ten begun after the restatement among them.
 

@@ -26,8 +26,9 @@ Measured in the installed copies on the branch that added the shape of a change,
   tripwire's exits and the rest an issue's moves.
 
 `grep -l "A cause becomes a tripwire only when all four conditions hold"` over `.claude/` lists the
-admission test, `path@agent-skills@fragments/tripwire-admission.md`, in the decision-recording,
-design, issue-tracking, planning and plan-execution skills, the decision-record reviewer and the
+admission test, `path@agent-skills@fragments/tripwire-admission.md`, in
+`skill@knowledge-architect-bounded-work` and the decision-recording, issue-tracking, planning and
+plan-execution skills, the decision-record reviewer and the
 tripwire auditor. A session that records a decision with no premortem loads the decision-recording
 skill's 74 lines it does not apply; a session that opens an issue loads the tripwire sections of
 issue tracking.
@@ -62,7 +63,5 @@ text stays where it is, and this entry closes.
 
 ### Re-entry point
 
-The design discussion of
-`issue@agent-skills@bounded-work-has-no-skill-that-orders-its-activities`, which decides where a
-premortem's outcomes are ruled, or the next pass of the agentic-workflow axis, whose lens L10 walks
-the subject of tripwires across every text.
+The next pass of the agentic-workflow axis, whose lens L10 walks the subject of tripwires across
+every text, or the next design discussion that moves tripwire text between skills.

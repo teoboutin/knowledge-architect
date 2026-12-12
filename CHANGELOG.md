@@ -336,6 +336,15 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: bounded work is carried from a new installed skill of its own, which the
+  design skill's bounded path loads at convergence. Before the first edit, the session writes a work
+  list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when
+  its group starts, and before the review checks every act the work owes against the tree and the
+  branch's commits: the record in the commit message, each premortem cause with its outcome, and
+  the claims of each commit message. The new skill, not the design skill, admits the bounded path's
+  acceptance criteria and judges its causes. The decision-recording skill is loaded before a write
+  into a design home, the principles home or a rejected home, and no longer when a decision is
+  made.
 - patch: a Migration entry that names an audit, an axis of the project audit or the
   review of the whole goal set, keeps a change on the design skill's bounded path: the pin move
   answers it by the issue the setup skill opens, unless a gate fails or an installed instruction

@@ -14,7 +14,7 @@ of being wrong; whether the four kinds are a closed set is not argued.
 
 ### What
 
-- The design skill, `skill@knowledge-architect-design@decision-authority`, states the premortem
+- The design skill, `skill@knowledge-architect-design@bounded-work`, states the premortem
   trigger: stored data that would have to be migrated, an interface other code or other people
   already consume, behaviour users have adapted to, and a decided thread that would reopen; the
   four never decide which path is taken. The `%%` line beside it gives the reason of the whole
