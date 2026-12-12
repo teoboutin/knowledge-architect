@@ -129,7 +129,9 @@ clean is an assumption, which the first CI run with the flag tests.
 ### No single git command exits non-zero on an untracked file `##arg-4`
 
 L223, the session. Bears on `thread@gates-merge-mode@clean-gate-mechanism`: the clean tree needs
-logic beyond one exit code, so a command gate needs a shell, or the library reads git's answer.
+logic beyond one exit code, so a command gate needs a shell, or the library reads git's answer. An
+assumption of the session, not measured; the decided shape does not rest on it, since the clean
+gate reads git's answer through the git library whatever exit code a command gives.
 
 ### Shape (a), an `sh -c` script, needs `sh` on every machine that runs a merge `##arg-5`
 
@@ -215,7 +217,7 @@ project root below the worktree's top, `git ls-files -v` run at the root lists o
 subtree, spelled from the root, so a hidden edit outside it passed; and a project that does not
 ignore `target/` failed `clean` on the run's own logs, written before `clean` reads the tree.
 
-### The scout's signals: the clean tree's code rests on a reference nothing else in `gates.rs` rests on; the distillers already do `##arg-15`
+### The scout's signals: the clean tree's code rests on a reference nothing else in the gates' main module rests on; the distillers already do `##arg-15`
 
 The code-split scout, L1815. Bears on `thread@gates-merge-mode@clean-module`,
 `thread@gates-merge-mode@hidden-entries-home` and `thread@gates-merge-mode@distiller-split`. The
