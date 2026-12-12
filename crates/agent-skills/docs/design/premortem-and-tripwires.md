@@ -105,7 +105,7 @@ the rest: the owner's word, which admits no tripwire alone; a rule that a slip i
 `design@agent-skills@slip-is-no-firing`; a doubt that keeps the cause with a short horizon, per
 `design@agent-skills@doubt-keeps-the-cause`; and the entry's shape with its horizon, per
 `design@agent-skills@tripwire-horizon`. A text that writes or judges a recorded tripwire, or judges a
-premortem's cause, hosts both, since judging a cause applies the rules on a doubt and on a slip; a
+premortem's cause, hosts both; a
 text that admits an acceptance criterion, as `skill@knowledge-architect-bounded-work` and the
 planning skill do, hosts the first alone, so neither loads the second fragment its act does not
 apply, the cost
@@ -120,11 +120,16 @@ of `design@agent-skills@shared-text-fragment`, which that head names. One fragme
 lines of condition 2, loaded by those two skills and not applied, above renumbering every citation
 of the condition numbers in the installed text and the record, which
 `git grep -nE 'conditions? [1-4]' -- crates/agent-skills docs/design` lists; no goal ranks the two.
-The exception narrows the rule for this one fragment and those two hosts, whose act is the same, where the narrowing the code-split
-scout's case rejected would have admitted a partial host for every fragment. The rival of one
+The exception narrows the rule for this one fragment and those two hosts, whose act is the same,
+where the narrowing the code-split scout's case rejected would have admitted a partial host for every fragment. The rival of one
 fragment for the whole standard loses to the host rule: a planning session, and a session carrying
 bounded work, would load the second fragment, the rules on a recorded tripwire and its entry's shape
-and horizon, which their act of admitting a criterion does not apply.
+and horizon, which their act of admitting a criterion does not apply. The rival that has the skill
+carrying bounded work judge the causes itself, hosting both fragments, loads the second fragment
+twice into a bounded session, whose decision-recording group holds the section that hosts both. A
+text that judges a cause hosting the first fragment alone,
+`rejected@agent-skills@a-text-that-judges-a-cause-hosts-the-admission-alone`, leaves it without the
+rules on a doubt and on a slip that its judgement applies.
 
 A tripwire earns its reading only by delivering a fact no other procedure delivers. Condition 1,
 silence, asks in advance the question asked of past firings: whether the facts that made a tripwire
