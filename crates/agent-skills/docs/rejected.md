@@ -1181,3 +1181,10 @@ they merged it alone with the plan review read as the review before the merge. A
 recalled, sessions read it for a milestone document too, taking the second or the third. The second runs a
 whole review that adds no axis the plan's review had not run. The choice also asked the session to
 tell, before choosing, whether the work's first commit changes what the per-commit gate checks.
+
+### The partition step run when the record of a design discussion's deliberation is written, on the bounded path at the commit `##partition-run-when-the-record-is-written`
+
+`live`. On the bounded path the heads are written before the commit that completes the record, so
+the writer of each head has no groups to apply when it writes; the step reads the rivals the
+discussion argued, which the session holds from convergence, so it runs before the first head, per
+`design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`.

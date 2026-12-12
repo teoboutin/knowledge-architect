@@ -512,8 +512,8 @@ before a finding on a design home is given its outcome, since choosing a split o
 decides what is written there: the main sessions of pull requests 106 and 114 decided splits and
 repair outcomes, and in 114 edited heads, with no load of the skill.
 `skill@knowledge-architect-bounded-work`
-states the load at the first group of its task list, which writes the partition of the decisions
-and the design entries before any other group writes into one of those homes, and the plan-execution
+states the load at the group of its task list that writes the partition of the decisions and the
+design entries, and the plan-execution
 skill's harvest before it writes into a design home, since both write a head inside a task that is
 not recording, where a load named at the session's start goes unrecalled, as
 `issue@agent-skills@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`

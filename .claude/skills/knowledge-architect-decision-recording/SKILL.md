@@ -499,7 +499,7 @@ list on any other entry.
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
 decision that comes from a design discussion, this runs before the first head of its decisions is
-written, on the rivals the discussion argued, and the record of its deliberation states its groups:
+written, and the record of its deliberation states its groups:
 the plan document's assembly on the full path, the draft of the commit message on the bounded path. A choice is a sentence that
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not
@@ -513,7 +513,7 @@ when it passes an entry test, and a comment at its code when it passes none.
 
 **The partition step comes first, at the moment it states**; for a decision that comes from a
 design discussion, the writer of the head applies the groups that the record of its deliberation
-states, on the bounded path in the draft of its commit message. Write one head for
+states. Write one head for
 each group the step gives a head.
 
 **A new entry's slug is checked with `cargo klarch id <slug>...` before it is used.** It lists every

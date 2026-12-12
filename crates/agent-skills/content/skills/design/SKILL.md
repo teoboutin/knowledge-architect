@@ -347,9 +347,10 @@ closed on purpose: convergence is computed from it.
 %% Where the decisions are partitioned, and its rival:
 %% `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`.
 **A thread is a subject of the discussion, and it can carry no decision, one or several.** The
-decisions it gave are partitioned when the record of the deliberation is written, by the planning
-skill's assembly on the full path and in the commit message on the bounded path, as the
-decision-recording skill's section `skill@knowledge-architect-decision-recording@head-writing` says.
+decisions it gave are partitioned before the first of their heads is written, by the planning
+skill's assembly on the full path and into the draft of the commit message on the bounded path, as
+the decision-recording skill's section `skill@knowledge-architect-decision-recording@head-writing`
+says.
 %% The rival, one thread per decision once the test groups its choices apart, lost: every earlier
 %% delta carries the thread's slug, and the assembly that reads the deltas from the transcript, per
 %% `design@agent-skills@ledger-from-transcript`, would read one thread as two.

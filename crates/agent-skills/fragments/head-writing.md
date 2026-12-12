@@ -1,7 +1,7 @@
 %% The split of the rules on heads by act: `design@agent-skills@one-home-for-head-rules`.
 **The partition step comes first, at the moment it states**; for a decision that comes from a
 design discussion, the writer of the head applies the groups that the record of its deliberation
-states, on the bounded path in the draft of its commit message. Write one head for
+states. Write one head for
 each group the step gives a head.
 
 %% The rule and its rivals: `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`.
