@@ -6,8 +6,8 @@ kind: todo
 ## Summary
 
 This repository releases its crates by a procedure of its own, `skill@klarch-release` with the
-release workflow, and ships none of it. The owner intends to ship the generic parts of that
-procedure later, built on the changelog model, the bump check and `cargo-reader`, which the
+release workflow, and ships none of it. The owner reported intending to ship the generic parts of
+that procedure later, built on the changelog model, the bump check and `cargo-reader`, which the
 milestone on per-crate changelogs built. Nothing schedules that work yet.
 
 ## Details
@@ -48,7 +48,7 @@ The rule of the consumer interface does not depend on such a procedure.
 ### Why it matters
 
 Under `goal@generic-tools-and-procedures-are-shipped`, the generic part of a publishing method is
-shipped once the owner takes it in, and the owner stated the intent to. Until then a consuming
+shipped once the owner takes it in, and the owner reported intending to. Until then a consuming
 project that declares `[changelog]` gets the checks of its changelogs and writes its release
 procedure by hand, which `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` shows
 drifting in this repository.

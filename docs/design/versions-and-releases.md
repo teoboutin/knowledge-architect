@@ -516,7 +516,9 @@ spares the owner the two commands only at a release that adds no crate, since
 whenever a crate is new, and whether such a rule lifts the auto mode's refusal is not established.
 The push can be undone, a tag deleted before the deployment is approved, so `goal@the-owner-decides`,
 under which the owner decides every action that cannot be undone, does not rank the two. The owner's
-push over the permission rule, which no goal ranks: the session's ranking.
+push over the permission rule: the session ranked a rule whose effect on the auto mode's refusal is
+not established above the owner's two commands at a release that adds no crate, which no goal
+ranks.
 
 ### A new crate's trusted publisher is confirmed by the owner, and checked by the session against the crate's `trustpub_only` `##owner-confirms-the-trusted-publisher`
 

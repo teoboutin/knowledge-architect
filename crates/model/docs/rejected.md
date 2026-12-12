@@ -88,9 +88,9 @@ word for a root path stays open in
 
 ### The plan registers cited with no anchor, a milestone by its kind and its id alone, and the home of `spec` or `milestone` by the register alone `##plan-register-references-have-no-anchor`
 
-`live`. It extends the form with no anchor to the registers of the anchor `plans`. It loses at the
-owner's fork: the owner chose to keep the plan registers' anchor over dropping it for `milestone`
-alone and over `spec@<id>` beside `spec@<milestone>@<slice>`, which no goal ranks. The costs weighed
+`live`. It extends the form with no anchor to the registers of the anchor `plans`. It loses at a
+fork: the plan registers' anchor kept over dropping it for `milestone` alone and over `spec@<id>`
+beside `spec@<milestone>@<slice>`, which no goal ranks: the owner's ranking. The costs weighed
 at that fork: `spec` has two carriers, `plans` and each milestone, so a spec cited by its id alone
 would read the anchor from the segment count within one kind, the special case the form with no
 anchor refuses.
@@ -273,10 +273,10 @@ it gives a subject no reference of its own and no generated listing of the subje
 
 `live`. Every Component carried the component registers and nothing else, so one mechanism, the
 location, placed every other register, and a Component's register list stayed a fact about the word
-_component_. It loses to a project adding any kind of register to any Component, the root included:
-under it, a register's home at `<component>/docs/<dir>/` needs a location carrying the register at
-its own path, a manifest row and an anchor name invented for each placement, where attaching costs
-one key.
+_component_. It loses on cost to a project attaching any kind of register to any Component, the root
+included, per `design@model@a-component-carries-what-a-project-attaches`: under it, a register's
+home at `<component>/docs/<dir>/` needs a location carrying the register at its own path, a manifest
+row and an anchor name invented for each placement, where attaching costs one key.
 
 ### A Component's attachment in place of `dir = "."` `##carrier-dir-replaced-by-components`
 

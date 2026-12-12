@@ -19,21 +19,21 @@ Checks over the rest of the structure of a project's own skills and agents: the 
 description field. Long term; the shape is open. Skills and agents are entities, so the checks read the
 entity table rather than guess from paths.
 
-The direction for the prefix, which the owner gave when the bare-name lint's reliance on it was
+The direction for the prefix, which the owner reported when the bare-name lint's reliance on it was
 ruled: a check that a project's skill names follow the `<project-name>` prefix rule, possibly with
 the prefix declared in the manifest apart from the project's name, so that a project with a long
 name can shorten it. This repository needs that, since its own skills take the prefix `klarch-`, not
-its name, per `instructions@repository-skills`.
-A prefix declared in the manifest would also reach `design@agent-skills@project-name-prefix`, which
-names the prefix after the project. Open for that check's design session:
+its name, per `instructions@repository-skills`. A prefix declared in the manifest would also reach
+`design@agent-skills@project-name-prefix`, which names the prefix after the project. Open for that
+check's design session:
 
 - the field's name, its table, and its default when a manifest leaves it out, which decides
   whether every existing manifest must gain the field;
 - the changelog entries it owes: one in the changelog of the crate `model` for the field, and one
   in that of the crate `check` for the check;
-- whether a project's own agents and saved workflows follow the same rule: the owner's direction
-  names skill names, and `design@agent-skills@project-name-prefix` names skills, agents and saved
-  workflows.
+- whether a project's own agents and saved workflows follow the same rule: the direction the owner
+  reported names skill names, and `design@agent-skills@project-name-prefix` names skills, agents and
+  saved workflows.
 
 ### Why it matters
 

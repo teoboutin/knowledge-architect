@@ -85,7 +85,7 @@ than read in one file.
 
 ### The harness kept a role module of `check`, re-exported by `cli` at `knowledge_architect::testing`, with the shared test crate unpublished `##harness-kept-in-check`
 
-`live`. It spares an extension's tests one change of import and one more dependency, and the project one first publish. It is the import path extension writers use. It loses on a ranking, per `design@knowledge-architect@testing-crate`: the owner ranked a harness that an extension's tests pull separately, which the owner reported believing more natural, above these savings, which no goal ranks.
+`live`. It spares an extension's tests one change of import and one more dependency, and the project one first publish. It is the import path extension writers use. It loses on a ranking, per `design@knowledge-architect@testing-crate`: the owner ranked a harness that an extension's tests do not pull separately, which the owner reported believing less natural, above the costs it spares, which no goal ranks.
 
 ### A `gates` command of the checker's binary, with the gate list declared in the manifest `##gates-command-of-the-checker`
 

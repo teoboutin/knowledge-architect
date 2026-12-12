@@ -237,12 +237,12 @@ Goals follow the same rule in the goal agents, per `design@query@goal-context-on
 
 Two search units each above half the bound can never share an agent, since together they exceed it,
 so at half the rule only keeps a small search unit out of a large one's agent. The rule over small
-search units packed into the room large ones leave, which no goal ranks: the owner ranked an agent's
-attention kept undivided over a large Component above the cost of more agents than the rival packs,
-on the owner's report that a large Component is likely more critical to the project and that its
-entries probably interact, a report the owner gave as somewhat arbitrary, with no measurement behind
-it. The loads `klarch worklist --out` prints for each item re-take that cost, packed both ways. The
-rival is `rejected@query@small-units-in-large-units-room`.
+search units packed into the room large ones leave: the owner ranked an agent's attention kept
+undivided over a large Component above the cost of more agents than the rival packs, which no goal
+ranks, on the owner's report that a large Component is likely more critical to the project and that
+its entries probably interact, a report the owner gave as somewhat arbitrary, with no measurement
+behind it. The loads `klarch worklist --out` prints for each item re-take that cost, packed both
+ways. The rival is `rejected@query@small-units-in-large-units-room`.
 
 ### Every entry of a unit register is in one unit, cut by the headings or the groups of its home, and a cluster is rooted at a unit, never at a goal `##cluster-rooted-at-a-subject`
 
@@ -619,15 +619,15 @@ subject, which the grouping exists to keep whole. The designs this decision did 
 
 `DEFAULT_WORKLIST_BOUND`, in `path@cli@src/cli/mod.rs`, is 40000, and `--bound` sets another. The
 owner reported that agents stay highly reliable to about 200,000 to 250,000 tokens of context and
-very reliable after that, and that their token usage grows more noticeably from about 250,000 tokens,
-so the measure to weigh is cost, an agent's fixed start against the growing cost of each
-round; the bound keeps a searcher's peak below that point. The owner chose 40,000 over the
-session's 50,000 and over the owner's own first figure, 30,000, to raise the bound by steps while the
-searchers are asked for fuller verdicts; no goal ranks the three. Both searches of the discussion
-that chose it, real use per `design@agent-skills@synthetic-evidence-not-built`,
-peaked under 250,000 tokens in every searcher at this bound. Re-take it, on the machine that ran the
-search, over each searcher's transcript file under the session's directory of the harness's
-transcripts, `subagents/agent-<id>.jsonl` for an agent the session dispatched and
+very reliable after that, and that their token usage grows more noticeably from about 250,000
+tokens, so the measure to weigh is cost, an agent's fixed start against the growing cost of each
+round; the bound keeps a searcher's peak below that point. 40,000 over the session's 50,000 and over
+the owner's own first figure, 30,000, which no goal ranks: the owner's ranking, to raise the bound
+by steps while the searchers are asked for fuller verdicts. Both searches of the discussion that
+chose it, real use per `design@agent-skills@synthetic-evidence-not-built`, peaked under 250,000
+tokens in every searcher at this bound. Re-take it, on the machine that ran the search, over each
+searcher's transcript file under the session's directory of the harness's transcripts,
+`subagents/agent-<id>.jsonl` for an agent the session dispatched and
 `subagents/workflows/wf_<id>/agent-<id>.jsonl` for an agent of a saved workflow, the input, cache
 and output tokens of its last turn:
 `jq -s '[.[] | select(.message.usage) | .message.usage | .input_tokens + (.cache_creation_input_tokens//0) + (.cache_read_input_tokens//0) + .output_tokens] | last' <file>`.

@@ -8,7 +8,7 @@ kind: deferred
 A component's contracts and traps that only a developer needs are routed to its CLAUDE.md. A
 project that declares no agent harness owes no CLAUDE.md, so that content has no required home. The
 owner also reported having found, by an investigation, that scoped CLAUDE.md and AGENTS.md files are
-delivered to agents unreliably, and intends a home for component contracts unrelated to the agent
+delivered to agents unreliably, and intending a home for component contracts unrelated to the agent
 configuration.
 
 ## Details
@@ -16,7 +16,7 @@ configuration.
 ### What
 
 A home for that content that does not depend on any agent harness, with CLAUDE.md dedicated to
-agent instructions. The owner's long-term answer; the shape is open.
+agent instructions, the long-term answer the owner reported; the shape is open.
 
 The owner then widened it, in the design discussion on modelling skills and agents as entities of
 the checker. The owner reported having found, after an investigation, that the delivery of scoped

@@ -13,11 +13,12 @@ file. A reader of the format the harness documents as internal learns of a chang
 sessions of the projects that use it, which `goal@the-workflow-improves-through-real-use`
 relies on.
 
-The route over a standing question of the retrospective,
-`rejected@agent-skills@retrospective-asks-for-unrecognised-lines`, which no goal ranks: the owner's
-ranking. The question would be loaded and answered by every retrospective of every project, though
-most of their sessions never ran the command. The route's cost: it relies on the session carrying
-the header's line, or the reviewer's report of it, into its retrospective.
+A standing question of the retrospective,
+`rejected@agent-skills@retrospective-asks-for-unrecognised-lines`, would be loaded and answered by
+every retrospective of every project, though most of their sessions never ran the command. The
+route's cost: it relies on the session carrying the header's line, or the reviewer's report of it,
+into its retrospective. The route over that question: the owner ranked a question loaded and answered by every retrospective of every project above the
+risk that a session does not carry the header's line into its retrospective, which no goal ranks.
 
 **Relies on:**
 
@@ -532,8 +533,8 @@ with the session's repairs in it, and a rebase merge can replace it. The intake 
 before reading it on the main branch, so the reason is respected at the retrospective's version
 line and at the intake's check of whether a finding still applies.
 
-Naming the commit probably gives everyone a small saving of time and effort, at no cost. It is
-absent from the workflow file because that file may become public and holds nothing of the project
+Naming the commit gives everyone a small saving of time and effort, at no cost. It is absent from
+the workflow file because that file may become public and holds nothing of the project
 beyond what a finding needs, per the retrospective's rule on its two files, the upstream has no use
 for a consuming project's commit, and the intake that reads the commit reads the project's file.
 

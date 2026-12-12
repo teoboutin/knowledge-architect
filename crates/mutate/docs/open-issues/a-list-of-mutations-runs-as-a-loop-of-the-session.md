@@ -14,8 +14,8 @@ second real use, which this is, so the choice reopens.
 
 ### What
 
-- `design@mutate@mutation-command`: a run takes one mutation, over a recorded list of mutations, the
-  sweep generalised, which no goal ranks: the owner's ranking, which waits for a second real use.
+- `design@mutate@mutation-command`: one mutation per run over a recorded list of mutations, the
+  sweep generalised, which no goal ranks: the owner's ranking; the list waits for a second real use.
   `run` takes one `--replace` or one `--patch`, per `path@mutate@README.md`, "The two input
   forms".
 - `rejected@mutate@sweep-shipped`: "A generic sweep would need each project to declare its sites
@@ -28,10 +28,10 @@ verdict lines; one filter matched only the `baseline:` lines, hid every verdict 
 eleven, and the batch ran again. It proposes a batch mode: a file of mutations, each naming its
 replacement, build probe and test, printing one verdict line per mutation.
 
-Why the head reopens without the owner: its choice is a fork's choice in the weak form, which
-reopens on a fact that ranks the shapes, per `skill@knowledge-architect-decision-recording@head-shape`, and the owner named the fact it
-waits for. The first real use was thaum's sweep; this loop is a second, a list of 36 mutations each
-written and named by its caller, in a second project, this repository.
+Why the head reopens without the owner: its choice is a fork's choice, which reopens on a fact that
+ranks the shapes, per `skill@knowledge-architect-decision-recording@head-shape`, and the head names
+the fact it waits for. The first real use was thaum's sweep; this loop is a second, a list of 36
+mutations each written and named by its caller, in a second project, this repository.
 
 The new argument `rejected@mutate@sweep-shipped` needs: a batch of caller-written mutations is no
 sweep, since the tool would still generate and enumerate none; and the second project that entry

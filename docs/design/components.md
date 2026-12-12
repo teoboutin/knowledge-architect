@@ -625,8 +625,10 @@ so it is no exception here: a broken manifest refuses it too, where the gates mu
 its own checks, per `goal@projects-add-their-own-checks`. It depends on `check`, by path and by exact version. An extension's tests add it
 to their dev-dependencies, and no crate of the workspace depends on it, per
 `design@knowledge-architect@no-crate-depends-on-testing`.
-The published crate over `rejected@knowledge-architect@harness-kept-in-check`: the owner ranked a harness that an
-extension's tests pull separately, which the owner reported believing more natural, above one more dependency for each extension's tests and one first publish for the crate, which no goal ranks.
+The published crate over `rejected@knowledge-architect@harness-kept-in-check`: the owner ranked a
+harness that an extension's tests do not pull separately, which the owner reported believing less
+natural, above one change of import and one more dependency for each extension's tests and one
+first publish for the crate, which no goal ranks.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the means an extension's tests
 and this repository's integrated tests share to run the checks over a project, pays because a

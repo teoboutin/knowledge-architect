@@ -207,19 +207,19 @@ The costs accepted:
 The doc gate runs without `--document-private-items`, so a broken link in the documentation of a
 library's private item passes it. Cargo enables the flag by default for a binary target it
 documents, as the reference of `cargo doc` says of the flag, so a broken link in the documentation
-of such a binary's private item fails the gate; the same reference's Target Selection skips a
-binary named as its package's library, one with `doc = false`, and one missing its required
-features. For a binary, two scopes were weighed: its private items, as cargo documents them
-by default, since rust-analyzer resolves a private doc comment's links on hover; and `--lib`, which
-leaves binaries out, the text docs.rs renders being a library's. The session chose the binaries'
-private items over `--lib`, which no goal ranks. For a library, two scopes were weighed: public
-items alone, the text docs.rs renders, which a consumer of the crate reads; and private items too,
-since rust-analyzer resolves the links of a private doc comment on hover, so a broken one misleads a
+of such a binary's private item fails the gate; the same reference's Target Selection skips a binary
+named as its package's library, one with `doc = false`, and one missing its required features. For a
+binary, two scopes were weighed: its private items, as cargo documents them by default, since
+rust-analyzer resolves a private doc comment's links on hover; and `--lib`, which leaves binaries
+out, the text docs.rs renders being a library's. The binaries' private items over `--lib`, which no
+goal ranks: the session's ranking. For a library, two scopes were weighed: public items alone, the
+text docs.rs renders, which a consumer of the crate reads; and private items too, since
+rust-analyzer resolves the links of a private doc comment on hover, so a broken one misleads a
 developer the same way, at the cost, at each adopting project's pin move, of whatever warnings its
-private documentation gives. The session chose public items alone over private items too, which no
-goal ranks. A project that wants its private documentation checked adds the flag to the doc gate in
-its own list, per
-`design@gates@a-project-holds-its-gate-list`. What the wider scope adds in a tree is re-taken by
+private documentation gives. Public items alone over private items too: the session ranked those
+warnings at each pin move above a broken link of a private doc comment, which no goal ranks. A
+project that wants its private documentation checked adds the flag to the doc gate in its own list,
+per `design@gates@a-project-holds-its-gate-list`. What the wider scope adds in a tree is re-taken by
 running `cargo doc --workspace --no-deps --document-private-items --message-format=short` and the
 same command without the flag, and comparing their warnings.
 
@@ -240,19 +240,20 @@ clap's major version is therefore part of the library's interface, as it is of `
 
 ### `--ci` sets one variable in every gate's environment, which every later requirement CI holds and a local run does not reads `##ci-flag-for-ci-only-requirements`
 
-Under `--ci`, every gate's child runs with `KNOWLEDGE_ARCHITECT_CI=1`, the library's `CI_VAR`, beside
-the environment it inherits. A project's test that needs a tool a machine may lack, such as a
+Under `--ci`, every gate's child runs with `KNOWLEDGE_ARCHITECT_CI=1`, the library's `CI_VAR`,
+beside the environment it inherits. A project's test that needs a tool a machine may lack, such as a
 JavaScript runtime, reads it: unset, the test skips where the tool is missing, so a machine without
 the tool can run the gates; set, it fails there, so CI, which passes the flag, never passes with the
 check unrun. It is one flag for every such requirement, a behaviour made stricter on CI as much as a
 tool CI holds: a project's CI command, which a reader copies to reproduce CI's verdict, states the
 difference between CI and a local run, and a second requirement adds no flag. The flags each argued
-before it, `--locked`, `--fail-fast`, `--require-rebased` and `--full`, keep their own. Three shapes were weighed: a test reading the `CI` variable every
-CI system sets, which needs no flag and leaves CI's verdict out of the command a reader copies; one
-flag per requirement, which keeps the command whole and adds a flag at each requirement; and one
-flag setting one variable. The owner chose the last over both, which no goal ranks. The flag is the
-library's, per `design@gates@the-library-owns-the-flags`: a requirement a project's tests read is
-met by the same flag in every project.
+before it, `--locked`, `--fail-fast`, `--require-rebased` and `--full`, keep their own. Three shapes
+were weighed: a test reading the `CI` variable every CI system sets, which needs no flag and leaves
+CI's verdict out of the command a reader copies; one flag per requirement, which keeps the command
+whole and adds a flag at each requirement; and one flag setting one variable. The last over both,
+which no goal ranks: the owner's ranking. The flag is the library's, per
+`design@gates@the-library-owns-the-flags`: a requirement a project's tests read is met by the same
+flag in every project.
 
 **Relies on:**
 

@@ -193,7 +193,8 @@ line in a long report is missed where an exit code is not.
 
 `CheckMode` holds one of the two, so the rule is the domain's type, and `cli`'s `conflicts_with` spells it while parsing,
 per `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. `--fix` repairs the working tree. Combining them would tie every fix to a write
-into git's index, and more kinds of quick fix may come that such a tie might not suit.
+into git's index, and more kinds of quick fix may come that such a tie might not suit; the owner
+reported judging that argument not definitive.
 
 ### A fix removes every unshipped file the check reports in the installer's namespace, whoever put it there `##a-fix-counts-the-installer-s-namespace-whole`
 

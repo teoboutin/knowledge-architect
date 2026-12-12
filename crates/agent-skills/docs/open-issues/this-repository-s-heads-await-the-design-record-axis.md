@@ -1,20 +1,17 @@
 ---
 kind: todo
 ---
-# This repository's design heads await a pass of the design-record axis: those that rest on the removed fourth entry test or cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here
+# This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here
 
 ## Summary
 
-The rule on what a design head stands on now reads an approval as no ground, a pick at a fork as a
-choice in its weak form, and an intent as a goal to draft only where it states a purpose, a scope or
-a ranking; and a head that cites a goal states, in one sentence beside the reference, the constraint
-it derives from that goal. This repository pins the checker it builds, so no pin move opens the
-audit that re-grounds its heads: some still name the removed fourth entry test as their ground,
-and many cite a goal with no constraint stated beside the reference. The
-same pass judges the older debts of the heads named here, which the change that found each read and
-did not touch, so it owes them nothing; and the `rejected` entries that
-earned their place by entry test 1 on an interface between crates that the rule of the consumer
-interface makes internal.
+The rule on what a design head stands on asks a head that cites a goal to state, in one sentence
+beside the reference, the constraint it derives from that goal. This repository pins the checker it
+builds, so no pin move opens the audit that re-grounds its heads: many cite a goal with no
+constraint stated beside the reference. The same pass judges the older debts of the heads named
+here, which the change that found each read and did not touch, so it owes them nothing; and the
+`rejected` entries that earned their place by entry test 1 on an interface between crates that the
+rule of the consumer interface makes internal.
 
 ## Details
 
@@ -180,22 +177,18 @@ rule; none names test 1 as what admitted it, so none goes on the list.
 
 ### Why it matters
 
-A head whose ground names an intent no goal states reads, under the new rule, as a goal to draft
-where the intent is of the three kinds, and otherwise as an argument; a later session cannot tell
-whether to argue against it or ask the owner. A head that cites a goal with no constraint beside it
-leaves a reader to work out what the goal binds there, which two heads can read two ways. Both are
-against
+A head that cites a goal with no constraint beside it leaves a reader to work out what the goal
+binds there, which two heads can read two ways, against
 `goal@design-is-recorded-with-its-arguments`.
 
 ### What would close it
 
-A pass of the design-record axis over this repository, its outcomes applied: each head that rests
-on the removed fourth entry test re-grounded on its argument, each standing head that cites a goal
-stating its constraint beside the reference, each title judged by
-`design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the five split heads against the entry tests included, and repaired where the pass
-finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed
-test, kept where another recording test admits it, and otherwise removed with the citation of each
-head that cites it.
+A pass of the design-record axis over this repository, its outcomes applied: each standing head that
+cites a goal stating its constraint beside the reference, each title judged by
+`design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the five split
+heads against the entry tests included, and repaired where the pass finds it a defect; and each
+`rejected` entry of the list on entry test 1 judged under the narrowed test, kept where another
+recording test admits it, and otherwise removed with the citation of each head that cites it.
 
 ### Leads
 

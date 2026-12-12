@@ -56,8 +56,8 @@ agentic-workflow axes aside:
 The owner's third axis, the consistency of the project's own agent workflows combined with the
 workflow the project installs, is the agentic-workflow axis,
 `skill@knowledge-architect-project-audit@agentic-workflow-axis`. It took with it the restatements
-of directives, each read against its home, and the owner's lead that an audit and a review that
-share a subject are given compatible instructions for the verdicts they give.
+of directives, each read against its home, and the lead the owner reported, that an audit and a
+review that share a subject are given compatible instructions for the verdicts they give.
 
 **An axis on whether the goals are met, and on the evidence of it.** The owner left open whether
 an audit axis judges, over the whole project, whether its goals are met and whether the project

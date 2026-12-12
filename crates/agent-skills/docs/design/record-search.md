@@ -35,9 +35,9 @@ alone, per `design@agent-skills@search-runs-a-saved-workflow`. A report that fai
 fails the search, which the session reports with the check's output, and so does a check that stops
 on anything but a report.
 
-A bound is owed, since a searcher can repeat a finding, and a loop with none would never end. The
-session chose two sendings back over any other bound, none weighed and none grounded by a
-measurement, which no goal ranks.
+A bound is owed, since a searcher can repeat a finding, and a loop with none would never end. Two
+sendings back over any other bound, none weighed and none grounded by a measurement, which no goal
+ranks: the session's ranking.
 
 **Relies on:**
 
@@ -201,11 +201,11 @@ The opt-in is read in the Workflow tool's description, which counts as one "The 
 skill or slash command whose instructions tell you to call Workflow": the skills that name the
 record search's workflow are most often loaded by the session itself, which that sentence does not
 cover. That a standing authorization in the user's or the project's instructions is an opt-in is
-the session's reading of a description that quotes no sentence for it: the session chose it over
-the reading that only an invocation the description names is an opt-in, no cost weighed, which no
-goal ranks: the session's ranking. A session that holds none takes the by-hand line of
-`design@agent-skills@fallback-dispatch-line`: the session chose that premise and the by-hand line
-over the setup skill proposing a standing-authorization line for each adopting project's
+the session's reading of a description that quotes no sentence for it: that reading over the
+reading that only an invocation the description names is an opt-in, no cost weighed, which no goal
+ranks: the session's ranking. A session that holds none takes the by-hand line of
+`design@agent-skills@fallback-dispatch-line`: that premise and the by-hand line over the setup
+skill proposing a standing-authorization line for each adopting project's
 `CLAUDE.md`, a rival that widens the work into the setup skill, which no goal ranks: the session's
 ranking.
 
@@ -669,7 +669,8 @@ search keeps that cost out, since no ruling precedes the record. It serves
 `goal@the-owner-s-word-is-verified`, since an early word of the owner is checked
 against the record before anything rests on it, and `goal@design-with-agents-as-counterparts`,
 since every proposal is grounded in the record and challenged before it is built. Its nearest rival
-is a search after a few rounds, during which threads close, which carries that cost.
+is a search after a few rounds, during which, the session assumed, threads close, which carries
+that cost.
 
 ### The design grounding and the design audit seed the record search with the decisions the work rests on or may change, never a goal `##seeds-name-decisions`
 
