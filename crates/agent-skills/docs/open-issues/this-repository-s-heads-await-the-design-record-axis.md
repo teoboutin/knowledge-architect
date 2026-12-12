@@ -169,6 +169,27 @@ A head that cites a goal with no constraint beside it leaves a reader to work ou
 binds there, which two heads can read two ways, against
 `goal@design-is-recorded-with-its-arguments`.
 
+### The second judging pass
+
+A first pass of two independent judging passes, by the entry tests and the recording tests alone,
+removed what both found to fail every test, in the commit "[all] The pruning removes the design heads
+and the `rejected` entries that fail every entry or recording test". It found defects of the tests,
+repaired by `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` and
+`design@agent-skills@entry-test-4-admits-evidence-that-cost-work`. Still owed, in this order, on the
+owner's proposal:
+
+1. Two independent agent passes propose each head's `**Relies on:**` items; the items both propose
+   are added, the others examined with the owner. The reliances
+   `issue@knowledge-architect@heads-stand-on-heads-they-do-not-cite` records are among them.
+2. A second judging pass of every head and `rejected` entry under the repaired tests, in two
+   independent passes; what both find failing every test is removed. Its heads include
+   `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`, whose second site was a
+   restatement, and the five heads the first removal held back for the repaired tests, named in its
+   commit message.
+3. The entries that carry a ranking or a report of the owner, those kept by the doubt of recording
+   test 3 alone, and those the passes disagree on, examined with the owner, the entries resting on
+   the owner's reports of real sessions triaged in detail.
+
 ### What would close it
 
 A pass of the design-record axis over this repository, its outcomes applied: each standing head that
@@ -178,7 +199,8 @@ heads against the entry tests included, and repaired where the pass finds it a d
 head judged under entry test 1 as it now reads, its reason moved to a comment at its code or a
 `%%` line where no entry test admits it; and each `rejected` entry the command above lists judged
 under the recording tests that remain, kept where one admits it, and otherwise removed with the
-citation of each head that cites it.
+citation of each head that cites it. The second judging pass above, its three steps carried out, is part of that
+pass.
 
 ### Leads
 

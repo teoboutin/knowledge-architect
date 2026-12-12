@@ -43,7 +43,7 @@ session had proposed, carried by one or several subagents, possibly one per Comp
   the owner the verdicts first. Its review found that the session had judged one criterion, a
   ruling of the owner, from the heads' text alone, when the rulings are recorded in history: commit
   messages and deleted plan documents. A second subagent then read the history behind each head.
-  This led the owner to a fourth entry test, since not kept,
+  This led the owner to an entry test of the owner's intent, since not kept,
   `rejected@agent-skills@owner-intent-entry-test`, per `design@agent-skills@owner-intent-earns-no-head`.
 
 **Axes the owner names**, a list to be completed and refined, the design-record and

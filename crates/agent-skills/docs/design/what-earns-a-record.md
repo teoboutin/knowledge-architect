@@ -99,7 +99,7 @@ gain design heads that might not be warranted.
 
 - `design@agent-skills@bounded-path-in-design`
 
-### Entry test 2 counts the sites that must respect one reason, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
+### Entry test 2 counts the sites that must respect one reason, a prohibition among them and another head only where its argument stands on the decision, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
 
 Test 2 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reason must
 be respected at more than one site, or at none. It is where the checker's reach ends: a reason that
@@ -110,12 +110,15 @@ site like any other. The rival reading, a prohibition read as an absence, passes
 for every prohibition one text states, whose reason fits beside that text as any instruction's
 does; the two passes of judges that pruned this repository's record read one-text prohibitions both
 ways. It counts a reason, a name or a path repeated for consistency being none; how it counts the sites of agent-facing text is
-`design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. Another design head or principle is a site of the decision only where its `**Relies on:**` list,
-`design@model@relies-on-list`, names the decision: a reversal of the decision then makes that
-entry's argument be argued again, so the decision needs a home that entry can cite. A head that
-restates the decision's rule is no site: it is a second home of one decision, the defect
-`primer@where-knowledge-goes` forbids, and counted as a site it keeps alive the decision it
-duplicates, as two heads restating each other kept each other alive in that pruning. A reference
+`design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. Another design head or
+principle is a site of the decision only where its argument stands on the decision: a reversal
+then makes that argument be argued again, so the decision needs a home that entry can cite. Its
+`**Relies on:**` list, `design@model@relies-on-list`, marks the reliance; a reliance its body argues
+and the list leaves out counts too, and the list gains its item, so a project whose lists are
+partial loses no site by them. A head that restates the decision's rule, the one sentence with its
+pointer that `primer@where-knowledge-goes` admits included, is no site: the decision has its one
+home, and counted as a site the restatement keeps alive the decision it repeats, as two heads
+restating each other kept each other alive in the pruning of this repository's record. A reference
 alone makes no site either, since the text that holds it is revisited on a change, per
 `design@agent-skills@a-reference-claims-a-revisit`, and stands on nothing the decision argues. A text that a plan
 document will write is no site until it is written, since the design homes hold built intent, per
@@ -135,23 +138,18 @@ The design this decision did not keep: `rejected@agent-skills@entry-test-for-unb
 - `design@agent-skills@design-home-is-built-intent`
 - `design@model@relies-on-list`
 
-### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, and the decision's own head excluded `##entry-test-2-counts-each-instruction-text-as-a-site`
+### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, and no design head `##entry-test-2-counts-each-instruction-text-as-a-site`
 
 For agent-facing text, test 2 of `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 counts each text that states the instruction as one site, other than the decision's own head, which
 would otherwise earn itself, so a reason stated by one text lives beside its instruction. A design
-head that restates the instruction is no site, as that head says of every head: it is a second home
-of the decision. The case the commit "The findings the retrospective analyses ruled to handle now
+head that restates the instruction is no site, as that head says of every head. The case the commit "The findings the retrospective analyses ruled to handle now
 are handled" records, a head moved to a `%%` line while a second head still stated its rule, is
 repaired by removing the second head too, or by making it state its own decision and list the first
-under `**Relies on:**`, never by counting the duplicate; counted, it kept alive heads with no other
-site in the pruning of this repository's record. The rival reading, a policy with no code of its own as
+under `**Relies on:**`, never by counting the duplicate. The rival reading, a policy with no code of its own as
 the case of installed text, counts two skills stating one decision as one site, the case the
 commit "The analyses of four retrospectives' findings land, with the owner's ruling on each"
-records, and under it the clause admits every decision about installed text. The rival of pointing
-test 2 to the decision-recording skill's wording, which counts "a restatement of the project's
-own", leaves the head-entry-tests fragment, the text every auditor judges against, with the
-narrower reading.
+records, and under it the clause admits every decision about installed text.
 
 A fragment of `design@agent-skills@shared-text-fragment` is one site, whatever the number of texts
 that include it: the build copies each host's text from the one file, no host's copy is edited, and
@@ -166,14 +164,14 @@ already gives the one editor.
 
 Test 3 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose argument
 turns on an external specification the project implements or on an external tool's behaviour. It
-counts a tool's behaviour measured as well as documented: a measurement costs as much to take again
-as a documentation reading to derive again, and a documented-only test 3, the nearest rival, fails
-where the documentation is silent.
+counts a tool's behaviour measured as well as documented: either way the fact lies outside the
+project, where a session assumes it rather than derives it, however cheaply it reads or measures
+it, and a documented-only test 3, the nearest rival, fails where the documentation is silent.
 
-### Entry test 4 admits a decision whose argument rests on evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command `##entry-test-4-admits-evidence-that-cost-work`
+### Entry test 4 admits a decision whose nearest rival was refuted by evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command `##entry-test-4-admits-evidence-that-cost-work`
 
-Test 4 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose argument
-rests on evidence that cost work to obtain: a measurement over runs or over a corpus the tree does
+Test 4 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose nearest
+rival was refuted by evidence that cost work to obtain: a measurement over runs or over a corpus the tree does
 not hold, a prototype built for it, a survey of other projects, or a failure seen in real use. A
 count or a search over the present tree, which one command takes again, is no such evidence. The
 test serves `goal@design-is-recorded-with-its-arguments` by the derivation argument of
@@ -196,15 +194,20 @@ behaviour measured by one command would then fail where test 3 admits it. A rewo
 instruction earns no head by test 4, whatever its evidence, per
 `design@agent-skills@instruction-record-is-minimal`.
 
-The definition names the corpus because the judges of that pruning read the bare words "cost work"
-both ways, a count retaken by one command among them; the owner reported that agents keep content
-they find doubtful rather than remove it, though a removal leaves it in the history, so the texts
-state that too, beside each removal rule.
+The test reads the evidence that defeated a rival shape, not the evidence that an instruction is
+needed at all: every instruction about how an agent behaves is added only on a behaviour seen in
+real use, per `design@agent-skills@behaviour-additions-need-real-use`, so a test that counted that
+evidence would give a head to every such instruction, even one a single text states, whose reason
+lives beside it, as test 2 says. The evidence against a rival shape is what a session proposing
+that rival again cannot rebuild in its round. The definition names the corpus because the judges
+of the pruning of this repository's record read the bare words "cost work" both ways, a count
+retaken by one command among them.
 
 **Relies on:**
 
 - `design@agent-skills@losing-alternatives-filter`
 - `design@agent-skills@instruction-record-is-minimal`
+- `design@agent-skills@behaviour-additions-need-real-use`
 
 ### A design not kept earns an entry only by a reading of a specification, by evidence that cost work to obtain or by a doubt that remains, not by the interface it would change `##losing-alternatives-filter`
 
@@ -263,6 +266,12 @@ counts, run at the project's root. The removal of a `rejected` entry whose only 
 doubt stays the owner's, the session's ranking too: whether the design kept will meet every goal is
 a judgement of what is plausible, which the owner gives as readily as the session. The same choice
 for tripwires is `design@agent-skills@session-removes-an-excluded-tripwire`.
+
+Each removal rule of the installed text says that a removal loses no text, since the entry stays in
+the history, where `git log -G'<slug>'` finds it. The owner reported that agents keep content they
+find doubtful rather than remove it, though the history keeps it; the session assumed the mechanism,
+that a judge weighs a removal as permanent. The nearest rival, the rules without that sentence, left
+the judges of the pruning of this repository's record to that weighing.
 
 ### A thread is a candidate when a shape lost to an argument, whatever its state `##losing-shape-test`
 
