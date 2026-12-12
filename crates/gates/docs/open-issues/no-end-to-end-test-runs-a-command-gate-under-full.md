@@ -1,0 +1,32 @@
+---
+kind: todo
+---
+# No end-to-end test runs a failing command gate under `--full`
+
+## Summary
+
+`--full` prints a gate's whole output live as it runs, beside the extract of a failing gate. No test
+of `path@xtask@tests/gates_bin.rs` passes `--full`, so the live stream of a command gate is checked
+by no test through the binary.
+
+## Details
+
+### What
+
+`git grep -n -- '--full' tools/xtask/tests/` finds the flag only in `path@xtask@tests/workflows.rs`,
+which checks the workflows' command lines, never a run. The run's handling of `--full`, in `run` of
+`path@gates@src/gates.rs`, streams a command gate's child output to the terminal; a test over a fake
+project, as `path@xtask@tests/gates_bin.rs` builds, could run a failing gate under it and read both
+the stream and the extract. Found in the review of the first build of the gates' merge mode, which
+`spec@plans@gates-merge-mode` plans; it predates that work.
+
+### Why it matters
+
+A change that loses the live output under `--full`, or prints it twice, passes every gate, while CI
+passes `--full` on every run, per `design@xtask@ci-differs-by-flags`, so a reader of a failed CI log
+would lose the output it relies on.
+
+### What would close it
+
+An end-to-end test through the xtask binary that runs a failing command gate under `--full` and
+asserts the live output and the extract, with a recorded mutation of the stream in `run`.
