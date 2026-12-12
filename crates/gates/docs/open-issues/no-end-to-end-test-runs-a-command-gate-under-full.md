@@ -20,8 +20,8 @@ which checks the workflows' command lines, never a run, and in
 which asserts the clean gate's output alone. The run's handling of `--full`, in `run` of
 `path@gates@src/gates.rs`, streams a command gate's child output to the terminal; a test over a fake
 project, as `path@xtask@tests/gates_bin.rs` builds, could run a failing gate under it and read both
-the stream and the extract. Found in the review of the first build of the gates' merge mode, which
-`spec@plans@gates-merge-mode` plans; it predates that work.
+the stream and the extract. Found in the review of the first build of the gates' merge mode,
+`design@gates@merge-checks-behind-one-flag`; it predates that work.
 
 ### Why it matters
 

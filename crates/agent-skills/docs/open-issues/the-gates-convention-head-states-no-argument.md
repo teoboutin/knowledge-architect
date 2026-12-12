@@ -9,8 +9,8 @@ kind: deferred
 recommends, is `cargo x gates` of the maintenance crate run by the gates library, and that the gates a
 project owes are its own list. It names no nearest rival and no fact that defeated one, and cites
 neither the principle that makes the shape a recommendation rather than an ask nor the goal that
-has it shipped. An older debt of the head, met by the design audit of `spec@plans@gates-merge-mode`,
-whose work does not touch it.
+has it shipped. An older debt of the head, met by the design audit of the work that built the gates'
+merge mode, `design@gates@merge-checks-behind-one-flag`, which does not touch it.
 
 ## Details
 
