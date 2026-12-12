@@ -622,6 +622,44 @@ mod tests {
         }
     }
 
+    /// Each host of `head-entry-tests.md` ships `function-and-contract.md` before it, since entry
+    /// test 1 reads a reversal "in the words defined above these tests".
+    #[test]
+    fn the_entry_tests_follow_their_definitions_in_every_host() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let first_line = |fragment: &str| {
+            std::fs::read_to_string(root.join("fragments").join(fragment))
+                .expect("the fragment is readable")
+                .lines()
+                .find(|l| !l.trim().is_empty() && !l.starts_with("%%"))
+                .expect("a fragment holds a line")
+                .trim()
+                .to_string()
+        };
+        let definitions = first_line("function-and-contract.md");
+        let tests = first_line("head-entry-tests.md");
+        let (_, hosts) = FRAGMENT_HOSTS
+            .iter()
+            .find(|(f, _)| *f == "head-entry-tests.md")
+            .expect("the entry tests have a row");
+        for host in *hosts {
+            let (_, shipped) = FILES
+                .iter()
+                .find(|(path, _)| path == host)
+                .expect("the host ships");
+            let at = |wanted: &str| shipped.lines().position(|l| l.trim() == wanted);
+            match (at(&definitions), at(&tests)) {
+                (Some(d), Some(t)) => {
+                    assert!(
+                        d < t,
+                        "{host} ships the entry tests before their definitions"
+                    )
+                }
+                _ => panic!("{host} ships the entry tests without their definitions"),
+            }
+        }
+    }
+
     /// Each host of `tripwire-standard.md` ships `tripwire-admission.md` before it, since the
     /// standard's first sentence judges a cause by the conditions the admission fragment states.
     #[test]

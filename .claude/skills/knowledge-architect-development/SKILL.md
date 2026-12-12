@@ -380,10 +380,10 @@ Neither carries the history of a change: that lives in the commit message.
 
 ## What earns a head `##what-earns-a-head`
 
-**An intended consumer** is one that the project's goals name, with its use. What it uses is the
-project's **consumer interface**, such as a type or a signature that crosses the boundary of a
-separately built unit (a crate, a package, a library, a module others import), a file format, a
-document grammar or a command line. Everything else the project exposes is **internal**.
+The project's **consumer interface** is what its goals name an **intended consumer** for, such as a
+type or a signature that crosses the boundary of a separately built unit (a crate, a package, a
+library, a module others import), a file format, a document grammar or a command line that an
+intended consumer uses. Everything else the project exposes is **internal**.
 
 **A change keeps a Component's function** when every statement of its **purpose head**, the head of
 the root's design home that argues why the Component exists, stays true, and the change needs no new
@@ -412,10 +412,9 @@ records dozens per unit of work stops being readable and stops being ranked.
 
 **A decision earns an entry in a design home only if at least one of these holds:**
 
-1. reversing it would not keep a Component's **function**, or would not keep the **contract**, in
-   the words defined above these tests: a statement of a purpose head turns false, or another
-   Component or an intended consumer adapts. A mechanical migration and a change of surface earn no
-   head by this test; test 2 may still admit them;
+1. reversing it would not keep a Component's **function**, or would not keep the **contract**, as
+   defined above these tests. A mechanical migration and a change of surface earn no head by this
+   test; test 2 may still admit them;
 2. **the same reason must be respected at more than one site, or at none.** A reason is an argument
    against a rival someone could plausibly propose; a name, a path or a value repeated for
    consistency is not one, since nothing argues for changing it and a stale copy is found by a
@@ -429,6 +428,10 @@ records dozens per unit of work stops being readable and stops being ranked.
 3. **its argument turns on the behaviour of something outside the project**: an external
    specification the project implements (a standard, a protocol, a rule set), or an external tool's
    behaviour, read in its documentation or measured.
+
+**A head that passes none of these leaves its home**: its reason moves to a comment at the code or
+beside the instruction it explains, and the removal is listed in the turn's "Decided" section. The
+owner rules the removal of a head that carries a ranking or a report it attributes to the owner.
 
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states

@@ -195,7 +195,7 @@ bounded path, when all three hold:
    - A **Migration entry that names an audit**, an axis of the project audit or the review of the
      whole goal set, is a mechanical migration: the pin move answers it as
      `skill@knowledge-architect-setup@moving-the-pin` says, and the audit runs when the owner
-     schedules it. It makes the dependent adapt only where, until the audit runs, a gate fails or
+     schedules it. It makes a dependent adapt only where, until the audit runs, a gate fails or
      an installed instruction cannot be followed on the project's existing record.
 3. **One branch.** The work fits one branch and one pull request. Work that needs more than one
    takes the full path, since decided design not yet built needs a home across branches, and that

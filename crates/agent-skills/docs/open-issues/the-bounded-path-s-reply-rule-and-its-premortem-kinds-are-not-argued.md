@@ -15,8 +15,8 @@ of being wrong; whether the four kinds are a closed set is not argued.
 ### What
 
 - The design skill, `skill@knowledge-architect-design@bounded-work`, states the premortem
-  trigger: stored data that would have to be migrated, an interface other code or other people
-  already consume, behaviour users have adapted to, and a decided thread that would reopen; the
+  trigger: stored data that would have to be migrated, a contract another Component or an intended
+  consumer relies on, which the reversal would make it adapt to, behaviour users have adapted to, and a decided thread that would reopen; the
   four never decide which path is taken. The `%%` line beside it gives the reason of the whole
   trigger alone, and a second reads its interface member as the contract the bounded test defines.
 - `skill@knowledge-architect-design@bounded-work` states that a reply that brings an argument keeps

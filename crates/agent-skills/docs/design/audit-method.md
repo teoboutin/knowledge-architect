@@ -348,16 +348,11 @@ approval or an argument attributed in a head is removed in the branch, and a for
 recorded with the provenance of its ranking, per
 `design@agent-skills@fork-choice-names-whose-ranking-it-was`, since each repair removes a false
 ground and relaxes nothing. An entry that fails every test of its register is removed in the
-branch: a head that passes no entry test, its reason moved to a comment at its code or a `%%` line
-beside its instruction, a `rejected` entry that passes no recording test, and a tripwire the
-standard or its lifecycle removes, per `design@agent-skills@session-removes-an-excluded-tripwire`;
-the report lists the removals grouped by the test failed, and the owner contests any with a goal, a
-fact or an argument. Whether an entry passes a test is read from the rules and the record, which
-`goal@the-owner-decides` gives the agents, with each decision reaching the owner; a removal undoes
-nothing a commit cannot restore. The rival, every removal on the owner list, adds only a wait for a
-word on what the grouped list already shows. A change that relaxes or turns a ranking or a report a
-head attributes to the owner, per `design@agent-skills@ruling-read-by-its-direction`, the removal of
-an entry that carries such a ranking or report, or that rests only on the weight of a doubt, an
+branch and listed in the report by the test it fails: a head or a `rejected` entry, per
+`design@agent-skills@session-removes-an-entry-that-fails-its-tests`, and a tripwire the
+standard or its lifecycle removes, per `design@agent-skills@session-removes-an-excluded-tripwire`. A
+change that relaxes or turns a ranking or a report a head attributes to the owner, per
+`design@agent-skills@ruling-read-by-its-direction`, the removals that head leaves to the owner, an
 intent of the owner cited as a
 ground, drafted as a goal where it states a purpose, a scope or a ranking, which side of a
 contradiction wins where no design head, goal or source settles it, a verdict where a rule reads two
