@@ -535,11 +535,11 @@ lists, which its tests read:
 
 | fragment | what it holds | its hosts beside the decision-recording skill, the decision-record reviewer and the design-record auditor, which host every fragment below |
 | --- | --- | --- |
-| `path@agent-skills@fragments/head-entry-tests.md` | what earns a head, and the backstop | the development skill, whose implementation meets choices that earn no head, judged with no recording skill loaded |
-| `path@agent-skills@fragments/new-member-routing.md` | the routing of a new member of a head by its ground | the development skill, and the design-conformance reviewer, which judges a widening of a head |
+| `path@agent-skills@fragments/head-entry-tests.md` | what earns a head, and the backstop | the development skill, whose implementation meets choices that earn no head, judged with no recording skill loaded, and the planning skill, whose assembly of a plan document gives each decision its entry verdict |
+| `path@agent-skills@fragments/new-member-routing.md` | the routing of a new member of a head by its ground | the development and planning skills, beside the entry tests, and the design-conformance reviewer, which judges a widening of a head |
 | `path@agent-skills@fragments/head-ground.md` | the standing argument, the table of what the owner brings and the reading of a ground that cites the owner | the design skill, whose discussion lands what the owner brings |
 | `path@agent-skills@fragments/reading-a-ground.md` | the weak form, and what a ground means to a later session | the primer, in `primer@reading-heads`, and the design skill |
-| `path@agent-skills@fragments/attribution.md` | what a head, a `rejected` entry, a tripwire and an issue entry attribute to the owner, and how | the issue-tracking and planning skills, which write entries and items bound by it, and the transcript reviewer and the tripwire auditor, which judge them |
+| `path@agent-skills@fragments/attribution.md` | what a head, a `rejected` entry, a tripwire and an issue entry attribute to the owner, and how | the issue-tracking, planning, plan-execution and goal-setting skills, which write entries, items and records bound by it, and the transcript reviewer and the tripwire auditor, which judge them |
 | `path@agent-skills@fragments/head-shape.md` | what else a head holds, and how it is shaped | none: only a writer or a judge of a head applies it |
 
 The test of one decision, run as the partition step, is
@@ -580,13 +580,16 @@ only what a session applies where no skill and no agent is loaded: the reading o
 which `primer@intent-and-claims`, `primer@question-authority` and `primer@owner-word-premise` apply
 at a divergence, a question or a ruling met in any task, and the backstop's trigger, restated in one
 sentence with its pointer, since the decision to load the design skill comes before any skill is
-loaded. Every other act that applies a rule on heads runs inside a skill or an agent: a recorded
-decision is partitioned and written under the decision-recording skill, which
-`skill@knowledge-architect-bounded-work`, the planning skill and the harvest load, and a choice met while implementing is judged under the
-development skill. A read-only survey of the installed text, listing each instruction that reads,
+loaded; a session that applies that trigger outside every skill below reaches the entry tests
+through its pointer. Every other act that applies a rule on heads runs inside a skill or an agent
+that hosts it: a recorded decision is partitioned under the planning skill at a plan document's
+assembly, or under the decision-recording skill, which `skill@knowledge-architect-bounded-work`
+and the harvest load, and written under the decision-recording skill; a choice met while
+implementing is judged under the development skill. A read-only survey of the installed text, listing each instruction that reads,
 judges or attributes against a head with what is loaded at its moment, re-taken by a fresh subagent
 over `path@agent-skills@content/` and `path@agent-skills@fragments/`, finds no other moment that
-applies a rule on heads with only the primer loaded. The primer's share, re-taken with `wc -w` over
+applies a rule on heads with only the primer loaded, the backstop's trigger aside. The primer's
+share, re-taken with `wc -w` over
 reading-a-ground.md but its `%%` lines and over the section `primer@reading-heads`, is the cost
 `design@agent-skills@primer-limit` admits for what every session applies and no skill delivers at
 the moment it is needed.
@@ -599,8 +602,10 @@ every session's primer the shape rules no act there applies, measured with `wc -
 head-shape.md but its `%%` lines, the cost `design@agent-skills@context-cost-of-agent-text` counts.
 The rules in the decision-recording skill alone, `rejected@agent-skills@head-rules-in-decision-recording`,
 leave the reading of a ground unread at the moments the primer's own sections apply it. The rival
-that keeps the entry tests in the primer as well loads them into every session and subagent, where
-the acts that apply them run inside the decision-recording and development skills.
+that keeps the entry tests in the primer as well,
+`rejected@agent-skills@entry-tests-in-primer-beside-the-reading`, loads them into every session and
+subagent, where the acts that apply them run inside the decision-recording, planning and
+development skills.
 
 **Relies on:**
 

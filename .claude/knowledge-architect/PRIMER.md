@@ -168,7 +168,9 @@ its writer. Before each commit, list every factual claim its message makes: a co
 its result, a section or line number, the name of a file, a slug or a commit, a quotation or an
 attribution of the owner, or a statement that something exists, was searched, was found or
 changed. Beside each, write the command or the file that checks it; run or open each against the
-tree the commit holds, and check a quotation or an attribution against the conversation. A claim no
+tree the commit holds, and check a quotation or an attribution against the conversation. A commit
+message attributes the owner's rulings and arguments, keeping their scope and hedges, and quotes no
+one, per `skill@knowledge-architect-decision-recording@head-shape`. A claim no
 check supports is removed, or labelled as an assumption. Writing the message from memory of the
 work is where the false claims come from.
 
@@ -562,13 +564,12 @@ work, checks that the tree at HEAD is unchanged, and keeps the old head in a bac
 A design head is an entry of a design home: a level-three heading that states a decision, and its
 body. What earns a head is `skill@knowledge-architect-decision-recording@what-earns-a-head`, and
 what a head stands on and how it is shaped is
-`skill@knowledge-architect-decision-recording@head-shape`; the skills whose acts apply them hold
-them too.
+`skill@knowledge-architect-decision-recording@head-shape`.
 
-**A decision that passes an entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
-contradicts a statement of a head, its argument included, or adds a member the head's argument does
-not cover, goes to `skill@knowledge-architect-design` before its text is written**; a change that
-relocates or rewords recorded decisions, and adds or removes none, is no decision.
+**The backstop. A decision that creates a head, contradicts a statement of one, its argument included, or adds a
+member the head's argument does not cover, goes to the design skill before its text is written**,
+unless it was argued there, under `skill@knowledge-architect-design`, as
+`skill@knowledge-architect-decision-recording@what-earns-a-head` states it.
 
 **The weak form.** A fork's choice names the rivals, the costs weighed, and whose ranking it was,
 and reopens without the owner on an argument or a fact that ranks the shapes,

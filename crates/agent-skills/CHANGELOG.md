@@ -9,19 +9,20 @@ Versions with no category and no class: 0.1.0.
 ## Next release
 
 - Migration, patch: the primer's section "Design heads" is replaced by its section "Reading a
-  design head", which holds what a head is, the backstop's trigger in one sentence, the weak form
-  and what a head's ground means to a later session. The other rules on heads are in the skills and
-  the agents whose acts apply them: what earns a head, the backstop and the routing of a new member
-  in the section "What earns a head" of the decision-recording skill and of the development skill;
-  the standing argument, the table of what the owner brings and the attribution rules in the
-  decision-recording skill's section "What a head holds and how it is shaped", the attribution
-  rules also in the issue-tracking and planning skills. A project whose own text cites the primer's
-  section "Design heads", which the checker then reports as a reference that resolves to nothing,
-  re-points each citation by the rule it cites: a citation of the weak form, of what a ground means
-  or of the backstop's trigger to the primer's section "Reading a design head"; one of an entry
-  test, the backstop or the routing of a new member to the decision-recording skill's section "What
-  earns a head"; one of the standing argument, the table of what the owner brings or an attribution
-  rule to its section "What a head holds and how it is shaped".
+  design head", which holds what a head is, the backstop's first sentence, the weak form and what a
+  head's ground means to a later session. The other rules on heads are in the skills and the agents
+  whose acts apply them: what earns a head, the backstop and the routing of a new member in the
+  section "What earns a head" of the decision-recording skill, and also in the development and
+  planning skills; the standing argument, the table of what the owner brings, the weak form and the
+  attribution rules in the decision-recording skill's section "What a head holds and how it is
+  shaped", the attribution rules also in the issue-tracking, planning, plan-execution and
+  goal-setting skills. A project whose own text cites the primer's section "Design heads", which
+  the checker then reports as a reference that resolves to nothing, re-points each citation by what
+  it cites: what a head is, the weak form or what a ground means, to the primer's section "Reading a
+  design head"; an entry test, the backstop or the routing of a new member, to the
+  decision-recording skill's section "What earns a head"; the standing argument, the table of what
+  the owner brings or an attribution rule, to its section "What a head holds and how it is shaped";
+  the rules on heads as a whole, to both of those sections of the decision-recording skill.
 - Workflow, patch: bounded work is carried from a new installed skill of its own, which the
   design skill's bounded path loads at convergence. Before the first edit, the session writes a task
   list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when

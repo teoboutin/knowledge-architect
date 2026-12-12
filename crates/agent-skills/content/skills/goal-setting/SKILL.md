@@ -192,11 +192,16 @@ no plan document schedules the work that would, open a `todo` issue for that wor
 
 The goals of one round of rulings are written in one commit, whose message records each ruling,
 attributed to the owner, as
-`skill@knowledge-architect-decision-recording@head-shape` says. A
+`skill@knowledge-architect-goal-setting@owner-attribution` says. A
 goal's removal and the repair of every reference it leaves dangling are one commit, so the commit
 passes the check.
 
 %% Per `design@agent-skills@goal-set-review-in-goal-setting`.
+## Attributing the owner {{slug:owner-attribution}}
+
+%% A goal-setting commit and record attribute the owner's rulings: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:attribution.md}}
+
 ## Reviewing the whole goal set {{slug:whole-set-review}}
 
 %% Per `design@agent-skills@whole-set-rounds`, for the sets, the whole-set reviewer in every round,

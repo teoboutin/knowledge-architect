@@ -71,7 +71,7 @@ its bounded path keeps the record in the commit message, so the task needs no pl
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
 partition step makes a decision of its own takes a head of its own where it passes an entry test, as
 `skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
-argument covers is recorded directly, routed as the next paragraph says; where the owner approved
+argument covers is recorded directly, routed by the rule on a new member of a head; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
 recorded decisions, a split of a head included, and adds or removes none, is not a decision: it
 needs no design skill, and the routing and fidelity-of-relocation review axes judge that it adds or

@@ -7,19 +7,20 @@
 #### knowledge-architect-agent-skills
 
 - patch: the primer's section "Design heads" is replaced by its section "Reading a
-  design head", which holds what a head is, the backstop's trigger in one sentence, the weak form
-  and what a head's ground means to a later session. The other rules on heads are in the skills and
-  the agents whose acts apply them: what earns a head, the backstop and the routing of a new member
-  in the section "What earns a head" of the decision-recording skill and of the development skill;
-  the standing argument, the table of what the owner brings and the attribution rules in the
-  decision-recording skill's section "What a head holds and how it is shaped", the attribution
-  rules also in the issue-tracking and planning skills. A project whose own text cites the primer's
-  section "Design heads", which the checker then reports as a reference that resolves to nothing,
-  re-points each citation by the rule it cites: a citation of the weak form, of what a ground means
-  or of the backstop's trigger to the primer's section "Reading a design head"; one of an entry
-  test, the backstop or the routing of a new member to the decision-recording skill's section "What
-  earns a head"; one of the standing argument, the table of what the owner brings or an attribution
-  rule to its section "What a head holds and how it is shaped".
+  design head", which holds what a head is, the backstop's first sentence, the weak form and what a
+  head's ground means to a later session. The other rules on heads are in the skills and the agents
+  whose acts apply them: what earns a head, the backstop and the routing of a new member in the
+  section "What earns a head" of the decision-recording skill, and also in the development and
+  planning skills; the standing argument, the table of what the owner brings, the weak form and the
+  attribution rules in the decision-recording skill's section "What a head holds and how it is
+  shaped", the attribution rules also in the issue-tracking, planning, plan-execution and
+  goal-setting skills. A project whose own text cites the primer's section "Design heads", which
+  the checker then reports as a reference that resolves to nothing, re-points each citation by what
+  it cites: what a head is, the weak form or what a ground means, to the primer's section "Reading a
+  design head"; an entry test, the backstop or the routing of a new member, to the
+  decision-recording skill's section "What earns a head"; the standing argument, the table of what
+  the owner brings or an attribution rule, to its section "What a head holds and how it is shaped";
+  the rules on heads as a whole, to both of those sections of the decision-recording skill.
 - patch: knowledge-architect asks every target project that its machines run git 2.40
   or newer, as the setup skill's section "What knowledge-architect asks of a project" lists, since
   the primer folds a repair into an earlier commit by `history squash-scattered --fixups`, and the

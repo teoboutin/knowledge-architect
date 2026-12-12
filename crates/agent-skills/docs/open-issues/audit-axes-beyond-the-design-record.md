@@ -105,7 +105,7 @@ Additions of the session, for the discussion to judge:
   entries a diff bears on;
 - **the records a rule of the primer binds, read against that rule**: no axis reads the issue
   entries against a rule of the primer that binds them; the tripwire axis reads the tripwires
-  against the primer's rule on owner attributions, per `agent@knowledge-architect-tripwire-auditor`. An instance, in thaum at its move
+  against the attribution rules, which `agent@knowledge-architect-tripwire-auditor` hosts. An instance, in thaum at its move
   to 0.7.0: the 0.7.0 Migration entry on owner attributions binds design heads, commit messages,
   tripwires and issue entries, and routes the work to the design-record axis, which reads heads and
   `rejected` entries only; 21 of the 28 records that failed the rule were issue entries, which the

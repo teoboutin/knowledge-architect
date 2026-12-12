@@ -56,12 +56,9 @@ recalls, and a restatement in other words escapes it, so the reviewers find what
 this is an assumption read from the instances.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` on where the
-instruction is delivered, raised by the next change to the section that delivers it,
-`skill@knowledge-architect-decision-recording@reversal-check`, or earlier on the owner's word.
-
-The bounded discussion that moved the rules on heads out of the primer re-pointed that section's
-citations, and so met this re-entry point; it did not take the question, since it changed nothing of
-where the instruction is delivered, and it grepped the moved rules' wording beside the slug.
+instruction is delivered, raised by the next change that moves the instruction of
+`skill@knowledge-architect-decision-recording@reversal-check`, or changes which texts deliver it, or
+earlier on the owner's word.
 
 Source: the answers on caught slips of the files above, routed here, in place of
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine
