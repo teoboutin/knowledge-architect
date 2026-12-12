@@ -315,11 +315,7 @@ re-entry point), `superseded` (absorbed by a named other thread),
 `withdrawn` (retracted by its own proposer). The set is
 closed on purpose: convergence is computed from it.
 
-**A thread is a subject of the discussion, and it can carry no decision, one or several.** The
-decisions it gave are partitioned before the first of their heads is written, by the planning
-skill's assembly on the full path and into the draft of the commit message on the bounded path, as
-the decision-recording skill's section `skill@knowledge-architect-decision-recording@head-writing`
-says.
+**A thread is a subject of the discussion, and it can carry no decision, one or several.**
 The thread stays one thread in the ledger.
 
 **Summaries and checkpoints.** When a round changed any state or any
