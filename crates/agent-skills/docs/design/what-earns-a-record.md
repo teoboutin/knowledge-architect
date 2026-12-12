@@ -207,7 +207,10 @@ The nearest rival keeps every such removal on the owner's list. Both shapes meet
 contest it, and a removal is undone by a commit. The session's removal over the owner's list: the
 session ranked the owner's reading of every removal, one at a time, above the risk that a removal on
 a misread test goes uncontested, which `tripwire@agent-skills@removal-restored-by-a-later-change`
-watches, which no goal ranks. The removal of a `rejected` entry whose only question is test 3's
+watches, which no goal ranks. The owner's reading grows with the record: a pass may judge every
+head and every `rejected` entry, which
+`cat docs/design/*.md crates/*/docs/design.md crates/*/docs/design/*.md docs/rejected.md crates/*/docs/rejected.md | grep -c '^### '`
+counts, run at the project's root. The removal of a `rejected` entry whose only question is test 3's
 doubt stays the owner's, the session's ranking too: whether the design kept will meet every goal is
 a judgement of what is plausible, which the owner gives as readily as the session. The same choice
 for tripwires is `design@agent-skills@session-removes-an-excluded-tripwire`.
