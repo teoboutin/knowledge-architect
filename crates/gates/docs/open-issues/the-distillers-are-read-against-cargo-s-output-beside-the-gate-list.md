@@ -16,7 +16,8 @@ guidelines. No split is decided.
 
 ### What
 
-The instances, found by the code-split scout dispatched for `spec@plans@gates-merge-mode`:
+The instances, found by the code-split scout dispatched for the work that built the gates' merge mode,
+`design@gates@merge-checks-behind-one-flag`:
 
 - the comment above `is_progress` reads cargo's convention of a status verb right-aligned in a
   12-column field;
