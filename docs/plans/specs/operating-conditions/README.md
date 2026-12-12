@@ -91,10 +91,9 @@ What exists today at each site the work touches:
   that list: `every_fragment_has_a_row_of_hosts` and `each_fragment_has_its_hosts` fail where a
   fragment and its row disagree, and `no_fragment_line_ships_outside_its_hosts` fails where a
   fragment's line ships outside its hosts.
-- `design@agent-skills@shared-text-fragment` lists the fragments of the installed text; its list
-  names five fragments of the rules on heads where `design@agent-skills@one-home-for-head-rules`
-  names eight, and omits `path@agent-skills@fragments/principle-standard.md`, whose comment names the
-  head as its delivery.
+- `design@agent-skills@shared-text-fragment` states the rule of a shared fragment and lists none:
+  `FRAGMENT_HOSTS` holds the fragments, and each fragment's argument is in the entry that decides it;
+  the new fragment's is `principle@code-designed-for-its-operating-conditions`.
 
 The evidence that the instructions are needed, per
 `design@agent-skills@behaviour-additions-need-real-use`, is the owner's report in the discussion's
@@ -117,12 +116,10 @@ Outside the work:
   operating conditions for its code is its own choice, `thread@operating-conditions@envelope-principle`.
 - **The reviewer's scope**, `design@agent-skills@adversarial-scoping`, stays as it is: the reviewer
   attacks everywhere, `thread@operating-conditions@review-scope`.
-- **The bundling of `design@agent-skills@shared-text-fragment`**, which an issue recorded until
-  the commit "[agent-skills] The head on a shared text fragment states the rule alone: its list of
-  fragments leaves, and each fragment's own argument goes to the head of that fragment" closed it,
-  stays deferred on
-  the owner's word, to the next pass of the design-record axis of
-  `skill@knowledge-architect-project-audit`; step 0 conforms the head's other defects only.
+- **The bundling of `design@agent-skills@shared-text-fragment`** is the work of the commit
+  "[agent-skills] The head on a shared text fragment states the rule alone: its list of fragments
+  leaves, and each fragment's own argument goes to the head of that fragment", on the main branch;
+  step 0 conforms the head's other defects only.
 - `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2` stays open:
   the work writes no head that rests on its question, `thread@operating-conditions@shipping-form`.
 
@@ -183,7 +180,7 @@ The heads the work or its harvest touches without reversing or rewriting them, d
 - `design@agent-skills@adversarial-scoping`, whose `%%` citations at
   `path@agent-skills@content/agents/adversarial-reviewer.md` and
   `path@agent-skills@content/skills/development/SKILL.md` step 0 re-points for the choice it moves.
-- `design@agent-skills@shared-text-fragment`, whose list gains the new fragment.
+- `design@agent-skills@shared-text-fragment`, which the fragment's `%%` comment cites.
 
 The head auditor found the three touched heads non-conformant; step 0 brings them to the rules
 before a step writes into them, writing no new argument and changing no word of the owner:
@@ -213,12 +210,9 @@ before a step writes into them, writing no new argument and changing no word of 
     the claims to attack, loses on "The author mutated what each claim is about; the survivors sit
     next to it", stated in the agent alone today; the two `%%` comments above cite it for that
     choice.
-- `design@agent-skills@shared-text-fragment`: its list is brought true of the tree (the eight
-  fragments of the rules on heads; `principle-standard.md`); "one rule written as a fragment from
-  the start" loses "from the start", which tells how the fragment came to be; and the count "about
-  35 tripwires" gains its provenance as
+- `design@agent-skills@shared-text-fragment`: the count "about 35 tripwires" gains its provenance as
   `skill@knowledge-architect-decision-recording@head-shape` asks of a measurement, the commit that
-  took it named by its subject. Its bundling stays deferred, as "Outside the work" says.
+  took it named by its subject.
 
 The record search of the discussion: [search/discussion-1.txt](search/discussion-1.txt). The
 outcome of each of its verdicts whose action is not `none` is
@@ -496,7 +490,8 @@ settles is not put to the owner.
 - The triage table and the review half of the centralise rule are in the development skill alone.
 - `FRAGMENT_HOSTS` gains the row of the fragment and its two hosts.
 - The fragment is a member of `design@agent-skills@shared-text-fragment`, which its argument covers:
-  its list gains it, and its source's `%%` comment cites the head; no new head records the hosts.
+  its source's `%%` comment cites the head and the principle that argues it; no new head records the
+  hosts.
 - Rival: the principle in the primer. Defeated: every session would load it, and most never design
   such code or triage such a finding, the size cost `primer@where-knowledge-goes` counts.
 - Rival: one host and a pointer from the other. Defeated: the pointer is followed at the moment of
@@ -633,8 +628,7 @@ Fails alone on: a finding of `cargo klarch check` on the principles home or the 
 Builds: `path@agent-skills@fragments/operating-conditions.md`; the section
 `{{slug:operating-conditions}}` of the design skill and of the development skill, each hosting it;
 the conditions thread at step 2 of the design skill's loop; the row of `FRAGMENT_HOSTS`; the
-fragment source's `%%` comment citing `design@agent-skills@shared-text-fragment`, and the member
-added to that head's list; `cargo klarch install-agent-skills`.
+fragment source's `%%` comment citing `design@agent-skills@shared-text-fragment`; `cargo klarch install-agent-skills`.
 
 Claims: `each_fragment_has_its_hosts`, `every_fragment_has_a_row_of_hosts` and
 `no_fragment_line_ships_outside_its_hosts` pass with the row, and one of them fails with the row
@@ -700,7 +694,7 @@ partition step of `skill@knowledge-architect-planning@spec-contents`:
 | no root head states a shared operating condition | #envelope-home | the facts of the pool, `mutate` and shared trees, which the principle does not state | entry test 2, a decision about an absence | `register@knowledge-architect@design`, `design@knowledge-architect@no-root-operating-condition` | 1 |
 | an operating condition of a shipped tool is a second-source ask, listed by the setup skill and the README | #guarantee-reading | `principle@ask-by-reliance` and `design@agent-skills@asks-stated-in-installed-text`, which the principle does not state | entry test 2: respected at every operating conditions head of a shipped tool | `register@knowledge-architect@design`, `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask` | 1 |
 | the brief names the operating conditions heads, the reviewer labels | #review-scope | `principle@reviews-judge-by-the-writer-s-criteria` | entry test 2: stated in the development skill's brief and in the agent | `register@agent-skills@design`, `design@agent-skills@adversarial-reviewer-reads-operating-conditions` | 3 |
-| the fragment and its hosts | #shipping-form | `design@agent-skills@shared-text-fragment` | a member that head's argument covers | that head's list, and the fragment's `%%` comment | 2 |
+| the fragment and its hosts | #shipping-form | `design@agent-skills@shared-text-fragment` | a member that head's argument covers | `FRAGMENT_HOSTS`, and the fragment's `%%` comment | 2 |
 | the triage table, the review half of the centralise rule | #review-scope, #centralize-or-issue | its one site | a comment at its code: one site | a `%%` comment in the development skill | 3 |
 | the conditions thread at step 2 | #target-projects | its one site | a comment at its code: one site | a `%%` comment in the design skill | 2 |
 | no sweep | #existing-guards | — | no entry: no text states it | the commit message | 4 |
