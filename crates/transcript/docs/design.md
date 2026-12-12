@@ -542,9 +542,9 @@ of the check, per `design@check@backticked-bare-id`.
 The terms are facts only the owner holds, set once and applied by every session that does not know
 them. The rivals: a repeated `--redact-term` argument needs terms the session building the command
 does not know; an environment variable holds a list in one string, which needs a separator and
-quoting rules; a project-level file kept out of git does not reach a new worktree,
-`rejected@transcript@ignored-project-file-holds-the-terms`. A term that matters to one project
-costs only an over-redaction in the others. Where the file sits is part of the redaction while it is
+quoting rules; a project-level file kept out of git does not reach a new worktree, so a session
+working in one would read no terms and its `--redact` would print them. A term that matters to one
+project costs only an over-redaction in the others. Where the file sits is part of the redaction while it is
 the product's only user-level file, per `design@knowledge-architect@transcript-crate`.
 
 **Relies on:**

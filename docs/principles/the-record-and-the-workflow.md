@@ -213,8 +213,7 @@ commands and the gates library's gate `clean` rely, per
 What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
 recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per
 `design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`; the documentation lints
-of a published crate the documentation-lint ask does not cover, recommended, per
-`design@agent-skills@documentation-lints-recommended-on-other-published-crates`; and the diff mutation
+of a published crate the documentation-lint ask does not cover, recommended; and the diff mutation
 sweep, per `design@agent-skills@diff-mutation-sweep`, since nothing relies on them; and a state
 that a head serves by a mode it ships, such as the by-hand line of
 `design@agent-skills@standing-authorization-is-a-workflow-opt-in` and the report returned as text of

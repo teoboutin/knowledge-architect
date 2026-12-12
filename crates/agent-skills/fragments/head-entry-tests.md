@@ -27,6 +27,9 @@ records dozens per unit of work stops being readable and stops being ranked.
 %% In this repository, the place beside an instruction of the installed text is a `%%` line:
 %% `design@agent-skills@shipped-text-line-comments`. A fragment is one site, its file, whatever the
 %% number of its hosts: `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`.
+%% Test 3 counts a tool's behaviour measured as well as documented: either way the fact lies outside
+%% the project, where a session assumes it rather than derives it, however cheaply it reads or
+%% measures it; the nearest rival, a documented-only test 3, fails where the documentation is silent.
 3. **its argument turns on the behaviour of something outside the project**: an external
    specification the project implements (a standard, a protocol, a rule set), or an external tool's
    behaviour, read in its documentation or measured; or

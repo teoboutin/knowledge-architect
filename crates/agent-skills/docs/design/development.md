@@ -225,21 +225,6 @@ the lints on a crate the ask does not cover loses nothing of knowledge-architect
 - `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
 - `principle@ask-by-reliance`
 
-### On a published crate the documentation-lint ask does not cover, the setup recommends the lints and asks nothing `##documentation-lints-recommended-on-other-published-crates`
-
-On a published crate that the ask of
-`design@agent-skills@documentation-lints-asked-where-the-review-relies` does not cover, the setup
-recommends the same lints at `"warn"`. The rival, a setup silent on those crates, serves
-`goal@the-workflow-leads-to-better-code` less, which aims what the workflow says about code at code
-of better quality in a target project: the lints keep each public item of a published crate
-documented at no reader's cost, and the setup is where a project meets them. The recommendation
-asks nothing, so a project that drops the lints there still follows every ask, per
-`principle@ask-by-reliance`.
-
-**Relies on:**
-
-- `design@agent-skills@documentation-lints-asked-where-the-review-relies`
-
 ### The documentation lints are asked at "warn", and the clippy gate run with warnings denied turns them into failures `##documentation-lints-fail-through-the-clippy-gate`
 
 The three lints of `design@agent-skills@documentation-presence-is-linted` are asked at `"warn"` on

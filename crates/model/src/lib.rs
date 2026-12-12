@@ -135,6 +135,10 @@ pub mod listing {
     pub use crate::walk::{keeping_row, live_files, skipped};
 }
 
+// The entity table and the anchors are published as they are, since `check` and `query` each need
+// them across a crate boundary. A second set of public types over them lost on the session's
+// ranking alone, no goal ranking the two; the narrow view an extension is to get is `check`'s, per
+// `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
 /// The entity table, the anchors, and the records over them.
 pub mod table {
     pub use crate::entity::{

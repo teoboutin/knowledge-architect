@@ -171,7 +171,15 @@ finding gets one id in each file, each naming the other, since the two files may
   through before its merge, each dispatch of one or more reviewers counted once, the commits that
   repaired a review's findings, a repair folded into an earlier commit counted as one, and the times the owner corrected work that departed from a recorded
   decision, apart from ruling on a decision.
-%% `design@agent-skills@tool-report-moment`.
+%% Asked in the workflow's file, unfiltered: `goal@generic-tools-and-procedures-are-shipped` ships
+%% the generic part once knowledge-architect's owner takes it in, and the owner takes in only what
+%% reaches the owner, per `goal@the-owner-decides`. The rivals lack a route upstream: the project's
+%% file leaves only a fix of the installed text, per `design@agent-skills@installed-fix-goes-upstream`,
+%% a review axis leaves its findings in the project, and a primer instruction has no file to write
+%% into before the retrospective. Every retrospective loads the question though most sessions set up
+%% no tool. The load is accepted because no route costing nothing exists for a tool set up in a
+%% project; the command's header was such a route, and it defeated
+%% `rejected@agent-skills@retrospective-asks-for-unrecognised-lines`.
 - Did this session, or one of its subagents, set up or change a tool or a procedure that makes the
   project's development more efficient or the project better, such as a gate, a maintenance
   command, a skill or an agent of the project's own, a kind of reviewer, an external survey, a

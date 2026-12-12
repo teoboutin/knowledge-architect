@@ -111,18 +111,6 @@ whole-document citations already carry the dependency while few plans are open a
 item citations across plans would force a design revisit of every citing plan, item by item, at the
 moment a plan is retired, a moment the owner reported might not be the best for it.
 
-### Checking the literal parts of a placeholder span `##placeholder-literal-part-check`
-
-`live`. A span such as one whose kind is literal and whose anchor and id are placeholders would be
-recorded, and its kind, its arity and a literal anchor checked. A census found no defect among the
-placeholder spans of the tracked Markdown and Rust files: a `grep -ohE` of backticked spans holding
-an `@` and an angle bracket over `git ls-files '*.md' '*.rs'`, each split on `@` and its kind, its
-segment count and a literal anchor tested; the spans such a check would report were deliberate
-illustrations of an invalid form and format strings of the checker's source. A defect found by that
-census reopens this. The cost was the escape an illustration needs, and the edit of a bundled head.
-A placeholder name fixed per kind lost too: the names carry meaning, as a milestone placeholder in a
-slice spec's anchor does.
-
 ### `<component>` in place of the generic anchor `*` `##component-placeholder-anchor`
 
 `live`. It reads to some writers as clearer than `*`. A span holding an angle bracket is not

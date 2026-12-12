@@ -80,7 +80,7 @@ read and not touched by that slice, and the others by the reviewer each names:
   design-record axis, and the section's title verbatim against a category or a structured field of
   the entry.
 
-Four heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
+Three heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
 2026-12-06, state no entry test, and a reading of each finds at best a weak pass, named beside it, against
 `design@agent-skills@a-head-is-owed-by-an-entry-test`. Not established: each is an inference of the
 measurement of the milestone on review rounds, in the session's reply to R5 of its committed
@@ -95,8 +95,6 @@ before this one:
   "at no site" at best.
 - `design@worktree-pool@clean-needs-no-owner-word`, split in pull request 108: a reading of a goal;
   test 2 "at none" at best.
-- `design@agent-skills@documentation-lints-recommended-on-other-published-crates`, split in pull
-  request 118: its pass of any test is not argued; plausibly test 1.
 
 Four entries rest on a count that read-only agents judged item by item, which no command takes
 again and no script re-runs, so none meets the rule on what a head stands on, which asks a
@@ -194,7 +192,7 @@ owner's proposal:
 
 A pass of the design-record axis over this repository, its outcomes applied: each standing head that
 cites a goal stating its constraint beside the reference, each title judged by
-`design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the four split
+`design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the three split
 heads against the entry tests included, and repaired where the pass finds it a defect; and each
 head judged under entry test 1 as it now reads, its reason moved to a comment at its code or a
 `%%` line where no entry test admits it; and each `rejected` entry the command above lists judged

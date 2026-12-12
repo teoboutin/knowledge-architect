@@ -7,8 +7,8 @@ kind: todo
 
 `goal@generic-tools-and-procedures-are-shipped` has the generic part of a tool or a procedure that a
 target project sets up shipped once knowledge-architect's owner takes it in. This repository is a
-target project too. The retrospective now asks each session for the tools it sets up, per
-`design@agent-skills@tool-report-moment`, but the tools this repository already holds were never
+target project too. The retrospective now asks each session for the tools it sets up, in the
+workflow's file, but the tools this repository already holds were never
 checked for a generic part.
 
 ## Details

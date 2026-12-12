@@ -473,7 +473,7 @@ The design this decision did not keep: `rejected@agent-skills@ledger-written-dur
 
 The planning skill commits, for each discussion that `design@agent-skills@transcript-of-a-design-discussion-alone`
 admits, the output of `klarch transcript show --redact` without tool calls and without `--full`,
-per `design@agent-skills@agent-reports-relayed`, for each session the discussion spans in order,
+for each session the discussion spans in order,
 from the message where the discussion begins to its end, per
 `design@agent-skills@transcript-ends-at-the-last-checkpoint`. The file is `transcripts/<n>.txt` of
 the plan document, named as `design@model@plan-document-directory` says, `<n>` the next number of
@@ -538,15 +538,6 @@ reviews over the checkpoint, and has no boundary the session sees in the convers
 **Relies on:**
 
 - `design@transcript@show-bounds-by-the-owner-s-typed-text`
-
-### A committed transcript holds an agent's report as the session's message that relays it, and is extracted without `--full` `##agent-reports-relayed`
-
-The file keeps the owner's words, so an agent's report enters it as the discussion used it: through
-the session's message that relays the report, which `show` never cuts, while the report itself,
-delivered as an injected text or a tool result, is cut to its first lines or left out. A finding of
-an agent that a plan item uses reaches the discussion only through that message. The nearest
-rival, `--full`, prints every injected text whole, each skill a session loads among them, into a
-file kept for the owner's words.
 
 ### Before its commit, a committed transcript is read whole and stripped of private information `##transcript-removal-step`
 

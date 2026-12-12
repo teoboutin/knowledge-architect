@@ -96,17 +96,6 @@ again in one discussion round. And a roadmap whose rows are only checked referen
 schedule: the work stays in the issue register, and a row dangles, reported by the check, when its
 work closes.
 
-### A separate installed file holding the expectation sets, read only by those who judge findings `##separate-expectation-sets-file`
-
-`live`. It would keep the sets out of every skill's text and out of the retrospective, at the cost
-of a change to the install layout. The texts that read the sets, the retrospective, the intake and
-the admission standard of the agent-configuration skill, would all reach them by a pointer to the
-file, where today the two others point to the retrospective's section: the file adds one pointer and
-removes none. A pointer to the section loads the section alone, so no reader of the sets loads the
-rest of the retrospective through it, the admission standard included. It wins if a reader is shown
-to need the sets where the retrospective's section cannot be reached, as a text read outside the
-installed set would.
-
 ### A project's kept retrospective finding turned straight into an issue entry, with no analysis `##retrospective-finding-straight-to-issue`
 
 `live`. The first use of this repository's intake, on five received files holding 40 findings, found
@@ -561,19 +550,6 @@ recorded" states, so their reasons gave the session nothing to choose its readin
 while every agent already held the goal, which every cluster agent holds by its title line and a goal
 agent grades.
 
-### A glossary in the primer of every term the workflow coins `##primer-glossary`
-
-`live`. It adds to every session's load a second definition of each coined term the primer does
-not use: 19 of the 39 coined terms that two or more installed texts used, and every term only one
-text uses, when it was weighed, by the count and the command of
-`design@agent-skills@term-defined-at-first-load`.
-
-### The primer's terms section holding every coined term two or more installed texts use `##terms-used-by-two-installed-texts`
-
-`live`. Of the 39 coined terms two or more installed texts used when it was weighed, 19 were not
-used by the primer, each of them a second definition in every session's load that no sentence of
-the primer needs; the count and its command are in `design@agent-skills@term-defined-at-first-load`.
-
 ### A trigger that sends a requested change to the design skill when the session judges its design not settled `##trigger-judges-settled-design`
 
 `live`. The trigger asks a session to judge, before the load, what the skill's grounding finds out,
@@ -839,17 +815,6 @@ https://platform.claude.com/docs/en/build-with-claude/prompt-caching prices a ca
 percent of base input token price", with per-model exceptions. A fresh agent first reloads about
 36,000 tokens of instructions, per `rejected@query@one-search-agent-per-anchor`. Where long sessions
 lose the design to compaction, this division is where a later design starts.
-
-### "A check is not checked again", a ceiling on the verification of a returned conclusion `##a-check-is-not-checked-again`
-
-`live`. As a ceiling, it contradicts every chain of verification a skill builds on purpose: the
-record search of the discussion that weighed it, 18 agents, graded seven heads as in conflict with
-it, among them the audit's verifiers followed by the session's own verification, the check step
-before the session reads a repair proposal, and the design-conformance reviewer reading verdicts
-the session already acted on; it would also bring back `rejected@agent-skills@repair-check-left-to-session`
-and `rejected@agent-skills@repair-defects-left-to-next-pass`. Scoping it to dispatches no skill
-names needed an exemption for each chain. A minimum, one independent verification, ends an
-open-ended chain without forbidding any of them.
 
 ### The deliberation kept inside the plan document the record search reads `##deliberation-in-the-searched-document`
 

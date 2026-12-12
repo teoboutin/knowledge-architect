@@ -561,9 +561,11 @@ count.
 
 %% The three lints are `design@agent-skills@documentation-presence-is-linted`: that a public item
 %% is documented is a lint's, and what its documentation says is the code-claims axis's. The crates
-%% they are asked of are `design@agent-skills@documentation-lints-asked-where-the-review-relies`, and
-%% the recommendation is `design@agent-skills@documentation-lints-recommended-on-other-published-crates`; the gate
-%% that fails on them is `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. A crate's
+%% they are asked of are `design@agent-skills@documentation-lints-asked-where-the-review-relies`.
+%% On another published crate they are recommended and not asked, per `principle@ask-by-reliance`: the
+%% rival, a setup silent there, serves `goal@the-workflow-leads-to-better-code` less, since the lints
+%% keep each public item documented at no reader's cost and the setup is where a project meets them.
+%% The gate that fails on them is `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. A crate's
 %% own lint keys beside `[lints] workspace = true` are refused by cargo, measured for this
 %% repository's `design@knowledge-architect@doc-lints-table`.
 **A crate in the project's consumer interface, or partly in it, as its heads record it, warns on

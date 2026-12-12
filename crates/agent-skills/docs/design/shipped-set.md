@@ -206,10 +206,12 @@ reference in it, so a citation there would go unchecked, and the owner reported 
 comments saner for the long term. The marker `%%` has no Markdown meaning, reads as a comment in
 Mermaid and Obsidian, and cannot collide with a Rust snippet, whose comments are `//`.
 
+
 **Relies on:**
 
 - `design@agent-skills@local-intent-binds`
 - `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`
+- `design@agent-skills@content-is-in-the-walk`
 
 ### content/ is in the walk, so the references of its comments are checked against this repository `##content-is-in-the-walk`
 

@@ -608,10 +608,9 @@ project is known to use it, and a project that comes to use it reopens this head
 
 Each feature worktree builds in its own `target/`, from cold at the branch's first build. One cold
 build per branch is small next to the usually 10 to 15 cold builds per branch that reviews needed before the
-pool, as the owner reported. A target seeded from a slot loses, a build being tied to its checkout,
-per `design@knowledge-architect@a-build-is-tied-to-its-checkout`:
-`rejected@worktree-pool@feature-target-seeded-from-a-slot`. A slot reserved for the branch loses too:
-it would add to the pool a lease held for a branch's life, a second kind of lease that `take`,
+pool, as the owner reported. A target seeded from a slot loses: a build is tied to its checkout,
+per `design@knowledge-architect@a-build-is-tied-to-its-checkout`, so the seeded build rebuilds. A
+slot reserved for the branch loses too: it would add to the pool a lease held for a branch's life, a second kind of lease that `take`,
 `release`, `list` and `prune` would each tell from a reviewer's, to save that one cold build, while
 a slot is reset by its next take, per `design@agent-skills@branch-work-takes-no-slot`. Its cost: a
 user-level `CARGO_TARGET_DIR` sends every feature worktree's builds to one directory, as
