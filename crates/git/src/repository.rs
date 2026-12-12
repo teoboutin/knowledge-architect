@@ -120,43 +120,44 @@ pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
 }
 
 /// The paths of the index entries of the worktree `root` lies in that `git status` does not
-/// report, whatever their file holds: each entry marked assume-unchanged or skip-worktree, as git
-/// spells it from the worktree's top. `worktree_clean` answers none of them, so a question of
-/// whether the worktree holds only what HEAD holds asks both.
+/// report, whatever their file holds: each entry marked assume-unchanged or skip-worktree, over the
+/// whole worktree, spelled from its top, whatever directory of it `root` is. `worktree_clean`
+/// answers none of them, so a question of whether the worktree holds only what HEAD holds asks
+/// both, each one part of it.
 ///
-/// It reads `git ls-files -v -z`, which tags each entry: `H` for a plain entry, `S` for one marked
-/// skip-worktree, and a tag in lower case for one marked assume-unchanged, as `h` for an entry
-/// carrying both marks, measured with git 2.53.0; an unmerged entry, `M`, is reported by
-/// `git status` and is none of these.
+/// It reads `git ls-files -v -z` at the worktree's top, with no pathspec, so a pathspec variable
+/// of the caller empties nothing: an entry tagged in lower case, assume-unchanged, `s` where it
+/// carries both marks, or `S`, skip-worktree, is listed; `H` and an unmerged entry's `M` are not,
+/// measured with git 2.53.0, over a plain index and a split one.
 ///
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set, before anything runs: the marks are read from the index, and the
 ///   question belongs to no commit, per `design@git@index-file-variable-kept`;
-/// - `git ls-files` fails, or prints an entry with no tag: an `Err` carrying git's reason, as
-///   [`Invocation::output`] says.
+/// - `root` lies in no work tree: an `Err` saying so;
+/// - `git rev-parse` or `git ls-files` fails: an `Err` carrying git's reason, as
+///   [`Invocation::output`] says;
+/// - `git ls-files` prints an entry with no tag: an `Err` of the library naming the entry.
 pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     refuse_index_file("asking which index entries git status does not report")?;
-    let out = git(root).args(["ls-files", "-v", "-z"]).output()?;
+    let top = top_level(root)?.ok_or_else(|| {
+        io::Error::other(format!(
+            "`{}` lies in no work tree, so no index entry of it can be hidden",
+            root.display()
+        ))
+    })?;
+    let out = git(&top).args(["ls-files", "-v", "-z"]).output()?;
     hidden_paths(&out)
 }
 
 /// The paths of the entries of `git ls-files -v -z` whose tag marks them assume-unchanged, a tag
 /// in lower case, or skip-worktree, `S`.
 fn hidden_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
-    let mut paths = Vec::new();
-    for entry in crate::invocation::nul_separated(out) {
-        let [tag, b' ', path @ ..] = entry else {
-            return Err(io::Error::other(format!(
-                "`git ls-files -v -z` printed the entry `{}`, which holds no tag",
-                String::from_utf8_lossy(entry)
-            )));
-        };
-        if tag.is_ascii_lowercase() || *tag == b'S' {
-            paths.push(path.to_vec());
-        }
-    }
-    Ok(paths)
+    Ok(crate::snapshot::tagged_entries(out)?
+        .into_iter()
+        .filter(|(tag, _)| tag.is_ascii_lowercase() || *tag == b'S')
+        .map(|(_, path)| path.to_vec())
+        .collect())
 }
 
 /// Each untracked entry of the worktree `root` lies in, ignored or not, as git spells it from the
@@ -484,14 +485,16 @@ mod tests {
         );
     }
 
-    /// The claim: an entry tagged in lower case or `S` is hidden, `H` and `M` are not, and an
-    /// entry with no tag is an error. Mutation checked: `|| *tag == b'S'` removed; caught.
+    /// The claim: an entry tagged in lower case, `s` for both marks among them, or `S` is hidden,
+    /// `H` and `M` are not, and an entry with no tag is an error. Mutations checked: `|| *tag ==
+    /// b'S'` removed, in `hidden_paths`; and, in `tagged_entries` of `snapshot`, the space after
+    /// the tag no longer required, which reads `H` alone as an entry; each caught.
     #[test]
     fn the_hidden_paths_are_the_assume_unchanged_and_the_skip_worktree() {
-        let out = b"H plain\0h assumed\0S skipped\0M unmerged\0";
+        let out = b"H plain\0h assumed\0S skipped\0s both\0M unmerged\0";
         assert_eq!(
             hidden_paths(out).expect("paths"),
-            vec![b"assumed".to_vec(), b"skipped".to_vec()]
+            vec![b"assumed".to_vec(), b"skipped".to_vec(), b"both".to_vec()]
         );
         assert!(hidden_paths(b"").expect("none").is_empty());
         assert!(hidden_paths(b"H\0").is_err());
@@ -522,6 +525,44 @@ mod tests {
         assert_eq!(
             hidden_index_entries(repo).expect("hidden"),
             vec![b"a.md".to_vec(), b"b.md".to_vec()]
+        );
+    }
+
+    /// The claim: asked from a directory below the worktree's top, the hidden entries are those of
+    /// the whole worktree, spelled from its top, an entry carrying both marks among them.
+    /// Mutation checked, in `hidden_index_entries`: `git(&top)` replaced by `git(root)`, which
+    /// lists the directory's subtree alone, spelled from it; caught.
+    #[test]
+    fn the_hidden_entries_of_the_whole_worktree_are_listed_from_below_its_top() {
+        let scratch = isolated_repository("hidden-below");
+        let repo = scratch.path();
+        for name in ["top.md", "sub/inner.md", "both.md"] {
+            write(repo, name, "x\n");
+        }
+        commit_all(repo, "c");
+        git(repo)
+            .args(["update-index", "--skip-worktree", "top.md"])
+            .output()
+            .expect("skip");
+        git(repo)
+            .args(["update-index", "--assume-unchanged", "sub/inner.md"])
+            .output()
+            .expect("assume");
+        git(repo)
+            .args(["update-index", "--assume-unchanged", "both.md"])
+            .output()
+            .expect("assume both");
+        git(repo)
+            .args(["update-index", "--skip-worktree", "both.md"])
+            .output()
+            .expect("skip both");
+        assert_eq!(
+            hidden_index_entries(&repo.join("sub")).expect("hidden"),
+            vec![
+                b"both.md".to_vec(),
+                b"sub/inner.md".to_vec(),
+                b"top.md".to_vec()
+            ]
         );
     }
 

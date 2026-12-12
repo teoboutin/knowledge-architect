@@ -339,9 +339,9 @@ pub fn stage_generated(root: &Path, files: &[(PathBuf, String)]) -> io::Result<(
     asked.extend(files.iter().map(|(rel, _)| rel.as_os_str().to_os_string()));
     let tagged = git(root).args(asked).output()?;
     let mut skipped = Vec::new();
-    for line in nul_separated(&tagged) {
+    for (tag, path) in tagged_entries(&tagged)? {
         // `S` is skip-worktree, and `s` skip-worktree with assume-unchanged beside it.
-        if let [b'S' | b's', b' ', path @ ..] = line {
+        if matches!(tag, b'S' | b's') {
             skipped.extend_from_slice(path);
             skipped.push(0);
         }
@@ -541,6 +541,29 @@ fn read_batch(raw: &[u8], prefix: &[u8], paths: &[PathBuf]) -> BTreeMap<PathBuf,
         at = (body_end + 1).min(raw.len());
     }
     out
+}
+
+/// Each entry of the output of `git ls-files -v -z`, its tag and its path: `H` for a plain entry,
+/// `S` for one marked skip-worktree, a tag in lower case for one marked assume-unchanged, `s` for
+/// an entry carrying both marks, and `M` for an unmerged one, measured with git 2.53.0. The one
+/// parse of that output in the crate, read by the staging of generated files here and by
+/// [`crate::repository::hidden_index_entries`].
+///
+/// # Errors
+///
+/// An entry with no tag, which git prints for none: an `Err` naming the entry, never an entry
+/// skipped.
+pub(crate) fn tagged_entries(out: &[u8]) -> io::Result<Vec<(u8, &[u8])>> {
+    nul_separated(out)
+        .into_iter()
+        .map(|entry| match entry {
+            [tag, b' ', path @ ..] => Ok((*tag, path)),
+            _ => Err(io::Error::other(format!(
+                "`git ls-files -v -z` printed the entry `{}`, which holds no tag",
+                String::from_utf8_lossy(entry)
+            ))),
+        })
+        .collect()
 }
 
 #[cfg(test)]
