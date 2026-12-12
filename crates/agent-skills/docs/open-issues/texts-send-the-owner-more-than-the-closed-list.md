@@ -56,6 +56,13 @@ necessarily one change per text. The texts left:
   that the agent's definition say a draft's proposed outcome follows the dispatching skill's routing
   where the brief names one, and the audit's table only under the audit, one instruction added.
 
+- the closing conditions of two issue entries, which end on "the owner's ruling" where the
+  argument may settle the question:
+  `issue@agent-skills@re-exported-interface-items-are-hard-to-see-from-the-defining-crate`, "or the
+  owner's ruling that the reviews and the heads suffice", and
+  `issue@agent-skills@the-material-finding-duty-has-no-head`, "Or the owner's ruling that the duty
+  earns no head". A survey of attributions of the owner met them, 2026-12-12.
+
 The retrospective intake's texts, and the admission standard's routing of a growth of instructions,
 a provable gap's fill and an instruction no agent performs, were brought into line by the work of
 the spec of the retrospective intake deciding by authority. The audit keeps its hold on a pass's net growth, a cost no
