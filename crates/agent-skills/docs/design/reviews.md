@@ -164,9 +164,9 @@ hold the first run.
 
 The repairs of the last transcript review before a merge land as additional commits, as many as
 their kinds need: a repair that the primer routes to a commit of its own stays one, and nothing asks
-the dispatcher to merge them into a single commit. The additional commits are the owner's proposal,
-in place of the repairs landed as a last commit: the owner argued that additional commits are
-simpler, prevent any possible conflict, and need no exception and no condition to check.
+the dispatcher to merge them into a single commit. Additional commits win over the repairs landed
+as a last commit: they are simpler, prevent any possible conflict, and need no exception and no
+condition to check.
 A repair that would leave an earlier commit failing is folded, per
 `design@agent-skills@review-repair-appended-or-folded`.
 
@@ -295,8 +295,7 @@ corrupts what the other axes read, and a tool list cannot hold it: every install
 `Bash`, which writes anywhere. The nearest rival, a tool list without `Write`, prevents no write the
 shell allows, and leaves an agent without the tool its own text asks it to use, as the design-record
 auditor's instruction to write files in its scratch directory stood beside a tool list with no
-`Write`. The owner argued that a restriction that prevents no action only surprises the agent it
-applies to.
+`Write`. A restriction that prevents no action only surprises the agent it applies to.
 
 ### A reviewer writes its report whole to the path its brief names, and the dispatcher builds the record of the review from the files `##reviewer-writes-its-report`
 
@@ -378,9 +377,9 @@ judge of that text applies, per `design@agent-skills@admission-rules-home`, at t
 `design@agent-skills@reviewer-searches-the-corpus-for-dependants` gives, and no search for an added
 statement's duplicate, per `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`.
 No other axis judges whether a statement is needed: the routing axis judges where it goes, and the
-reviewer agents leave style aside. In the thaum session that wrote the statement the owner judged
-useless, five review axes passed over it, by the message of thaum's commit that added it. The owner
-holds the review of a diff the cheaper place to catch such a statement, against the cost of an
+reviewer agents leave style aside. In the thaum session that wrote a statement failing the need
+test, five review axes passed over it, by the message of thaum's commit that added it. The review of
+a diff is the cheaper place to catch such a statement: catching it there avoids the cost of an
 audit.
 
 The row sits in the review skill's table rather than among the axes the
@@ -593,15 +592,14 @@ is no finding of the retrospective once caught before the merge; a refinement wi
 direction is none at all, per `design@agent-skills@ruling-read-by-its-direction`, except in a goal: a goal recorded stricter than what the owner ruled out knowingly is major: it rules out work the owner did not rule out, a change of the ruling's direction short of a reversal, and it reaches no work before the owner's next ruling on that goal shows it. The cut is what the misstatement would build: a reversal, or a
 change of what is built or of a decision others rest on, produces wrong work if it merges, where a
 slip on a detail that bears on nothing built produces none, and is repaired once the owner sees it.
-That such a slip is no critical defect is the owner's weighing, from the owner's observation of real
-sessions: each slip the owner saw was on a small detail the owner judged not load-bearing, the
-transcript reviewer catches them reliably in the owner's view, the owner does not believe any
-instruction would do better since agents are trained to take a human's input seriously, and a
+Such a slip is no critical defect. The owner reported, from real sessions, that each slip seen was
+on a small detail that was not load-bearing, that in the owner's view the transcript reviewer
+catches them reliably, and that the owner does not believe any instruction would do better, since
+agents are trained to take a human's input seriously. A
 reviewer flagging such a slip once in a while, for a decision that is not among the most critical
 and with only a small deviation from the owner's word, short of a reversal, is no critical defect.
 The rival, every misstated ruling rated critical, makes a reviewer's report of a slip read as a
-critical defect, which the owner judged it is not; the slip is still repaired, and it is no defect
-of the workflow.
+critical defect, which it is not; the slip is still repaired, and it is no defect of the workflow.
 
 ### The review before a merge owes the goals axis, the goal reviewer in its merge mode, when the diff adds, rewords or removes a goal `##goals-axis-in-the-review-before-a-merge`
 

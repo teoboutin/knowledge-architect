@@ -466,8 +466,7 @@ received retrospective files, five outcomes for the owner"; the plan sizes that 
 reads it apart from the harvest, per `design@agent-skills@pre-harvest-conformance`. The rival, a
 bound on re-review rounds, lost because every round of the three sessions the same commit analyses
 on unbounded re-reviews found real defects. A head a plan's list missed owes the third case's scope
-over being conformed in the change that touches it, which no goal ranks: the owner's choice of shape
-in R9, which weighed no cost.
+over being conformed in the change that touches it, which no goal ranks: the owner's ranking.
 
 ### In planned work, a head the plan's work or its harvest will touch is listed in the plan and conformed before the change that touches it `##pre-harvest-conformance`
 

@@ -12,15 +12,15 @@ several PRs with design sessions between them; its plan documents are its milest
 one spec per slice. A slice is a part of a milestone that is one branch and one PR, with its own
 spec. A step is one item of an implementation sequence, in a spec or in a slice, and no unit of
 the history, per `design@agent-skills@step-is-no-commit`. The word "plan" alone never names a document: it would name the directory, a
-document and a kind of document at once. The words follow common usage among developers, which the
-owner made binding: "the vocabulary must be conform with common usage, especially in the developing
-community". A milestone groups the work toward one goal, as GitLab's milestones do, and a
-spec says what will be built and how before the code exists, in the sense engineering teams give
-the word. "Design doc", the closest common term, lost because "design" already names the durable
+document and a kind of document at once. The words follow common usage among developers, which
+serves `goal@adoption-is-easy`: a reader finds what to do in plain words. A milestone groups the
+work toward one goal, as GitLab's milestones do, and a spec says what will be built and how before
+the code exists, in the sense engineering teams give the word. "Design doc", the closest common
+term, lost because "design" already names the durable
 register. One word for both a milestone's part and an item of a spec's sequence lets a rule for
 the one, one branch and one merge per part, contradict the other, a spec of several steps on one
-branch. So the milestone's part takes its own word, slice, on the owner's proposal, a part of the
-larger whole, and "step" keeps the general sense it has in common usage and in the design skill's
+branch. So the milestone's part takes its own word, slice, a part of the larger whole, and "step"
+keeps the general sense it has in common usage and in the design skill's
 loop.
 
 ### A spec's step is no unit of the history: how many commits it takes is the implementing session's to judge `##step-is-no-commit`
@@ -28,10 +28,7 @@ loop.
 Naming a spec's
 items by a unit of the history, one step to one commit, lost: it fixes the plan onto the
 history, a structure the work does not need, against `design@agent-skills@capabilities-not-structure`, and a commit the work
-needs for another reason, such as a fix met outside the task, would then contradict the plan. The
-owner ruled it out: "since it designates something 'real', it rigidifies the workflow and
-'hardcodes' that one step equals one commit. This is likely to cause conflicts with other workflow
-instructions, for example fixing with a commit a 'met outside this task' item".
+needs for another reason, such as a fix met outside the task, would then contradict the plan.
 
 **Relies on:**
 
@@ -41,10 +38,9 @@ instructions, for example fixing with a commit a 'met outside this task' item".
 
 The work of one PR has one plan document, its spec. A milestone has a milestone document and one
 spec per slice, which hold the spec's sections between them, split as
-`design@agent-skills@milestone-split-by-lifetime` says. The two layers are the owner's proposal: "I
-would decompose this into two layers: plans for short work, and plan for multi session work". A
-spec plus a separate detailed implementation plan lost: both carry the same decisions and the
-second drifts from the first, against `goal@documentation-stays-consistent`.
+`design@agent-skills@milestone-split-by-lifetime` says. A spec plus a separate detailed
+implementation plan lost: both carry the same decisions and the second drifts from the first,
+against `goal@documentation-stays-consistent`.
 The one exception is a detailed plan, if one is ever written for a less capable implementer: it covers a bounded
 amount of work and opens by saying it rests on assumptions, per
 `design@agent-skills@no-untested-snippet-is-authority`.
@@ -57,17 +53,14 @@ A plan document is detailed about the design and concise about the implementatio
 untested code snippet in it is presented as authority: a snippet of code is labelled as an
 illustration of a shape, while an interface the work decides, such as a command line, its flags or
 an output format, is stated as text in the decided design, since it is design and an implementer
-forces no untested code into the tree to meet it. The rule is the owner's: "a detailed design/spec document, with a concise implementation
-sequencing plan, is much better than a very detailed plan", from what the owner saw of detailed
-plans: "an implementer that is only given the resulting plan often takes it as absolute truth, and
-does anything to make the code snippets work, at all costs (sometimes breaking everything else
-instead). They also often keep comments in snippets (that are meant as guidelines for the
-implementer) verbatim in the real project", and "it must keep a disclaimer that content is based on
-assumption and might not be perfect". The rival, a plan document whose snippets read as
-instructions, is not prevented by one document per layer, since a spec with no separate plan can
-still carry them. Asked, under entry test 4, whether these words record the owner's intent, the
-owner answered: "this one is quite important and I want to give it a higher ranking. It could
-apply elsewhere in the future too."
+forces no untested code into the tree to meet it. The owner reported, from detailed plans seen in
+use, that an implementer given only the plan often takes it as absolute truth and makes its code
+snippets work at any cost, sometimes breaking everything else, and often keeps comments in
+snippets, meant as guidelines for the implementer, verbatim in the project. A detailed design with
+a concise implementation sequence therefore serves better than a very detailed plan, and a plan
+that holds code keeps a disclaimer that its content rests on assumptions and might not be perfect.
+The rival, a plan document whose snippets read as instructions, is not prevented by one document
+per layer, since a spec with no separate plan can still carry them.
 
 The design this decision did not keep: `rejected@agent-skills@spec-plus-detailed-plan`.
 
@@ -226,9 +219,9 @@ defeats either shape.
 
 One harvest at the end over a head with each step's code: the owner ranked a decision written once,
 rather than amended at each step that changes it, the better heads that record work done at once
-may give, and an implementer kept to the code, above the review of the work seeing the heads, judging
-that the plan document should already give that review most of what it needs, which no goal
-ranks.
+may give, and an implementer kept to the code, above the review of the work seeing the heads, which
+no goal ranks; the owner reported that the plan document should already give that review most of
+what it needs.
 
 ### A slice's spec is kept under its milestone's `harvested/` once its slice lands, frozen, until the milestone leaves `##harvested-slice-kept`
 
@@ -242,14 +235,14 @@ leaves whole with its last slice, as `design@agent-skills@spec-or-milestone-leav
 
 A kept spec serves the later slices of its milestone, more so as each slice's spec holds more of the
 design and more items citable inside the milestone, and the milestone document and the sibling specs
-keep their citations of it rather than being re-pointed at each landing, on the owner's proposal.
+keep their citations of it rather than being re-pointed at each landing.
 It meets both halves of the argument for deleting a landed plan document, for as long as the
 milestone is open: out of the walk, its references never break, and its place under `harvested/`
 is the marker that it describes landed work, whose decisions the design homes hold and win over it,
 per `design@agent-skills@design-home-is-built-intent`. Deleting it at its slice's landing, the rival, takes
-from the later slices of the milestone the record they plan from. Keeping it after its milestone leaves lost
-to the owner's argument: harvested specs would accumulate, put outdated matches in every search,
-and raise the migration work of every change of the checker, for little value.
+from the later slices of the milestone the record they plan from. Keeping it after its milestone
+leaves lost: harvested specs would accumulate, put outdated matches in every search, and raise the
+migration work of every change of the checker, for little value.
 
 **Relies on:**
 
@@ -808,12 +801,11 @@ two plan documents, such as a spec and a milestone, each thread is in the docume
 with every argument that thread uses, so an argument two threads in two documents use is in both:
 an item is cited only from inside its own plan, per `design@model@plan-item-scope`, so a document
 holding the argument once would leave the other's threads pointing at no argument. The record is
-the owner's proposal, made for the initial spec: a precise record of the design work and the
-exchange, every thread written with its final state and its arguments, each item open to
-cross-reference, bounded to the spec's directory or the milestone's. It applies to a spec, and to a
-milestone document with its slice specs, which share the record by the rule of
-`design@agent-skills@milestone-split-by-lifetime`; the owner extended it to milestones, since they
-too are created through the design skill. `design@agent-skills@standing-argument-in-head` names the
+precise: the design work and the exchange, every thread written with its final state and its
+arguments, each item open to cross-reference, bounded to the spec's directory or the milestone's.
+It applies to a spec, and to a milestone document with its slice specs, which share the record by
+the rule of `design@agent-skills@milestone-split-by-lifetime`, since a milestone too is created
+through the design skill. `design@agent-skills@standing-argument-in-head` names the
 plan document as the home of the deliberation while it exists, and
 `goal@design-is-recorded-with-its-arguments` is served only where the rulings are recorded as the
 owner made them, which the attribution states and the committed transcripts let a reviewer check
@@ -861,8 +853,8 @@ The decision is recorded here because two installed skills apply it, the plan-ex
 plan document leaves and the issue-tracking skill among the issue kinds, and both act on the
 dangling citation the checker reports: the same reason at two sites, and a procedure the installed
 text and the checker must keep consistent, per `design@agent-skills@instruction-record-is-minimal`.
-The argument is the owner's, against citing a plan's items from another plan: such a citation
-forces design work at a moment that may not be the best one for it.
+Citing a plan's items from another plan would force design work at a moment that may not be the
+best one for it.
 
 **Relies on:**
 
