@@ -40,11 +40,12 @@ Answered in part, by the work of the commit "[agent-skills, query, model, check,
 knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed
 review, the principles and the `**Relies on:**` list recorded":
 
-- the first question, for the design record: on the owner's ruling, the standard that a head cites
-  what it relies on, each item of its `**Relies on:**` list also cited in its body, per
-  `design@model@relies-on-list`, and judged by the decision-record axis, answers it for the citations
-  between heads and principles; the citation of heads in code, where a comment cites what bears on
-  its code, the owner kept for separate work;
+- the first question, for the design record: the standard that a head cites what it relies on,
+  each item of its `**Relies on:**` list also cited in its body, per `design@model@relies-on-list`,
+  and judged by the decision-record axis, answers it for the citations between heads and principles;
+  the citation of heads in code, where a comment cites what bears on its code, is kept for separate
+  work over taking it in the work of the scoped record search, which no goal ranks: the owner's
+  ranking;
 - the second question, at a merge: the design-conformance reviewer, owed at every merge whose
   message carries a grounding search's lines, per
   `design@agent-skills@conformance-axis-owed-at-a-searched-merge`, and reading the entries that
@@ -54,7 +55,7 @@ review, the principles and the `**Relies on:**` list recorded":
 
 A lead the owner named bears on the second question: a review axis that reads the work against the
 project's goals at a merge or at a plan document, with the collection there of evidence of whether
-the goals are met. The owner left it open, judged that it can never be met mechanically, and named
+the goals are met. The owner left it open, reported that it can never be met mechanically, and named
 it, beside an audit axis on whether the goals are met, as the subject of the discussion that takes
 it up again; the audit lead is `issue@agent-skills@audit-axes-beyond-the-design-record`, which
 holds what that discussion must respect. Its cause: the goals carry no measure and fewer details,

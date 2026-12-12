@@ -34,9 +34,9 @@ schedules the design of one. One head of the record stands against the goal:
   ship. The history commands of `milestone@plans@history-commands` are such tools.
 - **A competition no goal ranks**: the commits a branch drops in a shaping can carry the reason an
   approach was dropped, which `goal@design-is-recorded-with-its-arguments` records in the message
-  of its commit. The owner ruled that no ranking is written, judging a case where both goals cannot
-  be met implausible, and that one is drafted if such a case is shown. The goal reviewer found no
-  such case: a reason can always move into a message the shaping keeps.
+  of its commit. On the owner's word, no ranking is written, and one is drafted if such a case is
+  shown; the owner reported judging a case where both goals cannot be met implausible. The goal
+  reviewer found no such case: a reason can always move into a message the shaping keeps.
 - Bearing on it: `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`,
   the skill such an instruction would most likely live in.
 

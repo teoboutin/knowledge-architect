@@ -20,7 +20,7 @@ which waits here for a design discussion.
 **The instance.** W2 of the retrospective workflow file
 2026-12-01-knowledge-architect-version-lockstep-kept-klarch-workflow. A branch added one step to a
 project skill of this repository, at each release to list the crates with no changelog section for
-the version, stated by a design decision the owner approved. The agent-facing-text reviewer judged
+the version, stated by a design decision. The agent-facing-text reviewer judged
 it no instruction about how an agent behaves, as a hard case, since "the rule guards against fixes
 for lapses that are only predicted"; a searcher of the record search graded it the same way. The
 design-conformance reviewer judged it inside the rule, since heads elsewhere argue exceptions for

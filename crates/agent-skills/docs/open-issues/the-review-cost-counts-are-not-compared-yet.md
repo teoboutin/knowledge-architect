@@ -121,8 +121,8 @@ line per branch merged, 12 lines, as each file gives them:
 
 An occasion met and judged none: the work that made the record search read a selection, with the
 seed review as new workflow text, met the trigger's wording, since it adds workflow text and its
-decision weighs the rework of a miss a review catches. It was judged no occasion on the owner's
-word: `design@agent-skills@search-reads-a-selection` turns on the owner's ranking of that rework
+decision weighs the rework of a miss a review catches. It was judged no occasion:
+`design@agent-skills@search-reads-a-selection` turns on the owner's ranking of that rework
 below the cost of reading the whole record at every search, a cost the owner knew, and not on a
 measured review cost, so the comparison was not run.
 
@@ -154,8 +154,8 @@ whole. Repair commits and the owner's corrections were not counted.
 Averages: before 2026-11-15, 1.8 [2.2]; 2026-12-05 and 2026-12-06, 3.0 [3.4].
 
 A second occasion met and judged none: the milestone on review rounds, which cut workflow text to
-lower the decision-record rounds per branch, met the trigger's wording. It was judged no occasion,
-the owner told and taking the default: no shape of that milestone turned on whether the workflow
+lower the decision-record rounds per branch, met the trigger's wording. It was judged no occasion:
+no shape of that milestone turned on whether the workflow
 lowers the cost of a change across branches; its shapes turned on where re-review findings land,
 measured within branches, and the cost it addressed is the one the owner reported.
 

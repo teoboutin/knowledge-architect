@@ -9,8 +9,8 @@ kind: todo
 parallel, and implementation where a plan document carries the design whole for each piece, and
 leaves the partition to each brief. How a plan document partitions work among
 agents dispatched in parallel, in a shared tree or in a worktree each, who commits, and how the
-parts are merged, is decided by no text. The owner suggested that the question could be left to design and
-planning, in a later discussion.
+parts are merged, is decided by no text. The question could be left to design and planning, in a
+later discussion.
 
 ## Details
 
@@ -20,9 +20,9 @@ The owner's report: in another project of the owner's, the code modules were spl
 units across the whole project by agents dispatched in parallel, one per Component, which made no
 commits; the main session committed each part after the agents returned. The owner's motive was
 to save time as well as context. The shape the owner named for a later design: parts carried in worktrees of
-their own, committed there, then rebase-merged. The owner judged that such procedures are decisions
-about how the work is carried, hard to make while carrying a task, so they could be left to the
-design and planning steps.
+their own, committed there, then rebase-merged. Such procedures are decisions about how the work is
+carried, hard to make while carrying a task, so they could be left to the design and planning
+steps.
 
 The facts a design starts from:
 

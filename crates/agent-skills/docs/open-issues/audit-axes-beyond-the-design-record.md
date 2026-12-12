@@ -17,14 +17,13 @@ by hand before the skill existed that no axis has yet adopted.
 
 ### What
 
-The owner's statement of the gap, before the audit skill existed: "the project does not offer a way
-to review a consumer project globally". The owner named such audits **project audits**, apart from
-reviews.
+The owner reported the gap, before the audit skill existed: the project offered no way to review a
+consumer project as a whole. The owner named such audits **project audits**, apart from reviews.
 
 **The audit that was run, as a worked instance.** In the discussion that produced the milestone
-load-bearing-records, the owner proposed "an audit of all decisions recorded in the project against
-the three existing tests of the decision record skill, and also against the locality test you
-proposed", carried "by one or several subagents (maybe one per component)". As run:
+load-bearing-records, the owner proposed an audit of every decision recorded in the project against
+the three entry tests the decision-recording skill then held and against the locality test the
+session had proposed, carried by one or several subagents, possibly one per Component. As run:
 
 - Four read-only subagents, one per group of Components (agent-skills; core; the root; gates and
   xtask, the smallest two together), each read every head of its design homes in full and the code
@@ -33,7 +32,7 @@ proposed", carried "by one or several subagents (maybe one per component)". As r
   wrote a table to a scratch file, not to the conversation: 178 heads in all.
 - Before it ran, the session and the owner fixed pre-commitments: which outcome would show
   over-recording, which would show it rare, and which would show a test wrong. The threshold, one
-  head in five, was the session's proposal, presumed approved.
+  head in five, was the session's.
 - The owner read a sample: every `none` verdict, five random `passes` per group, drawn with a stated
   seed, and passes the owner picked. The owner's disagreements were the valuable output: a head the
   tests admitted and the owner judged unneeded showed a test too permissive, and the test was
@@ -62,7 +61,7 @@ share a subject are given compatible instructions for the verdicts they give.
 
 **An axis on whether the goals are met, and on the evidence of it.** The owner left open whether
 an audit axis judges, over the whole project, whether its goals are met and whether the project
-collects enough evidence of whether they are met, judged that this can never be met mechanically,
+collects enough evidence of whether they are met, reported that this can never be met mechanically,
 and named it, beside a review axis, as the subject of the discussion that takes the question up
 again; the review lead is
 `issue@agent-skills@the-review-does-not-ask-whether-items-are-cited-where-they-bear`.
@@ -139,10 +138,10 @@ the axis on the alignment of an implementation with the design.
 
 **Method.** The method these lessons led to is `design@agent-skills@audit-method`, generic over the
 axes, each axis giving its own dispatch; the design-record axis keeps its bounded groups and its
-calibration sample, per `design@agent-skills@design-record-axis-dispatch`. The owner, when the
-method was first approved for the design-record axis: "it might differ per axis. For now, we are
-only providing one axis, so we can adjust this generic shape later for the others. But I think your
-general shape should hold its ground for the other axis too." Each pass of every axis commits its
+calibration sample, per `design@agent-skills@design-record-axis-dispatch`. The method was first
+written for the design-record axis alone; the owner reported judging that it might differ per axis,
+and that its generic shape should still hold for the other axes, to be adjusted for each when it is
+added. Each pass of every axis commits its
 report as a file the owner rules in, per `design@agent-skills@committed-audit-report`, so a new axis
 owes no decision on an audit report. One lesson stays open here, for each new axis to weigh: the
 owner's reading of a sample of the verdicts, since agents applying a test measure how agents read

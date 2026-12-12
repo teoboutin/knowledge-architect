@@ -102,8 +102,8 @@ protocol decision would change the protocol; two decision-record reviewers accep
 
 ### Why it matters
 
-`rejected@agent-skills@every-losing-thread-recorded` is `live`, with the owner's judgement that the
-filter is "still a little imperfect"; a filter read two ways grows the `rejected` homes unevenly,
+`rejected@agent-skills@every-losing-thread-recorded` is `live`, on a doubt the owner reported, that
+the filter still falls slightly short; a filter read two ways grows the `rejected` homes unevenly,
 against `goal@design-is-recorded-with-its-arguments`.
 
 ### What would close it
