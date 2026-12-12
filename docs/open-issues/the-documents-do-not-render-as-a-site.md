@@ -9,7 +9,7 @@ kind: todo
 project render as one site of that project, each reference rendered as a link to what it names, and
 that a project can host that site when it releases. So the tool that builds the site is one that
 knowledge-architect provides to every target project, not a build of this repository's documents
-alone, on the owner's word. Nothing builds it yet.
+alone. Nothing builds it yet.
 
 ## Details
 

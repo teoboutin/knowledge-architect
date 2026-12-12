@@ -63,8 +63,9 @@ The shapes, per `skill@knowledge-architect-issue-tracking@tripwire-entry`: commi
 branch that change a named path or the guarded head's text, release tags, audit reports of an axis,
 plan documents deleted at their landing, a relocation, a commit whose added lines are exactly the
 lines it removes, counting as none; a horizon in free words stays the reviewer's to count.
-`design@check@tripwire-horizon-unchecked` keeps the line out of the checks on the owner's choice; it
-does not say whether a command that only counts, and judges nothing, is covered.
+`design@check@tripwire-horizon-unchecked` keeps the line out of the checks, which no goal ranks: the
+owner's ranking; it does not say whether a command that only counts, and judges nothing, is
+covered.
 
 ### Why it matters
 

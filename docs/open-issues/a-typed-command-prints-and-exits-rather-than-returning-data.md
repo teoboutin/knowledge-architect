@@ -38,8 +38,8 @@ an intended consumer, until this is done that holds in part: the frontend names 
 outcome also reads printed text, or runs the binary, where it could read a value, against
 `principle@integrated-test-through-public-api`.
 
-The owner wants findings returned in the end, and not only printed, and rests that on the development guidelines rather than on a
-goal of its own. The default shape of `design@agent-skills@default-code-shape` supports it: "the logic pure and its side effects in a
+Findings are to be returned in the end, and not only printed, on the development guidelines rather than on a goal of their
+own. The default shape of `design@agent-skills@default-code-shape` supports it: "the logic pure and its side effects in a
 thin layer that decides nothing a test of the logic should cover", where a command that prints inside its write loop, chooses its
 exit code and ends the process holds side effects in its logic. A guideline is a default, so it ranks the shapes as a default
 does and no goal ranks them.

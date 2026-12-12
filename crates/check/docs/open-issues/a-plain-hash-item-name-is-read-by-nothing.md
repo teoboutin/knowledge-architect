@@ -67,10 +67,11 @@ Two rivals already lost, and a decision bears on the question; a design must ans
   `rejected@check@retired-slug-reference-always-reported`: a backticked `#<id>` is often another
   project's notation, such as an issue number. A check limited to a plan document's own item ids,
   inside that document, does not meet that argument: its set of ids is the plan's own.
-- `design@check@hash-slug-span-read-by-no-lint`, by which no lint reads a backticked `#<id>`, on
-  the owner's choice: the owner judged a slip such as a thread's name written as a backticked
-  `#<slug>` in a plan document very likely caught by review. A design must say whether that
-  judgement also covers the inside case of this entry, or why it does not.
+- `design@check@hash-slug-span-read-by-no-lint`, by which no lint reads a backticked `#<id>`: no
+  lint over a lint that reports the form, which no goal ranks, is the owner's ranking, on a premise
+  the owner reported, that a slip such as a thread's name written as a backticked `#<slug>` in a
+  plan document is very likely caught by review. A design must say whether that premise also
+  covers the inside case of this entry, or why it does not.
 
 Re-entry point: the next change to `design@check@hash-slug-span-read-by-no-lint`, or the owner's
 word. The re-entry point before it, the next change to the head that reported a backticked `#<id>`

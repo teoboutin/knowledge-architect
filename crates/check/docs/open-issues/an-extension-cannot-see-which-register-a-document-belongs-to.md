@@ -7,8 +7,9 @@ kind: todo
 
 The public API gives an extension the documents and their observations, and nothing of the entity
 table or the anchors. An extension that checks issue entries or design homes has to recognise them
-by path shape, and misses every register home the manifest places elsewhere. The owner chose a
-narrow read-only view as the direction, and scheduled no work for it yet.
+by path shape, and misses every register home the manifest places elsewhere. The direction is a
+narrow read-only view over publishing the internals, which no goal ranks: the session's ranking. No
+work is scheduled for it yet.
 
 ## Details
 
@@ -72,10 +73,10 @@ quietly breaks where the manifest says something else. For a project that runs o
 An extension depending on `knowledge-architect-model` is no option: that crate is internal, per
 `design@knowledge-architect@this-repository-s-consumer-interface`.
 
-The direction the owner chose: a narrow read-only view in the `extension` module, borrowing the
-entity table and the anchors, with an owner of a path, the entry at a site, the entries of a
-register, and the resolution of a span; rather than making `Entities` and `Anchors` public as
-they are. It widens what `design@check@an-extension-builds-its-own-model` lists an extension as
+The direction, over making `Entities` and `Anchors` public as they are, which no goal ranks, the
+session's ranking: a narrow read-only view in the `extension` module, borrowing the entity table and
+the anchors, with an owner of a path, the entry at a site, the entries of a register, and the
+resolution of a span. It widens what `design@check@an-extension-builds-its-own-model` lists an extension as
 reading. Its design settles how the view reaches `check` (a new parameter breaks every
 extension; a field of `Inputs` cannot be set by an extension's test, since `Inputs` is
 non-exhaustive and the fields of `Gathered` are private), and whether a

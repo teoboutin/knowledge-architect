@@ -6,9 +6,9 @@ kind: design
 ## Summary
 
 The scan reads each unbound string literal of a Rust file as prose, and the checker's own source is
-exempt by a list of directories compiled into the binary. The owner doubts that anyone would cite
-an entry from a literal, and wants to discuss whether a literal in code should be linted or scanned
-at all. This repository's tree holds no such citation outside the exempt directories, and the
+exempt by a list of directories compiled into the binary. The owner reported doubting that anyone
+would cite an entry from a literal, and asked to discuss whether a literal in code should be linted
+or scanned at all. This repository's tree holds no such citation outside the exempt directories, and the
 record's case for reading them rests on a measurement of thaum, whose citations, on the owner's report,
 name an external specification's rules rather than entries of a record.
 
@@ -33,9 +33,9 @@ directory untracked and run with `cargo klarch check`:
 
 Each is a fixture the test expects, such as a span naming a mock project's anchor, and none is a
 citation of this project's record. The mock projects themselves are not involved: `[walk] exclude`
-keeps them out of the walk. On the owner's word to take the easiest shape to build for now, the
-session excludes that Component's test files from the walk as well, which also leaves the references
-in their comments unchecked.
+keeps them out of the walk. The session excludes that Component's test files from the walk as
+well, per `design@testing@test-files-outside-the-walk`, which also leaves the references in their
+comments unchecked.
 
 **What the record holds for reading them.**
 
@@ -45,7 +45,7 @@ in their comments unchecked.
   cite a rule behind a marker. Both figures were measured in thaum, and neither was taken again for
   this entry.
 
-**What those citations are, on the owner's report.** They cite the rules of the external specification thaum follows, which thaum implements through an extension, and a test that exercises a rule names it in a string literal. There the owner finds reading the literal sensible. For the references knowledge-architect itself allows, to entries of a project's record, the owner finds that it makes little sense. So the measurements above support a citation of an extension's own subject, and support nothing yet about a reference to the record. Whether the scan's reading can tell the two apart, or an extension's citation could be read by that extension alone, is for the discussion.
+**What those citations are, on the owner's report.** They cite the rules of the external specification thaum follows, which thaum implements through an extension, and a test that exercises a rule names it in a string literal. There the owner reported that reading the literal is sensible. For the references knowledge-architect itself allows, to entries of a project's record, the owner reported that it makes little sense. So the measurements above support a citation of an extension's own subject, and support nothing yet about a reference to the record. Whether the scan's reading can tell the two apart, or an extension's citation could be read by that extension alone, is for the discussion.
 
 **What this repository holds.** Searching the Rust files of `gates`, `mutate`, `agent-skills` and
 `xtask`, the published and maintenance code outside the exempt directories, for a backticked span of

@@ -24,8 +24,8 @@ commands that read the model.
 Both read the model and run no check, so the milestone places them in its `query` Component. Neither
 is designed: which keywords, which measure of closeness, and which axis's lists, are open.
 
-A search of the entries bears on the record search: the owner expected such a search to reduce
-further the risk of relying on searches and reviewers, and it may replace or narrow the seed
+A search of the entries bears on the record search: the owner reported expecting such a search to
+reduce further the risk of relying on searches and reviewers, and it may replace or narrow the seed
 review's reading of every title, per `design@agent-skills@seed-review`. That is a design decision of
 its own, which reopens that head.
 

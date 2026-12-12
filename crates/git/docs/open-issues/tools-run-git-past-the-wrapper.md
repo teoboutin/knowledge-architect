@@ -65,5 +65,6 @@ The public interface of the library carries what these sites need, each addition
 the design heads of `register@git@design`; each site either moves onto it or is left with the
 reason it stays, in a comment at the site; and the two items above are renamed, moved out of
 the library's interface, or kept with the argument that they fit
-`principle@an-operation-in-git-s-terms-is-the-library-s`, as their design decides: the owner ruled that an item shaped for its first caller, `component_dir` and `CRATE_DIR`
-among them, knows nothing of a project's documents.
+`principle@an-operation-in-git-s-terms-is-the-library-s`, as their design decides: an item shaped
+for its first caller, `component_dir` and `CRATE_DIR` among them, knows nothing of a project's
+documents, per `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`.

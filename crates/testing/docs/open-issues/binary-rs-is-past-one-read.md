@@ -33,9 +33,9 @@ found stale or missing are repaired", which argues it.
 
 A later instance: the commit "[model] A plan document's directory holds its transcripts and its
 search files numbered, one per design discussion and per design audit" changed the file's code,
-and its branch weighed the size signal against no signal against a split, on the owner's direction
-that work built before its spec takes in correctness changes only. The weighing passes to the next
-work that changes the file's code after it.
+and its branch weighed the size signal against no signal against a split: that work, built before
+its spec, took in correctness changes only, over taking in a split, which no goal ranks: the owner's
+ranking. The weighing passes to the next work that changes the file's code after it.
 
 A later instance: the commit "[testing] Each test over a mock owns its copy, and the scratch
 directories that `testing` makes in the temporary directory go when its tests end" changed the

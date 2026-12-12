@@ -6,9 +6,9 @@ kind: todo
 ## Summary
 
 The agent-skills crate holds two things: the build passes that turn a source tree of agent text
-into the files a binary embeds and installs, and this project's own skills. The owner is
-interested in reusing the first in other projects, and thinks the crate could later be split into
-a skill-bundling utility and the skills themselves.
+into the files a binary embeds and installs, and this project's own skills. The owner reported an
+interest in reusing the first in other projects, and that the crate could later be split into a
+skill-bundling utility and the skills themselves.
 
 ## Details
 
@@ -16,7 +16,7 @@ a skill-bundling utility and the skills themselves.
 
 This project delivers its agent text through a binary of a pinned version, which writes the text
 into a project and checks the installed copies against the text it ships, line endings apart, per
-`design@knowledge-architect@binary-bundles-workflow`. The owner observes that the usual harness
+`design@knowledge-architect@binary-bundles-workflow`. The owner reported that the usual harness
 plugin marketplaces do not offer this. It is the delivery that text telling an agent how to use a
 tool needs, since that text must match the version the project pins. Any project that ships a tool
 together with the skills that describe it has the same need.
@@ -64,7 +64,7 @@ interface, gains it.
 ### Why it matters
 
 A project that wants to ship its own skills with a pinned version has to copy these passes, and the
-copy then drifts from this one. The owner is interested in reusing this capability in other
+copy then drifts from this one. The owner reported an interest in reusing this capability in other
 projects. No
 decision of this project is strained by the split. `goal@generic-tools-and-procedures-are-shipped`
 has knowledge-architect ship the generic part of a tool once knowledge-architect's owner takes it
@@ -98,17 +98,18 @@ built, so these are leads for this work's own design session:
 - The owner's lead, at the slice that moved the installed-file check to the last phase, for a later session to discuss:
   the model, and perhaps the checks, of the content and the structure of an agent skill may belong in a small crate of
   their own, which both `model` and `bundle` depend on. The three tests of `path@model@src/shipped_set.rs` and the family
-  `agents` of `path@check@src/check/agents.rs` stay where they are until then. The owner's argument for that discussion: the
-  comparison of the installed files bears on a consumer at a version bump alone, and is nearly never unmet in practice, so it has no need to run early.
+  `agents` of `path@check@src/check/agents.rs` stay where they are until then. The argument for that discussion: the
+  comparison of the installed files bears on a consumer at a version bump alone, and the owner reported that it is nearly
+  never unmet in practice, so it has no need to run early.
 - The level `entries` of `[walk.citation-free]` reads an installed copy for its references, per
   `design@check@installed-copies-read-at-the-level-entries`, and so is the check that a bundling
   crate would reuse on the text it builds for another project. A premise this work's design
   discussion weighs: the owner reported, in the design discussion of the per-crate changelogs, a
   shape where a project bundles a skill that only its
   consumers use, such as the usage instructions of a command-line tool it ships, and does not use
-  the tool itself, so it holds no installed copy for the level `entries` to read. The owner's
-  judgement of expected use, open to challenge: such a project should install the skill locally
-  anyway, since its tests would likely have agents use the tool under the skill's guidance.
-- On the owner's word in that discussion, what the Component is for is written when it is created.
-  A Component states no goal: that is the statement of the head that argues its existence, written
-  in the root's design home with the Component.
+  the tool itself, so it holds no installed copy for the level `entries` to read. The owner
+  reported a judgement of expected use, open to challenge: such a project should install the skill
+  locally anyway, since its tests would likely have agents use the tool under the skill's guidance.
+- What the Component is for is written when it is created: a Component states no goal; that is the
+  statement of the head that argues its existence, written in the root's design home with the
+  Component.

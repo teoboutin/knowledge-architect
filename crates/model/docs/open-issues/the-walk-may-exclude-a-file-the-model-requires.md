@@ -11,8 +11,9 @@ a root CLAUDE.md outside the walk, by `check` in `path@model@src/tree.rs`, with 
 repair of each cause that holds, "remove the row of [walk] that keeps it out" for a walk row and
 "change the table of the extension that generates it, so that it generates another file" for an
 extension's generated list, and beside them "where the project runs no agent under the `claude`
-harness, declare `harness = []` in [agents]". The owner's direction: the walk does not allow
-excluding a file the model requires.
+harness, declare `harness = []` in [agents]". The direction: the walk does not allow excluding a
+file the model requires, since a model built without it lacks what it defines, as "Why it matters"
+says.
 
 ## Details
 
@@ -20,7 +21,7 @@ excluding a file the model requires.
 
 - The one case reported today, in phase 2: "the root CLAUDE.md is outside the walk, so the model lacks what it defines and its import of the installed primer cannot be read", raised in `check` of `tree` when the root CLAUDE.md is
   present and the walk does not read it.
-- The rule the owner gave: a row of `[walk]` that keeps out a file the model requires is refused.
+- The rule to build: a row of `[walk]` that keeps out a file the model requires is refused.
   Under the `claude` harness the root CLAUDE.md is one such file. The manifest,
   knowledge-architect.toml, is another, under the same direction: a `skip-files` row may name it,
   as the reproduction of
