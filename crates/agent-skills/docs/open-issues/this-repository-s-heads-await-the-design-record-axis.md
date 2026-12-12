@@ -159,7 +159,10 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
 The owner reported the plan to prune before that pass, on a branch of its own after the change that
 reframed the entry tests lands: agents read every head and every `rejected` entry against the entry
 tests and the recording tests alone, in two passes, each entry read once in each, independently; an
-entry both passes find failing every test is removed, and the others are examined with the owner.
+entry both passes find failing every test is removed, and the others are examined with the owner,
+with the entries the owner rules on under
+`design@agent-skills@session-removes-an-entry-that-fails-its-tests`: one that carries a ranking or a
+report of the owner, and a `rejected` entry whose only question is test 3's doubt.
 The pass then reads fewer entries for the other defects, the wording and the splitting of heads.
 
 ### Why it matters

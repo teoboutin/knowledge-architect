@@ -599,7 +599,7 @@ the moment it is needed.
 The rival that keeps the whole section in the primer, read again before recording,
 `rejected@agent-skills@head-rules-whole-in-primer`, delivers the rules at the act only through a
 reread the session may skip. The rival that makes the whole section one fragment hosted by the
-primer and by every writer and judge, keeps in
+primer and by every writer and judge, `rejected@agent-skills@head-rules-one-fragment`, keeps in
 every session's primer the shape rules no act there applies, measured with `wc -w` over
 head-shape.md but its `%%` lines, the cost `design@agent-skills@context-cost-of-agent-text` counts.
 The rules in the decision-recording skill alone, `rejected@agent-skills@head-rules-in-decision-recording`,

@@ -64,7 +64,8 @@ the owner to confirm most decisions. The design this decision did not keep:
 Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reversal
 would make a statement of a Component's purpose head false, or need a new one, or would make
 another Component or an intended consumer adapt: lose something it could do, or have to decide
-something, such as how to act on a new kind of thing. A reversal whose every edit follows from the
+something, such as how to act on a new kind of thing; or would give one a new kind of thing to rely
+on. A reversal whose every edit follows from the
 change alone, a mechanical migration, and one that keeps every capability and leaves nothing to
 decide, a change of surface, admit nothing. The words are those of the bounded test, which the two
 tests share, per `design@agent-skills@bounded-path-in-design`.
@@ -189,7 +190,7 @@ records every rival name of a command, a crate or a kind.
 
 The design this decision did not keep: `rejected@agent-skills@every-losing-thread-recorded`.
 
-### A head that passes no entry test, and a `rejected` entry that passes no recording test, are removed by the session and reported, unless the owner's ranking, report or doubt keeps it `##session-removes-an-entry-that-fails-its-tests`
+### A head that passes no entry test, and a `rejected` entry that passes no recording test, are removed by the session and reported, but one that carries the owner's ranking or report, or whose only question is test 3's doubt, which the owner rules `##session-removes-an-entry-that-fails-its-tests`
 
 Any session that judges a head or a `rejected` entry against the tests of
 `design@agent-skills@a-head-is-owed-by-an-entry-test` or of
@@ -199,15 +200,17 @@ listed in the turn's "Decided" section, or in an audit's report grouped by the t
 owner rules a removal of an entry that carries a ranking or a report it attributes to the owner,
 which `design@agent-skills@existing-heads-on-touch` gives the owner for any change that would relax
 or turn one, and a removal of a `rejected` entry where the question is only whether the doubt of
-the last recording test still holds, a weight the owner gives, as
-`design@agent-skills@session-removes-an-excluded-tripwire` keeps a removal on the doubt's weight
-alone for tripwires.
+the last recording test still holds.
 
-`goal@the-owner-decides` gives the agents what the goals, the record and the sources settle, each
-decision reaching the owner, who can contest it; whether an entry passes a test is read from the
-rules and the entry, and a removal is undone by a commit. The nearest rival keeps every such removal
-for the owner's word. It adds only a wait for a word on what the reported list already shows, and
-its one argument in the record was a default the owner approved, which grounds no head.
+The nearest rival keeps every such removal on the owner's list. Both shapes meet
+`goal@the-owner-decides`, under which each decision of the agents reaches the owner, who can
+contest it, and a removal is undone by a commit. The session's removal over the owner's list: the
+session ranked the owner's reading of every removal, one at a time, above the risk that a removal on
+a misread test goes uncontested, which `tripwire@agent-skills@removal-restored-by-a-later-change`
+watches, which no goal ranks. The removal of a `rejected` entry whose only question is test 3's
+doubt stays the owner's, the session's ranking too: whether the design kept will meet every goal is
+a judgement of what is plausible, which the owner gives as readily as the session. The same choice
+for tripwires is `design@agent-skills@session-removes-an-excluded-tripwire`.
 
 ### A thread is a candidate when a shape lost to an argument, whatever its state `##losing-shape-test`
 

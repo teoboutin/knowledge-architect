@@ -352,7 +352,8 @@ branch and listed in the report by the test it fails: a head or a `rejected` ent
 `design@agent-skills@session-removes-an-entry-that-fails-its-tests`, and a tripwire the
 standard or its lifecycle removes, per `design@agent-skills@session-removes-an-excluded-tripwire`. A
 change that relaxes or turns a ranking or a report a head attributes to the owner, per
-`design@agent-skills@ruling-read-by-its-direction`, the removals that head leaves to the owner, an
+`design@agent-skills@ruling-read-by-its-direction`, the removals
+`design@agent-skills@session-removes-an-entry-that-fails-its-tests` leaves to the owner, an
 intent of the owner cited as a
 ground, drafted as a goal where it states a purpose, a scope or a ranking, which side of a
 contradiction wins where no design head, goal or source settles it, a verdict where a rule reads two
