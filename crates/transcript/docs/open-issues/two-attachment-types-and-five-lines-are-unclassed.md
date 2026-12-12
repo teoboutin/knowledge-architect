@@ -22,6 +22,14 @@ Run on 2026-12-12, `cargo klarch transcript list` read 3779 files, harness versi
   `agent-a89d7ca2de47a71ea.jsonl` of the same session;
 - `unlabelled lines: 5`, which the header does not locate.
 
+The keys of the two lines named above, each read with a `python3 -I` script, harness version
+2.1.337 on both:
+
+- `agent_ask_notice`: `lines`, a list of text, there a notice that a subagent waits for a
+  permission, and `open`, a list of tool-use ids;
+- `critical_system_reminder`: `content`, a text, there a notice of the time that passed between a
+  tool call and its result, and `onlyAsSystemMessage`, `true`.
+
 `KNOWN_ATTACHMENT_TYPES` in `path@transcript@src/inventory.rs` holds the classed values. Not
 established: what each new value carries, whether a session reading the transcript needs it, and
 where the five unlabelled lines are; `cargo x transcript-kinds` counts the line kinds of every
