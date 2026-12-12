@@ -1,8 +1,10 @@
 **Generated — do not edit.** `cargo klarch index`
 
-2 entries
+4 entries
 
 | kind | title |
 | --- | --- |
 | defect | [Outside Unix a gates run refuses no pipe, and on a Windows console a cut character can lose the live echo](no-pipe-is-refused-outside-unix.md) |
+| design | [The distillers of the gates' output are read against cargo's and libtest's output formats, in the module that holds the gate list](the-distillers-are-read-against-cargo-s-output-beside-the-gate-list.md) |
+| todo | [No end-to-end test runs a failing command gate under `--full`](no-end-to-end-test-runs-a-command-gate-under-full.md) |
 | todo | [Three tests of the spawn helper start `sh` and `true`, which a Windows machine without Git's programs lacks](three-tests-of-the-spawn-helper-start-unix-programs.md) |
