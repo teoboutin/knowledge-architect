@@ -1415,7 +1415,18 @@ fn titled_graph() -> Graph {
         (
             "docs/open-issues/by-its-point.md",
             "---\nkind: design\n---\n# By its point\n\n## Details\n\nx\n\n\
-             The issue waits. Its re-entry point is the next change\nof the parser.\n",
+             The issue waits. Its Re-entry point is the next change\nof the parser.\n",
+        ),
+        (
+            "docs/open-issues/by-a-later-label.md",
+            "---\nkind: design\n---\n# By a later label\n\n## Summary\n\n\
+             A summary that names a re-entry point in passing.\n\n## Details\n\n\
+             Re-entry point: the next\nrelease.\n",
+        ),
+        (
+            "docs/open-issues/by-a-bold-label.md",
+            "---\nkind: design\n---\n# By a bold label\n\n## Details\n\nx\n\n\
+             **Re-entry point:** the next pass.\n",
         ),
         ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n"),
     ]);
@@ -1424,8 +1435,9 @@ fn titled_graph() -> Graph {
 
 /// The claim: the listing gives each entry's title; an issue's trigger, a wrapped line opening
 /// `#<id>` kept in it, and its re-entry point from either subsection, in any case, or else from
-/// the first paragraph that names one, `Re-entry point:`, `The re-entry point:`,
-/// `**The re-entry point**:` or `Its re-entry point is` within a paragraph, each paragraph ending
+/// a paragraph: one that opens with a label, `Re-entry point:`, `The re-entry point:` or
+/// `**The re-entry point**:`, the label dropped, or else the first that names one in any case, as
+/// `Its Re-entry point is` within a paragraph does, each paragraph ending
 /// at a heading; a heading in a fenced block read as none; and a tripwire's firing clause up to its
 /// next bold label, each its lines joined. Mutations checked, each caught: in `marked`,
 /// `} else if is_atx_heading(l) {` made `} else if l.starts_with('#') {`, which cuts the trigger at
@@ -1433,7 +1445,10 @@ fn titled_graph() -> Graph {
 /// heading as the re-entry point; in `line`, `.or_else(|| re_entry_paragraph(body))` removed;
 /// `RE_ENTRY` made `["Re-entry point"]`, which misses the short subsection; in
 /// `re_entry_paragraph`, `p.replace("**", "").to_lowercase()` made `p.clone()`, which misses
-/// the three other forms; in `paragraphs`, `if kind == Kind::Prose && !l.trim().is_empty() {` made
+/// the phrase in another case; in `label_dropped`, `.or_else(|| after.strip_prefix("**:"))`
+/// removed, which keeps `**The re-entry point**:`; `RE_ENTRY_LABELS` made `["Re-entry point"]`,
+/// which keeps `The re-entry point:`; in `paragraphs`,
+/// `if kind == Kind::Prose && !l.trim().is_empty() {` made
 /// `if kind != Kind::Fenced && !l.trim().is_empty() {`, which runs a paragraph on past its
 /// heading; and in `firing_clause`, `|| (n > 0 && opens_a_bold_label(l))` removed, which takes the
 /// response and the horizon into the firing clause.
@@ -1464,18 +1479,16 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
     );
     assert_eq!(
         listed("issue@a-project@by-the-point"),
-        "- issue@a-project@by-the-point  By the point\n  Re-entry point: The re-entry point: a \
-         discussion.\n"
+        "- issue@a-project@by-the-point  By the point\n  Re-entry point: a discussion.\n"
     );
     assert_eq!(
         listed("issue@a-project@by-a-bold-point"),
-        "- issue@a-project@by-a-bold-point  By a bold point\n  Re-entry point: **The re-entry \
-         point**: the next audit.\n"
+        "- issue@a-project@by-a-bold-point  By a bold point\n  Re-entry point: the next audit.\n"
     );
     assert_eq!(
         listed("issue@a-project@by-its-point"),
         "- issue@a-project@by-its-point  By its point\n  Re-entry point: The issue waits. Its \
-         re-entry point is the next change of the parser.\n"
+         Re-entry point is the next change of the parser.\n"
     );
     assert_eq!(
         listed("tripwire@a-project@a-wire"),
@@ -1485,6 +1498,34 @@ fn the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firi
     assert_eq!(
         listed("design@a-project@a-head"),
         "- design@a-project@a-head  A head\n"
+    );
+}
+
+/// The claim: where an issue states its re-entry point in a paragraph that opens with its label,
+/// the listing gives that paragraph, though an earlier paragraph names a re-entry point in
+/// passing; and it drops the label bold too, `**Re-entry point:**`. Mutations checked, each caught:
+/// in `re_entry_paragraph`, `found.iter().find_map(|p| label_dropped(p))` made `None::<&str>`,
+/// which takes the summary that names the phrase in passing; and in `label_dropped`,
+/// `.strip_prefix(":**")` made `.strip_prefix(":**X")`, which keeps the bold label.
+#[test]
+fn the_title_listing_prefers_a_labelled_re_entry_paragraph_and_drops_a_bold_label() {
+    let g = titled_graph();
+    let listed = |reference: &str| -> String {
+        let entry = g
+            .entries
+            .iter()
+            .find(|e| e.reference() == reference)
+            .expect("the entry");
+        super::titles::line(entry)
+    };
+    assert_eq!(
+        listed("issue@a-project@by-a-later-label"),
+        "- issue@a-project@by-a-later-label  By a later label\n  Re-entry point: the next \
+         release.\n"
+    );
+    assert_eq!(
+        listed("issue@a-project@by-a-bold-label"),
+        "- issue@a-project@by-a-bold-label  By a bold label\n  Re-entry point: the next pass.\n"
     );
 }
 
