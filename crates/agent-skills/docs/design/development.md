@@ -30,7 +30,8 @@ cover; the logic tested without the side effects; and an integrated test that dr
 tests through its public API, as a dependent would, per
 `principle@integrated-test-through-public-api`. It is a fragment,
 `path@agent-skills@fragments/default-code-shape.md`, hosted by the development skill and the
-code-shape reviewer, so the reviewer applies the standard it reads. A departure the review reports in
+code-shape reviewer, per `design@agent-skills@shared-text-fragment`, so the reviewer applies the
+standard it reads. A departure the review reports in
 code a change writes is restructured or argued in a comment at the code; which lines the shape
 binds is `design@agent-skills@shape-binds-the-lines-a-change-writes`.
 
@@ -276,6 +277,12 @@ one pass, and no number of lines is a signal. A split is a move before the work,
 `design@agent-skills@splits-planned-before-work` says, keeping each item's reach as
 `design@agent-skills@split-reach-rule` says. The fragment's hosts are the development skill,
 `agent@knowledge-architect-code-shape-reviewer` and `agent@knowledge-architect-code-split-scout`, per `design@agent-skills@shared-text-fragment`.
+The guidelines are a fragment apart from `design@agent-skills@default-code-shape`, at the cost of one
+more fragment, because the scout applies them and none of the default shape's test rules. The scout
+hosting the whole default shape would load those rules into every run of it, the cost
+`design@agent-skills@context-cost-of-agent-text` counts, under a host rule narrowed to admit it,
+which weakens the rule for every fragment; and the scout reading the default shape by a pointer
+loses to the argument of `design@agent-skills@shared-text-fragment`.
 
 `goal@projects-are-split-into-modular-units` names the code of one part among the layers where a
 split matters, and makes one purpose per unit a direction, not a rule a unit fails alone: so these are

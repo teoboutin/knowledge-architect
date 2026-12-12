@@ -80,7 +80,11 @@ pass, with the grammar a fragment follows, is `render_fragments` of
 `path@agent-skills@src/render.rs`. A text is a host only where its act applies the whole fragment,
 but the planning skill and the skill that carries bounded work for the first fragment of the
 tripwire standard, the one exception
-`design@agent-skills@tripwire-admission-test` argues, and `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` holds the list, which its tests read.
+`design@agent-skills@tripwire-admission-test` argues. `FRAGMENT_HOSTS` in
+`path@agent-skills@src/lib.rs` holds each fragment's hosts, which its tests read, and who decides
+them is `design@agent-skills@host-lists-are-the-session-s`. Where a head decides a fragment's
+content, it says why that block is a fragment and cites this head; any other fragment is one by
+this rule alone.
 
 Two activities that need the same block have three ways to receive it: the block written in each
 text, a pointer to one home, or a fragment. Written twice, it drifts, as
@@ -98,50 +102,12 @@ whole. What a fragment costs is counted by the host rule: a host loads the whole
 whose act applies only part of it is no host, per
 `design@agent-skills@context-cost-of-agent-text`. One file copied by the build also
 leaves no two statements of a standard to contradict, per
-`design@agent-skills@no-two-installed-instructions-contradict`. The fragments today are the tripwire
-standard, in two fragments, its four conditions of admission and the rest, per
-`design@agent-skills@tripwire-admission-test`, and its lifecycle, the rules on design heads, five fragments by act, per
-`design@agent-skills@one-home-for-head-rules`, the admission standard, per
-`design@agent-skills@admission-rules-home`, the retrospective's file format and kinds of defect, the
-decision-recording skill's rules on the Component, rejected designs, the deliberation and a
-reversal, the audit's outcomes, the rule that a skill is self-sufficient, and the trigger test; the
-goal standard, per `design@agent-skills@goal-standard-rules`, hosted by the goal-setting skill and
-the goal reviewer; and one rule written as a fragment from the start, the size cost of agent-facing
-text, per `design@agent-skills@context-cost-of-agent-text`; the default shape of code, per
-`design@agent-skills@default-code-shape`; the module guidelines, per
-`design@agent-skills@module-split-guidelines`, hosted by the development skill, the code-shape
-reviewer and the code-split scout; the rule on a split's reach, per
-`design@agent-skills@split-reach-rule`, hosted by the development skill and the code-shape reviewer;
-the rule on when a subject of a design home splits; the warning that a shallow history miscounts a
-tripwire's horizon; three blocks the planning and the plan-execution skills apply whole, per
-`design@agent-skills@plan-carried-out-by-a-skill-of-its-own`: the terms of a plan document, the
-rules of its layout the work meets, and the splits and the heads the work needs; and two blocks on
-Components, per
-`design@agent-skills@component-skill-delivery`: the occasion of a Component's creation or split,
-hosted by the design skill, the development skill and the code-split scout, and how to split, the
-load of the component-creation skill with the signals of a wrong cut, hosted by the two skills
-alone; and the steps of the record search that every occasion shares, hosted by the design, the
-plan-execution and the retrospective-intake skills, per
-`design@agent-skills@search-steps-in-a-fragment`. The occasion is a fragment because the design skill, the development skill and the scout
-apply it whole. How to split is a fragment of its own, at the cost of one more fragment,
-since a fragment named for when to split holds no content on how to split. Its two rivals each leave
-content on how to split in the fragment on when to split: the session's default, the scout dropped
-from the fragment's hosts, and the scout kept a host of the whole, which besides loads into every
-run of it two sentences no act of it applies, the cost
-`design@agent-skills@context-cost-of-agent-text` counts, and which its own text overrides. The
-module guidelines are a fragment of their own, at the cost of one more fragment, because the scout
-applies them and none of the default shape's test rules: the scout hosting the whole default shape
-would load those rules into every run of it, the same cost, under a host rule narrowed to admit it,
-which weakens the rule for every fragment; and the scout reading the default shape by a pointer
-loses to this head's argument. Who decides each fragment's host list is
-`design@agent-skills@host-lists-are-the-session-s`; the admission standard's four fragments follow
-from its split by subsection, under the host rule. The expectations are a fragment too, hosted by
-the four texts that apply them, per `design@agent-skills@expectation-set-bounds-scope`: a pointer to
-the retrospective's section would reach every skill's set as well, so the reader loads them all
-either way, and the fragment removes the pointer's cost, the one the primer's section on where
-knowledge goes names. The snippet pass cannot carry prose: it runs last, so a snippet keeps its
-`%%` lines and its placeholders, and every snippet but the CI workflow is written into a new project
-by `klarch init --rust`, per `design@create@init-writes-no-ci-workflow`. A harness hook delivering
+`design@agent-skills@no-two-installed-instructions-contradict`.
+
+Two other rivals of the delivery lose. A snippet cannot carry prose: the snippet pass runs last, so
+a snippet keeps its `%%` lines and its placeholders, and every snippet but the CI workflow is
+written into a new project by `klarch init --rust`, per `design@create@init-writes-no-ci-workflow`.
+A harness hook delivering
 pointed sections was defeated on its making the shipped workflow depend on a hook one harness runs,
 which an environment of another harness lacks; since `goal@serves-one-kind-of-project` asks every
 target project's agents to run under the `claude` harness, that defeat is to be argued again, per

@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-119 entries
+118 entries
 
 | kind | title |
 | --- | --- |
@@ -17,7 +17,6 @@
 | deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
-| deferred | [The head on a shared text fragment bundles its members, an older debt](the-shared-text-fragment-head-bundles-its-members.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
 | design | [A conforming edit that writes a new argument has no grounding an agent carrying it can run](a-conforming-edit-that-writes-an-argument-has-no-stated-grounding.md) |
 | design | [An acceptance criterion admitted without condition 2 can have its evidence in no record at the leaving](a-criterion-admitted-without-condition-two-can-have-no-record-at-the-leaving.md) |

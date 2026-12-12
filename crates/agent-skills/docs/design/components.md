@@ -21,7 +21,12 @@ split cut in the wrong place and the rule that a creation or a split is a design
 design skill and the development skill host both, the two activities in which the first two moments
 are met; the scout hosts the occasion alone, since it reports signals and places no work, and reads
 the skill's criteria and signals against a split by their references, per
-`design@agent-skills@shared-text-fragment`. The setup skill points to the skill for the criteria and
+`design@agent-skills@shared-text-fragment`. How to split is a fragment apart from the occasion, at
+the cost of one more fragment, since a fragment named for when to split holds no content on how to
+split. Its two rivals each leave content on how to split in the fragment on when to split: the
+scout dropped from that fragment's hosts, and the scout kept a host of the whole, which besides
+loads into every run of it two sentences no act of it applies, the cost
+`design@agent-skills@context-cost-of-agent-text` counts, and which its own text overrides. The setup skill points to the skill for the criteria and
 the naming. A split the discussion decides is planned before the work, per
 `design@agent-skills@splits-planned-before-work`.
 
