@@ -207,7 +207,8 @@ and the history commands among them: `check`, `model`, `query`, `transcript`, `c
 path and by exact version, per
 `design@knowledge-architect@version-lockstep`, and ask git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`; `cli` depends on it the same way,
-for the crate's directory and package name, which it compiles in, and `gates` for the clean tree, per
+for the crate's directory and package name, which it compiles in, and for the questions its own
+commands ask git, as `top_level`, and `gates` for the clean tree, per
 `design@knowledge-architect@gates-asks-git-through-the-git-library`, its rebase gate running git as a gate's command, which
 `issue@git@tools-run-git-past-the-wrapper` lists. The crate's interface changes for reasons of its
 own: a git question or a git version that another tool needs and the checker does not, as the
