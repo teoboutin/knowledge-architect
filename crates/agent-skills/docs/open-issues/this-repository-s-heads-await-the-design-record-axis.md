@@ -103,6 +103,19 @@ before this one:
 - `design@agent-skills@documentation-lints-recommended-on-other-published-crates`, split in pull
   request 118: its pass of any test is not argued; plausibly test 1.
 
+Three entries rest on a measurement whose re-take is a fresh read-only audit or subagent, a
+procedure a session carries out rather than a command a reader runs on the corpus it names, which
+the rule on what a head stands on asks of a measurement. Each needs what
+`design@agent-skills@title-states-the-rule` gives its count: the record that keeps the readings,
+named, or the figure moved to the message of the commit that took it:
+
+- `design@agent-skills@one-home-for-head-rules`, two measurements: the inventory of the texts that
+  restate parts of the decision-recording skill at commit eee5176f, and the survey of the moments of
+  the installed text that apply a rule on heads with only the primer loaded;
+- `rejected@agent-skills@directive-restated-everywhere`, the same inventory;
+- `rejected@agent-skills@head-cites-every-owner-ruling`, the share of the owner's citations that are
+  an approval.
+
 The older debt of one head that the transcript review of slice 2 of the milestone of the consumer
 interface found, which that slice's repairs touched by attributing its assumption alone:
 
