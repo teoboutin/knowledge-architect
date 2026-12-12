@@ -120,5 +120,5 @@
 | todo | [The head on the roadmap's order names two edits that need no word, where the planning skill names three](the-roadmap-head-names-two-edits-where-the-skill-names-three.md) |
 | todo | [The setup asks no question on the actions a project reserves to its owner, so a project states none until a session stops short](the-setup-asks-no-action-the-project-reserves-to-its-owner.md) |
 | todo | [The workflow shapes no branch's work for a person's review](the-workflow-shapes-no-branch-s-work-for-review.md) |
-| todo | [This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, the older debts named here, and the `rejected` entries on entry test 1 named here](this-repository-s-heads-await-the-design-record-axis.md) |
+| todo | [This repository's design heads await a pass of the design-record axis: those that rest on the removed fourth entry test or cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here](this-repository-s-heads-await-the-design-record-axis.md) |
 | todo | [What a project audit puts on the owner's list, narrowed to the closed list, on one branch](what-the-audit-sends-the-owner-on-one-branch.md) |

@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# This repository's design heads await a pass of the design-record axis: those that cite the owner's words, under the rule on what a head stands on, the older debts named here, and the `rejected` entries on entry test 1 named here
+# This repository's design heads await a pass of the design-record axis: those that rest on the removed fourth entry test or cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here
 
 ## Summary
 
@@ -9,8 +9,8 @@ The rule on what a design head stands on now reads an approval as no ground, a p
 choice in its weak form, and an intent as a goal to draft only where it states a purpose, a scope or
 a ranking; and a head that cites a goal states, in one sentence beside the reference, the constraint
 it derives from that goal. This repository pins the checker it builds, so no pin move opens the
-audit that re-grounds its heads: several still name the owner's intent, or the removed fourth entry
-test, as their ground, and many cite a goal with no constraint stated beside the reference. The
+audit that re-grounds its heads: some still name the removed fourth entry test as their ground,
+and many cite a goal with no constraint stated beside the reference. The
 same pass judges the older debts of the heads named here, which the change that found each read and
 did not touch, so it owes them nothing; and the `rejected` entries that
 earned their place by entry test 1 on an interface between crates that the rule of the consumer
@@ -21,11 +21,9 @@ interface makes internal.
 ### What
 
 The changelog's Migration entry sends a consuming project to
-`skill@knowledge-architect-project-audit@design-record-axis`. This repository's heads that cite the
-owner's intent as their ground include `design@agent-skills@no-untested-snippet-is-authority`,
-whose ranking was confirmed under the removed entry test, and a head of
-`path@model@docs/design/anchors.md` whose ground reads "the owner's intent"; a search for "the owner's intent" and "on the
-owner's word" over the design homes lists the rest. The heads that cite a goal are listed by
+`skill@knowledge-architect-project-audit@design-record-axis`. The attributions of the owner in the
+heads, the `rejected` entries, the tripwires and the issue entries are brought to the rule already,
+by the branch that closed the issue on them. The heads that cite a goal are listed by
 `cargo klarch show` on each goal of `register@goal`; a head that a change of
 this repository touched since the rule was written states the constraint already, and the others
 do not.
@@ -191,13 +189,10 @@ against
 
 ### What would close it
 
-A pass of the design-record axis over this repository, its outcomes applied: each head re-grounded
-on its argument, a fork's choice in its weak form, each intent of the three kinds put on the owner
-list as a goal to draft, each standing head that cites a goal stating its constraint beside the
-reference, each title judged by `design@agent-skills@title-misleads-bar`, and each head and
-`rejected` entry that still holds an older attribution converted to the form `skill@knowledge-architect-decision-recording@head-shape`
-gives: an argument or an approval named with no source, and a fork's choice as the ranking it made,
-with that ranking's source; and each older debt the What lists judged, the five split heads against the entry tests included, and repaired where the pass
+A pass of the design-record axis over this repository, its outcomes applied: each head that rests
+on the removed fourth entry test re-grounded on its argument, each standing head that cites a goal
+stating its constraint beside the reference, each title judged by
+`design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the five split heads against the entry tests included, and repaired where the pass
 finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed
 test, kept where another recording test admits it, and otherwise removed with the citation of each
 head that cites it.
