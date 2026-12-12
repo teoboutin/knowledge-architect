@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-122 entries
+121 entries
 
 | kind | title |
 | --- | --- |
@@ -19,7 +19,6 @@
 | deferred | [The cross-check pick of the head on one run per audit pass names no rival](the-cross-check-pick-of-one-run-pass-names-no-rival.md) |
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
 | deferred | [The head on a shared text fragment bundles its members, an older debt](the-shared-text-fragment-head-bundles-its-members.md) |
-| deferred | [The head on reading a goal in three layers bundles the rule on a goal's reach](the-three-layers-head-bundles-the-rule-on-reach.md) |
 | deferred | [The head on a title that states the rule rests on a measurement no reader can run](the-title-states-the-rule-head-holds-an-unrunnable-measurement.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
 | design | [A conforming edit that writes a new argument has no grounding an agent carrying it can run](a-conforming-edit-that-writes-an-argument-has-no-stated-grounding.md) |
