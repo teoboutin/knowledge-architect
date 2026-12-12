@@ -18,7 +18,9 @@ because the test modules point at decisions and paths for real, and those pointe
 a rule, a finding message interpolates the number it names, and a narrower rule would cost an
 attribute lookup to protect a class with zero members. This command, run at the root, prints each
 line of the tool's source outside its `#[cfg(test)]` items and modules that holds a string literal
-with a reference-shaped span, and prints none:
+with a reference-shaped span, and prints none. It skips a span that holds a placeholder in angle
+brackets before its end, as a repair text's illustration does: such a span is no reference
+candidate, per `design@model@at-span-candidate-rule`, so it cites no rule:
 
 ```sh
 find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool,history}/src -name '*.rs' | sort | perl -e '
@@ -31,7 +33,7 @@ for my $f (@files) { next if grep { $f eq $_ || index($f, s{\.rs$}{/}r) == 0 } k
     if (/^\s*#\[cfg\(test\)\]/) { ($skip, $depth, $open) = (1, 0, 0); next }
     if ($skip) { next if /^\s*#\[/; (my $c = $_) =~ s{"(?:[^"\\]|\\.)*"|//.*}{}g; my $o = () = $c =~ /\{/g; my $x = () = $c =~ /\}/g;
       $open ||= $o; $depth += $o - $x; $skip = 0 if ($open && $depth <= 0) || (!$open && $c =~ /;\s*$/); next }
-    print "$f:$.: $_" if !m{^\s*//} && /"(?:[^"\\]|\\.)*\b(?:design|rejected|issue|tripwire|goal|principle|path|register|skill|primer|agent|spec|milestone|planned|instructions|thread|argument|criterion|acceptance)@[a-z0-9*][a-z0-9*-]*/ } }'
+    print "$f:$.: $_" if !m{^\s*//} && /"(?:[^"\\]|\\.)*\b(?:design|rejected|issue|tripwire|goal|principle|path|register|skill|primer|agent|spec|milestone|planned|instructions|thread|argument|criterion|acceptance)@[a-z0-9*][a-z0-9*-]*(?![^\s`]*<)/ } }'
 ```
 
 The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
