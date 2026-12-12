@@ -48,5 +48,6 @@ that reads the head without having written it.
 `rejected@knowledge-architect@exclusion-put-to-the-owner` as the shape to start from.
 **Re-entry:** the commit that reverses or narrows an operating conditions head, and the
 standing-state review.
-**Watches until:** three operating conditions heads written on the main branch, counted from the
-commit that writes this line.
+**Watches until:** three commits on the main branch that add to a design home a citation of
+`principle@code-designed-for-its-operating-conditions`, as `git log -G` on its slug over the design
+homes counts them, from the commit that writes this line.

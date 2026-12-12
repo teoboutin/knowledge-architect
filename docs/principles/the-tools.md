@@ -137,13 +137,14 @@ What the rule admits today:
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
   `design@mutate@restore-by-comparison`;
 - a slot of the pool `worktree-pool` keeps, a linked worktree under git's common directory, is such
-  a directory: `take` and `prune` delete in a slot only bytes of the fourth kind, and skip a slot
-  that may hold what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
+  a directory: `take` deletes in a slot only bytes of the fourth kind, `prune` removes only a free
+  slot, its copy of the project and bytes of the fourth kind, and both skip a slot that may hold
+  what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
   `design@worktree-pool@take-deletes-unignored-untracked-files`,
   `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
   and `design@worktree-pool@slot-pruning`;
-- `worktree feature` writes only what the run itself creates, refuses before its first write where
-  it would write over a branch or a path that exists, and removes on a failure only what it made,
+- `worktree feature` writes only what the run itself creates, refuses before it creates the worktree
+  where it would write over a branch or a path that exists, and removes on a failure only what it made,
   per `design@worktree-pool@feature-worktree-verb` and
   `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
 
@@ -308,27 +309,31 @@ or the triage of an adversarial review first needs them, and only where an entry
 `skill@knowledge-architect-decision-recording@what-earns-a-head` admits it. A situation is inside
 the operating conditions where no such head of the Component excludes it. Whether the line falls
 between a concurrent actor during a run and an unusual state that exists before it is each
-Component's to decide in that head: this rule draws none.
+Component's to decide in that head: this rule draws none, since a static case is usually covered by
+the one check before the first write that the floor below keeps, and no line holds for every
+Component. No setup step asks a project for its operating conditions: they enter a project when a
+design first needs them, where the design skill opens a thread on them, or at the triage of an
+adversarial review.
 
 **What is still owed outside the operating conditions.** No correct result, no recovery and no
 cleanup. A guard is kept, or added, only where it is one check at a site that already performs the
 operation, such as a compare-and-swap of a ref, or a read of the destinations before a batch of
-writes; a guard that needs special cases at more than one site, or an extra pass over the state, is
-not owed. A failure the code itself observes is still reported, by the exit code its command owes:
-what is not owed is the detection of a situation the code cannot see. The rival that owes nothing at
+writes. A failure the code itself observes is still reported, by the exit code its command owes, as
+`design@check@fix-exit-code-after-a-write` does: what is not owed is the detection of a situation the code cannot see. The rival that owes nothing at
 all drops the compare-and-swap, which costs the same call as a plain write, and gains nothing.
 
 **When a situation is added to the operating conditions.** Where both hold:
 
-1. it is outside the intended use, the uses the project's goals serve; a situation that a system a
-   target project uses produces in ordinary use is never outside it, per
+1. it is outside the intended use, the uses the project's goals serve; a situation that a system the
+   project is developed or delivered on produces in ordinary use is never outside it, per
    `principle@no-system-a-target-project-uses-is-excluded`;
-2. covering it needs handling at more than one site, or an extra pass over the state.
+2. covering it needs more than the floor's guard, one check at a site that already performs the
+   operation.
 
 The session argues the exclusion and records it in the operating conditions head. Where one limb
 fails, the record ranks the outcome: a situation inside the intended use is never excluded, and a
 repair of it that needs more than one site goes by the centralise rule below; a situation outside
-the intended use whose cover fits one site is a guard the floor above keeps, and is repaired. A
+the intended use whose cover is the floor's guard is covered by it. A
 situation an actor reaches through an input the code accepts is excluded only where the operating
 conditions head argues the exclusion against `design@agent-skills@no-security-axis`, whose ground is
 that the adversarial axis covers every accepted input. Every exclusion put to the owner was not
@@ -338,17 +343,22 @@ kept: `rejected@knowledge-architect@exclusion-put-to-the-owner`.
 several sites, the design discussion and the session that writes the code look for a shape that
 handles it at one site. Accumulating each write as a path and its bytes from pure functions, checking
 every destination once, then writing all, is such a shape, an instance of
-`design@agent-skills@default-code-shape`, as `design@check@fixes-after-a-full-check` builds it; a
-concurrent writer during the writes leaves a state not cleaned up, outside the operating conditions.
-A failure inside the operating conditions whose repair fits no one site becomes an issue of kind
-`design`, its "What would close it" naming the centralising shape and its re-entry point the next
-design whose work writes the handling of that case; where the shape moves code a change does not
-write between modules, it is a split, and its issue takes the re-entry point of
-`design@agent-skills@split-issue-reenters-at-planning`. Repairing in place at every site is the
+`design@agent-skills@default-code-shape`, as `design@check@fixes-after-a-full-check` builds it;
+where the operating conditions exclude a concurrent writer during the writes, such a writer leaves
+a state not cleaned up. Where a review finds such a case after the code is written, the development
+skill's triage of the adversarial review's failures holds what follows. Repairing in place at every site is the
 shape that spreads special cases over several functions. In this repository, the one site of a
 guard or of a centralising shape that is an operation in git's terms is the `git` library, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`.
 
+A guard written before its Component's operating conditions head, which serves only a situation
+that head excludes, is removed when a change touches its code, citing the head; no sweep removes
+such guards at once, since each guard's removal is judged against a head that the design of that
+code writes.
+
+The rule serves `goal@the-workflow-leads-to-better-code`: a target project's code is reviewed
+adversarially as this repository's is, so the rule ships to every target project as installed
+text, and a project's choice is only whether, and which, operating conditions it states.
 The argument is the one `principle@workflow-designed-within-expectations` makes for instructions
 and checks, carried to code: the situations an adversary, an environment or a concurrent actor can
 create have no limit, so without a bound on the situations served, the repairs grow with each one

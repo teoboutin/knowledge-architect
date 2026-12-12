@@ -259,6 +259,38 @@ argument about normal use says.
 claim is about, and the survivors are adjacent to it, where an independent reviewer looks: the
 adversarial review chooses its own mutations.
 
+## Operating conditions `##operating-conditions`
+
+**Code is designed for the operating conditions its Component states, where it states any.** A
+failure that only a situation outside them produces is no defect, and a repair that serves only
+such a situation is not made. With none stated, every situation is in scope. Whether a Component
+states operating conditions, and which, is its project's choice.
+
+- **Where they are stated.** In one head of the Component's design home, written when a design or
+  the triage of an adversarial review first needs it, and only where an entry test of
+  `skill@knowledge-architect-decision-recording@what-earns-a-head` admits it. A situation is **inside** the operating
+  conditions where no such head of the Component excludes it. The **intended use** is the uses the
+  project's goals serve. Whether the line falls between a concurrent actor during a run and an
+  unusual state that exists before it is each Component's to decide in that head.
+- **What is still owed outside them.** No correct result, no recovery and no cleanup. A guard is
+  kept, or added, only where it is one check at a site that already performs the operation, such as
+  a compare-and-swap, or a read of the destinations before a batch of writes. A failure the code
+  itself observes is still reported, by the exit code its command owes; the detection of a situation
+  the code cannot see is not owed.
+- **When a situation is added to them.** Where it is outside the intended use, and covering it
+  needs more than such a guard of one check. A situation that a system the project is developed or
+  delivered on produces in ordinary use is never outside the intended use. The session argues the exclusion and records it in the head; an exclusion of a situation an actor reaches
+  through an input the code accepts argues why no review need cover it, since the adversarial
+  review is the one that attacks accepted inputs. Where only one of the two holds, the situation
+  stays inside: inside the intended use, it is never excluded; outside it, with a cover that is a
+  guard of one check, the guard is made.
+- **One site, at design.** Where the operating conditions leave a case the code would handle at
+  several sites, look for a shape that handles it at one site, in the design discussion and when
+  writing the code. For example, a command that writes several files computes each write as a path
+  and its bytes from pure functions, checks every destination once, then writes all: where the
+  operating conditions exclude a concurrent writer during the writes, such a writer leaves a state
+  not cleaned up.
+
 ## The review axes for code `##code-review-axes`
 
 **Dispatch when a coherent piece of code compiles, passes its tests, and does what its claims say**,
@@ -278,13 +310,13 @@ crate's public surface. Each brief names its scope and its own slot, from the on
 the Component under attack where it has any, and says nothing of what to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
 
 **Triage each failure the adversarial review reports** by the
-section `skill@knowledge-architect-development@operating-conditions` below:
+section `skill@knowledge-architect-development@operating-conditions` above:
 
 | the failure needs | outcome |
 | --- | --- |
 | a situation an operating conditions head excludes | nothing, citing the head, once you have checked that the exclusion still matches the intended use; where it does not, the head is reversed |
-| a situation inside the operating conditions, outside the intended use, whose repair needs more than one site | the situation is added to the operating conditions, in a new head where the Component has none |
-| a situation inside the operating conditions whose repair fits one site | repaired |
+| a situation inside the operating conditions, outside the intended use, whose repair needs more than one check at a site that already performs the operation | the situation is added to the operating conditions, in a new head where the Component has none |
+| a situation inside the operating conditions, outside the intended use, whose repair is one such check; or inside the intended use, whose repair fits one site | repaired |
 | a situation inside the operating conditions and inside the intended use, whose repair needs more than one site | an issue of kind `design`, its "What would close it" naming a shape that handles the case at one site, its re-entry point the next design whose work writes the handling of that case; where that shape moves code the change does not write between modules, it is a split, whose issue takes the re-entry point of a split |
 
 **An optional diff mutation sweep**, where the project runs it: before the adversarial review,
@@ -294,38 +326,6 @@ diff that touches only test code yields no mutant; a diff whose new side differs
 swept is refused, so it is taken from committed work, `git diff <base> HEAD`; and cargo-mutants
 ignores the rust flags set in a cargo configuration file, so a project that sets flags there runs the sweep with builds that
 differ from its gates. It replaces no recorded mutation check: it chooses its own mutants.
-
-## Operating conditions `##operating-conditions`
-
-**Code is designed for the operating conditions its Component states, where it states any.** A
-failure that only a situation outside them produces is no defect, and a repair that serves only
-such a situation is not made. With none stated, every situation is in scope. Whether a Component
-states operating conditions, and which, is its project's choice.
-
-- **Where they are stated.** In one head of the Component's design home, written when a design or
-  the triage of an adversarial review first needs it. A situation is **inside** the operating
-  conditions where no such head of the Component excludes it. The **intended use** is the uses the
-  project's goals serve. Whether the line falls between a concurrent actor during a run and an
-  unusual state that exists before it is each Component's to decide in that head.
-- **What is still owed outside them.** No correct result, no recovery and no cleanup. A guard is
-  kept, or added, only where it is one check at a site that already performs the operation, such as
-  a compare-and-swap, or a read of the destinations before a batch of writes; a guard that needs
-  special cases at more than one site, or an extra pass over the state, is not owed. A failure the
-  code itself observes is still reported, by the exit code its command owes.
-- **When a situation is added to them.** Where it is outside the intended use, and covering it
-  needs handling at more than one site or an extra pass over the state. A situation that a system
-  the project is developed or delivered on produces in ordinary use is never outside the intended
-  use. The session
-  argues the exclusion and records it in the head; an exclusion of a situation an actor reaches
-  through an input the code accepts argues why no review need cover it, since the adversarial
-  review is the one that attacks accepted inputs. Where only one of the two holds, the situation
-  stays inside: inside the intended use, it is never excluded; outside it, with a cover that fits
-  one site, the cover is a guard of one check, and is made.
-- **One site, at design.** Where the operating conditions leave a case the code would handle at
-  several sites, look for a shape that handles it at one site, in the design discussion and when
-  writing the code. For example, a command that writes several files computes each write as a path
-  and its bytes from pure functions, checks every destination once, then writes all: a concurrent
-  writer during the writes leaves a state not cleaned up, outside the operating conditions.
 
 ## Performance on a declared path `##declared-performance-paths`
 
