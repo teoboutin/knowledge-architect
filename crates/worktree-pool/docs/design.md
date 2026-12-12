@@ -125,6 +125,10 @@ cold slot while slots of the other class are free, where cargo shares the depend
 between a partial build and a whole one, so a slot used for both stays warm for both. The cost: a
 slot that ran one whole build uses a whole build's disk.
 
+**Relies on:**
+
+- `design@git@lease-file-owner`
+
 ## Leases
 
 ### A lease is git's own lock file, created exclusively `##slot-lease`
@@ -250,6 +254,7 @@ review's invariants already forbid, lost at the slot's next `take`.
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@agent-skills@branch-work-takes-no-slot`
 - `design@agent-skills@slot-users`
+- `design@worktree-pool@take-resets-slot`
 
 ### The take's clean runs with no word of the owner `##clean-needs-no-owner-word`
 
@@ -261,6 +266,10 @@ owner's, which would hold every take that finds such a file for a word of the ow
 chose among the readings the goal admits. Such a deletion is that of a scratch directory emptied on
 a timer, which needs no word of the owner either: what it deletes was never work of the project, so
 nothing the project holds is lost.
+
+**Relies on:**
+
+- `design@worktree-pool@take-deletes-unignored-untracked-files`
 
 ### The take's clean deletes no path the ignore rules that count under the pin cover, so it needs no target directory's name `##clean-keeps-ignored-paths`
 
@@ -373,6 +382,10 @@ warning to its agent.
 The nearest rival, warnings in the JSON, as a `warnings` field, would be carried to each agent by a
 brief that copies stdout.
 
+**Relies on:**
+
+- `design@worktree-pool@take-output`
+
 ## Scratch directories
 
 ### A take makes one scratch directory per agent, named by the agent under the take's id `##scratch-per-agent-of-a-take`
@@ -426,6 +439,10 @@ agent's slot.
 
 The nearest rival, one such file at `<common>/klarch/scratch/`, gains members that `prune` deletes:
 `rejected@worktree-pool@one-scratch-workspace-at-the-root`.
+
+**Relies on:**
+
+- `design@worktree-pool@pool-location`
 
 ### No verb but `prune` deletes a scratch directory `##take-deletes-no-scratch`
 
@@ -505,6 +522,7 @@ ranked the prompts avoided above that cost, which no goal ranks.
 **Relies on:**
 
 - `design@worktree-pool@pool-location`
+- `design@agent-skills@session-moves-in-by-cd`
 
 ### `klarch worktree feature` makes a feature worktree on a new branch `##feature-worktree-verb`
 
@@ -557,6 +575,7 @@ later change of `design@worktree-pool@pool-location` breaks with no check report
 
 - `design@worktree-pool@feature-worktrees-under-the-common-directory`
 - `design@worktree-pool@slot-naming`
+- `principle@exit-code-ladder`
 
 ### A run of `klarch worktree feature` that it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##a-failed-feature-run-leaves-nothing-of-its-own`
 
@@ -575,6 +594,10 @@ removal left. The rival, keeping what git made and
 naming it in the error, loses: the next run under the same name is refused by the branch and the
 path it left, and a session would then need `git worktree remove` and `git branch -D`, which the
 installed text gives it only for a branch that has landed.
+
+**Relies on:**
+
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### `klarch worktree feature` reads no harness's worktree hook input `##feature-worktree-takes-no-hook-input`
 

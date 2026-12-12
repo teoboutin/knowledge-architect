@@ -35,6 +35,10 @@ project that declares no harness, is `issue@check@a-home-for-developer-contracts
 **A directory that carries outstanding state without being a component is a location**, per
 `design@model@anchors-are-components-and-locations`.
 
+**Relies on:**
+
+- `principle@nothing-of-a-project-is-compiled-in`
+
 ### An anchor is a component or a location, and a location carries the registers it declares or the tool gives it `##anchors-are-components-and-locations`
 
 Both carry registers. Every anchor is a named directory and a path anchor under

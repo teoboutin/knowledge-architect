@@ -249,6 +249,7 @@ migration work of every change of the checker, for little value.
 
 - `design@agent-skills@spec-or-milestone-leaves-at-landing`
 - `design@agent-skills@design-home-is-built-intent`
+- `design@model@a-harvested-slice-is-frozen`
 
 ### Bounded work takes the bounded path, which builds the decision in the change that decides it and records the deliberation in that change's commit message `##bounded-path-records-in-the-commit-message`
 
@@ -334,6 +335,7 @@ the acts of several activities and owing each before the review is that procedur
 
 - `design@agent-skills@one-skill-per-activity`
 - `design@agent-skills@design-home-write-loads-recording`
+- `design@agent-skills@context-cost-of-agent-text`
 
 ### Bounded work found unbounded moves to the full path, with a record search of its own and a plan document for the whole work `##bounded-work-found-unbounded-moves-to-the-full-path`
 
@@ -428,6 +430,7 @@ never the directory; the skill's title and its description name the plan documen
 - `design@agent-skills@plan-written-in-the-converging-session`
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@document-vocabulary`
+- `design@agent-skills@naming-rule`
 
 ### A plan document is written in the session where its discussion converged `##plan-written-in-the-converging-session`
 
@@ -505,6 +508,10 @@ it writes into, so a lost verbatim word costs little, the session's ranking of t
 goal ranks, and its rounds are unbounded, so a transcript
 would be as long as the full path's for a change whose review judges it whole.
 
+**Relies on:**
+
+- `design@agent-skills@bounded-path-in-design`
+
 ### A committed transcript ends at the owner's word on the discussion's last convergence checkpoint, which `--to` reaches `##transcript-ends-at-the-last-checkpoint`
 
 The last session of a committed transcript ends at the owner's word on the last convergence
@@ -525,6 +532,10 @@ hand-off, so the session finds the end in its own conversation. The nearest riva
 owner's last message before the branch merges, adds those approvals, and can be committed only after the review before the merge. The
 rival ending at the plan document's commit adds only the assembly and the defaults of the plan
 reviews over the checkpoint, and has no boundary the session sees in the conversation.
+
+**Relies on:**
+
+- `design@transcript@show-bounds-by-the-owner-s-typed-text`
 
 ### A committed transcript holds an agent's report as the session's message that relays it, and is extracted without `--full` `##agent-reports-relayed`
 
@@ -576,6 +587,10 @@ a wider reach would strain two heads that each keep a publication on another rep
 owner: a finding sent upstream follows `design@agent-skills@installed-fix-goes-upstream`, and the
 outcomes of an intake `design@agent-skills@intake-outcome-authority`.
 
+**Relies on:**
+
+- `design@agent-skills@transcript-removal-step`
+
 ### Acceptance criteria live in the plan document of the work that judges them `##acceptance-criteria-in-the-document`
 
 An acceptance criterion, a check on a recorded decision that only the work's built code can apply,
@@ -592,6 +607,10 @@ the document leaves. The plan document is written in the session that converged,
 are born together. On the bounded path, which has no plan document, the acceptance criteria are in
 the commit message, per `design@agent-skills@bounded-path-records-in-the-commit-message`, for
 requested work as for a decision met during a change.
+
+**Relies on:**
+
+- `design@agent-skills@plan-written-in-the-converging-session`
 
 ### The owner gives no ruling on an acceptance criterion, and a firing opens a design discussion with the owner on the decision it guards `##criterion-ruled-at-reopening`
 
@@ -660,6 +679,10 @@ that held them, loses a completeness check no review was told to look for, again
 `goal@agents-work-without-drift`, under which what agents build stays within
 the recorded design: a departure that no check and no review is told to look for merges unseen. Step 7 of the design
 skill, the planning skill's section on criteria and condition 1 of the tripwire standard route it.
+
+**Relies on:**
+
+- `design@agent-skills@criteria-test-silent-premises`
 
 ### A plan document is committed before its reviews, which read that commit `##plan-reviewed-as-a-commit`
 
@@ -739,6 +762,8 @@ met outside the task says.
 - `design@check@every-commit-judged-by-the-tip-checker`
 - `design@agent-skills@default-ruled-before-merge`
 - `design@agent-skills@no-two-installed-instructions-contradict`
+- `design@agent-skills@design-audit-checks-fit`
+- `design@agent-skills@milestone-split-by-lifetime`
 
 ### Undesigned work is an issue `##undesigned-work-is-an-issue`
 
@@ -826,6 +851,7 @@ The cost is a longer plan document to write and to read.
 **Relies on:**
 
 - `design@model@plan-item-scope`
+- `design@agent-skills@standing-argument-in-head`
 
 ### An argument is an item, without a state `##arguments-as-items`
 
@@ -864,3 +890,4 @@ best one for it.
 **Relies on:**
 
 - `design@model@plan-item-scope`
+- `design@agent-skills@harvested-slice-kept`

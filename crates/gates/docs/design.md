@@ -371,6 +371,10 @@ failed", as the checker's commands let it, per `principle@exit-code-ladder`, and
 mutation exits for a run that never started, per `design@mutate@report-not-gate`. The nearest rival, one failure code for both, would
 keep 1 for a refusal and 2 for a mistyped flag of the same run, a split no argument supports.
 
+**Relies on:**
+
+- `principle@exit-code-ladder`
+
 ### Outside GitHub Actions, a gates run refuses a pipe on stdout `##gates-refuse-a-pipe`
 
 **Outside GitHub Actions, a gates run refuses a pipe on stdout before running anything.** The
@@ -510,6 +514,7 @@ exactly where it is needed by the reliance that makes an ask.
 - `design@gates@a-project-holds-its-gate-list`
 - `design@gates@distillers-are-a-closed-set`
 - `principle@ask-by-reliance`
+- `design@knowledge-architect@platforms-served`
 
 ### Under GitHub Actions, the run marks each gate with workflow commands, so the job's log and summary name it `##annotations-under-actions`
 

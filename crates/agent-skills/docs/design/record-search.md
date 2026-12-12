@@ -100,6 +100,7 @@ The standing argument:
 
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@context-cost-of-agent-text`
+- `design@agent-skills@one-skill-per-activity`
 
 ### The record search's saved workflow ships in the installed text, on the owner's take-in of its generic part `##search-workflow-ships-installed`
 
@@ -208,6 +209,10 @@ skill proposing a standing-authorization line for each adopting project's
 `CLAUDE.md`, a rival that widens the work into the setup skill, which no goal ranks: the session's
 ranking.
 
+**Relies on:**
+
+- `design@agent-skills@fallback-dispatch-line`
+
 ### The record search is an agent apart from the standing-state reviewer `##search-apart-from-the-standing-state-review`
 
 The record searcher judges by relevance on purpose, and the standing-state reviewer reads every
@@ -264,6 +269,7 @@ listing showed that the reviewer did not name.
 
 - `design@query@seeded-selection`
 - `design@agent-skills@seed-review`
+- `design@agent-skills@verdicts-reach-the-conformance-review`
 
 ### Before the selection is computed, one seed reviewer reads every title of the record and names the seeds it doubts and the entries the search would miss `##seed-review`
 
@@ -339,6 +345,7 @@ titles; and seeds computed from the planned files,
 
 - `design@agent-skills@title-states-the-rule`
 - `design@agent-skills@one-decision-per-head`
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
 ### An entry the seed reviewer names is read alone, as a pull-in, and a seed only where the work changes it `##reviewer-additions-read-alone`
 
@@ -424,6 +431,10 @@ entries the session reads whole, is `rejected@agent-skills@relevance-grades-read
 What a search still misses, its checks holding nothing of its judgement, is the question of
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
 
+**Relies on:**
+
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+
 ### A seed and an entry that cites one are never `unrelated`, so each takes a generated line `##a-seed-and-its-citers-are-never-unrelated`
 
 An entry that is a seed, or cites one, is never given `unrelated`: where nothing in the work meets
@@ -461,6 +472,7 @@ the intake seeds the goals and the design heads its findings name.
 - `design@query@occasion-shaped-output`
 - `design@agent-skills@seeds-name-decisions`
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+- `design@agent-skills@a-reference-claims-a-revisit`
 
 ### A verdict states the searcher's conclusion, never a condition, and what only the owner answers goes in its `owner-question` `##verdict-states-a-conclusion`
 
@@ -474,6 +486,10 @@ by, `rejected@agent-skills@may-bear-on-a-doubt-naming-nothing`. A conditional ve
 naming the reading it rests on, loses to parity of reading: an agent given a reading on par with the
 main session's reaches conclusions similar to its own with no condition, the main session's one
 advantage being that it can ask the owner, which `owner-question` carries.
+
+**Relies on:**
+
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
 ### Every verdict line quotes the entry's own text, an `unrelated` line included `##every-verdict-quotes-its-entry`
 
@@ -489,6 +505,11 @@ conclusion, and its quotation is the evidence a command checks. The nearest riva
 line with a reason alone, is a paraphrase no command checks. What the quotation does not hold of the
 searcher's judgement is a question of
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
+
+**Relies on:**
+
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+- `design@query@worklist-writes-and-verifies-the-reports`
 
 ### The session acts on each verdict by its action after its independent verification, which it makes itself or hands to an agent it dispatches, and reads an entry whole only where it reasons over it `##session-acts-on-the-verdicts`
 
@@ -561,6 +582,7 @@ of the lines, while the outcome the occasion records carries every reason that c
 **Relies on:**
 
 - `design@agent-skills@verdicts-reach-the-conformance-review`
+- `design@agent-skills@a-seed-and-its-citers-are-never-unrelated`
 
 ### A plan document commits, of a record search's output, the generated lines alone, as a `.txt` file `##plan-commits-the-generated-lines`
 
@@ -622,6 +644,7 @@ dispatched at the checkpoint, `rejected@agent-skills@conformance-reader-at-the-c
 
 - `design@agent-skills@no-thread-closes-before-the-search`
 - `design@agent-skills@search-reads-the-draft`
+- `design@agent-skills@search-reads-a-selection`
 
 ### The design skill's record search reads, as its work, the draft of the document that will carry the deliberation `##search-reads-the-draft`
 
@@ -703,6 +726,7 @@ many entries. The design this decision did not keep: `rejected@agent-skills@goal
 
 - `design@agent-skills@a-seed-and-its-citers-are-never-unrelated`
 - `design@query@goal-context-once`
+- `design@query@seeded-selection`
 
 ### The record search runs where design is discussed, before the work `##record-searched-before-the-work`
 
@@ -780,6 +804,7 @@ what judgement still misses. The designs this decision did not keep:
 **Relies on:**
 
 - `design@agent-skills@behaviour-additions-need-real-use`
+- `design@query@cluster-rooted-at-a-subject`
 
 ### A slice's design audit lists every standing entry its code bears on, and the slice's grounding reads none `##standing-entries-read-at-the-slice-audit`
 
@@ -868,3 +893,7 @@ again at each audit, since the code and the record move between slices and betwe
 and its work, so a split the plan's discussion could not see is found before the work that needs it.
 The lines the audit's message owes per entry are written by the command, per
 `design@query@occasion-shaped-output`.
+
+**Relies on:**
+
+- `design@agent-skills@dispatch-fixed-only-on-a-step-property`

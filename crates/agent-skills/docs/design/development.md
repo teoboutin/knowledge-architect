@@ -104,6 +104,10 @@ keeps out. The nearest rival, an installed text that names no construct of the l
 built only to serve a project in another language, so no target project meets a construct it does
 not have.
 
+**Relies on:**
+
+- `design@agent-skills@the-workflow-teaches-no-rust-basics`
+
 ### Each test a change adds names its claim, and a test of logic carries a recorded mutation `##test-economy`
 
 A test that maps to no claim is cost with no information: the owner reported that agents add tests
@@ -143,6 +147,10 @@ relies on it. cargo-mutants' book states the two caveats the skill carries: a di
 only test code yields no mutant ("Testing code changed in a diff"), and rust flags set in a cargo
 configuration file are ignored ("Limitations"). It replaces no recorded mutation check: it chooses
 its own mutants, per `rejected@mutate@cargo-mutants-instrument`.
+
+**Relies on:**
+
+- `principle@ask-by-reliance`
 
 ### A project that finds a shipped tool insufficient builds its improvement as a tool of its own beside it, and reports it upstream `##upstream-tool-loop`
 
@@ -247,6 +255,7 @@ denying warnings asks nothing more.
 
 - `design@agent-skills@documentation-presence-is-linted`
 - `design@agent-skills@documentation-lints-asked-where-the-review-relies`
+- `design@agent-skills@one-gates-command-ask`
 
 ## Splitting code and the design record
 
@@ -295,6 +304,10 @@ leave the fragment.
 
 The nearest rival, a threshold of lines as the criterion, says nothing of what a review reads
 against: the design not kept is `rejected@agent-skills@module-split-at-a-size-threshold`.
+
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
 
 ### A split the work needs, of its code or of a subject of a design home, is found where the work is designed or planned and is a step before the work or the harvest that needs it, never left to its implementer `##splits-planned-before-work`
 
@@ -404,6 +417,7 @@ split back to review time; and the split is no known undesigned work of
 
 - `design@agent-skills@splits-planned-before-work`
 - `design@agent-skills@verdict-report`
+- `design@agent-skills@seed-review`
 
 ### A subject of the design record above the bound that a harvest writes into is found at planning by the notice of `klarch worklist --out`, a command, and no agent is dispatched for it `##record-split-found-by-a-command`
 
@@ -500,6 +514,10 @@ relies on it to say which items a sibling split widens.
 
 - `design@agent-skills@module-split-guidelines`
 - `design@agent-skills@move-lands-in-move-only-commits`
+- `design@agent-skills@behaviour-additions-need-real-use`
+- `design@agent-skills@code-split-scout`
+- `design@agent-skills@default-code-shape`
+- `design@agent-skills@shared-text-fragment`
 
 ### An installed scout reads the Rust code a planned piece of work touches for signals of a split or of a crate to create, before the record search of its design and at each design audit, and decides nothing `##code-split-scout`
 
@@ -588,3 +606,4 @@ the session holds against the record it has read.
 - `design@agent-skills@component-crate-mapping`
 - `design@agent-skills@record-split-found-by-a-command`
 - `design@agent-skills@split-reach-rule`
+- `design@agent-skills@behaviour-additions-need-real-use`

@@ -54,6 +54,7 @@ follows, since the fallback for a harness without the tool is the script's own s
 **Relies on:**
 
 - `design@agent-skills@workflow-axis-lenses`
+- `design@agent-skills@audit-axis-runs-a-workflow`
 
 ### Fresh agents re-check each pass of an audit, and passes repeat while the violations left fall, until the owner stops them, a finding whose issue holds no reason to wait counting as a violation left `##audit-passes-repeat-while-the-count-falls`
 
@@ -73,6 +74,10 @@ The rival, a lighter method with no re-check, lost on real audits, whose commits
 repository, the re-check of each pass found violations the pass had missed or made.
 
 The design this decision did not keep: `rejected@agent-skills@audit-without-calibration-or-recheck`.
+
+**Relies on:**
+
+- `design@agent-skills@recorded-finding-waits-only-on-a-reason`
 
 ### The convergence count of an audit reads only the violations left on text the previous pass also read `##convergence-count-scope`
 
@@ -160,6 +165,7 @@ The design this decision did not keep: `rejected@agent-skills@three-runs-per-pas
 **Relies on:**
 
 - `design@agent-skills@audit-axis-runs-a-workflow`
+- `design@agent-skills@apply-stays-with-the-session`
 
 ### After each run, the session verifies the report before the owner list goes out `##session-verifies-the-report`
 
@@ -395,6 +401,11 @@ some entries have major issues that bear on the project's goals, for example. Th
 each finding parked as an issue entry and repaired by later work, loses on that report: the findings
 it parks are text edits the audit's branch makes at once.
 
+**Relies on:**
+
+- `design@agent-skills@committed-text-names-the-local-file`
+- `design@agent-skills@questions-go-to-their-authority`
+
 ### A finding that an issue entry records takes no action only where the entry holds a reason to wait, and otherwise its repair closes the issue `##recorded-finding-waits-only-on-a-reason`
 
 A finding of an audit that an issue entry records takes no action only where the entry holds a
@@ -409,6 +420,10 @@ is repaired by that pass. The rival, no action on every recorded finding, leaves
 until someone works its issue; the reasons to wait keep an audit from repairing an issue that waits
 on purpose, a later discussion included.
 
+**Relies on:**
+
+- `design@agent-skills@existing-heads-on-touch`
+
 ### A finding of an audit on the installed text is sent upstream, in one file per audit in the shape of the retrospective's workflow file, and never edited in the installing project `##installed-text-finding-sent-upstream-per-audit`
 
 A finding on the installed text is never edited in a project that installs it, per
@@ -420,6 +435,11 @@ A finding of the interaction of the installed text and the project's own is spli
 each text, each side with one outcome, so a finding still takes exactly one, per
 `design@agent-skills@audit-outcomes`. The installed text holds no branch for the project that
 publishes the workflow, which edits the installed text at its source by its own instructions.
+
+**Relies on:**
+
+- `design@agent-skills@audit-outcomes`
+- `design@agent-skills@retrospective-destination`
 
 ### No outcome leaves a confirmed finding to judgement, so an installed instruction read two ways is repaired even where every act it allows is acceptable `##confirmed-finding-never-left-to-judgement`
 
@@ -475,6 +495,12 @@ A verifier's verdict is the independent verification of each draft, per
 `design@agent-skills@at-least-one-independent-verification`, and nothing a verifier passes is
 applied before the session's verification, per `design@agent-skills@session-verifies-the-report`.
 
+**Relies on:**
+
+- `design@agent-skills@at-least-one-independent-verification`
+- `design@agent-skills@audit-agent-per-axis`
+- `design@agent-skills@recorded-finding-waits-only-on-a-reason`
+
 ### An audit runs on an occasion whose own work needs the record read under the rules, never on a period `##audit-triggers`
 
 The owner's request is the main occasion. A version that changes the rules recorded content must
@@ -526,6 +552,7 @@ this repository: the grammar of an entry is compiled into the checker for every 
 
 - `design@agent-skills@behaviour-additions-need-real-use`
 - `design@knowledge-architect@changelogs-hold-no-citation`
+- `design@model@changelog-entry-categories`
 
 ### An owed audit waits in its issue for the owner's schedule, and the session that merges the pin move asks whether to run it, with no default `##owed-audit-waits-for-the-owner-s-schedule`
 

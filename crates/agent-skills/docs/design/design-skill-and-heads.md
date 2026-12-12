@@ -89,6 +89,10 @@ The design this decision did not keep: `rejected@agent-skills@bounded-by-three-c
 **Relies on:**
 
 - `design@agent-skills@design-home-is-built-intent`
+- `design@agent-skills@consumer-interface-argued-from-goals`
+- `design@agent-skills@entry-test-1-reads-function-and-contract`
+- `design@agent-skills@owed-audit-waits-for-the-owner-s-schedule`
+- `design@agent-skills@search-runs-once-the-shapes-settle`
 
 ### A change the owner asks for or proposes goes to the design skill unless a record the session can see already states it, or the change decides nothing `##settled-means-recorded`
 
@@ -213,6 +217,10 @@ decision-recording skill, loaded before any write into a design home per
 `design@agent-skills@one-home-for-head-rules`.
 
 The design this decision did not keep: `rejected@agent-skills@every-decision-through-design-skill`.
+
+**Relies on:**
+
+- `design@agent-skills@design-home-write-loads-recording`
 
 ### A head's title states the rule that decided, and its body names the members built, unless the set is closed on purpose and the title lists it `##title-states-the-rule`
 

@@ -60,6 +60,7 @@ a refusal to link the checks or write the words again.
 **Relies on:**
 
 - `design@knowledge-architect@model-crate`
+- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
 
 ### A finding's source is data: a file or a commit message, of a commit or of the tree judged, with a region `##finding-source-is-data`
 

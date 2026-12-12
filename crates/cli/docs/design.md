@@ -62,6 +62,7 @@ refuse it with no manifest in every other binary, since each flattens the same c
 
 - `design@check@installed-binary-version-check`
 - `design@cli@the-commands-are-a-library-module`
+- `design@history@every-command-refuses-the-index-file-variable-at-the-entry`
 
 ### A manifest whose root lies above the git work tree's top level is no manifest of the repository for `history` `##a-manifest-above-the-work-tree-is-another-repository-s`
 

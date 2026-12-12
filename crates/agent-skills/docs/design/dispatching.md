@@ -91,6 +91,7 @@ installed text fits one of the properties above.
 **Relies on:**
 
 - `design@agent-skills@capabilities-not-structure`
+- `design@agent-skills@at-least-one-independent-verification`
 
 ### A claim the work acts on gets at least one independent verification before it is acted on, by a session other than its author, against the evidence its report carries, and one is enough `##at-least-one-independent-verification`
 

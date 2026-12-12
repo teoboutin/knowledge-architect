@@ -43,6 +43,11 @@ change of what a Component carries reaches `init` with no edit to it, per
 **Relies on:**
 
 - `principle@safe-fix-definition`
+- `design@check@local-file-asked-of-gitignore-files`
+- `design@check@local-file-ignored`
+- `design@git@failed-git-is-an-error`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `principle@one-question-one-command`
 
 ### `init` follows `cargo init` wherever no argument departs from it `##init-follows-cargo-init`
 
@@ -126,6 +131,8 @@ The design this decision did not keep: `rejected@create@init-asks-for-confirmati
 **Relies on:**
 
 - `design@create@init-follows-cargo-init`
+- `design@check@owned-namespace-check`
+- `design@cli@arguments-parse-through-clap`
 
 ### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
 
@@ -239,6 +246,7 @@ shape of `design@agent-skills@xtask-pins-checker`, and it gives a new project th
 
 - `design@create@init-follows-cargo-init`
 - `design@agent-skills@xtask-pins-checker`
+- `design@agent-skills@rust-templates-one-home`
 
 ### `init --rust` writes no CI workflow `##init-writes-no-ci-workflow`
 
@@ -254,3 +262,7 @@ tables, and its first check reports each, with its repair, per
 extension would not need to run `klarch init`, so a hook would serve no adoption the owner expects.
 
 The design this decision did not keep: `rejected@create@init-extension-hook`.
+
+**Relies on:**
+
+- `design@model@an-extension-claims-its-manifest-tables`

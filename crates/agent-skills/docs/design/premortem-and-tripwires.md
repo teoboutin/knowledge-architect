@@ -72,6 +72,7 @@ Giving the owner's word a standing of its own brings back part of
 **Relies on:**
 
 - `design@agent-skills@tripwire-admission-test`
+- `design@agent-skills@decisions-reported-to-the-owner`
 
 ### The session removes a recorded tripwire that a condition of the standard excludes, in an audit as elsewhere, but for a removal on the doubt's weight `##session-removes-an-excluded-tripwire`
 
@@ -96,6 +97,9 @@ with the owner brings back part of `rejected@agent-skills@owner-rules-each-tripw
 **Relies on:**
 
 - `design@agent-skills@tripwire-stands-on-the-standard`
+- `design@agent-skills@decisions-reported-to-the-owner`
+- `design@agent-skills@doubt-keeps-the-cause`
+- `design@agent-skills@tripwire-recording-authority`
 
 ### A cause becomes a tripwire only where its failure is silent, its evidence lands where tripwires are read, it is what the decision forbids, and its numbers have a basis `##tripwire-admission-test`
 
@@ -162,6 +166,11 @@ the record does not say which procedure found the message.
 The case does not admit the firing of the tripwire on a member beyond a head's argument, whose
 instances reviews repaired as slips, which `rejected@agent-skills@recurrence-of-slips-fires`
 admitted: that loss is within the ranking.
+
+**Relies on:**
+
+- `design@agent-skills@context-cost-of-agent-text`
+- `design@agent-skills@shared-text-fragment`
 
 ### A cause the four conditions of the standard leave in doubt is kept with a short horizon, unless the owner would see its failure anyway `##doubt-keeps-the-cause`
 
@@ -267,6 +276,11 @@ which condition 1 of `design@agent-skills@tripwire-admission-test` excludes: tha
 on such repairs, 10 of its 17 firings found anyway. An exit for a tripwire whose evidence names an
 artifact the project's instructions prevent is not kept: the surveys found it used 0 times in 250
 entries, and a failure a test or a check reaches is excluded by condition 1.
+
+**Relies on:**
+
+- `design@agent-skills@audit-triggers`
+- `design@agent-skills@tripwire-admission-test`
 
 ### An agent that cannot count a horizon over the history it holds reports the horizon uncounted, with the command that makes it countable, and fetches nothing `##uncounted-horizon-reported-not-fetched`
 

@@ -79,6 +79,10 @@ format is classed, is no list for a survey of past sessions: it serves the reade
 alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
 and not a verb.
 
+**Relies on:**
+
+- `design@xtask@a-local-task-is-the-maintenance-tool-s`
+
 ### `list --branch` and `search --branch` find a branch's sessions by the `gitBranch` field of their lines, or by a `cwd` inside the branch's feature worktree `##branch-sessions-by-git-branch-or-worktree`
 
 `list --branch`, and `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain
@@ -88,6 +92,11 @@ crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a
 moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry on its lines a
 `gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
 `path@agent-skills@docs/grounding/claude-code-worktrees.md`.
+
+**Relies on:**
+
+- `design@agent-skills@session-moves-in-by-cd`
+- `design@knowledge-architect@transcript-crate`
 
 ### `show` starts and ends at a text the owner typed, or at a line number where the line is none the owner typed `##show-bounds-by-the-owner-s-typed-text`
 
@@ -99,6 +108,10 @@ committed transcript of `design@agent-skills@transcript-ends-at-the-last-checkpo
 typed that holds its words, as `--from` starts; it searches after the first line printed, so the
 same words given to both end at their next occurrence and not at the start. `--to-line` ends at a
 line the owner did not type, as `--from-line` starts at one.
+
+**Relies on:**
+
+- `design@agent-skills@transcript-ends-at-the-last-checkpoint`
 
 ### A transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `##transcript-session-split`
 
@@ -154,6 +167,10 @@ gives two ids sharing their first 8 characters one handle; a refusal of that han
 leaves a session no argument reaches where one of the ids holds a second session, since its id then
 names two sessions, and a refusal naming a form that resolves needs an argument form of its own for
 what a handle already is.
+
+**Relies on:**
+
+- `design@agent-skills@transcript-found-by-listing`
 
 ### Every kept line of a transcript is labelled by its fields, and a line no field places by a whole text or a leading tag the harness writes, never by a substring of its text `##transcript-labels-in-code`
 
@@ -471,6 +488,10 @@ that used either directory. It was taken over one session of this repository, th
 message of the owner opens "Is there any issue related to the transcript command", where both counts
 are above zero. An opt-in under the home directory alone loses: a path under `/opt/<employer>/` or
 `/mnt/work/` can be as private, and a rule half on is harder to predict.
+
+**Relies on:**
+
+- `design@agent-skills@transcript-removal-step`
 
 ### The user name is replaced only as a path segment, the hostname as a whole word `##user-and-host-names`
 

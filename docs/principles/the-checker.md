@@ -108,6 +108,10 @@ of sets tells the two apart.
 - `gates`
 - `git`
 
+**Relies on:**
+
+- `design@check@check-reads-no-range-of-history`
+
 ## What a finding says, and what a fix and a generated file hold
 
 ### A finding names a cause only where the repair depends on which cause holds `##finding-names-the-repair`

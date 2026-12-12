@@ -121,6 +121,10 @@ what agents do differently. The owner reported, as a judgement of expected use, 
 output is usually no stable interface, with documented exceptions left open, which agrees; the
 verdict line is one such exception.
 
+**Relies on:**
+
+- `design@agent-skills@exact-pin`
+
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
 Each crate root, with the role modules beside it where

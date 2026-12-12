@@ -56,6 +56,13 @@ no branch in progress, so the line must be in place before the file exists, whic
 add it when it creates the file does not ensure; and the owner reported that agents often commit
 every file without a second look, so a file the rules do not cover reaches a commit.
 
+**Relies on:**
+
+- `design@agent-skills@local-file-machine-facts`
+- `design@knowledge-architect@phases-gate-the-report`
+- `principle@ask-checked-where-cheaper`
+- `principle@safe-fix-definition`
+
 ### Under `claude`, a judged commit whose tree holds the machine-local instruction file is a finding of that commit, whatever the rules say `##local-file-committed-is-a-finding`
 
 `commits` reports each commit of its range whose tree holds `CLAUDE.local.md` at the project's root,
@@ -81,6 +88,10 @@ and `git clone` set on a disk that folds case, matches a line in another case, s
 with the index, the clone and the disk, as the measurements in the message of the commit "Repair of
 the review of the local instruction file: the question is asked of the `.gitignore` files alone,
 `commits` refuses a commit that holds the file, and `init` asks the same question" show.
+
+**Relies on:**
+
+- `design@git@per-user-ignore-file-pinned`
 
 ### A project declares the command it runs the checker by `##declared-command`
 
@@ -164,6 +175,10 @@ more committed file, which can itself be edited.
 The install edits nothing outside the namespace. A change a project needs to an installed skill belongs in a
 skill of its own, per `design@agent-skills@overlay-by-separate-skills`.
 
+**Relies on:**
+
+- `design@agent-skills@overlay-by-separate-skills`
+
 ### The installed agent files are compared with the shipped text byte for byte, line endings normalised `##installed-files-compared-by-bytes`
 
 Under `claude`, the family `agents` of the last phase reports each shipped file missing or whose bytes differ
@@ -173,12 +188,20 @@ No check reads these findings, and a model built over a stale copy or a missing 
 `design@knowledge-architect@phases-gate-the-report`. The binary holds the text, so the rival, a digest, would add a dependency
 and nothing else. Only `check` compares, per `design@check@only-check-compares-installed-files`.
 
+**Relies on:**
+
+- `design@knowledge-architect@phases-gate-the-report`
+
 ### Only `check` compares the installed files, and `commits` does not `##only-check-compares-installed-files`
 
 The running binary ships its own version's text, and an older commit's installed set would fail against it
 with no repair a commit already in history can take. `check --staged` compares, since its snapshot is the
 next commit, per `design@check@staged-check-semantics`. A commit's tree is judged against the installed set it holds, per
 `design@model@installed-entities-from-the-tree`.
+
+**Relies on:**
+
+- `design@check@staged-check-semantics`
 
 ### The root CLAUDE.md delivers the primer by an import line, which the project writes `##primer-import-line`
 

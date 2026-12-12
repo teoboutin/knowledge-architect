@@ -82,6 +82,10 @@ stands beside a citation of the whole plan, because an item reference is refused
 - `model`
 - `knowledge-architect`
 
+**Relies on:**
+
+- `design@model@plan-item-scope`
+
 ## The installed text
 
 ### Each installed instruction can be followed, and gives the result it intends, with what the project that installs it holds `##installed-text-works-with-what-an-installing-project-holds`

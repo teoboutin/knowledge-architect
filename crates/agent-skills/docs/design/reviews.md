@@ -21,6 +21,10 @@ deferred trigger against the change, as it reads every tripwire, and reports a t
 meets as a finding, whose repair is the work the issue names or the owner's ruling. Without it, a
 trigger met by work that does not go through the design skill has no reader at all.
 
+**Relies on:**
+
+- `design@agent-skills@no-search-before-other-work`
+
 ### A fresh reviewer reads every plan document against the goals, and the design heads and the rejected alternatives of the Components it touches `##plan-read-against-the-record`
 
 At every moment the installed planning skill sends a plan document's reviewers, it sends the
@@ -64,6 +68,10 @@ intent. Its cost is one more dispatch at each
 of those moments; what it buys is a reader of the record that neither the author nor the
 implementing session is, which the two acceptance criteria above show the other reviews lacked.
 
+**Relies on:**
+
+- `design@agent-skills@goals-bind`
+
 ### The design-conformance reviewer reads the verdicts of the work's record search and the entries its selection left out beside the record `##verdicts-reach-the-conformance-review`
 
 On the full path, the design-conformance reviewer reads the verdict files of the discussion's record
@@ -106,6 +114,9 @@ after the work, the rework the search before the work exists to prevent, per
 - `design@agent-skills@plan-read-against-the-record`
 - `design@agent-skills@plan-commits-the-generated-lines`
 - `design@agent-skills@record-searched-before-the-work`
+- `design@agent-skills@at-least-one-independent-verification`
+- `design@agent-skills@search-reads-a-selection`
+- `design@agent-skills@search-record-kept-per-occasion`
 
 ### At the review before a merge, the design-conformance axis is owed whenever the commit message carries a grounding search's lines `##conformance-axis-owed-at-a-searched-merge`
 
@@ -158,6 +169,10 @@ the other axes' items, since none exists yet, so it cannot report one as missing
 still reads whether every finding was acted on. The branch holds only the plan document, per
 `design@agent-skills@plan-merges-alone-before-its-work`, so no earlier review of it exists to
 hold the first run.
+
+**Relies on:**
+
+- `design@agent-skills@plan-merges-alone-before-its-work`
 
 ### The last transcript review's repairs land as additional commits, as many as their kinds need `##transcript-review-repairs-are-additional-commits`
 
@@ -243,6 +258,11 @@ the review skill asks no gate to pass before the reviewers are sent, as
 would restate what the finding's own repair already says, per `principle@finding-names-the-repair`,
 a statement no act needs, and would match a fragment of a text that is internal and changes with
 no entry. Such a tree is a slip that the gates before the merge catch.
+
+**Relies on:**
+
+- `design@knowledge-architect@printed-output-internal-unless-named`
+- `principle@finding-names-the-repair`
 
 ### The review before the merge does not wait for the owner's rulings, only the merge of a branch that builds a default waiting for its ruling `##review-timing`
 
@@ -396,6 +416,10 @@ beside the file, so the reviewer judges what differs between them as a diff, aga
 it stands, with no list of its own, per `design@agent-skills@workflow-axis-finding-standard`. The
 rival, the axis reading the file whole at every review, loses: most branches do not touch it.
 
+**Relies on:**
+
+- `design@agent-skills@local-file-machine-facts`
+
 ### The agent-facing-text reviewer reads whole each text a diff touches, and judges each statement the diff adds or moves for its place there `##reviewer-reads-touched-texts-whole`
 
 The reviewer reads whole each text the diff changes before judging any statement in it, and judges
@@ -424,6 +448,10 @@ source as the text judged, loses: the source holds placeholders and `%%` lines t
 receives, and a fragment, per `design@agent-skills@shared-text-fragment`, is one source read in
 several hosts, where one of its sentences can be true in one host's context and false in another's.
 
+**Relies on:**
+
+- `design@agent-skills@shared-text-fragment`
+
 ### No search of the corpus looks for a duplicate of a statement a diff adds to agent-facing text, and the audit's L10 finds one across texts `##reviewer-searches-no-corpus-for-an-added-statement`
 
 A duplicate of a statement a diff adds is searched for neither by the writer nor by the reviewer
@@ -443,6 +471,7 @@ branch plan-documents-thinning is inside one skill, as its workflow file says.
 **Relies on:**
 
 - `design@agent-skills@reviewer-reads-touched-texts-whole`
+- `design@agent-skills@workflow-axis-lenses`
 
 ### The review axis on agent-facing text is carried by an installed agent, which holds the standard `##additions-review-agent`
 
@@ -633,6 +662,10 @@ A project with no specification never dispatches it, so it costs such a project 
 generic form of thaum's rules-first axis. A general-purpose reviewer briefed with the procedure would
 judge unevenly, per `rejected@agent-skills@one-generic-auditor-agent`, so it is an installed agent.
 
+**Relies on:**
+
+- `principle@reviews-judge-by-the-writer-s-criteria`
+
 ### An adversarial reviewer's running time is kept down by its scope and by the tests it picks for each mutation, the wider suite run before it reports a survivor, never by a cap `##adversarial-scoping`
 
 `agent@knowledge-architect-adversarial-reviewer` attacks the subsystem, family of claims or boundary
@@ -720,6 +753,10 @@ recorded, read at the parent of the commit "[review] Repairs of the review befor
 0's harvest completed, the issues the milestone schedules closed, a fired tripwire", which deleted
 it.
 
+**Relies on:**
+
+- `design@knowledge-architect@changelog-reviewed-at-the-release`
+
 ### The review asks whether the documentation of an item of the consumer interface a diff adds or changes states what a caller must respect `##consumer-interface-documentation-completeness-is-reviewed`
 
 The review asks of each public item a branch's diff adds or changes, in the scope of
@@ -756,6 +793,11 @@ documentation by the method it reads every statement about code with, per
 `design@agent-skills@code-claims-scope`, so the question costs no extra dispatch; the nearest rival,
 a reviewer of its own for this question, would dispatch a second agent for the same method. That the
 documentation exists is the lints' of `design@agent-skills@documentation-presence-is-linted`.
+
+**Relies on:**
+
+- `design@agent-skills@code-claims-scope`
+- `design@agent-skills@consumer-interface-documentation-completeness-is-reviewed`
 
 ### The review owes no security axis: the adversarial axis attacks accepted inputs, and `unsafe` code is a lint gate's `##no-security-axis`
 
@@ -943,6 +985,11 @@ holds that cost.
 The nearest rival lets the dispatcher work in a slot as an agent does. Its cost is the branch's
 edits and commits made off the branch, in a slot they take out of reuse, a new file lost at the next
 take, and two writers in one leased slot.
+
+**Relies on:**
+
+- `design@worktree-pool@take-deletes-unignored-untracked-files`
+- `design@worktree-pool@take-resets-slot`
 
 ### The installed text tells an agent that builds in a slot to set `CARGO_TARGET_DIR` to its slot's target, though the take prints it `##target-dir-sentence`
 

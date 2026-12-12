@@ -34,6 +34,10 @@ the list with no filter 11 seconds later, and in the `--commit` filter not yet a
 of the pull request, those of `platforms.yml` included, which block no merge, and counts a job that
 a condition skipped as passing, per the same file.
 
+**Relies on:**
+
+- `design@knowledge-architect@one-required-context`
+
 ### A pull request reaches main by GitHub's rebase merge, the only method enabled `##rebase-merge-alone`
 
 The rebase merge gives main the branch's commits with the same trees and messages, so each commit
@@ -119,6 +123,10 @@ judgement of when to start a run by hand. The cost is the runner time of two mor
 pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a
 defect on the pull request that caused it, with no schedule and no judgement of when to start a run,
 above the runner minutes the schedule saves, which no goal ranks.
+
+**Relies on:**
+
+- `design@knowledge-architect@post-merge-platform-read`
 
 ### CI checks every push to an open pull request, and a branch has no pull request until its work is ready `##ci-trigger-shape`
 
@@ -277,6 +285,11 @@ bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as 
 wrote. A feature worktree is outside that scope, and inside every Git rule: it carries a branch's
 durable work, per `design@agent-skills@session-works-in-a-feature-worktree`. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
 and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
+
+**Relies on:**
+
+- `design@knowledge-architect@no-operation-loses-content`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
 

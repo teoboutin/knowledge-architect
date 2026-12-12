@@ -160,6 +160,10 @@ the tree. An extension's tables follow the same rule, per
 `design@model@an-extension-claims-its-manifest-tables`: its complaints are phase-1 findings, and a
 run that holds one stops before the extension reads anything.
 
+**Relies on:**
+
+- `design@knowledge-architect@phases-gate-the-report`
+
 ### An entry's frontmatter is a small subset, refused loudly outside it `##frontmatter-subset`
 
 **The frontmatter subset is small and refused loudly outside itself**, per

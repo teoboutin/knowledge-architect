@@ -35,6 +35,10 @@ uses it and stops no pipe; the checker refusing a pipe,
 option makes needless; the install writing the setting, which edits a file outside the installer's
 namespace, against `design@check@owned-namespace-check`.
 
+**Relies on:**
+
+- `design@check@owned-namespace-check`
+
 ### The workflow's rows of the knowledge table ship in the primer; the project's own rows sit in its root CLAUDE.md `##knowledge-table-home`
 
 The knowledge table maps each kind of statement to its one home. Its rows for the workflow's own
@@ -47,6 +51,10 @@ whole would leave a project no place for its own rows, against
 `design@agent-skills@overlay-by-separate-skills`. A project row may refine a primer row with what is
 the project's own, such as a README that is also its package's page; it never contradicts one, and a row
 that only repeats one is removed.
+
+**Relies on:**
+
+- `design@agent-skills@overlay-by-separate-skills`
 
 ### The machine-local instruction file is the place of the facts of one machine that no commit of the project can make false, and holds no decision of the project `##local-file-machine-facts`
 
@@ -105,6 +113,10 @@ holds its content like any other's, an issue entry or a line of a report per fin
 committed text reaches every clone, while each machine's file differs, so one machine's state would
 reach every other machine, the case `design@agent-skills@local-file-machine-facts` keeps the file
 apart for.
+
+**Relies on:**
+
+- `design@agent-skills@local-file-machine-facts`
 
 ### One machine-local instruction file serves a checkout, at the main worktree's root, and every worktree inside that directory reads that one `##local-file-one-per-main-checkout`
 
@@ -194,6 +206,10 @@ only if it thinks of running it. Drift between the primer and the checker is bou
 `the_primer_s_model_section_names_every_kind_and_reserved_word`, which fails when a reference kind,
 a built-in register or a reserved anchor word is missing from the section.
 
+**Relies on:**
+
+- `design@knowledge-architect@version-lockstep`
+
 ### The rarer checker rules reach a session through their findings, not through the primer `##rarer-checker-rules-by-findings`
 
 The section `primer@checker-model` states no rarer rule: the candidate rule, the retired forms,
@@ -233,6 +249,7 @@ Pass 6 of the agentic-workflow axis applied by cause; the audit stops" removed.
 **Relies on:**
 
 - `principle@finding-names-the-repair`
+- `design@model@escape-anchor-elsewhere`
 
 ### The primer states the rules for verifying a claim before relying on it or writing it, and a skill keeps only the narrower rule its own moment needs `##verification-in-primer`
 
@@ -329,6 +346,10 @@ goal's rank. The rival, a principle reversed only on the owner's word, is a goal
 against `skill@knowledge-architect-decision-recording@what-earns-a-head`, under which the owner's intent earns no head of its own: an intent
 that binds that way is drafted as a goal.
 
+**Relies on:**
+
+- `design@agent-skills@principle-standard`
+
 ### Every commit of a branch is judged by the checker at the branch's tip, so a change that sets what that checker requires goes in the branch's first commit `##branch-commits-judged-at-tip`
 
 `primer@branch-commits` states it, where a project's gates run the commits check over a branch: a
@@ -388,6 +409,8 @@ The design this decision did not keep: `rejected@agent-skills@delegated-decision
 **Relies on:**
 
 - `design@agent-skills@no-two-installed-instructions-contradict`
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
+- `design@agent-skills@heads-stand-on-argument`
 
 ### An answer of the owner on a reading or a fact is recorded with its source, never as the owner's ruling `##answer-keeps-its-authority`
 
@@ -406,6 +429,10 @@ the recording rules as they are since fewer such questions reach the owner under
 `design@agent-skills@questions-go-to-their-authority`, loses because a question still reaches the
 owner by mistake: in thaum, one went to the owner through a definition the session had not looked
 up, and its answer became "the owner's ruling" in every later text.
+
+**Relies on:**
+
+- `design@agent-skills@questions-go-to-their-authority`
 
 ### A word of the owner holds only as far as its premise, and an answer on a reading gives way to its source `##owner-word-holds-as-far-as-its-premise`
 
@@ -440,6 +467,7 @@ The design this decision did not keep: `rejected@agent-skills@owner-reading-answ
 **Relies on:**
 
 - `design@agent-skills@primer-limit`
+- `design@agent-skills@questions-go-to-their-authority`
 
 ### Something met outside the task takes the first outcome of the primer's table that applies, routed by its authority, unless its fix lies in the installed text or in the checker, or in the machine-local instruction file, and the turn lists every item `##met-outside-the-task-outcomes`
 
@@ -497,6 +525,10 @@ loses because a decision made and reverted within one session reaches no commit,
 reads the turn. An implementation choice is left out because a list of every choice would hide the
 few the owner could have made. The directive sits in the primer since a session of any activity
 makes such decisions.
+
+**Relies on:**
+
+- `design@agent-skills@questions-go-to-their-authority`
 
 
 ### A decision that turns on a reading of a goal is reported with the reading it took `##a-goal-reading-is-reported`
@@ -645,6 +677,7 @@ The design this decision did not keep: `rejected@agent-skills@directive-restated
 **Relies on:**
 
 - `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@shipped-text-cites-no-entry`
 
 ### The size cost of agent-facing text is counted in the context of the sessions that load it, never in the text's length `##context-cost-of-agent-text`
 
@@ -691,6 +724,10 @@ project skill to an installed one, so it is no table. After an install that chan
 agent is read against the installed text that changed, not against a row.
 
 The design this decision did not keep: `rejected@agent-skills@root-routing-table`.
+
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
 
 ### A project adds to the workflow through skills of its own, never by editing an installed one `##overlay-by-separate-skills`
 
@@ -751,6 +788,11 @@ the planning skill. A migration is a decision with arguments of its own, such as
 in one session only for a small project. The issue keeps the old documents beside the new homes
 listed as outstanding work, per `design@agent-skills@undesigned-work-is-an-issue`.
 
+**Relies on:**
+
+- `design@agent-skills@questions-go-to-their-authority`
+- `design@agent-skills@undesigned-work-is-an-issue`
+
 ### A project pins the checker exactly, and its manifest declares the pin `##exact-pin`
 
 A project depends on one exact version of the checker, so moving it is an explicit edit, and the
@@ -784,6 +826,8 @@ install at user scope overrides a pin, which is what this head's argument guards
 **Relies on:**
 
 - `design@knowledge-architect@binary-bundles-workflow`
+- `design@agent-skills@xtask-pins-checker`
+- `design@check@installed-binary-version-check`
 
 ### Every target project has one gates command, whose exit code says whether every gate the project owes passes `##one-gates-command-ask`
 
@@ -808,6 +852,7 @@ project's development skill does, so that admission does not reach it.
 **Relies on:**
 
 - `principle@ask-by-reliance`
+- `design@agent-skills@maintenance-crate-ask`
 
 ### The setup skill recommends the shape of the gates command, a command of the maintenance crate run by the published gates library `##gates-convention`
 
@@ -822,6 +867,7 @@ a project owes are its own list, per `design@gates@a-project-holds-its-gate-list
 - `design@agent-skills@one-gates-command-ask`
 - `design@agent-skills@xtask-pins-checker`
 - `design@knowledge-architect@gates-crate`
+- `design@agent-skills@maintenance-crate-ask`
 
 ### The primer asks for `check --staged` after staging and before each commit `##staged-check-before-each-commit`
 
@@ -845,6 +891,7 @@ session asked for.
 **Relies on:**
 
 - `design@agent-skills@primer-limit`
+- `design@check@staged-tree-source`
 
 ### The skills name the staged forms of the checker's commands for a commit of part of the working tree `##staged-forms-for-a-partial-commit`
 
@@ -859,6 +906,11 @@ session does instead: run `check` without `--fix`, restricted to the staged tree
 findings by hand, where fixing an index might need `index` to accept running on the staged
 changes. The rival, the skills naming only the working-tree forms, leaves that action
 undelivered.
+
+**Relies on:**
+
+- `design@check@index-staged-write`
+- `design@check@staged-tree-source`
 
 ### A Rust project runs the tools of knowledge-architect it pins, and its other repeated tasks, from one maintenance crate `##xtask-pins-checker`
 
@@ -881,6 +933,9 @@ gates builds the checker, which the check gate needs anyway, and the mutation li
 **Relies on:**
 
 - `design@agent-skills@exact-pin`
+- `design@cli@the-commands-are-a-library-module`
+- `design@knowledge-architect@gates-crate`
+- `design@knowledge-architect@mutation-command-host`
 
 ### The alias `x` runs the maintenance crate in the release profile, apart from what the gates `clippy`, `doc` and `test` build `##release-maintenance-build`
 
@@ -1048,6 +1103,7 @@ mutation library, and its main dispatches `mutate`, as `klarch init --rust` writ
 
 - `design@agent-skills@maintenance-crate-ask`
 - `principle@ask-by-reliance`
+- `design@knowledge-architect@mutation-command-host`
 
 ### The setup skill lists every ask of a target project, the checker's rules counted as one ask `##asks-stated-in-installed-text`
 
@@ -1070,6 +1126,7 @@ session that sets it up could not verify an ask it cannot read, against
 
 - `principle@ask-by-reliance`
 - `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`
+- `principle@installed-text-works-with-what-an-installing-project-holds`
 
 ### The installed text requires neither continuous integration nor pull requests, and assumes either only inside an offered shape a project takes or leaves whole `##installed-text-requires-no-ci-and-no-pull-request`
 
