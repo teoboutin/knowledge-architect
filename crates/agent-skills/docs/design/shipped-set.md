@@ -82,12 +82,12 @@ but the planning skill and the skill that carries bounded work for the first fra
 tripwire standard, the one exception
 `design@agent-skills@tripwire-admission-test` argues. `FRAGMENT_HOSTS` in
 `path@agent-skills@src/lib.rs` holds each fragment's hosts, which its tests read, and who decides
-them is `design@agent-skills@host-lists-are-the-session-s`. Where a head decides a fragment's
-content, it says why that block is a fragment and cites this head; any other fragment is one by
-this rule alone.
+them is `design@agent-skills@host-lists-are-the-session-s`. Each head that decides a fragment's
+content cites this head; any other fragment is one by this rule alone.
 
-Two activities that need the same block have three ways to receive it: the block written in each
-text, a pointer to one home, or a fragment. Written twice, it drifts, as
+Two activities that need the same block can receive it written in each text, through a pointer to
+one home, as a file the build copies, a fragment or a snippet, or through a harness hook. Written
+twice, it drifts, as
 `rejected@agent-skills@directive-restated-everywhere` measured. The nearest rival, the pointer read
 whole, loses: a fragment is written once and still delivered
 whole wherever it applies, where a pointer costs the session a decision to fetch it, which the owner
@@ -104,7 +104,7 @@ whose act applies only part of it is no host, per
 leaves no two statements of a standard to contradict, per
 `design@agent-skills@no-two-installed-instructions-contradict`.
 
-Two other rivals of the delivery lose. A snippet cannot carry prose: the snippet pass runs last, so
+The two other rivals lose too. A snippet cannot carry prose: the snippet pass runs last, so
 a snippet keeps its `%%` lines and its placeholders, and every snippet but the CI workflow is
 written into a new project by `klarch init --rust`, per `design@create@init-writes-no-ci-workflow`.
 A harness hook delivering

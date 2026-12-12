@@ -8,7 +8,9 @@ The walked set is git's listing from the manifest's directory, `git ls-files --c
 --exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
 generated files, per `design@model@every-declared-path-is-checkable`, the installed agent files and
 the frozen files of a harvested slice removed by construction, the last per
-`design@model@a-harvested-slice-is-frozen`.
+`design@model@a-harvested-slice-is-frozen`. Of what remains, the walk keeps the files whose suffix
+the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the tool refuses, per
+`design@model@unportable-names-refused`.
 
 `--cached` is unaffected by the ignore rules, so no ignore line, however written, can take a live
 document out of every check. What leaves the walk does so by the manifest or by the layout the tool
@@ -52,7 +54,7 @@ exists. With one changelog crate the key generates nothing, per
 `design@model@assembled-changelog-from-two-crates`: the path is then walked as any other, so a file
 at it inherits nothing from the key, and one that opens with the generated header is a finding, per
 `design@check@generated-header-at-an-unassembled-path`. Every other path in the manifest is one git
-tracks, and `tree` asserts each one exists.
+lists, and `tree` asserts each one exists.
 
 **Relies on:**
 
@@ -64,22 +66,12 @@ A path the manifest declares holds no `.` segment, no empty segment, no `..` seg
 `/`, the way git lists a path in the walk of `design@model@git-supplies-the-walk`. A `.` segment and
 an empty segment, as in `a//b`, are dropped when the manifest loads, so two spellings of one
 directory are one declaration, where the rival, each spelling a declaration of its own, would hold
-two declarations of one directory, one of which names no path git lists. A row holding `..` or an
+two declarations of one directory, one of which names no path git lists. The nearer rival, a `.`
+and an empty segment refused as a glob's are, per `design@model@citation-free-glob-spelling`, loses
+too: a `[walk]` path names one path, which the drop leaves the same, so a refusal would ask the
+writer for a respelling that changes nothing the row names. A row holding `..` or an
 absolute path is refused as a finding and acted on by nothing, because what it names depends on
 where the manifest sits rather than on the tree.
-
-**Relies on:**
-
-- `design@model@git-supplies-the-walk`
-
-### The summary block prints the walked-file count `##summary-prints-the-walked-file-count`
-
-Every `cargo klarch check` prints `walk: n file(s)` in its summary block, on a stop as on a pass, so
-two machines disagreeing about the walk is visible in the output rather than inferred from a
-finding list. The walk is a `git` invocation, per `design@model@git-supplies-the-walk`, so the set
-it reads depends on the git installed and on the per-clone configuration it reads; the rival, no
-count, shows a disagreement only where a file read on one machine alone holds a finding.
-`tripwire@model@walked-count-differs-between-machines` fires on the count.
 
 **Relies on:**
 

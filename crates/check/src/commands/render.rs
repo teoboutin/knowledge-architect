@@ -202,8 +202,9 @@ fn counts(report: &Report, tree: Option<&str>) -> String {
         .collect();
     let _ = write!(out, "\nchecked: {}", checked.join(", "));
     // Not a check: every check read this walk. Git supplies it, per
-    // `design@model@summary-prints-the-walked-file-count`, so the count is what a reader compares between CI and
-    // a local run. It prints on a failing run as readily as a passing one.
+    // `design@model@git-supplies-the-walk`, so the count is what a reader compares between CI and
+    // a local run, per `design@check@summary-prints-the-walked-file-count`. It prints on a
+    // failing run as readily as a passing one.
     let _ = write!(out, "\nwalk: {} file(s)", report.structure.walked);
     if let Some(tree) = tree {
         let _ = write!(out, "\ntree: {tree}");

@@ -64,6 +64,14 @@ head beside the one that branch partly reversed: `design@knowledge-architect@pla
 ends "the moment, the merge rather than the start of the crate's work, is the session's choice,
 which no goal ranks, and the owner approved it", an approval named in a head.
 
+`design@agent-skills@workflow-axis-lenses` holds the defect in forms the grep above misses: "The
+shape is the owner's: the owner judged …", "which the owner judged error prone", "The owner proposed
+it" and "is the owner's choice". On 2026-12-12 a read-only survey, which joined wrapped lines and
+widened the phrases to the verbs and nouns an attribution takes, graded about 270 items in scope
+across the design, `rejected` and tripwire homes and the issue entries of every anchor, among them
+15 whose record names no rival or no reason, so that each is a question to the owner. The count is
+the survey's agents' reading of each item, kept in no file of the tree.
+
 Some of the 34 lines, and those reasons, may be a ranking or a report the owner gave, which the attribution table
 admits in another form; each is read against that table.
 

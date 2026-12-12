@@ -33,6 +33,21 @@ where the working tree passes and what is committed does not.
 
 The design this decision did not keep: `rejected@check@ls-files-staged-tree`.
 
+### The summary block prints the walked-file count `##summary-prints-the-walked-file-count`
+
+Every `cargo klarch check` that judges the tree prints `walk: n file(s)` in its summary block, on a
+stop as on a pass, so two machines disagreeing about the walk is visible in the output rather than
+inferred from a finding list. A run that judges nothing, refused or stopped before its judgement,
+prints no summary block, so the count compares judged runs. The walk is a `git` invocation, per
+`design@model@git-supplies-the-walk`, so the set it reads depends on the git installed and on the
+per-clone configuration it reads; the rival, no count, shows a disagreement only where a file read
+on one machine alone holds a finding. `tripwire@model@walked-count-differs-between-machines` fires
+on the count.
+
+**Relies on:**
+
+- `design@model@git-supplies-the-walk`
+
 ### `check --staged` applies `check`'s rules, as on a clean checkout of the staged tree `##staged-check-semantics`
 
 The staged installed files are compared with the running binary's shipped set, per

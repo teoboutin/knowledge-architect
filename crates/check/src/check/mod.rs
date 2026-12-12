@@ -45,8 +45,9 @@ pub struct Structure {
     pub links: usize,
     /// How many files the walk read. Not a family's count: it describes the walk every family
     /// read, so it is set whatever was asked for. It is printed because git is the walk, per
-    /// `design@model@summary-prints-the-walked-file-count`, and two machines answering differently has to be
-    /// visible in the output rather than inferred from a finding list.
+    /// `design@model@git-supplies-the-walk`, and two machines answering differently has to be
+    /// visible in the output rather than inferred from a finding list, per
+    /// `design@check@summary-prints-the-walked-file-count`.
     pub walked: usize,
     /// The checker's own directory as the model was told it, and how many walked Rust files
     /// sit under it with their string literals read as data. Not a family's count: it describes

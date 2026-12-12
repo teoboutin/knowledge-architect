@@ -66,12 +66,10 @@ it.
    shapes in one direction reads one way: breadth is no defect. Neither is a question it leaves
    open of when, how much or by what means: a design head closes such a question, on its argument
    against a rival, and no wording of the goal does.
-%% The rule allows the distillation goal-setting is for: a goal drawn from several statements of the
-%% owner is wider than each of them. The defect it prevents is a reach the owner never saw. Cases:
+%% The rule is argued in `design@agent-skills@goal-reach-is-what-the-owner-ruled-knowingly`. Cases:
 %% rootpoint's "every feature the editor has", which ruled out presenter mode, saving and the text
 %% protocol; "one human-readable text file", which ruled out assets beside it; "no language is
-%% involved", which ruled out the text protocol. The rule is argued in
-%% `design@agent-skills@goal-reach-is-what-the-owner-ruled-knowingly`.
+%% involved", which ruled out the text protocol.
 4. **It requires nothing, and rules out nothing, the owner has not required or ruled out
    knowingly.** Where it generalises the owner's statements, what the generalisation requires and
    rules out is shown to the owner before the ruling. What it admits needs no ruling.
