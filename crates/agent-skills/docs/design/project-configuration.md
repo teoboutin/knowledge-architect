@@ -246,10 +246,12 @@ Passes 2 and 3 of the agentic-workflow axis repaired by cause: 14 causes, 16 ins
 removed"; and F121, an approved default, in the report file of pass 6, which the commit "[audit]
 Pass 6 of the agentic-workflow axis applied by cause; the audit stops" removed.
 
+
 **Relies on:**
 
 - `principle@finding-names-the-repair`
 - `design@model@escape-anchor-elsewhere`
+- `design@agent-skills@context-cost-of-agent-text`
 
 ### The primer states the rules for verifying a claim before relying on it or writing it, and a skill keeps only the narrower rule its own moment needs `##verification-in-primer`
 
@@ -500,9 +502,12 @@ in the primer since every session meets something outside its task.
 
 The design this decision did not keep: `rejected@agent-skills@finding-reported-not-recorded`.
 
+
 **Relies on:**
 
 - `design@agent-skills@questions-go-to-their-authority`
+- `design@agent-skills@committed-text-names-the-local-file`
+- `design@agent-skills@local-file-machine-facts`
 
 ### A turn that decided what the owner could have decided ends with a Decided section `##decisions-reported-to-the-owner`
 
@@ -639,10 +644,12 @@ that keeps the entry tests in the primer as well,
 subagent, where the acts that apply them run inside the decision-recording, planning and
 development skills.
 
+
 **Relies on:**
 
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@primer-limit`
+- `design@agent-skills@context-cost-of-agent-text`
 
 ### A directive is restated only where the restatement is no longer than a pointer to it `##restatement-size-test`
 
@@ -823,11 +830,13 @@ repository no manifest governs, per `design@check@installed-binary-version-check
 whose manifest lies at or below its top level, `history` still meets the version refusal, so no
 install at user scope overrides a pin, which is what this head's argument guards.
 
+
 **Relies on:**
 
 - `design@knowledge-architect@binary-bundles-workflow`
 - `design@agent-skills@xtask-pins-checker`
 - `design@check@installed-binary-version-check`
+- `design@agent-skills@maintenance-crate-ask`
 
 ### Every target project has one gates command, whose exit code says whether every gate the project owes passes `##one-gates-command-ask`
 
@@ -1156,3 +1165,7 @@ The installed skills name a project's prefix rule, per `design@agent-skills@proj
 and say nothing of a project whose name is the installer's namespace. Outside this repository the
 collision is unlikely, and a rule for it in the shipped text would be read by every installing
 project. The owner reported that risk very small outside this repository.
+
+**Relies on:**
+
+- `design@agent-skills@project-name-prefix`

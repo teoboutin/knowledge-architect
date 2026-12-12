@@ -128,11 +128,13 @@ completes such a run.
 
 The design this decision did not keep: `rejected@create@init-asks-for-confirmation`.
 
+
 **Relies on:**
 
 - `design@create@init-follows-cargo-init`
 - `design@check@owned-namespace-check`
 - `design@cli@arguments-parse-through-clap`
+- `design@check@index-takes-no-dry-run`
 
 ### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
 

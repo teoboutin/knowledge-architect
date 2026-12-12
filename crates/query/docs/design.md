@@ -400,6 +400,10 @@ applies it from memory: over three searches whose skeleton named none, 13 of 45 
 relation their entry's role did not admit, as the issue on that skeleton recorded until it was
 deleted; `git log --diff-filter=D --name-only -- crates/query/docs/open-issues/` lists it.
 
+**Relies on:**
+
+- `design@agent-skills@verdict-report`
+
 ### `worklist --check` judges one agent's report by the judgement of `--verify`, and writes nothing `##worklist-check-judges-one-report`
 
 `klarch worklist --check <dir>/agent-<n>` judges that one agent's report against the `agents.txt`,

@@ -97,9 +97,11 @@ dependent adapts to costs every later grounding and review the reading of a head
 nothing. The owner reported thinking that, in projects following the workflow, various interfaces
 gain design heads that might not be warranted.
 
+
 **Relies on:**
 
 - `design@agent-skills@bounded-path-in-design`
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`
 
 ### Entry test 2 counts the sites that must respect one reason, a prohibition among them and another head only where its argument stands on the decision, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
 
@@ -135,10 +137,11 @@ intent.
 
 The design this decision did not keep: `rejected@agent-skills@entry-test-for-unbuilt-work`.
 
+
 **Relies on:**
 
 - `design@agent-skills@design-home-is-built-intent`
-- `design@model@relies-on-list`
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`
 
 ### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, and no head that restates it `##entry-test-2-counts-each-instruction-text-as-a-site`
 
@@ -162,9 +165,11 @@ a check that the fragment fits its host, not a reason the host must respect. The
 host, gives a head to every decision a fragment alone states, which a `%%` line in the fragment
 already gives the one editor.
 
+
 **Relies on:**
 
 - `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
+- `design@agent-skills@shared-text-fragment`
 
 ### Entry test 3 counts a tool's behaviour measured as well as documented `##entry-test-3-counts-measured-behaviour`
 
@@ -209,11 +214,13 @@ that rival again cannot rebuild in its round. The definition names the corpus be
 of the pruning of this repository's record read the bare words "cost work" both ways, a count
 retaken by one command among them.
 
+
 **Relies on:**
 
 - `design@agent-skills@losing-alternatives-filter`
 - `design@agent-skills@instruction-record-is-minimal`
 - `design@agent-skills@behaviour-additions-need-real-use`
+- `design@agent-skills@a-head-is-owed-by-an-entry-test`
 
 ### A design not kept earns an entry only by a reading of a specification, by evidence that cost work to obtain or by a doubt that remains, not by the interface it would change `##losing-alternatives-filter`
 
@@ -469,6 +476,7 @@ and `design@agent-skills@reviewer-reports-the-partition` record. The rival that 
 one decision contradicts `design@agent-skills@one-decision-per-head` for every thread whose choices
 the test groups apart.
 
+
 **Relies on:**
 
 - `design@agent-skills@one-decision-per-head`
@@ -476,6 +484,7 @@ the test groups apart.
 - `design@agent-skills@plan-written-in-the-converging-session`
 - `design@agent-skills@one-skill-per-activity`
 - `design@agent-skills@ledger-from-transcript`
+- `design@agent-skills@context-cost-of-agent-text`
 
 ### No rule ties an entry's slug to the slug of the thread that gave its decision `##entry-slug-unrelated-to-its-thread`
 

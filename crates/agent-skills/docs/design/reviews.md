@@ -810,6 +810,10 @@ it warns on `clippy::undocumented_unsafe_blocks`, which the clippy gate with war
 into a failure. The review relies on those lints, which makes them an ask, per
 `principle@ask-by-reliance`.
 
+**Relies on:**
+
+- `principle@ask-by-reliance`
+
 ### A mistaken commit message is repaired by an amend only while its commit is the newest and the tree is clean `##a-message-repaired-by-amend-only-on-the-newest-commit-with-a-clean-tree`
 
 The review skill has a mistaken message repaired by amending while its commit is the newest and the

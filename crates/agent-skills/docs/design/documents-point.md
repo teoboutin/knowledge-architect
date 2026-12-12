@@ -52,11 +52,13 @@ Migration entry names an audit axis's section by its title, per `design@agent-sk
 Why this repository's changelogs are at that level is
 `design@knowledge-architect@changelogs-hold-no-citation`.
 
+
 **Relies on:**
 
 - `design@model@an-unresolved-reference-is-never-dropped`
 - `design@check@citation-free-paths`
 - `design@model@a-reference-is-live-in-every-prose`
+- `design@model@a-harvested-slice-is-frozen`
 
 ### A sentence about the past whose reference dangles is rewritten to the present or removed, except an absent entry, skill or agent in a record of a deliberation, and a quotation of the owner is kept with a reference beside it `##a-past-sentence-is-rewritten`
 
@@ -75,9 +77,11 @@ agent by its bare name, per `design@agent-skills@plain-text-exceptions`. A froze
 milestone's `harvested/`, is never rewritten: it is out of the walk, so none of its references is
 reported as dangling, per `design@model@a-harvested-slice-is-frozen`.
 
+
 **Relies on:**
 
 - `principle@plain-text-is-no-repair`
+- `design@model@a-harvested-slice-is-frozen`
 
 ### Plain text stands where a checked form would clear a finding only as text in the checker's syntax beside the issue that records its missing form, an absent entry's, skill's or agent's bare name in a record of a deliberation, or a quotation of words other than the writer's `##plain-text-exceptions`
 

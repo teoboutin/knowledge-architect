@@ -342,9 +342,9 @@ the slips the intake counted where the two regimes met:
 
 The design this decision did not keep: `rejected@agent-skills@owner-words-quoted-in-head`.
 
+
 **Relies on:**
 
-- `design@agent-skills@only-underivable-premise-attributed`
 - `design@agent-skills@committed-transcript`
 - `principle@plain-text-is-no-repair`
 - `design@agent-skills@attribution-keeps-the-hedges-and-is-checked`
@@ -549,9 +549,11 @@ slice 1 of the milestone on split guidelines and plan directories, a head that s
 D2 while D2 awaited the owner. The issue that recorded them is read with
 `git log --diff-filter=D -- crates/agent-skills/docs/open-issues/a-built-default-awaiting-the-owner-enters-a-head-only-once-the-owner-rules.md`.
 
+
 **Relies on:**
 
 - `design@agent-skills@default-ruled-before-merge`
 - `design@agent-skills@heads-stand-on-argument`
 - `design@agent-skills@fork-choice-names-whose-ranking-it-was`
 - `design@agent-skills@design-home-is-built-intent`
+- `design@agent-skills@review-timing`

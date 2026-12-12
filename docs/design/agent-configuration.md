@@ -107,7 +107,9 @@ names, since a workflow file names no main commit, per
 instruction's delivery, or collects instances of its act, is the one home of that evidence, so a
 row goes there.
 
+
 **Relies on:**
 
 - `design@agent-skills@caught-slip-is-no-finding`
 - `design@agent-skills@version-line-names-the-main-commit`
+- `design@agent-skills@caught-slips-named-by-instruction`

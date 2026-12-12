@@ -418,6 +418,7 @@ split back to review time; and the split is no known undesigned work of
 - `design@agent-skills@splits-planned-before-work`
 - `design@agent-skills@verdict-report`
 - `design@agent-skills@seed-review`
+- `design@agent-skills@met-outside-the-task-outcomes`
 
 ### A subject of the design record above the bound that a harvest writes into is found at planning by the notice of `klarch worklist --out`, a command, and no agent is dispatched for it `##record-split-found-by-a-command`
 
@@ -607,3 +608,5 @@ the session holds against the record it has read.
 - `design@agent-skills@record-split-found-by-a-command`
 - `design@agent-skills@split-reach-rule`
 - `design@agent-skills@behaviour-additions-need-real-use`
+- `design@agent-skills@one-skill-per-activity`
+- `design@model@plan-document-directory`

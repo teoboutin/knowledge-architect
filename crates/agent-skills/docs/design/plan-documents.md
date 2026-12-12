@@ -174,9 +174,11 @@ The rival is `rejected@agent-skills@deliberation-in-the-searched-document`. The 
 `goal@records-reach-their-reader`, under which a slice's search meets what bears on the slice: a
 search whose agents cannot read their work whole meets it in part.
 
+
 **Relies on:**
 
 - `design@agent-skills@record-searched-before-the-work`
+- `design@model@plan-document-directory`
 
 ### A spec or a milestone leaves when its work lands, in a commit of its own after the review before the merge `##spec-or-milestone-leaves-at-landing`
 
@@ -370,11 +372,11 @@ stays on the work's branch, so moving the plan document to a branch of its own c
 would rebuild what exists, and the rival that kept the plan document on the work's branch would
 land it with its work, which `design@agent-skills@plan-merges-alone-before-its-work` excludes.
 
+
 **Relies on:**
 
 - `design@agent-skills@bounded-path-in-design`
 - `design@agent-skills@plan-merges-alone-before-its-work`
-- `design@agent-skills@pre-harvest-conformance`
 
 ### On the full path the planning skill writes the draft the record search reads and the plan document, and the design skill writes no plan document `##design-hands-off-to-planning`
 
@@ -587,9 +589,12 @@ a wider reach would strain two heads that each keep a publication on another rep
 owner: a finding sent upstream follows `design@agent-skills@installed-fix-goes-upstream`, and the
 outcomes of an intake `design@agent-skills@intake-outcome-authority`.
 
+
 **Relies on:**
 
 - `design@agent-skills@transcript-removal-step`
+- `design@agent-skills@installed-fix-goes-upstream`
+- `design@agent-skills@intake-outcome-authority`
 
 ### Acceptance criteria live in the plan document of the work that judges them `##acceptance-criteria-in-the-document`
 
@@ -808,6 +813,10 @@ closes keeps the row pointing at the same work; removing the row of a plan docum
 or of an issue closed with no plan document scheduling it, removes work that is done, and the order
 the owner holds is that of outstanding work. Keeping such a row until the owner's word would leave
 a row the check reports as dangling, with no order at stake.
+
+**Relies on:**
+
+- `design@agent-skills@roadmap-orders-issues`
 
 ### No record of landed work is kept `##no-progress-record`
 

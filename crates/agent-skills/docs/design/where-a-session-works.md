@@ -51,10 +51,6 @@ harness's automatic worktrees. The owner also reported that the owner or another
 could want to use them later; a project that comes to spawn sessions so reopens this head, as it
 reopens `design@worktree-pool@feature-worktree-takes-no-hook-input`.
 
-**Relies on:**
-
-- `design@worktree-pool@feature-worktree-takes-no-hook-input`
-
 ### A session moves into its feature worktree by `cd`, and sends no other command in the message that holds the `cd` `##session-moves-in-by-cd`
 
 A session started in the main checkout moves into the path `klarch worktree feature` printed alone

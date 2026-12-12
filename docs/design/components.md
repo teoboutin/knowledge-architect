@@ -66,10 +66,12 @@ writes goes through the writer whose refusals `git` holds; that no tool needs a 
 `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` holds. A test of the checker may run git itself to build
 its fixture.
 
+
 **Relies on:**
 
 - `design@check@model-then-checks`
 - `design@git@git-is-asked-through-invocation`
+- `design@knowledge-architect@git-crate`
 
 ### What a run reads of a project is a crate of its own, which the checks depend on `##model-crate`
 
@@ -284,6 +286,10 @@ every such edge ends at a crate that depends on no other crate of the workspace,
 between two of them and a new reader adds one edge alone; a new fact a
 check or a command reads crosses its boundary as a function on one side and its call on the other,
 and a change of Cargo's formats changes this crate alone.
+
+**Relies on:**
+
+- `design@knowledge-architect@tools-read-cargo-through-the-crate`
 
 ### The library code of the published crates reads a `Cargo.toml` and the output of `cargo metadata` only through `cargo-reader` `##tools-read-cargo-through-the-crate`
 
@@ -547,10 +553,12 @@ crosses its boundary, touching the crate of its logic and this one, the cost
 `design@cli@command-parsing-home` accepts against each crate parsing its own commands, and a
 change of a command's logic alone crosses nothing.
 
+
 **Relies on:**
 
 - `design@cli@command-parsing-home`
 - `design@agent-skills@top-level-binary-crate`
+- `design@cli@the-commands-are-a-library-module`
 
 ### Every tool of knowledge-architect that a target project runs is a command of `klarch`, but one whose result needs the project's build or its tests `##one-program-for-the-tools`
 
@@ -733,9 +741,9 @@ rival by a default, not a rule. A copy that serves commands still printing as th
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, becomes its crate's renderer's
 when those commands return outcomes, per `design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
+
 **Relies on:**
 
-- `design@knowledge-architect@a-typed-command-returns-its-outcome`
 - `principle@exit-code-ladder`
 - `design@query@query-depends-on-no-check`
 - `design@knowledge-architect@transcript-crate`
@@ -840,11 +848,11 @@ changes that project's list alone, per `design@gates@a-project-holds-its-gate-li
 gate's behaviour a project may keep in its own code is `design@agent-skills@upstream-tool-loop`,
 which that head cites as its exception.
 
+
 **Relies on:**
 
 - `design@agent-skills@maintenance-crate-ask`
 - `design@knowledge-architect@build-or-test-tools-outside-klarch`
-- `design@knowledge-architect@gates-asks-git-through-the-git-library`
 
 ### The gates library asks git for the clean tree through the git library, never through its own spawn helper `##gates-asks-git-through-the-git-library`
 
@@ -861,13 +869,13 @@ would be answered by extending it. The dependency is pinned at the exact version
 the workspace pins another, per `design@knowledge-architect@version-lockstep`, and `git` depends on
 no crate of the workspace, so no cycle forms.
 
+
 **Relies on:**
 
 - `design@gates@the-clean-gate`
 - `design@git@repository-variables-dropped`
 - `design@git@per-user-ignore-file-pinned`
 - `design@git@index-file-variable-kept`
-- `design@knowledge-architect@version-lockstep`
 
 ### The hand mutation is a published crate of its own, which a project's maintenance crate depends on, and no crate of the checker or the gates links `##mutation-command-host`
 

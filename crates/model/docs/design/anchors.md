@@ -52,7 +52,8 @@ declared there, per `design@model@home-at-the-carrier-path` — a location's dir
 documentation, where a component's is source code.
 
 **A location exists so that a directory outside every component can be cited.** Naming the
-directory gives every entry in it a reference and makes relocating it one manifest edit, the property
+directory gives every entry in it a reference, since a reference names the entry's anchor, per
+`design@model@an-entity-belongs-to-its-anchor`, and makes relocating it one manifest edit, the property
 `design@check@deepest-anchor-wins` buys everywhere else. A list of files outside every component,
 the rival, gives a file in it no anchor, so nothing in the project could cite what it holds.
 
@@ -94,6 +95,10 @@ listing. An entry is a directory a session creates, not a declaration, so asking
 alone would give a commit the working tree's entries and judge its message against anchors it
 never held. `manifest::collides` does not judge them, because a register's home places them; the
 name check is their collision check, and it is a phase-2 finding.
+
+**Relies on:**
+
+- `design@model@an-entity-belongs-to-its-anchor`
 
 ### No two anchors give one path two meanings: an anchor sits inside another's directory, never at its path or comparable with one of its register homes `##anchor-collisions-refused`
 

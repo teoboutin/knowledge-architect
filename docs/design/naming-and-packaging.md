@@ -235,10 +235,10 @@ knowledge-architect raises `Custom`. The enums are exhaustive, per
   `model`'s variants with no check linked, per `design@model@cause-words-in-the-resolver`; and in
   `cli` it would make a cycle, since `model` and `query` render causes and `cli` depends on both.
 
+
 **Relies on:**
 
 - `design@model@cause-words-in-the-resolver`
-- `design@knowledge-architect@ne-minimal`
 
 ### An extension builds only the variant `Custom` of a finding, and every other variant is internal `##an-extension-builds-only-custom`
 

@@ -99,7 +99,3 @@ rival: a tree's finding can explain one of its message, such as a reference to a
 does not define, which ranks the files first. The built order stands until
 `issue@check@commits-stops-at-the-first-failing-commit` is designed, which argues the files first
 and weighs both choices of this paragraph.
-
-**Relies on:**
-
-- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`

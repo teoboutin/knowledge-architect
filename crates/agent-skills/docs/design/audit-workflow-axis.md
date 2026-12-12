@@ -397,7 +397,7 @@ writes or judges agent-facing text, per `design@agent-skills@admission-rules-hom
 `design@agent-skills@repair-proposals-audited` makes it, reading those homes beside the corpus,
 which they stay outside.
 
-The corpus excludes the registers, so without the check no step of the run reads a design head, a
+The corpus excludes the registers, per `design@agent-skills@workflow-axis-corpus`, so without the check no step of the run reads a design head, a
 goal or a rejected alternative, and a repair can bring back an alternative that already lost. The
 nearest rival, the check left to the session at the application, when the edit is written, comes after the owner's ruling, so the owner would rule on a repair without knowing that it reverses
 a head, against `goal@the-owner-decides`. The search by behaviour is a
@@ -405,6 +405,10 @@ judgement, and a head it misses is found at the review of the audit's branch, wh
 repair against the design heads.
 
 The design this decision did not keep: `rejected@agent-skills@repair-check-left-to-session`.
+
+**Relies on:**
+
+- `design@agent-skills@workflow-axis-corpus`
 
 ### A change to agent-facing text names the nearest rival to itself and the fact that decides between them `##change-names-its-nearest-rival`
 

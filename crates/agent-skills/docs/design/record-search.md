@@ -136,10 +136,6 @@ the script reaches the check only through an agent, at the cost above, so the go
 no part of that loop: the session runs the check, and the script's run on the failing agents alone
 is the sending back, per `design@agent-skills@failing-report-goes-back-to-its-searcher`.
 
-**Relies on:**
-
-- `design@agent-skills@design-audit-checks-fit`
-
 ### The session edits nothing in the tree from the record search's title listing to the check that passes `##session-edits-nothing-while-the-search-runs`
 
 The fragment of the search's steps states it, per `design@agent-skills@search-steps-in-a-fragment`:
@@ -431,9 +427,11 @@ entries the session reads whole, is `rejected@agent-skills@relevance-grades-read
 What a search still misses, its checks holding nothing of its judgement, is the question of
 `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
 
+
 **Relies on:**
 
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+- `design@query@worklist-writes-and-verifies-the-reports`
 
 ### A seed and an entry that cites one are never `unrelated`, so each takes a generated line `##a-seed-and-its-citers-are-never-unrelated`
 
@@ -801,10 +799,12 @@ what judgement still misses. The designs this decision did not keep:
 `rejected@agent-skills@conformance-reader-at-the-checkpoint` and
 `rejected@agent-skills@delta-search-at-convergence`.
 
+
 **Relies on:**
 
 - `design@agent-skills@behaviour-additions-need-real-use`
 - `design@query@cluster-rooted-at-a-subject`
+- `design@agent-skills@no-thread-closes-before-the-search`
 
 ### A slice's design audit lists every standing entry its code bears on, and the slice's grounding reads none `##standing-entries-read-at-the-slice-audit`
 
@@ -894,6 +894,8 @@ and its work, so a split the plan's discussion could not see is found before the
 The lines the audit's message owes per entry are written by the command, per
 `design@query@occasion-shaped-output`.
 
+
 **Relies on:**
 
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+- `design@agent-skills@splits-planned-before-work`

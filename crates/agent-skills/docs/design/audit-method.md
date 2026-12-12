@@ -20,9 +20,11 @@ goal-setting, since its methodology is goal-setting's and an activity is its met
 `design@agent-skills@goal-set-review-in-goal-setting`; the argument above, two standards in one
 text, does not reach one standard that serves a draft and a whole set.
 
+
 **Relies on:**
 
 - `design@agent-skills@one-skill-per-activity`
+- `design@agent-skills@audit-method`
 
 ### An audit's method holds for every axis, each axis giving its own dispatch `##audit-method`
 
@@ -337,9 +339,11 @@ by one report per pass of the other axes, which no goal ranks.
 
 The design this decision did not keep: `rejected@agent-skills@commit-messages-as-audit-record`.
 
+
 **Relies on:**
 
 - `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
+- `design@agent-skills@committed-text-names-the-local-file`
 
 ### Every finding of an audit takes exactly one outcome of its axis's table `##audit-outcomes`
 
@@ -548,11 +552,13 @@ category. A structured field of the entry, checked against the shipped sections,
 this repository: the grammar of an entry is compiled into the checker for every project, per
 `design@model@changelog-entry-categories`, and would carry a field that one project uses.
 
+
 **Relies on:**
 
 - `design@agent-skills@behaviour-additions-need-real-use`
 - `design@knowledge-architect@changelogs-hold-no-citation`
 - `design@model@changelog-entry-categories`
+- `design@knowledge-architect@changelog-entries`
 
 ### An owed audit waits in its issue for the owner's schedule, and the session that merges the pin move asks whether to run it, with no default `##owed-audit-waits-for-the-owner-s-schedule`
 

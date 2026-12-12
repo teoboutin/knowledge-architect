@@ -206,9 +206,11 @@ separate command duplicates the gathering, its loop, its check and its backup re
 `squash-scattered` holds. The owner expects the rebase mode to be rarely useful, since a rebase onto
 a moved main often meets conflicts no regeneration resolves: the owner's report of expected use.
 
+
 **Relies on:**
 
 - `design@git@replay-and-fold-answer-one-commit-at-a-time`
+- `design@history@a-tree-changing-rewrite-replays-by-merge-tree`
 
 ### `squash-scattered` gathers the commits it names at an anchor, the oldest by default, its message theirs oldest first `##a-gather-sits-at-its-anchor`
 

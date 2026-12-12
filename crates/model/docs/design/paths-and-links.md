@@ -18,6 +18,11 @@ would read as the reserved meaning.
 
 The design this decision did not keep: `rejected@model@at-prefix-escape`.
 
+**Relies on:**
+
+- `design@model@escape-anchor-elsewhere`
+- `design@model@generic-anchor-names-every-component-copy`
+
 ### A path this tree does not hold, but a path of this project that its ignore rules cover, is written at the escape anchor, `path@elsewhere@<path>`, a registered pointer exempt from the existence, kind and shape assertions and refused where its target resolves here `##escape-anchor-elsewhere`
 
 **The escape anchor** — the word elsewhere in anchor position, `path@elsewhere@<path>` — marks a

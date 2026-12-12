@@ -30,9 +30,11 @@ Installed texts alone would leave a skill free to disagree with what the checker
 adopting project meets as a check that fails on a document the skill told it to write. A reason that passes no test goes in a
 `%%` comment at the instruction it explains, per `design@agent-skills@shipped-text-line-comments`.
 
+
 **Relies on:**
 
 - `design@agent-skills@no-two-installed-instructions-contradict`
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
 
 ### An instruction about how an agent behaves is added to agent-facing text only on evidence from real use `##behaviour-additions-need-real-use`
 

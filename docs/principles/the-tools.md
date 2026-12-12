@@ -382,9 +382,9 @@ conditions differ per Component and bound code.
 
 - `*`
 
+
 **Relies on:**
 
 - `principle@workflow-designed-within-expectations`
 - `principle@no-system-a-target-project-uses-is-excluded`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
 - `design@agent-skills@no-security-axis`
