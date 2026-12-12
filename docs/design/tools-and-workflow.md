@@ -52,8 +52,8 @@ unseen, which no goal ranks.
 Each Component states its own operating conditions, per
 `principle@code-designed-for-its-operating-conditions`, and no head of the root states one that
 every tool of this repository shares. The nearest rival, a root head with the condition "while a
-command runs, no other process writes the refs, the index or the files it reads or writes", holds
-for no tool as written: the worktree pool exists for concurrent agents of one clone, per
+command runs, no other process writes the refs, the index or the files it reads or writes", does not
+hold for every tool as written: the worktree pool exists for concurrent agents of one clone, per
 `design@worktree-pool@slot-lease`; `mutate` keeps an edit made to a file while a run is under way,
 per `design@mutate@restore-by-comparison`, and a later run safe against a command a killed run left,
 per `design@mutate@hard-kill-leaves-the-command`; and several agents may share one tree on disjoint
@@ -75,8 +75,7 @@ holds it on its argument; the setup skill lists it among the asks, per
 `design@agent-skills@asks-stated-in-installed-text`; the tool's README lists it among what a user
 must respect.
 
-What sets it apart from an expectation of `principle@workflow-designed-within-expectations`, the
-owner's argument: an expectation is how the owner drives the agents, or the shape of the project,
+What sets it apart from an expectation of `principle@workflow-designed-within-expectations`: an expectation is how the owner drives the agents, or the shape of the project,
 which no agent can bring about; an operating condition of a shipped tool is how an agent uses that
 tool in a target project, which the agents doing the work can follow. So that principle's sentence
 on asks, which speaks of an expectation, does not reach it.
@@ -92,7 +91,11 @@ is no ground to hold it outside, per the goal's last paragraph.
 
 The rival that reserves each such condition to the owner's word, as an addition to the asks
 `goal@serves-one-kind-of-project` names, needs a change of `goal@the-owner-decides` or a reversal of
-`principle@ask-by-reliance`, and was declined on the owner's word.
+`principle@ask-by-reliance`, which no argument for this case supports. Two questions stay open
+until the design that writes the first operating conditions head of a shipped tool, which
+`issue@knowledge-architect@a-shipped-tool-s-operating-condition-reaches-no-agent-yet` records: how
+the setup skill reads such an ask, which no check at adoption verifies, and which installed text
+delivers it to the agents that run the tool.
 
 **Relies on:**
 

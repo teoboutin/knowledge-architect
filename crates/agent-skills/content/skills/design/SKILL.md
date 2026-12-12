@@ -542,6 +542,10 @@ belongs next to each option, and collect a click where the exchange
 needs an argument. They stay legitimate for out-of-band practical
 choices whose option space genuinely is closed and consequence-free.
 
+## Operating conditions {{slug:operating-conditions}}
+
+{{fragment:operating-conditions.md}}
+
 ## The loop {{slug:discussion-loop}}
 
 1. **Ground first**: read `primer@verify-before-relying` again, whole,
@@ -870,10 +874,6 @@ choices whose option space genuinely is closed and consequence-free.
 {{fragment:when-to-split.md}}
 
 {{fragment:how-to-split.md}}
-
-## Operating conditions {{slug:operating-conditions}}
-
-{{fragment:operating-conditions.md}}
 
 ## Keep-or-change (evaluating an incumbent design) {{slug:incumbent-evaluation}}
 

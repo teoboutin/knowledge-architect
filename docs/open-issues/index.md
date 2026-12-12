@@ -1,9 +1,10 @@
 **Generated — do not edit.** `cargo klarch index`
 
-30 entries
+31 entries
 
 | kind | title |
 | --- | --- |
+| deferred | [An operating condition of a shipped tool has no installed text that delivers it to the agents that run the tool](a-shipped-tool-s-operating-condition-reaches-no-agent-yet.md) |
 | deferred | [The head on a refused combination of arguments names no nearest rival](the-head-on-a-refused-argument-combination-names-no-nearest-rival.md) |
 | design | [A test left out on a system is held to the two kinds that the head on platform skips admits by a review alone, and one reached main](a-test-left-out-on-a-system-is-held-by-review-alone.md) |
 | design | [Four leads for new decisions, named by the judges of the principle candidates, are not decided](four-leads-for-new-decisions-from-the-principle-judges.md) |

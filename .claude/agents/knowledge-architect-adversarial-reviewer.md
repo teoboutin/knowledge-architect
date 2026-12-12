@@ -35,12 +35,12 @@ nothing and reads as `SURVIVED`, so name the test by its module path, with `-- -
 
 **Try to reach a failure from an accepted input**: a panic, a wrong result, a lost or overwritten
 input, an exit code that misstates the outcome. An input the code refuses is no finding; an input
-it accepts and mishandles is.
+it accepts and mishandles is, unless the situation that makes it fail is one an operating conditions
+head below excludes.
 
 **Read the operating conditions heads the brief names**, the situations the Component's code is
 designed for. Attack everywhere, outside them too: a failure that needs a situation one of them
-excludes is no finding, and goes in one line under its own heading, naming the head, with no work on
-its reproduction beyond what found it.
+excludes is no finding, and needs no work on its reproduction beyond what found it.
 
 You leave your slot as you found it: the next take of a slot whose tracked files differ from its
 commit skips it.

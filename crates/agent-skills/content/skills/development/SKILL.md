@@ -206,6 +206,10 @@ argument about normal use says.
 claim is about, and the survivors are adjacent to it, where an independent reviewer looks: the
 adversarial review chooses its own mutations.
 
+## Operating conditions {{slug:operating-conditions}}
+
+{{fragment:operating-conditions.md}}
+
 ## The review axes for code {{slug:code-review-axes}}
 
 %% The cadence is `design@agent-skills@review-cadence`, and where each row sits
@@ -221,7 +225,8 @@ the axes of its table, the code-shape and code-claims axes among them; this acti
 | spec-first | `agent@knowledge-architect-spec-first-reviewer` | at each checkpoint, where the project implements an external specification and the change touches how |
 
 %% Scoping is `design@agent-skills@adversarial-scoping`, and a brief silent on what to find
-%% `design@agent-skills@adversarial-reviewer-chooses-its-mutations`.
+%% `design@agent-skills@adversarial-reviewer-chooses-its-mutations`; the operating conditions heads
+%% in the brief, and the triage below, `design@agent-skills@adversarial-reviewer-reads-operating-conditions`.
 **Scope each adversarial reviewer.** When a change spans more than one subsystem or boundary,
 dispatch several, each scoped to one subsystem, one family of claims, or one boundary such as a
 crate's public surface. Each brief names its scope and its own slot, from the one
@@ -230,15 +235,20 @@ the Component under attack where it has any, and says nothing of what to find. T
 
 %% The triage is stated here alone, its one site; its rows are disjoint, and the two cases where one
 %% limb of the admission test fails are ranked by the floor and by the intended use, so none reaches
-%% the owner: `principle@code-designed-for-its-operating-conditions`.
+%% the owner: `principle@code-designed-for-its-operating-conditions`. The last row is a `design`
+%% issue, not a `todo`, since the work is not known until the shape that handles the case at one
+%% site is designed, and a `todo` carries no re-entry point; its re-entry point is the design that
+%% writes the handling of the case, not the next design of that code, which would bring unrelated
+%% work into a design, `issue@agent-skills@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment`;
+%% a shape that moves code between modules is a split, `design@agent-skills@moving-unwritten-code-is-a-split`.
 **Triage each failure the adversarial review reports** by the
-section `skill@knowledge-architect-development@operating-conditions` below:
+section `skill@knowledge-architect-development@operating-conditions` above:
 
 | the failure needs | outcome |
 | --- | --- |
 | a situation an operating conditions head excludes | nothing, citing the head, once you have checked that the exclusion still matches the intended use; where it does not, the head is reversed |
-| a situation inside the operating conditions, outside the intended use, whose repair needs more than one site | the situation is added to the operating conditions, in a new head where the Component has none |
-| a situation inside the operating conditions whose repair fits one site | repaired |
+| a situation inside the operating conditions, outside the intended use, whose repair needs more than one check at a site that already performs the operation | the situation is added to the operating conditions, in a new head where the Component has none |
+| a situation inside the operating conditions, outside the intended use, whose repair is one such check; or inside the intended use, whose repair fits one site | repaired |
 | a situation inside the operating conditions and inside the intended use, whose repair needs more than one site | an issue of kind `design`, its "What would close it" naming a shape that handles the case at one site, its re-entry point the next design whose work writes the handling of that case; where that shape moves code the change does not write between modules, it is a split, whose issue takes the re-entry point of a split |
 
 %% The step is `design@agent-skills@diff-mutation-sweep`, opt-in for its cost; the caveats are from
@@ -250,10 +260,6 @@ diff that touches only test code yields no mutant; a diff whose new side differs
 swept is refused, so it is taken from committed work, `git diff <base> HEAD`; and cargo-mutants
 ignores the rust flags set in a cargo configuration file, so a project that sets flags there runs the sweep with builds that
 differ from its gates. It replaces no recorded mutation check: it chooses its own mutants.
-
-## Operating conditions {{slug:operating-conditions}}
-
-{{fragment:operating-conditions.md}}
 
 ## Performance on a declared path {{slug:declared-performance-paths}}
 
