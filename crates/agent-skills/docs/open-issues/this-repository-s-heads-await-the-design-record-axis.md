@@ -114,6 +114,23 @@ that question, and the pass judges each entry once it is answered:
 - `rejected@agent-skills@head-cites-every-owner-ruling`, the share of the owner's citations that are
   an approval.
 
+A fork's choice written in the conversion form, "X over Y, which no goal ranks: the owner's
+ranking" or "the session's ranking", is owed only where the record names no costs; where the head's
+body or its record names a cost on each side, the weak form is owed, which ranks one above the other.
+On 2026-12-12 the design, `rejected` and principle homes held 44 forks in the conversion form,
+counted by this command, run at the repository's root, wrapped lines joined:
+
+```sh
+for f in $(git ls-files 'docs/design/*.md' 'docs/rejected.md' 'docs/principles/*.md' \
+    'crates/*/docs/design.md' 'crates/*/docs/design/*.md' 'crates/*/docs/rejected.md'); do
+  perl -0ne 's/\n(?!\n)/ /g; $n=()=/which no goal ranks: the (owner|session)\x27s ranking/g;
+    print "$ARGV $n\n" if $n' "$f"
+done
+```
+
+The branch that converted the attributions of the owner judged the form of only those it rewrote;
+the pass judges each of the rest against its record.
+
 The older debt of one head that the transcript review of slice 2 of the milestone of the consumer
 interface found, which that slice's repairs touched by attributing its assumption alone:
 
