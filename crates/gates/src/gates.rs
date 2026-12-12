@@ -91,13 +91,28 @@ pub enum Check {
         /// Variables set in the child's environment, beside the one it inherits: a variable of the
         /// same name as an inherited one replaces its value.
         envs: Vec<(String, String)>,
-        /// Whether the command resolves dependencies, and so takes `--locked` under that flag.
+        /// Whether the command resolves dependencies, and so takes `--locked` under `--locked` and
+        /// under `--merge-ready`.
         resolves: bool,
     },
     /// The working tree holds only what HEAD holds, as git answers it: no modified, staged or
     /// untracked file that no ignore rule covers, and no index entry marked assume-unchanged or
-    /// skip-worktree, which `git status` does not report, per `design@gates@the-clean-gate`. It
-    /// fails where git cannot answer. Its output names each path that fails it.
+    /// skip-worktree, which `git status` does not report, per `design@gates@the-clean-gate`.
+    ///
+    /// What a caller meets:
+    ///
+    /// - it reads the whole worktree the project lies in, from its top, whatever directory of it
+    ///   the project's root is;
+    /// - it fails where git cannot answer, and while `GIT_INDEX_FILE` is set, which the git library
+    ///   refuses for these questions;
+    /// - it reads the project's ignore files and the clone's `.git/info/exclude`, never the
+    ///   per-user ignore file, so a file only that file ignores fails it;
+    /// - an untracked file inside a submodule does not fail it;
+    /// - it relies on an ignore rule covering the project's `target/`, where the run writes its
+    ///   logs before this check reads the tree; without one, it fails on the run's own logs and
+    ///   names the rule to add.
+    ///
+    /// Its output names each path that fails it, under its cause.
     CleanTree,
 }
 
@@ -254,6 +269,13 @@ fn selected(gates: &[Gate], merge_ready: bool) -> Vec<&Gate> {
         .collect()
 }
 
+/// Whether the commands that resolve dependencies take `--locked`: under `--locked`, and under
+/// `--merge-ready`, since at a merge `Cargo.lock` is committed, so a drift is what must fail, per
+/// `design@gates@merge-checks-behind-one-flag`.
+fn locked(args: &GatesArgs) -> bool {
+    args.locked || args.merge_ready
+}
+
 /// A command's environment beside the one it inherits: its own variables, and [`CI_VAR`] set to
 /// `1` under `--ci`, per `design@gates@ci-flag-for-ci-only-requirements`.
 fn gate_envs(own: &[(String, String)], ci: bool) -> Vec<(&str, &str)> {
@@ -328,9 +350,7 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
 
     let mut spawn_failure = false;
     let gates = selected(gates, args.merge_ready);
-    // `--merge-ready` passes `--locked`: at a merge `Cargo.lock` is committed, so a drift is what
-    // must fail, per `design@gates@merge-checks-behind-one-flag`.
-    let locked = args.locked || args.merge_ready;
+    let locked = locked(args);
     let outcomes = execute(
         &gates,
         args.fail_fast,
@@ -981,6 +1001,38 @@ mod tests {
         );
         let (_, args, _, resolves) = command(&gates[2]);
         assert!(!gate_args(args, resolves, true).contains(&"--locked"));
+    }
+
+    // The claim: without `--merge-ready` the run keeps every gate but those marked
+    // `merge_ready_only`, and with it keeps every gate. Mutation check: `|| true` added to the
+    // filter of `selected`, which keeps the merge checks without the flag; caught.
+    #[test]
+    fn the_merge_checks_run_under_the_flag_alone() {
+        let names = |gates: Vec<&Gate>| gates.iter().map(|g| g.name.clone()).collect::<Vec<_>>();
+        let list = the_list();
+        assert_eq!(
+            names(selected(&list, false)),
+            ["fmt", "check", "commits", "clippy", "doc", "test"]
+        );
+        assert_eq!(
+            names(selected(&list, true)),
+            ["rebased", "clean", "fmt", "check", "commits", "clippy", "doc", "test"]
+        );
+    }
+
+    // The claim: the commands that resolve take `--locked` under `--locked` or `--merge-ready`,
+    // and under neither do not. Mutation check: `args.locked || args.merge_ready` made
+    // `args.locked || (args.merge_ready && false)`; caught.
+    #[test]
+    fn the_merge_flag_implies_locked() {
+        let args = |locked, merge_ready| GatesArgs {
+            locked,
+            merge_ready,
+            ..GatesArgs::default()
+        };
+        assert!(!locked(&args(false, false)));
+        assert!(locked(&args(true, false)));
+        assert!(locked(&args(false, true)));
     }
 
     #[test]
