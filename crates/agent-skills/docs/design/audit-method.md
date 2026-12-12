@@ -122,8 +122,13 @@ follow from what the preflight lists, as the design-record axis's groups do, a s
 their slots once the script has cut them; and the agentic-workflow run's check step takes the slots
 of its checks through the agent that sets them up.
 
-The cross-check and the report are one agent each, two in all, which no goal ranks: the owner's
-ranking. The cross-check maps the findings that edit one paragraph or one slug, and proposes each finding's outcome for the session to decide; in the
+The cross-check and the report are one agent each, two in all. One cross-check agent, not several:
+it reads every proposal against the others, so an agent that reads only a part of them cannot map
+the findings that edit one paragraph or one slug. One report agent, since the report is one file. A
+cross-check agent apart from the report agent, over one agent that does both: the owner ranked the
+quality of the two steps' results above one agent fewer per pass, which no goal ranks. The owner
+reported, without certainty, that one agent doing both would degrade the result of each. The
+cross-check maps the findings that edit one paragraph or one slug, and proposes each finding's outcome for the session to decide; in the
 design-record axis it also lists each tripwire and issue an edit would leave false, read whole. The
 report quotes what the session needs to discuss each finding with the owner and act: the refuted
 drafts with their reasons, the run's counts, each finding or cause with its quoted evidence and
