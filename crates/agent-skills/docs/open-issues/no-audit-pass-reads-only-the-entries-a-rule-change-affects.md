@@ -36,8 +36,8 @@ of a `rejected` entry without their test on an interface, per
 the whole pass: no head records which entry test admitted it, so the heads that rested on the old
 test 1 alone are found only by judging every head again, and a narrowed pass would select every head.
 
-The fourth instance: entry test 2 counting a head as a site only through its `**Relies on:**`
-list and a prohibition as a site, the new entry test 4, and the definition of evidence that cost
+The fourth instance: entry test 2 counting a head as a site only where its argument stands on
+the decision, which its `**Relies on:**` list marks, and a prohibition as a site, the new entry test 4, and the definition of evidence that cost
 work to obtain, per `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` and
 `design@agent-skills@entry-test-4-admits-evidence-that-cost-work`. Its Migration entry names "The
 design-record axis", the whole pass: as in the third, no head records which test admitted it, so a

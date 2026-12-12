@@ -138,7 +138,7 @@ The design this decision did not keep: `rejected@agent-skills@entry-test-for-unb
 - `design@agent-skills@design-home-is-built-intent`
 - `design@model@relies-on-list`
 
-### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, and no design head `##entry-test-2-counts-each-instruction-text-as-a-site`
+### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, and no head that restates it `##entry-test-2-counts-each-instruction-text-as-a-site`
 
 For agent-facing text, test 2 of `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 counts each text that states the instruction as one site, other than the decision's own head, which
@@ -168,7 +168,7 @@ counts a tool's behaviour measured as well as documented: either way the fact li
 project, where a session assumes it rather than derives it, however cheaply it reads or measures
 it, and a documented-only test 3, the nearest rival, fails where the documentation is silent.
 
-### Entry test 4 admits a decision whose nearest rival was refuted by evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command `##entry-test-4-admits-evidence-that-cost-work`
+### Entry test 4 admits a decision whose nearest rival was refuted by evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command, a rewording of an instruction excepted `##entry-test-4-admits-evidence-that-cost-work`
 
 Test 4 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose nearest
 rival was refuted by evidence that cost work to obtain: a measurement over runs or over a corpus the tree does
@@ -267,7 +267,7 @@ doubt stays the owner's, the session's ranking too: whether the design kept will
 a judgement of what is plausible, which the owner gives as readily as the session. The same choice
 for tripwires is `design@agent-skills@session-removes-an-excluded-tripwire`.
 
-Each removal rule of the installed text says that a removal loses no text, since the entry stays in
+Both removal rules, of a head and of a `rejected` entry, say that a removal loses no text, since the entry stays in
 the history, where `git log -G'<slug>'` finds it. The owner reported that agents keep content they
 find doubtful rather than remove it, though the history keeps it; the session assumed the mechanism,
 that a judge weighs a removal as permanent. The nearest rival, the rules without that sentence, left
@@ -281,7 +281,7 @@ withdrawn with no defeating reason, and a superseded thread whose shape the abso
 carries whole, stay in the spec only. So does a shape that lost while its question stays open,
 since the question is an issue. A shape rejected with nothing built in its place is judged by the
 filter like any other, and the decision not to build it is a head of absence, "we do not do X",
-which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits and which cites the entry: the owner reported judging
+which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry; where one instruction forbids the shape, the line beside that instruction names it instead: the owner reported judging
 such a head the right solution where the design is not built. The state of a thread records how it
 closed, not whether an argument defeated a shape, and a rule keyed on the state would drop a
 superseded thread that lost on its merits.
