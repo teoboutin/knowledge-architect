@@ -561,3 +561,16 @@ site, which the floor keeps, so it is repaired. The approved fork stood "only wh
 the two", so it reaches no case, per
 `issue@agent-skills@texts-send-the-owner-more-than-the-closed-list`.
 
+### An operating condition is how an agent uses a shipped tool, which the agents can follow, where an expectation is how the owner acts `##arg-63`
+
+The owner, after the review of this spec, in a message that no committed transcript holds, recorded
+by the commit "[plans] The owner's argument on what makes an operating condition an ask"; bears on
+`thread@operating-conditions@guarantee-reading`. The owner argued that what makes an operating
+condition an ask is that, unlike the expectation set, which concerns how the owner uses the agents,
+it concerns how an agent uses the tools knowledge-architect ships in a target project: the agents
+doing the work can follow it, while they cannot affect how the owner chooses to act. The session
+took it as the ground that sets an operating condition apart from an expectation, and drew its
+consequence: the agents that follow a condition must learn it from the installed text that has them
+run the tool, which the design writing the first operating conditions head of a shipped tool
+decides.
+
