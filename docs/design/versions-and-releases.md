@@ -53,7 +53,7 @@ which depend on no crate of this workspace and which no published package depend
 pin carries a version to them, `rejected@knowledge-architect@independent-leaf-crates`. What it saves,
 the versions with identical code of the two libraries on crates.io, reaches no target project, since
 each pins the three crates together, so no argument from the goals defeats either shape. That saving
-is small now: the owner reported expecting every crate to change at most releases in the short
+is small now: the owner reported expecting every crate to change in most releases in the short
 term, and the crates to stabilize in the longer term, a report open to challenge. The lockstep over
 that rival: the session ranked the cost every target project meets at each pin move, a mapping from
 the checker's version to the versions of the two libraries, above the versions with identical code

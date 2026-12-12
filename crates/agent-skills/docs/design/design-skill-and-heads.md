@@ -454,8 +454,8 @@ change that decides nothing would owe more than one that writes into a head. The
 debt where `cargo klarch issues` lists it and the next audit acts on it. The whole record is
 repaired at once only by a project audit, on the occasions of `design@agent-skills@audit-triggers`,
 per `design@agent-skills@audit-repairs-the-whole-record`. The rival, an older debt left to the next
-audit with no issue, leaves it where no listing shows it, where the issue is listed by
-`cargo klarch issues`, and the owner reported that a recorded debt lets the owner handle it without
+audit with no issue, leaves the debt where no listing shows it, while an issue is listed by
+`cargo klarch issues`; and the owner reported that a recorded debt lets the owner handle it without
 a full audit, or wait for the audit, at the owner's choice; the rival, the narrow rule on the
 bounded path alone, loses to the same scope argument. The cost of the first case is a listed head's
 whole conformance, older debts included, before the change that touches it: removing one citation
