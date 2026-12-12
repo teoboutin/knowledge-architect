@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-30 entries
+31 entries
 
 | kind | title |
 | --- | --- |
@@ -10,6 +10,7 @@
 | design | [Four leads for new decisions, named by the judges of the principle candidates, are not decided](four-leads-for-new-decisions-from-the-principle-judges.md) |
 | design | [The pull request opens only once the review is done, so the run on Windows and macOS starts late and finds early defects late](the-platforms-run-starts-only-once-the-review-is-done.md) |
 | design | [The sites a new published crate joins by hand are listed in no text, and each plan lists them again](the-sites-a-new-published-crate-joins-are-listed-in-no-text.md) |
+| design | [The ask that a project ignores `target/` has its home in one of the three Components that rely on it](the-target-ask-has-its-home-in-one-of-the-three-components-that-rely-on-it.md) |
 | design | [The facade head names neither `gates` nor `mutate`, two crates whose library is in the consumer interface](the-tools-facade-head-names-neither-gates-nor-mutate.md) |
 | observation | [On Windows a working directory spelled another way may rebuild the crates tied to their checkout, and on macOS `cargo run` copies a binary while another runs](a-cargo-run-rebuilds-or-replaces-a-binary-by-the-system.md) |
 | observation | [Whether a test's scratch directory is removed on Windows is not established](a-directory-a-test-holds-may-stay-on-windows.md) |

@@ -20,7 +20,10 @@ deleted. The tool's flag would then catch only a lock that changes while the gat
 
 The gates library's `--merge-ready` implies the tool's `--locked`, per
 `design@gates@merge-checks-behind-one-flag`, which argues it from a lock that drifts while the gates
-run, the one case this question leaves the tool's flag; the question bears on the merge mode too.
+run, the one case this question leaves the tool's flag; the question bears on the merge mode too,
+and on the CI command the setup skill offers a project, `path@agent-skills@snippets/ci.yml`, which
+keeps the tool's `--locked` beside `--merge-ready` as this repository's
+`path@knowledge-architect@.github/workflows/ci.yml` does.
 
 ### Why it matters
 

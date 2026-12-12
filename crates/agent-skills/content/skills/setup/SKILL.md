@@ -53,7 +53,9 @@ owner's.
 %% The rule of what becomes an ask is `principle@ask-by-reliance`, this list is
 %% `design@agent-skills@asks-stated-in-installed-text`, and its verification by reading is
 %% `principle@ask-checked-where-cheaper` and
-%% `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. The git floor of the
+%% `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. The ignored `target/` is
+%% `design@worktree-pool@clean-under-the-pin`, which names each tool relying on it, the gate `clean`
+%% of `design@gates@the-clean-gate` among them. The git floor of the
 %% first ask carries to a target project the floor of the commands the installed text runs there:
 %% the fold and the rebase, `history squash-scattered` and `history move-commits`, need git 2.40,
 %% per `design@git@merge-replay-needs-git-2-40`, where the checker's other commands need 2.38.
@@ -341,8 +343,9 @@ head, argued like any decision, under `skill@knowledge-architect-decision-record
   they fix for one the installed text requires; and comes at a recurring moment, such as each
   commit, each reword or each merge. A task the installed text requires of every project that
   adopts the workflow, with no procedure of the project's own, is the workflow's to automate, not
-  the tool's. The part of a task's procedure that the workflow ships is not local once it ships;
-  until then the local command stays.
+  the tool's. The part of a task's procedure that the workflow ships is not local once the
+  project's pin holds it; until then the local command stays, as
+  `skill@knowledge-architect-development@local-tool-improvement` says of a shipped tool.
 
 ## Finish {{slug:finish-setup}}
 
@@ -541,10 +544,12 @@ checker, using the library only for `MANIFEST_NAME`, does not.
 {{snippet:xtask-main.rs}}
 ```
 
+%% The list is `design@gates@recommended-gate-list`; the clean tree is `design@gates@the-clean-gate`,
+%% and `--merge-ready` with the `--locked` it implies is `design@gates@merge-checks-behind-one-flag`.
+
 **The gates.** `rust_project` gives, in cost order: `rebased` and `clean`, the tree holding only
 what HEAD holds, over the whole worktree, which fails while `GIT_INDEX_FILE` is set, on a file only
-the per-user ignore file ignores, and on the run's own logs where no rule ignores `target/`, both
-behind `--merge-ready`, which also passes `--locked` and is run as
+the per-user ignore file ignores, both behind `--merge-ready`, which also passes `--locked` and is run as
 `cargo --locked x gates --merge-ready`, `fmt`,
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add
@@ -552,7 +557,7 @@ a gate the project owes by pushing a `Gate` to that list, with the distiller tha
 remove one only on the owner's word, and never `clippy` while a crate needs it for the documentation lints or `undocumented_unsafe_blocks`. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
-a file.
+a file under `target/` or outside the working tree, which the gate `clean` does not count.
 
 %% The three lints are `design@agent-skills@documentation-presence-is-linted`: that a public item
 %% is documented is a lint's, and what its documentation says is the code-claims axis's. The crates

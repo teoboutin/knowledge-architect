@@ -14,7 +14,8 @@ installs; the library's interface is at <https://docs.rs/knowledge-architect-gat
 
 - **stdout**: one verdict line per gate, and for each failed gate a distilled extract, headed by
   the path of its log. A run refuses to write into a pipe outside GitHub Actions: a pipe's reader
-  replaces the exit code, and a filter drops lines. Redirect to a file when the text is wanted.
+  replaces the exit code, and a filter drops lines. Redirect to a file under `target/` or outside
+  the working tree when the text is wanted: `clean` counts any other file the tree holds.
 - **`target/gates/<gate>.log`**: the gate's complete output, a command gate's two streams or the
   clean gate's own lines, always written.
 - **A slow-tests line** whenever libtest warned that a test ran over 60 seconds.

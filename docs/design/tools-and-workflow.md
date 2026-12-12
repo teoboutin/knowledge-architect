@@ -22,7 +22,8 @@ read, printed as the caller gave it, and the working directory `cli` names in an
 `klarch history`, printed as the system writes it, are no paths of the repository. `gates` prints a
 gate's log path, written `target/gates/<gate>.log` with `/` in its own text, and the clean gate's
 paths as git prints them, with `/` on every system, as `history` does; the log directory it names
-when it cannot create it is printed as the system writes it, a path the caller's own system reads. What `mutate` prints on Windows is outstanding, in
+when it cannot create it is the project's root as the system writes it, joined with `target/gates`
+spelled with `/`, which Windows also reads as a separator. What `mutate` prints on Windows is outstanding, in
 `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`.
 
 The nearest rival builds every `PathBuf` with `/`: its sites are each `join` and each `push`, more than

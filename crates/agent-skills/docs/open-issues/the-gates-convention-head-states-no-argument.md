@@ -16,7 +16,7 @@ whose work does not touch it.
 
 ### What
 
-The head's whole body is the shape and three references. Its decision, read by the partition step
+The head's whole body is the shape and five references, three of them its `**Relies on:**` list. Its decision, read by the partition step
 of `skill@knowledge-architect-decision-recording@head-writing`, holds two choices whose arguments
 lie elsewhere in the record:
 
@@ -42,4 +42,4 @@ meets a head with no argument to defeat, against the standing argument of
 ### Trigger
 
 The next pass of the design-record axis of `skill@knowledge-architect-project-audit`, which acts on an
-older-debt issue, or a change that touches the head, which then owes it.
+older-debt issue.

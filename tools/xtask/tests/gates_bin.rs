@@ -84,7 +84,7 @@ fn with_history(project: &Path, origin_at: &str) {
     git(&["init", "-q"]);
     // The repository's own configuration sets each setting of the machine's that would reach the
     // run, per `issue@check@the-tests-read-the-machine-s-git-configuration`: `core.ignoreStat`
-    // among them, under which every tracked file reads as hidden to the clean gate.
+    // among them, under which each entry git writes into the index reads as hidden to the clean gate.
     let hooks = project.join(".git").join("no-hooks");
     for (key, value) in [
         ("user.name", "fixture"),
@@ -413,6 +413,34 @@ fn full_prints_a_failing_clean_gate_s_output_and_its_extract() {
     let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready", "--full"], &[]);
     assert!(!status.success(), "{stdout}");
     assert_eq!(stdout.matches("  untracked.rs\n").count(), 2, "{stdout}");
+}
+
+// The claim: where no ignore rule covers the project's `target/`, `clean` fails on the run's own
+// logs and names the rule to add, spelled for the project's `.gitignore` and for the exclude file.
+// Mutation check: in `clean_tree` of `path@gates@src/clean.rs`, `prefix.into_bytes()` made
+// `prefix.len().to_string().into_bytes()`; caught.
+#[test]
+fn clean_names_the_rule_for_the_run_s_own_logs() {
+    let scratch = fake_project("clean-target");
+    let project = scratch.path();
+    with_history(project, "base");
+    std::fs::write(project.join(".gitignore"), "bin/\nstdout.txt\n").expect("the ignore file");
+    let commit = Command::new("git")
+        .args(["commit", "-q", "-am", "target/ not ignored"])
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_INDEX_FILE")
+        .env_remove("GIT_WORK_TREE")
+        .current_dir(project)
+        .output()
+        .expect("git runs");
+    assert!(commit.status.success());
+    let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
+    assert!(!status.success(), "{stdout}");
+    assert!(stdout.contains("  target/gates/"), "{stdout}");
+    assert!(
+        stdout.contains("`/target/` to `.git/info/exclude`"),
+        "{stdout}"
+    );
 }
 
 // The claim: `--merge-ready` passes `--locked` to every gate that resolves dependencies, as

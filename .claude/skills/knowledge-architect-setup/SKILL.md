@@ -321,8 +321,9 @@ head, argued like any decision, under `skill@knowledge-architect-decision-record
   they fix for one the installed text requires; and comes at a recurring moment, such as each
   commit, each reword or each merge. A task the installed text requires of every project that
   adopts the workflow, with no procedure of the project's own, is the workflow's to automate, not
-  the tool's. The part of a task's procedure that the workflow ships is not local once it ships;
-  until then the local command stays.
+  the tool's. The part of a task's procedure that the workflow ships is not local once the
+  project's pin holds it; until then the local command stays, as
+  `skill@knowledge-architect-development@local-tool-improvement` says of a shipped tool.
 
 ## Finish `##finish-setup`
 
@@ -621,10 +622,10 @@ fn main() -> ExitCode {
 }
 ```
 
+
 **The gates.** `rust_project` gives, in cost order: `rebased` and `clean`, the tree holding only
 what HEAD holds, over the whole worktree, which fails while `GIT_INDEX_FILE` is set, on a file only
-the per-user ignore file ignores, and on the run's own logs where no rule ignores `target/`, both
-behind `--merge-ready`, which also passes `--locked` and is run as
+the per-user ignore file ignores, both behind `--merge-ready`, which also passes `--locked` and is run as
 `cargo --locked x gates --merge-ready`, `fmt`,
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
 documentation build with rustdoc's warnings denied, and `test`. Add
@@ -632,7 +633,7 @@ a gate the project owes by pushing a `Gate` to that list, with the distiller tha
 remove one only on the owner's word, and never `clippy` while a crate needs it for the documentation lints or `undocumented_unsafe_blocks`. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
-a file.
+a file under `target/` or outside the working tree, which the gate `clean` does not count.
 
 **A crate in the project's consumer interface, or partly in it, as its heads record it, warns on
 three lints**, which the clippy gate, denying warnings, turns into failures: `missing_docs` in the

@@ -18,7 +18,8 @@ pub struct GatesArgs {
     #[arg(long)]
     pub fail_fast: bool,
 
-    /// Additionally stream each gate's raw output live while it runs.
+    /// Additionally stream each command gate's raw output live while it runs, and print the clean
+    /// gate's output once it completes, since that gate streams nothing.
     #[arg(long)]
     pub full: bool,
 
@@ -109,6 +110,11 @@ pub enum Check {
     /// - it reads the project's ignore files and the clone's `.git/info/exclude`, never the
     ///   per-user ignore file, so a file only that file ignores fails it;
     /// - an untracked file inside a submodule does not fail it;
+    /// - every index entry a mark hides fails it, so a sparse checkout, which marks each entry
+    ///   outside its cone skip-worktree, fails it on each such entry, and so does
+    ///   `core.ignoreStat=true` on each entry git wrote into the index under it;
+    /// - a file in the tree that no ignore rule covers fails it, a file the run's own report is
+    ///   redirected into included;
     /// - it relies on an ignore rule covering the project's `target/`, where the run writes its
     ///   logs before this check reads the tree; without one, it fails on the run's own logs and
     ///   names the rule to add.
@@ -341,7 +347,8 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
         return abort(
             "a gates run does not write its report into a pipe: the reader would replace the exit \
              code the run exists to deliver, and a filter hides lines. Read it in the terminal \
-             or redirect to a file; each gate's full output is under target/gates/",
+             or redirect to a file outside the working tree or under target/, which the clean \
+             gate does not count; each gate's full output is under target/gates/",
         );
     }
     let log_dir = root.join("target/gates");
