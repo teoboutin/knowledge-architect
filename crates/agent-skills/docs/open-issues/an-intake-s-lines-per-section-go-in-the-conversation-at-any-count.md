@@ -59,7 +59,7 @@ owner whole and readable in the harness.
 Re-entry point: the branch of `issue@agent-skills@the-intake-analysis-s-sections-on-one-branch`,
 which changes the same section of the skill and the intake heads; its design discussion under
 `skill@knowledge-architect-design`, since a file in place of the conversation contradicts the words
-of `design@agent-skills@intake-outcome-authority`, per the backstop of `primer@design-heads`.
+of `design@agent-skills@intake-outcome-authority`, per the backstop of `skill@knowledge-architect-decision-recording@what-earns-a-head`.
 
 ### Why it matters
 

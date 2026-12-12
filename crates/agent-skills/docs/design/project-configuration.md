@@ -155,8 +155,8 @@ them in the primer; the outcomes of something met outside the task,
 `design@agent-skills@decisions-reported-to-the-owner`; the checker's model and its CLI facts,
 `design@agent-skills@checker-model-in-primer`, the staged check before each commit among them,
 `design@agent-skills@staged-check-before-each-commit`; every commit judged at the branch's tip,
-`design@agent-skills@branch-commits-judged-at-tip`; the rules on design heads every session applies, what earns a head and what a head stands on,
-`design@agent-skills@one-home-for-head-rules`; how a size cost of agent-facing text is
+`design@agent-skills@branch-commits-judged-at-tip`; the reading of a design head's ground and the backstop's trigger, which a session applies with
+no skill loaded, `design@agent-skills@one-home-for-head-rules`; how a size cost of agent-facing text is
 weighed, `design@agent-skills@context-cost-of-agent-text`, since every session weighs where a text
 goes; the reading of the record of code before changing it,
 `design@agent-skills@code-change-reads-its-record`; the shell write of a report file a brief
@@ -274,7 +274,7 @@ about that code: the entries its comments cite, the entries that cite its file, 
 `klarch show path@<anchor>@<file>` lists for a file of any language, and the heads on its subject
 in the design home of the Component that holds it, with the entries on it in its `rejected` home. A
 fix that would contradict a head, or bring back a design the `rejected` home records, is a
-decision, sent to the design skill by the backstop of `primer@design-heads`, per
+decision, sent to the design skill by the backstop of `skill@knowledge-architect-decision-recording@what-earns-a-head`, per
 `design@agent-skills@new-or-reshaped-head-needs-design`.
 
 It serves `goal@agents-work-without-drift`: what agents build stays within the design the project
@@ -328,7 +328,7 @@ argument states why every future decision on its subject must follow it, per
 argument; the precedence mirrors how `primer@intent-and-claims` ranks a design home over code. A
 principle stands on its argument like a head, reversed by a better argument, so it does not reach a
 goal's rank. The rival, a principle reversed only on the owner's word, is a goal by another name,
-against `primer@design-heads`, under which the owner's intent earns no head of its own: an intent
+against `skill@knowledge-architect-decision-recording@what-earns-a-head`, under which the owner's intent earns no head of its own: an intent
 that binds that way is drafted as a goal.
 
 ### Every commit of a branch is judged by the checker at the branch's tip, so a change that sets what that checker requires goes in the branch's first commit `##branch-commits-judged-at-tip`
@@ -527,33 +527,40 @@ a goal.
 - `design@agent-skills@decisions-reported-to-the-owner`
 - `design@agent-skills@goal-one-meaning-any-breadth`
 
-### Each rule on design heads has one home, a fragment hosted by every text whose act applies it, and the primer hosts those every session applies `##one-home-for-head-rules`
+### Each rule on design heads has one home, a fragment cut to the act that applies it and hosted by every text whose act applies it, and the primer hosts only the reading of a head `##one-home-for-head-rules`
 
-What earns a head, what a head stands on, and what else a head holds and how it is shaped are
-fragments, `path@agent-skills@fragments/head-entry-tests.md`,
-`path@agent-skills@fragments/head-ground.md` and `path@agent-skills@fragments/head-shape.md`, per
-`design@agent-skills@shared-text-fragment`. The primer hosts the first two in `primer@design-heads`:
-every session applies them, to tell during any task whether a decision needs a head, goes to the
-design skill or belongs in a comment, and to read a head at every grounding. The third is held by
-the decision-recording skill's section `skill@knowledge-architect-decision-recording@head-shape`,
-beside the first two, and by the texts that judge a head, the rules of a `**Relies on:**` list of
-`design@model@relies-on-list` among its rules; `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs`
-holds the lists, which its tests read. The test of one decision, run as the partition step, is a
-fourth fragment, `path@agent-skills@fragments/decision-partition.md`, hosted by the planning skill at
-the assembly of a plan document, by the decision-recording skill's section
+The rules on design heads are fragments, per `design@agent-skills@shared-text-fragment`, each cut to
+the act that applies it, and `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` holds the host
+lists, which its tests read:
+
+| fragment | what it holds | its hosts beside the decision-recording skill, the decision-record reviewer and the design-record auditor, which host every fragment below |
+| --- | --- | --- |
+| `path@agent-skills@fragments/head-entry-tests.md` | what earns a head, and the backstop | the development skill, whose implementation meets choices that earn no head, judged with no recording skill loaded |
+| `path@agent-skills@fragments/new-member-routing.md` | the routing of a new member of a head by its ground | the development skill, and the design-conformance reviewer, which judges a widening of a head |
+| `path@agent-skills@fragments/head-ground.md` | the standing argument, the table of what the owner brings and the reading of a ground that cites the owner | the design skill, whose discussion lands what the owner brings |
+| `path@agent-skills@fragments/reading-a-ground.md` | the weak form, and what a ground means to a later session | the primer, in `primer@reading-heads`, and the design skill |
+| `path@agent-skills@fragments/attribution.md` | what a head, a `rejected` entry, a tripwire and an issue entry attribute to the owner, and how | the issue-tracking and planning skills, which write entries and items bound by it, and the transcript reviewer and the tripwire auditor, which judge them |
+| `path@agent-skills@fragments/head-shape.md` | what else a head holds, and how it is shaped | none: only a writer or a judge of a head applies it |
+
+The test of one decision, run as the partition step, is
+`path@agent-skills@fragments/decision-partition.md`, hosted by the planning skill at the assembly of
+a plan document, by the decision-recording skill's section
 `skill@knowledge-architect-decision-recording@head-writing` and by the reviewer and the auditor; the
-procedure of writing a head, in its order through its final check, is a fifth,
+procedure of writing a head, in its order through its final check, is
 `path@agent-skills@fragments/head-writing.md`, hosted by that section, the reviewer and the auditor,
 which judge a writer's work against it. head-shape.md holds only properties of a finished head,
 since the final check runs every binding rule of it on each head as committed, and a step of a
-procedure held there would be run as a property. A text whose act applies a rule on design heads, a
+procedure held there would be run as a property; the rules of a `**Relies on:**` list of
+`design@model@relies-on-list` are among them. A text whose act applies a rule on design heads, a
 text that writes or judges a head among them, hosts the fragment that holds the rule rather than
-pointing to it, and a new rule on heads joins a fragment whose every host applies it whole, an
-existing one or a new one. Every other text points to the rules, or restates one sentence of them
-with its pointer, per `design@agent-skills@restatement-size-test`. The fragments are also the home
-of two rules on heads that have no head of their own: present tense, and a decision worth a slug has
-its own level-three heading; and of fidelity to the position the owner was shown, read by its
-direction, whose head is `design@agent-skills@ruling-read-by-its-direction`.
+pointing to it, since a pointer read whole costs the words of the fragment and a lookup the session
+may skip; a fragment is cut so that each host applies it whole, and a new rule on heads joins a
+fragment whose every host applies it whole, an existing one or a new one. Every other text points to
+the rules, or restates one sentence of them with its pointer, per
+`design@agent-skills@restatement-size-test`. The fragments are also the home of two rules on heads
+that have no head of their own: present tense, and a decision worth a slug has its own level-three
+heading; and of fidelity to the position the owner was shown, read by its direction, whose head is
+`design@agent-skills@ruling-read-by-its-direction`.
 
 The rules on what a design head records and how are kept consistent with each other and
 applicable, and are read whole where they are needed: one home per rule, one file the build copies
@@ -565,22 +572,24 @@ inventory of the installed text at commit eee5176f, re-taken by a fresh read-onl
 each statement of a rule on heads outside its home at that commit, finds about ten texts restating
 parts of the decision-recording skill, with nine inconsistencies between them and it.
 
-The split by act delivers each rule right before the act it shapes, and a rule goes to the fragment
-whose every host applies it whole: a host keeping its own text of the partition beside the fragment
-would leave two texts stating it, which drift; the primer is loaded once at the
-start of a session and can dilute in a long one, a pointer costs a lookup the session may skip, and
-the shape rules are applied only by a writer or a judge of a head.
+The split by act delivers each rule right before the act it shapes: the primer is loaded once at the
+start of a session and can dilute in a long one, and
 `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
-records that mechanism in real use for another rule of the primer. What stays in the primer stands
-on the arguments that the rules are useful to interpret recorded design and to identify in advance
-what kind of decision may need to enter a design home, and that nearly every piece of work adds or
-rewrites recorded design. Reading a head loads no skill, and every subagent holds the primer in its
-initial context, which a probe measures in one harness, re-taken by dispatching a subagent of each
-type, with no file read and no tool, and asking it to quote a sentence of the primer from its
-initial context; a subagent that cannot reopens this decision. The cost is the primer's share of the
-rules, the two fragments it hosts, in every session of every installing project, re-taken with
-`wc -w` over them, which `design@agent-skills@primer-limit` admits for what every session applies
-and no skill delivers at the moment it is needed.
+records that mechanism in real use for another rule of the primer. The primer holds of the rules
+only what a session applies where no skill and no agent is loaded: the reading of a head's ground,
+which `primer@intent-and-claims`, `primer@question-authority` and `primer@owner-word-premise` apply
+at a divergence, a question or a ruling met in any task, and the backstop's trigger, restated in one
+sentence with its pointer, since the decision to load the design skill comes before any skill is
+loaded. Every other act that applies a rule on heads runs inside a skill or an agent: a recorded
+decision is partitioned and written under the decision-recording skill, which
+`skill@knowledge-architect-bounded-work`, the planning skill and the harvest load, and a choice met while implementing is judged under the
+development skill. A read-only survey of the installed text, listing each instruction that reads,
+judges or attributes against a head with what is loaded at its moment, re-taken by a fresh subagent
+over `path@agent-skills@content/` and `path@agent-skills@fragments/`, finds no other moment that
+applies a rule on heads with only the primer loaded. The primer's share, re-taken with `wc -w` over
+reading-a-ground.md but its `%%` lines and over the section `primer@reading-heads`, is the cost
+`design@agent-skills@primer-limit` admits for what every session applies and no skill delivers at
+the moment it is needed.
 
 The rival that keeps the whole section in the primer, read again before recording,
 `rejected@agent-skills@head-rules-whole-in-primer`, delivers the rules at the act only through a
@@ -589,7 +598,9 @@ primer and by every writer and judge, `rejected@agent-skills@head-rules-one-frag
 every session's primer the shape rules no act there applies, measured with `wc -w` over
 head-shape.md but its `%%` lines, the cost `design@agent-skills@context-cost-of-agent-text` counts.
 The rules in the decision-recording skill alone, `rejected@agent-skills@head-rules-in-decision-recording`,
-leave the parts every session applies unread at a grounding.
+leave the reading of a ground unread at the moments the primer's own sections apply it. The rival
+that keeps the entry tests in the primer as well loads them into every session and subagent, where
+the acts that apply them run inside the decision-recording and development skills.
 
 **Relies on:**
 

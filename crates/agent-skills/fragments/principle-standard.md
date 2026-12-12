@@ -30,14 +30,14 @@ principle. Where a principle and the shape that applies it are written as one he
 - a purpose of the project, a scope that bounds one or a ranking between two: a goal, under
   `skill@knowledge-architect-goal-setting`;
 - a convention kept for consistency alone: no head at all, by the second entry test of
-  `primer@design-heads`;
+  `skill@knowledge-architect-decision-recording@what-earns-a-head`;
 - a list of members, the heads that apply one rule: no principle by itself; the rule it collects
   may be one, where its argument holds.
 
 **Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
 Components is a hint that a principle may exist, never a requirement.
-The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
-already admit, and a decision already built may be a principle.
+The standard is no entry test: it places a decision the entry tests of
+`skill@knowledge-architect-decision-recording@what-earns-a-head` already admit, and a decision already built may be a principle.
 
 **The `**Constrains:**` list.** A principle's body carries a line holding `**Constrains:**` alone,
 followed by a bullet list: the name, in backticks, of each Component whose design its argument

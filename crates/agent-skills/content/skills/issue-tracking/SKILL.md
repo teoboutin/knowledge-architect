@@ -219,6 +219,12 @@ register exists to avoid, not to become.
 **Where condition 1 sends a firing to a check, apply the trigger test above first**: an assertion
 whose occasion fails it blocks a session rather than scheduling anyone.
 
+## What an entry attributes to the owner {{slug:owner-attribution}}
+
+%% An issue entry and a tripwire are bound by the attribution rules, so their writer hosts them:
+%% `design@agent-skills@one-home-for-head-rules`.
+{{fragment:attribution.md}}
+
 ## The movement instruction {{slug:movement-instruction}}
 
 {{fragment:tripwire-lifecycle.md}}

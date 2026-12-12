@@ -16,13 +16,13 @@ question is whether **a shape lost to an argument**.
 | withdrawn with no defeating reason | the deliberation only. It carries no argument a later reader could test. |
 | superseded, when the absorbing thread carries its shape whole | the deliberation only |
 | superseded, when a distinct shape lost | judged by the tests below, as a ruled-out thread |
-| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `primer@design-heads` admits, and which cites the entry |
+| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits, and which cites the entry |
 | a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
 **A design earns an entry only if at least one of these holds:**
 
-1. it would change an interface others consume, as entry test 1 of `primer@design-heads` defines
-   it;
+1. it would change an interface others consume, as entry test 1 of
+   `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it;
 2. its reason rests on a reading of an external specification the project implements;
 3. it was refuted by **evidence that cost work to obtain**: a measurement, a prototype, a survey of
    other projects;

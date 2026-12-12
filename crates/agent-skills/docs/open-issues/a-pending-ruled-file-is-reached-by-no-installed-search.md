@@ -96,4 +96,4 @@ and the record search then point to, rather than in each of them. That fix makes
 place its head's argument does not cover, the entries of the record: it is a change of
 `design@agent-skills@record-searched-before-the-work`, argued under
 `skill@knowledge-architect-design` before its text is written, per the backstop of
-`primer@design-heads`.
+`skill@knowledge-architect-decision-recording@what-earns-a-head`.

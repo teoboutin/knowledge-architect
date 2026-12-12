@@ -65,7 +65,7 @@ from an answer to a reading question.
 
 **A ruling on intent whose premise proves false is a contradiction.** A ruling on intent is a word
 of the owner on a question `primer@question-authority` reserves to the owner; a choice at a fork
-that a new argument or fact ranks is none, and reopens in the weak form `primer@design-heads`
+that a new argument or fact ranks is none, and reopens in the weak form `primer@reading-heads`
 states. Put the corrected
 premise to the owner at the top of the turn, quoting the word it defeats; the part of the work that
 rests on it waits for the answer, and the rest goes on.
@@ -196,7 +196,7 @@ code**: each entry its comments cite; every entry that cites its file, which
 the Component that holds it, where each head's title states its decision, with the entries on it in
 that Component's `rejected` home. A fix written from the code alone can undo a decision whose reason
 the code does not show. A fix that would contradict a head, or bring back a design the `rejected`
-home records, is a decision that goes to the design skill, per `primer@design-heads`.
+home records, is a decision that goes to the design skill, per `primer@reading-heads`.
 
 ### Precedent is not authority
 
@@ -584,21 +584,24 @@ the same command with `--apply` where the plan run exits 0, each given `--base <
 where the manifest declares no `[history] base`. The command refuses a tree holding uncommitted
 work, checks that the tree at HEAD is unchanged, and keeps the old head in a backup ref.
 
-## Design heads {{slug:design-heads}}
+## Reading a design head {{slug:reading-heads}}
 
+%% Only the reading of a head and the backstop's trigger stay here; each other rule on heads is
+%% hosted by the texts whose act applies it: `design@agent-skills@one-home-for-head-rules`.
 A design head is an entry of a design home: a level-three heading that states a decision, and its
-body. This section holds what every session applies: to tell in advance whether a change bears on a
-head or needs one, and to read a head. The rest of what a head holds, and how a head is
-shaped, is `skill@knowledge-architect-decision-recording@head-shape`;
-`skill@knowledge-architect-decision-recording` holds the procedures of recording.
+body. What earns a head is `skill@knowledge-architect-decision-recording@what-earns-a-head`, and
+what a head stands on and how it is shaped is
+`skill@knowledge-architect-decision-recording@head-shape`; the skills whose acts apply them hold
+them too.
 
-### What earns a head
+%% The backstop, one sentence of the decision-recording skill's section restated with its pointer:
+%% `design@agent-skills@new-or-reshaped-head-needs-design`.
+**A decision that passes an entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
+contradicts a statement of a head, its argument included, or adds a member the head's argument does
+not cover, goes to `skill@knowledge-architect-design` before its text is written**; a change that
+relocates or rewords recorded decisions, and adds or removes none, is no decision.
 
-{{fragment:head-entry-tests.md}}
-
-### What a head stands on
-
-{{fragment:head-ground.md}}
+{{fragment:reading-a-ground.md}}
 
 ## The installed skills {{slug:installed-skills}}
 

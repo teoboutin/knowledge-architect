@@ -179,7 +179,7 @@ A pass of the design-record axis over this repository, its outcomes applied: eac
 on its argument, a fork's choice in its weak form, each intent of the three kinds put on the owner
 list as a goal to draft, each standing head that cites a goal stating its constraint beside the
 reference, each title judged by `design@agent-skills@title-misleads-bar`, and each head and
-`rejected` entry that still holds an older attribution converted to the form `primer@design-heads`
+`rejected` entry that still holds an older attribution converted to the form `skill@knowledge-architect-decision-recording@head-shape`
 gives: an argument or an approval named with no source, and a fork's choice as the ranking it made,
 with that ranking's source; and each older debt the What lists judged, the five split heads against the entry tests included, and repaired where the pass
 finds it a defect; and each `rejected` entry of the list on entry test 1 judged under the narrowed

@@ -45,9 +45,9 @@ Before your first entry, read whole:
 - `agent@knowledge-architect-tripwire-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@tripwire-axis`, for the proposed outcome.
 
-A tripwire attributes only what a session could not derive from inside the project, as a head
-does, and never quotes the owner, keeping the scope and
-the hedges of the owner's words, per `primer@design-heads`.
+%% A tripwire is bound by the attribution rules, so its auditor hosts them:
+%% `design@agent-skills@one-home-for-head-rules`.
+{{fragment:attribution.md}}
 
 **Keep in view the failure modes of an edit.** A proposed edit must not:
 

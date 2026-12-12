@@ -40,7 +40,7 @@ follow the code.
 1. **Claims.** Take the unit of work's claims, each with the test that could refute it.
 2. **Write the tests, and show that they discriminate** (`skill@knowledge-architect-development@discriminating-tests`).
 3. **Implement.** A design decision met while building is routed by the backstop of
-   `primer@design-heads`, at the moment it is met.
+   `skill@knowledge-architect-development@what-earns-a-head`, at the moment it is met.
 4. **Gate** (`skill@knowledge-architect-development@development-gate`).
 %% The claim check restated in one sentence with its pointer: it binds at each commit and the primer
 %% is read once at the start, per
@@ -120,13 +120,13 @@ by a probe beforehand enters as a regression guard, and is recorded as such.
 %% `design@agent-skills@split-issue-reenters-at-planning`, its commits per
 %% `design@agent-skills@move-lands-in-move-only-commits`; the boundary with the writer's own shaping, per
 %% `design@agent-skills@moving-unwritten-code-is-a-split`; its record, a comment and the move's commit message
-%% unless a test of `primer@design-heads` holds.
+%% unless a test of `skill@knowledge-architect-development@what-earns-a-head` holds.
 **Shaping the code the change writes stays yours under the default shape**, a new module for it
 included. **Moving code the change does not write between modules, or out of one, is a split**,
 the move of the guidelines above: a step of the plan document where one carries the work, and
 otherwise commits of its own before the work, on the same branch. State the split's reason in a
 comment at the module and in the message of the move's commit, and in a design head only where a
-test of `primer@design-heads` holds. A signal for a split over code the
+test of `skill@knowledge-architect-development@what-earns-a-head` holds. A signal for a split over code the
 work does not write, a doc comment added to it not counting as writing it, which no such step took,
 is not acted on inside that work: a split is a design decision, so it is no fix of the second row of
 `primer@met-outside-the-task`, and it is routed by the other rows of that table. Where they open an
@@ -286,8 +286,15 @@ Neither carries the history of a change: that lives in the commit message.
   otherwise re-introduce the defect, and then it names the mechanism, not the fix. What a comment
   must reference is `primer@where-knowledge-goes`.
 
-**Where a comment ends and a document begins** is `primer@design-heads`: if changing the code would
-force a change to the design home, it is design; otherwise it is a comment.
+**Where a comment ends and a document begins** is `skill@knowledge-architect-development@what-earns-a-head`.
+
+## What earns a head {{slug:what-earns-a-head}}
+
+%% The entry tests are hosted here because a choice met while implementing is judged by them,
+%% with no recording skill loaded: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:head-entry-tests.md}}
+
+{{fragment:new-member-routing.md}}
 
 ## A shipped tool found insufficient {{slug:local-tool-improvement}}
 

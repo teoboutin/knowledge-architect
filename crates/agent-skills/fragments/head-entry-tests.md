@@ -34,7 +34,8 @@ records dozens per unit of work stops being readable and stops being ranked.
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
 a purpose of the project, a scope that bounds one or a ranking between two, and is otherwise an
-argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
+argument or a choice at a fork, which lands as the table of what the owner brings, in
+`skill@knowledge-architect-decision-recording@head-shape`, says; an argument
 the owner made earns a head by the tests above, like any other.
 
 Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted
@@ -75,13 +76,3 @@ it, the approval is recorded in the commit, as the session's decision, not in th
 recorded decisions, a split of a head included, and adds or removes none, is not a decision: it
 needs no design skill, and the routing and fidelity-of-relocation review axes judge that it adds or
 removes none.
-
-**A new member of a head is routed by the head's ground.** A member is what a head's rule admits
-and its body does not yet name. Where the part of the head that admits it stands on its argument,
-and the argument covers the member, it is recorded directly. Where that part is a fork's choice and
-its words state the rule, the member is within the choice and is recorded directly, the choice
-attributed as before. Where its words name the members and the choice was the owner's, it goes to
-the owner as one proposal: one message stating the rule, the member and a default, and nothing of it is written
-before the owner's word; it is no change of the decision, so it owes no reversal. A member the rule
-does not admit, or that the argument does not cover, is a change of the decision, and goes to the
-design skill, as the backstop says.

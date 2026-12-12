@@ -3,6 +3,22 @@
 Evidence that would reopen a decision of `register@agent-skills@design`. A tripwire leaves this
 file by an exit of `skill@knowledge-architect-issue-tracking@movement-instruction`. What is outstanding is `register@agent-skills@issue`.
 
+## Guarding `design@agent-skills@one-home-for-head-rules`: no act applies the entry tests with only the primer loaded `##entry-tests-missed-outside-a-skill`
+
+The decision rests on the premise that every act that judges whether a decision earns a head runs
+inside the decision-recording skill, the development skill or an agent that hosts the entry tests,
+so the primer keeps of them only the backstop's trigger.
+
+**Fires when:** a later procedure, such as an audit, the review of a branch that did not make it, or
+a retrospective file the intake receives, finds on the main branch a decision that passes an entry
+test, recorded in no design head, made in work that loaded neither the decision-recording skill nor
+the development skill, after the review before its merge did not report it.
+**Response:** reopen `design@agent-skills@one-home-for-head-rules` on the hosts of the entry tests.
+**Re-entry:** the intake of a retrospective file, and each pass of the design-record or the
+agentic-workflow axis of a project audit.
+**Watches until:** one pass of the design-record axis of a project audit, and the first two release
+tags, counted from the commit that writes this line.
+
 ## Guarding `design@agent-skills@bounded-path-in-design`: a new capability classed bounded as a member of a listed kind `##new-capability-passes-as-a-listed-member`
 
 The decision rests on the premise that a session quotes, for each observable change, a sentence of a

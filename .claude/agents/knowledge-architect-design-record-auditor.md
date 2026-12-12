@@ -94,7 +94,8 @@ records dozens per unit of work stops being readable and stops being ranked.
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
 a purpose of the project, a scope that bounds one or a ranking between two, and is otherwise an
-argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
+argument or a choice at a fork, which lands as the table of what the owner brings, in
+`skill@knowledge-architect-decision-recording@head-shape`, says; an argument
 the owner made earns a head by the tests above, like any other.
 
 Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted
@@ -141,7 +142,7 @@ attributed as before. Where its words name the members and the choice was the ow
 the owner as one proposal: one message stating the rule, the member and a default, and nothing of it is written
 before the owner's word; it is no change of the decision, so it owes no reversal. A member the rule
 does not admit, or that the argument does not cover, is a change of the decision, and goes to the
-design skill, as the backstop says.
+design skill, `skill@knowledge-architect-design`, before its text is written.
 
 ### What a head stands on
 
@@ -165,22 +166,29 @@ rivals in its body or in the `rejected` entries it cites. What the owner brings 
 | a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
 | an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
 | an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
 | a reading of a source | the source |
 | a choice the argument leaves open, made by the owner against the session's default or with none offered: a pick at a fork, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
 
 A preference about a mechanism, or an intent that is none of those three, is no case of its own:
 it is an argument, or a choice at a fork.
 
+**A head whose ground cites the owner's words is read by the same table**: a ground that cites the owner's pick
+at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, a ground
+that cites the owner's argument is an argument, recorded on its merits, and an intent that states a
+purpose, a scope or a ranking is a goal to draft.
+
 **The weak form.** A fork's choice names the rivals, the costs weighed, and whose ranking it was,
 and reopens without the owner on an argument or a fact that ranks the shapes,
 since the question is then no longer a fork. An argument or a fact that the fork's record
 already holds reopens nothing: this guards a choice from reversals back and forth.
 
-**A head whose ground cites the owner's words is read by the same table**: a ground that cites the owner's pick
-at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, a ground
-that cites the owner's argument is an argument, recorded on its merits, and an intent that states a
-purpose, a scope or a ranking is a goal to draft.
+**What the ground means to a later session.** A head that stands on its argument is reversed by a
+better argument, which the owner approves where the reversal is a fork, per
+`primer@question-authority`. A fork's choice reopens as the weak form says, through
+`skill@knowledge-architect-design`, the reopening reported under "Decided". A premise the owner
+reported gives way to a measurement, as `primer@owner-word-premise` says, and a goal changes only
+through the owner.
 
 **A design head, a `rejected` entry, a tripwire and an issue entry name no one as the source of an
 argument or of an approval.** They attribute, to the owner or to the session, only what a session
@@ -210,13 +218,6 @@ quotation, against the question it answered.
 An issue entry holds the owner's words verbatim only where the owner asks it to keep them, marked
 as quoted on the owner's request, as input to a later discussion and never as the ground of a
 ruling; the rest of the entry attributes.
-
-**What the ground means to a later session.** A head that stands on its argument is reversed by a
-better argument, which the owner approves where the reversal is a fork, per
-`primer@question-authority`. A fork's choice reopens as the weak form says, through
-`skill@knowledge-architect-design`, the reopening reported under "Decided". A premise the owner
-reported gives way to a measurement, as `primer@owner-word-premise` says, and a goal changes only
-through the owner.
 
 ### What else a head holds, and how it is shaped
 
@@ -327,7 +328,8 @@ applied) belong to its head, since none means anything without the rule. Any oth
 the head when the argument that defeats its nearest rival uses only premises the head's argument
 states; a choice whose rival's defeat needs a premise the head's argument does not state is a
 decision of its own. Each group is then given its entry verdict, the entry test it passes or "a
-comment at its code", by the entry tests of `primer@design-heads`: a group takes a head of its own
+comment at its code", by the entry tests of
+`skill@knowledge-architect-decision-recording@what-earns-a-head`: a group takes a head of its own
 when it passes an entry test, and a comment at its code when it passes none.
 
 **The partition step comes first, at the moment it states**; for a decision that comes from a
@@ -447,14 +449,14 @@ principle. Where a principle and the shape that applies it are written as one he
 - a purpose of the project, a scope that bounds one or a ranking between two: a goal, under
   `skill@knowledge-architect-goal-setting`;
 - a convention kept for consistency alone: no head at all, by the second entry test of
-  `primer@design-heads`;
+  `skill@knowledge-architect-decision-recording@what-earns-a-head`;
 - a list of members, the heads that apply one rule: no principle by itself; the rule it collects
   may be one, where its argument holds.
 
 **Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
 Components is a hint that a principle may exist, never a requirement.
-The standard is no entry test: it places a decision the entry tests of `primer@design-heads`
-already admit, and a decision already built may be a principle.
+The standard is no entry test: it places a decision the entry tests of
+`skill@knowledge-architect-decision-recording@what-earns-a-head` already admit, and a decision already built may be a principle.
 
 **The `**Constrains:**` list.** A principle's body carries a line holding `**Constrains:**` alone,
 followed by a bullet list: the name, in backticks, of each Component whose design its argument
@@ -520,13 +522,13 @@ question is whether **a shape lost to an argument**.
 | withdrawn with no defeating reason | the deliberation only. It carries no argument a later reader could test. |
 | superseded, when the absorbing thread carries its shape whole | the deliberation only |
 | superseded, when a distinct shape lost | judged by the tests below, as a ruled-out thread |
-| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `primer@design-heads` admits, and which cites the entry |
+| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits, and which cites the entry |
 | a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
 **A design earns an entry only if at least one of these holds:**
 
-1. it would change an interface others consume, as entry test 1 of `primer@design-heads` defines
-   it;
+1. it would change an interface others consume, as entry test 1 of
+   `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it;
 2. its reason rests on a reading of an external specification the project implements;
 3. it was refuted by **evidence that cost work to obtain**: a measurement, a prototype, a survey of
    other projects;
@@ -602,7 +604,7 @@ meets it.
 | a design not kept, and why | the Component's `register@*@rejected`, each entry cited by the heads whose argument covers it | a reader about to propose it must meet it without knowing to look, and a reader of the head meets its citation |
 | the **deliberation**: what was weighed, in which order, what evidence was built, who ruled what | the `deliberation.md` of the spec or the milestone while it exists, a slice's until its milestone leaves, then history; the commit message when there was no spec | failing to find it costs a re-derivation, not a wrong decision |
 
-**The standing argument** is `primer@design-heads`, and what stays out of the head is `skill@knowledge-architect-decision-recording@head-shape`.
+**The standing argument**, and what stays out of the head, are `skill@knowledge-architect-decision-recording@head-shape`.
 
 **The deliberation is not copied into the head**, and, where a plan document carries it, not into
 the harvest's commit message either.

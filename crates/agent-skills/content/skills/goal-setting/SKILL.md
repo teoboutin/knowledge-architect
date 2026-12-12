@@ -160,8 +160,8 @@ the goal's outcome words: a goal admits that a project's managers remove part of
 without saying how a removal shows. Neither states how the project handles the case, a question of
 by what means that rule 3 leaves to design. What the owner says of that handling, and the session's proposal for it,
 go as leads to the issue entry or the plan document of the work that will design it, opened under
-`skill@knowledge-architect-issue-tracking` where none exists, attributed as `primer@design-heads`
-says.
+`skill@knowledge-architect-issue-tracking` where none exists, attributed as
+`skill@knowledge-architect-issue-tracking@owner-attribution` says.
 
 %% Per `design@agent-skills@goal-edit-ruled-alone`.
 **A goal's wording proposed in another activity**, a plan's default, a review's repair, an audit's
@@ -191,7 +191,8 @@ no plan document schedules the work that would, open a `todo` issue for that wor
   goal prevails until the owner rules; if the ruling changes the goal, it changes through `skill@knowledge-architect-goal-setting@drawing-out-intent`.
 
 The goals of one round of rulings are written in one commit, whose message records each ruling,
-attributed to the owner, as `primer@design-heads` says. A
+attributed to the owner, as
+`skill@knowledge-architect-decision-recording@head-shape` says. A
 goal's removal and the repair of every reference it leaves dangling are one commit, so the commit
 passes the check.
 

@@ -12,7 +12,8 @@ thinking in. Grep the subject's terms across every document that carries decisio
 touches, then `git log -G'<term>'` for the argument behind them. Say in the commit message what you
 searched and what it returned. A search that returned nothing is a finding worth one line there.
 
-**If nothing holds it, carry on to the entry tests of `primer@design-heads`.** If something does, do all of the following, in the same
+**If nothing holds it, carry on to the entry tests of
+`skill@knowledge-architect-decision-recording@what-earns-a-head`.** If something does, do all of the following, in the same
 change, which for a decision a plan document carries is its harvest, per
 `skill@knowledge-architect-decision-recording@when-recording-happens`:
 
@@ -26,7 +27,8 @@ change, which for a decision a plan document carries is its harvest, per
   the successor**, whether or not it is the incumbent's. Where it is another Component, the
   successor is written there as a new head, and the incumbent's head is removed from its home in
   this change, so no commit holds two homes for one question.
-- **It earns durable text whatever the entry tests of `primer@design-heads` say.** The
+- **It earns durable text whatever the entry tests of
+  `skill@knowledge-architect-decision-recording@what-earns-a-head` say.** The
   incumbent's head now states something false, so the minimum is rewriting it, or replacing it by
   the successor's head where the successor goes to another Component; a rewrite keeps no statement
   whose premise the successor defeats, each kept statement argued again as a dependant's argument
@@ -44,7 +46,8 @@ change, which for a decision a plan document carries is its harvest, per
   wherever the successor's argument covers them; one it does not cover, that no other head cites
   and for which no head of absence is written, leaves its home.
 - **Argue it under `skill@knowledge-architect-design` first**, if it was not: a reversal contradicts
-  a statement of the incumbent, the second case of the backstop of `primer@design-heads`.
+  a statement of the incumbent, the second case of the backstop of
+  `skill@knowledge-architect-decision-recording@what-earns-a-head`.
 - **Delete the tripwires guarding the reversed decision.** `skill@knowledge-architect-issue-tracking` owns that movement.
 - **Repair every text that points at or describes the old behaviour**: the skills, the subagent
   definitions, the scoped `CLAUDE.md` files, the `README.md` of each Component that exposes it, and

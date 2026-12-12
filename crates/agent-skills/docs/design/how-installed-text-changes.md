@@ -8,7 +8,7 @@ whose record is docs/decisions.md on its branch next. A figure is taken again fr
 
 ### A decision about the installed text earns a head only by an entry test or by keeping two parts of the workflow consistent, and a rewording earns none `##instruction-record-is-minimal`
 
-A decision about the installed text is recorded only where an entry test of `primer@design-heads`
+A decision about the installed text is recorded only where an entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head`
 admits it, such as a reason several installed texts must respect, or where it keeps two parts of
 the workflow consistent, which `design@agent-skills@no-two-installed-instructions-contradict`
 requires, an instance of the second entry test, since each of the two parts respects the reason;

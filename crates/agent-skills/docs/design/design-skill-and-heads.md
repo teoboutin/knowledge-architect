@@ -185,13 +185,15 @@ text through the design skill, puts such an addition, and every relocation, to a
 whose outcome the head already records. A test on the size of a change lost: a one-sentence
 reversal is the change that most needs the discussion.
 
-Three texts deliver it. The design skill's description names the symptom: it fires while a
-decision is still being settled in the conversation, before any write. The backstop, which sends a
-decision in one of the three cases, not argued, back to the design skill before its text is
-written, is part of the fragment on what earns a head: the primer hosts it, so it reaches every
-session at every reading of a head, and the decision-recording skill, loaded before any write into a
-design home per `design@agent-skills@design-home-write-loads-recording`, hosts it at the moment of
-writing, per `design@agent-skills@one-home-for-head-rules`.
+Four texts deliver it. The design skill's description names the symptom: it fires while a
+decision is still being settled in the conversation, before any write. The primer's section
+`primer@reading-heads` restates the backstop's trigger in one sentence with its pointer, so it
+reaches every session at every reading of a head. The backstop itself, which sends a decision in one
+of the three cases, not argued, back to the design skill before its text is written, is part of the
+fragment on what earns a head, hosted by the development skill, which meets a decision while
+implementing, and by the decision-recording skill, loaded before any write into a design home per
+`design@agent-skills@design-home-write-loads-recording`, at the moment of writing, per
+`design@agent-skills@one-home-for-head-rules`.
 
 The design this decision did not keep: `rejected@agent-skills@every-decision-through-design-skill`.
 
@@ -382,7 +384,7 @@ and `rejected@agent-skills@head-split-by-different-nearest-rivals`.
 ### A member that a head's argument covers is recorded directly, and one that the owner's choice at a fork names goes to the owner `##extension-follows-the-ground`
 
 A new member of a head, which the head's rule admits and its body does not name, is routed by the
-head's ground, as `primer@design-heads` states it. Where the part of the head that admits it stands
+head's ground, as `skill@knowledge-architect-decision-recording@what-earns-a-head` states it. Where the part of the head that admits it stands
 on its argument, and the argument covers the member, it is recorded directly. Where that part is a
 choice at a fork, per `design@agent-skills@heads-stand-on-argument`, and its words state the rule,
 the member is within the choice and is recorded directly. Where its words name the members and the
@@ -406,7 +408,7 @@ The design this decision did not keep: `rejected@agent-skills@member-routed-by-a
 
 ### A head a plan document lists is brought to the rules before the change that touches it, and any other head a change touches owes only what the change writes, moves or makes false, each older debt opened as an issue by whoever meets it `##existing-heads-on-touch`
 
-A head that a change touches is held to the rules of `primer@design-heads`,
+A head that a change touches is held to the rules of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
 `skill@knowledge-architect-decision-recording@head-shape` and
 `skill@knowledge-architect-decision-recording@head-writing`, its title to the rule it argues, each
 decision it bundles to a head of its own, its ground to its argument, in three cases:
@@ -473,7 +475,7 @@ one a step writes into before that step's commit or in that step, as
 non-conformant is `design@agent-skills@scoped-auditor-on-touched-heads`. Each conforming edit is
 routed by the authority that settles it, per `primer@question-authority`, never by the outcome table
 of an audit: an edit that must write what a head's argument does not hold is a decision, and goes to
-the design skill, per `primer@design-heads`, and a move to the Component the record settles is the
+the design skill, per `skill@knowledge-architect-decision-recording@what-earns-a-head`, and a move to the Component the record settles is the
 step's work. A head the list missed owes, in the change that touches it, a step's or the harvest's, only
 what that change writes, moves or makes false, per `design@agent-skills@existing-heads-on-touch`,
 and is named in that change's commit as missed by the list.
@@ -500,8 +502,7 @@ instead of the harvest. The nearest rival, conformance in the harvest, is
 
 A session loads the decision-recording skill before it writes into a design home, the principles
 home or a `rejected` home, whatever its activity. A session editing agent-facing text, a skill, an agent or a `CLAUDE.md`, also loads it
-before an edit of a text whose behaviour a head describes. The skill, with `primer@design-heads`,
-then judges whether the edit contradicts a head, adds a member its argument does not cover, or
+before an edit of a text whose behaviour a head describes. The skill then judges whether the edit contradicts a head, adds a member its argument does not cover, or
 records a decision at all. The skill's description states the first trigger, and reaches every
 session. `skill@knowledge-architect-agent-configuration@admission-standard` states both, and reaches
 a session editing agent-facing text, the one activity that asks for a search of the design homes
@@ -526,8 +527,9 @@ a verdict that a proposal would change an entry sends the session to the skill's
 alone: a decision that earns durable text
 meets a load at its write, the load of
 `skill@knowledge-architect-bounded-work`, the harvest's, or the one this head states for
-any other activity, and one that earns none is judged by the entry tests the primer hosts, per
-`primer@design-heads`. A load at the moment of deciding loads the skill into every session that
+any other activity, and one that earns none is judged by the entry tests that the development skill hosts, where it
+is met while implementing, and that the backstop's sentence in `primer@reading-heads` points to,
+where it is met in another activity, per `design@agent-skills@one-home-for-head-rules`. A load at the moment of deciding loads the skill into every session that
 makes an implementation choice, whose act does not apply it, the cost
 `design@agent-skills@context-cost-of-agent-text` counts.
 
@@ -547,7 +549,7 @@ The nearest rival restates the backstop's tests beside the condition at each sit
 written by hand and drift, where the skill's are a fragment the build writes, and it reaches only a session editing agent-facing
 text, not an issue fix or a review repair that writes a head. The cost is one skill load on every
 edit of a design home, rewordings included; a rewording records no decision and leaves by the last
-sentence of the backstop of `primer@design-heads`.
+sentence of the backstop of `skill@knowledge-architect-decision-recording@what-earns-a-head`.
 
 **Relies on:**
 

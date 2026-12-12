@@ -39,7 +39,7 @@ The design this decision did not keep: `rejected@model@hand-rolled-indentation-s
 prose, as `design@model@grammars-not-prefixes` requires, and `pulldown-cmark` reads those ranges as
 it reads a markdown file.
 
-The choice turns on two external tools' behaviour, entry test 3 of `primer@design-heads`. The
+The choice turns on two external tools' behaviour, entry test 3 of `skill@knowledge-architect-decision-recording@what-earns-a-head`. The
 nearest rival, `syn`, drops ordinary comments while lexing, as the prototype that
 `rejected@model@syn-rust-parser` records showed, so a reference in a `//` comment inside a function
 body would need a second pass over the raw text: two readers that each answer half of the question.

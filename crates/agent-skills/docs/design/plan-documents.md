@@ -526,7 +526,7 @@ The transcript ends at the last checkpoint because a design discussion is where 
 is worth keeping verbatim: what follows it, the assembly and the plan reviews
 hold approvals of
 defaults and requests for detail, which an attribution records whole, an approval being no ground,
-per `primer@design-heads`. On the full path, the design skill shows the checkpoint table before the
+per `skill@knowledge-architect-decision-recording@head-shape`. On the full path, the design skill shows the checkpoint table before the
 hand-off, so the session finds the end in its own conversation. The nearest rival, ending at the
 owner's last message before the branch merges, adds those approvals, and can be committed only after the review before the merge. The
 rival ending at the plan document's commit adds only the assembly and the defaults of the plan

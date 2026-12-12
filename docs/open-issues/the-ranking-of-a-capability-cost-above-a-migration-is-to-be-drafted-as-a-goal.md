@@ -18,7 +18,7 @@ The head's ground: "The ranking is the owner's: the owner set the test, what a f
 no longer be able to do and why they would want to, weighed a migration as one of the lowest
 arguments to take into account, and ruled that it ranks as the lowest cost."
 
-`primer@design-heads`, in the table of what the owner brings, sends a choice that "shows a ranking
+`skill@knowledge-architect-decision-recording@head-shape`, in the table of what the owner brings, sends a choice that "shows a ranking
 between two purposes that holds across decisions" to a goal drafted under
 `skill@knowledge-architect-goal-setting`. The judgement of the principle candidates that filled the
 principles home, `register@principle`, found the head no principle for that reason: with the owner's

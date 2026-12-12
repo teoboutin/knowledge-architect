@@ -61,7 +61,7 @@ decides nothing against an argument.
   reading or a fact gives way to its source, and the owner is told; a
   ruling on intent whose premise the entry defeats is a contradiction,
   put to the owner; a pick at a fork changes only in the weak form
-  `primer@design-heads` states, only where the entry ranks the shapes;
+  `skill@knowledge-architect-design@what-a-head-stands-on` states, only where the entry ranks the shapes;
   an entry that defeats nothing lets the thread close on the word
   already given.
 - **Material findings come back exactly once.** Material is one
@@ -82,7 +82,7 @@ decides nothing against an argument.
   ("unless you say otherwise, I build the decided shape"), and
   proceed unless the word comes. When the finding defeats a premise of a ruling the owner
   gave, other than a choice at a fork that it ranks, which reopens in the weak form
-  `primer@design-heads` states, or is a contradiction with another decided thread that no
+  `skill@knowledge-architect-design@what-a-head-stands-on` states, or is a contradiction with another decided thread that no
   argument resolves, it is a contradiction, per
   `primer@owner-word-premise`: the part of the work that rests on it
   is held until the word comes, and the rest proceeds on the default.
@@ -159,6 +159,52 @@ decides nothing against an argument.
     of that section applies.
 - **A decision the work does not need** goes where `primer@met-outside-the-task` sends it.
 - **A decision no work implements** takes the bounded path.
+
+## What a head stands on `##what-a-head-stands-on`
+
+**The standing argument** is every premise whose failure would reopen the decision: where it
+derives a constraint from a goal, that goal, as a reference with that constraint stated in one
+sentence beside it, and a decision of another Component it depends on, as a reference; the
+measurement it rests on, with the command that takes it again, one a reader can run on the corpus
+it names: a script that no tree holds is replaced by such a command, or kept in the message of the
+commit that took it, which the head names by its subject; the fact that defeated its nearest
+rival. A constraint from a goal binds outright, where one from a decision is a presumption, and the
+reference is what tells a reader which. **The test: if this premise turned false, would the
+decision have to be argued again? If yes, it is in the head.** If no, it is deliberation.
+
+**A head stands on its argument.** Most decisions are proposed, argued over their costs and rivals,
+and approved by the owner. The head records such a decision on that argument, with its costs and
+rivals in its body or in the `rejected` entries it cites. What the owner brings lands by its kind:
+
+| what the owner brings | where it lands |
+| --- | --- |
+| a fact only the owner holds, a doubt included | a premise, attributed as the owner's report and open to challenge |
+| a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
+| an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
+| an argument, one that weighs a cost included | argued, and recorded on its merits |
+| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
+| a reading of a source | the source |
+| a choice the argument leaves open, made by the owner against the session's default or with none offered: a pick at a fork, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
+
+A preference about a mechanism, or an intent that is none of those three, is no case of its own:
+it is an argument, or a choice at a fork.
+
+**A head whose ground cites the owner's words is read by the same table**: a ground that cites the owner's pick
+at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, a ground
+that cites the owner's argument is an argument, recorded on its merits, and an intent that states a
+purpose, a scope or a ranking is a goal to draft.
+
+**The weak form.** A fork's choice names the rivals, the costs weighed, and whose ranking it was,
+and reopens without the owner on an argument or a fact that ranks the shapes,
+since the question is then no longer a fork. An argument or a fact that the fork's record
+already holds reopens nothing: this guards a choice from reversals back and forth.
+
+**What the ground means to a later session.** A head that stands on its argument is reversed by a
+better argument, which the owner approves where the reversal is a fork, per
+`primer@question-authority`. A fork's choice reopens as the weak form says, through
+`skill@knowledge-architect-design`, the reopening reported under "Decided". A premise the owner
+reported gives way to a measurement, as `primer@owner-word-premise` says, and a goal changes only
+through the owner.
 
 ## Bounded work `##bounded-work`
 
@@ -673,7 +719,7 @@ choices whose option space genuinely is closed and consequence-free.
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,
-     and the backstop of `primer@design-heads`, before a proposal that would
+     and the backstop of `primer@reading-heads`, before a proposal that would
      change the entry;
    - `goal-setting`: `skill@knowledge-architect-goal-setting`, for the goal;
    - `new-argument-needed`: the design is proposed again only with a new

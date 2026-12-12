@@ -67,9 +67,15 @@ instead.
 
 {{fragment:head-entry-tests.md}}
 
+{{fragment:new-member-routing.md}}
+
 ### What a head stands on
 
 {{fragment:head-ground.md}}
+
+{{fragment:reading-a-ground.md}}
+
+{{fragment:attribution.md}}
 
 ### What else a head holds, and how it is shaped
 

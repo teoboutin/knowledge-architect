@@ -34,7 +34,7 @@ holds as open is reported again only where the goal's text changed it.
 %% The grade and its argument are `design@agent-skills@goal-finding-grades`.
 **A default of the drafter stays the drafter's**, recorded in the review's record or approved by
 the owner among the statements the brief gives: an approval of a default is no ground, per
-`primer@design-heads`, so the default's words state no intent of the owner a draft could drop: a
+`skill@knowledge-architect-decision-recording@head-shape`, so the default's words state no intent of the owner a draft could drop: a
 draft that drops or relaxes them is no contradiction of (b). Report it as a departure from words the owner approved, for the owner to rule.
 
 - **Draft.** The brief gives a batch of new and reworded goals, every relevant statement of the

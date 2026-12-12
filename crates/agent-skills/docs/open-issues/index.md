@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-123 entries
+122 entries
 
 | kind | title |
 | --- | --- |
@@ -45,7 +45,6 @@
 | design | [Whether an instruction that asks for a code change owes the failures it can cause, as a class of admission of its own](an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md) |
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
-| design | [Slips against the primer's section on design heads recur as caught slips, its attributions most often](attributions-to-the-owner-recur-as-caught-slips.md) |
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
 | design | [Entry test 1, read literally, gives every decision on the installed text a head, which the one-site reading of test 2 denies](entry-test-1-read-literally-gives-every-decision-on-installed-text-a-head.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
@@ -65,7 +64,7 @@
 | design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
-| design | [The primer holds text whose act is another activity's: anchor detail, writer-side rules on heads, and a restatement of the design skill's trigger](the-primer-holds-text-whose-act-is-another-activity-s.md) |
+| design | [The primer holds text whose act is another activity's: anchor detail, and a restatement of the design skill's trigger](the-primer-holds-text-whose-act-is-another-activity-s.md) |
 | design | [The restatement rule names no reader, so a document for readers outside the repository reads two ways under it](the-restatement-rule-names-no-reader-scope.md) |
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |

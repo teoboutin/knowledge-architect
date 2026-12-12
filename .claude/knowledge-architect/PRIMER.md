@@ -62,7 +62,7 @@ from an answer to a reading question.
 
 **A ruling on intent whose premise proves false is a contradiction.** A ruling on intent is a word
 of the owner on a question `primer@question-authority` reserves to the owner; a choice at a fork
-that a new argument or fact ranks is none, and reopens in the weak form `primer@design-heads`
+that a new argument or fact ranks is none, and reopens in the weak form `primer@reading-heads`
 states. Put the corrected
 premise to the owner at the top of the turn, quoting the word it defeats; the part of the work that
 rests on it waits for the answer, and the rest goes on.
@@ -190,7 +190,7 @@ code**: each entry its comments cite; every entry that cites its file, which
 the Component that holds it, where each head's title states its decision, with the entries on it in
 that Component's `rejected` home. A fix written from the code alone can undo a decision whose reason
 the code does not show. A fix that would contradict a head, or bring back a design the `rejected`
-home records, is a decision that goes to the design skill, per `primer@design-heads`.
+home records, is a decision that goes to the design skill, per `primer@reading-heads`.
 
 ### Precedent is not authority
 
@@ -557,161 +557,23 @@ the same command with `--apply` where the plan run exits 0, each given `--base <
 where the manifest declares no `[history] base`. The command refuses a tree holding uncommitted
 work, checks that the tree at HEAD is unchanged, and keeps the old head in a backup ref.
 
-## Design heads `##design-heads`
+## Reading a design head `##reading-heads`
 
 A design head is an entry of a design home: a level-three heading that states a decision, and its
-body. This section holds what every session applies: to tell in advance whether a change bears on a
-head or needs one, and to read a head. The rest of what a head holds, and how a head is
-shaped, is `skill@knowledge-architect-decision-recording@head-shape`;
-`skill@knowledge-architect-decision-recording` holds the procedures of recording.
+body. What earns a head is `skill@knowledge-architect-decision-recording@what-earns-a-head`, and
+what a head stands on and how it is shaped is
+`skill@knowledge-architect-decision-recording@head-shape`; the skills whose acts apply them hold
+them too.
 
-### What earns a head
-
-Most implementation choices earn no head. A unit of work produces dozens of them, and a design home that
-records dozens per unit of work stops being readable and stops being ranked.
-
-**A decision earns an entry in a design home only if at least one of these holds:**
-
-1. reversing it would change **an interface others consume**, the project's **consumer
-   interface**: what its goals name an intended consumer for, such as a type or a signature that
-   crosses the boundary of a separately built unit (a crate, a package, a library, a module others
-   import), a file format, a document grammar or a command line that an intended consumer uses.
-   Everything else the project exposes is **internal**, and an interface between two internal
-   Components earns no head by this test, since reversing it is a mechanical migration made in the
-   same change; test 2 may still admit it;
-2. **the same reason must be respected at more than one site, or at none.** A reason is an argument
-   against a rival someone could plausibly propose; a name, a path or a value repeated for
-   consistency is not one, since nothing argues for changing it and a stale copy is found by a
-   search. At more than one site, the reason needs a home each site can cite, and a comment cannot
-   be cited. At none: a decision about an absence ("we do not do X"), or a policy that no code and
-   no text of the project states. For a decision about agent-facing text, a skill, an agent or a
-   `CLAUDE.md`, each text that states the instruction is one site, a design head of the project
-   that restates it included, other than the decision's own: a decision stated by one text
-   has one site, and its reason lives in that text, beside the instruction. A text that a plan
-   document will write is no site until it is written; or
-3. **its argument turns on the behaviour of something outside the project**: an external
-   specification the project implements (a standard, a protocol, a rule set), or an external tool's
-   behaviour, read in its documentation or measured.
-
-**The owner's intent earns no head of its own.** A decision that would earn a head only as the
-owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
-a purpose of the project, a scope that bounds one or a ranking between two, and is otherwise an
-argument or a choice at a fork, which lands as the table of what the owner brings says; an argument
-the owner made earns a head by the tests above, like any other.
-
-Where the owner wants an item no goal covers in the consumer interface, the route is a goal drafted
-under `skill@knowledge-architect-goal-setting` that names its intended consumer and their use, never
-a head that declares the item part of the consumer interface on intent alone.
-
-A choice that turns on what the specification means, or on how the tool behaves, is expensive to
-get wrong and expensive to derive again, and it is visible: the argument quotes the specification
-or the documentation, or names the measurement.
-
-Otherwise it belongs in an **inline comment at the code it explains, plus the commit message**.
-The comment is read by every session that touches the code, which a head is only where the session
-finds it on the code's subject, and the commit
-carries the argument. A reason that fits in one comment at one site, about that site's own code,
-fails test 2.
-
-**A head carries the intent it serves, its shape and the standing argument, not implementation.**
-How the project is arranged to reach its goals belongs here, each head that derives a constraint
-from a goal citing that goal; what a Component is for belongs
-here too, and what the project is for is its goals home's. How a particular function does its
-work belongs in a comment at that function. The test: **if changing a piece of code would force a
-change to the design home, it is design; if the design home would be unaffected, it is a comment.**
-
-**The backstop. A decision that creates a head, contradicts a statement of one, its argument
-included, or adds a member the head's argument does not cover, goes to the design skill before its
-text is written**, unless it was argued there, under `skill@knowledge-architect-design`. This is the case of
-a decision met during another task and settled there, by the owner's word or by the session's own
-choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
-its bounded path keeps the record in the commit message, so the task needs no plan document and no
-new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
-partition step makes a decision of its own takes a head of its own where it passes an entry test, as
-`skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
-argument covers is recorded directly, routed as the next paragraph says; where the owner approved
-it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords
-recorded decisions, a split of a head included, and adds or removes none, is not a decision: it
-needs no design skill, and the routing and fidelity-of-relocation review axes judge that it adds or
-removes none.
-
-**A new member of a head is routed by the head's ground.** A member is what a head's rule admits
-and its body does not yet name. Where the part of the head that admits it stands on its argument,
-and the argument covers the member, it is recorded directly. Where that part is a fork's choice and
-its words state the rule, the member is within the choice and is recorded directly, the choice
-attributed as before. Where its words name the members and the choice was the owner's, it goes to
-the owner as one proposal: one message stating the rule, the member and a default, and nothing of it is written
-before the owner's word; it is no change of the decision, so it owes no reversal. A member the rule
-does not admit, or that the argument does not cover, is a change of the decision, and goes to the
-design skill, as the backstop says.
-
-### What a head stands on
-
-**The standing argument** is every premise whose failure would reopen the decision: where it
-derives a constraint from a goal, that goal, as a reference with that constraint stated in one
-sentence beside it, and a decision of another Component it depends on, as a reference; the
-measurement it rests on, with the command that takes it again, one a reader can run on the corpus
-it names: a script that no tree holds is replaced by such a command, or kept in the message of the
-commit that took it, which the head names by its subject; the fact that defeated its nearest
-rival. A constraint from a goal binds outright, where one from a decision is a presumption, and the
-reference is what tells a reader which. **The test: if this premise turned false, would the
-decision have to be argued again? If yes, it is in the head.** If no, it is deliberation.
-
-**A head stands on its argument.** Most decisions are proposed, argued over their costs and rivals,
-and approved by the owner. The head records such a decision on that argument, with its costs and
-rivals in its body or in the `rejected` entries it cites. What the owner brings lands by its kind:
-
-| what the owner brings | where it lands |
-| --- | --- |
-| a fact only the owner holds, a doubt included | a premise, attributed as the owner's report and open to challenge |
-| a judgement of what is plausible or of expected use | a premise, attributed as the owner's report and open to challenge |
-| an intent that states a purpose of the project, a scope that bounds one or a ranking between two, as `skill@knowledge-architect-goal-setting@goal-or-not` tests them, and that no goal and no recorded decision already serves against every rival it is cited to defeat | a goal, drafted under `skill@knowledge-architect-goal-setting`, which the head cites |
-| an argument, one that weighs a cost included | argued, and recorded on its merits |
-| an approval of the session's default, threshold or weighing, whatever its words ("approved", "agreed", "all defaults approved", "accepted the cost") | no ground of a head: the session's decision, kept in a plan document's items and the commit message; at a fork, the session's ranking, in the weak form below. It is still the owner's word on what the owner was shown, for a text that reserves a question to the owner or protects a ruling of the owner from a later change |
-| a reading of a source | the source |
-| a choice the argument leaves open, made by the owner against the session's default or with none offered: a pick at a fork, a threshold the owner sets, a local cost the owner accepts | first, ask whether the choice shows a ranking between two purposes that holds across decisions, which is then a goal to draft; otherwise, the weak form: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks" |
-
-A preference about a mechanism, or an intent that is none of those three, is no case of its own:
-it is an argument, or a choice at a fork.
+**A decision that passes an entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
+contradicts a statement of a head, its argument included, or adds a member the head's argument does
+not cover, goes to `skill@knowledge-architect-design` before its text is written**; a change that
+relocates or rewords recorded decisions, and adds or removes none, is no decision.
 
 **The weak form.** A fork's choice names the rivals, the costs weighed, and whose ranking it was,
 and reopens without the owner on an argument or a fact that ranks the shapes,
 since the question is then no longer a fork. An argument or a fact that the fork's record
 already holds reopens nothing: this guards a choice from reversals back and forth.
-
-**A head whose ground cites the owner's words is read by the same table**: a ground that cites the owner's pick
-at a fork is a fork's choice in the weak form, an approval cited as a ground is no ground, a ground
-that cites the owner's argument is an argument, recorded on its merits, and an intent that states a
-purpose, a scope or a ranking is a goal to draft.
-
-**A design head, a `rejected` entry, a tripwire and an issue entry name no one as the source of an
-argument or of an approval.** They attribute, to the owner or to the session, only what a session
-could not derive from inside the project, from its goals, its record, its code, its measurements
-and the sources it follows, and attribute it to where it first came from, not to who approved it:
-
-- a fact, and a judgement of what is plausible or of expected use: "the owner reported", or "the
-  session assumed";
-- the ranking of a cost no goal ranks, which a fork's choice, a threshold set and a local cost
-  accepted are: "X over Y: the owner ranked <cost> above <cost>, which no goal ranks", or "the
-  session ranked"; a ranking of the session that the owner approved stays the session's;
-- a choice among the readings a source permits: "the owner chose among the readings the source
-  permits";
-- an act a goal reserves to the owner: "on the owner's word".
-
-Where the record of a fork names no costs, a
-conversion of an older attribution writes "X over Y, which no goal ranks: the owner's ranking", or
-"the session's", after reading the head's history, `git log -L`, and the plan document that carried
-the fork, and never costs it has to invent. A plan document's items and a commit message attribute
-the owner's rulings and arguments.
-None of these texts quotes the owner: the verbatim words of a full-path design discussion stay in
-its plan document's committed transcripts, those of a bounded-path discussion survive only as its
-commit message's attributions, and in a committed file that leaves once its outcomes are carried
-out. An attribution keeps the scope and the hedges of the owner's words, and is checked, like a
-quotation, against the question it answered.
-
-An issue entry holds the owner's words verbatim only where the owner asks it to keep them, marked
-as quoted on the owner's request, as input to a later discussion and never as the ground of a
-ruling; the rest of the entry attributes.
 
 **What the ground means to a later session.** A head that stands on its argument is reversed by a
 better argument, which the owner approves where the reversal is a fork, per

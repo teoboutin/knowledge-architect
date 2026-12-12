@@ -231,7 +231,7 @@ A transcript reviewer's finding that something **has no durable outcome** is act
 dispatcher without waiting for the owner: it is recorded in its home, repaired, opened as an issue,
 or judged to need nothing, with the reason. The exception is a decision that creates a design head,
 contradicts a statement of one, or adds a member its argument does not cover, and was not argued:
-it goes to `skill@knowledge-architect-design` first, per the backstop of `primer@design-heads`. Each
+it goes to `skill@knowledge-architect-design` first, per the backstop of `primer@reading-heads`. Each
 outcome is reported to the owner, in the record of the review and in the turn's "Decided" section,
 per `primer@decided-section`. A ruling
 the reviewer finds misstated is the owner's, and is put to the owner.

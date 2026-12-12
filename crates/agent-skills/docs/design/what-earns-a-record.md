@@ -5,7 +5,7 @@
 ### A decision earns a design head only when an entry test passes `##a-head-is-owed-by-an-entry-test`
 
 A decision earns a head in a design home only when one of the three entry tests of
-`primer@design-heads` passes: reversing it would change the project's consumer interface, which
+`skill@knowledge-architect-decision-recording@what-earns-a-head` passes: reversing it would change the project's consumer interface, which
 `design@agent-skills@entry-test-1-reads-the-consumer-interface` and
 `design@agent-skills@entry-test-1-covers-every-kind-of-interface` read; the same reason must be
 respected at more than one site, or at none, whose sites
@@ -136,7 +136,8 @@ the case of installed text, counts two skills stating one decision as one site, 
 commit "The analyses of four retrospectives' findings land, with the owner's ruling on each"
 records, and under it the clause admits every decision about installed text. The rival of pointing
 test 2 to the decision-recording skill's wording, which counts "a restatement of the project's
-own", leaves the primer, the text every auditor judges against, with the narrower reading.
+own", leaves the head-entry-tests fragment, the text every auditor judges against, with the
+narrower reading.
 
 ### Entry test 3 counts a tool's behaviour measured as well as documented `##entry-test-3-counts-measured-behaviour`
 
@@ -150,7 +151,7 @@ where the documentation is silent.
 
 A design not kept earns an entry in the `rejected` home only if it passes the tests of the
 installed decision-recording skill: it would change an interface others consume, as entry test 1
-of `primer@design-heads` defines it, its reason rests on a reading of an external
+of `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it, its reason rests on a reading of an external
 specification the project implements, it was refuted by evidence that cost work, or a doubt
 remains that the design kept meets every goal. The rest stay in the spec and the commit message.
 `goal@design-is-recorded-with-its-arguments` asks that a later session need not
@@ -170,7 +171,7 @@ withdrawn with no defeating reason, and a superseded thread whose shape the abso
 carries whole, stay in the spec only. So does a shape that lost while its question stays open,
 since the question is an issue. A shape rejected with nothing built in its place is judged by the
 filter like any other, and the decision not to build it is a head of absence, "we do not do X",
-which entry test 2 of `primer@design-heads` admits and which cites the entry: the owner came to judge
+which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits and which cites the entry: the owner came to judge
 such a head the right solution where the design is not built. The state of a thread records how it
 closed, not whether an argument defeated a shape, and a rule keyed on the state would drop a
 superseded thread that lost on its merits.
@@ -224,7 +225,7 @@ heads, and its promotion is a new decision under the design skill, never a recla
 an audit; a purpose, a scope or a ranking is a goal; a convention kept for consistency alone earns
 no head; and a list of members is no principle by itself. A principle may constrain one Component:
 a rule recurring in several Components is a hint, never a requirement. The standard is no entry
-test: it places a decision the entry tests of `primer@design-heads` already admit, per
+test: it places a decision the entry tests of `skill@knowledge-architect-decision-recording@what-earns-a-head` already admit, per
 `design@agent-skills@a-head-is-owed-by-an-entry-test`, and a decision already built may be a
 principle.
 

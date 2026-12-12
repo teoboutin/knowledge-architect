@@ -68,6 +68,6 @@ harness, as an instruction from outside the workflow, finds no head that states 
 A design discussion under `skill@knowledge-architect-design` that argues each of the three against
 its nearest rival: each becomes a member of `design@agent-skills@installed-skill-takes-precedence`
 where that head's argument covers it, a head of its own where it passes an entry test of
-`primer@design-heads`, or is dropped, with the reason in the commit that deletes this entry. An
+`skill@knowledge-architect-decision-recording@what-earns-a-head`, or is dropped, with the reason in the commit that deletes this entry. An
 instruction added to the installed text for the precedence needs the evidence
 `design@agent-skills@behaviour-additions-need-real-use` asks.

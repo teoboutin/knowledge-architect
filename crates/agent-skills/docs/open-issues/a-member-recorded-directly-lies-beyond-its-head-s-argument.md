@@ -22,7 +22,7 @@ ruling, and this entry carries it.
 - The instance that fired it: a pin move of thaum to 0.8.0, whose migration asks that each
   `rejected` entry be cited from the heads whose argument covers it. The session added a sentence to
   each of two heads so that they would cite entries their argument did not cover, without the design
-  skill; the decision-record reviewer found both to be bundles the backstop of `primer@design-heads`
+  skill; the decision-record reviewer found both to be bundles the backstop of `skill@knowledge-architect-decision-recording@what-earns-a-head`
   should have sent there. Repaired before the merge.
 - Two more instances of the same act, in the files of the intake of 2026-10-24: two rules added to
   a head under a relocation said to add no decision, in this repository's branch that built

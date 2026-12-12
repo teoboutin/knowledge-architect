@@ -6,7 +6,7 @@ kind: deferred
 ## Summary
 
 `design@agent-skills@committed-audit-report` grounds its proposal and its scope on the owner's
-words, quoted verbatim, where `primer@design-heads` says a design head quotes no one and attributes
+words, quoted verbatim, where `skill@knowledge-architect-decision-recording@head-shape` says a design head quotes no one and attributes
 only what a session could not derive from inside the project.
 
 ## Details
@@ -16,7 +16,7 @@ only what a session could not derive from inside the project.
 An older debt of the head, met by the change that gave it a sentence on the machine-local
 instruction file, which neither wrote, moved nor made false the quotation. Its second paragraph
 opens "The proposal is the owner's:" and quotes two sentences of the owner, the second on the scope,
-"every axis for the report". Per the attribution rules of `primer@design-heads`, the proposal is an
+"every axis for the report". Per the attribution rules of `skill@knowledge-architect-decision-recording@head-shape`, the proposal is an
 argument recorded on its merits, and the scope, where no argument ranks it, is a choice in the weak
 form.
 

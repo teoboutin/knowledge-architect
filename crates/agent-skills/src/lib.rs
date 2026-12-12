@@ -280,8 +280,18 @@ mod tests {
             &[
                 ".claude/agents/knowledge-architect-decision-record-reviewer.md",
                 ".claude/agents/knowledge-architect-design-record-auditor.md",
-                ".claude/knowledge-architect/PRIMER.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-development/SKILL.md",
+            ],
+        ),
+        (
+            "new-member-routing.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-conformance-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-development/SKILL.md",
             ],
         ),
         (
@@ -289,8 +299,30 @@ mod tests {
             &[
                 ".claude/agents/knowledge-architect-decision-record-reviewer.md",
                 ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-design/SKILL.md",
+            ],
+        ),
+        (
+            "reading-a-ground.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
                 ".claude/knowledge-architect/PRIMER.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-design/SKILL.md",
+            ],
+        ),
+        (
+            "attribution.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/agents/knowledge-architect-transcript-reviewer.md",
+                ".claude/agents/knowledge-architect-tripwire-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-issue-tracking/SKILL.md",
+                ".claude/skills/knowledge-architect-planning/SKILL.md",
             ],
         ),
         (
