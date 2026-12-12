@@ -826,7 +826,7 @@ the gates run, in `register@gates@design`, which pays because a project that ado
 how a gate runs with none of the checker's rules. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on no
 crate of the workspace, so no cycle forms; a gate a project adds changes that project's list alone,
 per `design@gates@a-project-holds-its-gate-list`, and what of a gate's behaviour a project may keep
-in its own code is decided by `spec@plans@gates-merge-mode`.
+in its own code is planned by `spec@plans@gates-merge-mode`.
 
 **Relies on:**
 

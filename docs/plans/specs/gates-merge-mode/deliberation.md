@@ -8,8 +8,11 @@ transcript and the line number `cargo klarch transcript show` prints before them
 
 ### `--merge-ready` adds every gate marked for a merge and passes `--locked`, one flag named for the moment `##merge-ready-flag`
 
-Proposed by the owner, transcript 1, L7, who named the flag on the ground that it is explicit
-(`argument@gates-merge-mode@arg-1`); its shape was stated by the session at L223. Final state:
+Proposed by the owner, transcript 1, L7, who asked for one explicit command before a merge under
+a fixed name (`argument@gates-merge-mode@arg-1`). The name `--merge-ready` is the owner's choice, on
+the ground that it is explicit, given before this discussion and recorded by the commit "[gates] The
+merge-verdict issue keeps the owner's reason for the name `--merge-ready`: it is explicit". Its shape
+was stated by the session at L223. Final state:
 approved: the owner proposed it at L7, and confirmed it by the word on the checkpoint table at
 L1892, after the record search ran. Moved by `argument@gates-merge-mode@arg-2`. Its
 shape is in the README's decided design, "merge-ready-flag".
@@ -24,7 +27,11 @@ design, "require-rebased-fate".
 
 Proposed by the session, L223, as thaum's definition. Final state: argued; its definition was
 refined after the review of the work branch (L1634) and the second record search (L1889), and
-confirmed at L1892. Moved by `argument@gates-merge-mode@arg-10` and `argument@gates-merge-mode@arg-14`.
+confirmed at L1892; the plan reviews of this spec added its means, the git library rather than the
+spawn helper, which the discussion had argued under `thread@gates-merge-mode@clean-gate-mechanism`,
+the case of `core.ignoreStat`, and its output text. Moved by `argument@gates-merge-mode@arg-9`,
+`argument@gates-merge-mode@arg-10`, `argument@gates-merge-mode@arg-14` and
+`argument@gates-merge-mode@arg-17`.
 Its shape is in the README's decided design, "clean-gate".
 
 ### A closed set of checks, `Check { Command, CleanTree }`, the clean tree a gate of the list asked of git through the git library `##clean-gate-mechanism`
@@ -37,7 +44,7 @@ where `clean` sits and what that costs, and the owner chose (c') at L513. The re
 branch showed that a premise the session gave at L494 was false, that the ask rule already
 protects `clean` today; the session gave the corrected argument at L1634, under which (c') still
 ranks first, and the owner kept (c') at L1637. Final state: approved. Moved by
-`argument@gates-merge-mode@arg-4` to `argument@gates-merge-mode@arg-9` and
+`argument@gates-merge-mode@arg-4` to `argument@gates-merge-mode@arg-8` and
 `argument@gates-merge-mode@arg-12`. Its shape is in the README's decided design,
 "clean-gate-mechanism".
 
@@ -70,8 +77,9 @@ decided design, "clean-module".
 ### `hidden_index_entries` stays beside `worktree_clean` `##hidden-entries-home`
 
 Proposed by the session at L1889, from the code-split scout's signal (L1815). Final state: argued,
-confirmed at L1892. Moved by `argument@gates-merge-mode@arg-15`. Its shape is in the README's
-decided design, "hidden-entries-home".
+confirmed at L1892; the plan reviews of this spec added that the parse of the tags is shared with
+`snapshot`. Moved by `argument@gates-merge-mode@arg-15` and `argument@gates-merge-mode@arg-19`. Its
+shape is in the README's decided design, "hidden-entries-home".
 
 ### The distillers' split signal becomes a design issue `##distiller-split`
 
@@ -155,7 +163,8 @@ in either shape; (c) keeps `Gate`'s shape and reverses three heads and part of a
 ### The git library sets git's environment and reads stdout alone, where the spawn helper merges the streams `##arg-9`
 
 L494, the session, from the record search and the git library's code. Bears on
-`thread@gates-merge-mode@clean-gate-mechanism`: through the git library the question gets the
+`thread@gates-merge-mode@clean-gate`, whose decided design carries the decision it argues:
+through the git library the question gets the
 repository variables dropped, `GIT_INDEX_FILE` refused, the per-user ignore file pinned and output
 read in a form no configuration changes; the spawn helper reads both streams into one buffer, so a
 warning on stderr would read as a path.
@@ -164,10 +173,14 @@ warning on stderr would read as a path.
 
 The session's measurement during the work, with git 2.53.0, in a scratch repository: after
 `git update-index --assume-unchanged a` and `--skip-worktree b`, and an edit of each,
-`git status --porcelain` printed nothing, and `git ls-files -v` printed `h a`, `S b`, `h` for an entry
-carrying both marks and `H` for a plain one. Bears on `thread@gates-merge-mode@clean-gate`. The
-test `an_edit_behind_a_mark_is_hidden_and_status_misses_it` of `path@git@src/repository.rs` on the
-work branch takes it again.
+`git status --porcelain` printed nothing, and `git ls-files -v` printed `h a`, `S b` and `H` for a
+plain entry. An entry carrying both marks prints `s`, set in either order, measured again by the
+plan reviews of this spec and by the session, as the comment of the tag parse in
+`path@git@src/snapshot.rs` says: one `git update-index` command given both options sets one mark
+only, which an earlier reading took for an entry carrying both. Bears on
+`thread@gates-merge-mode@clean-gate`. The test `an_edit_behind_a_mark_is_hidden_and_status_misses_it`
+of `path@git@src/repository.rs` on the work branch takes again the silence of `git status` for one
+mark each; the both-marks case is a claim of step 1.
 
 ### The work fails the test of bounded work, so it moves to the full path `##arg-11`
 
@@ -190,8 +203,9 @@ kept (c') at L1637.
 
 L494 and L1889, the session. Bears on `thread@gates-merge-mode@copy-rule-home`. The copy cannot go at
 the release, since the project's build uses only what its pin holds; a copy must be permitted
-before, since the runner and `--merge-ready` came from thaum, per
-`design@knowledge-architect@gates-crate`; and `design@agent-skills@upstream-tool-loop` already
+before, since the runner came from thaum, per `design@knowledge-architect@gates-crate`, and the
+merge-ready flag too, per thaum's head on it in `path@elsewhere@thaum/tools/xtask/docs/design.md`;
+and `design@agent-skills@upstream-tool-loop` already
 decides when a project's own tool goes, so a second head would be two homes for one moment.
 
 ### The review of the work branch found two failures of `clean` from accepted inputs `##arg-14`
@@ -208,3 +222,39 @@ The code-split scout, L1815. Bears on `thread@gates-merge-mode@clean-module`,
 clean tree's verdict is read against the clean gate's head and git's answer; the distillers are read
 against cargo's and libtest's output formats, as `path@gates@src/cross.rs` was cut out on the `cc`
 crate's behaviour; `hidden_index_entries` and `worktree_clean` answer one question together.
+
+### The tool's `--locked` sits behind the flag, as a check the merge owes `##arg-16`
+
+The plan reviews of this spec, answered by the session. Bears on
+`thread@gates-merge-mode@merge-ready-flag`. A lock that drifts while the gates run is a lock the
+merged commit does not hold, a check the run a merge waits for owes like the rebase and the clean
+tree; an invocation that must add `--locked` by hand is one a procedure can leave out, which the
+one-flag decision exists to prevent.
+
+### The spawn helper's rule would extend the helper; only the environment the git library sets defeats it `##arg-17`
+
+The decision-record review of this spec, answered by the session. Bears on
+`thread@gates-merge-mode@clean-gate`. `design@gates@one-spawn-helper` meets a gate's unmet need by
+extending the helper, which answers the merged streams of `argument@gates-merge-mode@arg-9`; it does
+not answer the environment: the git library drops the repository variables, pins the per-user
+ignore file and refuses `GIT_INDEX_FILE` for the clean tree's questions, which a child of the helper
+would get only by the helper copying the git library's rules into a second home.
+
+### The ignored `target/` is an ask already, and the CI snippet is an offered shape `##arg-18`
+
+The design-conformance review of this spec, answered by the session. Bears on
+`criterion@gates-merge-mode@no-early-ask`. `principle@ask-by-reliance` reads a reliance in the
+shipped text and in the tools, so the clean gate relies on an ignore rule covering `target/` from the
+moment it ships; that ask exists, held by `design@worktree-pool@clean-under-the-pin`, and the gates
+library joins its reliers, a member the argument covers. The setup skill's CI snippet is a part of
+the installed text a project takes or leaves whole, per
+`design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`, so `--merge-ready` in it is
+no reliance that makes the flag an ask.
+
+### Two parses of one git output in one crate drift `##arg-19`
+
+The code-claims review of this spec, answered by the session. Bears on
+`thread@gates-merge-mode@hidden-entries-home`. `path@git@src/snapshot.rs` already reads the tags of
+`git ls-files -v` to keep the skip-worktree mark of the files it stages; a second parse in
+`hidden_index_entries` would read the same tags by rules of its own, so one private function parses
+them for both.
