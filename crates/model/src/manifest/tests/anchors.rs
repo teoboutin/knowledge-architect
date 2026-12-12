@@ -214,7 +214,8 @@ fn two_anchors_sharing_a_name_keep_the_first_declared() {
 }
 
 /// The claim: an empty segment of a declared path is dropped with no complaint, as a `.` segment
-/// is, so `a//b` and `a/b` are one declaration, per `design@model@declared-path-spelled-as-git-lists-it`.
+/// is, so `a//b` and `a/b` are one declaration, per
+/// `design@model@declared-path-spelled-as-git-lists-it`.
 /// Mutations checked, each caught: in `normalise_one`, `    *path = out;` made
 /// `    if !path.to_string_lossy().contains("//") { *path = out; }`, which keeps the segment; and
 /// made `    if path.to_string_lossy().contains("//") { return false; } *path = out;`, which

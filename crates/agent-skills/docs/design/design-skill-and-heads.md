@@ -213,11 +213,12 @@ decision reversed by accident costs a reversal the workflow could have spared. T
 the instance in the title, has that cost: at commit eee5176f, 27 of this repository's 189 design
 heads stated the instance as the rule, and their history holds rewrites of such heads that a member
 the argument already admitted forced. The count is a judgement of each head by read-only agents,
-whether its title states a member or the rule, which no command takes again: the readings that gave
-it are kept in the section "What the audits measured" of the spec of the head rules, which the
-commit "[spec] Head rules: the rules on design heads move into one section of the primer, a head
-states its rule and stands on its argument, holds one decision, and a directive longer than a
-pointer is pointed to" added, and which `git show` of that commit prints. A review repair that moves a member into a title makes the defect: "the title now states it".
+whether its title states a member or the rule, which no command takes again, and the reading of
+each head is kept nowhere: the total is recorded in the table of the section "What the audits
+measured" of the spec of the head rules, which the commit "[spec] Head rules: the rules on design
+heads move into one section of the primer, a head states its rule and stands on its argument, holds
+one decision, and a directive longer than a pointer is pointed to" took and added, and which
+`git show` of that commit prints. A review repair that moves a member into a title makes the defect: "the title now states it".
 The opposite defect, a title wider than its argument, caused reversals too, which
 `design@agent-skills@title-misleads-bar` guards. A title stating a rule alone would let a session
 add members the owner never saw, so it holds only with the routing of

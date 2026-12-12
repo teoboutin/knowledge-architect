@@ -105,9 +105,9 @@ before this one:
 
 Three entries rest on a measurement whose re-take is a fresh read-only audit or subagent, a
 procedure a session carries out rather than a command a reader runs on the corpus it names, which
-the rule on what a head stands on asks of a measurement. Each needs what
-`design@agent-skills@title-states-the-rule` gives its count: the record that keeps the readings,
-named, or the figure moved to the message of the commit that took it:
+the rule on what a head stands on asks of a measurement. Each needs one of the two forms that rule
+admits: a command a reader runs on the corpus it names, or the figure kept in the commit that took
+it, which the head names by its subject:
 
 - `design@agent-skills@one-home-for-head-rules`, two measurements: the inventory of the texts that
   restate parts of the decision-recording skill at commit eee5176f, and the survey of the moments of

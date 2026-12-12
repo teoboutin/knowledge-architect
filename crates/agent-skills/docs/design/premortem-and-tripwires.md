@@ -275,7 +275,7 @@ Where the history is shallow, or a release tag is missing locally, the standing-
 the tripwire auditor report each horizon they could not count, with the command that makes it
 countable in the dispatcher's checkout, `git fetch --unshallow` or `git fetch --tags`, and run no
 fetch themselves. The text is the fragment `path@agent-skills@fragments/shallow-history.md`,
-delivered in both agents. An installed instruction gives its result with what an installing project
+delivered in both agents, per `design@agent-skills@shared-text-fragment`. An installed instruction gives its result with what an installing project
 holds, per `principle@installed-text-works-with-what-an-installing-project-holds`,
 and a target project's session can run in a shallow clone.
 
