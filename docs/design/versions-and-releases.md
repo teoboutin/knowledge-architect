@@ -515,8 +515,8 @@ spares the owner the two commands only at a release that adds no crate, since
 `design@knowledge-architect@owner-confirms-the-trusted-publisher` brings the owner to the step
 whenever a crate is new, and whether such a rule lifts the auto mode's refusal is not established.
 The push can be undone, a tag deleted before the deployment is approved, so `goal@the-owner-decides`,
-under which the owner decides every action that cannot be undone, does not rank the two. The session
-chose the owner's push over the permission rule, which no goal ranks.
+under which the owner decides every action that cannot be undone, does not rank the two. The owner's
+push over the permission rule, which no goal ranks: the session's ranking.
 
 ### A new crate's trusted publisher is confirmed by the owner, and checked by the session against the crate's `trustpub_only` `##owner-confirms-the-trusted-publisher`
 
