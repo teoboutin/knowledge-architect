@@ -8,6 +8,19 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: entry test 2 of a design head counts another design head or principle as a
+  site of a decision only where its `**Relies on:**` list names that decision; a head that restates
+  the decision's rule is no site, and a reference alone makes none. An instruction that forbids an
+  act is a site like any other, while "at none" admits a feature or a practice the project does not
+  build. A new entry test 4 admits a decision whose argument rests on evidence that cost work to
+  obtain, which the entry tests define: evidence a session cannot obtain again from the present tree
+  by one command, such as a measurement over runs or over a corpus the tree does not hold, a
+  prototype, a survey or a failure seen in real use; a count or a search over the tree is none, and
+  a rewording earns no head by it. The recording test of a `rejected` entry on evidence uses the
+  same definition, and both removal rules say that a removal loses nothing, since the history keeps
+  the entry. Every recorded head and every `rejected` entry must meet the new tests: a project
+  judges them in a pass of the design-record axis, the project-audit skill's section "The
+  design-record axis", run after the pin move as the setup skill's section "Moving the pin" says.
 - Workflow, patch: a Component may state its operating conditions, the situations its code is
   designed for, in one head of its design home; a failure that only a situation outside them
   produces is no defect, and no repair is made for it. The design skill opens a thread on a work's

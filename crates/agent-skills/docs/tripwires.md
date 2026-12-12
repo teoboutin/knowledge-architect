@@ -356,3 +356,14 @@ adapting.
 **Re-entry:** each pass of the design-record axis of a project audit, and that pruning.
 **Watches until:** one pass of the design-record axis of a project audit, counted by its audit
 report, from the commit that writes this line.
+
+## Guarding `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`: a `**Relies on:**` item names a premise of its entry's argument, not a citation kept to give the named head a site `##relies-on-item-kept-for-a-site`
+
+**Fires when:** a pass of the design-record axis of a project audit, or the review of a later
+branch, finds a head that entry test 2 admits only through another entry's `**Relies on:**` item,
+where that entry's argument would stand unchanged were the head reversed.
+**Response:** reopen `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` on what makes
+a list item count as a site.
+**Re-entry:** each pass of the design-record axis of a project audit.
+**Watches until:** one pass of the design-record axis of a project audit, counted by its audit
+report, from the commit that writes this line.

@@ -113,7 +113,10 @@ shape is not standing on none, as `principle@no-history-beyond-the-branch` argue
 The list is a syntax of its own, unlike the `void` marker, which the checker does not read: no entry
 carried it when the register was built. Every entry that opts in carries
 the list, and the reversal check of `skill@knowledge-architect-decision-recording@reversal-check`
-reads it. The record search's selection does not read it, per `design@query@seeded-selection`, since
+reads it. Entry test 2 reads it too: another head or principle is a site of a decision only where
+its list names that decision, per `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`,
+so a reliance the list leaves out costs the relied-on head a site; a list stays optional for a head
+that stands on no other. The record search's selection does not read it, per `design@query@seeded-selection`, since
 the lists are partial.
 
 **Relies on:**

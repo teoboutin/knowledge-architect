@@ -4,14 +4,15 @@
 
 ### A decision earns a design head only when an entry test passes `##a-head-is-owed-by-an-entry-test`
 
-A decision earns a head in a design home only when one of the three entry tests of
+A decision earns a head in a design home only when one of the four entry tests of
 `skill@knowledge-architect-decision-recording@what-earns-a-head` passes: reversing it would not keep a Component's function or the contract its dependents rely
 on, which `design@agent-skills@entry-test-1-reads-function-and-contract` reads; the same reason must be
 respected at more than one site, or at none, whose sites
 `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts; or its argument turns on
 the behaviour of something outside the project, an external specification or a tool's behaviour,
-which `design@agent-skills@entry-test-3-counts-measured-behaviour` reads. The owner's intent is no
-fourth test, per `design@agent-skills@owner-intent-earns-no-head`. Every other
+which `design@agent-skills@entry-test-3-counts-measured-behaviour` reads; or its argument rests on
+evidence that cost work to obtain, which `design@agent-skills@entry-test-4-admits-evidence-that-cost-work`
+reads. The owner's intent is no further test, per `design@agent-skills@owner-intent-earns-no-head`. Every other
 decision lives in a comment at its code, a `%%` line for the installed text, and in the commit that
 argued it, where it binds as intent at that scale, per `design@agent-skills@local-intent-binds`.
 For a decision about the installed text, `design@agent-skills@instruction-record-is-minimal` reads
@@ -40,14 +41,14 @@ Whether the heads cost a session more than they save is not measured:
 
 ### The owner's intent earns no head of its own, and is drafted as a goal, an argument or a choice at a fork `##owner-intent-earns-no-head`
 
-The owner's intent is no fourth entry test beside the three of
+The owner's intent is no further entry test beside the four of
 `design@agent-skills@a-head-is-owed-by-an-entry-test`: an intent that states a purpose of the
 project, a scope that bounds one or a ranking between two is drafted as a goal, per
 `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, any other intent is an argument or
-a choice at a fork, and an argument the owner made earns a head by the three tests, per
+a choice at a fork, and an argument the owner made earns a head by the entry tests, per
 `design@agent-skills@heads-stand-on-argument`.
 
-The nearest rival, a fourth test, the owner's own intent confirmed when asked, admits nothing a
+The nearest rival, a further test, the owner's own intent confirmed when asked, admits nothing a
 goal, an argument or a fork does not hold: an intent that states a purpose, a scope or a ranking is
 a goal, which a goal-setting draft puts to the owner, and any other intent, a preference about a
 mechanism included, is an argument or a choice at a fork. Any recorded ruling of the owner as a
@@ -103,9 +104,20 @@ gain design heads that might not be warranted.
 Test 2 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reason must
 be respected at more than one site, or at none. It is where the checker's reach ends: a reason that
 several sites must respect needs a home each site can cite, and a comment cannot be cited, while a
-policy no code and no text states, or an absence, has none. It counts a reason, a name or a path
-repeated for consistency being none; how it counts the sites of agent-facing text is
-`design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. A text that a plan
+policy no code and no text states, or a feature or a practice the project does not build, has none.
+An instruction that forbids an act is no such absence: it is a text that states the decision, a
+site like any other. The rival reading, a prohibition read as an absence, passes test 2 "at none"
+for every prohibition one text states, whose reason fits beside that text as any instruction's
+does; the two passes of judges that pruned this repository's record read one-text prohibitions both
+ways. It counts a reason, a name or a path repeated for consistency being none; how it counts the sites of agent-facing text is
+`design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. Another design head or principle is a site of the decision only where its `**Relies on:**` list,
+`design@model@relies-on-list`, names the decision: a reversal of the decision then makes that
+entry's argument be argued again, so the decision needs a home that entry can cite. A head that
+restates the decision's rule is no site: it is a second home of one decision, the defect
+`primer@where-knowledge-goes` forbids, and counted as a site it keeps alive the decision it
+duplicates, as two heads restating each other kept each other alive in that pruning. A reference
+alone makes no site either, since the text that holds it is revisited on a change, per
+`design@agent-skills@a-reference-claims-a-revisit`, and stands on nothing the decision argues. A text that a plan
 document will write is no site until it is written, since the design homes hold built intent, per
 `design@agent-skills@design-home-is-built-intent`, the premise that also defeats the wider rival
 below.
@@ -121,18 +133,19 @@ The design this decision did not keep: `rejected@agent-skills@entry-test-for-unb
 **Relies on:**
 
 - `design@agent-skills@design-home-is-built-intent`
+- `design@model@relies-on-list`
 
-### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, a head that restates it included and the decision's own excluded `##entry-test-2-counts-each-instruction-text-as-a-site`
+### Entry test 2 counts each text that states an agent-facing instruction as one site, a fragment with every text that includes it as one, and the decision's own head excluded `##entry-test-2-counts-each-instruction-text-as-a-site`
 
 For agent-facing text, test 2 of `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
-counts each text that states the instruction as one site, a design head that restates it included,
-other than the decision's own, which would otherwise earn itself, so a reason stated by one text
-lives beside its instruction.
-
-A head that restates an instruction is read and acted on as the skill is, so the reason must reach
-it too. The rival of no stated reading, under which an auditor counts the skill alone, moves a
-head to a `%%` line while a second head still states its rule, the case the commit "The findings the retrospective analyses
-ruled to handle now are handled" records. The rival reading, a policy with no code of its own as
+counts each text that states the instruction as one site, other than the decision's own head, which
+would otherwise earn itself, so a reason stated by one text lives beside its instruction. A design
+head that restates the instruction is no site, as that head says of every head: it is a second home
+of the decision. The case the commit "The findings the retrospective analyses ruled to handle now
+are handled" records, a head moved to a `%%` line while a second head still stated its rule, is
+repaired by removing the second head too, or by making it state its own decision and list the first
+under `**Relies on:**`, never by counting the duplicate; counted, it kept alive heads with no other
+site in the pruning of this repository's record. The rival reading, a policy with no code of its own as
 the case of installed text, counts two skills stating one decision as one site, the case the
 commit "The analyses of four retrospectives' findings land, with the owner's ruling on each"
 records, and under it the clause admits every decision about installed text. The rival of pointing
@@ -157,6 +170,42 @@ counts a tool's behaviour measured as well as documented: a measurement costs as
 as a documentation reading to derive again, and a documented-only test 3, the nearest rival, fails
 where the documentation is silent.
 
+### Entry test 4 admits a decision whose argument rests on evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command `##entry-test-4-admits-evidence-that-cost-work`
+
+Test 4 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose argument
+rests on evidence that cost work to obtain: a measurement over runs or over a corpus the tree does
+not hold, a prototype built for it, a survey of other projects, or a failure seen in real use. A
+count or a search over the present tree, which one command takes again, is no such evidence. The
+test serves `goal@design-is-recorded-with-its-arguments` by the derivation argument of
+`design@agent-skills@losing-alternatives-filter`: a session that reopens the decision rebuilds an
+argument in the round its proposal costs, and cannot rebuild such evidence there, so the evidence
+needs the head that holds it. The same definition decides the recording test of a `rejected`
+entry on evidence, which the entry tests' text states first, since every text that hosts the
+recording tests hosts the entry tests before them, per `design@agent-skills@term-defined-at-first-load`.
+A head that kept its shape on such evidence, such as `design@query@shared-entry-in-its-most-tied-cluster`,
+which rests on counts over the intake of seventeen files, passed no other test.
+
+Test 4 reads what the argument rests on, not what the head's text records: whether a decision earns
+a head is judged before its text exists, and where the head writes its measurement is the standard
+of the standing argument, `design@agent-skills@standing-argument-in-head`. The rival, a test that
+the evidence be recorded in the head, would be passed or failed by how the writer writes. Test 3
+stays apart: its ground is that the fact lies outside the project, which a session assumes rather
+than derives however cheaply it measures it, while test 4's ground is the cost of rebuilding the
+evidence. The rival of folding inside evidence into test 3 joins two grounds, and a tool's
+behaviour measured by one command would then fail where test 3 admits it. A rewording of an
+instruction earns no head by test 4, whatever its evidence, per
+`design@agent-skills@instruction-record-is-minimal`.
+
+The definition names the corpus because the judges of that pruning read the bare words "cost work"
+both ways, a count retaken by one command among them; the owner reported that agents keep content
+they find doubtful rather than remove it, though a removal leaves it in the history, so the texts
+state that too, beside each removal rule.
+
+**Relies on:**
+
+- `design@agent-skills@losing-alternatives-filter`
+- `design@agent-skills@instruction-record-is-minimal`
+
 ### A design not kept earns an entry only by a reading of a specification, by evidence that cost work to obtain or by a doubt that remains, not by the interface it would change `##losing-alternatives-filter`
 
 A design not kept earns an entry in the `rejected` home only if it passes the tests of the
@@ -170,7 +219,7 @@ proposal costs, and one refuted by evidence is not, so the evidence test is argu
 the other two stand alone. A design refuted by evidence earns its entry even where the head that
 kept the other shape cites the evidence, since the entry is where a reader about to propose that
 design meets it. The list of evidence is open: what decides is the work it would cost to obtain the
-evidence again. Recording every losing thread of every discussion would grow the `rejected` homes
+evidence again, which `design@agent-skills@entry-test-4-admits-evidence-that-cost-work` defines. Recording every losing thread of every discussion would grow the `rejected` homes
 by proposals nobody would raise again, and a reader proposing an alternative would have to search
 through them to find the few whose refutation cannot be derived again in one round.
 
