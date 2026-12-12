@@ -321,8 +321,8 @@ end, in particular in the commit message's record of the design discussion, whic
 repairs, no count of them taken; and that, as the owner recalls of most recent bounded sessions of
 this repository, those sessions loaded the development, decision-recording, issue-tracking and,
 where needed, agent-configuration skills at the start of the work. A record left incomplete is read
-by later sessions as the decision's record, against `goal@records-reach-their-reader`, under which
-a recorded item reaches the work it bears on. The mechanism is the one
+by later sessions as the decision's record, against `goal@design-is-recorded-with-its-arguments`,
+under which each recorded decision carries its argument and the alternatives that lost. The mechanism is the one
 `design@agent-skills@design-home-write-loads-recording` records: a text loaded at the session's
 start is applied at its end from memory, and an act it owes is forgotten. A skill loaded at
 convergence states each act when the work starts.

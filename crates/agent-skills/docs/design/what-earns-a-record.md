@@ -301,9 +301,9 @@ The decisions a design discussion gave are partitioned by the partition step of
 record of its deliberation states the groups: on the full path, the planning skill's assembly of
 the plan document, which precedes the harvest; on the bounded path, the draft of the commit message,
 written at convergence, from which the heads are written, the commit message completing the record
-as the decision-recording skill's section on the three homes states it. The skill that carries
-bounded work opens its task list with the decision-recording skill's group, and that group with the
-step, per `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`. Each
+as the decision-recording skill's section on the three homes states it. On the bounded path the
+step is delivered by the decision-recording skill's group of the task list of the skill that carries
+bounded work, per `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`. Each
 choice of a decided shape is given its nearest rival, a rival argued in the discussion where there
 was one, otherwise one named then, and the choices are grouped by the test of one decision. Each
 group is one decision, given its entry verdict by the entry tests, per
@@ -333,7 +333,7 @@ them.
 
 The rival that runs the step when the record is written, at the commit on the bounded path, lost:
 the bounded path writes its heads before the commit that completes its record, so the writer of a
-head had no groups to apply, and wrote a head that bundled the decisions of its thread, as the
+head had no groups to apply, `rejected@agent-skills@partition-run-when-the-record-is-written`, and wrote a head that bundled the decisions of its thread, as the
 session that wrote the commit "[agent-skills, agent-config] Bounded work is carried from a skill of
 its own, loaded at convergence" did with the head of that skill before its review.
 

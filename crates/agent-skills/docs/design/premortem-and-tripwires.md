@@ -104,27 +104,27 @@ the four conditions, all owed. The second, `path@agent-skills@fragments/tripwire
 the rest: the owner's word, which admits no tripwire alone; a rule that a slip is no firing, per
 `design@agent-skills@slip-is-no-firing`; a doubt that keeps the cause with a short horizon, per
 `design@agent-skills@doubt-keeps-the-cause`; and the entry's shape with its horizon, per
-`design@agent-skills@tripwire-horizon`. A text that writes or judges a recorded tripwire hosts both;
-a text that judges a cause or admits an acceptance criterion, as
-`skill@knowledge-architect-bounded-work` and the planning skill do,
-hosts the first alone, so neither loads the second fragment its act does not apply, the cost
+`design@agent-skills@tripwire-horizon`. A text that writes or judges a recorded tripwire, or judges a
+premortem's cause, hosts both, since judging a cause applies the rules on a doubt and on a slip; a
+text that admits an acceptance criterion, as `skill@knowledge-architect-bounded-work` and the
+planning skill do, hosts the first alone, so neither loads the second fragment its act does not
+apply, the cost
 `design@agent-skills@context-cost-of-agent-text` counts. The skill that carries bounded work,
 `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`, admits the acceptance criteria of
-the bounded path and judges the causes of its premortem at the end of the work, and applies the
-four conditions; the design skill names the causes and the criteria it proposes, and hosts neither
-fragment, since no act of a design discussion admits or judges one. The planning
-skill admits acceptance criteria alone, by conditions 1, 3 and 4, and loads condition 2 with them:
-the one exception to the host rule of `design@agent-skills@shared-text-fragment`, which that head
-names. One fragment over a fragment of the three conditions, renumbered: the session ranked the
-lines of condition 2, loaded by the planning skill and not applied, above renumbering every citation
+the bounded path, and sends the judgement of its premortem's causes to the decision-recording
+skill's section on them, which hosts both fragments; the design skill names the causes and the
+criteria it proposes, and hosts neither fragment, since no act of a design discussion admits or
+judges one. The planning skill and the skill that carries bounded work admit acceptance criteria
+alone, by conditions 1, 3 and 4, and load condition 2 with them: the one exception to the host rule
+of `design@agent-skills@shared-text-fragment`, which that head names. One fragment over a fragment of the three conditions, renumbered: the session ranked the
+lines of condition 2, loaded by those two skills and not applied, above renumbering every citation
 of the condition numbers in the installed text and the record, which
 `git grep -nE 'conditions? [1-4]' -- crates/agent-skills docs/design` lists; no goal ranks the two.
-The exception narrows the rule for this one fragment and one host, where the narrowing the code-split
+The exception narrows the rule for this one fragment and those two hosts, whose act is the same, where the narrowing the code-split
 scout's case rejected would have admitted a partial host for every fragment. The rival of one
 fragment for the whole standard loses to the host rule: a planning session, and a session carrying
-bounded work, would load the second fragment, the entry's shape and its horizon, which their acts of
-admitting a criterion and judging a cause do not apply, the write of a tripwire being the
-decision-recording skill's act.
+bounded work, would load the second fragment, the rules on a recorded tripwire and its entry's shape
+and horizon, which their act of admitting a criterion does not apply.
 
 A tripwire earns its reading only by delivering a fact no other procedure delivers. Condition 1,
 silence, asks in advance the question asked of past firings: whether the facts that made a tripwire

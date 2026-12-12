@@ -4,7 +4,7 @@
 decision is given its nearest rival, a rival argued in a discussion where there was one, otherwise
 one named then, so that one reading finds every decision the head bundles, not one per review; for a
 decision that comes from a design discussion, this runs before the first head of its decisions is
-written, on the rivals the discussion argued, and the record of its deliberation states its groups:
+written, and the record of its deliberation states its groups:
 the plan document's assembly on the full path, the draft of the commit message on the bounded path. A choice is a sentence that
 states what is built or excluded; a sentence that argues for one is no choice. The choices are then
 grouped into decisions by the test of one decision. A rule's exception (a case the rule does not

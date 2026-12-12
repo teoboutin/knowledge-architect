@@ -29,10 +29,11 @@ change, such as a changelog entry or a generated file, copied in from its root `
 
 - **Load each group's skill when the group starts**, not at convergence for every group: a skill
   loaded early is applied from memory at its group.
-- **The group of `skill@knowledge-architect-decision-recording` comes first, and opens with the
-  partition step** of `skill@knowledge-architect-decision-recording@head-writing`: the decisions of
-  every thread, grouped and each given its line, are written into the draft of the commit message
-  before any head is written, and its reversal check follows. An activity needed at two moments
+- **The group of `skill@knowledge-architect-decision-recording` comes first**, since its reversal
+  check comes before anything else; the partition step of
+  `skill@knowledge-architect-decision-recording@head-writing` follows it: the decisions of every
+  thread, grouped and each given its line, are written into the draft of the commit message before
+  any head is written. An activity needed at two moments
   appears twice: its second appearance names the section to read again, such as the record of the
   bounded path in `skill@knowledge-architect-decision-recording@three-homes` before the commit.
 - **Read the list again before each group.** Its order is a default: change it when the work
@@ -46,10 +47,10 @@ change, such as a changelog entry or a generated file, copied in from its root `
 - **A cause whose firing would show the decision wrong, and that only the built code can check, is
   an acceptance criterion only where it meets conditions 1, 3 and 4 of the standard below**, and the
   change applies it as a test. No criterion is put to the owner.
-- **At the end of the work, in the commit that records the decision, judge each surviving cause by
-  the four conditions**, on its wording then, and record each outcome, a tripwire written or the
-  condition that drops the cause, as `skill@knowledge-architect-decision-recording@ruled-tripwires`
-  says.
+- **At the end of the work, in the commit that records the decision, each surviving cause is
+  judged on its wording then, and its outcome recorded**, a tripwire written or the condition that
+  drops the cause, as `skill@knowledge-architect-decision-recording@ruled-tripwires` says, read in
+  the decision-recording group.
 
 The four conditions of the standard:
 

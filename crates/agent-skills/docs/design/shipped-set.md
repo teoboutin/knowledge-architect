@@ -78,7 +78,8 @@ text that applies it names it by a line `{{fragment:<file>}}`, indented to sit w
 it. The build copies it there, and the
 pass, with the grammar a fragment follows, is `render_fragments` of
 `path@agent-skills@src/render.rs`. A text is a host only where its act applies the whole fragment,
-but the planning skill for the first fragment of the tripwire standard, the one exception
+but the planning skill and the skill that carries bounded work for the first fragment of the
+tripwire standard, the one exception
 `design@agent-skills@tripwire-admission-test` argues, and `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` holds the list, which its tests read.
 
 Two activities that need the same block have three ways to receive it: the block written in each

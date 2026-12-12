@@ -148,9 +148,8 @@ about an existing architecture — the assistant:
 
 For a bounded problem (clear requirement, main risk is over-building)
 it grounds the request first, since only the grounding shows whether the
-work is bounded: the work is bounded when every Component it writes into
-keeps the function its purpose head states, no dependent has to adapt
-beyond a mechanical migration, and it fits one branch. Where no thread
+work is bounded, by the test its section on bounded work,
+`skill@knowledge-architect-design@bounded-work`, states. Where no thread
 keeps a surviving rival, it sends you one message: what the grounding
 found, the class with its quotations, the proposal, the nearest rival of
 each decision with the fact that defeats it, the consequences, and its
