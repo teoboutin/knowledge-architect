@@ -54,8 +54,12 @@ owner at L493 (Q3). Its shape is in the README's decided design, "review-scope".
 ### A situation is added to the operating conditions where it is outside the intended use and covering it needs more than one site `##exclusion-admission`
 
 Proposed by the session, L166 (`argument@operating-conditions@arg-33`), from the owner's point of L162 (`argument@operating-conditions@arg-28`); revised after the
-record search, L483 (`argument@operating-conditions@arg-43`, `argument@operating-conditions@arg-45`). Final state: approved, on the owner's word at L176 and at
-L531. Its shape is in the README's decided design, "exclusion-admission".
+record search, L483 (`argument@operating-conditions@arg-43`, `argument@operating-conditions@arg-45`). Approved on the owner's word at L176 and at L531,
+with the fork "only where nothing ranks the two". At the review of this spec the session found both
+mixed cases ranked by the record, so the fork reaches no case (`argument@operating-conditions@arg-62`):
+an application of the approved condition, closed by the session on that argument and reported to
+the owner under "Decided". Final state: approved. Its shape is in the README's decided design,
+"exclusion-admission".
 
 ### Operating conditions enter a project at design, where code touches state another actor can change, and at the triage `##target-projects`
 
@@ -81,12 +85,12 @@ verdict citing `goal@serves-one-kind-of-project` and `goal@the-owner-decides`. T
 A at L493 (`argument@operating-conditions@arg-51`), as an ask of target projects in
 knowledge-architect only; the session corrected the premise at L513 on `principle@ask-by-reliance`
 (`argument@operating-conditions@arg-52` to `argument@operating-conditions@arg-56`); at L517 the owner
-ruled B′: a second-source ask, argued by its head, declining A′. Final state: approved, on that
-ruling. At the first transcript review of this spec the session took the sentence on asks of
+declined A′, the reservation of each condition to the owner's word, and confirmed the session's
+reading that such a condition is a second-source ask, argued by its head. Final state: approved. At the first transcript review of this spec the session took the sentence on asks of
 `principle@workflow-designed-within-expectations` to defeat the ruling's premise and recorded the
 condition as no ask; the design-conformance and decision-record reviews showed the condition meets
 every term of the second source, and that sentence speaks of an expectation, which an operating
-condition is not; the owner's ruling stands, and the setup skill lists such an ask, per
+condition is not; the reading the owner confirmed stands, and the setup skill lists such an ask, per
 `design@agent-skills@asks-stated-in-installed-text` (`argument@operating-conditions@arg-61`). Its
 shape is in the README's decided design, "guarantee-reading".
 
@@ -544,4 +548,16 @@ the spec keeps operating conditions apart from expectations, so it does not reac
 `design@agent-skills@asks-stated-in-installed-text` has the setup skill list each ask, so the reading
 of `goal@serves-one-kind-of-project` that an operating condition bounds the guarantee unlisted loses:
 a project that follows every ask would lose the guarantee without being told at adoption. The
-owner's ruling at L517 stands.
+reading the owner confirmed at L517 stands.
+
+### The admission test's mixed cases are each ranked by the record, so its fork reaches no case `##arg-62`
+
+Session, at the review of this spec, on finding 4 of the self-consistency review. Where only one
+limb of the admission test holds, the record ranks the outcome: a situation inside the intended use
+is never excluded, since excluding it would leave the intended use failing against
+`goal@agents-work-without-drift`, so its multi-site repair is a `design` issue by the centralise
+rule; a situation outside the intended use whose cover fits one site is a guard of one check at one
+site, which the floor keeps, so it is repaired. The approved fork stood "only where nothing ranks
+the two", so it reaches no case, per
+`issue@agent-skills@texts-send-the-owner-more-than-the-closed-list`.
+
