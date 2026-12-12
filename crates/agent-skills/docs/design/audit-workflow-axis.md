@@ -19,9 +19,11 @@ instructions: an auditor reads the issues listing so that a finding already reco
 its reference rather than reported again. An auditor may run read-only commands to check what the
 corpus claims about the checker or the harness.
 
-The corpus is the owner's choice, the root `CLAUDE.md` and the content of the agent configuration
-directory, which the machine-local instruction file joins on the argument below. So is the exclusion of the scoped `CLAUDE.md` files next to the code, which the owner judged more like developer documentation than instructions to follow. `issue@check@a-home-for-developer-contracts-outside-agent-configuration`
-points the same way. The cost is that no audit reads a scoped `CLAUDE.md`: the need test of
+The corpus is the root `CLAUDE.md` and the content of the agent configuration directory, which the
+machine-local instruction file joins on the argument below. The scoped `CLAUDE.md` files next to
+the code are excluded: what they hold reads more like developer documentation than instructions to
+follow. `issue@check@a-home-for-developer-contracts-outside-agent-configuration` points the same
+way. The cost is that no audit reads a scoped `CLAUDE.md`: the need test of
 `design@agent-skills@statement-names-an-act` reaches one through its writer and the review axis on agent-facing
 text only. Every auditor
 reads the whole corpus, per `design@agent-skills@workflow-axis-lenses`, which rests on one agent
@@ -51,21 +53,21 @@ duplicates of a lens add coverage, a verifier and the session read every finding
 reads again: more than the one independent verification of
 `design@agent-skills@at-least-one-independent-verification`, which that minimum admits.
 
-The shape is the owner's: the owner judged that the workflow functions as a whole, that none of
-its files can be judged alone, and that a main aim is finding contradictions across files, and
-preferred agents with varied tasks, each given the whole corpus, duplicates included where there is
-room, since a duplicate may find more. The nearest rival, the corpus shared out among
-agents of one task as the design-record axis shares its own, loses on that argument: a
-contradiction across two files sent to different agents is found by neither. Cutting a lens's count
-or narrowing its scope lost on the fifth pass of the axis on this repository: the verifiers and the
-session confirmed 37 of its 38 findings, each lens with more than one agent produced findings no
-other agent of that lens reported, and 14 of the 15 findings of two readings, L3's class, were
-confirmed, the session rejecting one, while 9 of the 15 sat on text written for the axis itself. The plan document of that work holds the
-measurement, and `git log --diff-filter=D --name-only -- docs/plans/` finds it. A count per lens
+The workflow functions as a whole: none of its files can be judged alone, and a main aim is
+finding contradictions across files. So the agents take varied tasks, each given the whole corpus,
+duplicates included where there is room, since a duplicate may find more. The nearest rival, the
+corpus shared out among agents of one task as the design-record axis shares its own, loses on that
+argument: a contradiction across two files sent to different agents is found by neither. Cutting a
+lens's count or narrowing its scope lost on the fifth pass of the axis on this repository: the
+verifiers and the session confirmed 37 of its 38 findings, each lens with more than one agent
+produced findings no other agent of that lens reported, and 14 of the 15 findings of two readings,
+L3's class, were confirmed, the session rejecting one, while 9 of the 15 sat on text written for the
+axis itself. The plan document of that work holds the measurement, and
+`git log --diff-filter=D --name-only -- docs/plans/` finds it. A count per lens
 over a total budget: the owner ranked, with a hedge, the session setting the share of each lens
 above the script dispatching a total, which no goal ranks. The table lives in the script, since the agents' entries written by
-hand were a run's largest input and the source of its slips, which the owner judged error
-prone. A fixed count stated in the installed text, for the session to apply by its judgement,
+hand were a run's largest input and the source of its slips, and the owner reported them quite
+error prone. A fixed count stated in the installed text, for the session to apply by its judgement,
 would be a structure another instruction needs to vary, against
 `design@agent-skills@capabilities-not-structure`, under which the installed text imposes no structure the
 work does not need. A structure the script carries out is read here as outside that rule, a limit
@@ -75,29 +77,29 @@ Two lenses read beside the corpus. L7 starts from the checker's user documentati
 the version the project uses and the help of each command, and reports a rule the corpus states
 wrongly, and a rule on what an agent writes that no installed text states, when its finding message
 does not name its repair. It judges the installed text alone, since a project text restating the
-checker's rules would hide a gap the installed text leaves every adopting project. The owner raised
-it, judging that agents cannot work efficiently without knowing what the checker refuses and allows
-them to write.
+checker's rules would hide a gap the installed text leaves every adopting project. Agents cannot
+work efficiently without knowing what the checker refuses and allows them to write.
 Its rival, the README given to L4, loses: L4 starts from a requirement the corpus states, and a rule
 no text mentions is invisible from there. A rule whose message names its repair costs one check and
 one repair when it is broken, while a rule that shapes writing from the start, such as the
 reference grammar, must be known before writing. L8 reads each pair of a review standard and an
 audit standard that judge one subject, side by side, for a text of the project that one reports as
-a finding and the other must not, the class of divergent verdicts. The owner proposed it, holding it quite important that the reviews and the audit axis agree on what they count as
-findings. Two standards that no single session obeys together are no contradiction, so no other
-lens drafts such a pair, and none of the drafts of the axis's first four passes compared what two
-standards count as a finding. The rival,
+a finding and the other must not, the class of divergent verdicts. The reviews and the audit axis
+are to agree on what they count as findings. Two standards that no single session obeys together
+are no contradiction, so no other lens drafts such a pair, and none of the drafts of the axis's
+first four passes compared what two standards count as a finding. The rival,
 the class with no lens of its own, loses on that.
 
 L5 reads each restatement of a directive against its home, since the checker cannot compare
-prose. The restatements are in this axis on the owner's word, given when they were proposed for the
-design-record axis: the owner judged that they read another thing than that axis does, and placed
-them, as the owner's opinion, in the agentic-workflow axis.
+prose. The restatements are in this axis rather than in the design-record axis, where they were
+first proposed: reading a restatement against its home reads another thing than the design-record
+axis reads.
 
 L9 reads each statement of the corpus against the need test of `design@agent-skills@statement-names-an-act`, so
 that the audit and the review axis on agent-facing text judge one statement by one standard, per
-`design@agent-skills@admission-rules-home`. A lens of its own, rather than a widened L5, is the owner's choice; L5 judges a restatement
-against its home, and L9 whether a statement is needed at all.
+`design@agent-skills@admission-rules-home`. A lens of its own over a widened L5, which no goal
+ranks: the owner's ranking; L5 judges a restatement against its home, and L9 whether a statement is
+needed at all.
 Its two auditors by default rest on the premise above, that a second agent of one lens finds what
 the others missed.
 
@@ -145,11 +147,11 @@ works is outside the axis: the retrospective judges it against an expectation se
 The standard derives from `design@agent-skills@behaviour-additions-need-real-use`: a defect provable by
 reading is repaired on reading, and an instruction about how an agent behaves is added only on
 evidence from real use. A divergent verdict needs a text of the project, since a written example is
-a synthetic scenario. The owner set the axis's aim: most of its work is finding what cannot be followed, and the gaps
-where judgement is not enough, those gaps following the principle that some things are left to the
-agent's judgement, since no text covers every case, and that instructions are best kept to what the
-workflow needs to function as intended. The class of an unneeded statement is in the axis because
-the owner ruled that all work that judges or edits agent-facing text follows one standard, per
+a synthetic scenario. The axis's aim: most of its work is finding what cannot be followed, and the
+gaps where judgement is not enough, those gaps following the principle that some things are left to
+the agent's judgement, since no text covers every case, and that instructions are best kept to what
+the workflow needs to function as intended. The class of an unneeded statement is in the axis
+because all work that judges or edits agent-facing text follows one standard, per
 `design@agent-skills@admission-rules-home`.
 The nearest rival, every gap a finding to fill, fails
 `goal@only-needed-instructions`.
@@ -161,8 +163,8 @@ pass, by a reading of each against the corpus, the design homes and the goals at
 pass audited. The spec of that work,
 `path@elsewhere@docs/plans/specs/agentic-workflow-axis.md`, deleted at its landing, holds the
 measurement, and `git log --diff-filter=D --name-only -- docs/plans/` finds it. The findings of a
-reading are worth their repairs: of the first pass, the owner observed that several findings were likely the
-source of a misbehaviour the owner had seen.
+reading are worth their repairs: of the first pass, the owner reported that several findings were
+likely the source of a misbehaviour the owner had seen.
 
 The design this decision did not keep: `rejected@agent-skills@two-readings-left-to-judgement`.
 
@@ -188,11 +190,11 @@ general-purpose agents whose prompts are in the saved workflow. No agent of the 
 outcome: the cross-check proposes one, and the session decides it.
 
 The nearest rival, one agent per lens, would repeat the standard shared by every lens, which is most
-of the definition, by `wc -l` over the definition and over its section on the lenses. The owner
-weighed the count of published agents: "I was worried about publishing too many agents and
-polluting the directory. I think this shape works." The rival of the verify brief, a verifier agent
-of its own, would carry the axis's standard outside the axis's agent, the shape
-`design@agent-skills@audit-agent-per-axis` rejects in one generic auditor.
+of the definition, by `wc -l` over the definition and over its section on the lenses. One agent
+also keeps the count of published agents low, where the rival publishes one per lens; the owner
+reported a concern that publishing too many agents would crowd the agent directory. The rival of
+the verify brief, a verifier agent of its own, would carry the axis's standard outside the axis's
+agent, the shape `design@agent-skills@audit-agent-per-axis` rejects in one generic auditor.
 
 The design this decision did not keep: `rejected@agent-skills@workflow-auditor-per-lens`.
 
@@ -262,12 +264,12 @@ edits interact only where they touch one paragraph or one slug, which its cross-
 `design@agent-skills@one-run-pass`. The rival, the cluster and repair steps of the
 agentic-workflow axis, would group by cause findings the owner list already groups by kind.
 
-The direction is the owner's. The owner judged that instructions added for corner cases are always more likely to interact
-incompatibly by their number alone, as `design@agent-skills@capabilities-not-structure`
-records, that repairing contradictions one at a time at each site is not viable, and that a more
-thorough method of repair might be needed. One home per moment is the owner's too: the owner asked to try to centralize the instructions about one moment or one kind of act, as the rules on design
-heads were. So is the second phase: the owner asked that the axis dispatch a second set of agents to
-classify the findings and propose their repairs. `design@agent-skills@capabilities-not-structure`
+Instructions added for corner cases are always more likely to interact incompatibly by their
+number alone, as `design@agent-skills@capabilities-not-structure` records, so repairing
+contradictions one at a time at each site is not viable, and a more thorough method of repair might
+be needed. One home per moment centralizes the instructions about one moment or one kind of act, as
+the rules on design heads were. The second phase dispatches a second set of agents to classify the
+findings and propose their repairs. `design@agent-skills@capabilities-not-structure`
 states the principle the repair applies: a conflict a structure causes is answered by removing
 structure rather than by adding a rule. The nearest rival, one repair per finding at its site, lost
 on the axis's first audit on this repository: the repairs of its first two passes turned most findings
@@ -302,9 +304,9 @@ met. `goal@agents-get-a-complete-workflow` asks that an agent carry each activit
 the workflow and its project provide, so an instruction one session did not need still serves the
 sessions that meet its other moments. The nearest rival, a removal on the finding alone, lets one
 session's report take from every other session an instruction it needs, and no procedure reports
-the loss until a later session lacks it. The weighing is the owner's
-argument, recorded on its merits, and the move a repair the owner named; preferring it to a removal
-where it closes the cause is the session's reading of that argument.
+the loss until a later session lacks it. Preferring the move to a
+removal, where the move closes the cause, follows from the same weighing: the move keeps the
+instruction at the moments that need it.
 
 ### Each change to agent-facing text counts the instructions it adds and removes, and a set of changes that adds more than it removes is reported to the owner with its net count `##instruction-count-reported-to-the-owner`
 

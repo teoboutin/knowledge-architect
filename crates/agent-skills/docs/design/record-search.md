@@ -203,11 +203,11 @@ record search's workflow are most often loaded by the session itself, which that
 cover. That a standing authorization in the user's or the project's instructions is an opt-in is
 the session's reading of a description that quotes no sentence for it: the session chose it over
 the reading that only an invocation the description names is an opt-in, no cost weighed, which no
-goal ranks; the owner approved it. A session that holds none takes the by-hand line of
+goal ranks: the session's ranking. A session that holds none takes the by-hand line of
 `design@agent-skills@fallback-dispatch-line`: the session chose that premise and the by-hand line
 over the setup skill proposing a standing-authorization line for each adopting project's
-`CLAUDE.md`, a rival that widens the work into the setup skill; no goal ranks the two, and the owner
-approved the session's default.
+`CLAUDE.md`, a rival that widens the work into the setup skill, which no goal ranks: the session's
+ranking.
 
 ### The record search is an agent apart from the standing-state reviewer `##search-apart-from-the-standing-state-review`
 
@@ -372,12 +372,12 @@ Every goal is graded once, by a goal agent that reads it whole, per `design@quer
 and each verdict names the subjects of the work it is against, so a goal that constrains a thread is
 named with that thread. A cluster agent holds the goals that bind its entries by their title lines,
 and reads a goal whole before a verdict rests on it. The session still reads the goals itself: at
-the design skill's grounding, the root's goals home, and at the intake, the goal each finding serves or threatens. The decision is the owner's: the owner saw
-design sessions miss a goal twice, although the goals homes were small enough to be read whole, and
-ruled that both readings stay. How a session misses a goal it is told to read is not established;
-the owner did not know. The nearest rival, the session's reading alone, is the reading those
-sessions had. The cost is the goal agents' reading, each goal once, and a title line per goal in
-each cluster agent it binds; `klarch worklist --out` re-takes it, printing each agent's load, and
+the design skill's grounding, the root's goals home, and at the intake, the goal each finding
+serves or threatens. Both readings stay: the owner reported seeing design sessions miss a goal
+twice, although the goals homes were small enough to be read whole. How a session misses a goal it
+is told to read is not established. The nearest rival, the session's reading alone, is the reading
+those sessions had. The cost is the goal agents' reading, each goal once, and a title line per goal
+in each cluster agent it binds; `klarch worklist --out` re-takes it, printing each agent's load, and
 title lines that make a large part of a cluster agent's load reopen the cost.
 
 **Relies on:**
@@ -669,8 +669,7 @@ search keeps that cost out, since no ruling precedes the record. It serves
 `goal@the-owner-s-word-is-verified`, since an early word of the owner is checked
 against the record before anything rests on it, and `goal@design-with-agents-as-counterparts`,
 since every proposal is grounded in the record and challenged before it is built. Its nearest rival
-is the owner's plain proposal, a search after a few rounds, during which, on the session's reading,
-threads close, which carries that cost.
+is a search after a few rounds, during which threads close, which carries that cost.
 
 ### The design grounding and the design audit seed the record search with the decisions the work rests on or may change, never a goal `##seeds-name-decisions`
 
@@ -808,9 +807,9 @@ use, per `design@agent-skills@behaviour-additions-need-real-use`:
   included issues the changes touched, not only fired tripwires. The slices of thaum whose reviews
   found such entries had their audits before the installed planning skill told an audit to read the
   tripwires and the deferred issues, and the reviews of the two slices audited after it found no
-  entry missed. The owner judged the work before 0.2.0 not that different from the work just before
-  the change, so the evidence stands; a stream of audits that read the standing entries and miss
-  none would weaken it.
+  entry missed. The owner reported the work before 0.2.0 not that different from the work just
+  before the change, so the evidence stands; a stream of audits that read the standing entries and
+  miss none would weaken it.
 
 **Relies on:**
 
