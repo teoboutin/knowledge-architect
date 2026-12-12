@@ -121,10 +121,10 @@ The session decides which texts host a fragment, by the rule of
 whole fragment, and reports each change of a list under the turn's "Decided" section, per
 `primer@decided-section`, where the owner can contest it.
 
-The owner chose the lists decided by the session over lists reserved to the owner, which no goal
-ranks. The rival, lists reserved to the owner, costs a question to the owner at
-every change of a list. The shape chosen lets a list change before the owner has seen it, and
-leaves the owner the report of each change and the right to contest it. The rule decides what a list holds, so a change the session
+Lists decided by the session over lists reserved to the owner: the owner ranked a question to the
+owner at every change of a list above a list that changes before the owner has seen it, which no
+goal ranks. The shape chosen leaves the owner the report of each change and the right to contest
+it. The rule decides what a list holds, so a change the session
 makes is checkable against the rule by any reader.
 
 **Relies on:**
@@ -187,16 +187,15 @@ build rather than ship. The crate's published source holds the comment lines as 
 citations of this repository: no installing project reads that source, only the text the install
 writes. It gives the installed text what a comment gives code, the reason at the
 site it explains, per `design@agent-skills@local-intent-binds`, so a decision about one instruction
-need not take a head, per `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. The owner's
-argument: it "would solve in good part the problem where the design heads of the workflow get
-bloated with details that, in a code project, would be served well by a local code comment. It
-would also allow to cite the design heads or other items without polluting installed skill
-results."
+need not take a head, per `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. It
+solves in good part the problem of design heads of the workflow bloated with details that, in a
+code project, a local code comment would serve, and it lets the text cite design heads and other
+entries without putting them in the installed skills.
 
 Line comments, not HTML comments: the checker treats an HTML comment as parked text and reads no
-reference in it, so a citation there would go unchecked, and the owner judged line comments "saner
-for the long term". The marker `%%` has no Markdown meaning, reads as a comment in Mermaid and
-Obsidian, and cannot collide with a Rust snippet, whose comments are `//`.
+reference in it, so a citation there would go unchecked, and the owner reported judging line
+comments saner for the long term. The marker `%%` has no Markdown meaning, reads as a comment in
+Mermaid and Obsidian, and cannot collide with a Rust snippet, whose comments are `//`.
 
 **Relies on:**
 
@@ -207,10 +206,10 @@ Obsidian, and cannot collide with a Rust snippet, whose comments are `//`.
 The `%%` comments of `design@agent-skills@shipped-text-line-comments` are checked
 by putting content/ back in the walk, rather than leaving them unchecked or adding a test in this
 repository that would repeat the checker's reference reading. A declaration in the published
-checker would cater to this repository's use in what consumers receive. That extends to the checker
-what the owner said of the installed files: "I don't want to cater too much to this use case in the
-installed files"; the extension is the session's argument, which the owner's choice of content/ in
-the walk followed.
+checker would cater to this repository's use in what consumers receive. Such a declaration would
+add a key to the manifest format that every consumer's checker reads, built for this repository's
+use alone, as a branch for that use would in the installed files, per
+`design@knowledge-architect@workflow-findings-stay-here`.
 
 The design this decision did not keep:
 `rejected@agent-skills@published-checker-reads-percent-lines`.
@@ -310,8 +309,7 @@ directory. One exception holds: agent-configuration is named like the configurat
 nearest rival, agent-setup, reads like the setup skill, and the installer's prefix makes the full
 name of `skill@knowledge-architect-agent-configuration` read as a skill; the cost is that the name
 is also the artifact's. A name built on a verb form, such as discussing-design-decisions, reads as a
-sentence and grows long. That argument is the owner's: "naming an "action" makes the skill names
-into full sentences, which is weird and often too long". The rule binds a project's own skills too,
+sentence and grows long. The rule binds a project's own skills too,
 through the agent-configuration skill.
 
 **Relies on:**

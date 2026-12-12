@@ -140,8 +140,8 @@ checks that they are recorded. No review judges speed: a performance claim witho
 cannot be reproduced, so a reviewer would drop its own findings under
 `skill@knowledge-architect-review@review-invariants`, and a benchmark procedure guards a regression
 where reading code cannot. A project that declares no path meets no step. That the declaration is a
-design head rather than a manifest key is the session's choice, which no goal ranks, the key to come
-only if sessions miss the step in real use; the owner approved it. Improving performance as an
+design head rather than a manifest key is the session's ranking, which no goal ranks, the key to
+come only if sessions miss the step in real use. Improving performance as an
 activity of its own is `issue@agent-skills@improving-performance-has-no-activity`, and the check that
 a change to a declared path records its figures is
 `issue@agent-skills@no-mechanical-check-reads-a-declared-path-s-figures`.
@@ -336,11 +336,10 @@ purpose, and a split nobody carries out serves none. The owner reported that a s
 implementation is never done, since an implementer judges it too large to carry within the same
 work, that an issue on a split is likely to sit untouched for a long time, and that a task not
 planned ahead never gets done; these are the owner's reports, a premise open to challenge. That
-report defeats the nearest rival, the split left to whoever meets it while writing the code. The
-owner proposed that a split, of the design record as of code, be thought of at the design or the
-planning steps and planned as a step or a slice of its own, the code side probably at the design
-steps, since a split of code is a design decision, and a split of the design record no decision in
-itself.
+report defeats the nearest rival, the split left to whoever meets it while writing the code. A
+split, of the design record as of code, is thought of at the design or the planning steps and
+planned as a step or a slice of its own, the code side probably at the design steps, since a split
+of code is a design decision, and a split of the design record no decision in itself.
 
 ### Moving code a change does not write is a split, never the writer's shaping of its own code `##moving-unwritten-code-is-a-split`
 

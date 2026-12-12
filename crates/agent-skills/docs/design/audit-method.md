@@ -261,10 +261,10 @@ runs `knowledge-architect-agentic-workflow-audit`, the design-record axis
 `knowledge-architect-design-record-audit`, and the tripwire axis
 `knowledge-architect-tripwire-audit`.
 
-The shape is the owner's: the owner judged it the generic shape of every audit axis, each with its
-own workflow producing a report ready to discuss and act on, which also keeps the project audit
-skill concise. The delivery as a file of the harness's directory is the owner's too, as a file of
-.claude/workflows/ named with the installer's prefix.
+The shape is the generic shape of every audit axis: each axis has its own workflow, which produces
+a report ready to discuss and act on, and the project audit skill stays concise. The workflow is
+delivered as a file of .claude/workflows/, named with the installer's prefix, which keeps it in the
+installer's namespace.
 
 The argument turns on the behaviour of Claude Code's Workflow tool, read in its description and its
 authoring reference and measured by probes, which the message of the commit "The agentic-workflow
@@ -281,9 +281,8 @@ without the tool, keeps two homes for one moment, and one drifted: a repair prom
 narrowed what the skill's prose said, "the homes merged into one", to "the section of the skill
 that owns the moment". That the checker reads markdown and no JavaScript bears on references, and
 the script cites none. A file per axis stays available for reading guidance that is not a step.
-The rival of one workflow auditing every axis at once lost on the owner's
-argument that it audits all axes of the project at once and produces a single report, which is too
-large a scope.
+The rival of one workflow auditing every axis at once lost: it audits all axes of the project at
+once and produces a single report, which is too large a scope.
 
 `goal@serves-one-kind-of-project` asks every target project's agents to run
 under `claude`, and a second provider waits for a change of that ask, per
@@ -293,11 +292,12 @@ harness, and is to be argued again, per `issue@agent-skills@heads-argued-from-an
 A saved workflow is a mechanism of that harness, which every target project's agents run under: it
 is particular to no target project, which `goal@every-target-project-can-adopt-it`
 excludes, and it is no instruction from outside what knowledge-architect provides and what the
-project adds, which `goal@agents-get-a-complete-workflow` excludes. The owner weighed the dependency on the harness as acceptable, on the ground
-that the owner personally uses only Claude Code and does not really expect anyone else to start
-using the workflow, beyond the owner's own use in more projects than thaum. The cost of shipping
-them: each saved workflow is listed in every session
-of every project that installs the workflow, one that never audits included.
+project adds, which `goal@agents-get-a-complete-workflow` excludes. The dependency on the harness
+over a workflow that relies on no mechanism of it, which no goal ranks: the owner's ranking, on the
+owner's report, a judgement of expected use, that the owner personally uses only Claude Code and
+does not really expect anyone else to start using the workflow, beyond the owner's own use in more
+projects than thaum. The cost of shipping them: each saved workflow is listed in every session of
+every project that installs the workflow, one that never audits included.
 
 The designs this decision did not keep: `rejected@agent-skills@manual-fallback-file-per-axis` and
 `rejected@agent-skills@workflow-script-inline-in-skill`.
@@ -571,10 +571,11 @@ Beside the repair of a head a change touches, `design@agent-skills@existing-head
 project audit brings every head and every rejected alternative to the rules at once, under
 `design@agent-skills@audit-method`, a change that relaxes or turns a ranking or a report a head
 attributes to the owner going to the owner on one list, on the occasions of
-`design@agent-skills@audit-triggers`. Its premise is the owner's: with the changes then made to the
-conditions and the shapes of decision records, the owner predicted that projects migrating at the
-next pin would need to bring their design homes to them, a need each later change under which
-recorded content that met the old rules can fail the new ones renews. A repair on touch never
+`design@agent-skills@audit-triggers`. Its premise is the owner's report, a judgement of expected
+use: with the changes then made to the conditions and the shapes of decision records, the owner
+reported expecting that projects migrating at the next pin would need to bring their design homes
+to them, a need each later change under which recorded content that met the old rules can fail the
+new ones renews. A repair on touch never
 reaches a head no change touches. The rival, the repair on touch alone, leaves a project's record
 under the old rules after its migration.
 

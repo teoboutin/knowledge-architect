@@ -13,11 +13,11 @@ file. A reader of the format the harness documents as internal learns of a chang
 sessions of the projects that use it, which `goal@the-workflow-improves-through-real-use`
 relies on.
 
-The route is the owner's choice between two shapes neither of which failed a constraint, over a
-standing question of the retrospective, `rejected@agent-skills@retrospective-asks-for-unrecognised-lines`,
-which every retrospective of every project would load and answer though most of their sessions
-never ran the command. Its cost: it relies on the session carrying the header's line, or the
-reviewer's report of it, into its retrospective.
+The route over a standing question of the retrospective,
+`rejected@agent-skills@retrospective-asks-for-unrecognised-lines`, which no goal ranks: the owner's
+ranking. The question would be loaded and answered by every retrospective of every project, though
+most of their sessions never ran the command. The route's cost: it relies on the session carrying
+the header's line, or the reviewer's report of it, into its retrospective.
 
 **Relies on:**
 
@@ -342,7 +342,7 @@ workflow's activities.
 The two produce different artifacts, two files outside the project and an analysis inside it,
 which makes them two activities by the dispatch rule of
 `skill@knowledge-architect-agent-configuration@where-text-goes`. They also run at different
-moments. The owner's account of the practice: an intake runs on the owner's word, nearly never
+moments. The owner reported the practice: an intake runs on the owner's word, nearly never
 right after the retrospective unless a finding is critical, usually in a fresh session with no
 memory of the work, on several files at once and on a later branch. The intake applies again while
 its outcomes are carried out, on branches the retrospective's trigger does not name. So the
@@ -410,12 +410,13 @@ the project adds to the installed text or to the checker, a skill of its own or 
 build adds, is the project's own text and code, and an item on it takes the table's rows. The
 route is stated in the primer because the primer is the one text every session holds when it meets
 such an item, where the retrospective, the intake and the audit reach only a session that runs one
-of them; the owner saw sessions spend time and effort deciding where such an item goes, and some
-open it as an issue entry of the project. The route for such an item is the owner's: the owner
-chose the retrospective's workflow file as its destination, and chose for now to accept that the
-item is lost when no retrospective follows over a shape that writes it down before a retrospective
-runs, which no goal ranks: the owner holds the retrospective optional, run only on the owner's
-word, per `design@agent-skills@retro-trigger`, and sent only on it, so that it is imposed on no consuming project, and had no better shape in view. A
+of them; the owner reported seeing sessions spend time and effort deciding where such an item
+goes, and some open it as an issue entry of the project. The retrospective's workflow file as the
+destination of such an item, accepting for now that the item is lost when no retrospective follows,
+over a shape that writes it down before a retrospective runs, which no goal ranks: the owner's
+ranking. The retrospective stays optional, run only on the owner's word, per
+`design@agent-skills@retro-trigger`, and sent only on it, so that it is imposed on no consuming
+project, and the owner reported having no better shape in view. A
 report of `design@agent-skills@tool-report-moment` carries the same loss. The
 issue entry that `primer@where-knowledge-goes` asks for beside a pointer no checked
 form expresses is still opened in the project, since that pointer must sit beside a reference the
@@ -506,8 +507,8 @@ Once every outcome of an analysis is carried out and the analysis leaves, the in
 writes a line at the head of the received project file: that it was analysed, that every outcome
 was carried out, and the `git log` command that finds the analysis. It then moves the file where
 the owner's instructions name a place for handled files, and otherwise leaves it where it lies; it
-never deletes one. The mark is the owner's rule; the move answers the owner's practice of keeping
-handled files apart from pending ones: a marked file left among pending ones can still be handed to
+never deletes one. The move keeps handled files apart from pending ones, as the owner reported
+keeping them: a marked file left among pending ones can still be handed to
 an intake, since only the owner's directory tells a session which files are handed to it. A deleted
 file loses the other side of an interaction finding, which a later intake reads. The installed text
 names no directory, since the retrospective writes its files where the owner directs, and a fixed
@@ -531,11 +532,10 @@ with the session's repairs in it, and a rebase merge can replace it. The intake 
 before reading it on the main branch, so the reason is respected at the retrospective's version
 line and at the intake's check of whether a finding still applies.
 
-Naming the commit stands on the owner's weighing, hedged, that the small saving of time and effort
-it gives everyone is worth it, at no cost. It is absent from the workflow file because that
-file may become public and holds nothing of the project beyond what a finding needs, per the
-retrospective's rule on its two files, the upstream has no use for a consuming project's commit,
-and the intake that reads the commit reads the project's file.
+Naming the commit probably gives everyone a small saving of time and effort, at no cost. It is
+absent from the workflow file because that file may become public and holds nothing of the project
+beyond what a finding needs, per the retrospective's rule on its two files, the upstream has no use
+for a consuming project's commit, and the intake that reads the commit reads the project's file.
 
 ### The intake judges a fix of agent-facing text by the standard every writer and judge of that text applies `##intake-shares-the-admission-standard`
 

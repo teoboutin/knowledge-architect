@@ -171,7 +171,7 @@ withdrawn with no defeating reason, and a superseded thread whose shape the abso
 carries whole, stay in the spec only. So does a shape that lost while its question stays open,
 since the question is an issue. A shape rejected with nothing built in its place is judged by the
 filter like any other, and the decision not to build it is a head of absence, "we do not do X",
-which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits and which cites the entry: the owner came to judge
+which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits and which cites the entry: the owner reported judging
 such a head the right solution where the design is not built. The state of a thread records how it
 closed, not whether an argument defeated a shape, and a rule keyed on the state would drop a
 superseded thread that lost on its merits.

@@ -625,8 +625,8 @@ so it is no exception here: a broken manifest refuses it too, where the gates mu
 its own checks, per `goal@projects-add-their-own-checks`. It depends on `check`, by path and by exact version. An extension's tests add it
 to their dev-dependencies, and no crate of the workspace depends on it, per
 `design@knowledge-architect@no-crate-depends-on-testing`.
-The owner chose the published crate over `rejected@knowledge-architect@harness-kept-in-check`, which no goal ranks, holding, with a hedge,
-that an extension's tests should pull the harness separately, which seemed more natural to the owner; it costs each extension's tests one more dependency, and the crate one first publish.
+The published crate over `rejected@knowledge-architect@harness-kept-in-check`: the owner ranked a harness that an
+extension's tests pull separately, which the owner reported believing more natural, above one more dependency for each extension's tests and one first publish for the crate, which no goal ranks.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the means an extension's tests
 and this repository's integrated tests share to run the checks over a project, pays because a
@@ -657,8 +657,8 @@ The nearest rival, `cli` depending on `testing` to offer the harness under its o
 
 ### This repository's mock projects and the tests over them sit in one crate, not in the crates they test `##mock-projects-in-one-crate`
 
-`testing`'s `tests/` holds the mock projects and the tests of `klarch`'s crates that need the shared means of running over a project, the mock projects themselves among those means, and no crate's test loads a project kept in another crate. A crate's own test may keep a small project of its own. The owner's argument, stated with a hedge, is that integrated tests moved out of
-the unit tests, and sometimes out of the crates, test the public API, per `principle@integrated-test-through-public-api`, and that one crate might keep others from duplicating fixtures or reaching into another's, the shape of `design@agent-skills@shared-test-component`. No package ships them, per
+`testing`'s `tests/` holds the mock projects and the tests of `klarch`'s crates that need the shared means of running over a project, the mock projects themselves among those means, and no crate's test loads a project kept in another crate. A crate's own test may keep a small project of its own. Integrated tests moved out of
+the unit tests, and sometimes out of the crates, test the public API, per `principle@integrated-test-through-public-api`, and one crate might keep others from duplicating fixtures or reaching into another's, the shape of `design@agent-skills@shared-test-component`. No package ships them, per
 `design@knowledge-architect@package-include-whitelist`. The nearest rival, the mock tests kept as a unit-test module of each crate, reads internals a consumer cannot, and needs either a copy of each mock or a path into another crate.
 
 **Relies on:**
