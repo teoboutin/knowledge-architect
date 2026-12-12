@@ -39,7 +39,10 @@ that the library answers through the git library. It leaves the repository when 
    branch's side, this spec's text, before any later edit: the work branch's version of each was
    written before the reviews that this spec's commits answer. A generated index is regenerated.
 3. The work then owes, step by step, what each step's "Still owed" list names; the rest of each
-   step's "Builds" is in the first build.
+   step's "Builds" is in the first build. The first build's one commit is kept, and the work's
+   repairs land as commits after it, each recording its claims' mutations in its message, as
+   `skill@knowledge-architect-review@what-review-leaves` lands a repair; a repair that would leave
+   that first commit failing the per-commit gate is folded into it, per `primer@branch-commits`.
 
 ## How the work is done
 
@@ -289,7 +292,10 @@ The gate `clean` fails when the working tree holds what HEAD does not:
   `git status` does not list: `git ls-files -v -z` run at the worktree's top, found with the git
   library's `top_level`, with no pathspec, so no pathspec variable empties the listing and every path
   is spelled from the top; a tag in lower case or `S` marks it, measured with git 2.53.0
-  (`argument@gates-merge-mode@arg-10`). Under `core.ignoreStat=true`, git marks every entry it adds
+  (`argument@gates-merge-mode@arg-10`), and under a split index, where `git ls-files -v` printed
+  `h`, `S` and `H` as it does over a plain index, measured with git 2.53.0 after
+  `git update-index --split-index`. The fsmonitor mark changes the case of a tag only under
+  `ls-files -f`, per git's manual of `git ls-files`, and the gate does not pass `-f`. Under `core.ignoreStat=true`, git marks every entry it adds
   assume-unchanged, so the gate lists every tracked file: `git status` then sees no edit of them, so
   the tree's cleanness cannot be read, and the gate fails;
 - any failure of git, and `GIT_INDEX_FILE` set, which the git library refuses: no answer is no
@@ -319,8 +325,9 @@ git could not say whether the tree is clean: <git's reason or the library's>
 - Decision: the whole worktree from its top. Nearest rival: the project root's subtree; defeated
   because the root may lie below the top, where `ls-files` lists only the root's subtree and a
   hidden edit outside it passes (`argument@gates-merge-mode@arg-14`).
-- Decision: asked through the git library, `worktree_clean` and `hidden_index_entries`. Nearest
-  rival: two git commands through the spawn helper; defeated because the git library sets git's
+- Decision: asked through the git library, `worktree_clean` and `hidden_index_entries`, so the
+  gates library depends on the git library, a dependency between two Components, which the root's
+  design home holds, per `design@agent-skills@dependency-decision-home`. Nearest rival: two git commands through the spawn helper; defeated because the git library sets git's
   environment for every question it asks, the repository variables dropped and the per-user
   ignore file pinned, which a child of the spawn helper would not get; the helper's merge of stdout
   and stderr into one buffer alone would be answered by extending the helper, as
@@ -430,7 +437,7 @@ the owner chose before this discussion reversed it.
 - The release, no copy before, and a gates head, under `thread@gates-merge-mode@copy-rule-home`,
   which supersedes `thread@gates-merge-mode@copy-goes-at-pin-move`: the superseded thread carried its
   rule in a gates head, which `argument@gates-merge-mode@arg-13` defeats as two homes for one moment.
-- Inside `gates.rs`, under `thread@gates-merge-mode@clean-module`; `snapshot`, under
+- Inside `path@gates@src/gates.rs`, under `thread@gates-merge-mode@clean-module`; `snapshot`, under
   `thread@gates-merge-mode@hidden-entries-home`.
 
 ## Readings
@@ -521,13 +528,16 @@ Fails alone on: a merge check run without the flag, or a clean tree passing what
 
 Builds the move of `path@xtask@src/gates.rs`, the workflows, the setup skill's source and CI
 snippet, the development skill's sentence of `thread@gates-merge-mode@copy-rule-home`,
-`path@testing@tests/scaffold.rs`, the root `CLAUDE.md` and `skill@klarch-release` to the new flag,
-then `cargo klarch install-agent-skills`.
+`path@testing@tests/scaffold.rs`, `path@knowledge-architect@CLAUDE.md` and `skill@klarch-release`
+to the new flag; the setup skill's account of `clean` states what the gate requires of a project:
+no `GIT_INDEX_FILE` set, no file that only the per-user ignore file ignores, and an ignore rule
+covering `target/`; then `cargo klarch install-agent-skills`.
 
 Claims: the workflows' commands differ by `--merge-ready` alone (`path@xtask@tests/workflows.rs`);
 the scaffold's CI snippet parses (`path@testing@tests/scaffold.rs`).
 
-Still owed beyond the first build: the development skill's sentence.
+Still owed beyond the first build: the development skill's sentence; the setup skill's account of
+what `clean` requires.
 
 Fails alone on: a caller that still passes `--require-rebased`.
 
@@ -559,14 +569,17 @@ None.
 | harvests | thread | home | mapping |
 | --- | --- | --- | --- |
 | the merge mode | #merge-ready-flag, #require-rebased-fate | `register@gates@design`, `register@gates@rejected`, `register@xtask@design` | #merge-ready-flag → `merge-checks-behind-one-flag`, `one-flag-per-merge-check`; #require-rebased-fate → `merge-checks-behind-one-flag`, `only-the-run-a-merge-waits-for-passes-merge-ready` |
-| the clean gate | #clean-gate, #clean-in-the-list | `register@gates@design`, `register@gates@rejected`, `register@git@design`, `register@principle` | #clean-gate → `the-clean-gate`, `git-status-alone-as-the-clean-tree`, `design@gates@one-spawn-helper`, `design@gates@gates-scrub-rustc-bootstrap`, `design@gates@distill-over-full-logs`, `design@gates@ci-flag-for-ci-only-requirements`, `design@git@index-file-variable-kept`, `principle@ask-by-reliance`; #clean-in-the-list → `design@gates@recommended-gate-list` |
+| the clean gate | #clean-gate, #clean-in-the-list | `register@gates@design`, `register@gates@rejected`, `register@git@design`, `register@knowledge-architect@design`, `register@principle` | #clean-gate → `the-clean-gate`, `git-status-alone-as-the-clean-tree`, `design@knowledge-architect@gates-crate`, `design@gates@one-spawn-helper`, `design@gates@gates-scrub-rustc-bootstrap`, `design@gates@distill-over-full-logs`, `design@gates@ci-flag-for-ci-only-requirements`, `design@git@index-file-variable-kept`, `principle@ask-by-reliance`; #clean-in-the-list → `design@gates@recommended-gate-list` |
 | the mechanism | #clean-gate-mechanism | `register@gates@design`, `register@gates@rejected`, `register@knowledge-architect@design`, `register@principle` | #clean-gate-mechanism → `gate-checks-are-a-closed-set`, `clean-gate-outside-the-list`, `verdict-from-each-gate-s-own-result`, `design@knowledge-architect@gates-crate`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@version-lockstep`, `design@knowledge-architect@build-or-test-tools-outside-klarch`, `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`, `design@knowledge-architect@partial-publish-rerun`, `principle@an-operation-in-git-s-terms-is-the-library-s` |
 | the copy rule | #copy-rule-home | `register@agent-skills@design`, `register@gates@design` | #copy-rule-home → `design@agent-skills@upstream-tool-loop`, `design@gates@a-project-holds-its-gate-list`, `design@gates@the-library-owns-the-flags` |
 | the modules | #clean-module, #hidden-entries-home | comments at the code | — |
 
-The decisions of #clean-gate group into `the-clean-gate`, the definition, its scope from the
-worktree's top and its asking through the git library, since each rival's defeat uses premises of
-that head's argument: git's answer and the environment the git library sets. The decisions of
+The decisions of #clean-gate group into `the-clean-gate`, the definition and its scope from the
+worktree's top, whose rivals' defeats use premises of that head's argument, git's answer; and into
+`design@knowledge-architect@gates-crate`, the asking through the git library, a dependency of
+`gates` on `git` that the root's design home holds, per
+`design@agent-skills@dependency-decision-home`, its argument the environment the git library sets,
+which `the-clean-gate` cites. The decisions of
 #clean-gate-mechanism group into `gate-checks-are-a-closed-set`. The implied `--locked` of
 #merge-ready-flag groups into `merge-checks-behind-one-flag`, a check the merge owes.
 
