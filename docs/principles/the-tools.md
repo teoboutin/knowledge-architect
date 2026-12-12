@@ -1,6 +1,6 @@
 # knowledge-architect principles: The tools
 
-The principles on what a command of the tools answers, writes and prints, on how the tools reach git and Cargo, and on how code is tested.
+The principles on what a command of the tools answers, writes and prints, on how the tools reach git and Cargo, on how code is tested, and on the situations code is designed for.
 
 ## What a command answers, writes and prints
 
@@ -114,7 +114,8 @@ current is `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 ### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
 
 A command of knowledge-architect that writes into a project neither overwrites nor removes content
-the project wrote. Where a write would do either, the command refuses before its first write, or
+the project wrote. The rule holds within the operating conditions the writing Component states,
+per `principle@code-designed-for-its-operating-conditions`. Where a write would do either, the command refuses before its first write, or
 keeps what stands and reports it. What the project wrote is every byte of its tree but four
 kinds: a file at a path this version's installed text is installed to, even where it was edited by
 hand, and a file of the generated list, both knowledge-architect's by their path, per
@@ -136,19 +137,13 @@ What the rule admits today:
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
   `design@mutate@restore-by-comparison`;
 - a slot of the pool `worktree-pool` keeps, a linked worktree under git's common directory, is such
-  a directory: `take` deletes, in a slot it leases, only the untracked files that no ignore rule
-  counting under the per-user ignore file's pin covers, bytes of the fourth kind, after it detaches the slot at the commit taken; it skips a slot whose
-  tracked files differ from its HEAD, whose git directory holds a mutation record or that holds a commit
-  no ref reaches past the commit its last take detached it at, and deletes no scratch directory, per `design@worktree-pool@take-resets-slot`,
+  a directory: `take` and `prune` delete in a slot only bytes of the fourth kind, and skip a slot
+  that may hold what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
   `design@worktree-pool@take-deletes-unignored-untracked-files`,
-  `design@worktree-pool@clean-keeps-ignored-paths` and
-  `design@worktree-pool@take-deletes-no-scratch`; `prune`, run by the owner or on the owner's word,
-  removes a free slot with its ignored files and skips the same slots, per
-  `design@worktree-pool@slot-pruning`;
-- `worktree feature` writes only the pool's directories `<common>/klarch/` and `features/`, a new
-  branch and a new worktree, in a directory it creates exclusively, refuses an existing branch or
-  path before it writes into the worktree's place, and, where it fails after git made them, removes
-  the worktree, and the branch while it still points at its commit, naming anything a removal left,
+  `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
+  and `design@worktree-pool@slot-pruning`;
+- `worktree feature` writes only what the run itself creates, refuses before its first write where
+  it would write over a branch or a path that exists, and removes on a failure only what it made,
   per `design@worktree-pool@feature-worktree-verb` and
   `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
 
@@ -176,10 +171,9 @@ One case is not settled: a file of the installer's namespace that the version do
 `design@check@owned-namespace-check` gives it to the install, which removes it, whoever wrote it,
 and so does `check --fix`, per `design@check@fix-scope`, on which `init` and `new-component` end.
 By the rule above such a file is what the project wrote, since this version installs nothing at its
-path, so removing it is a loss the rule has a run refuse before it writes. `init` removes it today
-and lists it as `fixed: removed`, against the rule, which
-`issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` records with the work that
-reconciles the two.
+path, so removing it is a loss the rule has a run refuse before it writes.
+`issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` records the conflict and the
+work that reconciles the two.
 
 **Constrains:**
 
@@ -300,3 +294,81 @@ unit test where it is.
 **Relies on:**
 
 - `design@agent-skills@default-code-shape`
+
+## The situations code is designed for
+
+### Code is designed for the operating conditions its Component states, and a repair that serves only a situation outside them is not made `##code-designed-for-its-operating-conditions`
+
+Code is designed for the operating conditions its Component states, where it states any. A failure
+that only a situation outside them produces is no defect, and a repair that serves only such a
+situation is not made. With none stated, every situation is in scope.
+
+A Component states its operating conditions in one head of its design home, written when a design
+or the triage of an adversarial review first needs them, and only where an entry test of
+`skill@knowledge-architect-decision-recording@what-earns-a-head` admits it. A situation is inside
+the operating conditions where no such head of the Component excludes it. Whether the line falls
+between a concurrent actor during a run and an unusual state that exists before it is each
+Component's to decide in that head: this rule draws none.
+
+**What is still owed outside the operating conditions.** No correct result, no recovery and no
+cleanup. A guard is kept, or added, only where it is one check at a site that already performs the
+operation, such as a compare-and-swap of a ref, or a read of the destinations before a batch of
+writes; a guard that needs special cases at more than one site, or an extra pass over the state, is
+not owed. A failure the code itself observes is still reported, by the exit code its command owes:
+what is not owed is the detection of a situation the code cannot see. The rival that owes nothing at
+all drops the compare-and-swap, which costs the same call as a plain write, and gains nothing.
+
+**When a situation is added to the operating conditions.** Where both hold:
+
+1. it is outside the intended use, the uses the project's goals serve; a situation that a system a
+   target project uses produces in ordinary use is never outside it, per
+   `principle@no-system-a-target-project-uses-is-excluded`;
+2. covering it needs handling at more than one site, or an extra pass over the state.
+
+The session argues the exclusion and records it in the operating conditions head. Where one limb
+fails, the record ranks the outcome: a situation inside the intended use is never excluded, and a
+repair of it that needs more than one site goes by the centralise rule below; a situation outside
+the intended use whose cover fits one site is a guard the floor above keeps, and is repaired. A
+situation an actor reaches through an input the code accepts is excluded only where the operating
+conditions head argues the exclusion against `design@agent-skills@no-security-axis`, whose ground is
+that the adversarial axis covers every accepted input. Every exclusion put to the owner was not
+kept: `rejected@knowledge-architect@exclusion-put-to-the-owner`.
+
+**The centralise rule.** Where the operating conditions leave a case the code would handle at
+several sites, the design discussion and the session that writes the code look for a shape that
+handles it at one site. Accumulating each write as a path and its bytes from pure functions, checking
+every destination once, then writing all, is such a shape, an instance of
+`design@agent-skills@default-code-shape`, as `design@check@fixes-after-a-full-check` builds it; a
+concurrent writer during the writes leaves a state not cleaned up, outside the operating conditions.
+A failure inside the operating conditions whose repair fits no one site becomes an issue of kind
+`design`, its "What would close it" naming the centralising shape and its re-entry point the next
+design whose work writes the handling of that case; where the shape moves code a change does not
+write between modules, it is a split, and its issue takes the re-entry point of
+`design@agent-skills@split-issue-reenters-at-planning`. Repairing in place at every site is the
+shape that spreads special cases over several functions. In this repository, the one site of a
+guard or of a centralising shape that is an operation in git's terms is the `git` library, per
+`principle@an-operation-in-git-s-terms-is-the-library-s`.
+
+The argument is the one `principle@workflow-designed-within-expectations` makes for instructions
+and checks, carried to code: the situations an adversary, an environment or a concurrent actor can
+create have no limit, so without a bound on the situations served, the repairs grow with each one
+found, as special cases handled at several sites. The owner reported that in code with a large
+untrusted surface, the repairs an adversarial review asks lead there, and to slower code, possibly
+less robust in the intended use; the holder heads of `history`, such as
+`design@history@a-holder-reaches-the-commits-through-no-backup-ref`, are such repairs, and the rival
+guard of `design@history@reword-refuses-no-range-another-ref-points-into` would have refused the
+intended use. The two bounds stay apart: the expectations bound instructions and checks by the
+owner's behaviour and the project's shape, and operating conditions bound code by the situations it
+runs in. The nearest rival widens that principle to code: its expectations ship as the scope test of
+edits of the installed text and cover the owner's behaviour and the project's shape, where operating
+conditions differ per Component and bound code.
+
+**Constrains:**
+
+- `*`
+
+**Relies on:**
+
+- `principle@workflow-designed-within-expectations`
+- `principle@no-system-a-target-project-uses-is-excluded`
+- `principle@an-operation-in-git-s-terms-is-the-library-s`

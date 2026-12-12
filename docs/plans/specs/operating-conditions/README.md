@@ -197,8 +197,7 @@ before a step writes into them, writing no new argument and changing no word of 
   `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` kept.
 - `design@agent-skills@adversarial-scoping`:
   - its title omits the decision its body argues, no cap on the reviewer's running time; it is
-    retitled "An adversarial reviewer's running time is bounded by its scope and by the tests it
-    picks, never by a cap", slug unchanged; it keeps the scope, the overlap of scopes, the tests
+    retitled "An adversarial reviewer's running time is kept down by its scope and by the tests it picks for each mutation, the wider suite run before it reports a survivor, never by a cap", slug unchanged; it keeps the scope, the overlap of scopes, the tests
     picked per mutation, the wider-suite run with its reason (a test outside the narrow run can
     catch the mutant), no cap, and the rival of a cap;
   - its sentence "The owner reported, from thaum, that scoping reduced the time a reviewer takes
@@ -210,7 +209,7 @@ before a step writes into them, writing no new argument and changing no word of 
   - its choice that the reviewer picks its own mutations, with a brief that says nothing of what to
     find, moves to a new head after it in `path@agent-skills@docs/design/reviews.md`: "What an
     adversarial reviewer attacks within its scope is its own choice, never its brief's", id
-    `adversarial-reviewer-chooses-its-mutations`, whose rival, a brief that names the mutations or
+    `design@agent-skills@adversarial-reviewer-chooses-its-mutations`, whose rival, a brief that names the mutations or
     the claims to attack, loses on "The author mutated what each claim is about; the survivors sit
     next to it", stated in the agent alone today; the two `%%` comments above cite it for that
     choice.
@@ -282,12 +281,7 @@ FRAGMENT_HOSTS (crates/agent-skills/src/lib.rs)        existing: gains the row o
                                                        hosting the fragment
 "Outside the stated operating conditions"              new heading of the adversarial reviewer's report
 "The situations code is designed for"                  new section of docs/principles/the-tools.md
-code-designed-for-its-operating-conditions             new principle id, in that section
-no-root-operating-condition                            new head id, docs/design/tools-and-workflow.md
-shipped-tool-operating-condition-is-an-ask             new head id, docs/design/tools-and-workflow.md
-adversarial-reviewer-chooses-its-mutations             new head id, crates/agent-skills/docs/design/reviews.md
 adversarial-reviewer-reads-operating-conditions        new head id, crates/agent-skills/docs/design/reviews.md
-exclusion-put-to-the-owner                             new rejected id, docs/rejected.md
 reviewer-not-told-the-operating-conditions             new rejected id, crates/agent-skills/docs/rejected.md
 ```
 
@@ -300,7 +294,7 @@ The titles of the new heads are in the decided design of the thread each records
 A new principle in `register@principle`, in `path@knowledge-architect@docs/principles/the-tools.md`,
 under a new section "The situations code is designed for", titled "Code is designed for the
 operating conditions its Component states, and a repair that serves only a situation outside them
-is not made", id `code-designed-for-its-operating-conditions`, `**Constrains:**` `*`. Its rule:
+is not made", id `principle@code-designed-for-its-operating-conditions`, `**Constrains:**` `*`. Its rule:
 
 > Code is designed for the operating conditions its Component states, where it states any. A
 > failure that only a situation outside them produces is no defect, and a repair that serves only
@@ -335,7 +329,7 @@ the operating conditions the writing Component states, per the new principle.
 
 Each Component states its operating conditions in one head of its own design home. A new head of
 absence in `path@knowledge-architect@docs/design/tools-and-workflow.md`, "No head of the root states
-an operating condition shared by every tool", id `no-root-operating-condition`, records that no
+an operating condition shared by every tool", id `design@knowledge-architect@no-root-operating-condition`, records that no
 head of the root states a condition shared by every tool.
 
 - Nearest rival: a root head with the shared condition "while a command runs, no other process
@@ -412,7 +406,7 @@ principle cites it as an example, never as an instruction of its own;
 
 ### `thread@operating-conditions@review-scope`: the reviewer reads the operating conditions and labels; the dispatcher triages
 
-A new head after `adversarial-reviewer-chooses-its-mutations` in
+A new head after `design@agent-skills@adversarial-reviewer-chooses-its-mutations` in
 `path@agent-skills@docs/design/reviews.md`: "An adversarial reviewer's brief names the operating
 conditions heads of the Component it attacks, and the reviewer labels each failure they exclude
 while it attacks everywhere", id `adversarial-reviewer-reads-operating-conditions`.
@@ -424,7 +418,7 @@ while it attacks everywhere", id `adversarial-reviewer-reads-operating-condition
   reproduction beyond what found it. The heading comes after the numbered list and before the
   attacks that found nothing, in `{{slug:how-to-report-adversarial}}`.
 - The operating conditions heads are no "what to find" in the sense of
-  `adversarial-reviewer-chooses-its-mutations`: they name no mutation and no
+  `design@agent-skills@adversarial-reviewer-chooses-its-mutations`: they name no mutation and no
   claim to attack, only the writer's criteria a failure is judged by.
 - The dispatcher triages each failure; the rows are disjoint:
 
@@ -488,7 +482,7 @@ settles is not put to the owner.
 
 ### `thread@operating-conditions@shipping-form`: one fragment, hosted by the design and development skills
 
-- `planned@agent-skills@fragments/operating-conditions.md` holds the principle's rule, that a
+- `path@agent-skills@fragments/operating-conditions.md` holds the principle's rule, that a
   Component states its operating conditions in one head of its design home, the floor, the
   admission test and the design half of the centralise rule, with the definitions of "inside" and
   "intended use" that the admission test needs, citing no entry, per
@@ -525,7 +519,7 @@ citing that operating conditions head.
 A new head in `path@knowledge-architect@docs/design/tools-and-workflow.md`, "An operating condition
 of a tool knowledge-architect ships is an ask of the second source, stated by the tool's operating
 conditions head and listed by the setup skill and the tool's README", id
-`shipped-tool-operating-condition-is-an-ask`:
+`design@knowledge-architect@shipped-tool-operating-condition-is-an-ask`:
 
 - An operating condition of a shipped tool meets the second source of `principle@ask-by-reliance`:
   a property of a target project the tool needs, where knowledge-architect ships no other mode that
@@ -614,7 +608,7 @@ built code shows.
 
 Builds: the conforming edits of `principle@a-tool-s-writes-lose-nothing-the-project-wrote`,
 `design@agent-skills@adversarial-scoping` and `design@agent-skills@shared-text-fragment` that "What is
-already decided" lists; the new head `adversarial-reviewer-chooses-its-mutations`; the two `%%`
+already decided" lists; the new head `design@agent-skills@adversarial-reviewer-chooses-its-mutations`; the two `%%`
 comments re-pointed to it. Each head the step creates or retitles is judged alone by the head
 auditor, briefed to check, before the step's commit.
 
@@ -624,21 +618,21 @@ Fails alone on: a finding of that auditor.
 
 ### Step 1: the principle and the root heads
 
-Builds: the principle `code-designed-for-its-operating-conditions` in a new section of
+Builds: the principle `principle@code-designed-for-its-operating-conditions` in a new section of
 `path@knowledge-architect@docs/principles/the-tools.md`, holding the rule and the paragraphs the
 decided design of `thread@operating-conditions@envelope-principle` lists, the git-library sentence
 of the centralise rule among them, and none of this spec's account of the discussion; the sentence
 added to `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; the heads
-`no-root-operating-condition` and `shipped-tool-operating-condition-is-an-ask` in
+`design@knowledge-architect@no-root-operating-condition` and `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask` in
 `path@knowledge-architect@docs/design/tools-and-workflow.md`; the rejected entry
-`exclusion-put-to-the-owner`.
+`rejected@knowledge-architect@exclusion-put-to-the-owner`.
 
 Claims: `cargo klarch check` passes with the new principle, whose `**Constrains:**` list is `*`.
 Fails alone on: a finding of `cargo klarch check` on the principles home or the root's design home.
 
 ### Step 2: the fragment and its hosts
 
-Builds: `planned@agent-skills@fragments/operating-conditions.md`; the section
+Builds: `path@agent-skills@fragments/operating-conditions.md`; the section
 `{{slug:operating-conditions}}` of the design skill and of the development skill, each hosting it;
 the conditions thread at step 2 of the design skill's loop; the row of `FRAGMENT_HOSTS`; the
 fragment source's `%%` comment citing `design@agent-skills@shared-text-fragment`, and the member
@@ -703,10 +697,10 @@ partition step of `skill@knowledge-architect-planning@spec-contents`:
 
 | group | threads | nearest rival defeated by premises of | entry verdict | home | step |
 | --- | --- | --- | --- | --- | --- |
-| the rule, where it is stated, the floor, the admission test, the centralise rule, no line between static and concurrent, the example | #envelope-principle, #outside-floor, #exclusion-admission, #centralize-or-issue, #static-versus-concurrent, #plan-then-write, the first sentence of #envelope-home | the principle's argument: its exceptions, parameters and delivery | a principle: every future design decision on its subject follows it | `register@principle`, `code-designed-for-its-operating-conditions` | 1 |
+| the rule, where it is stated, the floor, the admission test, the centralise rule, no line between static and concurrent, the example | #envelope-principle, #outside-floor, #exclusion-admission, #centralize-or-issue, #static-versus-concurrent, #plan-then-write, the first sentence of #envelope-home | the principle's argument: its exceptions, parameters and delivery | a principle: every future design decision on its subject follows it | `register@principle`, `principle@code-designed-for-its-operating-conditions` | 1 |
 | the bound of the lose-nothing rule | #envelope-principle | the new principle | a rewrite of an existing principle | `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | 1 |
-| no root head states a shared operating condition | #envelope-home | the facts of the pool, `mutate` and shared trees, which the principle does not state | entry test 2, a decision about an absence | `register@knowledge-architect@design`, `no-root-operating-condition` | 1 |
-| an operating condition of a shipped tool is a second-source ask, listed by the setup skill and the README | #guarantee-reading | `principle@ask-by-reliance` and `design@agent-skills@asks-stated-in-installed-text`, which the principle does not state | entry test 2: respected at every operating conditions head of a shipped tool | `register@knowledge-architect@design`, `shipped-tool-operating-condition-is-an-ask` | 1 |
+| no root head states a shared operating condition | #envelope-home | the facts of the pool, `mutate` and shared trees, which the principle does not state | entry test 2, a decision about an absence | `register@knowledge-architect@design`, `design@knowledge-architect@no-root-operating-condition` | 1 |
+| an operating condition of a shipped tool is a second-source ask, listed by the setup skill and the README | #guarantee-reading | `principle@ask-by-reliance` and `design@agent-skills@asks-stated-in-installed-text`, which the principle does not state | entry test 2: respected at every operating conditions head of a shipped tool | `register@knowledge-architect@design`, `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask` | 1 |
 | the brief names the operating conditions heads, the reviewer labels | #review-scope | `principle@reviews-judge-by-the-writer-s-criteria` | entry test 2: stated in the development skill's brief and in the agent | `register@agent-skills@design`, `adversarial-reviewer-reads-operating-conditions` | 3 |
 | the fragment and its hosts | #shipping-form | `design@agent-skills@shared-text-fragment` | a member that head's argument covers | that head's list, and the fragment's `%%` comment | 2 |
 | the triage table, the review half of the centralise rule | #review-scope, #centralize-or-issue | its one site | a comment at its code: one site | a `%%` comment in the development skill | 3 |
@@ -718,7 +712,7 @@ The losing alternatives, by the tests of
 
 | alternative | verdict | home |
 | --- | --- | --- |
-| every exclusion put to the owner | test 4: premortem cause 1 leaves a doubt that the session's exclusions serve every goal, and this is the shape a later session starts from | `register@knowledge-architect@rejected`, `exclusion-put-to-the-owner`, cited by the principle |
+| every exclusion put to the owner | test 4: premortem cause 1 leaves a doubt that the session's exclusions serve every goal, and this is the shape a later session starts from | `register@knowledge-architect@rejected`, `rejected@knowledge-architect@exclusion-put-to-the-owner`, cited by the principle |
 | the reviewer not told the operating conditions | test 4: premortem cause 2 leaves a doubt that a reviewer told them still attacks outside them | `register@agent-skills@rejected`, `reviewer-not-told-the-operating-conditions`, cited by `adversarial-reviewer-reads-operating-conditions` |
 | every other alternative above | no test holds: each is refuted by an argument a reader derives again, with no measurement, no external reading and no doubt the premortem names | the deliberation |
 

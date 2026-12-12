@@ -360,3 +360,11 @@ Rust library at `knowledge_architect::` already gives a consumer every finding a
 reported, as a judgement of expected use, that such a form would serve little or no purpose. The JSON that `klarch transcript` and
 `klarch worktree` print, which a saved workflow reads, stays internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`, and is outside this alternative.
+
+### Every exclusion from a Component's operating conditions put to the owner `##exclusion-put-to-the-owner`
+
+`live`. It spends a ruling of the owner on each failure the admission test of
+`principle@code-designed-for-its-operating-conditions` settles, where both limbs, a situation
+outside the intended use and a cover needing more than one site, are the session's to argue.
+A doubt remains that the session's exclusions serve every goal: an exclusion that drops a case the
+intended use meets is the failure this design would have caught before it was written.

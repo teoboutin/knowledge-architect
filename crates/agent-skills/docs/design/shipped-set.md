@@ -92,9 +92,10 @@ whole, loses: a fragment is written once and still delivered
 whole wherever it applies, where a pointer costs the session a decision to fetch it, which the owner
 reported sessions are likely to skip on the ground that they read the target earlier. Where a
 pointer stood in the tripwire standard's place, the writers of about 35 tripwires of this repository
-and of thaum broke a rule of the standard that the pointer's text never sent them to read, a count
-taken in the spec of the tripwire standard, deleted in the commit "[plans] The spec of the tripwire
-standard leaves: its work has landed". Neither cost depends on the block's length, so no bound on
+and of thaum broke a rule of the standard that the pointer's text never sent them to read: a count
+by subagents' readings over this repository at commit 6da4781 and over thaum's checkout of
+2026-10-24, whose scripts no tree holds, recorded in the spec of the tripwire standard, deleted in
+the commit "[plans] The spec of the tripwire standard leaves: its work has landed". Neither cost depends on the block's length, so no bound on
 length admits a fragment: a bound such as "a block as large as a standard" names no unit a block
 can be measured against, and it refuses a block, such as a table of terms, that two activities apply
 whole. What a fragment costs is counted by the host rule: a host loads the whole block, so a text

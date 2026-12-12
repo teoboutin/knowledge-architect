@@ -220,7 +220,8 @@ the axes of its table, the code-shape and code-claims axes among them; this acti
 | adversarial | `agent@knowledge-architect-adversarial-reviewer` | at each checkpoint, for any change to the code |
 | spec-first | `agent@knowledge-architect-spec-first-reviewer` | at each checkpoint, where the project implements an external specification and the change touches how |
 
-%% Scoping is `design@agent-skills@adversarial-scoping`.
+%% Scoping is `design@agent-skills@adversarial-scoping`, and a brief silent on what to find
+%% `design@agent-skills@adversarial-reviewer-chooses-its-mutations`.
 **Scope each adversarial reviewer.** When a change spans more than one subsystem or boundary,
 dispatch several, each scoped to one subsystem, one family of claims, or one boundary such as a
 crate's public surface. Each brief names its scope and its own slot, from the one
@@ -235,6 +236,10 @@ diff that touches only test code yields no mutant; a diff whose new side differs
 swept is refused, so it is taken from committed work, `git diff <base> HEAD`; and cargo-mutants
 ignores the rust flags set in a cargo configuration file, so a project that sets flags there runs the sweep with builds that
 differ from its gates. It replaces no recorded mutation check: it chooses its own mutants.
+
+## Operating conditions {{slug:operating-conditions}}
+
+{{fragment:operating-conditions.md}}
 
 ## Performance on a declared path {{slug:declared-performance-paths}}
 
