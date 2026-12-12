@@ -161,8 +161,8 @@ fn hidden_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
         .collect())
 }
 
-/// Each untracked entry of the worktree `root` lies in, ignored or not, as git spells it from the
-/// worktree's top, in git's order: a file by its path, and a directory that holds no tracked file by
+/// Each untracked entry under `root`, ignored or not, as git spells it from `root`, in git's order,
+/// so the whole worktree's entries, spelled from its top, where `root` is that top: a file by its path, and a directory that holds no tracked file by
 /// its path and a closing `/`, whose files are not listed: `git ls-files -z --others --directory`,
 /// which reads no ignore rule. A directory of build output is one entry, so the question does not
 /// walk it.
