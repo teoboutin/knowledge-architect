@@ -10,8 +10,8 @@ transcript and the line number `cargo klarch transcript show` prints before them
 
 Proposed by the owner, transcript 1, L7, who named the flag on the ground that it is explicit
 (`argument@gates-merge-mode@arg-1`); its shape was stated by the session at L223. Final state:
-approved, on the owner's word at L233, held until the record search ran (L494), then confirmed by
-the owner's word on the checkpoint table at L1892. Moved by `argument@gates-merge-mode@arg-2`. Its
+approved: the owner proposed it at L7, and confirmed it by the word on the checkpoint table at
+L1892, after the record search ran. Moved by `argument@gates-merge-mode@arg-2`. Its
 shape is in the README's decided design, "merge-ready-flag".
 
 ### `--require-rebased` leaves, and `rebased_only` is renamed `merge_ready_only` `##require-rebased-fate`
@@ -58,7 +58,7 @@ home; closed with it at L1892.
 
 Proposed by the session at L1889, after the second record search found that
 `design@agent-skills@upstream-tool-loop` already decides when a project's own tool goes. Final
-state: approved, on the owner's word on the checkpoint table at L1892. Moved by
+state: argued, the checkpoint table at L1889 showing it so, confirmed by the owner's word at L1892. Moved by
 `argument@gates-merge-mode@arg-13`. Its shape is in the README's decided design, "copy-rule-home".
 
 ### The clean tree's code goes in a module of its own, `clean.rs` `##clean-module`
@@ -76,16 +76,23 @@ decided design, "hidden-entries-home".
 ### The distillers' split signal becomes a design issue `##distiller-split`
 
 Proposed by the session at L1889, from the code-split scout's signal (L1815) over code the work
-does not write. Final state: parked. Cause: the signal for a split of the distillers out of
-`path@gates@src/gates.rs`, not outweighed by the signals against it. Re-entry point: the design or
-the planning of the next work that changes the distillers. Confirmed at L1892. Moved by
+does not write. Final state: argued: the signal for a split of the distillers out of
+`path@gates@src/gates.rs` is not outweighed by the signals against it, so it becomes an issue of
+kind `design`, whose re-entry point is the design or the planning of the next work that changes the
+distillers, as loop step 1 of `skill@knowledge-architect-design@discussion-loop` says; confirmed at
+L1892. Moved by
 `argument@gates-merge-mode@arg-15`. Its outcome is the issue the harvest opens.
 
 ### The work moves to the full path, whole `##full-path`
 
 Proposed by the session at L1634, on the design-conformance review's finding (L1622) that the
 work fails the test of bounded work. Final state: approved: the move is owed by the design skill,
-and the owner chose its scope, the whole work over a split, at L1637. Moved by
+and the owner chose its scope at L1637 between the two the session put at L1634: the whole work on
+the full path, at the cost of the plan reviews before anything lands, so `--merge-ready` waits for
+them; or a split, the bounded part, `--merge-ready` without `clean`, `Check` or the git dependency,
+landing at once and the clean gate specified after it, at the cost of the flag first shipping as
+"rebased and locked" and gaining `clean` in a later release, and of a second pass over the same
+files. The owner chose the whole work. Moved by
 `argument@gates-merge-mode@arg-11`. Its outcome is this spec, per its status section.
 
 ## Arguments

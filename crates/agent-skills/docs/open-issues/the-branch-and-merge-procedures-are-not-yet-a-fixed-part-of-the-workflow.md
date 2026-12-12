@@ -62,5 +62,7 @@ The owner reported these as the shape the plan aims at:
     `design@knowledge-architect@git-flow`.
 
   Both run the same invocation, which is what lets one procedure serve both.
-- thaum moves to the library's merge mode, dropping its own runner, at its move of its pin to a
-  version that ships it.
+
+thaum's runner, which holds its own `--merge-ready`, goes at thaum's move of its pin to a version
+that ships the merge mode, by the rule `spec@plans@gates-merge-mode` records for a project's own
+copy of a shipped tool.
