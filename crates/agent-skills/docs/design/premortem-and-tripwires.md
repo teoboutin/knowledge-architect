@@ -121,8 +121,10 @@ of the condition numbers in the installed text and the record, which
 `git grep -nE 'conditions? [1-4]' -- crates/agent-skills docs/design` lists; no goal ranks the two.
 The exception narrows the rule for this one fragment and one host, where the narrowing the code-split
 scout's case rejected would have admitted a partial host for every fragment. The rival of one
-fragment for the whole standard loses to the host rule: a design session would load the second
-fragment, whose content no act of it applies.
+fragment for the whole standard loses to the host rule: a planning session, and a session carrying
+bounded work, would load the second fragment, the entry's shape and its horizon, which their acts of
+admitting a criterion and judging a cause do not apply, the write of a tripwire being the
+decision-recording skill's act.
 
 A tripwire earns its reading only by delivering a fact no other procedure delivers. Condition 1,
 silence, asks in advance the question asked of past firings: whether the facts that made a tripwire

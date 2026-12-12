@@ -5,8 +5,8 @@ kind: defect
 
 ## Summary
 
-`cargo klarch worklist --titles` prints under each issue it does not select the issue's re-entry
-point. Where the issue states it in a paragraph, not a subsection, `re_entry_paragraph` of
+`cargo klarch worklist --titles` writes into `titles.md`, under each issue it does not select, the
+issue's re-entry point. Where the issue states it in a paragraph, not a subsection, `re_entry_paragraph` of
 `path@query@src/worklist/titles.rs` takes the first paragraph whose text names "re-entry point",
 so an issue whose summary names the phrase in passing is listed with its summary, and its real
 re-entry point is not printed. A paragraph that opens with the bold label `**Re-entry point:**`
@@ -41,12 +41,17 @@ would read if it came first.
 ### Why it matters
 
 The seed reviewer, `agent@knowledge-architect-seed-reviewer`, judges each issue the search does not
-select on its listed re-entry point alone, so an issue listed with the wrong paragraph can be missed
-as an entry the search would need, which is the failure the listing exists to prevent.
+select on its listed title, trigger and re-entry point, with no entry opened, per
+`design@agent-skills@seed-review`, so an issue listed with the wrong paragraph as its re-entry point
+can be missed as an entry the search would need, which is the failure the listing exists to
+prevent.
 
 ### What would close it
 
 `re_entry_paragraph` prefers a paragraph that opens, its bold marks removed, with
 `Re-entry point:`, and falls back to the first paragraph that names the phrase; it drops the opening
 label in either spelling; a test over an issue whose summary names the phrase before its labelled
-paragraph, and one over a bold label, each shown to discriminate by a recorded mutation.
+paragraph, and one over a bold label, each shown to discriminate by a recorded mutation, beside the
+claim test `the_title_listing_gives_each_issue_s_trigger_and_re_entry_point_and_each_firing_clause`
+in `path@query@src/worklist/tests.rs`; and the two texts that state the rule, the doc comment of
+`--titles` in `path@cli@src/cli/mod.rs` and the description in `path@cli@README.md`, brought to it.

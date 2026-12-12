@@ -341,7 +341,7 @@ passes none. A title joined by "and" over two decisions shows a bundle, and rewo
 state both does not make them one; a member of a set the title's rule admits is no decision, so a
 member missing from a title is no finding. The installed text states this test once, as the
 partition step, and runs it before a head is written, before a head is judged to hold one decision,
-when the record of a design discussion's deliberation is written, and on every head a split leaves, so that one reading finds every decision a
+before the first head of a design discussion's decisions is written, and on every head a split leaves, so that one reading finds every decision a
 head bundles: a writer or a reviewer who tests a head against one rival at a time finds them over
 several passes, as the retrospectives of two sessions of thaum reported, each splitting one head
 over several decision-record passes, and a split that tests only the part it moves out can leave two
@@ -512,8 +512,8 @@ before a finding on a design home is given its outcome, since choosing a split o
 decides what is written there: the main sessions of pull requests 106 and 114 decided splits and
 repair outcomes, and in 114 edited heads, with no load of the skill.
 `skill@knowledge-architect-bounded-work`
-states the load at the group of its work list that writes the record and the design entries,
-placed before any other group that writes into one of those homes, and the plan-execution
+states the load at the first group of its task list, which writes the partition of the decisions
+and the design entries before any other group writes into one of those homes, and the plan-execution
 skill's harvest before it writes into a design home, since both write a head inside a task that is
 not recording, where a load named at the session's start goes unrecalled, as
 `issue@agent-skills@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`
@@ -521,14 +521,15 @@ records of the end of a discussion and of a harvest.
 
 The principles home and the `rejected` homes are written under the skill's sections on the principle
 standard and on rejected designs, and a principle written outside a harvest meets no other load. No
-text loads the skill when a decision is made, before any write: a decision that earns durable text
+text loads the skill whole when a decision is made, before any write; the design skill's action on
+a verdict that a proposal would change an entry sends the session to the skill's reversal check
+alone: a decision that earns durable text
 meets a load at its write, the load of
 `skill@knowledge-architect-bounded-work`, the harvest's, or the one this head states for
 any other activity, and one that earns none is judged by the entry tests the primer hosts, per
 `primer@design-heads`. A load at the moment of deciding loads the skill into every session that
 makes an implementation choice, whose act does not apply it, the cost
-`design@agent-skills@context-cost-of-agent-text` counts, and at the bounded path's convergence it
-would load the skill ahead of the group of the work list that applies it.
+`design@agent-skills@context-cost-of-agent-text` counts.
 
 A session can see both conditions without any standard: the file it is about to edit, and the result
 of that search. A load conditioned on whether an edit contradicts a head or adds a member fires only

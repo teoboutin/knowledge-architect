@@ -277,9 +277,11 @@ document carries work.
   carried by a message. The decision-recording skill's section on the three homes states the
   record, and `skill@knowledge-architect-bounded-work` lists it among what the work owes before
   its review, per
-  `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`: the record is written at the
-  commit, where the decision-recording skill is loaded to record the decisions, and the class's
-  quotations, read in the design skill when the path is chosen, are needed there.
+  `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`: the partition of the
+  decisions is written into the draft of the commit message before the first head, per
+  `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`, and the record is
+  completed at the commit, where the decision-recording skill is loaded to record the decisions, and
+  the class's quotations, read in the design skill when the path is chosen, are needed there.
 - **No plan document, no code-split scout and no plan reviews**, and no committed transcript, per
   `design@agent-skills@transcript-of-a-design-discussion-alone`. The decisions are recorded at the
   landing, and the review before the merge reviews them, its design-conformance axis included. The
@@ -315,14 +317,15 @@ Carrying bounded work is an activity by the test of `design@agent-skills@one-ski
 ordering the acts of several activities and owing each before the review is a methodology no
 other skill holds. The design skill ends at convergence, and the plan-execution skill carries a
 plan document. The owner reported that recent bounded work in this repository had lapses at its
-end, in particular in the commit message's record of the design discussion, each costing a review
-round and a repair, and that its sessions loaded the development, decision-recording,
-issue-tracking and agent-configuration skills at the start of the work, while the design skill's
-bounded path already named the load of the decision-recording skill at the moment of writing. The
-mechanism is the one `design@agent-skills@design-home-write-loads-recording` records: a text loaded
-at the session's start is applied at its end from memory, and an act it owes is forgotten. A skill
-loaded at convergence states each act when the work starts, and has each activity's skill loaded
-when its acts start.
+end, in particular in the commit message's record of the design discussion, which led to many
+repairs, no count of them taken; and that, as the owner recalls of most recent bounded sessions of
+this repository, those sessions loaded the development, decision-recording, issue-tracking and,
+where needed, agent-configuration skills at the start of the work. A record left incomplete is read
+by later sessions as the decision's record, against `goal@records-reach-their-reader`, under which
+a recorded item reaches the work it bears on. The mechanism is the one
+`design@agent-skills@design-home-write-loads-recording` records: a text loaded at the session's
+start is applied at its end from memory, and an act it owes is forgotten. A skill loaded at
+convergence states each act when the work starts.
 
 The nearest rival, a closing checklist in the design skill's bounded path, is loaded at the
 session's start with the design skill, an instruction away from its moment, a cause

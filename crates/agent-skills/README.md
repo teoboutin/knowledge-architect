@@ -7,9 +7,10 @@ that the installed files match it.
 
 A project depends on `knowledge-architect`, never on this crate directly: cargo fetches it.
 
-A bounded problem, a clear requirement whose main risk is over-building, has no skill of its own:
-the design skill grounds it, and then sends one proposal, which it builds on its default unless the
-owner stops it, or redirects it with a goal, a fact or an argument.
+A bounded problem, a clear requirement whose main risk is over-building, is grounded by the design
+skill, which sends one proposal and builds it on its default unless the owner stops it, or redirects
+it with a goal, a fact or an argument; from convergence to the review, the work is carried from
+`skill@knowledge-architect-bounded-work`.
 
 The first section draws how the installed skills hand off to each other. The next says how a
 project extends an installed skill. The sections after it describe the design skill,
@@ -24,7 +25,7 @@ human reader. A node in brackets is no skill.
 ```text
 design ──(full path)──▶ planning ──▶ plan-execution ──▶ review ──▶ [merge] ──▶ retrospective
   │                                                       ▲                    (offered once)
-  └──(bounded path: [the work])───────────────────────────┘                          │
+  └──(bounded path)──▶ bounded work ──────────────────────┘                          │
                                                                 on the owner's word: retrospective-intake
 ```
 
@@ -33,6 +34,9 @@ design ──(full path)──▶ planning ──▶ plan-execution ──▶ re
   a design head or a failing test already states it, or the change decides nothing. On its full path it hands off to `skill@knowledge-architect-planning`, which
   writes a spec or a milestone; on its bounded path, chosen by a test on the scope of the change, the
   work is built in the change that decides it.
+- `skill@knowledge-architect-bounded-work` carries bounded work from convergence to the review: a
+  task list of the work's tasks by activity, each activity's skill loaded when its tasks start, and
+  the check of every act the work owes before the review.
 - `skill@knowledge-architect-planning` writes the spec or the milestone, and reviews it.
 - `skill@knowledge-architect-plan-execution` carries the plan document through the work, the review
   and the harvest, and deletes it when its work lands.
@@ -46,9 +50,10 @@ The other skills load at a moment, not in that sequence:
 
 - `skill@knowledge-architect-issue-tracking`: before diagnosing a behaviour as a new problem, when
   something is parked, and when work closes an entry.
-- `skill@knowledge-architect-decision-recording`: before any write into a design home.
-- `skill@knowledge-architect-development`: before a change to the project's Rust code, the step
-  "[the work]" names for code.
+- `skill@knowledge-architect-decision-recording`: before any write into a design home, the
+  principles home or a `rejected` home.
+- `skill@knowledge-architect-development`: before a change to the project's Rust code, a group of
+  the bounded work's task list or a step of a plan document's work.
 - `skill@knowledge-architect-component-creation`: when work may belong to no Component, code added
   meets a ground for a Component of its own, an adopting project's crates are mapped to Components,
   or an audit finds a Component holding two purposes.

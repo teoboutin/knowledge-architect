@@ -294,12 +294,16 @@ run without; the split is what keeps the workflow working, so the goal does not 
 - `design@query@worklist-bound-is-40000-words`
 - `design@agent-skills@shared-text-fragment`
 
-### A design discussion's decisions are partitioned when the record of its deliberation is written, at the plan document's assembly or in the bounded path's commit message `##decisions-partitioned-where-the-deliberation-is-recorded`
+### A design discussion's decisions are partitioned before the first of their heads is written, on the rivals the discussion argued, and the record of its deliberation states the groups `##decisions-partitioned-where-the-deliberation-is-recorded`
 
 The decisions a design discussion gave are partitioned by the partition step of
-`design@agent-skills@one-decision-per-head` when the record of its deliberation is written: on the
-full path, by the planning skill's assembly of the plan document; on the bounded path, in the commit
-message, as the decision-recording skill's section on the three homes states the record. Each
+`design@agent-skills@one-decision-per-head` before the first of their heads is written, and the
+record of its deliberation states the groups: on the full path, the planning skill's assembly of
+the plan document, which precedes the harvest; on the bounded path, the draft of the commit message,
+written at convergence, from which the heads are written, the commit message completing the record
+as the decision-recording skill's section on the three homes states it. The skill that carries
+bounded work opens its task list with the decision-recording skill's group, and that group with the
+step, per `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`. Each
 choice of a decided shape is given its nearest rival, a rival argued in the discussion where there
 was one, otherwise one named then, and the choices are grouped by the test of one decision. Each
 group is one decision, given its entry verdict by the entry tests, per
@@ -311,8 +315,8 @@ A thread is a subject of the discussion, and it can carry no decision, one or se
 are those the discussion argued, read where they were argued: the assembly runs in the converging
 session and reads the discussion from its transcript, per
 `design@agent-skills@plan-written-in-the-converging-session` and
-`design@agent-skills@ledger-from-transcript`, and the bounded path's commit message is written by the
-session that held the discussion. So each decision is recorded with the argument that defeated its
+`design@agent-skills@ledger-from-transcript`, and the bounded path's draft is written by the session
+that held the discussion. So each decision is recorded with the argument that defeated its
 own rival, as `goal@design-is-recorded-with-its-arguments` asks. A choice with no argued rival is
 given one named then, since the test groups choices by the premises that defeat their nearest
 rivals, and a choice left in another group for want of an argued rival is the bundle the harvest
@@ -323,8 +327,15 @@ partition is a procedure of the record written after the discussion, and the des
 the discussion, so hosting it loads the procedure, with the entry tests its verdict needs, into
 every design session at every closure, a skill holding the procedure of another activity, against
 `design@agent-skills@one-skill-per-activity`, at the cost
-`design@agent-skills@context-cost-of-agent-text` counts. The partition at the record's writing
-still reads the argued rivals, since that record is written in the session that argued them.
+`design@agent-skills@context-cost-of-agent-text` counts. The partition before the first head still
+reads the argued rivals, since the assembly and the draft are written in the session that argued
+them.
+
+The rival that runs the step when the record is written, at the commit on the bounded path, lost:
+the bounded path writes its heads before the commit that completes its record, so the writer of a
+head had no groups to apply, and wrote a head that bundled the decisions of its thread, as the
+session that wrote the commit "[agent-skills, agent-config] Bounded work is carried from a skill of
+its own, loaded at convergence" did with the head of that skill before its review.
 
 The rival that leaves the rivals to the harvest, the thread taken as one decision and the writer
 of each head giving its statements their nearest rivals when it writes the head, lost: that writer

@@ -11,7 +11,7 @@ the six loaded `skill@klarch-development`; five did not load
 `skill@knowledge-architect-development` either, and whether the fourth did is not established.
 The instruction is delivered at the session's start; the edit comes later, inside the other task.
 Where to deliver it at the moment of the edit is a design question with three rivals. Inside
-bounded work, the work list of `skill@knowledge-architect-bounded-work@work-list` delivers it: the
+bounded work, the task list of `skill@knowledge-architect-bounded-work@task-list` delivers it: the
 group of a Rust edit names the development skills, loaded when the group starts. This entry stands
 for a Rust edit made inside any other task, such as a review repair, an intake's outcome, or an edit
 by an agent under a brief.
