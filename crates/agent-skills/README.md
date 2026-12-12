@@ -148,12 +148,15 @@ about an existing architecture — the assistant:
 
 For a bounded problem (clear requirement, main risk is over-building)
 it grounds the request first, since only the grounding shows whether the
-work is bounded. If it reverses no recorded decision, earns no design
-head, and has no second defensible shape, it sends you one message: the
-proposal, its nearest rival and why it loses, the strongest open reading
-it set aside, the consequences, and its default, which it then builds;
-you stop it, or redirect it with a goal, a fact or an argument, and an
-argument in your reply turns it into a discussion.
+work is bounded: the work is bounded when every Component it writes into
+keeps the function its purpose head states, no dependent has to adapt
+beyond a mechanical migration, and it fits one branch. Where no thread
+keeps a surviving rival, it sends you one message: what the grounding
+found, the class with its quotations, the proposal, the nearest rival of
+each decision with the fact that defeats it, the consequences, and its
+default, which it then builds; you stop it, or redirect it with a goal,
+a fact or an argument, and an argument keeps the work on the bounded path
+unless it shows the test fails.
 
 It also carries a discipline for questioning incumbent
 designs: fresh-discussion trend framing (a new session when the
