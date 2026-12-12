@@ -38,6 +38,7 @@ Whether the heads cost a session more than they save is not measured:
 **Relies on:**
 
 - `design@agent-skills@local-intent-binds`
+- `design@agent-skills@code-change-reads-its-record`
 
 ### The owner's intent earns no head of its own, and is drafted as a goal, an argument or a choice at a fork `##owner-intent-earns-no-head`
 
@@ -59,6 +60,7 @@ the owner to confirm most decisions. The design this decision did not keep:
 **Relies on:**
 
 - `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
+- `design@agent-skills@heads-stand-on-argument`
 
 ### Entry test 1 admits a decision whose reversal would not keep a Component's function or the contract, a mechanical migration and a change of surface admitting none `##entry-test-1-reads-function-and-contract`
 
@@ -159,6 +161,10 @@ that host, which `design@agent-skills@reviewer-judges-the-installed-copy` has a 
 a check that the fragment fits its host, not a reason the host must respect. The rival, one site per
 host, gives a head to every decision a fragment alone states, which a `%%` line in the fragment
 already gives the one editor.
+
+**Relies on:**
+
+- `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 
 ### Entry test 3 counts a tool's behaviour measured as well as documented `##entry-test-3-counts-measured-behaviour`
 
@@ -272,6 +278,10 @@ the history, where `git log -G'<slug>'` finds it. The owner reported that agents
 find doubtful rather than remove it, though the history keeps it; the session assumed the mechanism,
 that a judge weighs a removal as permanent. The nearest rival, the rules without that sentence, left
 the judges of the pruning of this repository's record to that weighing.
+
+**Relies on:**
+
+- `design@agent-skills@existing-heads-on-touch`
 
 ### A thread is a candidate when a shape lost to an argument, whatever its state `##losing-shape-test`
 
@@ -404,6 +414,7 @@ recall, so the check would fail a tree on a number with no basis.
 - `design@query@clusters-packed-under-a-word-bound`
 - `design@query@worklist-bound-is-40000-words`
 - `design@agent-skills@shared-text-fragment`
+- `design@query@seeded-selection`
 
 ### A design discussion's decisions are partitioned before the first of their heads is written, on the rivals the discussion argued, and the record of its deliberation states the groups `##decisions-partitioned-where-the-deliberation-is-recorded`
 
@@ -464,6 +475,7 @@ the test groups apart.
 - `design@agent-skills@one-home-for-head-rules`
 - `design@agent-skills@plan-written-in-the-converging-session`
 - `design@agent-skills@one-skill-per-activity`
+- `design@agent-skills@ledger-from-transcript`
 
 ### No rule ties an entry's slug to the slug of the thread that gave its decision `##entry-slug-unrelated-to-its-thread`
 
@@ -525,6 +537,7 @@ which `git log -G` on the pair the harvest row states reaches in one command.
 - `design@agent-skills@decisions-partitioned-where-the-deliberation-is-recorded`
 - `design@agent-skills@entry-slug-unrelated-to-its-thread`
 - `design@agent-skills@decision-recorded-in-one-line`
+- `design@agent-skills@spec-or-milestone-leaves-at-landing`
 
 ### A plan document's decided design and a bounded path's commit message record each decision in one line, its choices, its nearest rival and the fact that defeated it, as the commit implementing a decision with no head does, and no table of its choices is kept `##decision-recorded-in-one-line`
 

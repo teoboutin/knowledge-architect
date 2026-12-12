@@ -88,6 +88,7 @@ which is the evasion
 
 - `principle@plain-text-is-no-repair`
 - `design@model@a-reference-is-live-in-every-prose`
+- `design@agent-skills@plain-text-exceptions`
 
 ### A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `##backticked-bare-id`
 
@@ -135,6 +136,7 @@ write, so the writer chooses. The same holds for the plain-word lint.
 **Relies on:**
 
 - `design@model@two-segment-ids`
+- `design@agent-skills@project-name-prefix`
 
 ### A plain word that is exactly a defined id is a finding `##plain-word-lint`
 
@@ -186,6 +188,10 @@ a fence's edge, a list item or a table row, the blocks a renderer shows apart, s
 the rest of a file. A pointer someone writes inside a quotation goes unchecked, which is what the
 exemption costs. The nearest rival, no exemption, would report words the writer may not change. It
 is the exception for a quotation of `design@agent-skills@plain-text-exceptions`.
+
+**Relies on:**
+
+- `design@agent-skills@plain-text-exceptions`
 
 ### `check --fix` writes nothing for the lints on ids `##id-lints-write-no-fix`
 

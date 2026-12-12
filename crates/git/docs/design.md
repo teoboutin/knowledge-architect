@@ -45,6 +45,7 @@ holds of `Invocation::run` wherever the operations sit.
 **Relies on:**
 
 - `design@git@git-is-asked-through-invocation`
+- `design@agent-skills@module-split-guidelines`
 
 ### Every git invocation runs with the per-user ignore file pointed at the null device `##per-user-ignore-file-pinned`
 
@@ -175,6 +176,10 @@ is named to git as another file's, `notes\b.md` as `notes/b.md`, held in
 A pathspec given as an argument keeps the system's spelling, as that of `git_tracks` in
 `path@check@src/commands/mod.rs` and of `refuse_ignored` in `path@create@src/command.rs`: git for
 Windows normalises `\` there, as read in its source.
+
+**Relies on:**
+
+- `design@check@index-staged-write`
 
 ### Reading a commit's tree needs git 2.38 `##git-floor-for-commit-trees`
 
@@ -307,6 +312,10 @@ Each rewrite of `git` answers, beside the new head, each old commit whose signat
 `design@git@a-rewritten-commit-drops-its-signature`, `Rewritten`, which the history crate prints: `reword` answers it, and `Replay::finish` answers it
 for `replay` and `fold`. The rival this rule defeats is not yet argued:
 `issue@git@the-report-of-dropped-signatures-names-no-rival`.
+
+**Relies on:**
+
+- `design@git@a-rewritten-commit-drops-its-signature`
 
 ### A commit message holding a NUL byte is refused by the library before any object is written, whatever git's version `##a-message-holding-a-nul-is-refused-before-any-write`
 

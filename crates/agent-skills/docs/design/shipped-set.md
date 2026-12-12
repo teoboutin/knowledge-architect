@@ -47,6 +47,7 @@ earn entries and heads no intended consumer reads, against
 **Relies on:**
 
 - `design@knowledge-architect@this-repository-s-consumer-interface`
+- `design@agent-skills@consumer-interface-argued-from-goals`
 
 ### The build ships one text whatever the line endings of the checkout it runs in `##one-shipped-text-from-any-checkout`
 
@@ -66,6 +67,10 @@ the host, the fragments or the snippets.
 The nearest rival is `design@knowledge-architect@line-endings-of-this-repository` alone, under which git
 checks every file out with LF: a checkout made by another tool than git, or a later edit of that file,
 undoes it, and the text shipped then differs in every project that installs it.
+
+**Relies on:**
+
+- `design@check@generated-text-compared-without-line-endings`
 
 ### A block that the texts of two separate activities apply whole, whatever its length, is one file the build copies into each of them `##shared-text-fragment`
 
@@ -113,6 +118,10 @@ pointed sections was defeated on its making the shipped workflow depend on a hoo
 which an environment of another harness lacks; since `goal@serves-one-kind-of-project` asks every
 target project's agents to run under the `claude` harness, that defeat is to be argued again, per
 `issue@agent-skills@heads-argued-from-another-harness`.
+
+**Relies on:**
+
+- `design@agent-skills@context-cost-of-agent-text`
 
 ### A fragment's host list is the session's, decided by the rule that a host applies the whole fragment, each change reported under "Decided" `##host-lists-are-the-session-s`
 
@@ -200,6 +209,7 @@ Mermaid and Obsidian, and cannot collide with a Rust snippet, whose comments are
 **Relies on:**
 
 - `design@agent-skills@local-intent-binds`
+- `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`
 
 ### content/ is in the walk, so the references of its comments are checked against this repository `##content-is-in-the-walk`
 
@@ -255,6 +265,13 @@ source. That level admits
 every `path@*@<path>`, so whether such a path is one every conforming project holds stays the
 reviews' and the release's to judge, and so does every reference of the saved workflows, which no
 walk reads.
+
+**Relies on:**
+
+- `design@model@components-carry-the-same-documents`
+- `design@model@installed-entities-from-the-tree`
+- `design@model@plans-dir-fixed`
+- `design@model@root-register-reference-has-no-anchor`
 
 ### An installed skill or agent names only the installed set's skills and agents, and the project's own `##no-external-handoff`
 

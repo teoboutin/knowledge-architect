@@ -23,6 +23,7 @@ from the standard library's clock.
 **Relies on:**
 
 - `design@check@installed-binary-version-check`
+- `design@knowledge-architect@a-copy-of-the-writer-per-crate`
 
 ## The commands
 
@@ -34,6 +35,10 @@ the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: it holds
 for a task taken in: the nearest rival, the three tasks already taken in before the port alone, lost
 to the owner's word that took the whole table in. Each command's outcomes and codes are the table
 "Exit codes" of `path@cli@README.md`.
+
+**Relies on:**
+
+- `design@history@old-head-kept`
 
 ### A history command is a generic tool, and shapes no branch by itself `##a-history-command-shapes-no-branch`
 
@@ -128,6 +133,10 @@ branch that built `reword`: `git worktree list --porcelain` shows a released slo
 commit of `merge-base(origin/main, HEAD)..HEAD`. Whether the plan names such a ref is open in
 `issue@history@the-dropped-options-of-reword-wait-for-triage`, which lists the triocfd tool's
 `--allow-other-refs`.
+
+**Relies on:**
+
+- `design@knowledge-architect@pool-component`
 
 ### `reword` admits uncommitted changes in the working tree and the index, and writes neither `##reword-admitted-with-a-dirty-tree`
 
@@ -308,6 +317,7 @@ backup ref and the undo of `design@history@a-replay-is-undone-by-a-compare-and-s
 
 - `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`
 - `design@knowledge-architect@history-edited-only-with-a-clean-tree`
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### A replay is undone by a compare-and-swap of the branch and a tree update, never by a reset `##a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`
 
@@ -327,6 +337,7 @@ an agent runs, with no such refusal, a loss that rule forbids and
 **Relies on:**
 
 - `design@git@ref-writes-never-overwrite-another-writer`
+- `design@knowledge-architect@no-operation-loses-content`
 
 ### A replay is verified against its plan, byte for byte, before the move `##a-replay-is-verified-before-the-move`
 
@@ -395,6 +406,8 @@ cases to handle.
 - `design@check@check-publishes-the-generated-files-of-a-commit`
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `design@model@assembled-file-not-overwritten`
+- `design@git@replay-and-fold-answer-one-commit-at-a-time`
+- `design@history@history-depends-on-git-alone`
 
 ### A tree-changing rewrite refuses, in its plan, a commit it would leave changing no file `##a-rewrite-refuses-a-commit-it-empties`
 
@@ -603,6 +616,10 @@ The text is internal, since `design@knowledge-architect@printed-output-internal-
 command reads it. The rival, a JSON output, adds a
 second form of the same lines, which, the session assumed, no reader asks for.
 
+**Relies on:**
+
+- `design@knowledge-architect@printed-output-internal-unless-named`
+
 ## The old head
 
 ### Every rewrite keeps the old head in a backup ref before it moves the branch `##old-head-kept`
@@ -643,6 +660,7 @@ changes trees.
 - `design@knowledge-architect@no-operation-loses-content`
 - `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`
 - `design@history@a-holder-reaches-the-commits-through-no-backup-ref`
+- `design@history@another-backup-ref-holds-nothing`
 
 ### A holder of a backup ref's commits is a ref or a worktree's HEAD followed to the end of its chain, one ending under the backup prefix holding nothing, and no HEAD of a worktree git marks prunable is one `##a-holder-reaches-the-commits-through-no-backup-ref`
 

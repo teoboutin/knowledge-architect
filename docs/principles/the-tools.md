@@ -180,6 +180,11 @@ work that reconciles the two.
 
 - `*`
 
+**Relies on:**
+
+- `design@check@owned-namespace-check`
+- `principle@safe-fix-definition`
+
 ### A project-relative path that a tool prints is spelled with `/` on every system `##printed-paths-with-slashes`
 
 A project-relative path that a tool of knowledge-architect prints, or writes in a repair it
@@ -382,3 +387,4 @@ conditions differ per Component and bound code.
 - `principle@workflow-designed-within-expectations`
 - `principle@no-system-a-target-project-uses-is-excluded`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@agent-skills@no-security-axis`

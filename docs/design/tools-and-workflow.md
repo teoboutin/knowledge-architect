@@ -33,6 +33,7 @@ path, and a finding's text can hold `\` as a character of its own.
 **Relies on:**
 
 - `principle@printed-paths-with-slashes`
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
 
 ### An ask the checker does not check is read at adoption and at the pin move that adds it, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
 

@@ -101,6 +101,10 @@ rest keeps the reason of `principle@exit-code-ladder`, which binds the commands 
 caller told "never ran" from "ran". 1 means something else than the ladder's negative answer,
 because no answer about a subject is the tool's to give.
 
+**Relies on:**
+
+- `principle@exit-code-ladder`
+
 ### A build failure of the mutant is told apart from a catch only by a probe the caller names `##build-probe-separates-unbuildable`
 
 A mutant that does not compile makes the command fail for a reason that is no test noticing. With

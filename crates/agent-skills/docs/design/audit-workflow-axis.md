@@ -39,6 +39,10 @@ finding on it is recorded is `design@agent-skills@committed-audit-report`. The r
 reading it, loses: an edit made outside any branch would then have no reader. The measurement above counts it in a checkout that holds it:
 `{ git ls-files CLAUDE.md .claude; ls CLAUDE.local.md; } | grep -v open-issues | xargs wc -w`.
 
+**Relies on:**
+
+- `design@agent-skills@local-file-one-per-main-checkout`
+
 ### Every auditor of the agentic-workflow axis reads the whole corpus through one lens, each lens dispatched at least once, with no calibration sample `##workflow-axis-lenses`
 
 A lens is one task: what an auditor looks for. The lenses built are L1 contradiction, L2 activity
@@ -121,6 +125,8 @@ The designs this decision did not keep: `rejected@agent-skills@workflow-corpus-s
 
 - `design@agent-skills@capabilities-not-structure`
 - `design@agent-skills@admission-rules-home`
+- `design@agent-skills@root-cause-repair`
+- `design@agent-skills@statement-names-an-act`
 
 ### The agentic-workflow axis admits a finding only when a reading confirms it, and a gap that only predicts what an agent would do leads to no edit `##workflow-axis-finding-standard`
 
@@ -289,6 +295,7 @@ The designs this decision did not keep: `rejected@agent-skills@one-repair-per-fi
 **Relies on:**
 
 - `design@agent-skills@capabilities-not-structure`
+- `design@agent-skills@one-skill-per-activity`
 
 ### A cost one session met is weighed against every other occasion an instruction serves before the instruction is removed or narrowed `##one-session-cost-weighed-before-removal`
 
@@ -324,6 +331,10 @@ makes an instruction's intent clearer adds words and no instruction, and would n
 decides nothing by; and the words a change adds are known only once the edit is written, where the
 instructions it adds are countable from its proposal.
 
+**Relies on:**
+
+- `design@agent-skills@change-shaped-at-the-scale-of-its-texts`
+
 ### An audit's pass waits for the owner's word on its net growth of instructions, and no other activity holds its changes for that word `##audit-net-growth`
 
 In a project audit, the owner rules on the net growth that
@@ -339,6 +350,11 @@ axis's first passes, whose repairs turned most findings into added rules that th
 interacting, per `design@agent-skills@root-cause-repair`.
 
 The design this decision did not keep: `rejected@agent-skills@unbounded-repair-growth`.
+
+**Relies on:**
+
+- `design@agent-skills@admission-standard-routes-no-outcome`
+- `design@agent-skills@instruction-count-reported-to-the-owner`
 
 ### A step of the run reads each repair proposal's new text for contradictions and two readings before the session reads it `##repair-proposals-audited`
 

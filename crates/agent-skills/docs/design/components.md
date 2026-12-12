@@ -49,6 +49,8 @@ decision: whether a Component exists is a decision about how the project is buil
 **Relies on:**
 
 - `design@agent-skills@one-skill-per-activity`
+- `design@agent-skills@context-cost-of-agent-text`
+- `design@agent-skills@shared-text-fragment`
 
 ### The default criteria of a Component are guidelines, corrected by use, that a Component departing from one does not fail on that alone `##component-criteria-are-guidelines`
 
@@ -63,6 +65,10 @@ per `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`, and
 per `goal@the-workflow-improves-through-real-use`. The nearest rival, a rule of
 splitting each Component must meet, fixes before any use what the goal leaves to a direction, and
 leaves a session whose project the rule fits badly no move but to break it.
+
+**Relies on:**
+
+- `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`
 
 ### A second reason to change alone is no ground for a Component; code that takes decisions of its own is cut out on a domain its holder's purpose does not cover, on a use by another Component that needs nothing else of the holder, or on a dependency it must not have `##component-cut-grounds`
 
@@ -109,6 +115,7 @@ Component cut out on none of them argues why at its head, under
 - `design@agent-skills@component-criteria-are-guidelines`
 - `design@agent-skills@component-crate-mapping`
 - `design@knowledge-architect@cargo-reader-crate`
+- `design@knowledge-architect@a-copy-of-the-writer-per-crate`
 
 ### The head that argues a Component's existence reasons over each default criterion and over the signals against a split, whether it follows or departs from each `##component-head-reasons-over-each-criterion`
 
@@ -201,6 +208,10 @@ against the changes of the history alone, lost on its first use in real use: the
 applied it counted past commits only, and kept in one Component two parts that the goals predicted
 would change apart, as new consumers of one part needing nothing of the other.
 
+**Relies on:**
+
+- `design@agent-skills@component-cut-grounds`
+
 ### Where several Components contribute commands to one binary, the binary and its interface sit in a crate above them `##top-level-binary-crate`
 
 That crate parses the arguments, applies the checks that can be made while parsing, and calls the logic the Components
@@ -263,6 +274,11 @@ The rivals lost:
   intermediate Component, holding no Rust code, excludes; and every dependency of one nested Component reaches every consumer of the
   crate. An intermediate
   Component without Rust code over it, which no goal ranks: the owner's ranking.
+
+**Relies on:**
+
+- `design@agent-skills@component-crate-mapping`
+- `design@agent-skills@dependency-decision-home`
 
 ### The installed text states no occasion on which an intermediate Component is created `##no-installed-rule-on-when-an-intermediate-component-exists`
 
@@ -356,6 +372,10 @@ The rivals lost:
   constraint crossing Components kept in one place, where the project's whole dependency constraints
   can be read, above a smaller root, which no goal ranks.
 
+**Relies on:**
+
+- `design@agent-skills@principle-standard`
+
 ### A shared test Component depends on the Components it tests, never the reverse, and holds the integrated tests that cross them, whose fixtures no unit test of a tested Component uses `##shared-test-component`
 
 The skill offers it as a shape, not a rule: a Component that holds the integrated tests crossing
@@ -377,3 +397,7 @@ the fixtures out of every unit test is what makes the shape reachable.
 Its nearest rival, a dev-dependency from A back onto B, is admitted by Cargo and fails in A's unit
 tests, which link two copies of A whose types do not match, as the same grounding file reads in the
 Cargo Book and measures. Helpers behind a feature of A serve A's own tests and no test that needs B.
+
+**Relies on:**
+
+- `principle@integrated-test-through-public-api`

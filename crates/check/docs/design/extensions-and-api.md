@@ -101,6 +101,10 @@ of the run comparable with the walk and the parse reopens caching the scan insid
 **An extension cannot add a kind to the entity table.** A reference kind is `check`'s, so an extension's
 subject cannot be cited as `<kind>@<anchor>@<id>`. Nothing needs that today.
 
+**Relies on:**
+
+- `design@check@model-then-checks`
+
 ### `check`'s role modules publish what an intended consumer meets through `cli` and `testing`, and what a dependent of this project needs, and nothing for `check`'s own tests `##the-facade-publishes-what-a-consumer-needs`
 
 `check` is internal, per `design@knowledge-architect@this-repository-s-consumer-interface`, and its
@@ -154,6 +158,7 @@ where a unit-test module inside the crate reaches the item with no feature.
 
 - `principle@integrated-test-through-public-api`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
+- `design@check@declared-command`
 
 ### What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `##inputs-are-gathered`
 
@@ -169,6 +174,10 @@ over an incomplete model), and an extension's tests all build on it. `check --st
 change inside the gathering that reads it. A test that wants an input to differ from the tree's makes that state in a copy of a mock project.
 
 The design this decision did not keep: `rejected@check@inputs-struct-literal`.
+
+**Relies on:**
+
+- `design@knowledge-architect@ne-minimal`
 
 ### A hook added to `Extension` or `Prepared` has a default body only when doing nothing is a correct answer `##trait-defaults`
 

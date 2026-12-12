@@ -102,6 +102,10 @@ as `design@check@generated-text-compared-without-line-endings` reads a generated
 whose message gives the expected text whole. `check --fix` writes no byte of a crate's changelog,
 which is hand-written, per `principle@safe-fix-definition` and `design@check@fix-scope`.
 
+**Relies on:**
+
+- `principle@safe-fix-definition`
+
 ### The preamble links the assembled changelog only by the URL `[changelog] assembled-url` declares, never by one built from a package's `repository` `##preamble-links-only-the-declared-url`
 
 Where `[changelog] assembled-url` is set, the preamble gives it as the link to the assembled

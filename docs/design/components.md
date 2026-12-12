@@ -245,6 +245,7 @@ this crate alone.
 **Relies on:**
 
 - `design@knowledge-architect@checker-asks-git-through-the-crate`
+- `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
 
 ### Cargo is read by a crate of its own rather than by a module of the model `##cargo-reader-crate`
 
@@ -432,6 +433,7 @@ of tasks, not one purpose. The pool's logic in `check`,
 
 - `design@knowledge-architect@one-program-for-the-tools`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@worktree-pool@pool-depends-on-git-alone`
 
 ### The pool's crate is `worktree-pool` and its command `klarch worktree` `##worktree-pool-and-klarch-worktree-names`
 
@@ -491,6 +493,9 @@ branch's blobs in a crate whose purpose head covers another domain.
 
 - `design@knowledge-architect@one-program-for-the-tools`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@check@check-publishes-the-generated-files-of-a-commit`
+- `design@check@installed-binary-version-check`
+- `design@knowledge-architect@query-crate`
 
 ### Creating a project, or a Component in one, is a crate of its own, above the checks `##create-crate`
 
@@ -634,6 +639,11 @@ dev-dependencies included; a split of the published harness from the unshipped t
 tests depend on the harness, a dependency between the parts, for two parts that change together when
 the means of running over a project changes.
 
+**Relies on:**
+
+- `design@knowledge-architect@mock-projects-in-one-crate`
+- `design@knowledge-architect@no-crate-depends-on-testing`
+
 ### No crate of the workspace depends on `testing`, a dev-dependency included `##no-crate-depends-on-testing`
 
 `path@testing@tests/dependency_rules.rs` holds that no crate of the workspace names `knowledge-architect-testing`.
@@ -690,6 +700,11 @@ domain that cannot hold it, as `design@check@fix-with-staged` is, and `cli`'s de
 reach it without clap, with exit 2 before any work, as `principle@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
 the declaration and the conversion each, so a drift between them fails one.
 
+**Relies on:**
+
+- `design@cli@command-parsing-home`
+- `principle@a-refusal-by-arguments-writes-nothing`
+
 ### A check the value alone decides is made by the declaration while parsing, unless the value names something in the project or is what the command is asked about `##a-value-alone-is-checked-while-parsing`
 
 **A check that needs the value alone is made by the declaration, while parsing**, as
@@ -698,6 +713,10 @@ argument takes, a regular expression an argument takes, the form of the name of 
 value is valid in the project is the tool's to answer, since finding out may take the tool's own logic; so is a value
 that names something in the project, or that the command is asked about, whatever its form. A rule the tool's own type
 holds stays in the tool's crate: the declaration spells it, as a value parser that calls the rule does.
+
+**Relies on:**
+
+- `design@agent-skills@top-level-binary-crate`
 
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
@@ -953,3 +972,7 @@ could have to move again at that split, where the include follows the file.
 The costs: each file's tests also run in the maintenance tool's test binary, and each include allows dead
 code, since each uses part of the file. The crate's own test build allows none, so an item that no unit
 uses still warns there.
+
+**Relies on:**
+
+- `design@knowledge-architect@api-facade`

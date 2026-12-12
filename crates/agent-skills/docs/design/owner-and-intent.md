@@ -347,6 +347,7 @@ The design this decision did not keep: `rejected@agent-skills@owner-words-quoted
 - `design@agent-skills@only-underivable-premise-attributed`
 - `design@agent-skills@committed-transcript`
 - `principle@plain-text-is-no-repair`
+- `design@agent-skills@attribution-keeps-the-hedges-and-is-checked`
 
 ### An attribution of the owner keeps the scope and the hedges of the owner's words, checked against the question they answered as a quotation is `##attribution-keeps-the-hedges-and-is-checked`
 

@@ -169,6 +169,10 @@ and, in each crate the ask does not cover, a table of its own without them and w
 `workspace = true`, the shape `design@knowledge-architect@doc-lints-table` weighs for `xtask`, with the costs it names
 there borne in each such crate.
 
+**Relies on:**
+
+- `design@knowledge-architect@doc-lints-table`
+
 ### A test tells a finding's text, or a cause's, by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
 
 A test that reads the texts a variant of a finding renders, per
@@ -197,6 +201,10 @@ repair's meaning while keeping the fragment, which only the golden test fails on
 a cause's words whole as interface would reopen that choice. The choice stands under
 `design@knowledge-architect@printed-output-internal-unless-named`, which names no word of a finding,
 a cause's included: a fragment test holds a fragment and leaves the other words free to change.
+
+**Relies on:**
+
+- `design@knowledge-architect@printed-output-internal-unless-named`
 
 ### A test holds its scratch directory in a guard, so a run that ends, passing or failing, leaves nothing in the temporary directory `##scratch-removed-by-a-guard`
 

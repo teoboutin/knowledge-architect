@@ -119,6 +119,10 @@ prepared for it and no check runs over it, because nobody reads its verdict. The
 because two trees can refuse one reference for different reasons and comparing the words whole
 would let a reference that resolves in neither pass.
 
+**Relies on:**
+
+- `design@check@unanchored-path-first-segment-here`
+
 ### `check` reads no range of history `##check-reads-no-range-of-history`
 
 A message is not a file of the tree, and a check whose verdict moved with the branch's history would be a check nobody could reproduce from a checkout:

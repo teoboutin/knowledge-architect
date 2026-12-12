@@ -67,6 +67,8 @@ deletions lets the owner read one group at a time rather than one entry at a tim
 - `design@agent-skills@tripwire-admission-test`
 - `design@agent-skills@session-removes-an-excluded-tripwire`
 - `design@agent-skills@doubt-keeps-the-cause`
+- `design@agent-skills@design-record-axis-dispatch`
+- `design@agent-skills@tripwire-horizon`
 
 ### The design-record axis is dispatched in bounded groups calibrated on a shared sample `##design-record-axis-dispatch`
 

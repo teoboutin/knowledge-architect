@@ -135,6 +135,10 @@ it runs the install. A project meets this only when it moves its pin, since ever
 checker exactly, per `design@agent-skills@exact-pin`. A skill change as a patch
 over a minor, which no goal ranks: the owner's ranking.
 
+**Relies on:**
+
+- `design@agent-skills@exact-pin`
+
 ### Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `##zero-x-minor-takes-the-second-number`
 
 Under 0.x, Cargo has two positions: a requirement "0.3" accepts 0.3.2 and refuses 0.4, as the
@@ -324,6 +328,7 @@ changelogs; the release's review reads each entry, per
 - `design@check@citation-free-paths`
 - `design@knowledge-architect@changelog-section-fixed-at-release`
 - `design@agent-skills@a-reference-claims-a-revisit`
+- `design@model@assembled-file-not-overwritten`
 
 ### The branch that makes a change writes its changelog entries `##the-branch-writes-its-changelog-entries`
 
@@ -520,6 +525,10 @@ under which the owner decides every action that cannot be undone, does not rank 
 push over the permission rule: the session ranked a rule whose effect on the auto mode's refusal is
 not established above the owner's two commands at a release that adds no crate, which no goal
 ranks.
+
+**Relies on:**
+
+- `design@knowledge-architect@owner-word-mechanism`
 
 ### A new crate's trusted publisher is confirmed by the owner, and checked by the session against the crate's `trustpub_only` `##owner-confirms-the-trusted-publisher`
 

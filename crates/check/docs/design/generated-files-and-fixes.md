@@ -77,6 +77,7 @@ and maps a path between the repository's top level and a project below it. Why t
 - `design@check@one-list-of-generated-files`
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `design@model@assembled-file-not-overwritten`
+- `design@history@generated-files-regenerated-through-a-hook`
 
 ### `index` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
 
@@ -187,12 +188,20 @@ the unstaged changes touch no input of a generated file and the fix is correct f
 which blocks the edit-then-`--fix` loop for nothing. A printed note in place of the refusal loses: a
 line in a long report is missed where an exit code is not.
 
+**Relies on:**
+
+- `design@model@a-failed-parse-is-loud`
+
 ### `check`'s mode holds one of `--fix` and `--staged`, so the command has no value that asks both `##fix-with-staged`
 
 `CheckMode` holds one of the two, so the rule is the domain's type, and `cli`'s `conflicts_with` spells it while parsing,
 per `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. `--fix` repairs the working tree. Combining them would tie every fix to a write
 into git's index, and more kinds of quick fix may come that such a tie might not suit; the owner
 reported judging that argument not definitive.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`
 
 ### A fix removes every unshipped file the check reports in the installer's namespace, whoever put it there `##a-fix-counts-the-installer-s-namespace-whole`
 

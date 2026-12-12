@@ -71,6 +71,7 @@ The design this decision did not keep: `rejected@check@entry-reachable-by-citing
 **Relies on:**
 
 - `design@agent-skills@rejected-citation-direction`
+- `design@agent-skills@principle-standard`
 
 ### A register instance's own options sit beside it, in `register.toml` `##instance-options-beside-the-instance`
 

@@ -40,6 +40,10 @@ The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
 `rejected@check@unit-tests-moved-under-tests`, `rejected@check@literals-as-data-in-every-crate` and
 `rejected@check@no-string-literal-read`.
 
+**Relies on:**
+
+- `design@model@at-span-candidate-rule`
+
 ### The directories of the checker's own source are compiled in, never declared `##checker-directories-are-compiled-in`
 
 The walk reads every string literal under these directories as data, per

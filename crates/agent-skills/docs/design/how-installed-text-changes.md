@@ -209,6 +209,8 @@ The design this decision did not keep: `rejected@agent-skills@separate-expectati
 **Relies on:**
 
 - `principle@workflow-designed-within-expectations`
+- `design@agent-skills@no-two-installed-instructions-contradict`
+- `design@agent-skills@shared-text-fragment`
 
 ### No two installed instructions that meet at one moment leave a session without a move that obeys both, and each says what it requires plainly enough to follow `##no-two-installed-instructions-contradict`
 
@@ -276,6 +278,10 @@ such as a tool's behaviour a command relies on. A duplicate fails only while its
 finding names the copy that stays, the one in the section whose subject it is, or the primer's
 across the primer and the root `CLAUDE.md`: two passes that each delete the copy they flagged would
 otherwise delete both.
+
+**Relies on:**
+
+- `design@agent-skills@capabilities-not-structure`
 
 ### Every change to agent-facing text is shaped at the scale of the texts it touches, not of its diff `##change-shaped-at-the-scale-of-its-texts`
 
@@ -362,6 +368,12 @@ them, and the count is taken again, per term, by counting the files that
 `grep -liw -- '<term>' knowledge-architect/PRIMER.md skills/knowledge-architect-*/SKILL.md agents/knowledge-architect-*.md workflows/knowledge-architect-*.js`
 lists, run in the agent configuration's directory.
 
+**Relies on:**
+
+- `design@agent-skills@no-two-installed-instructions-contradict`
+- `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@statement-names-an-act`
+
 ### Every rule on what enters agent-facing text and how a change to it is shaped lives in one section of the agent-configuration skill `##admission-rules-home`
 
 `skill@knowledge-architect-agent-configuration@admission-standard` holds the need test of
@@ -408,6 +420,7 @@ The design this decision did not keep: `rejected@agent-skills@admission-standard
 
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@one-skill-per-activity`
+- `principle@reviews-judge-by-the-writer-s-criteria`
 
 ### The admission standard states what each outcome is, and leaves who decides it to the text of each activity that applies it `##admission-standard-routes-no-outcome`
 

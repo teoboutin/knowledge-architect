@@ -132,6 +132,7 @@ instances of.
 
 - `design@agent-skills@record-searched-before-the-work`
 - `design@agent-skills@premortem-as-watch-points`
+- `design@agent-skills@search-reads-a-selection`
 
 ### A slip caught before the merge is no finding of a retrospective, and is named only in the answer on caught slips, unless another text makes it a finding `##caught-slip-is-no-finding`
 
@@ -319,6 +320,10 @@ hosts too, so each is written once, hosts the expectations fragment as the retro
 `design@agent-skills@expectation-set-bounds-scope`, and points to the retrospective's form for citing
 a finding; `design@agent-skills@one-skill-per-activity` admits it, since an agent reads another skill only at a step that points to it. A project adds to the intake through a skill
 of its own, per `design@agent-skills@overlay-by-separate-skills`.
+
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`
 
 ### A project's intake analyses only its own retrospective file `##intake-takes-the-project-file`
 

@@ -43,6 +43,10 @@ ignored target is not refused, `rejected@model@escape-refused-on-an-ignored-targ
 ignore rules cover foreign spellings too. That the clause at the definition suffices is the premise
 `tripwire@model@an-ignored-escape-passes-review` watches.
 
+**Relies on:**
+
+- `design@model@ignored-targets-are-not-asserted`
+
 ### A file of another project is written at the escape anchor with that project's name as its first segment, `path@elsewhere@<project>/<path>` `##foreign-file-names-its-project`
 
 **A file of another project is written with that project's name as its first segment**, as
@@ -57,6 +61,7 @@ what removing the backticks costs, and that move is refused as a repair by
 **Relies on:**
 
 - `design@model@escape-anchor-elsewhere`
+- `principle@plain-text-is-no-repair`
 
 ### The generic anchor `*` names every component's own copy, of a path under `path` and of a register's home under `register` `##generic-anchor-names-every-component-copy`
 

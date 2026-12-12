@@ -127,6 +127,10 @@ one grammar, the same in every project, with a global namespace naming no anchor
 
 The design this decision did not keep: `rejected@model@section-kind`.
 
+**Relies on:**
+
+- `design@model@kind-names-refused-as-anchors`
+
 ### A register that the project's root alone carries is cited with no anchor `##root-register-reference-has-no-anchor`
 
 A register the project's root alone carries, by a rule compiled into the tool that no declaration

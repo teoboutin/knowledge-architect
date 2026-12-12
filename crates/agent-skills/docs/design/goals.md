@@ -67,6 +67,10 @@ reading that a decision needs is stated by the head that derives a constraint fr
 it is argued. The example stays on the owner's report, unsure, that such clauses make the intent
 clearer to a later reader of the goal, which holds of a direction and not of a bound.
 
+**Relies on:**
+
+- `design@agent-skills@goal-one-meaning-any-breadth`
+
 ### Goals change only through the goal-setting skill `##goals-change-through-goal-setting`
 
 The goal-setting skill runs at setup, when the owner states, rewords or abandons
@@ -161,6 +165,10 @@ rule 5.
 The rival, a goal as what the owner holds against an argument on cost, needs a ruling of the owner
 on each statement to tell a goal from a decision; the purpose test needs none. The owner reported
 not being fully in favour of it, and being uncertain that it was the right answer.
+
+**Relies on:**
+
+- `design@agent-skills@heads-stand-on-argument`
 
 ### A goal keeps its meaning in the project emptied of its design and its code, and states an outcome, not a mechanism `##goal-outcome-survives-empty-skeleton`
 
@@ -262,6 +270,7 @@ the commit "[agent-skills] A goal default answers a case by its layer alone, rul
 
 - `design@agent-skills@requires-admits-rules-out`
 - `design@agent-skills@goal-one-meaning-any-breadth`
+- `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
 
 ### A goal holds one intent, and two goals may share an aspect `##goal-holds-one-intent`
 
@@ -505,6 +514,8 @@ wrong and missed when the owner read the drafts.
 - `design@agent-skills@goals-home-at-the-root-only`
 - `design@agent-skills@what-shows-a-goal-met-is-design`
 - `design@agent-skills@goal-one-meaning-any-breadth`
+- `design@agent-skills@heads-stand-on-argument`
+- `design@agent-skills@ruling-read-by-its-direction`
 
 ### A goal review stops at its first round, from the second on, with no blocking finding left on the wording the previous round read `##goal-review-stops-on-old-wording`
 
@@ -655,6 +666,7 @@ them, which that step does; the same judgement weighs against the rival. The des
 
 - `design@agent-skills@consumer-interface-recorded-in-heads`
 - `design@agent-skills@audit-triggers`
+- `design@agent-skills@behaviour-additions-need-real-use`
 
 ### The review of the whole goal set runs in rounds the owner answers, over a record committed in docs/goal-reviews/ `##whole-set-rounds`
 
@@ -749,3 +761,4 @@ resolves, per `design@agent-skills@no-two-installed-instructions-contradict`. It
 - `design@agent-skills@goal-batch-ruled-in-the-tree`
 - `design@agent-skills@whole-set-rounds`
 - `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`
+- `design@agent-skills@goals-axis-in-the-review-before-a-merge`

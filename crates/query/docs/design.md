@@ -49,6 +49,10 @@ it describes. The primer names it, so every installing project's sessions learn 
 it. It runs no phase, as `show`, `issues` and `tripwires` run none, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
 
+**Relies on:**
+
+- `principle@one-question-one-command`
+
 ### `id` answers whether an id is free with every entity the table defines under it, of every kind and every anchor, and leaves to its reader which collision matters `##id-lookup-command`
 
 `klarch id <id>...` prints, for each argument in order, `free` where the entity table defines
@@ -274,6 +278,10 @@ the 677 entries, since 159 heads cite one another in one cycle. The counts were 
 `klarch model`, which the message of the commit "[review] Repairs of the transcript review of one search of the whole record, with the scripts of its measurements" holds. The design this decision did not keep:
 `rejected@query@goal-rooted-clusters`.
 
+**Relies on:**
+
+- `design@agent-skills@a-reference-claims-a-revisit`
+
 ### An entry that an entry an agent grades cites, and that another agent grades, is given to that agent whole, read only `##context-entries-given-whole`
 
 Every head, entry of a declared register or `rejected` entry that an entry an agent grades cites,
@@ -406,6 +414,10 @@ disagree on a report: a report `--check` passes gives no finding under `--verify
 since `--verify` first removes, then writes, the outputs of the directory every agent of the list
 shares; `--verify <dir> --agent <n>`, the other rival, judges the same and makes the agent build two
 arguments from the one path it holds.
+
+**Relies on:**
+
+- `design@query@worklist-writes-and-verifies-the-reports`
 
 ### `worklist --since` marks the entries whose file changed since a commit, and filters none `##since-marks-changed-entries`
 
@@ -653,6 +665,10 @@ crates a project depends on beside it:
 `path@cli@Cargo.toml` depends on neither `knowledge-architect-gates` nor
 `knowledge-architect-mutate`.
 
+**Relies on:**
+
+- `design@agent-skills@xtask-pins-checker`
+
 ### `changelog` prints the versions above `--from` up to `--to` included, and every one above `--from` where `--to` is absent `##changelog-range-excludes-the-old-pin`
 
 `--from` is the version a pin move leaves, whose entries the project has already acted on, so the
@@ -692,6 +708,10 @@ one may be a version heading the parse did not take, whose entries then sit in t
 it, outside a range bounded by `--to`; an entry with no place outside the range is not, since
 nothing of its section is printed.
 
+**Relies on:**
+
+- `principle@exit-code-ladder`
+
 ### `changelog` runs `cargo metadata` under `--locked` and `--offline`, so a run writes nothing of the project and reaches no network `##changelog-runs-cargo-locked-and-offline`
 
 The command runs `cargo metadata --format-version 1 --locked --offline`, and Cargo's failure is a
@@ -713,3 +733,7 @@ could-not-run, per `principle@exit-code-ladder`. Measured, as
 `path@cargo-reader@docs/grounding/cargo-metadata.md` records: run in a directory with no
 `Cargo.toml` inside a package, `cargo metadata` reads the enclosing package's graph, which would
 print the changelogs of another project's dependencies with exit 0.
+
+**Relies on:**
+
+- `principle@exit-code-ladder`

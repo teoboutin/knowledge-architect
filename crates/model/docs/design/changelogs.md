@@ -54,6 +54,10 @@ The nearest rival, a category heading in each crate's file, loses because a crat
 entries would carry three headings, and a category that one crate alone uses
 would exist in one file, as Workflow would in this repository.
 
+**Relies on:**
+
+- `principle@nothing-of-a-project-is-compiled-in`
+
 ### A version heading names a release version: three numbers with no leading zero, no pre-release and no build metadata `##changelog-version-is-a-release-version`
 
 The `<version>` of a version heading, per `design@model@changelog-entry-categories`, is three
@@ -68,6 +72,10 @@ heading carrying it names no release the check could order apart from the same v
 While such a line stands the writers refuse, per `design@model@assembled-file-not-overwritten`, so
 no entry is lost. The nearest rival, any version
 Cargo accepts, would hand the bump check a version it cannot judge.
+
+**Relies on:**
+
+- `design@model@assembled-file-not-overwritten`
 
 ### A crate's changelog holds a section only for a version with an entry in that crate `##absent-version-section`
 
@@ -114,6 +122,7 @@ a run that loops, a write into the install's files, or a hand-written changelog 
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@check@owned-namespace-check`
 
 ### Every `[changelog]` value a preamble writes is refused where it holds a line break `##preamble-values-hold-no-line-break`
 
