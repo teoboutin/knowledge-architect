@@ -70,7 +70,8 @@ it.
 %% owner is wider than each of them. The defect it prevents is a reach the owner never saw. Cases:
 %% rootpoint's "every feature the editor has", which ruled out presenter mode, saving and the text
 %% protocol; "one human-readable text file", which ruled out assets beside it; "no language is
-%% involved", which ruled out the text protocol.
+%% involved", which ruled out the text protocol. The rule is argued in
+%% `design@agent-skills@goal-reach-is-what-the-owner-ruled-knowingly`.
 4. **It requires nothing, and rules out nothing, the owner has not required or ruled out
    knowingly.** Where it generalises the owner's statements, what the generalisation requires and
    rules out is shown to the owner before the ruling. What it admits needs no ruling.

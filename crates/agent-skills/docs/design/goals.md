@@ -87,7 +87,8 @@ layers and as a direction, and holds eight numbered rules, each argued in a head
 - rule 2, `design@agent-skills@goal-outcome-survives-empty-skeleton`, and its reading of a kind of
   interface, `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`;
 - rule 3, `design@agent-skills@goal-one-meaning-any-breadth`;
-- rules 4 and 6 and the layers, `design@agent-skills@requires-admits-rules-out`, with rule 6's
+- rule 4, `design@agent-skills@goal-reach-is-what-the-owner-ruled-knowingly`;
+- rule 6 and the layers, `design@agent-skills@requires-admits-rules-out`, with rule 6's
   ranking, `design@agent-skills@ranking-only-where-no-state-meets-both`;
 - rule 5, `design@agent-skills@goal-holds-one-intent`;
 - rule 7, `design@agent-skills@what-shows-a-goal-met-is-design`;
@@ -231,17 +232,29 @@ per `design@agent-skills@a-goal-reading-is-reported`.
 
 ### A goal is read in three layers, and only one goal ruling out what another requires is a contradiction `##requires-admits-rules-out`
 
-A goal is read as what it requires, what it admits and what it rules out. Rule 4: a goal requires
-nothing and rules out nothing the owner has not required or ruled out knowingly, and what it admits
-needs no ruling. Rule 6: a goal that rules out what another requires contradicts it; one that rules
-out what another only admits does not, and the exclusion holds; where two purposes compete, a
-ranking says which comes first, per `design@agent-skills@ranking-only-where-no-state-meets-both`. The owner argued that admitting is not requiring: a goal
+A goal is read as what it requires, what it admits and what it rules out. What it admits, it
+neither asks for nor forbids. Rule 6: a goal that rules out what another requires contradicts it;
+one that rules out what another only admits does not, and the exclusion holds; where two purposes
+compete, a ranking says which comes first, per
+`design@agent-skills@ranking-only-where-no-state-meets-both`. Admitting is not requiring: a goal
 that rules out what another only admits leaves a state that meets both, which rule 6's sentence "No
 state of the project meets one goal only by failing another" already held. The rival, two layers,
 read an admitted case as a requirement, as an issue of the mutate Component read a goal that admits
-a mutation of several files as unmet. Rule 4 allows the distillation goal-setting is for, a goal
-wider than each statement it is drawn from: the defect it prevents is a reach the owner never saw,
-so the rival "no wider than the owner's statement" forbids what the skill exists to do.
+a mutation of several files as unmet.
+
+### A goal's reach is bounded by what the owner required or ruled out knowingly, not by the statements it is drawn from `##goal-reach-is-what-the-owner-ruled-knowingly`
+
+Rule 4 of the goal standard: a goal requires nothing and rules out nothing the owner has not
+required or ruled out knowingly, and what it admits, in the layers of
+`design@agent-skills@requires-admits-rules-out`, needs no ruling. Where a goal generalises the
+owner's statements, what the generalisation requires and rules out is shown to the owner before the
+ruling. The rule allows the distillation goal-setting is for, a goal wider than each statement it is
+drawn from: the defect it prevents is a reach the owner never saw, so the rival "no wider than the
+owner's statement" forbids what the skill exists to do.
+
+**Relies on:**
+
+- `design@agent-skills@requires-admits-rules-out`
 
 ### Two purposes are ranked by a goal only where no state of the project meets both, always or under a condition `##ranking-only-where-no-state-meets-both`
 
