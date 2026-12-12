@@ -16,7 +16,7 @@ ways, and one harvest applied it both ways.
 ### What
 
 - The section: "**Most designs not kept earn no entry.**"; test 1, "it would change an interface
-  others consume, as entry test 1 of `primer@design-heads` defines it"; and, after the tests, "Test
+  others consume, as entry test 1 of `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it"; and, after the tests, "Test
   3 is the load-bearing one. … What decides an entry is whether the refutation can be derived again
   inside that round", which can be read to bind every test or test 3 alone.
 - `design@agent-skills@losing-alternatives-filter` lists test 1 as standing alone and argues only

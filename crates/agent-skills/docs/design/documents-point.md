@@ -126,7 +126,7 @@ or is still to create is in the same case, named by its bare name in
 backticks, which `design@check@backticked-bare-id` leaves silent while the tree does not hold
 it. A record of a deliberation is where the deliberation is kept: a plan document
 or a commit message, per `skill@knowledge-architect-decision-recording@three-homes`, and a committed
-file that leaves once its outcomes are carried out, per `primer@design-heads`. The exception
+file that leaves once its outcomes are carried out, per `skill@knowledge-architect-decision-recording@head-shape`. The exception
 for an entry the work removes or is still to create rests on this: for such an entry the
 checker has nothing left to check, and what the principle refuses is avoiding the check on a live
 entry, which leaves dangling references and makes grounding less efficient. A renamed entry's old

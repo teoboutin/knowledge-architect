@@ -42,7 +42,8 @@ it.
      decisions, never for one.
 
    Any other statement is design, whoever makes it: it is a decision, argued against its rivals,
-   and what the owner brings to it lands as `primer@design-heads` says. A statement about one part
+   and what the owner brings to it lands as
+   `skill@knowledge-architect-decision-recording@head-shape` says. A statement about one part
    of the project is design too, since the part exists by a design choice: a Component's purpose is
    the statement of the design head that argues its existence.
 2. **It states an outcome the owner intends, which keeps its meaning in the project emptied of its
@@ -55,7 +56,8 @@ it.
    command line, a library API or a check, is an outcome only where it passes the purpose test of
    rule 1, and the drafter asks the owner where the statements do not say. Its exact form, a
    command's name, a flag or a signature, is a decision, which earns a design head where it is part
-   of the project's consumer interface, as entry test 1 of `primer@design-heads` defines it. The
+   of the project's consumer interface, as entry test 1 of
+   `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it. The
    argument that a design follows from a goal goes in that design's head, which cites it.
 3. **It states one direction.** Every term has one meaning in the project; a word the project
    already uses in another sense is defined or replaced. A goal reads two ways when two agents in
@@ -183,8 +185,8 @@ the goal's outcome words: a goal admits that a project's managers remove part of
 without saying how a removal shows. Neither states how the project handles the case, a question of
 by what means that rule 3 leaves to design. What the owner says of that handling, and the session's proposal for it,
 go as leads to the issue entry or the plan document of the work that will design it, opened under
-`skill@knowledge-architect-issue-tracking` where none exists, attributed as `primer@design-heads`
-says.
+`skill@knowledge-architect-issue-tracking` where none exists, attributed as
+`skill@knowledge-architect-issue-tracking@owner-attribution` says.
 
 **A goal's wording proposed in another activity**, a plan's default, a review's repair, an audit's
 item or a goal a design discussion sets, is drafted here as its own item, with its boundary block,
@@ -210,7 +212,8 @@ no plan document schedules the work that would, open a `todo` issue for that wor
   goal prevails until the owner rules; if the ruling changes the goal, it changes through `skill@knowledge-architect-goal-setting@drawing-out-intent`.
 
 The goals of one round of rulings are written in one commit, whose message records each ruling,
-attributed to the owner, as `primer@design-heads` says. A
+attributed to the owner, as
+`skill@knowledge-architect-decision-recording@head-shape` says. A
 goal's removal and the repair of every reference it leaves dangling are one commit, so the commit
 passes the check.
 

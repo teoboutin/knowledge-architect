@@ -182,11 +182,14 @@ written in prose escapes no check: it names history, not the tree.
 
 ### The rules on design heads in one section of the decision-recording skill `##head-rules-in-decision-recording`
 
-`live`. A session reads a head at every grounding and every plan, and nothing loads the skill at
-that moment, so what earns a head and what a head stands on stay in the primer, while every subagent holds the primer in its initial context, which a probe of two
-subagent types measured in one harness. It is kept here because the probe covers one harness, and
-another agent provider may not load the primer.
-
+`live`. The primer's own sections apply the reading of a head's ground at moments where no skill and
+no agent is loaded: `primer@intent-and-claims` at a divergence between a head and the code,
+`primer@question-authority` to tell an argued head from a fork's choice, and
+`primer@owner-word-premise` at a choice at a fork that a new argument ranks. So the weak form and
+what a ground means to a later session stay in the primer, in `primer@reading-heads`. A read-only
+survey of the installed text found those moments, re-taken by a fresh subagent listing, over
+`path@agent-skills@content/` and `path@agent-skills@fragments/`, each instruction that reads, judges
+or attributes against a head with what is loaded at its moment.
 ### The rules on design heads whole in the primer, read again before a head is written or judged `##head-rules-whole-in-primer`
 
 `live`. The primer is read once at the start of a session and can dilute in a long one, and a

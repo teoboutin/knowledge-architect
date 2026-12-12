@@ -99,7 +99,7 @@ At the slice's landing, under `skill@knowledge-architect-decision-recording`:
 
 | what | thread | home | mapping |
 | --- | --- | --- | --- |
-| how `split-by-path` groups the paths of a commit, and where its plan lives, as the slice settles them | `thread@history-commands@taken-in-history-tasks` | a head in the history crate's design home where a test of `primer@design-heads` admits one; otherwise comments and the commit message | none |
+| how `split-by-path` groups the paths of a commit, and where its plan lives, as the slice settles them | `thread@history-commands@taken-in-history-tasks` | a head in the history crate's design home where a test of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits one; otherwise comments and the commit message | none |
 | how `prune-dead-paths` selects a path | `thread@history-commands@taken-in-history-tasks` | as above | none |
 | P6 for this slice | | claim C5, reported in the harvest commit | none |
 | the inventory of tcfd, rule 3 | `thread@history-commands@port-reference` | the harvest commit's message | none |

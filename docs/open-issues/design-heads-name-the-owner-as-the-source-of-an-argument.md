@@ -5,7 +5,7 @@ kind: deferred
 
 ## Summary
 
-`primer@design-heads` says a design head names no one as the source of an argument or of an
+`skill@knowledge-architect-decision-recording@head-shape` says a design head names no one as the source of an argument or of an
 approval, and attributes only a fact, a ranking, a choice among a source's readings or an act a
 goal reserves to the owner. Many heads of this repository still write "the owner argued" or "the
 owner's argument".
@@ -27,14 +27,14 @@ session's proposal, which the owner approved". The review before the merge of th
 the machine-local instruction file its place met it, as an older debt of a head that branch touched.
 
 A `rejected` entry that names the owner as the source of a ruling is the same defect, since
-`primer@design-heads` binds a `rejected` entry as it binds a head:
+`skill@knowledge-architect-decision-recording@head-shape` binds a `rejected` entry as it binds a head:
 `rejected@check@literals-as-data-in-every-crate` gives as its reason "the owner's ruling is that a
 rule cited in another crate's unit test stays checked". The design-record auditor of the branch on
 permanent worktree slots met it, outside the heads that branch touched.
 
 Two more instances, older than that branch, which its harvest met:
 
-- an issue entry, which `primer@design-heads` binds as it binds a head:
+- an issue entry, which `skill@knowledge-architect-decision-recording@head-shape` binds as it binds a head:
   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` says "The
   session's choice to keep the printing, which the owner approved", an approval named in an entry;
 - `design@testing@test-files-outside-the-walk` says "On the owner's word to take the easiest shape
@@ -47,7 +47,7 @@ Two more instances, older than that branch, which its harvest met:
   reported" and a choice at a fork in the weak form; the spec axis of the review before the merge
   of the branch on permanent worktree slots met it.
 
-Two more instances quote the owner's words, which `primer@design-heads` admits in no design head,
+Two more instances quote the owner's words, which `skill@knowledge-architect-decision-recording@head-shape` admits in no design head,
 `rejected` entry or tripwire, and in an issue entry only where marked as quoted on the owner's request; the design-record
 auditor of the slice "the rule in the installed text" of the milestone of the consumer interface met
 them, outside the heads that slice touches:
@@ -70,7 +70,7 @@ admits in another form; each is read against that table.
 ### Why it matters
 
 A head that names the owner as the source of an argument reads as standing on the owner's word,
-where it stands on its argument and is reversed by a better one, per `primer@design-heads`. A
+where it stands on its argument and is reversed by a better one, per `skill@knowledge-architect-decision-recording@head-shape`. A
 later session may then send to the owner a question the argument answers. It strains
 `goal@design-is-recorded-with-its-arguments`.
 

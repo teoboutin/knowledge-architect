@@ -162,7 +162,7 @@ each Component that owns an edited text; and the scoped `CLAUDE.md` files and co
 or principle the edit would reverse, each rejected design it brings back and each goal it strains,
 with its quotation. An edit that writes into a design home, or edits
 a text whose behaviour a head describes, loads `skill@knowledge-architect-decision-recording` before
-it is written; that skill, with `primer@design-heads`, judges whether it contradicts a head, adds a
+it is written; that skill judges whether it contradicts a head, adds a
 member its argument does not cover, or earns text at all. One that strains a goal goes to the
 owner, under `skill@knowledge-architect-goal-setting`. A rewording that changes no instruction is
 not a decision.

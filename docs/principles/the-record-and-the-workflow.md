@@ -325,7 +325,7 @@ not this repository's principles, per `design@agent-skills@expectation-set-bound
   it rules out is implausible and could be covered only by instructions or checks out of proportion
   to it, as the paragraph below says, or, where that argument leaves two sets standing, by the
   owner's choice at that fork, per `goal@the-owner-decides`, recorded in the weak form of
-  `primer@design-heads`. A word of the owner where no fork stands adds or removes none.
+  `skill@knowledge-architect-decision-recording@head-shape`. A word of the owner where no fork stands adds or removes none.
 - An expectation is no ask of `principle@ask-by-reliance`: an ask is a property of a target project
   that the setup skill lists and verifies, and an expectation is a situation that no check can
   verify.
@@ -431,7 +431,7 @@ goal, a fact or an argument is `design@agent-skills@owner-rules-at-a-fork`.
 
 What degrades where it does not hold: an owner who expects a reopening to decide finds the thread
 open again with its previous outcome standing until an argument ranks the shapes, as the weak form
-of a fork's choice in `primer@design-heads` reopens.
+of a fork's choice in `skill@knowledge-architect-decision-recording@head-shape` reopens.
 
 **Constrains:**
 
@@ -518,7 +518,7 @@ decisions that rest on it, per `principle@workflow-designed-within-expectations`
 
 What degrades where it does not hold: a decision that rests on an intent no goal states has no
 ground the agent can weigh, and a later session cannot tell it from an approval, which
-`primer@design-heads` reads as no ground.
+`skill@knowledge-architect-decision-recording@head-shape` reads as no ground.
 
 **Constrains:**
 

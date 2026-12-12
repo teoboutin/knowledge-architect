@@ -281,7 +281,7 @@ is `rejected@agent-skills@member-routed-by-approval-scope`.
 
 ### A head, a rejected entry, a tripwire and an issue entry name no one as the source of an argument or of an approval, and attribute only what a session could not derive, to where it first came from `##only-underivable-premise-attributed`
 
-`primer@design-heads` states it: a design head, a `rejected` entry, a tripwire and an issue entry
+`skill@knowledge-architect-decision-recording@head-shape` states it: a design head, a `rejected` entry, a tripwire and an issue entry
 name no one as the source of an argument or of an approval, and attribute, to the owner or to the
 session, only what a session could not derive from inside the project, from its goals, its record,
 its code, its measurements and the sources it follows, by where it first came from and not by who
@@ -308,7 +308,7 @@ rival, the approval kept in heads, records what no later move reads.
 
 ### The owner's words verbatim stay only in a record that leaves once its work is done, and every other record attributes the owner without quoting `##attribution-replaces-quotation`
 
-`primer@design-heads` states it: a design head, a `rejected` entry, a tripwire, an issue entry, a
+`skill@knowledge-architect-decision-recording@head-shape` states it: a design head, a `rejected` entry, a tripwire, an issue entry, a
 plan document's items and a commit message attribute what
 `design@agent-skills@only-underivable-premise-attributed` says they attribute, and none of them
 quotes the owner, but an issue entry on the owner's request. The verbatim words of a design

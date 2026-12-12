@@ -29,7 +29,7 @@ eleven, and the batch ran again. It proposes a batch mode: a file of mutations, 
 replacement, build probe and test, printing one verdict line per mutation.
 
 Why the head reopens without the owner: its choice is a fork's choice in the weak form, which
-reopens on a fact that ranks the shapes, per `primer@design-heads`, and the owner named the fact it
+reopens on a fact that ranks the shapes, per `skill@knowledge-architect-decision-recording@head-shape`, and the owner named the fact it
 waits for. The first real use was thaum's sweep; this loop is a second, a list of 36 mutations each
 written and named by its caller, in a second project, this repository.
 

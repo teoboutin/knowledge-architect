@@ -171,7 +171,7 @@ too how many of the owner's rulings on the owner list went against the default.
 **The corpus**: every design head of every Component, every principle of the root's principles
 home, and every entry of a Component's `rejected` home.
 
-**The rules**: every rule of `primer@design-heads`, of
+**The rules**: every rule of `skill@knowledge-architect-decision-recording@what-earns-a-head`, of
 `skill@knowledge-architect-decision-recording@head-shape` and of `skill@knowledge-architect-decision-recording@head-writing` for a head, the split standard of
 `skill@knowledge-architect-decision-recording@current-design` for the subject it sits in, the questions of
 `skill@knowledge-architect-decision-recording@owning-component` for the Component it sits in, and

@@ -32,7 +32,8 @@ it.
      decisions, never for one.
 
    Any other statement is design, whoever makes it: it is a decision, argued against its rivals,
-   and what the owner brings to it lands as `primer@design-heads` says. A statement about one part
+   and what the owner brings to it lands as
+   `skill@knowledge-architect-decision-recording@head-shape` says. A statement about one part
    of the project is design too, since the part exists by a design choice: a Component's purpose is
    the statement of the design head that argues its existence.
 %% `design@agent-skills@goal-outcome-survives-empty-skeleton`, and for a kind of interface,
@@ -50,7 +51,8 @@ it.
    command line, a library API or a check, is an outcome only where it passes the purpose test of
    rule 1, and the drafter asks the owner where the statements do not say. Its exact form, a
    command's name, a flag or a signature, is a decision, which earns a design head where it is part
-   of the project's consumer interface, as entry test 1 of `primer@design-heads` defines it. The
+   of the project's consumer interface, as entry test 1 of
+   `skill@knowledge-architect-decision-recording@what-earns-a-head` defines it. The
    argument that a design follows from a goal goes in that design's head, which cites it.
 %% `design@agent-skills@goal-one-meaning-any-breadth`. Cases: rootpoint's "every view it shows", a
 %% view of the presentation or anything the window shows; thaum's "learning agent", a term the

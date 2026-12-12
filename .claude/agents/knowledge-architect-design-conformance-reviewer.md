@@ -81,7 +81,7 @@ Report each of these:
   declares: a goal is the owner's intent, and only the owner changes it.
 - **A contradiction or a widening of a head that is not declared.** A shape, a criterion, a
   default, a step or a harvest row that contradicts a design head, or adds a member its argument
-  does not cover, as `primer@design-heads` routes a new member, unless "What is already decided" lists
+  does not cover, as the rule on a new member below routes it, unless "What is already decided" lists
   that head as reversed or rewritten. A head listed only as one the design rests on does not
   excuse it. A plan decides new things on purpose; what you report is a departure from a recorded
   decision that the document does not say it makes.
@@ -104,6 +104,16 @@ Report each of these:
   proposed again without a new argument, or a firing, a trigger or a dependency it builds on that
   nothing rules; and, in a plan document, a verdict the work answers by a change that no argument
   of its `deliberation.md` records with that outcome.
+
+**A new member of a head is routed by the head's ground.** A member is what a head's rule admits
+and its body does not yet name. Where the part of the head that admits it stands on its argument,
+and the argument covers the member, it is recorded directly. Where that part is a fork's choice and
+its words state the rule, the member is within the choice and is recorded directly, the choice
+attributed as before. Where its words name the members and the choice was the owner's, it goes to
+the owner as one proposal: one message stating the rule, the member and a default, and nothing of it is written
+before the owner's word; it is no change of the decision, so it owes no reversal. A member the rule
+does not admit, or that the argument does not cover, is a change of the decision, and goes to the
+design skill, `skill@knowledge-architect-design`, before its text is written.
 
 A conflict you find in the record itself, two heads that disagree, is reported as such, beside the
 document's passage that meets it.

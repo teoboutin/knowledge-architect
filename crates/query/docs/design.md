@@ -110,7 +110,7 @@ deliberation, or design whose head the harvest writes, and they leave the tree, 
 milestone when their work lands, a harvested slice with its milestone, per
 `design@model@a-harvested-slice-is-frozen`.
 Agent-facing text is no part of it either: a decision stated by one text of it earns no head under
-entry test 2 of `primer@design-heads`, its reader is the session that edits that text and reads it
+entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head`, its reader is the session that edits that text and reads it
 whole, and the installed text cites no entry, so in an adopting project it would add nodes with no
 edges. The command relies on the checker working as intended: the edges are the references the
 checker resolves. It serves `goal@records-reach-their-reader`, a listing computed from the tree.

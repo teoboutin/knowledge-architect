@@ -73,6 +73,10 @@ instruction is delivered, raised by the next change to the section that delivers
 `skill@knowledge-architect-decision-recording@head-shape`, or to the review skill's repair step, or
 earlier on the owner's word.
 
+The bounded discussion that moved the rules on heads out of the primer changed which fragments
+that section hosts, and so met this re-entry point; it did not take the question, since it moved
+neither the one-decision instruction nor where it is delivered.
+
 Source: the answers on caught slips of the files above, routed here, in place of
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine
 retrospective files of 2026-11-26 to 2026-12-07, per

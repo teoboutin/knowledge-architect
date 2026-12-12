@@ -65,7 +65,7 @@ decides nothing against an argument.
   reading or a fact gives way to its source, and the owner is told; a
   ruling on intent whose premise the entry defeats is a contradiction,
   put to the owner; a pick at a fork changes only in the weak form
-  `primer@design-heads` states, only where the entry ranks the shapes;
+  `skill@knowledge-architect-design@what-a-head-stands-on` states, only where the entry ranks the shapes;
   an entry that defeats nothing lets the thread close on the word
   already given.
 - **Material findings come back exactly once.** Material is one
@@ -86,7 +86,7 @@ decides nothing against an argument.
   ("unless you say otherwise, I build the decided shape"), and
   proceed unless the word comes. When the finding defeats a premise of a ruling the owner
   gave, other than a choice at a fork that it ranks, which reopens in the weak form
-  `primer@design-heads` states, or is a contradiction with another decided thread that no
+  `skill@knowledge-architect-design@what-a-head-stands-on` states, or is a contradiction with another decided thread that no
   argument resolves, it is a contradiction, per
   `primer@owner-word-premise`: the part of the work that rests on it
   is held until the word comes, and the rest proceeds on the default.
@@ -164,6 +164,14 @@ decides nothing against an argument.
     of that section applies.
 - **A decision the work does not need** goes where `primer@met-outside-the-task` sends it.
 - **A decision no work implements** takes the bounded path.
+
+## What a head stands on {{slug:what-a-head-stands-on}}
+
+%% A discussion lands what the owner brings and reopens or reverses heads, so it hosts the ground's
+%% rules: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:head-ground.md}}
+
+{{fragment:reading-a-ground.md}}
 
 ## Bounded work {{slug:bounded-work}}
 
@@ -638,7 +646,7 @@ choices whose option space genuinely is closed and consequence-free.
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,
-     and the backstop of `primer@design-heads`, before a proposal that would
+     and the backstop of `primer@reading-heads`, before a proposal that would
      change the entry;
    - `goal-setting`: `skill@knowledge-architect-goal-setting`, for the goal;
    - `new-argument-needed`: the design is proposed again only with a new

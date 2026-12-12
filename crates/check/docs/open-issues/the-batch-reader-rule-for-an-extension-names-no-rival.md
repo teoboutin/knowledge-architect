@@ -8,7 +8,7 @@ kind: design
 `design@check@an-extension-reads-a-snapshot-through-the-batch-reader` states that an extension reads a snapshot
 through the batch reader `check` assembles that tree with, and names the benefit, a blob name to
 cache by, but no rival the rule defeats and no fact that defeats it. Its standing argument is
-therefore incomplete, per `primer@design-heads`.
+therefore incomplete, per `skill@knowledge-architect-decision-recording@head-shape`.
 
 ## Details
 

@@ -8,7 +8,7 @@ kind: design
 `design@git@a-rewrite-names-each-commit-whose-signature-it-dropped` states that each rewrite of
 `git` answers the old commits whose signature it dropped, and that the history crate prints them,
 but names no rival the rule defeats and no fact that defeats it. Its standing argument is therefore
-incomplete, per `primer@design-heads`.
+incomplete, per `skill@knowledge-architect-decision-recording@head-shape`.
 
 ## Details
 

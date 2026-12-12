@@ -315,7 +315,7 @@ design, as its row says, and its home and the thread's mapping to its entries in
 %% `design@agent-skills@only-underivable-premise-attributed`;
 %% the generated lines alone committed: `design@agent-skills@plan-commits-the-generated-lines`;
 %% rulings cited by their message: `design@agent-skills@plan-records-the-exchange`.
-- **The owner's words are attributed in the items**, as `primer@design-heads` says of a plan
+- **The owner's words are attributed in the items**, as `skill@knowledge-architect-planning@owner-attribution` says of a plan
   document's items and a commit message, each citing its message; the verbatim words of a design discussion on the full path are in its
   transcript, a file of `transcripts/`; a bounded-path discussion commits none, and its words survive
   only as its commit message's attributions.
@@ -380,6 +380,12 @@ design, as its row says, and its home and the thread's mapping to its entries in
   user name in a path with `<user>`; every e-mail address with `<email>`; each term of
   `redact.toml` with `<redacted>`; and the hostname with `<host>`. Its last line, which the file
   keeps, counts them; it replaces no token, no credential and nothing else.
+
+## Attributing the owner {{slug:owner-attribution}}
+
+%% A plan document's items attribute the owner's words, so planning hosts the attribution rules:
+%% `design@agent-skills@one-home-for-head-rules`.
+{{fragment:attribution.md}}
 
 ## Cutting the steps and the slices {{slug:cutting-steps-and-slices}}
 
@@ -467,7 +473,7 @@ already reports it.
 
 Where the basis of a number in a criterion leaves a range of values, the choice among them is a
 fork: the session lists its value under the defaults awaiting the owner, and
-`primer@design-heads` records the value with the provenance of its ranking: the session's where the
+`skill@knowledge-architect-planning@owner-attribution` records the value with the provenance of its ranking: the session's where the
 owner approved it, the owner's where the owner set it.
 
 The four conditions of the standard:

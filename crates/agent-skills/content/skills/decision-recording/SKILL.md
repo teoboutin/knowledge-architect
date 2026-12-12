@@ -46,6 +46,8 @@ ruling that picks another shape is a repair, landed as
 
 {{fragment:head-entry-tests.md}}
 
+{{fragment:new-member-routing.md}}
+
 ## Where the consumer interface is recorded {{slug:consumer-interface-record}}
 
 %% The record is `design@agent-skills@consumer-interface-recorded-in-heads`, the status line
@@ -117,6 +119,10 @@ a message. It holds:
 ### What a head stands on
 
 {{fragment:head-ground.md}}
+
+{{fragment:reading-a-ground.md}}
+
+{{fragment:attribution.md}}
 
 ### What else a head holds, and how it is shaped
 
@@ -196,7 +202,7 @@ Then run the final check of `skill@knowledge-architect-decision-recording@head-w
 
 Then, for each attribution of the owner the change writes, in a head or in any other record, read the owner's words beside it, from
 the plan document's committed transcript or the session's, and check that it keeps their scope and every hedge, as
-`primer@design-heads` asks.
+`skill@knowledge-architect-decision-recording@head-shape` asks.
 
 Then apply the tests of `skill@knowledge-architect-decision-recording@what-earns-a-head` again to each decision of the change, and to each
 head it writes or extends, now that every text of it is written: a site the change itself wrote counts, a skill or a restatement of the project's own

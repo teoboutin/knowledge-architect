@@ -20,7 +20,7 @@ for it names one rival, `cli`'s declaration holding the rule alone, defeated bec
 structs are public, a rival of where the refusal is delivered, and says: "A domain function that
 refuses the combination when it runs is weighed by no record, so B states no rival of that kind."
 The review before the merge of that slice found the head without
-its nearest rival, which `primer@design-heads` asks of a head's standing argument ("the fact that
+its nearest rival, which `skill@knowledge-architect-decision-recording@head-shape` asks of a head's standing argument ("the fact that
 defeated its nearest rival"). No argument for or against the run-time refusal is recorded, in the
 head, in `design@check@fix-with-staged`, which the head names as an instance, or in the plan
 documents, so no rival can be written without a discussion that argues it.

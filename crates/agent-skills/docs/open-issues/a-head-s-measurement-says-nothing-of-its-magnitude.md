@@ -14,7 +14,7 @@ This repository's root `CLAUDE.md` keeps the magnitude out of a head; the instal
 
 ### What
 
-The rule is `path@agent-skills@fragments/head-ground.md`, which the primer hosts among the texts that
+The rule is `path@agent-skills@fragments/head-ground.md`, hosted by the texts that
 `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` lists, and
 `design@agent-skills@standing-argument-in-head` decides it.
 
@@ -42,7 +42,8 @@ sentence at the commit step of a development skill, leaving other projects to th
 
 A head whose figure is stale argues from a number no reader can reproduce, against
 `goal@design-is-recorded-with-its-arguments`. The sentence would sit in a
-fragment the primer hosts, so it is weighed against `design@agent-skills@primer-limit`.
+fragment that the design skill and the texts that write or judge a head host, so it costs a session
+only where one of them is loaded, per `design@agent-skills@one-home-for-head-rules`.
 
 ### What would close it
 

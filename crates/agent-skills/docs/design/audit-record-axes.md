@@ -5,7 +5,7 @@
 ### The design-record axis re-applies to every entry the rules on design heads and principles, on the subject a head sits in and on rejected alternatives, reading the tripwires and issues that bear on each head and judging neither them, the restatements nor the code `##design-record-axis`
 
 Its corpus is every design head and every rejected alternative of every Component, and every
-principle of the root's principles home. Its rules are `primer@design-heads` and
+principle of the root's principles home. Its rules are `skill@knowledge-architect-decision-recording@what-earns-a-head` and
 `skill@knowledge-architect-decision-recording@head-shape` for a head or a principle, the rules of its
 `**Relies on:**` list among them; the principle standard of
 `design@agent-skills@principle-standard`, which tells a head that is a principle, applied as a split
@@ -126,7 +126,7 @@ The design this decision did not keep: `rejected@agent-skills@session-settles-ca
 
 In the design-record axis's run, for each group whose verified findings propose a split, a merge, a
 rename, a retitle or a move, a design-record auditor under its check brief judges each head the edit
-would create, or the head under its new title, alone against every rule of `primer@design-heads` and `skill@knowledge-architect-decision-recording@head-shape`,
+would create, or the head under its new title, alone against every rule of `skill@knowledge-architect-decision-recording@what-earns-a-head` and `skill@knowledge-architect-decision-recording@head-shape`,
 and the edit against the auditor's failure modes of an edit. One checker per group is the default,
 and the count is the session's, passed to the run.
 

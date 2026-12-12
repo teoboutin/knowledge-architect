@@ -86,7 +86,7 @@ Report each of these:
   declares: a goal is the owner's intent, and only the owner changes it.
 - **A contradiction or a widening of a head that is not declared.** A shape, a criterion, a
   default, a step or a harvest row that contradicts a design head, or adds a member its argument
-  does not cover, as `primer@design-heads` routes a new member, unless "What is already decided" lists
+  does not cover, as the rule on a new member below routes it, unless "What is already decided" lists
   that head as reversed or rewritten. A head listed only as one the design rests on does not
   excuse it. A plan decides new things on purpose; what you report is a departure from a recorded
   decision that the document does not say it makes.
@@ -109,6 +109,9 @@ Report each of these:
   proposed again without a new argument, or a firing, a trigger or a dependency it builds on that
   nothing rules; and, in a plan document, a verdict the work answers by a change that no argument
   of its `deliberation.md` records with that outcome.
+
+%% The routing of a new member: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:new-member-routing.md}}
 
 A conflict you find in the record itself, two heads that disagree, is reported as such, beside the
 document's passage that meets it.

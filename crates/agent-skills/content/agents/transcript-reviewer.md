@@ -114,10 +114,13 @@ For each ruling of the owner that the tree or the history records:
   that rules out what the owner has not ruled out knowingly is a finding, per rule 4 of `skill@knowledge-architect-goal-setting@goal-or-not`, which goes to `skill@knowledge-architect-goal-setting@drawing-out-intent`;
 - **an argument a plan document's items or a commit message attribute to the owner** is the
   owner's, and a design head, a `rejected` entry, a tripwire or an issue entry names no one as the
-  source of an argument or of an approval, per `primer@design-heads`;
+  source of an argument or of an approval, per the rules below;
 - **its attribution**, where a design head, a `rejected` entry, a tripwire, an issue entry, a plan
   document's items or a commit message attributes it rather than quotes it, as
-  `primer@design-heads` asks, states what the owner's words decided and how far they reach.
+  the rules below ask, states what the owner's words decided and how far they reach.
+
+%% The rules a recorded attribution is judged by: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:attribution.md}}
 
 ## Report {{slug:how-to-report}}
 

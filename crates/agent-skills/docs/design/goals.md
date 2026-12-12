@@ -700,7 +700,7 @@ reviewers, alone found two conflicts between goals of different homes. The recor
 because the owner's words stay verbatim only in a deliberation record, and a session's scratch
 space, the nearest rival, is lost to the next session. For the same reason the owner's last answers
 are committed in the record before a commit deletes it: a commit message attributes a decision to
-the owner and does not quote the owner, per `primer@design-heads`, so a record deleted by the commit
+the owner and does not quote the owner, per `skill@knowledge-architect-decision-recording@head-shape`, so a record deleted by the commit
 that records the owner's last ruling holds the last answers in no tree. The record of a pass of a project audit keeps
 the same order, per `skill@knowledge-architect-project-audit@record-of-an-audit`; the rival, the
 last answers written by the commit of the ruled goals and the record deleted by a later one, costs

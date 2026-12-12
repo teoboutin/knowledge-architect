@@ -75,7 +75,7 @@ a `**Relies on:**` list of references the head's body already cites, as
   Verify each draft that proposes a change against the head's text, then route it as the next
   bullet says, whatever outcome the draft proposes.
 - **The conforming step.** Each head a verified draft finds non-conformant gets a step that brings it
-  to the rules of `primer@design-heads`,
+  to the rules of `skill@knowledge-architect-decision-recording@what-earns-a-head`,
   `skill@knowledge-architect-decision-recording@head-shape` and `skill@knowledge-architect-decision-recording@head-writing`, read whole, before the harvest, or,
   for a head a step writes into, before that step's commit or in that step, or, in a milestone, a
   slice of its own where the work is large, such as a head bundling many decisions,

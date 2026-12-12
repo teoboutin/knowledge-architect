@@ -39,7 +39,7 @@ decision-recording skill for the head that states the Component's purpose.
 Two rivals lost. Writing the whole procedure into the design skill would load it into every design
 discussion, most of which create no Component. Placing it in the planning skill misplaces the
 decision: whether a Component exists is a decision about how the project is built, which
-`primer@design-heads` places in the design record, not a choice of how work is cut into branches.
+`skill@knowledge-architect-decision-recording@what-earns-a-head` places in the design record, not a choice of how work is cut into branches.
 
 **Relies on:**
 

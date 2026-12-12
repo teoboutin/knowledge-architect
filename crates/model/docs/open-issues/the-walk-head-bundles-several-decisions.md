@@ -33,7 +33,7 @@ statement 3 is a parameter of statement 1's rule, the spelling of a declared pat
 it in statement 1's head, is not established either. Not established: which of the five that test
 separates, and the title's "and" joins two of them; whether statement 2's paragraph on generated
 indexes, "A generated index is outside the walk by construction", is a sixth decision or a delivery
-of statement 2, and whether each of the five passes an entry test of `primer@design-heads` on its
+of statement 2, and whether each of the five passes an entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head` on its
 own, or some belong in a comment at the code.
 
 ### Why it matters
