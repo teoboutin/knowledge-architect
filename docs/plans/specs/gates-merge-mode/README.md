@@ -126,7 +126,7 @@ Rested on, not argued again: `goal@generic-tools-and-procedures-are-shipped`,
 `design@create@rust-scaffold`, `design@knowledge-architect@capability-cost-before-migration`,
 `design@agent-skills@installed-text-requires-no-ci-and-no-pull-request`.
 
-Reversed or rewritten, with every text the change repairs, each judged at the harvest, step 4,
+Reversed or rewritten, with every text the change repairs, each judged at the harvest, step 5,
 unless a step names it:
 
 | decision | how | texts repaired |
@@ -136,25 +136,31 @@ unless a step names it:
 | `design@gates@verdict-from-exit-codes` | rewritten: the clean tree's verdict is git's answer, read by one tested function; slug renamed `verdict-from-each-gate-s-own-result`, since the clean gate's verdict is no exit code | its citations; the design home's preface, the module doc of `path@gates@src/gates.rs`, the description in `path@gates@Cargo.toml`, `path@gates@src/lib.rs`, `path@gates@README.md`, `path@gates@CRATES-IO.md`, `path@gates@CLAUDE.md`, `path@xtask@CLAUDE.md` |
 | `design@gates@one-spawn-helper` | its rule "a gate with a need the helper does not meet is met by extending the helper" reversed for a check that runs no program of the project's list, the clean tree, on the ground of `argument@gates-merge-mode@arg-17`; narrowed to command gates | `path@xtask@src/gates.rs`'s mentions of "every child" |
 | `design@gates@gates-scrub-rustc-bootstrap` | narrowed to command gates: the clean tree starts no child of the run, and git reads no `RUSTC_BOOTSTRAP` | its title and body |
+| `design@gates@doc-gate-denial` | its pointer to the doc comment of `Gate::envs` re-pointed to `Check::Command`'s `envs` | the comment of `path@xtask@tests/gates_bin.rs` that names `Gate::envs` |
 | `design@gates@distill-over-full-logs`, `design@gates@ci-flag-for-ci-only-requirements` | narrowed where they say "every gate" writes both streams or gets the CI variable in its child: the clean gate has neither | the doc comment of `GatesArgs::ci`, `path@gates@README.md` on `--ci` and on the output |
 | `design@gates@a-project-holds-its-gate-list`, `design@gates@the-library-owns-the-flags` | gain their exception, a project's copy, citing `design@agent-skills@upstream-tool-loop` | `design@agent-skills@documentation-lints-fail-through-the-clippy-gate` ("the one exception") |
 | `design@agent-skills@upstream-tool-loop` | rewritten: the copy stays until the project's pin moves to a version that ships the improvement | the development skill's source, section "A shipped tool found insufficient", and its installed copy |
 | `design@knowledge-architect@gates-crate` (the purpose head of `gates`) | its statement "it depends on no crate of the workspace" rewritten | its citation of this spec, which becomes `design@agent-skills@upstream-tool-loop` |
 | `design@knowledge-architect@git-crate` (the purpose head of `git`) | gains `gates` as a dependent | `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`, its account of the dependents, and `path@git@README.md`, which says a consumer reaches the library through `knowledge-architect` alone and lists the functions that refuse `GIT_INDEX_FILE` |
 | `design@knowledge-architect@build-or-test-tools-outside-klarch` | its `cargo tree` statement rewritten | none beyond it |
+| `design@worktree-pool@clean-under-the-pin` | its statement that one tool relies on the ask rewritten: the take, and the gates library's clean gate, each check it where they rely on it and name the rule to add | the setup skill's list of the asks, which names the tools relying on an ignored `target/` |
+| `design@knowledge-architect@other-systems-on-each-pull-request` | its argument for passing no merge flag on Windows and macOS rewritten to name both merge checks: a run that can start after the merge fails the rebase check, and the clean check adds nothing a fresh checkout does not already meet | none beyond it |
 | `design@knowledge-architect@version-lockstep` | its rival's premise rewritten: the gates library now depends on a crate of the workspace | `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` |
 | `design@git@index-file-variable-kept` | gains `hidden_index_entries` among the operations that refuse the variable | none beyond it |
 
 Heads the work or the harvest touches without reversing them:
 
 - `design@gates@recommended-gate-list`: a row, and the owner's word that took `clean` in;
-- `design@gates@ci-flag-for-ci-only-requirements`: its list of flags;
-- `design@xtask@gates-list-primary-home`, `design@agent-skills@gates-convention`;
+- `design@gates@ci-flag-for-ci-only-requirements`: its list of flags; brought to the rules first, by
+  step 4;
+- `design@xtask@gates-list-primary-home`, brought to the rules first, by step 4;
 - `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`: `gates` joins the
-  crates that print a path, which makes its count of them five;
-- `design@knowledge-architect@partial-publish-rerun`: the publish order gains `git` before `gates`;
+  crates that print a path: its log paths, under `target/gates/`, and the clean gate's paths, as
+  git spells them; brought to the rules first, by step 4;
+- `design@knowledge-architect@partial-publish-rerun`: brought to the rules by step 4, after which its
+  rule, each crate before those that depend on it, covers `git` before `gates` with no edit;
 - `principle@ask-by-reliance`: the clean gate joins the tools that rely on an ignore rule covering
-  `target/`, a member its argument covers;
+  `target/`, a member its argument covers; brought to the rules first, by step 4;
 - `principle@an-operation-in-git-s-terms-is-the-library-s`: `gates` joins its `**Constrains:**`
   list, since the library now asks git in git's terms through the git library.
 
@@ -262,6 +268,8 @@ merge, or judges a commit already on the main branch, passes none.
   the merge mode.
 - The selection, `selected`, and the implied flag, `locked`, are pure functions, each tested without
   the effects.
+- `ci.yml` keeps the tool's `--locked` beside `--merge-ready`, which implies it, so its command and
+  `gates.yml`'s differ by one flag, as `design@xtask@gates-list-primary-home` holds.
 
 ### `thread@gates-merge-mode@require-rebased-fate`: `--require-rebased` leaves
 
@@ -308,11 +316,15 @@ logs under `<root>/target/gates/` before `clean` reads the tree, so the gate rel
 covering `target/`, the ask of `design@worktree-pool@clean-under-the-pin`, which the `/target` line
 `init --rust` writes meets; the head and the README state it.
 
-Its output, on failure, is these lines, each section present only where its list is not empty:
+Its output, on failure, is these lines, each section present only where its list is not empty, and
+the line on `/target/` present only where a listed path lies under the project's `target/`, so the
+gate names the rule to add, as `design@worktree-pool@clean-under-the-pin` argues a tool relying on
+that ask does:
 
 ```text
 the working tree holds what HEAD does not: commit each path below, or remove it
   <each path, as git status prints it>
+add the rule `/target/` to the project's `.gitignore`, or to `.git/info/exclude`, so the run's own output is ignored
 these index entries are marked assume-unchanged or skip-worktree, so git status shows no edit of them:
   <each path>
 clear each mark with `git update-index --no-assume-unchanged <path>` and `git update-index --no-skip-worktree <path>`, or, under a sparse checkout, run `git sparse-checkout disable`
@@ -403,7 +415,10 @@ stays one `match` arm.
 
 The function goes in `path@git@src/repository.rs`. Decision: beside `worktree_clean`. Nearest rival:
 the `snapshot` module, which reads the index; defeated because its one caller asks both questions
-together, and the two answer one question, whether the worktree holds only what HEAD holds. The parse
+together. Each answers one part of whether the worktree holds only what HEAD holds, the paths
+`git status` lists and the entries a mark hides, and each is one operation in git's terms, the
+library's per `principle@an-operation-in-git-s-terms-is-the-library-s`; how the parts compose into
+a verdict is the caller's rule, as the clean gate's head states it for the merge. The parse
 of the `ls-files -v` tags is one private function of the crate, which `snapshot` and
 `hidden_index_entries` both call: two parses of one output in one crate would drift.
 
@@ -486,6 +501,9 @@ Claims:
   directory).
 - `GIT_INDEX_FILE` set refuses the question (`path@git@tests/worktree_refusal.rs`).
 - An entry carrying both marks is tagged `s` and listed (the test of a scratch repository).
+- Every new test over a scratch repository or a fake project reads none of the machine's git
+  configuration, as `issue@check@the-tests-read-the-machine-s-git-configuration` asks of a test
+  that builds a repository.
 - Its doc comment's `# Errors` states the error of an entry with no tag as the library's own, not
   git's reason, and its account of the tags says `s` for an entry carrying both marks.
 
@@ -529,7 +547,8 @@ Fails alone on: a merge check run without the flag, or a clean tree passing what
 Builds the move of `path@xtask@src/gates.rs`, the workflows, the setup skill's source and CI
 snippet, the development skill's sentence of `thread@gates-merge-mode@copy-rule-home`,
 `path@testing@tests/scaffold.rs`, `path@knowledge-architect@CLAUDE.md` and `skill@klarch-release`
-to the new flag; the setup skill's account of `clean` states what the gate requires of a project:
+to the new flag; the setup skill's list of the asks names the clean gate among the tools relying on
+an ignored `target/`; the setup skill's account of `clean` states what the gate requires of a project:
 no `GIT_INDEX_FILE` set, no file that only the per-user ignore file ignores, and an ignore rule
 covering `target/`; then `cargo klarch install-agent-skills`.
 
@@ -541,11 +560,37 @@ what `clean` requires.
 
 Fails alone on: a caller that still passes `--require-rebased`.
 
-### Step 4: the harvest
+### Step 4: the touched heads brought to the rules
+
+Builds, before the harvest writes into them, the edits the design audit found each head owes,
+under `skill@knowledge-architect-decision-recording@head-shape`; none writes a new argument or turns
+a ruling of the owner:
+
+- `design@gates@ci-flag-for-ci-only-requirements`: its sentence "The owner chose the last over both,
+  which no goal ranks" names the costs its fork's record holds: one flag over both, the owner ranking
+  CI's verdict stated in the command a reader copies above a command with no flag of its own, and
+  one flag for every later requirement above a flag per requirement, which no goal ranks;
+- `design@xtask@gates-list-primary-home`: its restatements of the CI flags, of the run that passes
+  the merge flag and of when `gates.yml` runs become references to
+  `design@xtask@ci-differs-by-flags`,
+  `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`,
+  `design@knowledge-architect@other-systems-on-each-pull-request` and
+  `design@knowledge-architect@release-platform-check`;
+- `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`: "Four other crates
+  print a path" becomes a statement with no count, since the body names five;
+- `design@knowledge-architect@partial-publish-rerun`: its publish order spelled pair by pair becomes
+  the rule and a pointer to the loop of `path@knowledge-architect@.github/workflows/release.yml`,
+  and `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` drops the head from its sites;
+- `principle@ask-by-reliance`: its past tense, "The rival also needed … left", becomes present.
+
+Fails alone on: a touched head still failing the rule its edit names.
+
+### Step 5: the harvest
 
 Writes the heads, the `rejected` entries and the repairs of "What is already decided", the members
 of the heads it lists as touched, the items of the Harvest section, the changelog entries of the
-gates library, of the git library and of the agent skills, judges each premortem cause, and runs
+gates library and of the agent skills, the git library being internal per
+`design@knowledge-architect@this-repository-s-consumer-interface`, so its new function owes no entry, judges each premortem cause, and runs
 `cargo --locked x gates --merge-ready` on the branch.
 
 Still owed beyond the first build: every repair the review of the work branch and the plan reviews
@@ -558,7 +603,9 @@ Fails alone on: a text that still states the reversed decisions.
 
 - Step 1 before step 2: the clean gate calls the git library's function.
 - Step 2 before step 3: the callers pass a flag the library holds.
-- Step 3 before step 4: the harvest records what the code holds.
+- Step 3 before step 4: the heads are brought to the rules once the callers hold the new flag.
+- Step 4 before step 5: the harvest writes into heads that already conform, per
+  `skill@knowledge-architect-plan-execution@splits-and-heads`.
 
 ## Defaults awaiting the owner
 
@@ -570,7 +617,7 @@ None.
 | --- | --- | --- | --- |
 | the merge mode | #merge-ready-flag, #require-rebased-fate | `register@gates@design`, `register@gates@rejected`, `register@xtask@design` | #merge-ready-flag → `design@gates@merge-checks-behind-one-flag`, `rejected@gates@one-flag-per-merge-check`; #require-rebased-fate → `design@gates@merge-checks-behind-one-flag`, `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready` |
 | the clean gate | #clean-gate, #clean-in-the-list | `register@gates@design`, `register@gates@rejected`, `register@git@design`, `register@knowledge-architect@design`, `register@principle` | #clean-gate → `design@gates@the-clean-gate`, `git-status-alone-as-the-clean-tree`, `design@knowledge-architect@gates-crate`, `design@gates@one-spawn-helper`, `design@gates@gates-scrub-rustc-bootstrap`, `design@gates@distill-over-full-logs`, `design@gates@ci-flag-for-ci-only-requirements`, `design@git@index-file-variable-kept`, `principle@ask-by-reliance`; #clean-in-the-list → `design@gates@recommended-gate-list` |
-| the mechanism | #clean-gate-mechanism | `register@gates@design`, `register@gates@rejected`, `register@knowledge-architect@design`, `register@principle` | #clean-gate-mechanism → `design@gates@gate-checks-are-a-closed-set`, `rejected@gates@clean-gate-outside-the-list`, `verdict-from-each-gate-s-own-result`, `design@knowledge-architect@gates-crate`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@version-lockstep`, `design@knowledge-architect@build-or-test-tools-outside-klarch`, `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`, `design@knowledge-architect@partial-publish-rerun`, `principle@an-operation-in-git-s-terms-is-the-library-s` |
+| the mechanism | #clean-gate-mechanism | `register@gates@design`, `register@gates@rejected`, `register@knowledge-architect@design`, `register@principle` | #clean-gate-mechanism → `design@gates@gate-checks-are-a-closed-set`, `rejected@gates@clean-gate-outside-the-list`, `verdict-from-each-gate-s-own-result`, `design@knowledge-architect@gates-crate`, `design@knowledge-architect@git-crate`, `design@knowledge-architect@version-lockstep`, `design@knowledge-architect@build-or-test-tools-outside-klarch`, `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`, `principle@an-operation-in-git-s-terms-is-the-library-s` |
 | the copy rule | #copy-rule-home | `register@agent-skills@design`, `register@gates@design` | #copy-rule-home → `design@agent-skills@upstream-tool-loop`, `design@gates@a-project-holds-its-gate-list`, `design@gates@the-library-owns-the-flags` |
 | the modules | #clean-module, #hidden-entries-home | comments at the code | — |
 
@@ -597,6 +644,11 @@ agent-skills issue and in this spec. The harvest also:
   scaffold's CI command, read again from the code of the version that ships the merge mode, and
   states that the gates library now pins the git library exactly, so a checker and a gates library
   of one minor whose patch versions differ fail to resolve;
+- updates `issue@knowledge-architect@the-target-project-and-its-asks-are-stated-to-no-adopter`, whose
+  account of the published READMEs that state no ask turns false for the gates README;
+- adds `gates` after `git` in the comment above the publish loop of
+  `path@knowledge-architect@.github/workflows/release.yml`, a site of
+  `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`;
 - states in `issue@xtask@whether-the-tool-s-locked-adds-to-cargo-s-own` that `--merge-ready` implies
   the tool's `--locked`, so its question now bears on the merge mode too; it stays open;
 - leaves `issue@knowledge-architect@four-leads-for-new-decisions-from-the-principle-judges` as it is:
