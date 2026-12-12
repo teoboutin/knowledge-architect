@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-117 entries
+118 entries
 
 | kind | title |
 | --- | --- |
@@ -88,6 +88,7 @@
 | question | [The bounded path's rule on a reply that brings an argument carries no recorded reason, and its premortem trigger's four kinds are not argued as a closed set](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
 | question | [The audit that ends the move of an adopting project's documents is stated where the move's sessions do not read](the-closing-audit-of-a-move-reaches-no-planning-text.md) |
 | question | [The retrospective intake's searches of the history assume a full clone](the-intake-s-history-searches-assume-a-full-clone.md) |
+| question | [The rule on a measurement admits no form for a count that agents judge item by item](the-rule-on-a-measurement-admits-no-count-judged-item-by-item.md) |
 | question | [The set of what a finding sends upstream names the installed text and the checker, and no published library](the-upstream-set-omits-the-published-libraries.md) |
 | question | [Whether the texts that include one fragment count as separate sites for entry test 2](whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2.md) |
 | question | [Whether a premortem cause still reopens a decided thread, which is why the premortem runs before convergence](whether-a-premortem-cause-still-reopens-a-decided-thread.md) |

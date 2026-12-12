@@ -103,11 +103,14 @@ before this one:
 - `design@agent-skills@documentation-lints-recommended-on-other-published-crates`, split in pull
   request 118: its pass of any test is not argued; plausibly test 1.
 
-Three entries rest on a measurement whose re-take is a fresh read-only audit or subagent, a
-procedure a session carries out rather than a command a reader runs on the corpus it names, which
-the rule on what a head stands on asks of a measurement. Each needs one of the two forms that rule
-admits: a command a reader runs on the corpus it names, or the figure kept in the commit that took
-it, which the head names by its subject:
+Four entries rest on a count that read-only agents judged item by item, which no command takes
+again and no script re-runs, so none meets the rule on what a head stands on, which asks a
+measurement for a command a reader runs on the corpus it names. The rule has no form for such a
+count: `issue@agent-skills@the-rule-on-a-measurement-admits-no-count-judged-item-by-item` holds
+that question, and the pass judges each entry once it is answered:
+
+- `design@agent-skills@title-states-the-rule`, 27 of the 189 design heads at commit eee5176f, whose
+  total alone is recorded;
 
 - `design@agent-skills@one-home-for-head-rules`, two measurements: the inventory of the texts that
   restate parts of the decision-recording skill at commit eee5176f, and the survey of the moments of
