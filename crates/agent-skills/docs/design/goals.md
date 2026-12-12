@@ -180,11 +180,9 @@ in a goal's level, a requirement being one way of achieving a goal. The nearest 
 with every word under the goal replaced by the same function, follows from the skeleton
 test, which a reviewer applies directly by deleting the project and reading the sentence. Renaming
 a command leaves the project for what the owner intends, so a kind of interface's exact form, a
-command's name, a flag or a signature, is a decision, which makes a head where it is part of the
-project's consumer interface, as `design@agent-skills@entry-test-1-reads-the-consumer-interface`
-reads entry test 1, whatever its kind, per
-`design@agent-skills@entry-test-1-covers-every-kind-of-interface`; its rival, a goal that states the exact form, binds a mechanism the owner may
-see renamed. Whether the kind of interface itself is an outcome is
+command's name, a flag or a signature, is a decision, which earns a head where an entry test
+admits it, as `design@agent-skills@entry-test-1-reads-function-and-contract` reads test 1; its
+rival, a goal that states the exact form, binds a mechanism the owner may see renamed. Whether the kind of interface itself is an outcome is
 `design@agent-skills@interface-kind-is-a-goal-outcome-by-the-purpose-test`.
 
 ### A kind of interface is a goal's outcome where it passes the purpose test `##interface-kind-is-a-goal-outcome-by-the-purpose-test`

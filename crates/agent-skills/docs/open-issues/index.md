@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-118 entries
+115 entries
 
 | kind | title |
 | --- | --- |
@@ -42,7 +42,6 @@
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
-| design | [Entry test 1, read literally, gives every decision on the installed text a head, which the one-site reading of test 2 denies](entry-test-1-read-literally-gives-every-decision-on-installed-text-a-head.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
@@ -57,7 +56,6 @@
 | design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The design skill states its record search inside the loop's step 1, apart from the moment the search runs](the-design-skill-states-its-record-search-inside-its-grounding-step.md) |
-| design | [The first test for a losing alternative admits every rival of a head that earned its place as an interface](the-first-test-for-a-losing-alternative-admits-every-rival-of-an-interface-head.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
 | design | [The primer holds text whose act is another activity's: anchor detail, and a restatement of the design skill's trigger](the-primer-holds-text-whose-act-is-another-activity-s.md) |
@@ -91,10 +89,8 @@
 | question | [The retrospective intake's searches of the history assume a full clone](the-intake-s-history-searches-assume-a-full-clone.md) |
 | question | [The rule on a measurement admits no form for a count that agents judge item by item](the-rule-on-a-measurement-admits-no-count-judged-item-by-item.md) |
 | question | [The set of what a finding sends upstream names the installed text and the checker, and no published library](the-upstream-set-omits-the-published-libraries.md) |
-| question | [Whether the texts that include one fragment count as separate sites for entry test 2](whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2.md) |
 | question | [Whether a premortem cause still reopens a decided thread, which is why the premortem runs before convergence](whether-a-premortem-cause-still-reopens-a-decided-thread.md) |
 | question | [Whether a session in Claude Code's default permission mode is asked for permission, or needs an allow rule, to run an installed saved workflow](whether-a-saved-workflow-run-needs-a-permission-rule.md) |
-| question | [Whether the design skill's premortem trigger on the bounded path reads the project's consumer interface](whether-the-bounded-path-premortem-trigger-reads-the-consumer-interface.md) |
 | todo | [A pointer that applies a whole standard, with no instruction to read it whole, was not searched for fragments](a-pointer-that-applies-a-whole-standard-without-asking-to-read-it-whole-was-not-searched.md) |
 | todo | [A retrospective's version line names no harness and no version of it, which a finding on the harness's behaviour needs](a-retrospective-s-version-line-names-no-harness.md) |
 | todo | [A review is sent with no requirement that the tree passes the project's gates first](a-review-is-sent-with-no-gate-required-to-pass.md) |
@@ -102,6 +98,7 @@
 | todo | [No saved workflow runs the review before a merge, which the owner takes in](a-saved-workflow-runs-the-review-before-a-merge.md) |
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
+| todo | [A design-record audit could prune by the entry tests before it reads wording](an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
 | todo | [Only the design, setup and review skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
 | todo | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |
@@ -120,5 +117,5 @@
 | todo | [The design skill's duty to bring back a material finding has no design head](the-material-finding-duty-has-no-head.md) |
 | todo | [The setup asks no question on the actions a project reserves to its owner, so a project states none until a session stops short](the-setup-asks-no-action-the-project-reserves-to-its-owner.md) |
 | todo | [The workflow shapes no branch's work for a person's review](the-workflow-shapes-no-branch-s-work-for-review.md) |
-| todo | [This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here](this-repository-s-heads-await-the-design-record-axis.md) |
+| todo | [This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, every head under entry test 1 as it now reads, and the `rejected` entries an interface admitted](this-repository-s-heads-await-the-design-record-axis.md) |
 | todo | [What a project audit puts on the owner's list, narrowed to the closed list, on one branch](what-the-audit-sends-the-owner-on-one-branch.md) |

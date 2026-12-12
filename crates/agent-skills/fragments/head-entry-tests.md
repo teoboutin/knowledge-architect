@@ -4,15 +4,12 @@ records dozens per unit of work stops being readable and stops being ranked.
 
 **A decision earns an entry in a design home only if at least one of these holds:**
 
-%% Test 1 reads the consumer interface, `design@agent-skills@entry-test-1-reads-the-consumer-interface`,
-%% which `design@agent-skills@consumer-interface-argued-from-goals` argues from the goals.
-1. reversing it would change **an interface others consume**, the project's **consumer
-   interface**: what its goals name an intended consumer for, such as a type or a signature that
-   crosses the boundary of a separately built unit (a crate, a package, a library, a module others
-   import), a file format, a document grammar or a command line that an intended consumer uses.
-   Everything else the project exposes is **internal**, and an interface between two internal
-   Components earns no head by this test, since reversing it is a mechanical migration made in the
-   same change; test 2 may still admit it;
+%% Test 1 reads what a reversal does, not what the project exposes:
+%% `design@agent-skills@entry-test-1-reads-function-and-contract`.
+1. reversing it would not keep a Component's **function**, or would not keep the **contract**, in
+   the words defined above these tests: a statement of a purpose head turns false, or another
+   Component or an intended consumer adapts. A mechanical migration and a change of surface earn no
+   head by this test; test 2 may still admit them;
 2. **the same reason must be respected at more than one site, or at none.** A reason is an argument
    against a rival someone could plausibly propose; a name, a path or a value repeated for
    consistency is not one, since nothing argues for changing it and a stale copy is found by a
@@ -24,7 +21,8 @@ records dozens per unit of work stops being readable and stops being ranked.
    has one site, and its reason lives in that text, beside the instruction. A text that a plan
    document will write is no site until it is written; or
 %% In this repository, the place beside an instruction of the installed text is a `%%` line:
-%% `design@agent-skills@shipped-text-line-comments`.
+%% `design@agent-skills@shipped-text-line-comments`. A fragment is one site, its file, whatever the
+%% number of its hosts: `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`.
 3. **its argument turns on the behaviour of something outside the project**: an external
    specification the project implements (a standard, a protocol, a rule set), or an external tool's
    behaviour, read in its documentation or measured.

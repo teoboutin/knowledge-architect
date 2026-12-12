@@ -750,8 +750,8 @@ The question of `design@agent-skills@consumer-interface-documentation-completene
 asked where a branch's diff changes the project's consumer interface, as its heads record it, per
 `design@agent-skills@consumer-interface-recorded-in-heads`, of the items of it the diff adds or
 changes. The rival asks it of every public item. It lost: an internal item's callers are all in
-the project and change with it in the same change, per
-`design@agent-skills@entry-test-1-reads-the-consumer-interface`, and a caller the project writes
+the project and change with it in the same change, which
+`design@agent-skills@consumer-interface-argued-from-goals` keeps free, and a caller the project writes
 later is written in the tree that holds the item's code, so no caller depends on its documentation
 alone; what its doc comment states is still read for truth with every
 statement about code the diff writes, per `design@agent-skills@code-claims-scope`.
@@ -759,7 +759,7 @@ statement about code the diff writes, per `design@agent-skills@code-claims-scope
 **Relies on:**
 
 - `design@agent-skills@consumer-interface-recorded-in-heads`
-- `design@agent-skills@entry-test-1-reads-the-consumer-interface`
+- `design@agent-skills@consumer-interface-argued-from-goals`
 
 ### The code-claims reviewer asks the question on the documentation's completeness, by the method it reads every statement about code with `##code-claims-reads-documentation-completeness`
 

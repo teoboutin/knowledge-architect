@@ -276,6 +276,17 @@ mod tests {
             ],
         ),
         (
+            "function-and-contract.md",
+            &[
+                ".claude/agents/knowledge-architect-decision-record-reviewer.md",
+                ".claude/agents/knowledge-architect-design-record-auditor.md",
+                ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
+                ".claude/skills/knowledge-architect-design/SKILL.md",
+                ".claude/skills/knowledge-architect-development/SKILL.md",
+                ".claude/skills/knowledge-architect-planning/SKILL.md",
+            ],
+        ),
+        (
             "head-entry-tests.md",
             &[
                 ".claude/agents/knowledge-architect-decision-record-reviewer.md",

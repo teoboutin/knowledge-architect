@@ -312,6 +312,8 @@ design, as its row says, and its home and the thread's mapping to its entries in
 
 %% The entry verdicts the partition gives are judged by the entry tests, hosted here:
 %% `design@agent-skills@one-home-for-head-rules`.
+{{fragment:function-and-contract.md}}
+
 {{fragment:head-entry-tests.md}}
 
 {{fragment:new-member-routing.md}}

@@ -18,8 +18,7 @@ of being wrong; whether the four kinds are a closed set is not argued.
   trigger: stored data that would have to be migrated, an interface other code or other people
   already consume, behaviour users have adapted to, and a decided thread that would reopen; the
   four never decide which path is taken. The `%%` line beside it gives the reason of the whole
-  trigger alone. Whether its interface member reads the consumer interface is
-  `issue@agent-skills@whether-the-bounded-path-premortem-trigger-reads-the-consumer-interface`.
+  trigger alone, and a second reads its interface member as the contract the bounded test defines.
 - `skill@knowledge-architect-design@bounded-work` states that a reply that brings an argument keeps
   the work on the bounded path, unless the argument shows the test fails.
 - Both were stated in `design@agent-skills@bounded-path-records-in-the-commit-message` until the

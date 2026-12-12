@@ -184,13 +184,26 @@ Versions with no category and no class: 0.1.0.
   modules by scope, one status line per crate citing the head, as the development skill's section
   "Internal code: its status line, and no shim" says. Where its goals name no intended consumer,
   that work goes to goal-setting, whose first step now asks whom the project serves.
-- Migration, patch: entry test 1 of a design head reads the project's consumer interface: "an
-  interface others consume" is what the project's goals name an intended consumer for, everything
-  else is internal, and an interface between two internal Components earns no head by test 1,
-  though test 2 may still admit it. Every recorded head and every `rejected` entry that earned its
-  place by test 1 must meet the narrowed test: a project judges them in a pass of the design-record
-  axis, the project-audit skill's section "The design-record axis", run after the pin move as the
-  setup skill's section "Moving the pin" says.
+- Migration, patch: entry test 1 of a design head admits a decision whose reversal would not keep
+  a Component's function or would not keep the contract: a statement of a purpose head turns false,
+  or another Component or an intended consumer adapts, losing something it could do or having to
+  decide something. A mechanical migration, such as a rename, and a change of surface, which keeps
+  every capability, earn no head by it. The words are one text, which the design skill's test of
+  bounded work, the decision-recording, planning and development skills, the decision-record
+  reviewer and the design-record auditor all include, and which also defines an intended consumer
+  and the consumer interface. The recording tests of a `rejected` entry lose their test on an
+  interface: a design refuted by an argument takes no entry, whatever it would change, and the
+  evidence test is open, a failure observed in real use among its examples. Every recorded head and
+  every `rejected` entry must meet the new tests: a project judges them in a pass of the
+  design-record axis, the project-audit skill's section "The design-record axis", run after the pin
+  move as the setup skill's section "Moving the pin" says.
+- Workflow, patch: a head that passes no entry test and a `rejected` entry that passes no recording
+  test are removed by the session, a head's reason moved beside the code or the instruction it
+  explains, and listed in its "Decided" section, or in an audit's report by the test each fails;
+  they no longer go to the owner, but where the entry carries a ranking or a report attributed to
+  the owner, or only a doubt keeps it. The bounded path's premortem runs for a reversal that a
+  contract would make a dependent adapt to, no longer for any interface other code or people
+  consume.
 - Workflow, patch: the code-claims reviewer asks whether the documentation of each public item states
   what a caller must respect only for the items of the project's consumer interface that the diff
   adds or changes, as its heads record it, no longer for every item of a changed public interface;

@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and the `rejected` entries on entry test 1 named here
+# This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, every head under entry test 1 as it now reads, and the `rejected` entries an interface admitted
 
 ## Summary
 
@@ -9,9 +9,11 @@ The rule on what a design head stands on asks a head that cites a goal to state,
 beside the reference, the constraint it derives from that goal. This repository pins the checker it
 builds, so no pin move opens the audit that re-grounds its heads: many cite a goal with no
 constraint stated beside the reference. The same pass judges the older debts of the heads named
-here, which the change that found each read and did not touch, so it owes them nothing; and the
-`rejected` entries that earned their place by entry test 1 on an interface between crates that the
-rule of the consumer interface makes internal.
+here, which the change that found each read and did not touch, so it owes them nothing; every
+head, under entry test 1 as `design@agent-skills@entry-test-1-reads-function-and-contract` reads it,
+on what a reversal does rather than on the consumer interface; and the `rejected` entries that
+earned their place by changing an interface others consume, a test the recording tests no longer
+hold.
 
 ## Details
 
@@ -140,25 +142,12 @@ interface found, which that slice's repairs touched by attributing its assumptio
   states that no machine-readable form of what `klarch` prints is built, data a consumer needs being
   offered by the Rust library, which the head can then cite in place of the assumption.
 
-The `rejected` entries this repository holds that earned their place by entry test 1, as it read
-before it was narrowed to the consumer interface, per
-`design@agent-skills@entry-test-1-reads-the-consumer-interface`, on an interface between crates now
-internal, which the pass judges under the narrowed test; the crates' statuses are
-`design@knowledge-architect@this-repository-s-consumer-interface`, and no head is on it:
-
-- `rejected@knowledge-architect@model-inside-the-checker`, between `model` and `check`;
-- `rejected@knowledge-architect@single-crate`, the binary's crate and the crates of the commands it
-  depends on, all internal but `cli`;
-- `rejected@model@cause-words-in-the-lints`, `rejected@model@ignore-batch-in-the-checks` and
-  `rejected@model@path-spelling-in-git`, between `model`, `check` and `git`;
-- `rejected@cli@each-crate-parses-its-commands`, the domain crates' parsing types;
-- `rejected@git@index-named-by-the-caller`, the signatures of the `git` library's operations that
-  read an index;
-- `rejected@knowledge-architect@history-queries-hosted-in-query`, the packages that host the history
-  commands, `query` and `history` both internal.
-
-They were found among the entries whose body says "It would change an interface others consume" or
-its like, by this command, run at the repository's root:
+The `rejected` entries this repository holds that earned their place because they would change an
+interface others consume, a test the recording tests of
+`design@agent-skills@losing-alternatives-filter` no longer hold, which the pass judges under the
+tests that remain: a reading of an external specification, evidence that cost work to obtain, a
+doubt that the design kept meets every goal. They are the entries whose body says "It would change
+an interface others consume" or its like, which this command lists, run at the repository's root:
 
 ```sh
 perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
@@ -166,31 +155,11 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
   docs/rejected.md crates/*/docs/rejected.md
 ```
 
-Its other hits stay off the list, each because its interface is consumer interface under the rule:
-
-- `rejected@gates@cross-clippy-in-one-list-alone` and
-  `rejected@gates@cross-clippy-in-the-recommended-list`, the gates library and its list;
-- `rejected@agent-skills@checker-model-printed-by-binary`, a command line;
-- `rejected@model@contribution-as-a-trait`, the trait an extension implements;
-- `rejected@model@plans-on-the-directory-shape`, a shape a project declares in its manifest;
-- `rejected@cli@locate-answers-the-typed-error`, the functions every extension binary calls;
-- `rejected@cli@each-binary-calls-the-history-crate`, the dependencies of the snippet the setup
-  skill ships;
-- `rejected@knowledge-architect@history-crate-named-rewrite`, a command name beside a package name;
-- `rejected@history@base-always-required`, `rejected@history@origin-head-as-the-default-base`,
-  `rejected@history@apply-by-default` and `rejected@history@a-backup-dropped-whatever-it-holds`,
-  the command line, its defaults and the manifest's grammar.
-
-The same search over the design homes, the phrase widened to "entry test 1" and "by test 1":
-
-```sh
-perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
-  $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume|entry\s+test\s+1\b|by\s+test\s+1\b/i}' \
-  docs/design/*.md crates/*/docs/design.md crates/*/docs/design/*.md
-```
-
-returns heads of the installed rule itself, which name test 1 because they state or apply the
-rule; none names test 1 as what admitted it, so none goes on the list.
+The owner reported the plan to prune before that pass, on a branch of its own after the change that
+reframed the entry tests lands: agents read every head and every `rejected` entry against the entry
+tests and the recording tests alone, in two passes, each entry read once in each, independently; an
+entry both passes find failing every test is removed, and the others are examined with the owner.
+The pass then reads fewer entries for the other defects, the wording and the splitting of heads.
 
 ### Why it matters
 
@@ -204,8 +173,10 @@ A pass of the design-record axis over this repository, its outcomes applied: eac
 cites a goal stating its constraint beside the reference, each title judged by
 `design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the five split
 heads against the entry tests included, and repaired where the pass finds it a defect; and each
-`rejected` entry of the list on entry test 1 judged under the narrowed test, kept where another
-recording test admits it, and otherwise removed with the citation of each head that cites it.
+head judged under entry test 1 as it now reads, its reason moved to a comment at its code or a
+`%%` line where no entry test admits it; and each `rejected` entry the command above lists judged
+under the recording tests that remain, kept where one admits it, and otherwise removed with the
+citation of each head that cites it.
 
 ### Leads
 

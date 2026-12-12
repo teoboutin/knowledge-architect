@@ -65,8 +65,8 @@ keeps its line in the commit that implements it. The mapping of a thread to its 
 kept, as the rule on the slug of a thread's decision says.
 
 %% The final check and the claim check restated at it are stated by this fragment alone, one
-%% site, so they earn no head; the reading of entry test 2 for a fragment's hosts is
-%% `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2`. The rival,
+%% site, so they earn no head, a fragment being one site whatever its hosts, per
+%% `design@agent-skills@entry-test-2-counts-each-instruction-text-as-a-site`. The rival,
 %% present tense alone at the finish, lost to the re-review findings on repair text; the rival of the
 %% restatement, the primer's statement alone, to the false or unchecked claims among the findings on
 %% commit lines, both counted in the commit "[plans] A milestone of two slices: the rules on heads cut

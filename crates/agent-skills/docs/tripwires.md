@@ -325,3 +325,18 @@ touched text, with the instance.
 **Watches until:** two audit reports of the agentic-workflow axis added under
 `path@knowledge-architect@docs/audit-reports/` on the main branch, counted from the commit that
 writes this line.
+
+## Guarding `design@agent-skills@audit-outcomes`: an entry the session removed as failing every test was owed `##removal-restored-by-a-later-change`
+
+The decision rests on the premise that a session reads the entry tests and the recording tests
+right when it removes a head that passes no entry test, or a `rejected` entry that passes no
+recording test, with no word of the owner before the removal and only the report after it.
+
+**Fires when:** a commit on the main branch restores a head or a `rejected` entry that a session
+removed as failing every test, or writes it again under another slug, and its message, or the
+review before its merge, names the removal as a misreading of the tests.
+**Response:** reopen `design@agent-skills@audit-outcomes` on the removals it gives the session.
+**Re-entry:** each pass of the design-record axis of a project audit, and the review before each
+merge, whose standing-state axis reads this home.
+**Watches until:** two passes of the design-record axis of a project audit, counted by their audit
+reports, from the commit that writes this line.

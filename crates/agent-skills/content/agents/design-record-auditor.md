@@ -65,6 +65,8 @@ instead.
 
 ### What earns a head
 
+{{fragment:function-and-contract.md}}
+
 {{fragment:head-entry-tests.md}}
 
 {{fragment:new-member-routing.md}}
