@@ -617,8 +617,8 @@ it adds to it, and follow them whole: a section of one found by a search is not 
 from outside the installed set and the project, which the environment lists for the same activity,
 never takes their place.
 
-- `skill@knowledge-architect-decision-recording`: before writing into a design home; a design
-  decision has been made or reversed.
+- `skill@knowledge-architect-decision-recording`: before writing into a design home, the
+  principles home or a `rejected` home.
 - `skill@knowledge-architect-issue-tracking`: before diagnosing a problem; parking anything; a
   tripwire fires; work closes an entry.
 - `skill@knowledge-architect-design`: a design question has an open solution space; before
@@ -635,6 +635,8 @@ never takes their place.
   design is written into an existing plan document; before editing the roadmap.
 - `skill@knowledge-architect-plan-execution`: a slice of a milestone starts or lands; the work of a
   spec starts or lands.
+- `skill@knowledge-architect-bounded-work`: a design discussion on the bounded path has converged,
+  until its work is sent to review.
 - `skill@knowledge-architect-development`: before starting or iterating on a change to the
   project's Rust code.
 - `skill@knowledge-architect-component-creation`: new work may belong to no existing Component;
@@ -691,9 +693,9 @@ that text.
   commit modifies, per `skill@knowledge-architect-planning@planning-terms`.
 - **bounded work, bounded path, full path**: the design skill's two paths, chosen after the
   grounding by a test on the scope of the change, per `skill@knowledge-architect-design@bounded-work`:
-  the bounded path, taken by bounded work, builds the design in the change that decides it and keeps
-  its record in that change's commit message, and the full path hands it to a plan document, per
-  `skill@knowledge-architect-design@decision-authority`.
+  the bounded path, taken by bounded work, builds the design in the change that decides it, carried
+  from `skill@knowledge-architect-bounded-work`, and keeps its record in that change's commit
+  message, and the full path hands it to a plan document.
 - **thread**: one open question or proposal of a design discussion, the unit that carries a state,
   per `skill@knowledge-architect-design@discussion-overview`.
 - **premortem**: the step before a design discussion converges that assumes the design shipped and

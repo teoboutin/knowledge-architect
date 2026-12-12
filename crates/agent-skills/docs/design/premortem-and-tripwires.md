@@ -105,10 +105,14 @@ the rest: the owner's word, which admits no tripwire alone; a rule that a slip i
 `design@agent-skills@slip-is-no-firing`; a doubt that keeps the cause with a short horizon, per
 `design@agent-skills@doubt-keeps-the-cause`; and the entry's shape with its horizon, per
 `design@agent-skills@tripwire-horizon`. A text that writes or judges a recorded tripwire hosts both;
-a text that judges a cause or admits an acceptance criterion, as the design and planning skills do,
+a text that judges a cause or admits an acceptance criterion, as
+`skill@knowledge-architect-bounded-work` and the planning skill do,
 hosts the first alone, so neither loads the second fragment its act does not apply, the cost
-`design@agent-skills@context-cost-of-agent-text` counts. The design skill judges the causes of its
-premortem at the end of the bounded path's work, and applies the four conditions. The planning
+`design@agent-skills@context-cost-of-agent-text` counts. The skill that carries bounded work,
+`design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`, admits the acceptance criteria of
+the bounded path and judges the causes of its premortem at the end of the work, and applies the
+four conditions; the design skill names the causes and the criteria it proposes, and hosts neither
+fragment, since no act of a design discussion admits or judges one. The planning
 skill admits acceptance criteria alone, by conditions 1, 3 and 4, and loads condition 2 with them:
 the one exception to the host rule of `design@agent-skills@shared-text-fragment`, which that head
 names. One fragment over a fragment of the three conditions, renumbered: the session ranked the

@@ -10,7 +10,11 @@ and two by an agent a session dispatched, two of them one-line edits inside text
 the six loaded `skill@klarch-development`; five did not load
 `skill@knowledge-architect-development` either, and whether the fourth did is not established.
 The instruction is delivered at the session's start; the edit comes later, inside the other task.
-Where to deliver it at the moment of the edit is a design question with three rivals.
+Where to deliver it at the moment of the edit is a design question with three rivals. Inside
+bounded work, the work list of `skill@knowledge-architect-bounded-work@work-list` delivers it: the
+group of a Rust edit names the development skills, loaded when the group starts. This entry stands
+for a Rust edit made inside any other task, such as a review repair, an intake's outcome, or an edit
+by an agent under a brief.
 
 ## Details
 
@@ -102,5 +106,5 @@ holds its premise.
 ### What would close it
 
 A design discussion under `skill@knowledge-architect-design` that picks a delivery at the moment of
-a Rust edit made inside another task, or rules that none is worth its cost; the delivery written in
+a Rust edit made inside a task other than bounded work, or rules that none is worth its cost; the delivery written in
 this repository's agent configuration.

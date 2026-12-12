@@ -300,11 +300,12 @@ statement costs every session that loads it, as `design@agent-skills@context-cos
 counts; the owner reported that each misplaced instruction is a chance that a session does not
 follow it.
 
-The nearest rival, the shape bound to the repair of a finding alone, loses on an instance read in
-the tree: the design skill's section on bounded work holds "The loop runs as long as it needs,
-threads and rounds unbounded", a duplicate of its section on decision authority, which the need test
-already forbids, and which merged past the review of the diff that wrote it,
-`issue@agent-skills@the-design-skill-states-its-paths-and-its-search-apart-from-where-they-apply`. A
+The nearest rival, the shape bound to the repair of a finding alone, loses on an instance: the design
+skill stated twice that its loop runs as long as it needs, in its section on bounded work and in
+its section on decision authority, a duplicate the need test already forbids, which merged past the
+review of the diff that wrote it and left only with the change that read the whole section, the
+commit "[agent-skills, agent-config] Bounded work is carried from a skill of its own, loaded at
+convergence". A
 text grows outside the audit, in the changes that add to it, so a shape that binds the audit's
 repairs alone binds none of the growth; `goal@only-needed-instructions` bounds every instruction,
 wherever it is written. The rival of a separate test of arrangement beside the kinds of cause loses

@@ -59,8 +59,10 @@ contract half catches; and "adapt" read as any change of the public API classes 
 bounded, though its migration needs no decision.
 
 The grounding gives bounded work the record search that no step gave it. The nearest rival on
-where the class is judged, a separate installed skill for bounded problems, would repeat the
-grounding to classify at all; a design skill split into a grounding skill and a discussion skill
+where the class is judged, a separate installed skill that classifies bounded problems, would
+repeat the grounding to classify at all; the skill that carries bounded work,
+`design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`, classifies nothing and loads
+once the class is stated; a design skill split into a grounding skill and a discussion skill
 would put the discussion behind a second load, the failure of a skill not loaded, and what it
 saves, the words of the discussion's sections in a session the bounded path ends, is small beside
 the record search the grounding runs anyway. A bounded path names no skill outside the installed set, per
@@ -170,9 +172,10 @@ decisions, a split of a head included, and adds or removes none, is not a decisi
 design skill; the routing and fidelity-of-relocation review axes judge that it adds or removes none.
 A choice that earns no durable text stays in a code comment and a commit message.
 
-The decision-recording skill triggers once a decision has been made, or at the latest when its
-text is about to be written, so a new decision met during an issue fix or a review repair otherwise
-reaches the record with no argument, no rival weighed,
+The decision-recording skill loads before the decision's text is written, per
+`design@agent-skills@design-home-write-loads-recording`, which is too late to argue it: without the
+backstop, a new decision met during an issue fix or a review repair would reach the record with no
+argument, no rival weighed,
 and none of the design skill's rules for reading the owner's word. This serves
 `goal@the-owner-decides` and
 `goal@design-is-recorded-with-its-arguments`. A member inside a head's argument
@@ -493,10 +496,10 @@ instead of the harvest. The nearest rival, conformance in the harvest, is
 
 - `design@agent-skills@existing-heads-on-touch`
 
-### A write into a design home, or an edit of agent-facing text a head describes, loads the decision-recording skill first, with no condition judged before it `##design-home-write-loads-recording`
+### A write into a design home, the principles home or a `rejected` home, or an edit of agent-facing text a head describes, loads the decision-recording skill first, with no condition judged before it `##design-home-write-loads-recording`
 
-A session loads the decision-recording skill before it writes into a design home, whatever its
-activity. A session editing agent-facing text, a skill, an agent or a `CLAUDE.md`, also loads it
+A session loads the decision-recording skill before it writes into a design home, the principles
+home or a `rejected` home, whatever its activity. A session editing agent-facing text, a skill, an agent or a `CLAUDE.md`, also loads it
 before an edit of a text whose behaviour a head describes. The skill, with `primer@design-heads`,
 then judges whether the edit contradicts a head, adds a member its argument does not cover, or
 records a decision at all. The skill's description states the first trigger, and reaches every
@@ -507,12 +510,25 @@ before an edit of text; before a change to code, the reading of
 review skill's outcome step, `skill@knowledge-architect-review@what-review-leaves`, states the load
 before a finding on a design home is given its outcome, since choosing a split or a repair of a head
 decides what is written there: the main sessions of pull requests 106 and 114 decided splits and
-repair outcomes, and in 114 edited heads, with no load of the skill. The design skill's bounded path
-states the load before the record and the design entries are written, and the plan-execution
+repair outcomes, and in 114 edited heads, with no load of the skill.
+`skill@knowledge-architect-bounded-work`
+states the load at the group of its work list that writes the record and the design entries,
+placed before any other group that writes into one of those homes, and the plan-execution
 skill's harvest before it writes into a design home, since both write a head inside a task that is
 not recording, where a load named at the session's start goes unrecalled, as
 `issue@agent-skills@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`
 records of the end of a discussion and of a harvest.
+
+The principles home and the `rejected` homes are written under the skill's sections on the principle
+standard and on rejected designs, and a principle written outside a harvest meets no other load. No
+text loads the skill when a decision is made, before any write: a decision that earns durable text
+meets a load at its write, the load of
+`skill@knowledge-architect-bounded-work`, the harvest's, or the one this head states for
+any other activity, and one that earns none is judged by the entry tests the primer hosts, per
+`primer@design-heads`. A load at the moment of deciding loads the skill into every session that
+makes an implementation choice, whose act does not apply it, the cost
+`design@agent-skills@context-cost-of-agent-text` counts, and at the bounded path's convergence it
+would load the skill ahead of the group of the work list that applies it.
 
 A session can see both conditions without any standard: the file it is about to edit, and the result
 of that search. A load conditioned on whether an edit contradicts a head or adds a member fires only

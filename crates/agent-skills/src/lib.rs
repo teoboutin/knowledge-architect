@@ -222,8 +222,8 @@ mod tests {
             &[
                 ".claude/agents/knowledge-architect-decision-record-reviewer.md",
                 ".claude/agents/knowledge-architect-tripwire-auditor.md",
+                ".claude/skills/knowledge-architect-bounded-work/SKILL.md",
                 ".claude/skills/knowledge-architect-decision-recording/SKILL.md",
-                ".claude/skills/knowledge-architect-design/SKILL.md",
                 ".claude/skills/knowledge-architect-issue-tracking/SKILL.md",
                 ".claude/skills/knowledge-architect-plan-execution/SKILL.md",
                 ".claude/skills/knowledge-architect-planning/SKILL.md",

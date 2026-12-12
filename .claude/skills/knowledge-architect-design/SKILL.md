@@ -37,8 +37,8 @@ the harvest records into.
 A metaphor that names a defined concept, such as a tripwire, is vocabulary
 once defined, per `primer@working-prose`.
 
-**This skill ends at convergence**, and, where the premortem runs, the premortem, its causes named
-and its acceptance criteria written.
+**This skill ends at convergence**, and, where the premortem runs, the premortem, its causes and the
+acceptance criteria it proposes named.
 
 ## Decision authority `##decision-authority`
 
@@ -131,40 +131,6 @@ decides nothing against an argument.
   the commit message on the bounded path, carries it and the next session
   knows the decision was informed.
 
-**Two paths, which differ in where the deliberation is kept and the design is built.** Neither
-bounds what is proposed, how many threads are opened, or how many rounds the discussion takes: that
-depends on what grounding, investigation and evidence bring, which nobody knows in advance. The test
-of `skill@knowledge-architect-design@bounded-work` chooses between them, after the grounding and its
-record search; neither the number of decisions the work makes, nor whether one earns a head, nor
-whether the work began before the discussion opened decides it.
-
-- **The bounded path.** Taken by work the test classes bounded, and by a decision that no work
-  implements and that is not part of any spec, which
-  `skill@knowledge-architect-decision-recording@when-recording-happens` records when it is made,
-  whatever the test says, since a plan document carries work. No plan document is written, no
-  code-split scout is dispatched, no plan review runs, and no transcript is committed. The session
-  builds the design right after convergence, in the change that decided it. Before it writes the
-  record or any design entry, it loads `skill@knowledge-architect-decision-recording`, and it
-  records the deliberation in that change's commit message, as
-  `skill@knowledge-architect-decision-recording@three-homes` says. Where the premortem runs, nothing of the decision is implemented or committed before it
-  has run, so the record carries its causes and its criteria.
-- **The full path.** Taken by work the test does not class bounded: the hand-off to planning of
-  loop step 8. A design session opened at a design audit under
-  `skill@knowledge-architect-plan-execution@working-a-slice` takes the full path, and that skill says
-  which plan documents its converged design is written into. A choice among shapes stated in full,
-  which `skill@knowledge-architect-plan-execution@working-a-slice` puts to the owner in one message, ends
-  at the owner's ruling, with no premortem.
-
-On the bounded path, the premortem runs when a later reversal of this decision would touch any of
-the four; the four never decide which path is taken.
-To decide, state what that reversal would touch, in nouns. The four: stored
-data that would have to be migrated; an interface other code or other
-people already consume; behavior users have adapted to, in the sense
-Keep-or-change uses — a document that argues it, or observed use —
-which is not the same as any user-visible string; or a decided thread
-that would have to be REOPENED if this one changed, as opposed to one
-that merely reads it.
-
 ### A decision met during work
 
 - **Inside work a plan document plans**, it lands in that work, as
@@ -253,6 +219,37 @@ the contract is what is wrong, is not. A dependency update, a documentation or r
 port to another platform, a small option on an existing command and a visual adjustment of an
 interface are bounded; a new command, a new file format, and a change to a test-harness Component
 every suite depends on that every suite must adapt to, are not.
+
+**Two paths, which differ in where the deliberation is kept and the design is built.** The test
+above chooses between them, after the grounding and its record search; whether the work began
+before the discussion opened does not decide it either.
+
+- **The bounded path.** Taken by work the test classes bounded, and by a decision that no work
+  implements and that is not part of any spec, which
+  `skill@knowledge-architect-decision-recording@when-recording-happens` records when it is made,
+  whatever the test says, since a plan document carries work. No plan document is written, no
+  code-split scout is dispatched, no plan review runs, and no transcript is committed. The session
+  builds the design right after convergence, in the change that decided it, carried from
+  `skill@knowledge-architect-bounded-work`, which it loads at convergence, and it records the
+  deliberation in that change's commit message, as
+  `skill@knowledge-architect-decision-recording@three-homes` says. Where the premortem runs, nothing of the decision is implemented or committed before it
+  has run, so the record carries its causes and its criteria.
+- **The full path.** Taken by work the test does not class bounded: the hand-off to planning of
+  loop step 8. A design session opened at a design audit under
+  `skill@knowledge-architect-plan-execution@working-a-slice` takes the full path, and that skill says
+  which plan documents its converged design is written into. A choice among shapes stated in full,
+  which `skill@knowledge-architect-plan-execution@working-a-slice` puts to the owner in one message, ends
+  at the owner's ruling, with no premortem.
+
+On the bounded path, the premortem runs when a later reversal of this decision would touch any of
+the four; the four never decide which path is taken.
+To decide, state what that reversal would touch, in nouns. The four: stored
+data that would have to be migrated; an interface other code or other
+people already consume; behavior users have adapted to, in the sense
+Keep-or-change uses — a document that argues it, or observed use —
+which is not the same as any user-visible string; or a decided thread
+that would have to be REOPENED if this one changed, as opposed to one
+that merely reads it.
 
 **The loop runs as long as it needs**, threads and rounds unbounded. Where after the search no
 thread has a surviving rival, send **one message**: what the grounding found, the class with the
@@ -838,7 +835,7 @@ choices whose option space genuinely is closed and consequence-free.
    convergence is re-proposed.
 
    When convergence can be proposed, prepare a premortem, where
-   `skill@knowledge-architect-design@decision-authority` says it runs. See below.
+   `skill@knowledge-architect-design@bounded-work` says it runs. See below.
 
 7. **Premortem before convergence**: assume the design shipped and failed.
    Name the most plausible causes, each naming the decided thread it stresses.
@@ -853,14 +850,13 @@ choices whose option space genuinely is closed and consequence-free.
    either the work unfinished or the decision wrong:
    - **The work unfinished**: it is a claim of the step that builds it, with
      its test, which the spec-conformity review judges.
-   - **The decision wrong**: it is an acceptance criterion, admitted only
-     where it meets conditions 1, 3 and 4 of the standard below.
-     `skill@knowledge-architect-planning` writes it into the plan document, or,
-     on the bounded path, the change applies it as a test.
-   **A cause is named, not ruled.** It is judged by the standard, whose four conditions are below, at the end of the work
-   that implements the decision, on its wording then, as
-   `skill@knowledge-architect-decision-recording@ruled-tripwires` says, and
-   no cause is put to the owner.
+   - **The decision wrong**: it is proposed as an acceptance criterion, which
+     `skill@knowledge-architect-planning` admits and writes into the plan document,
+     or, on the bounded path, `skill@knowledge-architect-bounded-work` admits and
+     the change applies as a test.
+   **A cause is named, not ruled.** It is judged by the standard of
+   `skill@knowledge-architect-decision-recording@ruled-tripwires` at the end of the work
+   that implements the decision, on its wording then, and no cause is put to the owner.
 
    **No acceptance criterion is put to the owner.** The standard ranks it, as
    it ranks a cause. A criterion names the decision its firing reopens. Its
@@ -869,33 +865,6 @@ choices whose option space genuinely is closed and consequence-free.
    observable when it is written, on a review finding or at a later change,
    listing each change in the turn's "Decided" section, per
    `primer@decided-section`.
-
-   A tripwire watches one premise of a recorded decision: a failure that would show the decision
-   wrong and that nothing else in the project reports. Most causes a premortem names are not that,
-   and are not written.
-
-   **A cause becomes a tripwire only when all four conditions hold.**
-
-   1. **The failure is silent.** Every procedure that meets it counts it as success: the tests and
-      gates pass, no work is stopped by it, no review reports it as a defect of the decision, and no
-      request names it. A failure that fails a test or a check, stops the work that meets it, or
-      arrives as a request for what the decision refused reaches the decision without a tripwire.
-      Where a script could compute the firing, write that check instead: in the work, where its scope
-      admits the check, and otherwise as a `todo` issue that names it. A check of the work being
-      built is no tripwire: it is that work's acceptance criterion where its firing would show a
-      decision wrong and it meets conditions 1, 3 and 4, and otherwise a claim of the step that builds
-      it. A check that can be written only after another event, such as the end of a migration, is a
-      `deferred` issue whose trigger is that event.
-   2. **The evidence lands where tripwires are read.** It is in the tree, the history, an audit
-      report, or a retrospective file the intake receives. Evidence that exists only in a session's
-      transcript, or only in what the owner sees while driving a session, reaches no occasion that
-      reads the tripwires.
-   3. **The evidence is what the decision says must not happen.** A clause that counts what the
-      decision instructs or endorses fires on the decision working.
-   4. **A number has a basis.** A bound in the firing clause comes from a measurement or an argument
-      the decision's record carries, its head, or its plan document before the head is written, and
-      exceeds the noise of the instrument that takes it. Otherwise the clause names the event,
-      specific enough that two readers agree whether it occurred: "it gets slow" names none.
 
 8. **On the full path, hand off to `skill@knowledge-architect-planning`, in this
    session.** On the bounded path there is no hand-off: the work

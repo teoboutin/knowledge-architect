@@ -275,9 +275,11 @@ document carries work.
   message of the commit that writes the decision's design entry, or, for a decision that earns none,
   of the commit that implements it, or, where neither exists, where the review skill puts a record
   carried by a message. The decision-recording skill's section on the three homes states the
-  record, and the design skill points to it: the record is written at the commit, where the
-  decision-recording skill is loaded to record the decisions, and the class's quotations, read in
-  the design skill when the path is chosen, are needed there.
+  record, and `skill@knowledge-architect-bounded-work` lists it among what the work owes before
+  its review, per
+  `design@agent-skills@bounded-work-carried-from-a-skill-of-its-own`: the record is written at the
+  commit, where the decision-recording skill is loaded to record the decisions, and the class's
+  quotations, read in the design skill when the path is chosen, are needed there.
 - **No plan document, no code-split scout and no plan reviews**, and no committed transcript, per
   `design@agent-skills@transcript-of-a-design-discussion-alone`. The decisions are recorded at the
   landing, and the review before the merge reviews them, its design-conformance axis included. The
@@ -300,6 +302,40 @@ course applied, and timing does not measure the scope of a change,
 
 - `design@agent-skills@bounded-path-in-design`
 - `design@agent-skills@design-home-is-built-intent`
+
+### Bounded work is carried from a skill of its own, loaded at convergence `##bounded-work-carried-from-a-skill-of-its-own`
+
+From the convergence of its discussion to its review, bounded work is carried from
+`skill@knowledge-architect-bounded-work`: the design skill's bounded path points to it at
+convergence, and the primer lists it. The activity it covers is the order of the work's acts, each
+carried out from the skill of its own activity, and every act the work owes before its review is
+sent. It classifies nothing, per `design@agent-skills@bounded-path-in-design`.
+
+Carrying bounded work is an activity by the test of `design@agent-skills@one-skill-per-activity`:
+ordering the acts of several activities and owing each before the review is a methodology no
+other skill holds. The design skill ends at convergence, and the plan-execution skill carries a
+plan document. The owner reported that recent bounded work in this repository had lapses at its
+end, in particular in the commit message's record of the design discussion, each costing a review
+round and a repair, and that its sessions loaded the development, decision-recording,
+issue-tracking and agent-configuration skills at the start of the work, while the design skill's
+bounded path already named the load of the decision-recording skill at the moment of writing. The
+mechanism is the one `design@agent-skills@design-home-write-loads-recording` records: a text loaded
+at the session's start is applied at its end from memory, and an act it owes is forgotten. A skill
+loaded at convergence states each act when the work starts, and has each activity's skill loaded
+when its acts start.
+
+The nearest rival, a closing checklist in the design skill's bounded path, is loaded at the
+session's start with the design skill, an instruction away from its moment, a cause
+`design@agent-skills@root-cause-repair` names. Bounded work carried from the plan-execution skill
+loads into every bounded session the design audit, the slices and the leaving of a plan document,
+which it never applies, the cost `design@agent-skills@context-cost-of-agent-text` counts. No skill
+for bounded work at all lost its ground, that bounded work has no procedure of its own: ordering
+the acts of several activities and owing each before the review is that procedure.
+
+**Relies on:**
+
+- `design@agent-skills@one-skill-per-activity`
+- `design@agent-skills@design-home-write-loads-recording`
 
 ### Bounded work found unbounded moves to the full path, with a record search of its own and a plan document for the whole work `##bounded-work-found-unbounded-moves-to-the-full-path`
 
@@ -352,8 +388,10 @@ the milestone, assembled from the transcript, never from the draft, per
 `design@agent-skills@ledger-from-transcript`. A discussion on the bounded path has no plan document,
 per `design@agent-skills@bounded-path-records-in-the-commit-message`: the design skill writes its
 draft, and the record goes in the commit message, whose contents the decision-recording skill
-states. The design skill ends at convergence and the premortem, its causes named and its
-acceptance criteria written, and writes no plan document of its own. Its decisions are recorded when
+states. The design skill ends at convergence and the premortem, its causes named, and writes no
+plan document of its own; the acceptance criteria are admitted by the planning skill on the full
+path, and by `skill@knowledge-architect-bounded-work` on the bounded path, per
+`design@agent-skills@tripwire-admission-test`. Its decisions are recorded when
 their work lands, per `design@agent-skills@design-home-is-built-intent`. One skill owns the
 document's shape, its draft's sections included: two skills describing the sections of one document
 would drift apart, against `goal@agents-get-a-complete-workflow`.
@@ -594,7 +632,8 @@ A criterion meets conditions 1, 3 and 4 of the tripwire standard, the fragment
 `path@agent-skills@fragments/tripwire-admission.md`: no test, gate or review reports its failure;
 its firing is what the decision says must not happen, a failure of the decision and not of the
 work; and a number in it carries its basis. The planning skill's section on acceptance criteria and
-step 7 of the design skill state the three conditions where criteria are written, and condition 1
+`skill@knowledge-architect-bounded-work` state the three conditions where criteria are admitted,
+and condition 1
 of the standard routes a check of the work being built the same way. Condition 2 does not apply:
 the landing's own work reports on a criterion.
 
