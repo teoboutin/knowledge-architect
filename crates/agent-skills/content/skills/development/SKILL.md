@@ -53,6 +53,10 @@ follow the code.
    its own copy of the tree sees committed content only, so uncommitted work is reviewed by nobody.
    A repair the review asks for lands as `skill@knowledge-architect-review@what-review-leaves` says.
 
+%% The definitions open the activity's text, since "consumer interface" and "internal" apply from
+%% this section on, and stay above the entry tests that read them.
+{{fragment:function-and-contract.md}}
+
 ## Claims, and tests that discriminate {{slug:discriminating-tests}}
 
 **A unit of work is a list of claims, each with the test that could refute it.** A part with no
@@ -317,8 +321,6 @@ Neither carries the history of a change: that lives in the commit message.
 
 %% The entry tests are hosted here because a choice met while implementing is judged by them,
 %% with no recording skill loaded: `design@agent-skills@one-home-for-head-rules`.
-{{fragment:function-and-contract.md}}
-
 {{fragment:head-entry-tests.md}}
 
 {{fragment:new-member-routing.md}}
