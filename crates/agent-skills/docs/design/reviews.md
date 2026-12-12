@@ -664,7 +664,7 @@ attack.
 ### What an adversarial reviewer attacks within its scope is its own choice, never its brief's `##adversarial-reviewer-chooses-its-mutations`
 
 `agent@knowledge-architect-adversarial-reviewer` chooses the mutations it runs within the scope its
-brief names, and the brief that `skill@knowledge-architect-development` has the session write says
+brief names, per `design@agent-skills@adversarial-scoping`, and the brief that `skill@knowledge-architect-development` has the session write says
 nothing of what to find. The rival, a brief that names the mutations or the claims to attack,
 points the reviewer at what the author already mutated: the author mutated what each claim is about,
 and the survivors sit next to it.

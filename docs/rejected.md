@@ -365,6 +365,7 @@ reported, as a judgement of expected use, that such a form would serve little or
 
 `live`. It spends a ruling of the owner on each failure the admission test of
 `principle@code-designed-for-its-operating-conditions` settles, where both limbs, a situation
-outside the intended use and a cover needing more than one site, are the session's to argue.
+outside the intended use and a cover needing more than one check at a site that already performs
+the operation, are the session's to argue.
 A doubt remains that the session's exclusions serve every goal: an exclusion that drops a case the
 intended use meets is the failure this design would have caught before it was written.
