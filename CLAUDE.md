@@ -127,8 +127,8 @@ every byte, per `design@gates@distill-over-full-logs`.
 **Do not filter the tool's output through pipes.** A hand-built filter pipeline hides lines,
 and loses the exit code in a shell without `pipefail`. `cargo x gates` refuses a pipe on stdout for that reason, outside GitHub
 Actions, per `design@gates@gates-refuse-a-pipe`. When the text is wanted, redirect it to a
-file under `target/` or outside the tree, as `path@xtask@README.md` shows: the gate `clean` counts
-any other file the tree holds.
+file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows: the gate `clean` counts
+any other file no ignore rule covers, per `design@gates@the-clean-gate`.
 
 `cargo klarch` runs the checker built from this checkout, in release mode. A single gate is still
 run by hand when that is cheaper, by its command in the table "The gates, in cost order" of

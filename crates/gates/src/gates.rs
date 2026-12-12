@@ -109,7 +109,9 @@ pub enum Check {
     ///   refuses for these questions;
     /// - it reads the project's ignore files and the clone's `.git/info/exclude`, never the
     ///   per-user ignore file, so a file only that file ignores fails it;
-    /// - an untracked file inside a submodule does not fail it;
+    /// - an untracked file inside a submodule does not fail it, and neither does an edit behind a
+    ///   mark inside a submodule, whose own index it does not read;
+    /// - it reads the tree once, when its gate runs, so a file a later gate writes is not seen;
     /// - every index entry a mark hides fails it, so a sparse checkout, which marks each entry
     ///   outside its cone skip-worktree, fails it on each such entry, and so does
     ///   `core.ignoreStat=true` on each entry git wrote into the index under it;
@@ -347,8 +349,8 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
         return abort(
             "a gates run does not write its report into a pipe: the reader would replace the exit \
              code the run exists to deliver, and a filter hides lines. Read it in the terminal \
-             or redirect to a file outside the working tree or under target/, which the clean \
-             gate does not count; each gate's full output is under target/gates/",
+             or redirect to a file outside the working tree or under an ignored target/, which \
+             the clean gate does not count; each gate's full output is under target/gates/",
         );
     }
     let log_dir = root.join("target/gates");

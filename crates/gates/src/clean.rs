@@ -92,7 +92,7 @@ mod tests {
     // made `true` by the last case; `path.starts_with(&target)` made
     // `path.starts_with(&target) || !path.is_empty()` by the listed case; `listed.iter().any(` made
     // `listed.iter().all(` by the case of the run's own log beside another path; the exclude rule's
-    // `/{}target/` made `/target/` by the prefix's assertion.
+    // `/{}target/` made `/target/{}` by the prefix's assertion.
     #[test]
     fn the_clean_tree_fails_on_a_listed_path_a_hidden_one_and_a_failed_git() {
         let target = || b"proj/".to_vec();

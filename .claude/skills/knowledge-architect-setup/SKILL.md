@@ -622,9 +622,8 @@ fn main() -> ExitCode {
 }
 ```
 
-
 **The gates.** `rust_project` gives, in cost order: `rebased` and `clean`, the tree holding only
-what HEAD holds, over the whole worktree, which fails while `GIT_INDEX_FILE` is set, on a file only
+what HEAD holds, over the whole worktree, which fails while `GIT_INDEX_FILE` is set and on a file only
 the per-user ignore file ignores, both behind `--merge-ready`, which also passes `--locked` and is run as
 `cargo --locked x gates --merge-ready`, `fmt`,
 `check`, `commits` over the branch's own commits, `clippy` with warnings denied, `doc`, the
@@ -633,7 +632,8 @@ a gate the project owes by pushing a `Gate` to that list, with the distiller tha
 remove one only on the owner's word, and never `clippy` while a crate needs it for the documentation lints or `undocumented_unsafe_blocks`. Pass the main branch as git names it, such as `origin/main`.
 The tool writes every gate's complete output under `target/gates/`, refuses to write its report
 into a pipe outside GitHub Actions, and exits non-zero when any gate fails: read a run in the terminal, or redirect it to
-a file under `target/` or outside the working tree, which the gate `clean` does not count.
+a file under the ignored `target/` or outside the working tree, which the gate `clean` does not
+count.
 
 **A crate in the project's consumer interface, or partly in it, as its heads record it, warns on
 three lints**, which the clippy gate, denying warnings, turns into failures: `missing_docs` in the

@@ -844,8 +844,9 @@ which that head cites as its exception.
 
 ### The gates library asks git for the clean tree through the git library, never through its own spawn helper `##gates-asks-git-through-the-git-library`
 
-The clean gate of `design@gates@the-clean-gate` asks git two questions, through the git library's
-`worktree_clean` and `hidden_index_entries`, so `gates` depends on `git`. Through the git library,
+The clean gate of `design@gates@the-clean-gate` asks git through the git library's `worktree_clean`
+and `hidden_index_entries`, and `worktree_prefix` for the project's directory from the worktree's
+top, so `gates` depends on `git`. Through the git library,
 those questions get the environment the library sets for every question, the repository variables
 dropped and the per-user ignore file pinned, per `design@git@repository-variables-dropped` and
 `design@git@per-user-ignore-file-pinned`, and its refusal of `GIT_INDEX_FILE` for them, per
