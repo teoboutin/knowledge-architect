@@ -6,10 +6,9 @@ records dozens per unit of work stops being readable and stops being ranked.
 
 %% Test 1 reads what a reversal does, not what the project exposes:
 %% `design@agent-skills@entry-test-1-reads-function-and-contract`.
-1. reversing it would not keep a Component's **function**, or would not keep the **contract**, in
-   the words defined above these tests: a statement of a purpose head turns false, or another
-   Component or an intended consumer adapts. A mechanical migration and a change of surface earn no
-   head by this test; test 2 may still admit them;
+1. reversing it would not keep a Component's **function**, or would not keep the **contract**, as
+   defined above these tests. A mechanical migration and a change of surface earn no head by this
+   test; test 2 may still admit them;
 2. **the same reason must be respected at more than one site, or at none.** A reason is an argument
    against a rival someone could plausibly propose; a name, a path or a value repeated for
    consistency is not one, since nothing argues for changing it and a stale copy is found by a
@@ -26,6 +25,12 @@ records dozens per unit of work stops being readable and stops being ranked.
 3. **its argument turns on the behaviour of something outside the project**: an external
    specification the project implements (a standard, a protocol, a rule set), or an external tool's
    behaviour, read in its documentation or measured.
+
+%% A session removes what fails every test:
+%% `design@agent-skills@session-removes-an-entry-that-fails-its-tests`.
+**A head that passes none of these leaves its home**: its reason moves to a comment at the code or
+beside the instruction it explains, and the removal is listed in the turn's "Decided" section. The
+owner rules the removal of a head that carries a ranking or a report it attributes to the owner.
 
 %% The owner's intent lands in a goal where it is one of the three kinds, and never in a head as
 %% intent alone: `design@agent-skills@owner-intent-earns-no-head`.

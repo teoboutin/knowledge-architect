@@ -215,10 +215,10 @@ a design head or a failing test already states what the owner asks for or propos
 decides nothing: a typo, a stale pointer, a rewording. A request or a proposal of the owner does
 not by itself settle a design; a ruling of the owner on a question the session put is no proposal.
 
-**An intended consumer** is one that the project's goals name, with its use. What it uses is the
-project's **consumer interface**, such as a type or a signature that crosses the boundary of a
-separately built unit (a crate, a package, a library, a module others import), a file format, a
-document grammar or a command line. Everything else the project exposes is **internal**.
+The project's **consumer interface** is what its goals name an **intended consumer** for, such as a
+type or a signature that crosses the boundary of a separately built unit (a crate, a package, a
+library, a module others import), a file format, a document grammar or a command line that an
+intended consumer uses. Everything else the project exposes is **internal**.
 
 **A change keeps a Component's function** when every statement of its **purpose head**, the head of
 the root's design home that argues why the Component exists, stays true, and the change needs no new
@@ -251,7 +251,7 @@ bounded path, when all three hold:
    - A **Migration entry that names an audit**, an axis of the project audit or the review of the
      whole goal set, is a mechanical migration: the pin move answers it as
      `skill@knowledge-architect-setup@moving-the-pin` says, and the audit runs when the owner
-     schedules it. It makes the dependent adapt only where, until the audit runs, a gate fails or
+     schedules it. It makes a dependent adapt only where, until the audit runs, a gate fails or
      an installed instruction cannot be followed on the project's existing record.
 3. **One branch.** The work fits one branch and one pull request. Work that needs more than one
    takes the full path, since decided design not yet built needs a home across branches, and that

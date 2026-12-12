@@ -326,7 +326,7 @@ touched text, with the instance.
 `path@knowledge-architect@docs/audit-reports/` on the main branch, counted from the commit that
 writes this line.
 
-## Guarding `design@agent-skills@audit-outcomes`: an entry the session removed as failing every test was owed `##removal-restored-by-a-later-change`
+## Guarding `design@agent-skills@session-removes-an-entry-that-fails-its-tests`: a session reads the tests right when it removes an entry with no word of the owner `##removal-restored-by-a-later-change`
 
 The decision rests on the premise that a session reads the entry tests and the recording tests
 right when it removes a head that passes no entry test, or a `rejected` entry that passes no
@@ -335,8 +335,24 @@ recording test, with no word of the owner before the removal and only the report
 **Fires when:** a commit on the main branch restores a head or a `rejected` entry that a session
 removed as failing every test, or writes it again under another slug, and its message, or the
 review before its merge, names the removal as a misreading of the tests.
-**Response:** reopen `design@agent-skills@audit-outcomes` on the removals it gives the session.
+**Response:** reopen `design@agent-skills@session-removes-an-entry-that-fails-its-tests`.
 **Re-entry:** each pass of the design-record axis of a project audit, and the review before each
 merge, whose standing-state axis reads this home.
 **Watches until:** two passes of the design-record axis of a project audit, counted by their audit
 reports, from the commit that writes this line.
+
+## Guarding `design@agent-skills@entry-test-1-reads-function-and-contract`: "has to decide something" is read narrowly enough to keep test 1 off most decisions `##entry-test-1-read-too-widely`
+
+The decision rests on the premise that a session reading whether a reversal leaves a dependent "a
+choice to make" counts a choice the dependent must make of its own, and not an edit every caller
+makes the same way, so that test 1 admits fewer decisions than the consumer interface did.
+
+**Fires when:** a pass of the design-record axis, or the pruning of the record by the entry tests
+that `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` plans, finds on the
+main branch a head written after the commit that writes this line, which passes test 1 alone, on a
+choice its dependents make by an edit that follows from the change alone.
+**Response:** reopen `design@agent-skills@entry-test-1-reads-function-and-contract` on its words for
+adapting.
+**Re-entry:** each pass of the design-record axis of a project audit, and that pruning.
+**Watches until:** one pass of the design-record axis of a project audit, counted by its audit
+report, from the commit that writes this line.

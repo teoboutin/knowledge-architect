@@ -72,9 +72,9 @@
   "Internal code: its status line, and no shim" says. Where its goals name no intended consumer,
   that work goes to goal-setting, whose first step now asks whom the project serves.
 - patch: entry test 1 of a design head admits a decision whose reversal would not keep
-  a Component's function or would not keep the contract: a statement of a purpose head turns false,
-  or another Component or an intended consumer adapts, losing something it could do or having to
-  decide something. A mechanical migration, such as a rename, and a change of surface, which keeps
+  a Component's function or would not keep the contract: a statement of a purpose head turns false
+  or a new one is needed, or another Component or an intended consumer adapts, losing something it
+  could do or having to decide something, or gains a new kind of thing to rely on. A mechanical migration, such as a rename, and a change of surface, which keeps
   every capability, earn no head by it. The words are one text, which the design skill's test of
   bounded work, the decision-recording, planning and development skills, the decision-record
   reviewer and the design-record auditor all include, and which also defines an intended consumer
@@ -491,10 +491,11 @@
   sessions start at the main checkout's root, since the harness keeps a `cd` only inside the
   directory a session started in.
 - patch: a head that passes no entry test and a `rejected` entry that passes no recording
-  test are removed by the session, a head's reason moved beside the code or the instruction it
-  explains, and listed in its "Decided" section, or in an audit's report by the test each fails;
-  they no longer go to the owner, but where the entry carries a ranking or a report attributed to
-  the owner, or only a doubt keeps it. The bounded path's premortem runs for a reversal that a
+  test are removed by any session that judges them, a head's reason moved beside the code or the
+  instruction it explains, and listed in its "Decided" section, or in an audit's report by the test
+  each fails; they no longer go to the owner, but where the entry carries a ranking or a report
+  attributed to the owner, or, for a `rejected` entry, where only whether its doubt still holds is
+  in question. The bounded path's premortem runs for a reversal that a
   contract would make a dependent adapt to, no longer for any interface other code or people
   consume.
 - patch: the code-claims reviewer asks whether the documentation of each public item states

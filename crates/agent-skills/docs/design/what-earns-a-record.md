@@ -156,7 +156,7 @@ counts a tool's behaviour measured as well as documented: a measurement costs as
 as a documentation reading to derive again, and a documented-only test 3, the nearest rival, fails
 where the documentation is silent.
 
-### A design not kept earns an entry by the recording tests, on a refutation that costs work to obtain again or a doubt that remains, not by having been rejected `##losing-alternatives-filter`
+### A design not kept earns an entry only by a reading of a specification, by evidence that cost work to obtain or by a doubt that remains, not by the interface it would change `##losing-alternatives-filter`
 
 A design not kept earns an entry in the `rejected` home only if it passes the tests of the
 installed decision-recording skill: its reason rests on a reading of an external specification the
@@ -174,14 +174,40 @@ by proposals nobody would raise again, and a reader proposing an alternative wou
 through them to find the few whose refutation cannot be derived again in one round.
 
 The nearest rival admits, beside these, every design that would change an interface others
-consume. Whether a rival touches the consumer interface, a contract or a function says how much the
-decision weighs, which the head that kept the other shape records, not whether the rival's
-refutation costs work to obtain again: an argument any reader rebuilds in one round needs no entry
-whatever interface it would change, and a feature not provided has its head of absence, which a
-reader proposing it meets. Admitted, it recorded every rival name of a command, a crate or a kind,
-and every rival of an interface head whose refutation the head states.
+consume, limited by the derivation sentence to the designs whose refutation cannot be derived again
+from the head that cites them. Its letter admits every rival of a head on an interface, and its
+application rests on a sentence two readers apply two ways: harvests in this repository and in
+adopting projects applied it both ways, seven instances on that test that the issue on the first
+recording test held, which the commit "[agent-skills, knowledge-architect] Entry test 1 reads whether a reversal
+keeps a Component's function and the contract, the words shared with the bounded test, and a design
+refuted by an argument takes no `rejected` entry" closes. Whether a rival touches the consumer interface, a
+contract or a function says how much the decision weighs, which the head that kept the other shape
+records, not whether the rival's refutation costs work to obtain again: an argument any reader
+rebuilds in one round needs no entry whatever interface it would change, and a feature not provided
+has its head of absence, which a reader proposing it meets. Admitted on its letter, the test
+records every rival name of a command, a crate or a kind.
 
 The design this decision did not keep: `rejected@agent-skills@every-losing-thread-recorded`.
+
+### A head that passes no entry test, and a `rejected` entry that passes no recording test, are removed by the session and reported, unless the owner's ranking, report or doubt keeps it `##session-removes-an-entry-that-fails-its-tests`
+
+Any session that judges a head or a `rejected` entry against the tests of
+`design@agent-skills@a-head-is-owed-by-an-entry-test` or of
+`design@agent-skills@losing-alternatives-filter`, and finds it passing none, removes it in its
+branch: a head's reason moves beside the code or the instruction it explains, and the removal is
+listed in the turn's "Decided" section, or in an audit's report grouped by the test it fails. The
+owner rules a removal of an entry that carries a ranking or a report it attributes to the owner,
+which `design@agent-skills@existing-heads-on-touch` gives the owner for any change that would relax
+or turn one, and a removal of a `rejected` entry where the question is only whether the doubt of
+the last recording test still holds, a weight the owner gives, as
+`design@agent-skills@session-removes-an-excluded-tripwire` keeps a removal on the doubt's weight
+alone for tripwires.
+
+`goal@the-owner-decides` gives the agents what the goals, the record and the sources settle, each
+decision reaching the owner, who can contest it; whether an entry passes a test is read from the
+rules and the entry, and a removal is undone by a commit. The nearest rival keeps every such removal
+for the owner's word. It adds only a wait for a word on what the reported list already shows, and
+its one argument in the record was a default the owner approved, which grounds no head.
 
 ### A thread is a candidate when a shape lost to an argument, whatever its state `##losing-shape-test`
 

@@ -147,11 +147,12 @@ interface others consume, a test the recording tests of
 `design@agent-skills@losing-alternatives-filter` no longer hold, which the pass judges under the
 tests that remain: a reading of an external specification, evidence that cost work to obtain, a
 doubt that the design kept meets every goal. They are the entries whose body says "It would change
-an interface others consume" or its like, which this command lists, run at the repository's root:
+an interface others consume", or that it is kept "by test 1", which this command lists, run at the
+repository's root:
 
 ```sh
 perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
-  $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume/i}' \
+  $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume|by\s+test\s+1\b/i}' \
   docs/rejected.md crates/*/docs/rejected.md
 ```
 

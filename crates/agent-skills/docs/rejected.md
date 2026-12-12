@@ -189,14 +189,14 @@ no agent is loaded: `primer@intent-and-claims` at a divergence between a head an
 `primer@question-authority` to tell an argued head from a fork's choice, and
 `primer@owner-word-premise` at a choice at a fork that a new argument ranks. So the weak form and
 what a ground means to a later session stay in the primer, in `primer@reading-heads`. It is kept by
-test 3: the survey that found those moments is evidence that cost work, and
+test 2: the survey that found those moments is evidence that cost work, and
 `design@agent-skills@one-home-for-head-rules` holds it with the command that takes it again.
 
 ### The entry tests kept in the primer beside the reading of a ground `##entry-tests-in-primer-beside-the-reading`
 
 `live`. The entry tests are applied at a plan document's assembly, at a recording and while
 implementing, each inside a skill that hosts them, so a copy in the primer loads them into every
-session and subagent whose act does not apply them. It is kept by test 3: the survey of
+session and subagent whose act does not apply them. It is kept by test 2: the survey of
 `design@agent-skills@one-home-for-head-rules`, evidence that cost work, found no act that applies
 them with only the primer loaded, the backstop's trigger aside.
 
@@ -205,24 +205,15 @@ them with only the primer loaded, the backstop's trigger aside.
 `live`. The primer is read once at the start of a session and can dilute in a long one, and a
 reread is a pointer the session may skip, where a rule delivered in the text of its act reaches the
 session at the act. `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
-records the mechanism in real use for another rule of the primer. It is kept here, by test 1,
-because choosing it would remove `skill@knowledge-architect-decision-recording@head-shape`, a
-section of the installed text, an interface that a project's own text cites once it moves its pin.
-
-### The rules on design heads as one fragment, hosted by the primer and by every text that writes or judges a head `##head-rules-one-fragment`
-
-`live`. It keeps in every session's primer the shape rules that no act there applies, measured with
-`wc -w` over `path@agent-skills@fragments/head-shape.md` but its `%%` lines, the size cost
-`design@agent-skills@context-cost-of-agent-text` counts. It is kept here, by test 1, because
-choosing it would remove `skill@knowledge-architect-decision-recording@head-shape`, a section of
-the installed text, an interface that a project's own text cites once it moves its pin.
+records the mechanism in real use for another rule of the primer. It is kept here by test 2: its
+refutation rests on that failure observed in real use.
 
 ### A directive restated wherever it has to be delivered `##directive-restated-everywhere`
 
 `live`. An inventory of the installed text at commit eee5176f found about ten texts restating parts
 of the decision-recording skill, with nine inconsistencies between them and it; it is re-taken by a
 fresh read-only subagent listing each statement of a rule on heads outside its home at that commit.
-It is kept here by test 3: its refutation is that inventory, a measurement that cost work.
+It is kept here by test 2: its refutation is that inventory, a measurement that cost work.
 
 ### A head's decision lined in the message of the commit that writes the head, judged row by row by the decision-record review `##decision-lined-in-the-commit-that-writes-its-head`
 

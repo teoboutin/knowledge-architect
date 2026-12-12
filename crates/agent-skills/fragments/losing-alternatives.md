@@ -27,7 +27,8 @@ question is whether **a shape lost to an argument**.
 3. there is still some doubt that the design kept will achieve every goal of the project.
 
 Test 2 is the load-bearing one. Proposing something again costs one discussion round, and that is
-healthy. What decides an entry is whether the refutation can be derived again inside that round.
+healthy. What decides an entry by test 2 is whether the refutation can be derived again inside that
+round; tests 1 and 3 stand alone.
 Reasoning derives again for free, so a design refuted by an argument any competent reader
 reconstructs needs no entry, whatever interface, contract or function it would change: the head
 that kept the other shape states the argument, and a feature not provided has its head of absence.
@@ -83,10 +84,13 @@ somewhere and does not say where.
 **A rejected design that is reopened, chosen and implemented moves out of the home.** The home
 must not describe as rejected a design the project now has.
 
+%% A session removes what fails every test:
+%% `design@agent-skills@session-removes-an-entry-that-fails-its-tests`.
 **An entry also leaves when it fails every recording test**, removed by the session, which lists
-each removal in its "Decided" section, unless it carries a ranking or a report its text attributes
-to the owner, or only the doubt of test 3 keeps it, which the owner rules; **or when no design head
-or principle cites it any longer and no head of absence is written for it**,
+each removal in its "Decided" section. The owner rules the removal of an entry that carries a
+ranking or a report its text attributes to the owner, and of one where the only question is whether
+the doubt of test 3 still holds. **It also leaves when no design head or principle cites it any
+longer and no head of absence is written for it**,
 as when the heads that cited it leave the design home for a line beside the instruction they state,
 or when what it lost to is an instruction that no head states: the line beside that instruction then
 names the design and the reason it was not kept, so a session that reopens the instruction still

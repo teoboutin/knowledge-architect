@@ -67,6 +67,12 @@ criterion misses a maintenance Component that bears on the whole project's desig
 consumer; the purpose head alone lets a whole new command of a query Component pass, which the
 contract half catches; and "adapt" read as any change of the public API classes a rename as not
 bounded, though its migration needs no decision.
+"Adapt" read as any change of what a dependent does classes a moved button as not bounded, though
+its user keeps every capability and decides nothing, so the line falls where a capability is lost
+or a choice is left. The contract counts the other Components and the intended consumers, those the
+goals name, not every reader of what the project exposes, as
+`design@agent-skills@consumer-interface-argued-from-goals` keeps an item no goal needs free to
+change with its callers.
 
 The grounding gives bounded work the record search that no step gave it. The nearest rival on
 where the class is judged, a separate installed skill that classifies bounded problems, would
