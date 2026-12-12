@@ -61,8 +61,9 @@ A run started by a dispatch rather than a pull request satisfies no required che
 brings back `rejected@knowledge-architect@every-system-blocks-a-merge`.
 
 Re-entry point: the next change to `design@knowledge-architect@ci-trigger-shape` or to
-`platforms.yml`'s trigger, or the next branch whose platforms run fails after its review on a test
-the review did not touch. A further instance is added here.
+`platforms.yml`'s trigger, whose work decides when a pull request opens or what the platforms run
+blocks. A branch whose platforms run fails after its review on a test the review did not touch adds
+its instance here.
 
 ### Why it matters
 
