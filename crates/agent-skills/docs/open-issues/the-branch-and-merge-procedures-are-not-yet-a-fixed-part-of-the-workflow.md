@@ -18,8 +18,9 @@ gates command itself is one, per `design@agent-skills@one-gates-command-ask`.
 
 - `skill@knowledge-architect-development` runs the project's one gates command before each commit,
   whatever its implementation; only the setup skill names the gates library and `cargo x gates`,
-  as the shape it recommends, per `design@agent-skills@gates-convention`, and no installed
-  instruction names a merge invocation.
+  as the shape it recommends, per `design@agent-skills@gates-convention`. The one merge
+  invocation the installed text names is the one the setup skill's CI snippet runs, an offered
+  shape a project takes or leaves whole; no installed instruction relies on a merge invocation.
 - The merge invocations differ between target projects: this repository merges on
   `cargo x gates --require-rebased`, thaum on `cargo --locked x gates --merge-ready` of a runner of
   its own, rootpoint on bare `cargo x gates`, and ventus on `--require-rebased`.
@@ -48,21 +49,25 @@ gains them, among them the gate `clean` kept in a project's list and an ignore r
 
 ### Leads
 
-The owner reported these as the shape the plan aims at:
+The owner reported the shape the plan aims at:
 
-- The gates command takes one explicit invocation before a merge, under a fixed name, so the
-  workflow can ask for exactly that run before a merge: `--merge-ready` is that name.
-- The shipped git procedure covers everything but how the merge itself is done, and leaves a target
-  project two shapes:
-  - a local fast-forward merge of the branch into the main branch once
-    `cargo --locked x gates --merge-ready` passed on its head, then a push of the main branch, the
-    shape thaum's record argues, in `path@elsewhere@thaum/tools/xtask/docs/design.md`;
-  - a pull request whose CI runs `cargo --locked x gates --merge-ready`, the merge done through the
-    forge once that run passed, the shape this repository follows, per
-    `design@knowledge-architect@git-flow`.
+- the gates command takes one explicit invocation before a merge, under a fixed name, which the
+  workflow can then ask for exactly before a merge;
+- the shipped git procedure covers everything but how the merge itself is done, which leaves a
+  target project two shapes: a local fast-forward merge to the main branch after the gates, then a
+  push; or a pull request with continuous integration.
 
-  Both run the same invocation, which is what lets one procedure serve both.
+The session adds to those leads:
 
-thaum's runner, which holds its own `--merge-ready`, goes at thaum's move of its pin to a version
-that ships the merge mode, by the rule `spec@plans@gates-merge-mode` records for a project's own
-copy of a shipped tool.
+- the fixed name is `--merge-ready`, the owner's choice, and the invocation
+  `cargo --locked x gates --merge-ready`;
+- the first shape is the one thaum's record argues, in
+  `path@elsewhere@thaum/tools/xtask/docs/design.md`, and the second the one this repository follows,
+  per `design@knowledge-architect@git-flow`;
+- both shapes run the same invocation, before the merge or in the CI run the merge waits for, which
+  is what lets one procedure serve both.
+
+thaum's move to the published library is the owner's plan, as the gates issue on the library's
+merge verdict recorded before `spec@plans@gates-merge-mode` closed it. Its moment is thaum's move of
+its pin to a version that ships the merge mode, where its own runner, which holds its own
+`--merge-ready`, goes, by the rule the spec plans for a project's own copy of a shipped tool.
