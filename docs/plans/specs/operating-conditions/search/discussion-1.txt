@@ -1,0 +1,110 @@
+- `design@knowledge-architect@doc-lints-table`: constrains, none.
+- `design@knowledge-architect@versioning-policy` (pull-in): constrains, respect.
+- `design@knowledge-architect@skill-change-is-a-patch` (pull-in): constrains, respect.
+- `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`: constrains, none.
+- `design@create@init-asks-no-confirmation` (pull-in): constrains, respect.
+- `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` (pull-in): touches, respect.
+- `design@gates@a-project-holds-its-gate-list`: constrains, none.
+- `design@check@fixes-after-a-full-check` (pull-in): constrains, respect.
+- `design@check@fix-exit-code-after-a-write` (pull-in): constrains, respect.
+- `design@git@lease-file-owner` (pull-in): constrains, respect.
+- `design@git@ref-writes-never-overwrite-another-writer` (seed): conflicts, check-reversal.
+- `design@git@replay-and-fold-answer-one-commit-at-a-time`: constrains, none.
+- `design@history@reword-refuses-no-range-another-ref-points-into` (pull-in): constrains, respect.
+- `design@history@a-rewrite-runs-on-a-branch-alone`: constrains, none.
+- `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` (pull-in): constrains, respect.
+- `design@history@a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`: constrains, none.
+- `issue@history@the-printed-undo-overwrites-an-ignored-file`: constrains, none.
+- `design@model@design-principles` (pull-in): constrains, respect.
+- `design@mutate@restore-by-comparison` (pull-in): constrains, respect.
+- `design@mutate@record-survives-the-run` (pull-in): constrains, none.
+- `design@mutate@hard-kill-leaves-the-command` (pull-in): conflicts, check-reversal.
+- `design@worktree-pool@slot-lease` (pull-in): constrains, respect.
+- `design@worktree-pool@no-timeout-frees-a-lease` (pull-in): constrains, respect.
+- `design@worktree-pool@take-resets-slot` (pull-in): constrains, none.
+- `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own` (pull-in): constrains, none.
+- `design@agent-skills@instruction-record-is-minimal` (pull-in): constrains, respect.
+- `design@agent-skills@behaviour-additions-need-real-use`: constrains, respect.
+- `design@agent-skills@capabilities-not-structure` (pull-in): constrains, respect.
+- `design@agent-skills@expectation-set-bounds-scope` (seed): constrains, respect.
+- `design@agent-skills@no-two-installed-instructions-contradict`: constrains, respect.
+- `design@agent-skills@statement-names-an-act` (pull-in): constrains, respect.
+- `design@agent-skills@admission-rules-home`: constrains, respect.
+- `rejected@agent-skills@separate-expectation-sets-file`: constrains, respect.
+- `issue@agent-skills@an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause`: touches, respect.
+- `issue@agent-skills@expectation-sets-for-the-installed-skills`: constrains, none.
+- `issue@agent-skills@no-head-argues-where-the-rule-against-unneeded-structure-applies`: touches, respect.
+- `issue@agent-skills@whether-a-step-a-recorded-decision-adds-is-an-instruction-about-how-an-agent-behaves`: touches, respect.
+- `tripwire@agent-skills@expectation-constrains-too-few-components`: constrains, none.
+- `design@agent-skills@retrospective-asks-about-rules-on-code-and-splits`: constrains, none.
+- `design@agent-skills@intake-skill-home`: constrains, none.
+- `design@agent-skills@moving-unwritten-code-is-a-split`: constrains, respect.
+- `design@agent-skills@split-issue-reenters-at-planning` (pull-in): constrains, respect.
+- `design@agent-skills@split-reach-rule`: constrains, none.
+- `issue@agent-skills@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment` (pull-in): worsens, respect.
+- `issue@agent-skills@a-split-issue-met-by-bounded-work-is-weighed-by-no-work` (pull-in): touches, respect.
+- `design@agent-skills@development-skill` (pull-in): constrains, respect.
+- `design@agent-skills@default-code-shape` (seed): constrains, respect.
+- `design@agent-skills@shape-binds-the-lines-a-change-writes`: constrains, none.
+- `design@agent-skills@one-responsibility-read-as-one-reason-to-change`: constrains, none.
+- `design@agent-skills@the-workflow-teaches-no-rust-basics`: constrains, none.
+- `design@agent-skills@test-economy`: constrains, none.
+- `design@agent-skills@a-head-is-owed-by-an-entry-test` (pull-in): constrains, respect.
+- `design@agent-skills@principle-standard` (pull-in): constrains, respect.
+- `issue@agent-skills@whether-a-fragment-s-hosts-are-separate-sites-for-entry-test-2` (pull-in): depends-on, rule-before-work.
+- `design@agent-skills@structure-the-flow` (pull-in): constrains, respect.
+- `design@agent-skills@outcome-over-display`: constrains, none.
+- `design@agent-skills@code-shape-axis`: constrains, none.
+- `design@agent-skills@adversarial-scoping` (seed): constrains, respect.
+- `design@agent-skills@review-cadence` (pull-in): constrains, respect.
+- `design@agent-skills@code-axes-rows-home` (pull-in): constrains, respect.
+- `design@agent-skills@no-security-axis` (seed): constrains, respect.
+- `issue@agent-skills@a-record-search-misses-what-is-added-after-it`: constrains, none.
+- `design@agent-skills@shared-text-fragment`: constrains, respect.
+- `design@agent-skills@host-lists-are-the-session-s` (pull-in): constrains, respect.
+- `design@agent-skills@shipped-text-cites-no-entry` (pull-in): constrains, respect.
+- `rejected@agent-skills@directive-restated-everywhere`: constrains, respect.
+- `issue@agent-skills@the-shared-text-fragment-head-bundles-its-members`: touches, respect.
+- `design@agent-skills@root-cause-repair` (pull-in): constrains, respect.
+- `design@agent-skills@instruction-count-reported-to-the-owner` (pull-in): constrains, respect.
+- `issue@agent-skills@texts-send-the-owner-more-than-the-closed-list`: worsens, respect.
+- `design@agent-skills@undesigned-work-is-an-issue` (pull-in): constrains, respect.
+- `issue@agent-skills@how-parallel-work-is-partitioned-among-agents`: touches, respect.
+- `goal@serves-one-kind-of-project`: conflicts, goal-setting.
+- `goal@every-target-project-can-adopt-it`: constrains, respect.
+- `goal@adoption-is-easy`: constrains, respect.
+- `goal@design-is-recorded-with-its-arguments`: constrains, respect.
+- `goal@records-reach-their-reader`: constrains, respect.
+- `goal@the-owner-decides`: constrains, respect.
+- `goal@the-owner-s-word-is-verified`: constrains, respect.
+- `goal@design-with-agents-as-counterparts`: constrains, respect.
+- `goal@agents-work-without-drift`: constrains, respect.
+- `goal@generic-tools-and-procedures-are-shipped`: constrains, respect.
+- `goal@agents-get-a-complete-workflow`: constrains, respect.
+- `goal@only-needed-instructions`: constrains, respect.
+- `goal@the-workflow-leads-to-better-code`: constrains, respect.
+- `goal@the-workflow-improves-through-real-use`: constrains, none.
+- `principle@installed-text-works-with-what-an-installing-project-holds`: constrains, respect.
+- `principle@reviews-judge-by-the-writer-s-criteria`: conflicts, check-reversal.
+- `principle@ask-by-reliance`: constrains, respect.
+- `principle@no-system-a-target-project-uses-is-excluded`: constrains, respect.
+- `principle@workflow-designed-within-expectations` (seed): constrains, respect.
+- `principle@sessions-end-between-pieces-of-work`: constrains, none.
+- `principle@owner-brings-a-design-question`: constrains, none.
+- `principle@owner-closes-forks`: constrains, none.
+- `principle@closed-thread-not-frozen`: constrains, none.
+- `principle@owner-decides-with-reasons`: constrains, none.
+- `principle@owner-reads-the-summary-tables`: constrains, none.
+- `principle@owner-corrects-misreadings`: constrains, none.
+- `principle@owner-ends-discussions`: constrains, none.
+- `principle@owner-states-intent-as-goals`: constrains, none.
+- `principle@owner-holds-the-authority`: constrains, none.
+- `principle@discussion-in-one-session`: constrains, none.
+- `principle@owner-tries-to-converge`: constrains, none.
+- `principle@owner-accepts-a-methodology`: constrains, none.
+- `principle@design-intent-discoverable`: constrains, none.
+- `principle@owner-present-at-setup`: constrains, none.
+- `principle@branch-spans-one-session`: constrains, none.
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote` (seed): conflicts, check-reversal.
+- `principle@an-operation-in-git-s-terms-is-the-library-s` (pull-in): constrains, respect.
+- `principle@integrated-test-through-public-api`: constrains, none.
