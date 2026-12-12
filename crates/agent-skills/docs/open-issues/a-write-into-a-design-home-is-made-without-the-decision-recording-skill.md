@@ -75,17 +75,13 @@ The rivals, none ranked by the record:
 `rejected@agent-skills@head-rules-whole-in-primer` excludes putting the head rules whole in the
 primer.
 
-Re-entry point: the next change to `design@agent-skills@transcript-reviewer-agent`, to
-`design@agent-skills@design-home-write-loads-recording` or to the primer's list of installed
-skills, or the design discussion of the agent-config entry above. A further instance is added
-here, as evidence, and reopens nothing by itself.
+The three instances above wrote heads while the primer hosted the entry tests and the rules on a
+head's ground, so a copy of those rules in the primer does not prevent the miss.
 
-The bounded discussion that moved the rules on heads out of the primer rewrote
-`design@agent-skills@design-home-write-loads-recording`, and so met this re-entry point; it did not
-take the question, since its work moved no load of the skill. The three instances above wrote heads
-while the primer hosted the entry tests and the rules on a head's ground, so the primer's copy of
-them did not prevent the miss, and their move out of the primer removes no defence the instances
-show working.
+Re-entry point: the next change to the checks of `design@agent-skills@transcript-reviewer-agent`,
+to where `design@agent-skills@design-home-write-loads-recording` delivers the load of the skill, or
+to the primer's list of installed skills, or the design discussion of the agent-config entry above.
+A further instance is added here, as evidence, and reopens nothing by itself.
 
 ### Why it matters
 

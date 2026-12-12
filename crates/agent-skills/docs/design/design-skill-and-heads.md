@@ -185,13 +185,14 @@ text through the design skill, puts such an addition, and every relocation, to a
 whose outcome the head already records. A test on the size of a change lost: a one-sentence
 reversal is the change that most needs the discussion.
 
-Four texts deliver it. The design skill's description names the symptom: it fires while a
+Five texts deliver it. The design skill's description names the symptom: it fires while a
 decision is still being settled in the conversation, before any write. The primer's section
 `primer@reading-heads` restates the backstop's trigger in one sentence with its pointer, so it
 reaches every session at every reading of a head. The backstop itself, which sends a decision in one
 of the three cases, not argued, back to the design skill before its text is written, is part of the
 fragment on what earns a head, hosted by the development skill, which meets a decision while
-implementing, and by the decision-recording skill, loaded before any write into a design home per
+implementing, by the planning skill, which partitions a discussion's decisions, and by the
+decision-recording skill, loaded before any write into a design home per
 `design@agent-skills@design-home-write-loads-recording`, at the moment of writing, per
 `design@agent-skills@one-home-for-head-rules`.
 
@@ -528,8 +529,9 @@ alone: a decision that earns durable text
 meets a load at its write, the load of
 `skill@knowledge-architect-bounded-work`, the harvest's, or the one this head states for
 any other activity, and one that earns none is judged by the entry tests that the development skill hosts, where it
-is met while implementing, and that the backstop's sentence in `primer@reading-heads` points to,
-where it is met in another activity, per `design@agent-skills@one-home-for-head-rules`. A load at the moment of deciding loads the skill into every session that
+is met while implementing, that the planning skill hosts, where a plan document is assembled, and
+that the backstop's sentence in `primer@reading-heads` points to, where it is met in another
+activity, per `design@agent-skills@one-home-for-head-rules`. A load at the moment of deciding loads the skill into every session that
 makes an implementation choice, whose act does not apply it, the cost
 `design@agent-skills@context-cost-of-agent-text` counts.
 

@@ -69,13 +69,9 @@ draft of the commit message written at the grounding named a head per thread bef
 Not established: one instance, the session's own account.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` on where the
-instruction is delivered, raised by the next change to the section that delivers it,
-`skill@knowledge-architect-decision-recording@head-shape`, or to the review skill's repair step, or
-earlier on the owner's word.
-
-The bounded discussion that moved the rules on heads out of the primer changed which fragments
-that section hosts, and so met this re-entry point; it did not take the question, since it moved
-neither the one-decision instruction nor where it is delivered.
+instruction is delivered, raised by the next change that moves the one-decision instruction of
+`skill@knowledge-architect-decision-recording@head-shape`, or changes which texts deliver it, or by
+the next change to the review skill's repair step, or earlier on the owner's word.
 
 Source: the answers on caught slips of the files above, routed here, in place of
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine

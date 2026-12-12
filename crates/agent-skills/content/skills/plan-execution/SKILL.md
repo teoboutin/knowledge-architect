@@ -159,7 +159,8 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
    `Q<n>`, since each is written in place as a thread with its slug. The slice's documents exist, so
    the ruling is not left to a commit message as the bounded path would leave it: it is written in
    place in the milestone's documents by the rule of
-   `skill@knowledge-architect-planning@spec-contents`, as a thread attributing the owner's ruling,
+   `skill@knowledge-architect-planning@spec-contents`, as a thread attributing the owner's ruling as
+   `skill@knowledge-architect-plan-execution@owner-attribution` says,
    like the audit's other answers, and the audit's commit lists it among its gaps. It is no
    converged design session, so it owes no new review of
    `skill@knowledge-architect-planning@plan-reviews`.
@@ -235,6 +236,11 @@ that puts it to the owner names one: it stops the part of the slice point 2 says
 Where a point names the milestone's or the slice's `README.md`, the work of a spec reads the spec's:
 its defaults, its threads, its harvest row, and the design audit its commit subject names.
 
+
+## Attributing the owner {{slug:owner-attribution}}
+
+%% A design audit writes the owner's rulings as threads: `design@agent-skills@one-home-for-head-rules`.
+{{fragment:attribution.md}}
 
 ## Splits and heads the work needs {{slug:splits-and-heads}}
 

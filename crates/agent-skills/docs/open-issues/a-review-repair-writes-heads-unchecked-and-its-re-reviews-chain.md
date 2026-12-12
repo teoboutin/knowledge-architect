@@ -28,16 +28,15 @@ four kinds:
 Once the repair brief asked for one table per head, each test answered from the committed text, and
 the dispatching session checked those tables against the heads before the re-review, the re-review
 found no bundle; it still found a weighed cost the rival does not change, which no table row asked
-about. The rules of `skill@knowledge-architect-decision-recording@head-shape` and of
-`skill@knowledge-architect-decision-recording@head-shape` that the final check runs ask that the standing argument hold the fact that
+about. The rules of `skill@knowledge-architect-decision-recording@head-shape`, the standing argument among
+them, that the final check runs ask that the standing argument hold the fact that
 defeated the nearest rival; none asks whether each cost the head weighs is one the rival changes.
 
 Suspected mechanism, in one sentence: a cost that holds under the head and under its rival alike
 argues for neither, and no rule names that, so a writer running every rule still writes it.
 
 Re-entry point: the next change that adds or changes a rule of
-`skill@knowledge-architect-decision-recording@head-shape` or of the standing argument of
-`skill@knowledge-architect-decision-recording@head-shape`, a rewording that changes no rule excluded, or the retrospective of a session
+`skill@knowledge-architect-decision-recording@head-shape`, its standing argument included, a rewording that changes no rule excluded, or the retrospective of a session
 whose review rounds report such a cost again.
 
 ### Why it matters

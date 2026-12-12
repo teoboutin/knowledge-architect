@@ -310,15 +310,19 @@ design, as its row says, and its home and the thread's mapping to its entries in
 
 {{fragment:decision-partition.md}}
 
+%% The entry verdicts the partition gives are judged by the entry tests, hosted here:
+%% `design@agent-skills@one-home-for-head-rules`.
+{{fragment:head-entry-tests.md}}
+
+{{fragment:new-member-routing.md}}
+
 %% The verbatim words in a committed transcript: `design@agent-skills@committed-transcript` and
 %% `design@agent-skills@attribution-replaces-quotation`; attributions in the items:
 %% `design@agent-skills@only-underivable-premise-attributed`;
 %% the generated lines alone committed: `design@agent-skills@plan-commits-the-generated-lines`;
 %% rulings cited by their message: `design@agent-skills@plan-records-the-exchange`.
-- **The owner's words are attributed in the items**, as `skill@knowledge-architect-planning@owner-attribution` says of a plan
-  document's items and a commit message, each citing its message; the verbatim words of a design discussion on the full path are in its
-  transcript, a file of `transcripts/`; a bounded-path discussion commits none, and its words survive
-  only as its commit message's attributions.
+- **The owner's words are attributed in the items**, as `skill@knowledge-architect-planning@owner-attribution` says, each citing its
+  message.
 %% A discussion's search takes its transcript's number so that one number finds both; the rival,
 %% numbering the searches on their own, breaks that, and so would a second search of one discussion
 %% taking a number of its own. The numbered names: `design@model@plan-document-directory`.

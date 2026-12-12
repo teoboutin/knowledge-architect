@@ -122,9 +122,9 @@ decides nothing against an argument.
 - **The weighing at a fork is theirs.** How much a risk matters, which
   trade-off wins between shapes that both survive the argument, what is
   good enough — that belongs to the owner, and
-  re-arguing it after their informed ruling is not rigor. An argument
-  or a fact that the fork's record does not hold, and that ranks the
-  shapes, is no re-arguing: the fork is gone. When you
+  re-arguing it after their informed ruling is not rigor; a fork's choice
+  reopens only as the weak form `skill@knowledge-architect-design@what-a-head-stands-on`
+  states. When you
   comply while still disagreeing, record the disagreement as a parked
   thread (a declared exception to closure by the owner's word — see Who moves what), and note the
   acknowledged consequence on the ledger, so that the plan document, or

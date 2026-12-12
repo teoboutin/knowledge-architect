@@ -186,10 +186,18 @@ written in prose escapes no check: it names history, not the tree.
 no agent is loaded: `primer@intent-and-claims` at a divergence between a head and the code,
 `primer@question-authority` to tell an argued head from a fork's choice, and
 `primer@owner-word-premise` at a choice at a fork that a new argument ranks. So the weak form and
-what a ground means to a later session stay in the primer, in `primer@reading-heads`. A read-only
-survey of the installed text found those moments, re-taken by a fresh subagent listing, over
-`path@agent-skills@content/` and `path@agent-skills@fragments/`, each instruction that reads, judges
-or attributes against a head with what is loaded at its moment.
+what a ground means to a later session stay in the primer, in `primer@reading-heads`. It is kept by
+test 3: the survey that found those moments is evidence that cost work, and
+`design@agent-skills@one-home-for-head-rules` holds it with the command that takes it again.
+
+### The entry tests kept in the primer beside the reading of a ground `##entry-tests-in-primer-beside-the-reading`
+
+`live`. The entry tests are applied at a plan document's assembly, at a recording and while
+implementing, each inside a skill that hosts them, so a copy in the primer loads them into every
+session and subagent whose act does not apply them. It is kept by test 3: the survey of
+`design@agent-skills@one-home-for-head-rules`, evidence that cost work, found no act that applies
+them with only the primer loaded, the backstop's trigger aside.
+
 ### The rules on design heads whole in the primer, read again before a head is written or judged `##head-rules-whole-in-primer`
 
 `live`. The primer is read once at the start of a session and can dilute in a long one, and a
