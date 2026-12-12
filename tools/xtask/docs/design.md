@@ -60,8 +60,8 @@ A local run is `cargo x gates`, and CI runs the same tool in one step, on each s
 `path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
 `path@knowledge-architect@.github/workflows/gates.yml`, called on Windows and macOS on every push to
 an open pull request, and on the three systems at a release tag. The command is
-`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci` in `ci.yml`, and the
-same without `--require-rebased` in `gates.yml`, on Windows and macOS and at a tag; a test of
+`cargo --locked x gates --locked --fail-fast --merge-ready --full --ci` in `ci.yml`, and the
+same without `--merge-ready` in `gates.yml`, on Windows and macOS and at a tag; a test of
 `path@xtask@tests/workflows.rs` checks that the two commands differ by that flag alone. The step
 names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list
 and not the other makes a local run pass what CI fails, or the reverse. A subset of the gates named for the two
@@ -95,10 +95,11 @@ stdout and wraps each gate in workflow commands, per `design@gates@gates-refuse-
 `--locked`: locally a
 legitimately updated `Cargo.lock` must not fail a gate, while in CI lock drift is exactly what
 must fail. `--fail-fast`: CI's deliverable is a verdict, a local run's is the complete work list,
-per `design@gates@gates-run-all`. `--require-rebased`, per `design@gates@rebase-checks-behind-a-flag`: the merge predicate in root
+per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in root
 `CLAUDE.md` asks the same ancestry question with git before the merge, and CI's full-depth
-checkout has fetched origin/main before the gate reads it. Which CI run passes it is
-`design@xtask@only-the-run-a-merge-waits-for-requires-rebased`.
+checkout has fetched origin/main before the gate `rebased` reads it; the gate `clean` passes on
+CI's checkout, which writes the branch's head alone, its build under the ignored target/. Which CI run passes it is
+`design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
 `--full`: the library writes a gate's log and its extract once the gate ends, so of a gate that hangs
 until the job's time limit, the job's log holds the output under this flag alone. Which gate it is, the
 group line says without it, per `design@gates@annotations-under-actions`. `--ci`, per
@@ -106,12 +107,12 @@ group line says without it, per `design@gates@annotations-under-actions`. `--ci`
 the parse test of the saved workflows with `node`, skips without it locally and fails without it in
 CI.
 
-### Only the CI run a merge waits for passes `--require-rebased` `##only-the-run-a-merge-waits-for-requires-rebased`
+### Only the CI run a merge waits for passes `--merge-ready` `##only-the-run-a-merge-waits-for-passes-merge-ready`
 
 The job `check` of `path@knowledge-architect@.github/workflows/ci.yml` alone passes
-`--require-rebased`: its run is the verdict a merge waits for, and the ruleset of
+`--merge-ready`: its run is the verdict a merge waits for, and the ruleset of
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it is up to date
-with main, so the rebase is judged there. The run on Windows and macOS passes none: its workflow
+with main, so the rebase and the clean tree are judged there. The run on Windows and macOS passes none: its workflow
 blocks no merge, per `design@knowledge-architect@other-systems-on-each-pull-request`, so its job can
 start after the merge, once main holds the branch's commits under new SHAs, and the gate `rebased`
 would then fail with no verdict on the code. CI's run at a release tag passes none: a tag is judged

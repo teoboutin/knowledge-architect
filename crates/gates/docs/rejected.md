@@ -63,3 +63,20 @@ recorded because it would change an interface others consume, the library's publ
 fail in each project until the target's standard library is installed, and in each whose crates
 refuse the stub, as `openssl` and `aws-lc-rs` did when it was measured. It is recorded because it
 would change an interface others consume, the list.
+
+### One flag per check a merge needs, such as `--require-rebased` beside a flag for the clean tree `##one-flag-per-merge-check`
+
+`live`. It would leave a project's procedure no one invocation to name before a merge: each check
+added to that moment would add a flag, and every command that runs the merge checks would change.
+No run passes one of the checks without the others: the run a merge waits for owes all of them, and
+a run that can start after the merge, or that judges a commit already on the main branch, owes
+none. It is recorded because it would change an interface others consume, the library's flags.
+
+### The clean tree run by the library outside the project's gate list `##clean-gate-outside-the-list`
+
+`live`. The library would run the check under `--merge-ready` before the list, so no project could
+remove or reorder it. It lost because the project's list would no longer hold every gate its run
+owes, the statement of `design@gates@a-project-holds-its-gate-list` and of the setup's gates
+convention, and because the one gain is already given by the rule that a project removes no gate an
+ask needs. It is recorded because it would change an interface others consume, the list a project
+receives.

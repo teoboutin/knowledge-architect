@@ -4,9 +4,9 @@
 
 use knowledge_architect_git::{
     add_branch_worktree, add_detached_worktree, clean_untracked, commit_of, common_dir, detach_at,
-    git, git_path, init_repository, lock_worktree, prune_worktrees, remove_worktree,
-    tracked_differs_from_head, unlock_worktree, unreached_commit_since, worktree_clean,
-    worktree_lock_holder,
+    git, git_path, hidden_index_entries, init_repository, lock_worktree, prune_worktrees,
+    remove_worktree, tracked_differs_from_head, unlock_worktree, unreached_commit_since,
+    worktree_clean, worktree_lock_holder,
 };
 
 /// The claim: every worktree operation refuses while `GIT_INDEX_FILE` is set, naming the variable,
@@ -90,6 +90,10 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
     refused(
         "worktree_clean",
         worktree_clean(&slot).expect_err("worktree_clean"),
+    );
+    refused(
+        "hidden_index_entries",
+        hidden_index_entries(&slot).expect_err("hidden_index_entries"),
     );
 
     std::env::remove_var("GIT_INDEX_FILE");

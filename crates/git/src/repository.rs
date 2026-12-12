@@ -1,7 +1,8 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
 //! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top, the main
 //! worktree's path, the commit a revision names, alone or with the full name of the ref it names,
-//! whether the clone is shallow, the paths of its worktree that are not clean, and the version of
+//! whether the clone is shallow, the paths of its worktree that are not clean, the index entries
+//! git status does not report, and the version of
 //! the git that serves it.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
@@ -116,6 +117,46 @@ pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
         ])
         .output()?;
     status_paths(&out)
+}
+
+/// The paths of the index entries of the worktree `root` lies in that `git status` does not
+/// report, whatever their file holds: each entry marked assume-unchanged or skip-worktree, as git
+/// spells it from the worktree's top. `worktree_clean` answers none of them, so a question of
+/// whether the worktree holds only what HEAD holds asks both.
+///
+/// It reads `git ls-files -v -z`, which tags each entry: `H` for a plain entry, `S` for one marked
+/// skip-worktree, and a tag in lower case for one marked assume-unchanged, as `h` for an entry
+/// carrying both marks, measured with git 2.53.0; an unmerged entry, `M`, is reported by
+/// `git status` and is none of these.
+///
+/// # Errors
+///
+/// - `GIT_INDEX_FILE` is set, before anything runs: the marks are read from the index, and the
+///   question belongs to no commit, per `design@git@index-file-variable-kept`;
+/// - `git ls-files` fails, or prints an entry with no tag: an `Err` carrying git's reason, as
+///   [`Invocation::output`] says.
+pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
+    refuse_index_file("asking which index entries git status does not report")?;
+    let out = git(root).args(["ls-files", "-v", "-z"]).output()?;
+    hidden_paths(&out)
+}
+
+/// The paths of the entries of `git ls-files -v -z` whose tag marks them assume-unchanged, a tag
+/// in lower case, or skip-worktree, `S`.
+fn hidden_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
+    let mut paths = Vec::new();
+    for entry in crate::invocation::nul_separated(out) {
+        let [tag, b' ', path @ ..] = entry else {
+            return Err(io::Error::other(format!(
+                "`git ls-files -v -z` printed the entry `{}`, which holds no tag",
+                String::from_utf8_lossy(entry)
+            )));
+        };
+        if tag.is_ascii_lowercase() || *tag == b'S' {
+            paths.push(path.to_vec());
+        }
+    }
+    Ok(paths)
 }
 
 /// Each untracked entry of the worktree `root` lies in, ignored or not, as git spells it from the
@@ -440,6 +481,47 @@ mod tests {
         assert_eq!(
             worktree_clean(repo).expect("paths"),
             vec![b"a.md".to_vec(), b"b.md".to_vec(), b"new/u.md".to_vec()]
+        );
+    }
+
+    /// The claim: an entry tagged in lower case or `S` is hidden, `H` and `M` are not, and an
+    /// entry with no tag is an error. Mutation checked: `|| *tag == b'S'` removed; caught.
+    #[test]
+    fn the_hidden_paths_are_the_assume_unchanged_and_the_skip_worktree() {
+        let out = b"H plain\0h assumed\0S skipped\0M unmerged\0";
+        assert_eq!(
+            hidden_paths(out).expect("paths"),
+            vec![b"assumed".to_vec(), b"skipped".to_vec()]
+        );
+        assert!(hidden_paths(b"").expect("none").is_empty());
+        assert!(hidden_paths(b"H\0").is_err());
+    }
+
+    /// The claim: in a repository, an entry marked assume-unchanged and one marked skip-worktree
+    /// are hidden, each with an edit `worktree_clean` does not report, and a plain entry is not.
+    #[test]
+    fn an_edit_behind_a_mark_is_hidden_and_status_misses_it() {
+        let scratch = isolated_repository("hidden");
+        let repo = scratch.path();
+        for name in ["a.md", "b.md", "c.md"] {
+            write(repo, name, "x\n");
+        }
+        commit_all(repo, "c");
+        assert!(hidden_index_entries(repo).expect("none").is_empty());
+        git(repo)
+            .args(["update-index", "--assume-unchanged", "a.md"])
+            .output()
+            .expect("assume");
+        git(repo)
+            .args(["update-index", "--skip-worktree", "b.md"])
+            .output()
+            .expect("skip");
+        write(repo, "a.md", "edited\n");
+        write(repo, "b.md", "edited\n");
+        assert!(worktree_clean(repo).expect("status").is_empty());
+        assert_eq!(
+            hidden_index_entries(repo).expect("hidden"),
+            vec![b"a.md".to_vec(), b"b.md".to_vec()]
         );
     }
 

@@ -15,7 +15,7 @@ cargo x gates                     # run the gates, distilled output; refuses a p
 cargo x gates --fail-fast         # stop at the first failing gate
 cargo x gates --full              # additionally stream raw output live
 cargo x gates --locked            # pass --locked to every gate that resolves dependencies
-cargo x gates --require-rebased   # add the rebased gate: HEAD must contain origin/main
+cargo --locked x gates --merge-ready   # before a merge: add the rebased and clean gates, imply --locked
 cargo x gates --ci                # hold CI's requirements: a test needing node fails without it
 cargo x skill <name>              # print a shipped skill, agent, saved workflow or `primer` from
                                   # its source, fragments and snippets inlined, comments kept
@@ -37,7 +37,8 @@ The gates, in cost order:
 
 | gate | command |
 | --- | --- |
-| `rebased` | `git merge-base --is-ancestor origin/main HEAD`, under `--require-rebased` only |
+| `rebased` | `git merge-base --is-ancestor origin/main HEAD`, under `--merge-ready` only |
+| `clean` | no path `git status --porcelain --untracked-files=all` lists, and no index entry marked assume-unchanged or skip-worktree, read by the gates library through the git library, under `--merge-ready` only |
 | `fmt` | `cargo fmt --all --check` |
 | `check` | `cargo run -q --release -p knowledge-architect -- check` |
 | `commits` | `cargo run -q --release -p knowledge-architect -- commits origin/main..HEAD` |

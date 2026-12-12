@@ -114,10 +114,10 @@ the usage, with the command of each gate.
 CI runs the same tool on every push to an open pull request, per
 `design@knowledge-architect@ci-trigger-shape`. On Linux, in the workflow that blocks a merge, per
 `design@knowledge-architect@blocking-jobs`, the command is
-`cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`. On Windows and macOS,
+`cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`. On Windows and macOS,
 in a workflow that does not, per `design@knowledge-architect@other-systems-on-each-pull-request`,
 and in a release on the three systems, per `design@knowledge-architect@release-platform-check`, it
-is the same command without `--require-rebased`.
+is the same command without `--merge-ready`.
 It does not stop at a
 failure unless `--fail-fast` asks for it, per `design@gates@gates-run-all`. It writes each gate's
 complete output under `path@knowledge-architect@target/gates/`, and prints one verdict line per
@@ -152,7 +152,7 @@ commits by SHA, and `commits` sees a citation only of a commit in the range it j
 `design@check@branch-shas-are-refused`; the checker-side fix is
 `issue@check@branch-sha-citations-are-judged-within-the-range-only`. A commit whose message fails
 `commits` is repaired by a reword, per `## Git` point 2. A branch about to merge owes all of them: one
-`cargo x gates --require-rebased`.
+`cargo --locked x gates --merge-ready`.
 
 ## Skills `##repository-skills`
 

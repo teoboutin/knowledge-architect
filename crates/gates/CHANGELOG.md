@@ -8,6 +8,20 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
+  its place, the run before a merge. A command that passed `--require-rebased`, such as a CI
+  workflow's, passes `--merge-ready` instead, and is run as `cargo --locked x gates --merge-ready`.
+  Under it the run also requires a clean tree and passes `--locked` to every gate that resolves
+  dependencies, so a CI step that writes a file no ignore rule covers into the checkout before the
+  gates fails the gate `clean`.
+- Migration, major: a `Gate`'s command moves into its new field `check`: a value built with its
+  fields named wraps `program`, `args`, `envs` and `resolves` in `Check::Command { .. }`, and renames
+  `rebased_only` to `merge_ready_only`.
+- New features, minor: the gate `clean` of the recommended list `rust_project`, behind
+  `--merge-ready`, which fails on any path `git status` lists and on any index entry marked
+  assume-unchanged or skip-worktree, its check `Check::CleanTree`, which a project can also give a
+  gate of its own list.
+
 ## 0.11.0
 
 - Migration, minor: the recommended list `rust_project` gains a gate `doc`, after `clippy` and before

@@ -27,9 +27,10 @@ B does not change the marked file, `read-tree` exits 0 and the edit stays: the d
 rewrite to change the file.
 
 The triocfd tool's guards read the two bits with `git ls-files -v`, its guard G4, which the port
-does not carry. A fix could have `worktree_clean`, or a function of its own in `git`, list the
-tracked files carrying either bit, read with `git ls-files -v` and its lowercase or `S` tags, and
-the rewrite refuse them as it refuses a dirty path.
+does not carry. `git` holds the function that lists the tracked files carrying either bit,
+`hidden_index_entries` in `path@git@src/repository.rs`, which the gates' clean gate calls beside
+`worktree_clean`; a fix has the rewrite call it too, and refuse each path it lists as it refuses a
+dirty path.
 
 ### Why it matters
 
@@ -39,7 +40,7 @@ agent to run the printed undo, a recovery the plan was meant to make needless, u
 
 ### What would close it
 
-The two bits read before the replay by a function of `git`, each marked path refused in the plan as
+The two bits read before the replay by `hidden_index_entries`, each marked path refused in the plan as
 a dirty path is, with a test that marks a file the rewrite changes and asserts the plan's exit 1;
 or a decision under `skill@knowledge-architect-design` that keeps the outcome, recorded in the
 head on the merge replay.

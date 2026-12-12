@@ -6,8 +6,8 @@
 # gate list, per `design@xtask@gates-list-primary-home`. Why each flag is CI's is
 # `design@xtask@ci-differs-by-flags`; the log groups and the error annotation are
 # `design@gates@annotations-under-actions`. The command is the one of ci.yml without its
-# `--require-rebased`, which no run here passes, per
-# `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`; a test of
+# `--merge-ready`, which no run here passes, per
+# `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`; a test of
 # tools/xtask/tests/workflows.rs checks that the two commands differ by that flag alone.
 #
 name: gates

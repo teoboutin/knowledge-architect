@@ -266,7 +266,7 @@ the live tree.
   owner's word in transcript 1, L836; every rewrite refuses a range holding one.
 - **Other commands made usable outside a target project**, such as `transcript`, which the owner
   called convenient in transcript 1, L836: admitted by the reworded goal, not owed, and no part of this work.
-- **The gates' own base**, `--require-rebased`: a later reader of the manifest's base key, named
+- **The gates' own base**, `--merge-ready`: a later reader of the manifest's base key, named
   only, under "Later consequences".
 - **Moving a commit to the branch's front with regeneration at each step**, the case the closed
   history issue named: covered by `move-commits` with the hook, with no command of its own.
@@ -586,7 +586,7 @@ None awaits the owner.
 - **The merge predicate**: `issue@xtask@the-merge-predicate-has-no-command`; where the maintenance
   tool keeps a reword or a fold of its own, it calls the published command and keeps only this
   repository's part.
-- **The gates' base**: `--require-rebased` could read the manifest's `[history] base`; a later
+- **The gates' base**: `--merge-ready` could read the manifest's `[history] base`; a later
   decision of the gates.
 - **Another command used outside a target project**, such as `transcript`: admitted by the reworded
   goal, owed by none; a work of its own.

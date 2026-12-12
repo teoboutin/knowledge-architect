@@ -207,7 +207,9 @@ and the history commands among them: `check`, `model`, `query`, `transcript`, `c
 path and by exact version, per
 `design@knowledge-architect@version-lockstep`, and ask git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`; `cli` depends on it the same way,
-for the crate's directory and package name, which it compiles in. The crate's interface changes for reasons of its
+for the crate's directory and package name, which it compiles in, and `gates` for the clean tree, per
+`design@gates@gate-checks-are-a-closed-set`, its rebase gate running git as a gate's command, which
+`issue@git@tools-run-git-past-the-wrapper` lists. The crate's interface changes for reasons of its
 own: a git question or a git version that another tool needs and the checker does not, as the
 worktree operations `worktree-pool` composes, and the write side `history` composes, commit objects
 and trees written raw, refs moved by compare-and-swap and the reword of a range's messages. It
@@ -823,8 +825,9 @@ stays as it is when the checker changes. Its own tests are the unit tests beside
 `path@xtask@tests/gates_bin.rs` drives this repository's binary over it, which pays because the
 runner is judged apart from any project's list of gates. It takes the decisions of one domain, how
 the gates run, in `register@gates@design`, which pays because a project that adopts the runner reads
-how a gate runs with none of the checker's rules. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on no
-crate of the workspace, so no cycle forms; a gate a project adds changes that project's list alone,
+how a gate runs with none of the checker's rules. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on one
+crate of the workspace, `git`, for the clean tree, per `design@gates@gate-checks-are-a-closed-set`,
+and `git` depends on none, so no cycle forms; a gate a project adds changes that project's list alone,
 per `design@gates@a-project-holds-its-gate-list`, and what of a gate's behaviour a project may keep
 in its own code is planned by `spec@plans@gates-merge-mode`.
 

@@ -43,9 +43,9 @@ Ruled out:
   `fetch-depth: 0`, so its run is a full clone. Whether a project's own CI, or a session's checkout
   in a cloud container cloned to a fixed depth, runs `commits` in a shallow clone is not
   established.
-- The gate `rebased` of `cargo x gates --require-rebased`, in `path@gates@src/gates.rs`, asks
+- The gate `rebased` of `cargo --locked x gates --merge-ready`, in `path@gates@src/gates.rs`, asks
   `git merge-base --is-ancestor`, which exits 1 in the shallow clone above, so that gate fails
-  there. A run without `--require-rebased`, and `cargo klarch commits` run alone, are not guarded.
+  there. A run without `--merge-ready`, and `cargo klarch commits` run alone, are not guarded.
 
 `history` takes its range as `merge-base(<base>, HEAD)..HEAD` and refuses where no merge base
 exists, naming a shallow clone and `git fetch --unshallow`, per

@@ -19,9 +19,9 @@ const WINDOWS: &str = "x86_64-pc-windows-gnu";
 /// This repository's gates: the recommended list of a Rust project that uses the checker, with
 /// the checker being this repository's own package, built from the checkout, and clippy for Windows
 /// after clippy, except on Windows, where clippy runs for the machine's own target. CI runs it on a
-/// pull request through `cargo --locked x gates --locked --fail-fast --require-rebased --full --ci`
+/// pull request through `cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`
 /// on Linux, and on Windows and macOS and at a release tag through the same command without
-/// `--require-rebased`: `--locked` is a
+/// `--merge-ready`: `--locked` is a
 /// flag because locally a legitimately updated `Cargo.lock` must not fail a gate, while in CI lock
 /// drift is exactly what must fail, per `design@xtask@ci-differs-by-flags`.
 fn gates() -> Vec<Gate> {
@@ -66,6 +66,7 @@ fn abort(message: &str) -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use knowledge_architect_gates::Check;
 
     /// The claim: this repository runs the recommended list, with its own package as the checker and
     /// origin/main as the base, and, after `clippy`, the cross gate, but on Windows. Mutation check:
@@ -75,15 +76,18 @@ mod tests {
     fn this_repository_runs_the_recommended_list_over_its_own_checker_and_the_cross_gate() {
         let gates = gates();
         let names: Vec<&str> = gates.iter().map(|gate| gate.name.as_str()).collect();
-        let mut expected = vec!["rebased", "fmt", "check", "commits", "clippy"];
+        let mut expected = vec!["rebased", "clean", "fmt", "check", "commits", "clippy"];
         // The machine, never the library's answer, which is what the test judges.
         if !cfg!(windows) {
             expected.push("clippy-x86_64-pc-windows-gnu");
         }
         expected.extend(["doc", "test"]);
         assert_eq!(names, expected);
+        let Check::Command { args, .. } = &gates[4].check else {
+            panic!("the commits gate runs a command");
+        };
         assert_eq!(
-            gates[3].args,
+            *args,
             [
                 "run",
                 "-q",

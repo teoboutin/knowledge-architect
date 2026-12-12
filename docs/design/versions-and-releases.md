@@ -432,7 +432,7 @@ The job `gates` of `path@knowledge-architect@.github/workflows/release.yml` call
 job `verify` has passed, so a tag that `verify` refuses runs no system. The job `publish`, which
 waits for the owner's approval, per `design@knowledge-architect@owner-word-mechanism`, needs `verify`
 and `gates`, so the owner is asked to approve only a tag whose tree passed the gates on each system.
-The run passes no `--require-rebased`, per `design@xtask@only-the-run-a-merge-waits-for-requires-rebased`. It checks the commit
+The run passes no `--merge-ready`, per `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. It checks the commit
 that is published: the rebase merge of `design@knowledge-architect@rebase-merge-alone` gives main new
 SHAs, so no pull request's run checked the commit main holds. A test of
 `path@xtask@tests/workflows.rs` compares the workflow whole.
