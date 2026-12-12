@@ -58,12 +58,11 @@ gate is for it.
 A local run is `cargo x gates`, and CI runs the same tool in one step, on each system of
 `design@knowledge-architect@platforms-served`: in the job `check` of
 `path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
-`path@knowledge-architect@.github/workflows/gates.yml`, called on Windows and macOS on every push to
-an open pull request, and on the three systems at a release tag. The command is
-`cargo --locked x gates --locked --fail-fast --merge-ready --full --ci` in `ci.yml`, and the
-same without `--merge-ready` in `gates.yml`, on Windows and macOS and at a tag; a test of
-`path@xtask@tests/workflows.rs` checks that the two commands differ by that flag alone. The step
-names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list
+`path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS and at a release tag,
+when `design@knowledge-architect@other-systems-on-each-pull-request` and
+`design@knowledge-architect@release-platform-check` say. The flags each run passes are
+`design@xtask@ci-differs-by-flags`, and which run passes the merge flag is
+`design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The step names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list
 and not the other makes a local run pass what CI fails, or the reverse. A subset of the gates named for the two
 other systems, the nearest rival there, is such a second list. What it would save is small: on each
 system the gates other than `test` take less time together than `test` alone, and the jobs run in
@@ -74,8 +73,6 @@ the tool hides what the tool itself does on that system.
 The job UI names the failing gate through
 `design@gates@annotations-under-actions`, and the logs reach the reader as the workflow's
 artifact `gate-logs-<system>`, uploaded when the job of that system fails.
-
-The flags CI passes are `design@xtask@ci-differs-by-flags`.
 
 ### CI and a local run differ in what they run by flags alone `##ci-differs-by-flags`
 
