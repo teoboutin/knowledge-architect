@@ -7,8 +7,9 @@ kind: deferred
 
 A component's contracts and traps that only a developer needs are routed to its CLAUDE.md. A
 project that declares no agent harness owes no CLAUDE.md, so that content has no required home. The
-owner also found that scoped CLAUDE.md and AGENTS.md files are delivered to agents unreliably, and
-intends a home for component contracts unrelated to the agent configuration.
+owner also reported having found, by an investigation, that scoped CLAUDE.md and AGENTS.md files are
+delivered to agents unreliably, and intends a home for component contracts unrelated to the agent
+configuration.
 
 ## Details
 
@@ -18,12 +19,11 @@ A home for that content that does not depend on any agent harness, with CLAUDE.m
 agent instructions. The owner's long-term answer; the shape is open.
 
 The owner then widened it, in the design discussion on modelling skills and agents as entities of
-the checker: "after investigation, I found that delivery of scoped CLAUDE.md and AGENTS.md files is
-very unreliable. In the future, I'm going to remove any recommendation for them, and change the
-contract home. This would be its own session. I'd give it the report produced from the
-investigation carried, and we would define a new home for component contracts, which would be
-unrelated with agentic configuration. This is out of scope today, and its own design session. It'd
-also require editing the agent-configuration sshipped skill."
+the checker. The owner reported having found, after an investigation, that the delivery of scoped
+CLAUDE.md and AGENTS.md files is very unreliable. The owner reported the intent to remove every
+recommendation of them and to change the contract home, in a design session of its own, out of
+scope today, that receives the investigation's report, defines a home for component contracts
+unrelated to the agent configuration, and edits the installed agent-configuration skill.
 
 So the work is no longer only for a project without agents. It concerns every project:
 
@@ -50,7 +50,7 @@ is built for agentic work, and a project without agents is no target project, pe
 `goal@serves-one-kind-of-project`; a project that uses the checker without the
 workflow, at its own risk, declares that empty list all the same, per `design@check@agents-table`. And the content is
 not agent-specific: a developer needs it whether an agent reads it or not. Where an agent does read
-it, the owner's investigation found the scoped file's delivery unreliable, so a contract stated
+it, the owner reported that the scoped file's delivery is unreliable, so a contract stated
 there may not reach the agent working on the code, against
 `goal@agents-work-without-drift`.
 

@@ -51,8 +51,8 @@ projects that use the workflow:
 
 ### Why it matters
 
-The owner chose not to limit the crate to one file, at slice 1 of the milestone that shipped it.
-Until this is built, a claim whose wrong implementation spans
+A crate that applies a mutation of several files, over one limited to one file, which no goal
+ranks, is the owner's ranking, per `design@mutate@one-file-per-run`. Until this is built, a claim whose wrong implementation spans
 files has no mutation check by the tool, and a session falls back to a hand procedure, which
 `design@mutate@one-command-owns-the-interval` argues against.
 

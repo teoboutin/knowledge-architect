@@ -27,13 +27,14 @@ the design or the planning of the next work that changes the file's code, per
 The instance: the commit "[model] Every public item the documentation lints name is documented"
 added doc comments to the file and changed no code of it. The documentation added falls mostly
 inside `enum Cause`: its fields and variants. The plan of that branch decided no split in that work,
-on the owner's word, and an issue for each file of the pass past one read.
+since it changed no code of the file but its documentation, and that growth falls inside one item
+that no move of code divides; and an issue for each file of the pass past one read.
 
 A later instance: the commit "[model] A plan document's directory holds its transcripts and its
 search files numbered, one per design discussion and per design audit" changed the file's code,
-and its branch weighed the size signal against no signal against a split, on the owner's direction
-that work built before its spec takes in correctness changes only. The weighing passes to the next
-work that changes the file's code after it.
+and its branch weighed the size signal against no signal against a split: that work, built before
+its spec, took in correctness changes only, over taking in a split, which no goal ranks: the owner's
+ranking. The weighing passes to the next work that changes the file's code after it.
 
 A later instance: the work that had the gates run on Windows and macOS changed the file's code, the calls that print a path. It
 weighed a split and made none, since nearly every edit replaces one call at one site and a move beside such

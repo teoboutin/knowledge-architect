@@ -49,10 +49,11 @@ readers disagree, and that the third skips its guard.
 
 **The owner's inclination**, given while this entry was written and to be confirmed by the owner
 under discussion and argument when the work starts: every symbolic link in the project
-is refused, before or at the walk, and no `skip-files` or `exclude` row silences one. The reasons the
-owner gave: a project has little reason to hold one, and the owner wants the owner's projects to
-build on Windows in every case; the owner noted that this would become something every adopting
-project is asked to do.
+is refused, before or at the walk, and no `skip-files` or `exclude` row silences one. Its grounds:
+the owner reported that a project has little reason to hold a symbolic link; a target project is to
+build on Windows in every case, as `principle@no-system-a-target-project-uses-is-excluded` argues;
+and a consequence to weigh, that the refusal becomes something every adopting project is asked to
+do.
 
 - **What it reverses**: the half of `design@model@links-are-no-documents` that keeps a symlink as a
   declared silence, a `skip-files` row. That reversal goes through `skill@knowledge-architect-design`
@@ -67,7 +68,7 @@ project is asked to do.
 - **What leaves with it**: repair texts this branch wrote become unreachable: the symbolic-link case
   of `read_tree`'s refusal of a manifest held as a link, its gitlink case staying, and the finding on
   a symlink at a generated path in `declarations` of `path@model@src/tree.rs`.
-- The owner's reason that the owner's projects build on Windows needs no goal of its own: it is read
+- The reason that a target project builds on Windows needs no goal of its own: it is read
   from `goal@every-target-project-can-adopt-it` and `goal@serves-one-kind-of-project`, neither of
   which excludes a platform. That reading, with its rival, is argued in
   `principle@no-system-a-target-project-uses-is-excluded`.

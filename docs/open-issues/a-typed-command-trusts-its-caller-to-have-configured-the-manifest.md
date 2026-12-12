@@ -6,8 +6,8 @@ kind: todo
 ## Summary
 
 Each command's function in `path@check@src/commands/mod.rs`, in `query`, and `new_component` of `create` takes a manifest its extensions have configured,
-as each crate's documentation says, and nothing enforces that. Given a manifest nothing configured, it can pass where `klarch` fails. The owner holds that this
-precondition should ultimately be enforced rather than stated.
+as each crate's documentation says, and nothing enforces that. Given a manifest nothing configured, it can pass where `klarch` fails, so the
+precondition is to be enforced in the end rather than stated.
 
 ## Details
 

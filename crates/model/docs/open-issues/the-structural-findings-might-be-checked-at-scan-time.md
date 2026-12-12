@@ -5,8 +5,8 @@ kind: question
 
 ## Summary
 
-The owner believes the structural findings of phases 2 and 3, such as a slug defined twice, make more sense
-checked at scan time. They run today after the scan, in a separate call.
+The owner reported believing that the structural findings of phases 2 and 3, such as a slug defined
+twice, make more sense checked at scan time. They run today after the scan, in a separate call.
 
 ## Details
 

@@ -14,9 +14,9 @@ second real use, which this is, so the choice reopens.
 
 ### What
 
-- `design@mutate@mutation-command`: "A run takes one mutation: the owner chose that over a recorded
-  list of mutations, the sweep generalised, which no goal ranks, and which waits for a second real
-  use." `run` takes one `--replace` or one `--patch`, per `path@mutate@README.md`, "The two input
+- `design@mutate@mutation-command`: a run takes one mutation, over a recorded list of mutations, the
+  sweep generalised, which no goal ranks: the owner's ranking, which waits for a second real use.
+  `run` takes one `--replace` or one `--patch`, per `path@mutate@README.md`, "The two input
   forms".
 - `rejected@mutate@sweep-shipped`: "A generic sweep would need each project to declare its sites
   and its mutation, a recorded list that no second project has asked for."

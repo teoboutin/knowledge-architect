@@ -25,7 +25,8 @@ the design or the planning of the next work that changes the file's code, per
 The instance: the commit "[model] Every public item the documentation lints name is documented"
 added doc comments to the file and changed no code of it but one reformatting of a variant, which
 `cargo fmt` wrapped once the variant gained documentation. The plan of that branch decided no split
-in that work, on the owner's word, and an issue for each file of the pass past one read.
+in that work, since it changed no code of the file but its documentation, and an issue for each file
+of the pass past one read.
 
 A later instance: the work that had the gates run on Windows and macOS changed the file's code, the calls that print a path. It
 weighed a split and made none, since nearly every edit replaces one call at one site and a move beside such
