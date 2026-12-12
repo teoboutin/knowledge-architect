@@ -281,8 +281,6 @@ FRAGMENT_HOSTS (crates/agent-skills/src/lib.rs)        existing: gains the row o
                                                        hosting the fragment
 "Outside the stated operating conditions"              new heading of the adversarial reviewer's report
 "The situations code is designed for"                  new section of docs/principles/the-tools.md
-adversarial-reviewer-reads-operating-conditions        new head id, crates/agent-skills/docs/design/reviews.md
-reviewer-not-told-the-operating-conditions             new rejected id, crates/agent-skills/docs/rejected.md
 ```
 
 The titles of the new heads are in the decided design of the thread each records.
@@ -409,7 +407,7 @@ principle cites it as an example, never as an instruction of its own;
 A new head after `design@agent-skills@adversarial-reviewer-chooses-its-mutations` in
 `path@agent-skills@docs/design/reviews.md`: "An adversarial reviewer's brief names the operating
 conditions heads of the Component it attacks, and the reviewer labels each failure they exclude
-while it attacks everywhere", id `adversarial-reviewer-reads-operating-conditions`.
+while it attacks everywhere", id `design@agent-skills@adversarial-reviewer-reads-operating-conditions`.
 
 - The adversarial reviewer's brief names the operating conditions heads of the Component under
   attack, where it has one. The reviewer's scope is unchanged: it attacks everywhere.
@@ -591,7 +589,7 @@ The work reads no external specification.
 | cause | thread it stresses | verdict |
 | --- | --- | --- |
 | Exclusions become an escape from real defects: a failure inside the intended use is excluded | `thread@operating-conditions@exclusion-admission` | named as a cause for the harvest to judge as a tripwire on the principle |
-| The reviewer, told the operating conditions, stops attacking outside them | `thread@operating-conditions@review-scope` | named as a cause for the harvest to judge as a tripwire on `adversarial-reviewer-reads-operating-conditions` |
+| The reviewer, told the operating conditions, stops attacking outside them | `thread@operating-conditions@review-scope` | named as a cause for the harvest to judge as a tripwire on `design@agent-skills@adversarial-reviewer-reads-operating-conditions` |
 | The design skill's trigger matches nearly every tool, and the conditions thread is answered by rote | `thread@operating-conditions@target-projects` | named as a cause for the harvest to judge; the trigger lands as a comment at one site, so a tripwire would have no head to guard, and the standard drops it unless the harvest finds one |
 | The `design` issues of the centralise rule are never re-entered | `thread@operating-conditions@centralize-or-issue` | named as a cause for the harvest to judge, beside `issue@agent-skills@a-split-issue-met-by-bounded-work-is-weighed-by-no-work` |
 | An operating condition of a shipped tool never reaches an adopter | `thread@operating-conditions@guarantee-reading` | named as a cause, beside `issue@knowledge-architect@the-target-project-and-its-asks-are-stated-to-no-adopter` |
@@ -649,8 +647,8 @@ Builds: the triage table, the review half of the centralise rule and the brief's
 conditions heads in `skill@knowledge-architect-development@code-review-axes`; the reading of the
 operating conditions heads and the heading "Outside the stated operating conditions" in
 `agent@knowledge-architect-adversarial-reviewer`; the head
-`adversarial-reviewer-reads-operating-conditions`; the rejected entry
-`reviewer-not-told-the-operating-conditions`; `cargo klarch install-agent-skills`.
+`design@agent-skills@adversarial-reviewer-reads-operating-conditions`; the rejected entry
+`rejected@agent-skills@reviewer-not-told-the-operating-conditions`; `cargo klarch install-agent-skills`.
 
 Claims: the three tests of step 2 pass; the agent-text axis of the review finds each added
 statement admitted by `skill@knowledge-architect-agent-configuration@admission-standard`; the net
@@ -701,7 +699,7 @@ partition step of `skill@knowledge-architect-planning@spec-contents`:
 | the bound of the lose-nothing rule | #envelope-principle | the new principle | a rewrite of an existing principle | `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | 1 |
 | no root head states a shared operating condition | #envelope-home | the facts of the pool, `mutate` and shared trees, which the principle does not state | entry test 2, a decision about an absence | `register@knowledge-architect@design`, `design@knowledge-architect@no-root-operating-condition` | 1 |
 | an operating condition of a shipped tool is a second-source ask, listed by the setup skill and the README | #guarantee-reading | `principle@ask-by-reliance` and `design@agent-skills@asks-stated-in-installed-text`, which the principle does not state | entry test 2: respected at every operating conditions head of a shipped tool | `register@knowledge-architect@design`, `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask` | 1 |
-| the brief names the operating conditions heads, the reviewer labels | #review-scope | `principle@reviews-judge-by-the-writer-s-criteria` | entry test 2: stated in the development skill's brief and in the agent | `register@agent-skills@design`, `adversarial-reviewer-reads-operating-conditions` | 3 |
+| the brief names the operating conditions heads, the reviewer labels | #review-scope | `principle@reviews-judge-by-the-writer-s-criteria` | entry test 2: stated in the development skill's brief and in the agent | `register@agent-skills@design`, `design@agent-skills@adversarial-reviewer-reads-operating-conditions` | 3 |
 | the fragment and its hosts | #shipping-form | `design@agent-skills@shared-text-fragment` | a member that head's argument covers | that head's list, and the fragment's `%%` comment | 2 |
 | the triage table, the review half of the centralise rule | #review-scope, #centralize-or-issue | its one site | a comment at its code: one site | a `%%` comment in the development skill | 3 |
 | the conditions thread at step 2 | #target-projects | its one site | a comment at its code: one site | a `%%` comment in the design skill | 2 |
@@ -713,7 +711,7 @@ The losing alternatives, by the tests of
 | alternative | verdict | home |
 | --- | --- | --- |
 | every exclusion put to the owner | test 4: premortem cause 1 leaves a doubt that the session's exclusions serve every goal, and this is the shape a later session starts from | `register@knowledge-architect@rejected`, `rejected@knowledge-architect@exclusion-put-to-the-owner`, cited by the principle |
-| the reviewer not told the operating conditions | test 4: premortem cause 2 leaves a doubt that a reviewer told them still attacks outside them | `register@agent-skills@rejected`, `reviewer-not-told-the-operating-conditions`, cited by `adversarial-reviewer-reads-operating-conditions` |
+| the reviewer not told the operating conditions | test 4: premortem cause 2 leaves a doubt that a reviewer told them still attacks outside them | `register@agent-skills@rejected`, `rejected@agent-skills@reviewer-not-told-the-operating-conditions`, cited by `design@agent-skills@adversarial-reviewer-reads-operating-conditions` |
 | every other alternative above | no test holds: each is refuted by an argument a reader derives again, with no measurement, no external reading and no doubt the premortem names | the deliberation |
 
 The premortem's causes are judged at step 4 by

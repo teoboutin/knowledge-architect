@@ -40,6 +40,12 @@ nothing and reads as `SURVIVED`, so name the test by its module path, with `-- -
 input, an exit code that misstates the outcome. An input the code refuses is no finding; an input
 it accepts and mishandles is.
 
+%% Reading the operating conditions is `design@agent-skills@adversarial-reviewer-reads-operating-conditions`.
+**Read the operating conditions heads the brief names**, the situations the Component's code is
+designed for. Attack everywhere, outside them too: a failure that needs a situation one of them
+excludes is no finding, and goes in one line under its own heading, naming the head, with no work on
+its reproduction beyond what found it.
+
 You leave your slot as you found it: the next take of a slot whose tracked files differ from its
 commit skips it.
 
@@ -53,7 +59,9 @@ to run in a worktree outside the main checkout, as
 
 Return a numbered list. A survivor quotes the mutation's `-` and `+` lines, the file and the item,
 the tests run, the wider suite's result, and the claim it leaves unguarded. A failure gives the
-input, the command and the output that reproduce it. Then the attacks that found nothing, each in
-one line, so the dispatcher knows what was covered.
+input, the command and the output that reproduce it. Then, under a heading "Outside the stated
+operating conditions", each failure that needs a situation an operating conditions head excludes,
+in one line naming the head. Then the attacks that found nothing, each in one line, so the
+dispatcher knows what was covered.
 List what you met outside your scope under a heading "Met outside the task", for the dispatcher to
 route, per `primer@met-outside-the-task`; do not review it.

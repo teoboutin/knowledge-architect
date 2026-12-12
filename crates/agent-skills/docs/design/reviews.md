@@ -669,6 +669,31 @@ nothing of what to find. The rival, a brief that names the mutations or the clai
 points the reviewer at what the author already mutated: the author mutated what each claim is about,
 and the survivors sit next to it.
 
+### An adversarial reviewer's brief names the operating conditions heads of the Component it attacks, and the reviewer labels each failure they exclude while it attacks everywhere `##adversarial-reviewer-reads-operating-conditions`
+
+The brief of `agent@knowledge-architect-adversarial-reviewer`, which
+`skill@knowledge-architect-development` has the session write, names the operating conditions heads
+of the Component under attack, per `principle@code-designed-for-its-operating-conditions`, where it
+has any. The reviewer still attacks everywhere, and reports a failure that needs a situation one of
+them excludes in one line under a heading of its own, naming the head; the dispatcher triages each
+failure as the development skill's table says. The heads are no "what to find" of
+`design@agent-skills@adversarial-reviewer-chooses-its-mutations`: they name no mutation and no claim
+to attack, only the writer's criteria a failure is judged by.
+
+A reviewer that does not know the writer's operating conditions reports, as findings, failures the
+writer's criteria exclude, which have no repair the writer's instructions give, so the next round
+raises them again, per `principle@reviews-judge-by-the-writer-s-criteria`:
+`rejected@agent-skills@reviewer-not-told-the-operating-conditions`. A reviewer told not to attack
+outside them would miss a real defect found there, which the owner thought possible without being
+certain of it, and the case a head excludes while the intended use meets it, which only a report of
+such a failure shows.
+
+**Relies on:**
+
+- `principle@code-designed-for-its-operating-conditions`
+- `principle@reviews-judge-by-the-writer-s-criteria`
+- `design@agent-skills@adversarial-reviewer-chooses-its-mutations`
+
 ### An axis for code whose late finding would unbuild work runs at each development checkpoint, and the others once per branch, before the transcript reviewer `##review-cadence`
 
 The adversarial and spec-first axes run at each development checkpoint, since a defect they find

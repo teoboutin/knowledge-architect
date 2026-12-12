@@ -274,7 +274,18 @@ the axes of its table, the code-shape and code-claims axes among them; this acti
 **Scope each adversarial reviewer.** When a change spans more than one subsystem or boundary,
 dispatch several, each scoped to one subsystem, one family of claims, or one boundary such as a
 crate's public surface. Each brief names its scope and its own slot, from the one
-`cargo klarch worktree take` of the reviewers dispatched together, and says nothing of what to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
+`cargo klarch worktree take` of the reviewers dispatched together, the operating conditions heads of
+the Component under attack where it has any, and says nothing of what to find. The scopes may overlap; a gap between them is the dispatcher's to justify.
+
+**Triage each failure the adversarial review reports** by the
+section `skill@knowledge-architect-development@operating-conditions` below:
+
+| the failure needs | outcome |
+| --- | --- |
+| a situation an operating conditions head excludes | nothing, citing the head, once you have checked that the exclusion still matches the intended use; where it does not, the head is reversed |
+| a situation inside the operating conditions, outside the intended use, whose repair needs more than one site | the situation is added to the operating conditions, in a new head where the Component has none |
+| a situation inside the operating conditions whose repair fits one site | repaired |
+| a situation inside the operating conditions and inside the intended use, whose repair needs more than one site | an issue of kind `design`, its "What would close it" naming a shape that handles the case at one site, its re-entry point the next design whose work writes the handling of that case; where that shape moves code the change does not write between modules, it is a split, whose issue takes the re-entry point of a split |
 
 **An optional diff mutation sweep**, where the project runs it: before the adversarial review,
 `cargo mutants --in-diff <diff>` over the branch's changed code, its survivors given to the
