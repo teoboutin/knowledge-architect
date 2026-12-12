@@ -212,12 +212,13 @@ binary named as its package's library, one with `doc = false`, and one missing i
 features. For a binary, two scopes were weighed: its private items, as cargo documents them
 by default, since rust-analyzer resolves a private doc comment's links on hover; and `--lib`, which
 leaves binaries out, the text docs.rs renders being a library's. The session chose the binaries'
-private items over `--lib`, which no goal ranks; the owner approved it. For a library, two scopes were weighed: public items alone, the text docs.rs renders, which a consumer of the crate reads; and
-private items too, since rust-analyzer resolves the links of a private doc comment on hover, so a
-broken one misleads a developer the same way, at the cost, at each adopting project's pin move, of
-whatever warnings its private documentation gives. The session chose public items alone over
-private items too, which no goal ranks; the owner approved it. A project that wants its private
-documentation checked adds the flag to the doc gate in its own list, per
+private items over `--lib`, which no goal ranks. For a library, two scopes were weighed: public
+items alone, the text docs.rs renders, which a consumer of the crate reads; and private items too,
+since rust-analyzer resolves the links of a private doc comment on hover, so a broken one misleads a
+developer the same way, at the cost, at each adopting project's pin move, of whatever warnings its
+private documentation gives. The session chose public items alone over private items too, which no
+goal ranks. A project that wants its private documentation checked adds the flag to the doc gate in
+its own list, per
 `design@gates@a-project-holds-its-gate-list`. What the wider scope adds in a tree is re-taken by
 running `cargo doc --workspace --no-deps --document-private-items --message-format=short` and the
 same command without the flag, and comparing their warnings.

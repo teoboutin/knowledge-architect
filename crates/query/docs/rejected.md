@@ -63,19 +63,19 @@ words of the goal entries in its `entries.md`.
 
 `live`. A cluster's issues then sit in an agent that holds none of their Component's design: in the
 work list of 25 agents over this repository at main's commit 350d4d59, 100 of the 341 placements of
-an issue or a tripwire, 99 issues and 1 tripwire, sat in an agent holding no design entry of their own
-Component. In the owner's opinion, an issue graded without its Component's design is a major defect;
-the owner then narrowed it, thinking most issues fine to judge without the design, the hard case
-being an issue that cites a design head. The count, of every issue and tripwire whether or not it
+an issue or a tripwire, 99 issues and 1 tripwire, sat in an agent holding no design entry of their
+own Component. The owner reported an issue graded without its Component's design as a major defect,
+then narrowed that, reporting most issues fine to judge without the design, the hard case being an
+issue that cites a design head. The count, of every issue and tripwire whether or not it
 cites a head, is re-taken from that run's `agents.txt`, by the anchor of each entry against the anchors of the
 design entries of its agent.
 
 ### Search units below half the bound packed into the room the agents of larger ones leave `##small-units-in-large-units-room`
 
 `live`. It packs fewer agents than `design@query@search-unit-above-half-the-bound-alone`, and lost
-to the owner's choice at a fork that no goal ranks. It is kept because a doubt remains: the owner's
-judgement that a large Component's entries probably interact, so that an agent's attention is, in
-the owner's opinion, better kept on them alone, has no measurement behind it.
+at a fork that no goal ranks: the owner's ranking. It is kept because a doubt remains: the owner
+reported that a large Component's entries probably interact, so that an agent's attention is better
+kept on them alone, and that report has no measurement behind it.
 
 ### One search agent per anchor `##one-search-agent-per-anchor`
 

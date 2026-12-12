@@ -37,8 +37,9 @@ and `show` lists every one.
 
 ### Under the `claude` harness, the root CLAUDE.md is modelled and no scoped CLAUDE.md is `##root-instructions-alone-modelled`
 
-The root CLAUDE.md alone is modelled, as the owner chose: "I'd model only root CLAUDE.md
-sections." A scoped CLAUDE.md is not modelled: what such a file holds is the subject of
+The root CLAUDE.md alone is modelled, over modelling none now, which no goal ranks: the owner's
+ranking. A scoped CLAUDE.md is not modelled: the owner reported that the harness delivers a scoped
+CLAUDE.md unreliably, and what such a file holds is the subject of
 `issue@check@a-home-for-developer-contracts-outside-agent-configuration`.
 
 ### Under the `claude` harness, a skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `##harness-entity-names`
@@ -47,13 +48,13 @@ sections." A scoped CLAUDE.md is not modelled: what such a file holds is the sub
 frontmatter `name` sets a second command. An agent's "identity comes only from the `name`
 frontmatter field", in its documentation of subagents. A frontmatter `name` that differs from the
 directory's or the file's name is a finding, so the name a reference cites and the name the harness
-uses are one. The match is the owner's ruling, against the frontmatter `name` alone as an agent's
-id: "I'm not sure our installed workflow would be able to work properly if not, and I'd rather make
-the checks more strict to keep the workflow simpler than the other way around." Its cost: the
-harness documents a skill whose `name` differs from its directory as a second command for it,
-which is a finding here, so a project that wants a short alias renames the directory. The `name:`
-line is read alone, as YAML reads it, so frontmatter the harness reads and the checker's own
-frontmatter subset refuses, a list or a multi-line description, causes no finding.
+uses are one. The match is kept over the frontmatter `name` alone as an agent's id: a stricter check
+keeps the workflow simpler, and the owner reported doubting that the installed workflow would work
+properly without the match. Its cost: the harness documents a skill whose `name` differs from its
+directory as a second command for it, which is a finding here, so a project that wants a short alias
+renames the directory. The `name:` line is read alone, as YAML reads it, so frontmatter the harness
+reads and the checker's own frontmatter subset refuses, a list or a multi-line description, causes
+no finding.
 
 ### Under the `claude` harness, a skill or an agent whose name a reference cannot spell, or that the harness does not load, is a finding `##unusable-harness-name-is-a-finding`
 

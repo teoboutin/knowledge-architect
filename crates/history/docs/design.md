@@ -365,7 +365,7 @@ what needs a target project left out, and no behaviour of its own is built there
 
 In a project whose gates run `commits` over a branch, a rewritten branch whose commits keep the
 generated files of their old trees fails that gate, and no command repairs it; the owner reported
-not believing that a reorder conflicted often in triocfd, and judged that in this repository it may
+not believing that a reorder conflicted often in triocfd, and that in this repository it may
 be more likely, due to the generated indexes. A
 conflict confined to generated files is resolved by the regeneration, since
 `principle@generated-files-are-pure` makes each a function of the rest of the tree, so the side the

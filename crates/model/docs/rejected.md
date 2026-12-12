@@ -110,8 +110,8 @@ provider, which a skill served to two harnesses would cite two ways.
 ### A kind of its own for a section, as `section@<skill>@<slug>` `##section-kind`
 
 `live`. One kind would keep one meaning. It loses because a section's reference would no longer say
-whether the section belongs to a skill or to an agent, which the owner judged important, while the
-third segment of `skill@<name>@<slug>` narrows within one kind as a path's last segment does.
+whether the section belongs to a skill or to an agent, which the owner reported as important, while
+the third segment of `skill@<name>@<slug>` narrows within one kind as a path's last segment does.
 
 ### Keeping the `@` prefix as the escape `##at-prefix-escape`
 
@@ -212,9 +212,10 @@ definitions converts to headings without losing any content.
 
 ### A plans directory in every component `##plans-directory-per-component`
 
-`live`. It lets a large project keep each component's plans beside it. It loses on the premises `design@model@plans-at-root` states: most work spans components, so its plans sit at the root anyway; no project should hold
-enough open plans for a split to help; and plans designed before another is built break each other,
-which separate directories hide from each other. A further cost, which the owner did not argue:
+`live`. It lets a large project keep each component's plans beside it. It loses on the premises
+`design@model@plans-at-root` states: most work spans components, so its plans sit at the root
+anyway; no project should hold enough open plans for a split to help; and plans designed before
+another is built break each other, which separate directories hide from each other. A further cost:
 every component would owe a plans home that holds nothing.
 
 ### Citing an item of another plan `##cross-plan-item-citation`
@@ -222,7 +223,7 @@ every component would owe a plans home that holds nothing.
 `live`. It lets a plan name the exact thread of another plan it depends on. It loses because
 whole-document citations already carry the dependency while few plans are open at once, and because
 item citations across plans would force a design revisit of every citing plan, item by item, at the
-moment a plan is retired, a moment the owner judged might not be the best for it.
+moment a plan is retired, a moment the owner reported might not be the best for it.
 
 ### Checking the literal parts of a placeholder span `##placeholder-literal-part-check`
 
@@ -241,13 +242,14 @@ slice spec's anchor does.
 `live`. It reads to some writers as clearer than `*`. A span holding an angle bracket is not
 recorded, so alone it makes the pointer silent; recorded as a reserved word, it is a second spelling
 of what `*` means, and a typo of it is another placeholder, silent where a typo of `*` is an unknown
-anchor. The owner kept `*` while still finding it "a bit confusing", which is the doubt this entry
-keeps, against `goal@adoption-is-easy`.
+anchor. `*` is kept, and the owner reported still finding it a little confusing, which is the doubt
+this entry keeps, against `goal@adoption-is-easy`.
 
 ### `home` as the word of the kind naming a register's home `##home-kind-word`
 
 `live`. It matched the documents' phrase "design home", and cost the same refusal of an anchor name.
-The owner chose `register`.
+It loses at a fork, which no goal ranks: the owner ranked how `home` reads, which the owner
+reported finding odd, above this match, per `design@model@register-home-reference`.
 
 ### A `path` that resolves to either shape of a heading register's home `##path-to-either-home-shape`
 
@@ -271,17 +273,16 @@ it gives a subject no reference of its own and no generated listing of the subje
 
 `live`. Every Component carried the component registers and nothing else, so one mechanism, the
 location, placed every other register, and a Component's register list stayed a fact about the word
-_component_. It loses on the owner's intent, that a project may add any kind of register to any
-Component, the root included. Under it, a register's home at `<component>/docs/<dir>/` needs a location carrying
-the register at its own path, a manifest row and an anchor name invented for each placement, where
-attaching costs one key.
+_component_. It loses to a project adding any kind of register to any Component, the root included:
+under it, a register's home at `<component>/docs/<dir>/` needs a location carrying the register at
+its own path, a manifest row and an anchor name invented for each placement, where attaching costs
+one key.
 
 ### A Component's attachment in place of `dir = "."` `##carrier-dir-replaced-by-components`
 
-`live`. Attaching a register to a Component places its home under that Component's `docs/`, and
-the key `dir = "."` with its rule, that a location carrying such a register carries no other, would
-have left the manifest. It loses on the owner's choice to keep both, made on the session's
-recommendation, whose argument is that only a location at its own path places a home directly at a
+`live`. Attaching a register to a Component places its home under that Component's `docs/`, and the
+key `dir = "."` with its rule, that a location carrying such a register carries no other, would have
+left the manifest. It loses because only a location at its own path places a home directly at a
 directory outside every Component's `docs/`, with no directory level between the location and the
 entries.
 
@@ -328,11 +329,11 @@ a second home for each. Reverting to it would move every adopting project's spec
 
 `live`. `spec` and `milestone` would be registers of the Directory shape a project declares, the
 plans layout held as conditions on their names. It loses because a milestone carries five registers
-where a declared Directory register carries one, on the owner's ruling that
-`design@model@declarable-directory-register` records, carries no `path` kind, and owes sections
-compiled in; admitting those in the shape a project declares breaks that ruling, or makes the shape
-change whenever the planning skill changes what a plan document holds. It would change an interface
-others consume, the Directory shape a project declares in its manifest.
+where a declared Directory register carries one, per `design@model@declarable-directory-register`,
+carries no `path` kind, and owes sections compiled in; admitting those in the shape a project
+declares breaks that head, or makes the shape change whenever the planning skill changes what a plan
+document holds. It would change an interface others consume, the Directory shape a project declares
+in its manifest.
 
 ### A slice's directory as an anchor of its own `##slice-directory-as-an-anchor`
 

@@ -84,7 +84,7 @@ entry with a wrong slug rather than as one with none. A plan document numbers it
 and its directory keep the grammar of one segment or more: they are the kind and the home a
 reference names, and no lint on ids reports one as an id.
 
-**The rule is the owner's proposal.** Two segments keep a defined id from being an ordinary word,
+Two segments keep a defined id from being an ordinary word,
 so the lints on ids, `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report a
 pointer and not a word: in the census of the design discussion, the one-word ids of thaum, its
 issues named after a feature area and its argument items, drew most of its plain hits and its

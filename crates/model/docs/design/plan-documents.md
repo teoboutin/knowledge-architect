@@ -35,10 +35,10 @@ path can be followed in every project that installs it, as
 
 Most work spans components, so a plan sits at the root whatever its subject: the milestone that
 built the plans layout touched three, and the milestone that released version 0.1 touched every
-component. Two premises are the owner's weighing: that so many planned tasks should never be open
-at once that splitting the directory would make sense, and that plans tend to break each other when
-one is designed before the other is implemented, which one directory keeps in one view. The reference grammar names the anchor, so a later split adds
-anchors and rewrites no citation.
+component. Two premises are the owner's report: that so many planned tasks should never be open at
+once that splitting the directory would make sense, and that plans tend to break each other when one
+is designed before the other is implemented, which one directory keeps in one view. The reference
+grammar names the anchor, so a later split adds anchors and rewrites no citation.
 
 The design this decision did not keep: `rejected@model@plans-directory-per-component`.
 
@@ -78,18 +78,18 @@ Any other file or directory of a plan document's directory is a phase-2 finding,
 zero, so each number has one name. A plan document can be designed long before its work, discussed
 again before its turn, and audited at each slice, so each of these files is numbered: a second
 discussion or a second audit adds a file beside the first rather than writing over it, and the
-discussions of one plan document stay apart. Which discussions and audits write
-one is `design@agent-skills@transcript-of-a-design-discussion-alone` and
-`design@agent-skills@plan-commits-the-generated-lines`. A date in the name loses on the owner's
-argument: two discussions held on one day would share it, and git records the date. The single
-`transcript.txt` kept for the first discussion would spare a migration at the cost of two names for
-one kind of file. The set is closed because the searches read the `README.md` alone,
-per `design@agent-skills@discussion-record-apart`, and each file beside it has a role the planning
-skill states and a regime `design@model@a-harvested-slice-is-frozen` states: a file of no stated
-role, admitted by an open set, is where a session can write a condition of the design that no
-search then reads, with no rule saying what it may hold. What each file holds, and when it is written, is the planning
-skill's, per `design@agent-skills@discussion-record-apart`. A spec of specs/ and a slice take the
-same shape, so the planning skill states one shape of a plan document's directory.
+discussions of one plan document stay apart. Which discussions and audits write one is
+`design@agent-skills@transcript-of-a-design-discussion-alone` and
+`design@agent-skills@plan-commits-the-generated-lines`. A date in the name loses: two discussions
+held on one day would share it, and git records the date. The single `transcript.txt` kept for the
+first discussion would spare a migration at the cost of two names for one kind of file. The set is
+closed because the searches read the `README.md` alone, per
+`design@agent-skills@discussion-record-apart`, and each file beside it has a role the planning skill
+states and a regime `design@model@a-harvested-slice-is-frozen` states: a file of no stated role,
+admitted by an open set, is where a session can write a condition of the design that no search then
+reads, with no rule saying what it may hold. What each file holds, and when it is written, is the
+planning skill's, per `design@agent-skills@discussion-record-apart`. A spec of specs/ and a slice
+take the same shape, so the planning skill states one shape of a plan document's directory.
 
 **A plan document has artifacts with no other home.** Its deliberation sits beside the document the
 search reads, not inside it, per `design@agent-skills@discussion-record-apart`, and the generated
@@ -115,15 +115,14 @@ paths, in `path@model@src/plan.rs`: which directory is a spec, a milestone or a 
 harvested, and which files sit beside its `README.md`.
 
 The rival extends the Directory shape to carry plan documents. A milestone departs from that shape
-in three ways: it carries five registers, `spec` for its slices and the four item registers, where
-a declared Directory register carries one, on the owner's ruling that
-`design@model@declarable-directory-register` records; it carries no `path` kind, where a declared
-entry does, per `design@model@entry-anchor-path-kind`; and the sections its documents owe are
-compiled in, per `design@check@plan-document-sections-by-kind`. A spec departs the same ways, with
-four item registers. Extending the generic shape to admit them breaks that ruling, or holds each
-departure as a condition on a register's name inside a shape a project declares, which then changes
-whenever the planning skill changes what a plan document holds. That rival is
-`rejected@model@plans-on-the-directory-shape`.
+in three ways: it carries five registers, `spec` for its slices and the four item registers, where a
+declared Directory register carries one, per `design@model@declarable-directory-register`; it
+carries no `path` kind, where a declared entry does, per `design@model@entry-anchor-path-kind`; and
+the sections its documents owe are compiled in, per `design@check@plan-document-sections-by-kind`. A
+spec departs the same ways, with four item registers. Extending the generic shape to admit them
+breaks that head, or holds each departure as a condition on a register's name inside a shape a
+project declares, which then changes whenever the planning skill changes what a plan document holds.
+That rival is `rejected@model@plans-on-the-directory-shape`.
 
 **Relies on:**
 
@@ -218,9 +217,9 @@ milestone holding its `README.md`, live, or under the milestone's `harvested/` o
 What a plan adds on top of its registers is the tool's and keyed on the register: its documents owe
 the sections of their kind, per `design@check@plan-document-sections-by-kind`, its `README.md` and
 `deliberation.md` define items, its items are cited from inside the plan only, per
-`design@model@plan-item-scope`, and it carries no `path` kind. The `milestone` register exists on
-the owner's choice to cite a milestone as `milestone@plans@<id>` over a path to its `README.md`,
-which needs no register; no goal ranks the two.
+`design@model@plan-item-scope`, and it carries no `path` kind. The `milestone` register exists to
+cite a milestone as `milestone@plans@<id>`, over a path to its `README.md`, which needs no register:
+a choice no goal ranks, and the owner's ranking.
 
 ### A slice's directory is no anchor: its milestone is the anchor of every file under it `##slice-directory-is-no-anchor`
 

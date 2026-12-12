@@ -26,16 +26,15 @@ does not need it, does not rule against it: the reading taken is that the histor
 are a closed set, fixed before the first release, rather than a need of the projects that exist
 today.
 
-The owner judged a span copied from that far back unlikely, and a slip of the same shape, such as a
-thread's name written as a backticked `#<slug>` in a plan document, very likely caught by review,
-and chose to read the form by no lint over a lint that reports it, which no goal ranks. The lint
-not kept, which reported the span wherever it named something of this project, is
+The owner reported a span copied from that far back as unlikely, and a slip of the same shape, such
+as a thread's name written as a backticked `#<slug>` in a plan document, as very likely caught by
+review. The form read by no lint over a lint that reports it, which no goal ranks: the owner's
+ranking. The lint not kept, which reported the span wherever it named something of this project, is
 `rejected@check@retired-slug-reference-reported`; one reporting every such span, another tool's
 notation included, is `rejected@check@retired-slug-reference-always-reported`. Another tool's
 notation stays silent so that a project that never used the form does not rewrite its own notation
-to pass, which serves `goal@every-target-project-can-adopt-it`. A span of
-this form that reaches the main branch past a review, naming a live entry, defeats the owner's
-premise and reopens the choice.
+to pass, which serves `goal@every-target-project-can-adopt-it`. A span of this form that reaches the
+main branch past a review, naming a live entry, defeats the owner's premise and reopens the choice.
 
 ### The interpretation register's old entry numbers are read by no lint `##interpretation-numbers-read-by-no-lint`
 

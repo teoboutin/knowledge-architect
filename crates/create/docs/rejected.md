@@ -11,13 +11,13 @@ every caller passes. `cargo init` asks nothing, measured with cargo 1.98.0.
 ### A hook through which an extension contributes its manifest tables to `init` `##init-extension-hook`
 
 `live`. It would add a hook to the extension interface for a case the check already reports with
-its repair, and a project with an extension would not need to run `init`, on the owner's word.
+its repair, and the owner reported that a project with an extension would not need to run `init`.
 
 ### `init` running `git init` in any directory outside a worktree, as `cargo init` does `##init-git-init-anywhere-outside-a-worktree`
 
 `live`. In a directory that already holds files, the files there become untracked beside the
 project's, as `git status --short` after `cargo init` shows, so `git clean`, the obvious cleanup of
-a mistaken run, deletes them too. The owner chose a refusal there over following `cargo init`.
+a mistaken run, deletes them too. It loses to a refusal there, which departs from `cargo init`.
 
 ### `init` refused wherever PATH is outside a git repository, or not its root `##init-refused-outside-a-repository-root`
 

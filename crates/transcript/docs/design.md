@@ -193,10 +193,9 @@ to any tag test. So no text row reads a line its fields place: an owner's typed 
 leading tag the harness writes, never a substring. The lines they read are those no field places, which
 would otherwise be unlabelled or read as `dispatch`, so a text row moves no line out of an owner's
 label, and in a subagent file a shell tag or a command tag places nothing, since no owner types
-there. What is
-excluded, labelling a line the owner typed by a phrase in its text, reaches a test that reads what
-a line means in the discussion, and not a tag the harness writes around the owner's command, on the
-owner's word. The texts the field rows read are the prefix that names a skill's body, inside a line
+there. What is excluded, labelling a line the owner typed by a phrase in its text, reaches a test
+that reads what a line means in the discussion, and not a tag the harness writes around the owner's
+command. The texts the field rows read are the prefix that names a skill's body, inside a line
 its fields already mark injected, and the leading `<command-name>` and `<local-command-stdout>` tags
 of a `local_command` line that carries no `commandRun`, in a top-level file, which its subtype
 already places as a command: each chooses a kind or a command, never a side. The header reads the marker of a cut text, inside a line

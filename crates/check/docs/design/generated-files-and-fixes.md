@@ -150,20 +150,18 @@ The design this decision did not keep: `rejected@check@index-staged-writes-worki
 
 ### `check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the full check `##check-fix-flag`
 
-`cargo klarch check --fix` applies the safe fixes `design@check@fix-scope` admits, lists each file it
-wrote or removed, then runs the check, whose report and exit code are the run's. It makes an edit cycle
-one command: updating the generated files is needed after nearly every edit of a register, and
-without the option it takes `index` then `check`. The option came from the owner: "it's quite
-common for tools similar as this one to provide a "quick fix" option, that performs the fixes it
-can safely do automattically", as `cargo clippy --fix` and `eslint --fix` do, and the same words
-lean "toward using a generic name for the cli option". Without `--fix`, `check`
-is unchanged, and `index` and `install-agent-skills` stay as commands, each for one fix alone. The
-option takes a generic name because a later safe fix needs no new option. The rival, a separate
-`fix` command that writes and then runs the check, lost: with the option, the check stays one
-command rather than two that end in one report. `commits` judges history and takes no `--fix`,
-and the gates run `check` without it, so continuous integration judges the tree as committed. It
-refuses a partial commit's mismatch, per `design@check@fix-refusal-mixed-state`, and `--staged`,
-per `design@check@fix-with-staged`.
+`cargo klarch check --fix` applies the safe fixes `design@check@fix-scope` admits, lists each file
+it wrote or removed, then runs the check, whose report and exit code are the run's. It makes an edit
+cycle one command: updating the generated files is needed after nearly every edit of a register, and
+without the option it takes `index` then `check`. Tools of this kind commonly provide a quick-fix
+option that performs the fixes they can safely do automatically, as `cargo clippy --fix` and
+`eslint --fix` do. Without `--fix`, `check` is unchanged, and `index` and `install-agent-skills`
+stay as commands, each for one fix alone. The option takes a generic name because a later safe fix
+needs no new option. The rival, a separate `fix` command that writes and then runs the check, lost:
+with the option, the check stays one command rather than two that end in one report. `commits`
+judges history and takes no `--fix`, and the gates run `check` without it, so continuous integration
+judges the tree as committed. It refuses a partial commit's mismatch, per
+`design@check@fix-refusal-mixed-state`, and `--staged`, per `design@check@fix-with-staged`.
 
 ### `check --fix` refuses where a generated file it would write differs from the staged tree's, not wherever the tree holds staged and unstaged changes `##fix-refusal-mixed-state`
 
@@ -195,8 +193,7 @@ line in a long report is missed where an exit code is not.
 
 `CheckMode` holds one of the two, so the rule is the domain's type, and `cli`'s `conflicts_with` spells it while parsing,
 per `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. `--fix` repairs the working tree. Combining them would tie every fix to a write
-into git's index. The owner advised against the combination when ruling on `index --staged`, since more kinds of quick fix
-may come that it might not suit, and said this was not definitive.
+into git's index, and more kinds of quick fix may come that such a tie might not suit.
 
 ### A fix removes every unshipped file the check reports in the installer's namespace, whoever put it there `##a-fix-counts-the-installer-s-namespace-whole`
 
