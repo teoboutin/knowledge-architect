@@ -34,3 +34,19 @@ and a retrospective file the intake receives.
 **Watches until:** three commits on the main branch that change the text of
 `design@check@fix-scope`, or three release tags, whichever come first, counted from the commit that
 writes this line.
+
+## Guarding `principle@code-designed-for-its-operating-conditions`: the session's exclusions drop a situation the intended use meets `##an-exclusion-drops-an-intended-use`
+
+The admission test leaves each exclusion to the session's argument, and a review reads an
+exclusion against the intended use only where a failure the adversarial review reports needs it.
+An exclusion that drops a situation the intended use meets passes every procedure of its own work.
+
+**Fires when:** an operating conditions head is reversed, or narrowed, because a situation it
+excluded was met in the intended use: a report of a failure in real use, or a later review or audit
+that reads the head without having written it.
+**Response:** reopen the principle's admission test, with
+`rejected@knowledge-architect@exclusion-put-to-the-owner` as the shape to start from.
+**Re-entry:** the commit that reverses or narrows an operating conditions head, and the
+standing-state review.
+**Watches until:** three operating conditions heads written on the main branch, counted from the
+commit that writes this line.

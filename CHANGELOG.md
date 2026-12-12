@@ -351,6 +351,16 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: a Component may state its operating conditions, the situations its code is
+  designed for, in one head of its design home; a failure that only a situation outside them
+  produces is no defect, and no repair is made for it. The design skill opens a thread on a work's
+  operating conditions where its code reads or writes state another actor can change, such as
+  files, git refs or processes; the development skill names a Component's operating conditions
+  heads in each adversarial reviewer's brief and sorts each failure the reviewer reports by a
+  table: excluded, added to the operating conditions, repaired, or an issue of kind `design` where
+  the repair needs more than one site; the adversarial reviewer still attacks everywhere and lists
+  the failures an operating conditions head excludes under a heading of its own. Stating operating
+  conditions stays optional: with none stated, every situation is in scope, as before.
 - patch: bounded work is carried from a new installed skill of its own, which the
   design skill's bounded path loads at convergence. Before the first edit, the session writes a task
   list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when
