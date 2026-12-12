@@ -429,6 +429,7 @@ pub(crate) mod tests {
             vec!["config", "user.name", "fixture"],
             vec!["config", "user.email", "fixture@example.invalid"],
             vec!["config", "core.autocrlf", "false"],
+            vec!["config", "core.ignoreStat", "false"],
         ] {
             git(repo).args(args).output().expect("a repository");
         }

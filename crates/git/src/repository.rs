@@ -57,9 +57,10 @@ pub fn top_level(dir: &Path) -> io::Result<Option<PathBuf>> {
         return Ok(None);
     }
     let out = git(dir).args(["rev-parse", "--show-toplevel"]).output()?;
-    let text = String::from_utf8_lossy(&out);
-    Ok(Some(PathBuf::from(
-        text.strip_suffix('\n').unwrap_or(&text),
+    // The path is git's bytes, per `design@git@a-path-is-bytes`: decoded, a byte no UTF-8 decoding
+    // accepts names a directory that does not exist, in which a later question of git cannot start.
+    Ok(Some(crate::invocation::as_path(
+        out.strip_suffix(b"\n").unwrap_or(&out),
     )))
 }
 
@@ -183,8 +184,9 @@ pub fn untracked_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
 }
 
 /// The paths of the output of `git status --porcelain -z`: each entry is two status letters, a
-/// space and a path, and an entry whose index letter is `R` or `C` is followed by the path it was
-/// renamed or copied from, which is skipped, since the entry's own path names it.
+/// space and a path, and an entry whose index letter or worktree letter is `R` or `C` is followed by
+/// the path it was renamed or copied from, which is skipped, since the entry's own path names it: a
+/// rename in the worktree, of a path added with `git add -N`, sets the worktree letter.
 ///
 /// # Errors
 ///
@@ -193,14 +195,14 @@ fn status_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
     let mut paths = Vec::new();
     let mut fields = out.split(|b| *b == 0).filter(|f| !f.is_empty());
     while let Some(entry) = fields.next() {
-        let [x, _, b' ', path @ ..] = entry else {
+        let [x, y, b' ', path @ ..] = entry else {
             return Err(io::Error::other(format!(
                 "`git status --porcelain -z` printed the entry `{}`, which holds no status",
                 String::from_utf8_lossy(entry)
             )));
         };
         paths.push(path.to_vec());
-        if matches!(x, b'R' | b'C') {
+        if matches!(x, b'R' | b'C') || matches!(y, b'R' | b'C') {
             fields.next();
         }
     }
@@ -448,15 +450,21 @@ mod tests {
     use super::*;
     use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
 
-    /// The claim: each entry gives its path, a rename's original path is skipped, an untracked
-    /// path is given, and an entry with no status is an error. Mutation checked: the skip of the
-    /// original path removed; caught.
+    /// The claim: each entry gives its path, a rename's original path is skipped, whether the
+    /// index or the worktree renamed it, an untracked path is given, and an entry with no status is
+    /// an error. Mutations checked: the skip of the original path removed; caught; the worktree
+    /// letter's test, `|| matches!(y, b'R' | b'C')`, removed; caught.
     #[test]
     fn the_status_paths_skip_a_rename_s_original() {
-        let out = b"R  new.md\0old.md\0 M a.md\0?? dir/u.md\0";
+        let out = b"R  new.md\0old.md\0 R moved.md\0kept.md\0 M a.md\0?? dir/u.md\0";
         assert_eq!(
             status_paths(out).expect("paths"),
-            vec![b"new.md".to_vec(), b"a.md".to_vec(), b"dir/u.md".to_vec()]
+            vec![
+                b"new.md".to_vec(),
+                b"moved.md".to_vec(),
+                b"a.md".to_vec(),
+                b"dir/u.md".to_vec()
+            ]
         );
         assert!(status_paths(b"").expect("none").is_empty());
         assert!(status_paths(b"M\0").is_err());
@@ -488,7 +496,9 @@ mod tests {
     /// The claim: an entry tagged in lower case, `s` for both marks among them, or `S` is hidden,
     /// `H` and `M` are not, and an entry with no tag is an error. Mutations checked: `|| *tag ==
     /// b'S'` removed, in `hidden_paths`; and, in `tagged_entries` of `snapshot`, the space after
-    /// the tag no longer required, which reads `H` alone as an entry; each caught.
+    /// the tag no longer required, which reads `H` alone as an entry; and the space after the tag
+    /// matched as any byte, `[tag, b' ', path @ ..]` made `[tag, _, path @ ..]`, which reads an
+    /// entry with no space after its tag; each caught.
     #[test]
     fn the_hidden_paths_are_the_assume_unchanged_and_the_skip_worktree() {
         let out = b"H plain\0h assumed\0S skipped\0s both\0M unmerged\0";
@@ -498,10 +508,14 @@ mod tests {
         );
         assert!(hidden_paths(b"").expect("none").is_empty());
         assert!(hidden_paths(b"H\0").is_err());
+        assert!(hidden_paths(b"hx\0").is_err());
     }
 
     /// The claim: in a repository, an entry marked assume-unchanged and one marked skip-worktree
     /// are hidden, each with an edit `worktree_clean` does not report, and a plain entry is not.
+    /// The second half is a measurement of git's `status`, with git 2.53.0, which no mutation of
+    /// this crate reaches; the first half is caught by the mutations of
+    /// `the_hidden_entries_of_the_whole_worktree_are_listed_from_below_its_top`.
     #[test]
     fn an_edit_behind_a_mark_is_hidden_and_status_misses_it() {
         let scratch = isolated_repository("hidden");
@@ -548,6 +562,9 @@ mod tests {
             .args(["update-index", "--assume-unchanged", "sub/inner.md"])
             .output()
             .expect("assume");
+        // Two commands, one per mark: with git 2.53.0, one `git update-index --assume-unchanged
+        // --skip-worktree both.md` sets one mark only, `git ls-files -v` then tagging it `h`, so
+        // the entry would not carry the two marks whose tag `s` this case reads.
         git(repo)
             .args(["update-index", "--assume-unchanged", "both.md"])
             .output()
@@ -793,6 +810,32 @@ mod tests {
             .output()
             .expect("a bare repository");
         assert_eq!(top_level(bare.path()).expect("asked"), None);
+    }
+
+    /// The claim: the top of a work tree whose path holds a byte no UTF-8 decoding accepts is that
+    /// path, byte for byte, so git can start in it, per `design@git@a-path-is-bytes`. Mutation
+    /// checked, in `top_level`: `crate::invocation::as_path(` made
+    /// `PathBuf::from(String::from_utf8_lossy(` with its closing parenthesis; caught.
+    #[cfg(unix)]
+    #[test]
+    fn the_top_level_of_a_work_tree_is_its_path_as_bytes() {
+        use std::os::unix::ffi::OsStrExt;
+        let scratch = tempfile::TempDir::with_prefix("klarch-git-top-bytes-").expect("a directory");
+        let repo = scratch.path().join(std::ffi::OsStr::from_bytes(b"r\xff"));
+        std::fs::create_dir(&repo).expect("the repository's directory");
+        git(&repo)
+            .args(["init", "-q"])
+            .output()
+            .expect("a repository");
+        let top = top_level(&repo).expect("asked").expect("a work tree");
+        assert_eq!(
+            top.canonicalize().expect("the top exists"),
+            repo.canonicalize().expect("the repository")
+        );
+        assert_eq!(
+            hidden_index_entries(&repo).expect("listed"),
+            Vec::<Vec<u8>>::new()
+        );
     }
 
     /// The claim: a clone cut by `--depth` is shallow, and the repository it was cloned from is

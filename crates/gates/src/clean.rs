@@ -9,14 +9,14 @@ use std::path::Path;
 /// Whether the working tree `root` lies in holds only what HEAD holds, asked of git through the
 /// git library, so the environment it sets for every question, the repository variables dropped
 /// and the per-user ignore file pinned, reaches this one, and so does its refusal of
-/// `GIT_INDEX_FILE` for these questions, per `design@gates@the-clean-gate`. The paths are
-/// those of the whole worktree, spelled from its top; the project's `target/`, spelled from there
-/// too, tells which of them are the run's own output.
+/// `GIT_INDEX_FILE` for these questions, per `design@knowledge-architect@gates-asks-git-through-the-git-library`.
+/// The paths are those of the whole worktree, spelled from its top, and so is the project's
+/// directory, its prefix, from which the verdict tells the run's own output.
 pub(crate) fn clean_tree(root: &Path) -> Completed {
     let answer = knowledge_architect_git::worktree_prefix(root).and_then(|prefix| {
         let listed = knowledge_architect_git::worktree_clean(root)?;
         let hidden = knowledge_architect_git::hidden_index_entries(root)?;
-        Ok((format!("{prefix}target/").into_bytes(), listed, hidden))
+        Ok((prefix.into_bytes(), listed, hidden))
     });
     tree_verdict(answer)
 }
@@ -24,13 +24,14 @@ pub(crate) fn clean_tree(root: &Path) -> Completed {
 /// Paths as git spells them, bytes since a path need not be UTF-8.
 type Paths = Vec<Vec<u8>>;
 
-/// The clean tree's verdict from git's answer: the project's `target/` as git spells it, the paths
+/// The clean tree's verdict from git's answer: the project's directory as git spells it from the
+/// worktree's top, empty at the top, the paths
 /// `git status` lists and those an index mark hides. It passes when both lists are empty, and fails
 /// on any path and on any failure of git, its output the lines `design@gates@the-clean-gate` states:
 /// each path under its cause, the rule to add where a listed path lies under `target/`, and the
 /// commands that clear a mark.
 fn tree_verdict(answer: std::io::Result<(Vec<u8>, Paths, Paths)>) -> Completed {
-    let (target, listed, hidden) = match answer {
+    let (prefix, listed, hidden) = match answer {
         Ok(lists) => lists,
         Err(error) => {
             return Completed {
@@ -48,11 +49,15 @@ fn tree_verdict(answer: std::io::Result<(Vec<u8>, Paths, Paths)>) -> Completed {
         for path in &listed {
             output.push_str(&format!("  {}\n", String::from_utf8_lossy(path)));
         }
+        let target = [prefix.as_slice(), b"target/"].concat();
         if listed.iter().any(|path| path.starts_with(&target)) {
-            output.push_str(
-                "add the rule `/target/` to the project's `.gitignore`, or to `.git/info/exclude`, \
-                 so the run's own output is ignored\n",
-            );
+            // A rule of `.git/info/exclude` is anchored at the worktree's top, and one of the
+            // project's `.gitignore` at the project's directory, so the two spell it apart.
+            output.push_str(&format!(
+                "add the rule `/target/` to the `.gitignore` at the project's root, or \
+                 `/{}target/` to `.git/info/exclude`, so the run's own output is ignored\n",
+                String::from_utf8_lossy(&prefix)
+            ));
         }
     }
     if !hidden.is_empty() {
@@ -85,10 +90,12 @@ mod tests {
     // clear a mark, or git's reason. Mutation checks: `success: output.is_empty()` made
     // `success: listed.is_empty()` is caught by the hidden case; the `Err` arm's `success: false`
     // made `true` by the last case; `path.starts_with(&target)` made
-    // `path.starts_with(&target) || !path.is_empty()` by the listed case.
+    // `path.starts_with(&target) || !path.is_empty()` by the listed case; `listed.iter().any(` made
+    // `listed.iter().all(` by the case of the run's own log beside another path; the exclude rule's
+    // `/{}target/` made `/target/` by the prefix's assertion.
     #[test]
     fn the_clean_tree_fails_on_a_listed_path_a_hidden_one_and_a_failed_git() {
-        let target = || b"proj/target/".to_vec();
+        let target = || b"proj/".to_vec();
         let pass = tree_verdict(Ok((target(), Vec::new(), Vec::new())));
         assert!(pass.success);
         assert!(pass.output.is_empty());
@@ -103,11 +110,18 @@ mod tests {
         assert!(!text.contains("/target/"), "{text}");
         let own = tree_verdict(Ok((
             target(),
-            vec![b"proj/target/gates/fmt.log".to_vec()],
+            vec![
+                b"proj/src/new.rs".to_vec(),
+                b"proj/target/gates/fmt.log".to_vec(),
+            ],
             Vec::new(),
         )));
         let text = String::from_utf8_lossy(&own.output);
         assert!(text.contains("add the rule `/target/`"), "{text}");
+        assert!(
+            text.contains("`/proj/target/` to `.git/info/exclude`"),
+            "{text}"
+        );
         let hidden = tree_verdict(Ok((target(), Vec::new(), vec![b"Cargo.lock".to_vec()])));
         assert!(!hidden.success);
         let text = String::from_utf8_lossy(&hidden.output);

@@ -94,8 +94,12 @@ legitimately updated `Cargo.lock` must not fail a gate, while in CI lock drift i
 must fail. `--fail-fast`: CI's deliverable is a verdict, a local run's is the complete work list,
 per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in root
 `CLAUDE.md` asks the same ancestry question with git before the merge, and CI's full-depth
-checkout has fetched origin/main before the gate `rebased` reads it; the gate `clean` passes on
-CI's checkout, which writes the branch's head alone, its build under the ignored target/. Which CI run passes it is
+checkout has fetched origin/main before the gate `rebased` reads it; the gate `clean` is assumed to
+pass on CI's checkout, which writes the branch's head alone, its build under the ignored target/,
+and the first run of the job `check` under the flag tests it. The job `check` keeps the tool's
+`--locked` beside `--merge-ready`, which implies it, so its command and that of
+`path@knowledge-architect@.github/workflows/gates.yml` differ by `--merge-ready` alone, which
+`path@xtask@tests/workflows.rs` checks. Which CI run passes `--merge-ready` is
 `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
 `--full`: the library writes a gate's log and its extract once the gate ends, so of a gate that hangs
 until the job's time limit, the job's log holds the output under this flag alone. Which gate it is, the
@@ -112,7 +116,9 @@ The job `check` of `path@knowledge-architect@.github/workflows/ci.yml` alone pas
 with main, so the rebase and the clean tree are judged there. The run on Windows and macOS passes none: its workflow
 blocks no merge, per `design@knowledge-architect@other-systems-on-each-pull-request`, so its job can
 start after the merge, once main holds the branch's commits under new SHAs, and the gate `rebased`
-would then fail with no verdict on the code. CI's run at a release tag passes none: a tag is judged
+would then fail with no verdict on the code; the gate `clean` would add nothing there, since a
+fresh checkout writes the branch's head alone, its build under the ignored target/, the assumption
+the job `check` tests at each run. CI's run at a release tag passes none: a tag is judged
 and is no branch, and the commit it names is on main, which the release's job `verify` checks. So
 `path@knowledge-architect@.github/workflows/gates.yml`, which both of those call, takes no flag.
 

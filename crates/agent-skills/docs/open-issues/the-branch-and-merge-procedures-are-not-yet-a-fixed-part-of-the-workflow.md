@@ -18,9 +18,10 @@ gates command itself is one, per `design@agent-skills@one-gates-command-ask`.
 
 - `skill@knowledge-architect-development` runs the project's one gates command before each commit,
   whatever its implementation; only the setup skill names the gates library and `cargo x gates`,
-  as the shape it recommends, per `design@agent-skills@gates-convention`. The one merge
-  invocation the installed text names is the one the setup skill's CI snippet runs, an offered
-  shape a project takes or leaves whole; no installed instruction relies on a merge invocation.
+  as the shape it recommends, per `design@agent-skills@gates-convention`. The setup
+  skill names two merge invocations, each in a shape it offers a project to take or leave whole:
+  the one its CI snippet runs, and `cargo --locked x gates --merge-ready`, the run of the gates
+  library's merge mode; no installed instruction relies on a merge invocation.
 - The merge invocations differ between target projects: this repository merges on
   `cargo --locked x gates --merge-ready`, thaum on the same invocation of a runner of its own,
   rootpoint on bare `cargo x gates`, and ventus on `--require-rebased`, which the gates library

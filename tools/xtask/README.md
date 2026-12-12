@@ -38,7 +38,7 @@ The gates, in cost order:
 | gate | command |
 | --- | --- |
 | `rebased` | `git merge-base --is-ancestor origin/main HEAD`, under `--merge-ready` only |
-| `clean` | no path `git status --porcelain --untracked-files=all` lists, and no index entry marked assume-unchanged or skip-worktree, read by the gates library through the git library, under `--merge-ready` only |
+| `clean` | no path `git status --porcelain --untracked-files=all --ignore-submodules=untracked` lists, and no index entry marked assume-unchanged or skip-worktree, read by the gates library through the git library, under `--merge-ready` only |
 | `fmt` | `cargo fmt --all --check` |
 | `check` | `cargo run -q --release -p knowledge-architect -- check` |
 | `commits` | `cargo run -q --release -p knowledge-architect -- commits origin/main..HEAD` |

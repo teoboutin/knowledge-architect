@@ -208,7 +208,7 @@ path and by exact version, per
 `design@knowledge-architect@version-lockstep`, and ask git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`; `cli` depends on it the same way,
 for the crate's directory and package name, which it compiles in, and `gates` for the clean tree, per
-`design@knowledge-architect@gates-crate`, its rebase gate running git as a gate's command, which
+`design@knowledge-architect@gates-asks-git-through-the-git-library`, its rebase gate running git as a gate's command, which
 `issue@git@tools-run-git-past-the-wrapper` lists. The crate's interface changes for reasons of its
 own: a git question or a git version that another tool needs and the checker does not, as the
 worktree operations `worktree-pool` composes, and the write side `history` composes, commit objects
@@ -829,27 +829,40 @@ stays as it is when the checker changes. Its own tests are the unit tests beside
 runner is judged apart from any project's list of gates. It takes the decisions of one domain, how
 the gates run, in `register@gates@design`, which pays because a project that adopts the runner reads
 how a gate runs with none of the checker's rules. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on one
-crate of the workspace, `git`, per `design@knowledge-architect@git-crate`, and `git` depends on none,
-so no cycle forms; a gate a project adds
+crate of the workspace, `git`, for the clean gate, per
+`design@knowledge-architect@gates-asks-git-through-the-git-library`, and `git` depends on none, so
+no cycle forms; a gate a project adds
 changes that project's list alone, per `design@gates@a-project-holds-its-gate-list`, and what of a
 gate's behaviour a project may keep in its own code is `design@agent-skills@upstream-tool-loop`,
 which that head cites as its exception.
-
-The dependency on `git` serves the clean gate of `design@gates@the-clean-gate`: through the git
-library, its questions get the environment the library sets for every question, the repository
-variables dropped and the per-user ignore file pinned, per `design@git@repository-variables-dropped`
-and `design@git@per-user-ignore-file-pinned`, and its refusal of `GIT_INDEX_FILE` for them, per
-`design@git@index-file-variable-kept`. The nearest rival, two git commands started through the gates'
-own spawn helper, would get none of it unless the helper copied the git library's rules into a
-second home; the helper's merge of stdout and stderr alone would be answered by extending it. The
-dependency is pinned at the exact version, as every crate of the workspace pins another, per
-`design@knowledge-architect@version-lockstep`.
 
 **Relies on:**
 
 - `design@agent-skills@maintenance-crate-ask`
 - `design@knowledge-architect@build-or-test-tools-outside-klarch`
-- `design@knowledge-architect@git-crate`
+- `design@knowledge-architect@gates-asks-git-through-the-git-library`
+
+### The gates library asks git for the clean tree through the git library, never through its own spawn helper `##gates-asks-git-through-the-git-library`
+
+The clean gate of `design@gates@the-clean-gate` asks git two questions, through the git library's
+`worktree_clean` and `hidden_index_entries`, so `gates` depends on `git`. Through the git library,
+those questions get the environment the library sets for every question, the repository variables
+dropped and the per-user ignore file pinned, per `design@git@repository-variables-dropped` and
+`design@git@per-user-ignore-file-pinned`, and its refusal of `GIT_INDEX_FILE` for them, per
+`design@git@index-file-variable-kept`. The nearest rival, two git commands started through the
+gates' own spawn helper, `design@gates@one-spawn-helper`, would get none of it unless the helper
+copied the git library's rules into a second home; the helper's merge of stdout and stderr alone
+would be answered by extending it. The dependency is pinned at the exact version, as every crate of
+the workspace pins another, per `design@knowledge-architect@version-lockstep`, and `git` depends on
+no crate of the workspace, so no cycle forms.
+
+**Relies on:**
+
+- `design@gates@the-clean-gate`
+- `design@git@repository-variables-dropped`
+- `design@git@per-user-ignore-file-pinned`
+- `design@git@index-file-variable-kept`
+- `design@knowledge-architect@version-lockstep`
 
 ### The hand mutation is a published crate of its own, which a project's maintenance crate depends on, and no crate of the checker or the gates links `##mutation-command-host`
 
