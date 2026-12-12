@@ -161,7 +161,12 @@ xtask design                only-the-run-a-merge-waits-for-passes-merge-ready
 `GatesArgs` gains `--merge-ready`: the run adds every gate marked `merge_ready_only` and passes
 `--locked` to every gate that resolves dependencies, as `--locked` does. The invocation is
 `cargo --locked x gates --merge-ready`, the outer `--locked` cargo's, which the alias needs before
-the tool starts, per `design@xtask@ci-passes-locked-ahead-of-the-alias`. The run a merge waits for
+the tool starts, per `design@xtask@ci-passes-locked-ahead-of-the-alias`. A run that forgets the
+outer flag has the lock rewritten before the tool starts, which `clean` then reports as a modified
+`Cargo.lock`: thaum observed it with cargo 1.98.0 over a committed `Cargo.lock` missing one package
+entry, where `cargo x gates --merge-ready` rewrote the lock and its `clean` listed `M Cargo.lock`,
+and `cargo --locked x gates --merge-ready` refused to start, per thaum's head on its merge-ready flag in
+`path@elsewhere@thaum/tools/xtask/docs/design.md`. The run a merge waits for
 passes it: the CI run of a pull request, or the local run before a fast-forward merge; a run that
 can start after the merge, or judges a commit already on the main branch, passes none.
 
@@ -336,7 +341,8 @@ Claims:
   top (a test in a scratch repository; mutation: the run at the top replaced by a run at the
   directory).
 - `GIT_INDEX_FILE` set refuses the question (`path@git@tests/worktree_refusal.rs`).
-- Its doc comment's `# Errors` states the error of an entry with no tag as the library's own.
+- Its doc comment's `# Errors` states the error of an entry with no tag as the library's own, not
+  git's reason.
 
 Fails alone on: a listing that misses an entry or spells it from another directory.
 
@@ -351,6 +357,13 @@ Claims:
 - The clean tree passes on two empty lists, and fails on a listed path, on a hidden one and on a
   failure of git, its output naming each path and the repair, the sparse-checkout one for a marked
   entry (unit test of `tree_verdict`).
+- The doc comments state what a caller meets: `Check::Command`'s `resolves` takes `--locked` under
+  `--locked` and under `--merge-ready`; `Check::CleanTree` reads the whole worktree from its top
+  whatever the root, fails while `GIT_INDEX_FILE` is set, reads no per-user ignore file, lets an
+  untracked file inside a submodule pass, and needs an ignore rule covering `target/`; and no text,
+  head or comment, says that the git library refuses `GIT_INDEX_FILE` for every question, since only
+  `worktree_clean` and `hidden_index_entries` among the clean tree's questions refuse it (the
+  code-claims review).
 - End to end, through the xtask binary over a fake project: an untracked file, a modified tracked
   file (a file the fixture's ignore rules do not hold) and an edit behind a mark each fail `clean`,
   the gates after it still run; a fresh history passes `clean`; without the flag no merge check runs
@@ -409,9 +422,35 @@ decides when a pull request opens or what the platforms run blocks; rewrites the
 dependents in `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`;
 narrows `issue@history@a-hidden-edit-passes-the-clean-tree-check` to the new function; rewrites the
 agent-skills issue with the owner's leads; and opens an issue on the absence of an end-to-end test of
-`--full` for command gates.
+`--full` for command gates. It also repairs, each as the review of the work branch or the record
+searches found it:
+
+- `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` gains `gates`: the paths
+  the clean gate prints are git's output, spelled with `/` on every system, as `history`'s are, so
+  `gates` needs no spelling function.
+- `principle@an-operation-in-git-s-terms-is-the-library-s` and
+  `principle@failed-git-or-cargo-is-an-error` gain `gates` in their `**Constrains:**` lists: the
+  library now asks git through the git library, and its clean gate fails on a failure of git, which
+  both arguments cover.
+- `path@git@README.md` names the hidden-entries question and `gates` among its users.
+- `design@knowledge-architect@partial-publish-rerun` gains the publish order `git` before `gates`.
+- `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` has its
+  claim on the scaffold's CI command read again from the code of the version that ships the merge
+  mode, and states that the gates library now pins the git library exactly, so a checker and a
+  gates library of one minor whose patch versions differ fail to resolve.
+- `issue@xtask@whether-the-tool-s-locked-adds-to-cargo-s-own` states that `--merge-ready` implies the
+  tool's `--locked`, so its question now bears on the merge mode too; it stays open.
+- `issue@knowledge-architect@four-leads-for-new-decisions-from-the-principle-judges`, whose re-entry
+  point this discussion meets on `design@knowledge-architect@checker-asks-git-through-the-crate`,
+  stays as it is: the work adds `gates` to that head's list of crates, which its argument covers,
+  and decides nothing on the narrower rule its fourth lead names.
 
 ## Later consequences
+
+- Once a head makes the installed text rely on the merge invocation, the gates library joins the
+  tools that rely on an ignore rule covering `target/`, which `design@worktree-pool@clean-under-the-pin`
+  and `principle@ask-by-reliance` list by name; until then no installed text relies on it, so their
+  lists stay as they are.
 
 - The head that makes the installed text rely on the merge invocation states the asks it creates:
   the gate `clean` kept in the list, and an ignore rule covering `target/`.
