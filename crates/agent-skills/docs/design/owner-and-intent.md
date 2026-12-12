@@ -26,15 +26,14 @@ listed here, and an edit that adds one checks it against the list:
 | `G` | the questions of a goal-setting batch or of a review of the whole goal set put to the owner | the record of the batch under docs/goal-reviews/ |
 | `Q` | every label that stays in the conversation | none |
 
-The owner asked for it, from a premortem message that mixed causes, tripwires and findings: the
-owner could not tell how many items there were to rule on, nor what each was about. A ruling given
-in words then matches items by guess. The owner had asked before for the questions of an entry test
-on the owner's intent, `rejected@agent-skills@owner-intent-entry-test`, to be numbered, and judged the pattern recurring, to cover
-everything the owner rules on by name. A label that reaches no document reuses
-`Q`, on the owner's argument that searching for unique letters would in the end need more letters
-than exist. The structure passes
-`design@agent-skills@capabilities-not-structure`, since the owner named the lack and the label's
-scope follows the record that carries it. The numbering is stated once, in `primer@labelled-items`,
+The owner reported, of a premortem message that mixed causes, tripwires and findings, being unable
+to tell how many items there were to rule on, or what each was about. A ruling given in words then
+matches items by guess. The questions of an entry test on the owner's intent,
+`rejected@agent-skills@owner-intent-entry-test`, had been numbered before, and the owner reported
+judging the pattern recurring, across everything the owner rules on by name. A label that reaches no
+document reuses `Q`, since searching for unique letters would in the end need more letters than
+exist. The structure passes `design@agent-skills@capabilities-not-structure`, since the owner
+reported the lack and the label's scope follows the record that carries it. The numbering is stated once, in `primer@labelled-items`,
 since labels are given in sessions of every activity and a range stated per skill drifted: three
 skills gave `T`, `AC` and `F` three different ranges. Each installed skill that asks for such
 rulings restates its own prefix where it asks. A project audit's findings sent upstream reuse `W`:
@@ -112,9 +111,8 @@ the message of the commit that introduced it are read: absence from the design h
 that code is superfluous. The decision-record reviewer reports a diff that defeats such a reason
 without arguing against it.
 
-The owner's argument: "Since the workflow is instructing that "code follow design", anything that is
-not argumented in design records could end up judged "superfluous" and deleted autonomously." Fewer
-heads, per `design@agent-skills@a-head-is-owed-by-an-entry-test`, leaves more intent in comments.
+Since the workflow instructs that the code follows the design, code whose reason no design record
+argues could be judged superfluous and deleted by an agent without the owner. Fewer heads, per `design@agent-skills@a-head-is-owed-by-an-entry-test`, leaves more intent in comments.
 Without a class of its own, an inline comment reads as a claim about the code, to verify and
 discard; and `skill@knowledge-architect-design@incumbent-evaluation`'s rule on an implementation coincidence applies only while an incumbent
 design is evaluated. A comment is part of the code, so the head prevails over it. The order serves
@@ -409,8 +407,9 @@ the record already answers and which keeps a fork with the owner, and `goal@desi
 exchange this is. The discussion form rests on a fact the owner reported: most of the time, the
 owner's rough designs end up a better direction than the agent's proposals, the agent mostly
 refining them, arguing the smaller items under them and measuring their cost, though not always,
-the better design coming at times from the agent or from a fusion of both; and the owner truly
-thinks that the discussion format drives the improvement and the quality of a design. The nearest
+the better design coming at times from the agent or from a fusion of both; and the owner reported
+truly thinking that the discussion format drives the improvement and the quality of a design. The
+nearest
 rival, every thread closing on its argument, gives up that exchange where it matters, at a fork. A
 second rival, the owner closing any thread whose choice weighs a cost, closes every thread on the
 owner's word, since nearly every choice has a cost or can be made to have one. The rule is the
@@ -447,10 +446,10 @@ an argument or a fact, or changes the direction of the design. A word that decid
 argument without one would decide what the argument settled, so the head names the means by which
 the owner changes a direction: a goal, which the owner sets and changes, read as a goal of the three
 kinds of `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; a fact; or an argument, a
-cost the owner weighs included. Its argument is the owner's proposal: the overrule weakens the
-agent's challenge of the owner's arguments, and lets the owner's preference pass as argument
-without being recorded as a goal, a fact or an argument; the owner judged it of little use, and
-probably problematic, and reported thinking the path was never used. Asked for a reason, an
+cost the owner weighs included. Its argument: the overrule weakens the agent's challenge of the
+owner's arguments, and lets the owner's preference pass as argument without being recorded as a
+goal, a fact or an argument; the owner reported judging it of little use, and probably problematic,
+and thinking the path was never used. Asked for a reason, an
 overrule always yields a fact, an intent or an argument, each of which lands by
 `design@agent-skills@heads-stand-on-argument`, an intent being a goal only where it states a
 purpose, a scope or a ranking, and three cases, a doubt the owner cannot yet state, a wish to stop,

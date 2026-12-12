@@ -4,14 +4,13 @@
 
 ### A goal stays in its home, met or not yet met, and leaves only on the owner's word `##goal-lifecycle`
 
-A goal is met or unmet, and stays in its goals home whether it is met or not yet met. The rule
-and its reason are the owner's: a goal removed when it is achieved stops being checked, and can
-stop being met without anyone noticing, so a goal leaves only when the owner abandons it, per
-`goal@the-owner-decides`. A goal also leaves when the owner rules that it is no
-purpose, scope or ranking, per `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`:
-that case is the session's, which follows from the three kinds, and it keeps the rule that a goal
-leaves on the owner's word alone. The rule is the owner's, and the
-goal-setting skill states it. A goal drafted to move what the project builds is
+A goal is met or unmet, and stays in its goals home whether it is met or not yet met. A goal
+removed when it is achieved stops being checked, and can stop being met without anyone noticing,
+so a goal leaves only when the owner abandons it, per `goal@the-owner-decides`. A goal also leaves
+when the owner rules that it is no purpose, scope or ranking, per
+`design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`: that case follows from the three
+kinds, and it keeps the rule that a goal leaves on the owner's word alone. The goal-setting skill
+states the rule. A goal drafted to move what the project builds is
 expected to be unmet when it is written, per `design@agent-skills@goal-drafted-to-move-the-tree`.
 
 **Relies on:**
@@ -30,9 +29,9 @@ no bound on its length, and names the members of a set in a list where it has se
 A session that argues from a goal applies the goal whole, so the words it reads cost that session
 nothing, by the primer's rule on the size cost of agent-facing text; a goal pressed into few
 sentences carries its sets in long ones, and long sentences read two ways, against the goal
-standard's rule of one direction. The owner made this argument: the standard needs more than four
-sentences to state what matters, the bound probably makes one reading harder to keep, and the
-owner was fairly certain that a list makes some goals more readable. The measurement
+standard's rule of one direction. The standard needs more than four sentences to state what
+matters, and the bound probably makes one reading harder to keep; the owner reported being fairly
+certain that a list makes some goals more readable. The measurement
 behind it was taken on the drafts of this repository's 31 goals written under a bound of two to four
 sentences, each of which then held a measure, as the review record added by the commit
 "[agent-skills] A goal's body has no sentence bound, and the whole-set review runs in rounds the
@@ -58,15 +57,15 @@ design head. The test covered two purposes and no scope. One of the two is a goa
 its work, which the goals home no longer holds, whose 11 cases a reader sorts again from
 `git show cb8d5a22:crates/agent-skills/docs/goals.md`. The rewrites themselves are in no tree: the
 plan document of the work that removed the cases, which
-`git log --name-only -- docs/plans/milestones/goals-at-the-root/` finds, holds their result. The
-owner agreed, on those rewrites, that what a goal admits and rules out case by case is design.
+`git log --name-only -- docs/plans/milestones/goals-at-the-root/` finds, holds their result.
+Those rewrites show that what a goal admits and rules out case by case is design.
 
 The rival, one or more "for instance" cases for each layer the goal has, written into the goal from
 the boundary block the owner ruled on, `rejected@agent-skills@goal-carries-reading-examples`, kept
 the cases so that the reading the owner ruled on is not lost when the review's record leaves. A
 reading that a decision needs is stated by the head that derives a constraint from the goal, where
-it is argued. The example stays because the owner, unsure, thought that such clauses make the
-intent clearer to a later reader of the goal, which holds of a direction and not of a bound.
+it is argued. The example stays on the owner's report, unsure, that such clauses make the intent
+clearer to a later reader of the goal, which holds of a direction and not of a bound.
 
 ### Goals change only through the goal-setting skill `##goals-change-through-goal-setting`
 
@@ -144,12 +143,11 @@ did not list, and not through a goal on one decision, per
 to change a decision, as `goal@the-owner-decides` says. The purpose test admits
 a purpose that nothing built serves yet, per `design@agent-skills@goal-drafted-to-move-the-tree`.
 
-The argument is the owner's: a goal is what drives the project to exist, so that with every goal
-removed nothing in the project would need to exist; and a statement that can rest on an argument is
-better recorded as a decision, since a goal binds outright, is not questioned, and so does not
-improve. The scope and the ranking are the session's addition, for the one class the purpose test
-fails: removing a scope makes nothing lose its reason to exist. The owner found the three kinds
-probably right, a purpose widening what the project is for and a scope reducing it. A standard
+A goal is what drives the project to exist, so that with every goal removed nothing in the
+project would need to exist; and a statement that can rest on an argument is better recorded as a
+decision, since a goal binds outright, is not questioned, and so does not improve. The scope and
+the ranking cover the one class the purpose test fails: removing a scope makes nothing lose its
+reason to exist. A purpose widens what the project is for, and a scope reduces it. A standard
 with no kinds admits a goal for each part of a project and a goal for each step toward another:
 `design@agent-skills@goals-home-at-the-root-only` and `design@agent-skills@no-goal-refines-another`
 hold the counts of each in this repository's goals.
@@ -160,10 +158,9 @@ control, exercised by what the owner asks for, or a quality argument a head make
 rival. A scope is a goal of its own only where it means something without any one purpose, per
 rule 5.
 
-The rival, a goal as what the owner holds against an argument on cost, which the session drew from
-the owner's earlier words, needs a ruling of the owner on each statement to tell a goal from a
-decision; the purpose test needs none. The owner was not fully in favour of it, and uncertain that
-it was the right answer.
+The rival, a goal as what the owner holds against an argument on cost, needs a ruling of the owner
+on each statement to tell a goal from a decision; the purpose test needs none. The owner reported
+not being fully in favour of it, and being uncertain that it was the right answer.
 
 ### A goal keeps its meaning in the project emptied of its design and its code, and states an outcome, not a mechanism `##goal-outcome-survives-empty-skeleton`
 
@@ -212,8 +209,8 @@ admits many shapes in one direction reads one way. A question it leaves open of 
 by what means is no defect: a design head closes it, on its argument against a rival, and the goal
 reviewer reports none, per `design@agent-skills@goal-finding-grades`.
 
-The owner argued that a goal has no ambiguity without being narrowed, and reported that the reviews
-tended to narrow goals to the shape that admits the owner's intent and nothing more; asking every
+A goal has no ambiguity without being narrowed, and the owner reported that the reviews tended to
+narrow goals to the shape that admits the owner's intent and nothing more; asking every
 universal to name its set added a scope at each repair. ISO/IEC/IEEE 29148, read
 in `path@agent-skills@docs/grounding/goal-standard.md`, keeps "unambiguous" apart from "appropriate",
 the level of abstraction. The rival, every universal naming its set wherever it stands,
@@ -222,9 +219,8 @@ the same clause kept only in what a goal requires or rules out still produced cl
 question of how much.
 
 A goal that closes a question of when, how much or by what means holds a detail decided with no
-argument and no rival proposed, which then binds outright; the owner named that a major defect of
-this repository's goals as they stood. Its cost, which the owner counts as what the rule is for: two
-sessions may resolve an open point differently until a head settles it, and a head an agent can
+argument and no rival proposed, which then binds outright: a major defect of this repository's
+goals as they stood. Its cost is what the rule is for: two sessions may resolve an open point differently until a head settles it, and a head an agent can
 reverse on argument settles it. The rule is the drafter's and the reviewer's: an agent that applies
 a goal and finds it open gets no rule for resolving it, per
 `design@agent-skills@no-instruction-for-a-goal-read-two-ways`, and reports the reading it takes,
@@ -294,8 +290,8 @@ an exception, not the test of reversing one part alone, which splits a rule from
 ### A new or reworded goal is drafted to move what the project builds, and is expected to be unmet `##goal-drafted-to-move-the-tree`
 
 A drafter never shapes a goal so that the project as it stands meets it, and the boundary block
-states what the goal asks of future work. The owner argued that a new goal being unmet is the point, most of the time,
-and that a reworded goal left unmet may even help, since a review is when the owner most likely
+states what the goal asks of future work. A new goal being unmet is the point, most of the time,
+and a reworded goal left unmet may even help, since a review is when the owner most likely
 notices a misworded goal: a drafter
 that shapes a goal so the tree meets it states the project as it is, and the goal drives nothing.
 Google re:Work's guide to objectives, read in `path@agent-skills@docs/grounding/goal-standard.md`,
@@ -309,15 +305,15 @@ Rule 7 of the goal standard: a goal says nothing of what would show it met, of w
 builds to pursue it, or of how the project learns from its use whether it is met. Each is a design
 decision, in a head that cites the goal. No check reports a goal that no head cites:
 a new goal is expected to be unmet, per `design@agent-skills@goal-drafted-to-move-the-tree`, and a
-new project holds goals before any design. The owner refused such a check.
+new project holds goals before any design.
 
 The measure is where a mechanism enters a goal. In this repository's goals, the measure of the goal
 on a session that orchestrates its work, as `git show cb8d5a22:crates/agent-skills/docs/goals.md`
 holds it, names the questions a retrospective asks; and the measure of the goal on the quality of
 the code the workflow leads to, as `git show adc9fb9d^:docs/goals.md` holds it, requires three
 properties of every unit a change edits, each departure argued. A mechanism stated in a goal binds outright and was argued against no
-rival; stated in a head, it is argued, and a better argument reverses it. The owner holds that the
-existence of such a mechanism, and its content, are design.
+rival; stated in a head, it is argued, and a better argument reverses it. The existence of such a
+mechanism, and its content, are design.
 
 The rival, a measure in the goal on what the project builds,
 `rejected@agent-skills@goal-measure-in-what-the-project-builds`, refused a measure kept apart from
@@ -346,10 +342,9 @@ repository's 54 goals, 25 held a sentence stating a refinement, which
 `git grep -c 'It refines' cb8d5a22 -- ':(glob)**/docs/goals.md'` counts per goals home, and 10 of
 them named the widest goal of
 the root, since the standard had the drafter of a Component's goal name a goal of the root. The
-owner observed that the goals that refine another tend to be those closest to a design entry, and
-added
-that not every one is a shape grounded on the goal it names: such a goal keeps its place as a goal,
-without the line. The rival, a refinement kept under a rule that it neither widens nor contradicts
+owner reported that the goals that refine another tend to be those closest to a design entry, and
+that some might not be a shape grounded on the goal they name: such a goal keeps its place as a
+goal, without the line. The rival, a refinement kept under a rule that it neither widens nor contradicts
 the goal it refines, keeps a tree of goals whose lower levels state how the level above is reached.
 
 ### Goals live in the root's goals home alone, and no other Component and no location states one `##goals-home-at-the-root-only`
@@ -365,13 +360,12 @@ A Component is a part whose existence comes from a design choice, which
 Component does not exist in the project emptied of its design, and moving code between Components
 would move goals only the owner may change. Of this repository's 54 goals, 33 were goals of one
 Component, which `git grep -c '^## ' cb8d5a22 -- ':(glob)crates/*/docs/goals.md' ':(glob)tools/*/docs/goals.md'` counts per goals home. The order is the goals, then a head that argues a split,
-then the Component, so a redesign of the split touches no goal. The owner proposed it, on two
-observations of this repository's Component goals: they were detailed enough to state design, and
-several stated how their Component fits in the split.
+then the Component, so a redesign of the split touches no goal. Two observations of this
+repository's Component goals argue it: they were detailed enough to state design, and several
+stated how their Component fits in the split.
 
-Its costs, as the owner was told them, the owner counting the first as what the decision is for:
-the owner does not
-rule each Component's purpose, which an agent may reverse on argument and report; a session
+Its costs, the first of which is what the decision is for: the owner does not rule each
+Component's purpose, which an agent may reverse on argument and report; a session
 working in one Component reads the root's goals that bear on it; and the checker's change breaks
 every reference to a goal of a Component, so a project that stated such goals reviews its whole
 goal set. The rival, every Component stating at least one goal,
@@ -423,12 +417,11 @@ quotation beside it carries little of it and can misstate it.
 
 The goal reviewer reports the cases a goal reaches in what it requires or rules out that the owner's
 statements do not cover, and puts them to the owner. A case it only admits is no finding and holds no review open, and
-is still shown to the owner in the boundary block, since the owner asked to see the full list of what
-a goal admits that may not be the owner's intent. The drafter
+is still shown to the owner in the boundary block, since a case a goal only admits may still lie
+outside the owner's intent. The drafter
 keeps the wording by default, and drafts a narrower one only on the owner's word, showing what the
-narrowing rules out. The owner argued that once a wording is approved, what it rules out becomes the
-owner's word for every later agent, noticed or not, and that a goal's reach is worth showing because
-it surfaces effects wider than the owner intended. The rival, a narrower wording as the default
+narrowing rules out. Once a wording is approved, what it rules out becomes the owner's word for
+every later agent, noticed or not, and a goal's reach is worth showing because it surfaces effects wider than the owner intended. The rival, a narrower wording as the default
 repair, rules out cases the owner never ruled out, which the next round reports as a new reach. It
 derives from `goal@the-owner-decides`: the owner states what the project is
 for, and a wording narrowed without the owner's word states what the owner did not.
@@ -468,12 +461,10 @@ goal ruling out what another requires, which the drafter never resolves alone. E
 grade, from a table in the agent's definition with a row for each finding of the standard:
 `blocks`, a finding that changes what agents do against the standard or against the owner's
 statements; `asks`, a question the owner rules on; `minor`, a finding that changes no agent's act.
-The owner argued that, with `minor` as the only grade, more grades of gravity might help the
-reviews converge.
+With `minor` as the only grade, more grades of gravity might help the reviews converge.
 
-A finding of rule 5, two intents in one goal, is `minor`: the owner argued that such a
-finding does not change what an agent does in the project, and that no overlap at all between goals
-is probably out of reach.
+A finding of rule 5, two intents in one goal, is `minor`: such a finding does not change what an agent does in the project, and no overlap at all between goals is
+probably out of reach.
 
 The findings of the kinds, of a measure and of a refinement are graded by who settles them:
 
@@ -503,9 +494,9 @@ to each brief, "Plausible misreading:", naming that act, read "none" or "low" fo
 findings on old wording of one round, and the rounds stopped only once thaum's owner counted the
 findings that named one. The message of the commit "[agent-skills] The goal reviewer grades a
 two-sense term `blocks` only where the report names the act the other sense would produce" keeps
-that evidence. The owner took in the generic part of that "Plausible misreading:" line, in the
-grading shape the session built, per `goal@generic-tools-and-procedures-are-shipped`, so that a
-term with no plausible misreading does not block the rounds.
+that evidence. The generic part of that "Plausible misreading:" line is shipped, in the grading
+shape of this head, per `goal@generic-tools-and-procedures-are-shipped`, so that a term with no
+plausible misreading does not block the rounds.
 
 A departure from words the owner approved as a default of the drafter is `asks`, routed `intent`,
 never a contradiction of a part of the owner's statements dropped. An approval approves the idea and
@@ -557,8 +548,8 @@ the owner answers at each, a cost no goal ranks.
   words a repair wrote.
 - **It counts `blocks` findings alone**, the grade that changes what an agent builds, per
   `design@agent-skills@goal-finding-grades`; an `asks` finding goes to the owner beside the goals.
-  The owner leaned to a stop that probably asks `blocks` findings to reach zero, and said that use
-  would show whether zero is reachable. In the same review, the `blocks` findings on old wording
+  The owner reported that use would show whether a stop on zero `blocks` findings is reachable. In
+  the same review, the `blocks` findings on old wording
   went from 3 at round 2 to 1 at round 3, and the owner stopped the rounds by word after round 3's
   repairs, so that review does not show zero reached.
 - **One round with no `blocks` finding is weak evidence that none remain.** The grounding,
@@ -579,9 +570,8 @@ the owner answers at each, a cost no goal ranks.
   at the cost of its reviewers, for a comparison the standing contradiction already decides. A
   contradiction left out of the count, the rival, would let the rounds stop with it unanswered, as
   a stop on the `settled` findings alone would.
-- **The stop goes to the owner when the count does not fall**, which gives the owner's intent that a
-  review of goals stops after a few rounds a mechanism with no fixed count of rounds, which nothing
-  measured would set. The comparison applies from the third round, since the first round sorts no
+- **The stop goes to the owner when the count does not fall**, which ends a review of goals after a
+  few rounds by a mechanism with no fixed count of rounds, which nothing measured would set. The comparison applies from the third round, since the first round sorts no
   wording, so the second round has no earlier count on old wording to compare with.
 - **The owner's stop after a round's repairs prevails over another round**, since the rule admits
   the owner's word as a stop, and a further round run against it would override the owner. The
@@ -636,8 +626,7 @@ owner's request, and the owner schedules the review that a pin move across a ver
 entry names it owes, per `design@agent-skills@owed-audit-waits-for-the-owner-s-schedule`. It follows
 goal-setting's methodology, a fresh reviewer and goals ruled by the owner, since the owner rules on
 every goal before it merges, so an audit's split between repairs that merge on the session's word
-and items put to the owner has nothing to split. The owner argued that an activity is its
-methodology, not the scope of what it reads: two activities that follow different methodologies are
+and items put to the owner has nothing to split. An activity is its methodology, not the scope of what it reads: two activities that follow different methodologies are
 two, and are not bundled in one skill, per `design@agent-skills@one-skill-per-activity`. The review
 shares means with the audit, rounds of fresh reviewers, a committed record and a stop on a count,
 per `design@agent-skills@whole-set-rounds`; its methodology stays goal-setting's because no goal
@@ -701,10 +690,8 @@ that round alone describe them. The owner then rules on the goals as the tree ho
 blocks, per `design@agent-skills@goal-batch-ruled-in-the-tree`. The primer's knowledge table carries the
 record's row for every project.
 
-The owner proposed the procedure's six steps from what this repository's own review of its 31
-goals showed. The session added the whole-set reviewer in every round, the boundary blocks in the
-record, the open questions named in every brief from the first round on, and the rule that the
-round meeting the stop writes no repair. The record of that review is in the history of its branch,
+The procedure's steps come from what this repository's own review of its 31 goals showed. The
+record of that review is in the history of its branch,
 `git log --diff-filter=D --name-only -- docs/goal-reviews/`. Rounds the session ran on its own
 defaults, with no answer of the owner between them, did not converge, 91 then 88 findings, and set
 defaults against the owner's approved words, which only a later round caught. The counts fell only
@@ -730,13 +717,13 @@ contradiction reaches the owner, who rules on the goals.
 A batch of three goals or fewer is drafted in the message and ruled by slug. A larger batch is
 written in the goals home of the working tree, its source marks, its boundary blocks and the
 reviewer's findings in a record of `path@knowledge-architect@docs/goal-reviews/`, and the owner
-rules on the batch as the tree holds it, naming each goal dropped or reworded. The owner argued that
-a larger batch is read more readily in the tree, and found ruling by slug inconvenient for the 31
-goals of this repository's review; the session generalised it, ruling on each goal by slug costing
-the owner more than it checks for any larger batch; the owner's word on the batch is still an
-explicit word, so no goal is accepted by silence. The threshold is the session's reading of the
-owner's bound of two or three goals, at its upper end. The rival, a tree draft still ruled slug by
-slug, keeps the cost the owner named and adds nothing that a goal named on the ruling does not give.
+rules on the batch as the tree holds it, naming each goal dropped or reworded. The owner reported
+that a larger batch is read more readily in the tree, and that ruling by slug was inconvenient for
+the 31 goals of this repository's review; ruling on each goal by slug costs the owner more than it
+checks for any larger batch, and the owner's word on the batch is still an explicit word, so no
+goal is accepted by silence. The threshold, three goals over two, both within the owner's bound of
+two or three goals, which no goal ranks: the session's ranking. The rival, a tree draft still ruled
+slug by slug, keeps that cost and adds nothing that a goal named on the ruling does not give.
 The cost it weighs is the owner's time in ruling, which no goal bounds. It is stated in
 `skill@knowledge-architect-goal-setting@drawing-out-intent`,
 `skill@knowledge-architect-goal-setting@whole-set-review` and the primer's knowledge table.
