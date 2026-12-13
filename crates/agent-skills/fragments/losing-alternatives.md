@@ -23,20 +23,21 @@ question is whether **a shape lost to an argument**.
 **A design earns an entry only where it passes the record gate** of `primer@record-gate`, read
 for a design not kept, by one of two cases, the **recording tests**:
 
-1. a developer is likely to propose it again, and could not derive again why it lost at a lower
-   cost than reading the entry;
+1. a developer is likely to bring it back, on purpose or without knowing it, and, without the
+   entry, could not tell by reading the files the work requires why it lost;
 2. **the doubt test**: there is still some doubt that the design kept will achieve every goal of
    the project, a doubt no developer derives from the files, which makes the design not kept one a
    developer is likely to reopen.
 
 Proposing something again costs one discussion round, and that is healthy. What decides an entry by
-the first test is whether the refutation can be derived again inside that round.
+the first test is whether the files hold the refutation's premises, so that a reader rebuilds it
+inside that round.
 Reasoning derives again for free, so a design refuted by an argument any competent reader
 reconstructs needs no entry, whatever interface, contract or function it would change: the head
 that kept the other shape states the argument, and a feature not provided has its head of absence.
 Evidence does not, so a design refuted by evidence earns its entry, even where that head cites the
 evidence, since the entry is where a reader about to propose the design meets it. A design nobody is likely
-to propose again earns none, whatever refuted it.
+to bring back earns none, whatever refuted it.
 
 The doubt test gives future design sessions the designs that were not kept, so they can start from
 somewhere when the one kept proves insufficient.

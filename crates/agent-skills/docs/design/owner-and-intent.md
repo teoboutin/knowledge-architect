@@ -140,7 +140,7 @@ document while it exists, a slice's until its milestone leaves, and in history a
 message.
 
 `goal@design-is-recorded-with-its-arguments` requires that a later session can
-tell what a change costs without deriving the argument again, so the premises a reversal must
+tell what a change costs without reversing a decision blind, so the premises a reversal must
 defeat are in the head. The deliberation is not, because every session reads the design homes
 before it changes code, and a head that carried its whole deliberation would make that read cost
 the length of every discussion ever held. History serves the reader who needs it, because a spec

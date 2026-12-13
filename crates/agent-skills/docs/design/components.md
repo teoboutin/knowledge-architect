@@ -130,7 +130,7 @@ rule.
 
 `goal@design-is-recorded-with-its-arguments` constrains it: a decision recorded in an entry of its
 own carries its argument and the alternatives that lost, so that a later session can tell what a
-change costs without deriving the argument again. A Component's existence is such a decision, and a
+change costs without reversing a decision blind. A Component's existence is such a decision, and a
 split or a merge of it is the change a later session weighs, against the criteria and the signals
 the project ships. The argument for a Component's existence reasons over the guidelines the project
 ships, not only over the project's local circumstances, and keeps why a guideline followed paid and

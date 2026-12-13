@@ -16,13 +16,16 @@
 - patch: the primer's new section "What is written in the project's files" holds the
   record gate: a statement is written in a project's files for its developers, a design head, a
   `rejected` entry, a comment, a `CLAUDE.md` or other agent-facing text, only where a developer will
-  need it in later work and could not derive it again from the project's files at a lower cost than
-  reading it, and the reason of a choice only where a developer is likely to reverse that choice; a
-  design not kept, where a developer is likely to propose it again. A reason that fails is written
-  in its commit message alone. What cannot be derived again includes a reading of an external
-  specification, a tool's behaviour documented or measured, evidence that cost work to obtain,
-  which a session cannot obtain again from the present tree by one command, a fact the owner
-  reported, and an argument a session would not rebuild at the cost of reading it. A statement that
+  need it in later work and, without it, could not tell it by reading the files that work loads or
+  requires, or by one command over them; the reason of a choice only where, besides, a developer is
+  likely to reverse that choice, on purpose or without knowing it, and, without the reason, could
+  not tell from those files why a rival it is likely to be reversed to loses; a design not kept
+  only where a developer is likely to bring it back and could not tell from those files why it
+  lost. The commit message carries a reason the project's files cannot tell, and a reason that
+  fails the gate is written there alone. What a developer could not tell includes a reading of an
+  external specification, a tool's behaviour documented or measured, evidence that cost work to
+  obtain, a fact the owner reported, and an argument whose premises the files do not hold together;
+  a count or a search over the present tree is told by one command. A statement that
   no longer matches the project is gated again before it is updated, and deleted where it fails.
   The entry tests of a design head now only place a decision whose reason passes the gate: test 1,
   a reversal that would not keep a Component's function or the contract, and test 2, one reason at
@@ -30,7 +33,7 @@
   argument stands on the decision, as its `**Relies on:**` list marks, and an instruction that
   forbids an act as a site like any other; a decision that passes the gate and neither test is a
   comment at its code, or beside the one instruction that states it. A `rejected` entry passes the
-  gate or the doubt test; one no head cites any longer is deleted, its reason no longer moved beside
+  gate by one of its recording tests, the doubt test among them; one no head cites any longer is deleted, its reason no longer moved beside
   an instruction. The session removes an entry that carries only the owner's report of a failure
   seen in real use; the owner still rules one that carries the owner's ranking. The primer's
   restatement rule binds only texts written for the project's developers: a statement is not

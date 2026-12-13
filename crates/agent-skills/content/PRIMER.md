@@ -439,29 +439,37 @@ shaped, are in `primer@where-knowledge-goes`.
 
 ## What is written in the project's files {{slug:record-gate}}
 
-%% The gate, applied before any placement, and its cases of what cannot be derived again:
-%% `design@agent-skills@record-gate`. It lives here, not in a fragment hosted by the skills of
-%% several activities, since one piece of work loads several of them and a fragment would state it
-%% twice to that session, against `goal@each-statement-once-for-each-reader`.
+%% The gate, applied before any placement, its rival test and its cases of what a developer could
+%% not tell: `design@agent-skills@record-gate`; the commit message's part:
+%% `design@agent-skills@commit-carries-a-reason-the-files-cannot-tell`; the gate applied again before
+%% an update: `design@agent-skills@gated-again-before-an-update`. It lives here, not in a fragment hosted by the
+%% skills of several activities, since one piece of work loads several of them and a fragment would
+%% state it twice to that session, against `goal@each-statement-once-for-each-reader`.
 **A statement is written in the project's files only where it passes the record gate**: a
 developer of the project, a person or a session that works on its code, its documentation or its
-agent-facing text, will need it in later work, and could not derive it again from the project's
-files at a lower cost than reading it. **The reason of a choice passes only where, besides, a
-developer is likely to reverse that choice**, on purpose or without knowing it; a design not kept
-passes where a developer is likely to propose it again. The gate binds every text written for the
-project's developers: a design head, a principle, a `rejected` entry, a tripwire, an issue entry, a
+agent-facing text, will need it in later work, and, without it, could not tell it by reading the
+files that work loads or requires reading, or by running one command over them. **The reason of a
+choice passes only where, besides, a developer is likely to reverse that choice**, on purpose or
+without knowing it, **and, without the reason, could not tell by reading those files why a rival it
+is likely to be reversed to loses.** A design not kept passes only where a developer is likely to
+bring it back, on purpose or without knowing it, and, without the record of why it lost, could not
+tell by reading those files why it lost. The gate binds every text written for the project's
+developers: a design head, a principle, a `rejected` entry, a tripwire, an issue entry, a
 `CLAUDE.md`, a comment in the code, a `README.md` written for developers, and any other
 agent-facing text. It binds neither the message of a commit nor a text written for the project's
 users, even where a developer reads it too.
 
-- **What a developer could not derive again** includes a reading of an external specification the
-  project implements, a tool's behaviour read in its documentation or measured, evidence that cost
-  work to obtain, such as a measurement over runs or over a corpus the tree does not hold, a
-  prototype, a survey of other projects or a failure seen in real use, a fact the owner reported,
-  and an argument a session would not rebuild at the cost of reading it. A count or a search over
-  the present tree is derived again by one command.
-- **A reason that fails the gate is written in the message of the commit that made the choice**,
-  and in no other text; a reason no developer could derive again is written there in any case.
+- **What a developer could not tell by reading the files** includes a reading of an external
+  specification the project implements, a tool's behaviour read in its documentation or measured,
+  evidence that cost work to obtain, such as a measurement over runs or over a corpus the tree does
+  not hold, a prototype, a survey of other projects or a failure seen in real use, a fact the owner
+  reported, and an argument whose premises the files do not hold together. A count or a search
+  over the present tree is told by one command. A reason whose rival loses visibly in the files
+  fails, such as the cost of renaming a command its users type, where nothing but that cost argues
+  for the name.
+- **The message of the commit that made a choice carries its reason** where a developer, without
+  it, could not tell it by reading the project's files, whether or not the reason passes the gate; a reason that
+  fails the gate is written there and in no other text.
 - **Before a statement that no longer matches the project is updated, the gate is applied to it
   again**: one that fails is deleted, not updated, and its removal reverses nothing.
 - **A statement that passes is then placed**: by the table below, and, for a decision or a design

@@ -2,22 +2,42 @@
 
 ## What earns a record
 
-### A statement is written in a target project's files only where a developer will need it, could not derive it again at a lower cost than reading it, and, for a reason, is likely to reverse the choice `##record-gate`
+### A statement is written in a target project's files only where a developer will need it and could not tell it from the files the work reads, and the reason of a choice only where a likely reversal's rival loses for a reason those files do not show `##record-gate`
 
 `primer@record-gate` holds the gate, which every statement written for a project's developers passes
-before any rule places it, and which a statement that no longer matches the project passes again
-before it is updated. The gate derives from `goal@only-what-a-developer-needs-is-written`, which bounds by these
-three tests what a target project writes for its developers, and from
-`goal@design-is-recorded-with-its-arguments`, which records the reason of a choice no developer
-could derive again in its commit message in any case. The deletion of a statement that fails, in
-place of its update, serves the first goal's sentence that a statement no developer needs any longer
-leaves, and that its removal reverses nothing: an update keeps it, so only a recurring sweep would
-remove it. Such a deletion is outside `goal@agents-work-without-drift`, under which a reason recorded
-beside code changes only by a change that reverses it on purpose: its "changes" is read as a change
-of the decision the reason argues, and a deletion that reverses no decision changes none, the owner
-choosing among the readings the goal's words permit.
+before any rule places it; when a statement is gated again is
+`design@agent-skills@gated-again-before-an-update`, and what a commit message carries is
+`design@agent-skills@commit-carries-a-reason-the-files-cannot-tell`. It derives from `goal@only-what-a-developer-needs-is-written`: the texts
+written for developers hold only what a developer needs in later work, since each statement costs
+every session that reads it, while a reason only an unlikely reversal needs is derived again, or
+read in its commit, by the session that reverses. The goal states the outcome, and this head the
+test that judges a statement against it, which a better argument changes without the owner.
 
-Among its cases of what cannot be derived again, evidence that cost work to obtain is read by
+The test asks what a developer can tell, not what it costs: a statement passes where, without it, a
+developer could not tell it by reading the files that work loads or requires reading, or by running
+one command over them. The nearest rival, a test weighing the cost of reading a record against the cost of
+deriving it again, has no answer a session can give: reading the record is always cheaper once,
+and the record's cost lies in being read many times where it is not needed, which no session can
+count. The files a work loads or requires reading are those the sibling goal
+`goal@each-statement-once-for-each-reader` means by a text that reaches a session, so a statement
+stated beside a citation of a head that states it, in a text that work reads, fails. One command
+over the tree, such as a count or a search, is the bound of the effort: a contract the code implies
+only after every path through it is followed passes, and may be written.
+
+The reason of a choice passes only where a developer is likely to reverse the choice, on purpose or
+without knowing it, and, without the reason, could not tell by reading those files why a rival it
+is likely to be reversed to loses. The likelihood is on the reversal, since the goal leaves to the
+reversing session the reason only an unlikely reversal needs; "without knowing it" keeps the reason
+of a guard a refactor would remove unaware. Only a rival the choice is likely to be reversed to
+counts: a reason against an unlikely rival is one an unlikely reversal needs. "Without the reason"
+keeps a written reason from failing its own test by being in the files. A design not kept passes on
+the same terms: a developer is likely to bring it back, on purpose or without knowing it, and,
+without the record of why it lost, could not tell by reading those files why it lost; that
+likelihood is the same as the reason's, so an entry's alternatives that lost and the `rejected` home
+are judged alike. The cost of renaming a command its users type, where nothing but that cost argues
+for the name, fails: the files show that users type the command.
+
+Among its cases of what a developer could not tell by reading the files, evidence that cost work to obtain is read by
 `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`, and a fact the owner reported
 is one since only the owner holds it, per `primer@question-authority`. Behind the gate, the placement tests of
 `design@agent-skills@a-head-is-owed-by-an-entry-test` place a decision, the recording tests of
@@ -43,11 +63,53 @@ its definition: the agent-text, routing, decision-record and code-shape reviewer
 design-record auditor.
 
 The nearest rival keeps the four entry tests as tests of admission and adds the gate before them:
-the question whether a reason can be derived again would then have two homes, the gate and the tests
+the question whether a developer could tell a reason would then have two homes, the gate and the tests
 on external facts and on costly evidence, read by two judges two ways. A gate folded into each entry
 test leaves the fallback of a decision that passes no test, its reason at a comment at its code,
 ungated, which is how the record grows by reasons no developer needs. A fragment hosted by the
 skills of every activity that writes a statement loses on the goal above.
+
+### The message of the commit that made a choice carries its reason where a developer, without it, could not tell it from the project's files, whether or not the reason passes the record gate `##commit-carries-a-reason-the-files-cannot-tell`
+
+`primer@record-gate` states the rule: the commit message carries the reason of its choice where a
+developer, without it, could not tell it by reading the project's files, and a reason that fails the gate of
+`design@agent-skills@record-gate` is written there and in no other text. It serves
+`goal@only-what-a-developer-needs-is-written`, which sends the session that reverses an unlikely
+choice to the commit that made it for a reason it cannot derive again, such as a measurement, and
+which excludes the message of a commit from the texts it bounds, so a commit message costs no
+session that reads the developers' texts. The test is the project's files, not the files a work
+reads: a reason that another Component's head states is in the files, and its commit need not repeat
+it. "Without it" keeps in the commit a reason the change also writes beside its code or in a head,
+as `principle@the-record-lives-in-the-repository` places it in both.
+
+The nearest rival, every reason of every choice in its commit message, loses: a reason the files
+show is derived by whoever reads them, and writing it costs the commit's writer a check of each claim
+for nothing a later reader lacks. The rival that requires nothing of the commit message loses where
+the reason cannot be derived again: a reversing session then has no record to read, and reverses
+blind, against `goal@design-is-recorded-with-its-arguments`.
+
+**Relies on:**
+
+- `design@agent-skills@record-gate`
+
+### A statement that no longer matches the project is gated again before it is updated, and deleted where it fails `##gated-again-before-an-update`
+
+`primer@record-gate` states the rule: before a statement that no longer matches the project is
+updated, the record gate of `design@agent-skills@record-gate` is applied to it again, and one that
+fails is deleted, not updated. It serves the sentence of `goal@only-what-a-developer-needs-is-written`
+that a statement no developer needs any longer leaves, and that its removal reverses nothing.
+
+The nearest rival updates the statement in place and leaves the pruning to a pass over the whole
+record: an update keeps a statement whatever its need, so only a recurring sweep would remove it,
+and every sweep reads the whole record to find what each update kept. Such a deletion is outside
+`goal@agents-work-without-drift`, under which a reason recorded beside code changes only by a change
+that reverses it on purpose: its "changes" is read as a change of the decision the reason argues,
+and a deletion that reverses no decision changes none, the owner choosing among the readings the
+goal's words permit.
+
+**Relies on:**
+
+- `design@agent-skills@record-gate`
 
 ### A decision earns a design head only when its reason passes the record gate and a placement test holds `##a-head-is-owed-by-an-entry-test`
 
@@ -248,7 +310,7 @@ repository's record read the bare words "cost work" both ways, a count retaken b
 them.
 
 The nearest rival keeps such evidence as an entry test of its own, beside the gate: the question
-whether a statement can be derived again then has two homes, read two ways.
+whether a developer could tell a statement then has two homes, read two ways.
 
 **Relies on:**
 
@@ -257,18 +319,20 @@ whether a statement can be derived again then has two homes, read two ways.
 - `design@agent-skills@instruction-record-is-minimal`
 - `design@agent-skills@behaviour-additions-need-real-use`
 
-### A design not kept earns an entry only where a developer is likely to propose it again and could not derive again why it lost, or where a doubt in the design kept makes it likely to be reopened, not by the interface it would change `##losing-alternatives-filter`
+### A design not kept earns an entry only where a developer is likely to bring it back and could not tell from the files why it lost, or where a doubt in the design kept makes it likely to be reopened, not by the interface it would change `##losing-alternatives-filter`
 
 A design not kept earns an entry in the `rejected` home only where it passes the record gate of
 `design@agent-skills@record-gate`, read for a design not kept by
 `skill@knowledge-architect-decision-recording@losing-alternatives` in two cases: a developer is likely
-to propose it again and could not derive again why it lost; or a doubt remains that the design kept
+to bring it back, on purpose or without knowing it, and, without the entry, could not tell by
+reading the files the work requires why it lost; or a doubt remains that the design kept
 meets every goal, the doubt test, a doubt no developer derives from the files and which makes the
-design not kept one a developer is likely to reopen, so that the gate admits it too. The rest stay in the spec and the commit message. A design nobody is likely to propose again
+design not kept one a developer is likely to reopen, so that the gate admits it too. The rest stay in the spec and the commit message. A design nobody is likely to bring back
 earns none, since no reader meets its entry, per `goal@only-what-a-developer-needs-is-written`.
-`goal@design-is-recorded-with-its-arguments` asks that a later session need not
-derive an argument again: an alternative refuted by reasoning is derived again in the one round its
-proposal costs, and one refuted by evidence is not, so the first case is argued by derivation, and
+`goal@design-is-recorded-with-its-arguments` asks that a later session not reverse a decision
+blind: an alternative refuted by reasoning whose premises the files hold is rebuilt in the one round
+its proposal costs, and one refuted by evidence is not, so the first case is argued by what the
+files let a reader tell, and
 the doubt test by the reopening it makes likely. A design refuted by evidence earns its entry even where the head that
 kept the other shape cites the evidence, since the entry is where a reader about to propose that
 design meets it. What counts as evidence is the work it would cost to obtain it again, which

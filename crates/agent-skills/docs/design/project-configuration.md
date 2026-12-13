@@ -75,7 +75,7 @@ record. The file holds no decision of the project either, since its test of admi
 commit of the project can make a statement false, excludes one: it holds facts of the machine and
 the acts that follow from a fact alone. So the reason that
 `goal@design-is-recorded-with-its-arguments` and `goal@agents-work-without-drift` require beside
-agent-facing text and in the message of its commit, and the second clause of the principle, bind no
+agent-facing text, and the second clause of the principle, bind no
 statement of the file: they bind the reason of a decision. The rival reading, that every reason
 beside an instruction of the file is a decision's reason, loses because such a reason is itself a
 fact of the machine, a defect of the harness seen there, which changes with the machine and never by
