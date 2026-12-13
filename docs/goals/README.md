@@ -34,6 +34,8 @@ These words hold in these senses for the goals of this home:
 - **a tool**: a program, a command or a library function that runs without an agent's judgement,
   and that a person or an agent working in a target project runs;
 - **a session**: one run of an AI agent on a project's work;
+- **a developer** of a target project: a person or a session that works on that project's code,
+  its documentation or its agent-facing text;
 - **the generic part** of an activity, a tool or a procedure: the part that does not depend on what
   the project builds;
 - **a target project**: the kind of project knowledge-architect serves, which
@@ -42,8 +44,8 @@ These words hold in these senses for the goals of this home:
 The goals are in these files, in this order:
 
 - [The documentation model](model.md): the structure a project's documentation has and the model
-  of it that tools read, what the documentation records, and how a recorded item reaches the work
-  it bears on.
+  of it that tools read, what a target project writes for its developers, and how a recorded item
+  reaches the work it bears on.
 - [What is built on the model](built-on-the-model.md): the documentation kept consistent, the
   checks a project adds, the linked site, and the tasks that are a tool's.
 - [The workflow](workflow.md): the workflow agents get, the bound on what it states, and what it
