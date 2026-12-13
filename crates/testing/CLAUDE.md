@@ -24,18 +24,20 @@ Before editing a generated file of `planted`, read the doc of `CURRENT` in
 current listing, and which `klarch` refuses to touch in place.
 
 A test about the installed set serves the harness in its own copy with `Sandbox::serve_claude` of
-`path@testing@tests/support/mod.rs`, whose doc comment says why no mock serves it.
+`path@testing@tests/support/mod.rs`, whose doc comment says why the mocks declare `harness = []`;
+`unsound` alone keeps the default harness, as the doc of `PLANTED` in
+`path@testing@tests/checks_over_mocks.rs` says.
 
 A test that copies a mock does it with `Sandbox` of `path@testing@tests/support/mod.rs`, whose doc
-says why the copy is a repository of its own. A file that must be **tracked and ignored** is staged
-first, and the `.gitignore` added after, per `design@model@git-supplies-the-walk`.
+says why the copy is a repository of its own.
 
 A test runs git in a copy through `Sandbox::git` or `Sandbox::git_command`, whose doc says what it
 pins. Other machine configuration still reaches some helpers, per
 `issue@check@the-tests-read-the-machine-s-git-configuration`.
 
 A test that deletes or rewrites a fixture file after the first add stages again, with
-`Sandbox::stage`, whose doc says why. A test in process over a mock in place needs none of this: it
+`Sandbox::stage`, whose doc says why. A file that must be **tracked and ignored** is staged first,
+and the `.gitignore` added after. A test in process over a mock in place needs none of this: it
 builds under this repository's own worktree, so a mock file is walked because this repository's
 listing holds it. Before a test adds, ignores or deletes a fixture file, read
 `design@model@git-supplies-the-walk` whole.

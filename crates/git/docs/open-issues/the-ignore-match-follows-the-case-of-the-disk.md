@@ -21,7 +21,7 @@ ignores case, on Windows and macOS, is not run.
 
 The question is `ignored` of `path@git@src/listing.rs`, which asks `git check-ignore -z --stdin` under the
 repository's own configuration. The model asks it for each path a reference names, per
-`path@model@CLAUDE.md`.
+`design@model@tree-inputs-gathered-here`.
 
 Ruled out: the listing itself, which is compared byte for byte, so a reference to a walked file in another
 case fails on every machine.

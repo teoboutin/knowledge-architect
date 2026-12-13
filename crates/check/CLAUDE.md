@@ -1,7 +1,7 @@
 # Knowledge checker
 
-The walk and the ignore batch are `path@model@CLAUDE.md`. Before changing how `check` asks git, read
-`design@git@git-floor-for-commit-trees` whole.
+Before changing how `check` asks git, read `design@git@git-floor-for-commit-trees` whole; the walk
+and the ignore batch are `model`'s, per `design@model@tree-inputs-gathered-here`.
 
 What each mock project exercises, and where a defect is planted, is `path@testing@CLAUDE.md`.
 

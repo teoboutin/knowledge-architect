@@ -32,7 +32,7 @@ published to nobody. The rival, a local task as a command of `klarch`,
 puts in the command line of every adopting project's checker a command that serves this repository
 alone, as `design@xtask@source-view-in-the-tool` argues of the source view against a subcommand of
 the checker, and as the inventory of the transcripts' line kinds, which only this repository's
-instructions ask for, in `path@transcript@CLAUDE.md`, takes against a verb of `klarch transcript`.
+instructions ask for, in `design@transcript@format-classed-on-the-inventory`, takes against a verb of `klarch transcript`.
 The line stops where a task is the installed text's: as
 a command of this tool it would leave a project that adopts the workflow, such as thaum, with no
 copy, as `design@transcript@transcript-command-reads-any-project` argues of the transcripts.

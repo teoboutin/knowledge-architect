@@ -266,7 +266,7 @@ no rule of a frozen location.
 The rivals, and the facts that defeat them:
 
 - **A frozen file judged only while it is new or changed against HEAD.** No phase of the checker may
-  spawn git, per `path@model@CLAUDE.md`, so the comparison would be a question the gathering asks and
+  spawn git, per `design@check@model-then-checks`, so the comparison would be a question the gathering asks and
   hands in, which none names. And a record written from the tree of its own time fails it in the
   commit that adds it, wherever that commit deletes an entry the record cites: the generated lines
   of the search of the milestone that built this cite the issues that the commit adding the

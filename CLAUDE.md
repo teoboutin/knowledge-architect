@@ -169,8 +169,8 @@ session ranked that judgement above the reads this costs a session, over no miti
 goal ranks; it reopens on a review that passed a branch which the branch's own new reviewer, run
 afterwards, would have failed.
 
-**A finding of the level `entries` of `[walk.citation-free]` names an installed copy under .claude,
-which is never edited: its repair is in the copy's source under `path@agent-skills@content/`,
+**A finding of the level `entries` of `[walk.citation-free]` names an installed copy under .claude:
+its repair is in the copy's source under `path@agent-skills@content/`,
 then `cargo klarch install-agent-skills`**, per `design@agent-skills@shipped-text-cites-no-entry`.
 The finding's message names the copy alone, per
 `design@check@installed-copies-read-at-the-level-entries`.

@@ -20,7 +20,7 @@ by an agent under a brief.
 
 ### What
 
-The instruction and its two deliveries, both read at the session's start:
+The instruction and its two deliveries in this repository's own texts, both read at the session's start:
 
 - the root `CLAUDE.md`, `instructions@verify-before-relying`: "**Before touching the code of a
   Component, ground first, per `skill@knowledge-architect-development@ground-before-editing` and

@@ -17,7 +17,7 @@ Before editing a saved workflow, read whole the module documentation of
 the script must keep for the crate's tests to parse it and run the record search's `briefs`.
 
 Before writing a literal the checker would misread, read the documentation of `SUBSTITUTIONS` in
-`path@agent-skills@build.rs` whole.
+`path@agent-skills@build.rs` whole; a row carries its reason in a comment.
 
 After editing content/, snippets/ or fragments/, run `cargo klarch install-agent-skills` and
 commit the installed copies under .claude with the change, or the check fails.
@@ -28,7 +28,7 @@ skill. rustfmt does not reach an included file, so `rustfmt --edition 2021 --che
 hand after an edit.
 
 Before moving a block into or out of fragments/, read `design@agent-skills@shared-text-fragment`
-whole. Edit the fragment, not its hosts' text. A fragment cites no entry, as content/ does. A
+whole. Edit the fragment, not its copy in a host's installed text. A fragment cites no entry, as content/ does. A
 review of a change to content/, fragments/ or snippets/ names, in the brief of the
 agent-facing-text axis, the feature worktree's installed copy of each text the change reaches,
 each host's for a fragment, which the reviewer reads whole, and the source, through
