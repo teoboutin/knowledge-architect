@@ -183,7 +183,7 @@ refutation rests on that failure observed in real use.
 there applies them is the result of the survey of `design@agent-skills@one-home-for-head-rules`,
 evidence that cost work.
 
-### A directive restated by hand, in more than one sentence, wherever it has to be delivered `##directive-restated-everywhere`
+### A directive restated by hand, in more than one sentence, wherever it has to be delivered `##directive-hand-copied-wherever-delivered`
 
 `live`. An inventory of the installed text at commit eee5176f found about ten texts restating parts
 of the decision-recording skill, with nine inconsistencies between them and it; it is re-taken by a

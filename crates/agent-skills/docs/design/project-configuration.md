@@ -657,7 +657,7 @@ development skills.
 - `design@agent-skills@context-cost-of-agent-text`
 - `design@agent-skills@restatement-size-test`
 
-### A piece of information is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer, while an instruction may be delivered in each text loaded at its act, whole only as a fragment and by hand in one sentence at most `##restatement-size-test`
+### A piece of information is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer, while an instruction may be delivered in each text loaded at its act, whole only as a fragment and by hand in one sentence at most, outside a text of the project's own `##restatement-size-test`
 
 `primer@where-knowledge-goes` holds the rule, with the one-sentence restatement it keeps for a home
 that does not reach the session in that work, and points to
@@ -700,7 +700,7 @@ one piece of work loads both, loses on the same cost head: such hosts load at se
 one without the other, as `skill@knowledge-architect-bounded-work@task-list` loads each group's
 skill when the group starts, so the pointer is followed, or skipped, at the act.
 
-The design this decision did not keep: `rejected@agent-skills@directive-restated-everywhere`.
+The design this decision did not keep: `rejected@agent-skills@directive-hand-copied-wherever-delivered`.
 
 **Relies on:**
 
@@ -715,7 +715,7 @@ of `primer@where-knowledge-goes` points to that section for it. A project's root
 scoped `CLAUDE.md`, and a skill, an agent or a saved workflow of its own point to an installed
 instruction's section. The install copies a fragment into installed texts alone, per
 `design@agent-skills@shared-text-fragment`, so a copy in a text of the project's own is written by
-hand: it drifts as the hand copies of `rejected@agent-skills@directive-restated-everywhere` did,
+hand: it drifts as the hand copies of `rejected@agent-skills@directive-hand-copied-wherever-delivered` did,
 and a pin move changes the installed text and leaves the copy as it was, since the install writes
 no text of the project's own. The rival, the one-sentence restatement with its pointer that
 `design@agent-skills@restatement-size-test` admits by hand, loses there: no copy of an installed

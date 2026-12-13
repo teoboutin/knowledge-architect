@@ -25,7 +25,7 @@ on". The entries that rest on a count judged item by item by read-only agents:
   section "What the audits measured", which says "Read-only subagents classified every head"; no
   reading of each head is kept.
 - `design@agent-skills@one-home-for-head-rules` and
-  `rejected@agent-skills@directive-restated-everywhere`: an inventory of the texts that restate parts
+  `rejected@agent-skills@directive-hand-copied-wherever-delivered`: an inventory of the texts that restate parts
   of the decision-recording skill, and a survey of the moments that apply a rule on heads.
 - `rejected@agent-skills@head-cites-every-owner-ruling`: the share of the owner's citations that are
   an approval.
