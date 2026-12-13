@@ -37,13 +37,16 @@ the choice, by the session that reverses. A statement no developer needs any lon
 removal reverses nothing. The message of a commit is not one of these texts, and neither is a text
 written for the project's users, even where a developer reads it too.
 
-## A target project states each statement once for each of its developers `##each-statement-once-for-each-reader`
+## A target project states each piece of information once to each of its developers in a piece of work `##each-statement-once-for-each-reader`
 
 In a target project, two texts written for its developers, which reach the same developer in the
-same work, do not both state the same statement, or a part of it: one states it, and the other at
-most points to it. A text reaches a developer in a piece of work when that work loads it, or
-requires the developer to read it. The message of a commit is not one of these texts, and neither
-is a text written for the project's users, even where a developer reads it too.
+same work, do not both state the same information, or a part of it: one states it, and the other at
+most points to it. Information is every statement that does not say how to work, such as what the
+project holds. An instruction, which says how to work, is not bound by this: it may reach the
+developer in each text loaded at the act it governs. A text reaches a developer in a piece of work
+when that work loads it, or requires the developer to read it. The message of a commit is not one
+of these texts, and neither is a text written for the project's users, even where a developer reads
+it too.
 
 ## A recorded item reaches the work it bears on `##records-reach-their-reader`
 
