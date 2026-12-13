@@ -451,9 +451,8 @@ agent-facing text, will need it in later work, and, without it, could not tell i
 files that work loads or requires reading, or by running one command over them. **The reason of a
 choice passes only where, besides, a developer is likely to reverse that choice**, on purpose or
 without knowing it, **and, without the reason, could not tell by reading those files why a rival it
-is likely to be reversed to loses.** A design not kept passes only where a developer is likely to
-bring it back, on purpose or without knowing it, and, without the record of why it lost, could not
-tell by reading those files why it lost. The gate binds every text written for the project's
+is likely to be reversed to loses.** A design not kept passes as
+`skill@knowledge-architect-decision-recording@losing-alternatives` reads the gate for it. The gate binds every text written for the project's
 developers: a design head, a principle, a `rejected` entry, a tripwire, an issue entry, a
 `CLAUDE.md`, a comment in the code, a `README.md` written for developers, and any other
 agent-facing text. It binds neither the message of a commit nor a text written for the project's
@@ -468,8 +467,8 @@ users, even where a developer reads it too.
   fails, such as the cost of renaming a command its users type, where nothing but that cost argues
   for the name.
 - **The message of the commit that made a choice carries its reason** where a developer, without
-  it, could not tell it by reading the project's files, whether or not the reason passes the gate; a reason that
-  fails the gate is written there and in no other text.
+  what the change writes, could not tell it by reading the project's files, whether or not the
+  reason passes the gate; a reason that fails the gate is written in no other text.
 - **Before a statement that no longer matches the project is updated, the gate is applied to it
   again**: one that fails is deleted, not updated, and its removal reverses nothing.
 - **A statement that passes is then placed**: by the table below, and, for a decision or a design

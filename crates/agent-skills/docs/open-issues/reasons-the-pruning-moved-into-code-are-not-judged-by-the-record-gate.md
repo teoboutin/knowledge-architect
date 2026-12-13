@@ -8,7 +8,7 @@ kind: todo
 The two pruning passes of this repository's design record moved the reason of each removed head
 beside the code or the instruction it explained, as the rule then read. The record gate of
 `design@agent-skills@record-gate` now writes such a reason only where a developer will need it,
-could not tell it from the files the work reads, and is likely to reverse the choice. The
+could not tell it by reading the files the work loads or requires, and is likely to reverse the choice. The
 moved reasons are not yet judged by it.
 
 ## Details

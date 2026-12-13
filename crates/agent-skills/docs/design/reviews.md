@@ -401,8 +401,8 @@ statement's duplicate, per `design@agent-skills@reviewer-searches-no-corpus-for-
 No other axis applies the need test: the routing axis judges where a statement goes, and the
 reviewer agents leave style aside. Each axis that judges a statement, this one included, applies to
 the statements of its own axis the record gate of `design@agent-skills@record-gate`, a question the
-need test does not ask: whether a developer will need the statement at all, could not tell it from the
-files the work reads, and, for a reason, is likely to reverse the choice. In the thaum session that wrote a statement failing the need
+need test does not ask: whether a developer will need the statement at all, could not tell it by reading
+the files the work loads or requires, and, for a reason, is likely to reverse the choice. In the thaum session that wrote a statement failing the need
 test, five review axes passed over it, by the message of thaum's commit that added it. The review of
 a diff is the cheaper place to catch such a statement: catching it there avoids the cost of an
 audit.

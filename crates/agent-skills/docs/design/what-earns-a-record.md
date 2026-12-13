@@ -2,7 +2,7 @@
 
 ## What earns a record
 
-### A statement is written in a target project's files only where a developer will need it and could not tell it from the files the work reads, and the reason of a choice only where a likely reversal's rival loses for a reason those files do not show `##record-gate`
+### A statement is written in a target project's files only where a developer will need it and could not tell it by reading the files the work loads or requires, and the reason of a choice only where a likely reversal's rival loses for a reason those files do not show `##record-gate`
 
 `primer@record-gate` holds the gate, which every statement written for a project's developers passes
 before any rule places it; when a statement is gated again is
@@ -18,9 +18,13 @@ developer could not tell it by reading the files that work loads or requires rea
 one command over them. The nearest rival, a test weighing the cost of reading a record against the cost of
 deriving it again, has no answer a session can give: reading the record is always cheaper once,
 and the record's cost lies in being read many times where it is not needed, which no session can
-count. The files a work loads or requires reading are those the sibling goal
+count. The rival argued beside it, an information test that admits only what rests on a fact the
+files do not hold, loses: most heads argue from the goals and the code alone, and a session that
+reopens one would rebuild its argument, sometimes wrongly; the gate admits such an argument where
+its premises are not held together in the files the work reads. The files a work loads or requires reading are those the sibling goal
 `goal@each-statement-once-for-each-reader` means by a text that reaches a session, so a statement
-stated beside a citation of a head that states it, in a text that work reads, fails. One command
+stated beside a citation of a head that states it, in a text that work loads or requires reading,
+fails. One command
 over the tree, such as a count or a search, is the bound of the effort: a contract the code implies
 only after every path through it is followed passes, and may be written.
 
@@ -30,11 +34,9 @@ is likely to be reversed to loses. The likelihood is on the reversal, since the 
 reversing session the reason only an unlikely reversal needs; "without knowing it" keeps the reason
 of a guard a refactor would remove unaware. Only a rival the choice is likely to be reversed to
 counts: a reason against an unlikely rival is one an unlikely reversal needs. "Without the reason"
-keeps a written reason from failing its own test by being in the files. A design not kept passes on
-the same terms: a developer is likely to bring it back, on purpose or without knowing it, and,
-without the record of why it lost, could not tell by reading those files why it lost; that
-likelihood is the same as the reason's, so an entry's alternatives that lost and the `rejected` home
-are judged alike. The cost of renaming a command its users type, where nothing but that cost argues
+keeps a written reason from failing its own test by being in the files. A design not kept is read
+by `design@agent-skills@losing-alternatives-filter`, whose first case takes the same likelihood, so
+an entry's alternatives that lost and the `rejected` home are judged alike. The cost of renaming a command its users type, where nothing but that cost argues
 for the name, fails: the files show that users type the command.
 
 Among its cases of what a developer could not tell by reading the files, evidence that cost work to obtain is read by
@@ -69,18 +71,20 @@ test leaves the fallback of a decision that passes no test, its reason at a comm
 ungated, which is how the record grows by reasons no developer needs. A fragment hosted by the
 skills of every activity that writes a statement loses on the goal above.
 
-### The message of the commit that made a choice carries its reason where a developer, without it, could not tell it from the project's files, whether or not the reason passes the record gate `##commit-carries-a-reason-the-files-cannot-tell`
+### The message of the commit that made a choice carries its reason where a developer, without what the change writes, could not tell it from the project's files, whether or not the reason passes the record gate `##commit-carries-a-reason-the-files-cannot-tell`
 
 `primer@record-gate` states the rule: the commit message carries the reason of its choice where a
-developer, without it, could not tell it by reading the project's files, and a reason that fails the gate of
+developer, without what the change writes, could not tell it by reading the project's files, and a reason that fails the gate of
 `design@agent-skills@record-gate` is written there and in no other text. It serves
 `goal@only-what-a-developer-needs-is-written`, which sends the session that reverses an unlikely
 choice to the commit that made it for a reason it cannot derive again, such as a measurement, and
 which excludes the message of a commit from the texts it bounds, so a commit message costs no
 session that reads the developers' texts. The test is the project's files, not the files a work
 reads: a reason that another Component's head states is in the files, and its commit need not repeat
-it. "Without it" keeps in the commit a reason the change also writes beside its code or in a head,
-as `principle@the-record-lives-in-the-repository` places it in both.
+it. "Without what the change writes" keeps in the commit a reason the change also writes beside its
+code or its agent-facing text, as `principle@the-record-lives-in-the-repository` places it in both;
+a decision the change records in a head of its own takes no line there, per
+`design@agent-skills@no-line-for-a-decision-with-a-head`, since the head holds it.
 
 The nearest rival, every reason of every choice in its commit message, loses: a reason the files
 show is derived by whoever reads them, and writing it costs the commit's writer a check of each claim
@@ -281,10 +285,10 @@ already gives the one editor.
 - `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 - `design@agent-skills@shared-text-fragment`
 
-### Evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command, is a case of what the record gate counts as not derivable again `##evidence-that-cost-work-cannot-be-derived-again`
+### Evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command, is a case of what a developer could not tell by reading the files, which the record gate admits `##evidence-that-cost-work-cannot-be-derived-again`
 
-The record gate of `design@agent-skills@record-gate` counts as not derivable again evidence that cost
-work to obtain: a measurement over runs or over a corpus the tree does not hold, a prototype built
+The record gate of `design@agent-skills@record-gate` counts among what a developer could not tell by
+reading the files evidence that cost work to obtain: a measurement over runs or over a corpus the tree does not hold, a prototype built
 for it, a survey of other projects, or a failure seen in real use. A count or a search over the
 present tree, which one command takes again, is no such evidence. A session that reopens a decision
 rebuilds an argument in the round its proposal costs, and cannot rebuild such evidence there, so the
@@ -325,7 +329,7 @@ A design not kept earns an entry in the `rejected` home only where it passes the
 `design@agent-skills@record-gate`, read for a design not kept by
 `skill@knowledge-architect-decision-recording@losing-alternatives` in two cases: a developer is likely
 to bring it back, on purpose or without knowing it, and, without the entry, could not tell by
-reading the files the work requires why it lost; or a doubt remains that the design kept
+reading the files the work loads or requires why it lost; or a doubt remains that the design kept
 meets every goal, the doubt test, a doubt no developer derives from the files and which makes the
 design not kept one a developer is likely to reopen, so that the gate admits it too. The rest stay in the spec and the commit message. A design nobody is likely to bring back
 earns none, since no reader meets its entry, per `goal@only-what-a-developer-needs-is-written`.
