@@ -13,7 +13,8 @@ entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head` p
 the workflow consistent, which `design@agent-skills@no-two-installed-instructions-contradict`
 requires, an instance of the second entry test, since each of the two parts respects the reason;
 the reason of any other decision is recorded beside its text where it passes the record gate of
-`design@agent-skills@record-gate`, and in the message of its commit where that head sends it. A rewording, and the rationale for how one instruction
+`design@agent-skills@record-gate`, and in the message of its commit where
+`design@agent-skills@commit-carries-a-reason-the-files-cannot-tell` sends it. A rewording, and the rationale for how one instruction
 is phrased, is not recorded. Such proposals can be made without bound, unlike a technical decision,
 which costs implementation work. The commit message carries a rewording's argument.
 
