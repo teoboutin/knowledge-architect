@@ -8,7 +8,7 @@ kind: todo
 The second judging pass of this repository's design heads and `rejected` entries sent 74 entries to
 the owner because a judge found in them a ranking, a report or a doubt attributed to the owner. The
 standard now decides how they are judged: an owner's report of a failure seen in real use is a fact
-the record gate counts as not derivable again, and the session removes an entry that carries only
+the record gate counts among what a developer could not tell by reading the files, and the session removes an entry that carries only
 such a report, per `design@agent-skills@session-removes-an-entry-that-fails-its-tests`; a ranking of
 the owner, any other report of the owner, and a doubt alone still send the removal to the owner.
 Each entry is still to be judged again under that standard.

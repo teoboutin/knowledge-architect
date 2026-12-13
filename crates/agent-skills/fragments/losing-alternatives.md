@@ -35,7 +35,8 @@ inside that round.
 A reader rebuilds an argument whose premises the files hold, so a design refuted by such an
 argument needs no entry, whatever interface, contract or function it would change: the head
 that kept the other shape states the argument, and a feature not provided has its head of absence.
-No file holds evidence that cost work, so a design refuted by it earns its entry, even where that head cites the
+No reader obtains again, inside that round, evidence that cost work, so a design refuted by it
+earns its entry, even where that head cites the
 evidence, since the entry is where a reader about to propose the design meets it.
 
 The doubt test gives future design sessions the designs that were not kept, so they can start from

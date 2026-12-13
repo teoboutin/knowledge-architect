@@ -21,7 +21,7 @@ and the record's cost lies in being read many times where it is not needed, whic
 count. The rival argued beside it, an information test that admits only what rests on a fact the
 files do not hold, loses: most heads argue from the goals and the code alone, and a session that
 reopens one would rebuild its argument, sometimes wrongly; the gate admits such an argument where
-its premises are not held together in the files the work reads. The files a work loads or requires reading are those the sibling goal
+its premises are not held together in the files the work loads or requires reading. The files a work loads or requires reading are those the sibling goal
 `goal@each-statement-once-for-each-reader` means by a text that reaches a session, so a statement
 stated beside a citation of a head that states it, in a text that work loads or requires reading,
 fails. One command
@@ -34,8 +34,8 @@ is likely to be reversed to loses. The likelihood is on the reversal, since the 
 reversing session the reason only an unlikely reversal needs; "without knowing it" keeps the reason
 of a guard a refactor would remove unaware. Only a rival the choice is likely to be reversed to
 counts: a reason against an unlikely rival is one an unlikely reversal needs. "Without the reason"
-keeps a written reason from failing its own test by being in the files. A design not kept is read
-by `design@agent-skills@losing-alternatives-filter`, whose first case takes the same likelihood, so
+keeps a written reason from failing its own test by being in the files. The first case of
+`design@agent-skills@losing-alternatives-filter` takes the same likelihood for a design not kept, so
 an entry's alternatives that lost and the `rejected` home are judged alike. The cost of renaming a command its users type, where nothing but that cost argues
 for the name, fails: the files show that users type the command.
 
@@ -71,20 +71,20 @@ test leaves the fallback of a decision that passes no test, its reason at a comm
 ungated, which is how the record grows by reasons no developer needs. A fragment hosted by the
 skills of every activity that writes a statement loses on the goal above.
 
-### The message of the commit that made a choice carries its reason where a developer, without what the change writes, could not tell it from the project's files, whether or not the reason passes the record gate `##commit-carries-a-reason-the-files-cannot-tell`
+### The message of the commit that made a choice carries its reason where a developer, without what the change writes beside its code or its agent-facing text, could not tell it from the project's files, whether or not the reason passes the record gate `##commit-carries-a-reason-the-files-cannot-tell`
 
 `primer@record-gate` states the rule: the commit message carries the reason of its choice where a
-developer, without what the change writes, could not tell it by reading the project's files, and a reason that fails the gate of
-`design@agent-skills@record-gate` is written there and in no other text. It serves
+developer, without what the change writes beside its code or its agent-facing text, could not tell it by reading the project's files,
+and a reason that fails the gate of `design@agent-skills@record-gate` is written in no other text. It serves
 `goal@only-what-a-developer-needs-is-written`, which sends the session that reverses an unlikely
 choice to the commit that made it for a reason it cannot derive again, such as a measurement, and
 which excludes the message of a commit from the texts it bounds, so a commit message costs no
 session that reads the developers' texts. The test is the project's files, not the files a work
-reads: a reason that another Component's head states is in the files, and its commit need not repeat
-it. "Without what the change writes" keeps in the commit a reason the change also writes beside its
-code or its agent-facing text, as `principle@the-record-lives-in-the-repository` places it in both;
-a decision the change records in a head of its own takes no line there, per
-`design@agent-skills@no-line-for-a-decision-with-a-head`, since the head holds it.
+loads or requires reading: a reason that another Component's head states is in the files, and its commit need not repeat
+it, and neither does a decision the change records in a head of its own, which
+`design@agent-skills@no-line-for-a-decision-with-a-head` keeps out of it. The bound keeps in the
+commit a reason the change also writes beside its code or its agent-facing text, as
+`principle@the-record-lives-in-the-repository` places it in both.
 
 The nearest rival, every reason of every choice in its commit message, loses: a reason the files
 show is derived by whoever reads them, and writing it costs the commit's writer a check of each claim
@@ -373,7 +373,7 @@ the owner other than a failure seen in real use,
 which `design@agent-skills@existing-heads-on-touch` gives the owner for any change that would relax
 or turn one, and a removal of a `rejected` entry where the question is only whether its doubt
 still holds. A report of a failure seen in real use is no ranking: it is a fact the record gate
-counts as not derivable again, a premise open to a measurement, per `primer@owner-word-premise`, so
+counts among what a developer could not tell by reading the files, a premise open to a measurement, per `primer@owner-word-premise`, so
 the session weighs it as evidence and removes an entry that carries only such a report. The
 exception is the removal's alone: an edit that would relax or turn such a report in a head stays the
 owner's, per `design@agent-skills@existing-heads-on-touch`. The rival, one rule that sends a report
