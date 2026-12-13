@@ -19,12 +19,12 @@ and what is wrong where it is not.
 
 ## A project's documentation records the design its developers will need, with the intent and the arguments behind it `##design-is-recorded-with-its-arguments`
 
-In a target project, the documentation records what was decided and why, and of it only each
-statement a developer will need in later work: each decision the project records in an entry of its
-own carries its intent, its argument, and the alternatives that lost, with why they lost; the
+In a target project, the documentation records what was decided and why, what is outstanding, and
+the evidence that would flip a recorded decision, and of these only each statement a developer will
+need in later work. Within that bound, each decision the project records in an entry of its own
+carries its intent, its argument, and the alternatives that lost, with why they lost, and the
 reason of any other decision, where its code or its agent-facing text does not show it, is recorded
-beside that code or that text; and what is outstanding is recorded, and so is the evidence that
-would flip a recorded decision. A later session can then tell what it may change, and what a change
+beside that code or that text. A later session can then tell what it may change, and what a change
 costs, without reversing a decision blind.
 
 ## A target project writes for its developers only what they need `##only-what-a-developer-needs-is-written`
