@@ -8,11 +8,12 @@ whose record is docs/decisions.md on its branch next. A figure is taken again fr
 
 ### A decision about the installed text earns a head only by an entry test or by keeping two parts of the workflow consistent, and a rewording earns none `##instruction-record-is-minimal`
 
-A decision about the installed text is recorded only where an entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head`
-admits it, such as a reason several installed texts must respect, or where it keeps two parts of
+A decision about the installed text is recorded only where its reason passes the record gate and an
+entry test of `skill@knowledge-architect-decision-recording@what-earns-a-head` places it, such as a reason several installed texts must respect, or where it keeps two parts of
 the workflow consistent, which `design@agent-skills@no-two-installed-instructions-contradict`
 requires, an instance of the second entry test, since each of the two parts respects the reason;
-the reason of any other decision is recorded beside its text, as
+the reason of any other decision is recorded beside its text where it passes the record gate of
+`design@agent-skills@record-gate`, and in the message of its commit in any case, as
 `goal@design-is-recorded-with-its-arguments` asks. A rewording, and the rationale for how one instruction
 is phrased, is not recorded. Such proposals can be made without bound, unlike a technical decision,
 which costs implementation work. The commit message carries a rewording's argument.
@@ -21,14 +22,17 @@ The owner's intent earns no head of its own: it is a goal where it states a purp
 project, a scope that bounds one or a ranking between two, per
 `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`; an argument, on its merits, or the
 owner's ranking at a fork in its weak form, per `design@agent-skills@fork-choice-names-whose-ranking-it-was`, is
-recorded in the head an entry test admits, and beside its instruction otherwise. An approval of the
+recorded in the head a placement test admits, and beside its instruction otherwise, where it passes
+the record gate. An approval of the
 agent's proposal is no ground.
 Two parts of the workflow are installed texts, or an installed text and the checker it must agree
 with, as the planning skill's sections agree with what `check` checks; a decision of this
 repository alone is not one, since the installed text names none of this repository's conventions.
 Installed texts alone would leave a skill free to disagree with what the checker enforces, which an
-adopting project meets as a check that fails on a document the skill told it to write. A reason that passes no test goes in a
-`%%` comment at the instruction it explains, per `design@agent-skills@shipped-text-line-comments`.
+adopting project meets as a check that fails on a document the skill told it to write. A reason that passes the record gate and no
+placement test goes in a `%%` comment at the instruction it explains, per
+`design@agent-skills@shipped-text-line-comments`, and one that fails the gate in its commit message
+alone.
 
 
 **Relies on:**
@@ -246,11 +250,12 @@ Every statement of agent-facing text, installed or a project's own, passes the n
 following the workflow that would differ without it. A statement that names none is not written,
 and an existing one leaves by that section's outcome table: deleted where it carries no
 instruction, moved to a `%%` comment of the installed source where only the source's maintainer
-reads it, and, where it is an instruction no agent performs, a decision, which
+reads it and it passes the record gate, and, where it is an instruction no agent performs, a decision, which
 `primer@question-authority` routes: deleted where the project's record settles that its act is no
 longer wanted, and otherwise put to the owner, since whether the act is still wanted is the intent
 of whoever wrote it, a fact only the owner holds. A reason passes when
-it states a mechanism or a failure prevented, and is written where the act needs it, not beside
+it states a mechanism or a failure prevented, and passes the record gate of
+`design@agent-skills@record-gate`, and is written where the act needs it, not beside
 every instruction: most instructions are followed without their reason, and a reason given
 everywhere no longer marks the instructions it weighs and dilutes them. A
 second reason that names no other mechanism, a duplicate inside one text, a lead, an emphasis and a
@@ -260,7 +265,7 @@ about state outside the project is suspect, and is written only where an act nee
 The question the test asks arose on a statement an agent had written into a project's root
 `CLAUDE.md` about another project's issue, which the owner reported useless to an agent and liable
 to go stale with no work in the project. Whose act counts: an agent that maintains the text counts;
-a statement for the maintainer alone is kept concise, at most one sentence, so that it takes little
+a statement for the maintainer alone passes the record gate and is kept concise, at most one sentence, so that it takes little
 room in the text other agents read; and in the installed text it is a `%%` line, per
 `design@agent-skills@shipped-text-line-comments`, since no installing project maintains the
 installed text. The primer and the root `CLAUDE.md` that imports it count as one text, since the
@@ -328,30 +333,29 @@ parts would give one subject two homes.
 - `design@agent-skills@root-cause-repair`
 - `design@agent-skills@admission-rules-home`
 
-### A coined term is defined in the text of the activity that coins it, and the primer restates in one sentence with its pointer each one it uses, and only those, and separates the senses of each word used in more than one `##term-defined-at-first-load`
+### A coined term is defined in the text of the activity that coins it, and the primer points to it, defining only the terms it coins and the senses of each word used in more than one `##term-defined-by-the-text-that-coins-it`
 
 A term the installed text gives a meaning of its own is defined once, in the text of the activity
-that coins it. `primer@coined-terms`, the primer's last section, holds one sentence with a pointer to
-that home for each coined term the primer uses and does not define in itself, and one sentence that
-separates the senses of each word the workflow uses in more than one, such as "workflow" and
-"kind", the primer being the home of that separation. A term used only inside the texts of other
-activities takes no entry: a restatement of it elsewhere is governed by
-`primer@where-knowledge-goes`, as any restatement is, per `design@agent-skills@restatement-size-test`. A
-definition that the texts of two activities apply whole, such as the terms of a plan document, which
-writing one and carrying one out both use, is a fragment both texts host, per
-`design@agent-skills@shared-text-fragment`: its one file is its one definition, which the build
-copies, so no copy drifts.
-The rule is stated for the maintainer of the installed text alone, in a `%%` line above the
-section's heading, since no installing project edits the primer, per
-`design@agent-skills@statement-names-an-act`.
+that coins it. `primer@coined-terms`, the primer's last section, points to that home for each coined
+term the primer uses, and defines only a term the primer coins itself and the separation of the
+senses of each word the workflow uses in more than one, such as "workflow" and "kind", the primer
+being the home of that separation. An entry that restates a skill's definition is converted to a
+pointer when a change edits it, per `design@agent-skills@restatement-size-test`. A term used only
+inside the texts of other activities takes no entry. A definition that the texts of two activities
+apply whole, such as the terms of a plan document, which writing one and carrying one out both use,
+is a fragment both texts host, per `design@agent-skills@shared-text-fragment`: its one file is its one
+definition, which the build copies, so no copy drifts. The rule is stated for the maintainer of the
+installed text alone, in a `%%` line above the section's heading, since no installing project edits
+the primer, per `design@agent-skills@statement-names-an-act`.
 
-A term defined where the act that uses it is delivered reaches every reader of that act, the split
-`design@agent-skills@one-home-for-head-rules` makes for the rules on heads: the primer reaches every
-session and every subagent, so a term it uses is defined there, and a term one activity uses is met
-only by the sessions that load that activity's texts. The section leaves no two definitions of a
-term to disagree, per `design@agent-skills@no-two-installed-instructions-contradict`: an entry whose term another text defines restates
-that home in one sentence and points to it, so it says nothing its home does not. A term the primer
-uses and does not define is a defect provable by reading, and so is a word used in more than one
+The primer reaches every session, and a session of the coining activity loads that activity's text
+too, so a definition restated in the primer states it twice to that session, which
+`goal@each-statement-once-for-each-reader` forbids; the pointer reaches a session that does not load
+the coining text, at the cost of following it, which
+`design@agent-skills@context-cost-of-agent-text` counts. The rival that restates each term in one
+sentence with its pointer loses on that goal. The section leaves no two definitions of a term to
+disagree, per `design@agent-skills@no-two-installed-instructions-contradict`. A term the primer
+uses and neither defines nor points to is a defect provable by reading, and so is a word used in more than one
 sense, which lets an instruction that uses it allow two acts while no other text sets its senses
 side by side; so the section needs no evidence of real use; a rule sending every text to point to a term's home at its first use would be an instruction
 to writers with none, and a second home for restatement across texts. The nearest rivals lost to a
@@ -388,8 +392,9 @@ trigger, the second so that the standard, the expectations included, is read bef
 are chosen, not after: no design session loads the retrospective skill, and an adopting project's
 grounding reads that project's principles, not this repository's. The section is four fragments, the
 need test with the outcomes of its failure, evidence and kind, the shape of a change, and the record
-check, per `design@agent-skills@shared-text-fragment`, with the rule on a text's size cost after the
-shape of a change, per `design@agent-skills@context-cost-of-agent-text`, and each judging actor's
+check, per `design@agent-skills@shared-text-fragment`, with the record gate and the rule on a text's size cost in the primer, per
+`design@agent-skills@record-gate` and `design@agent-skills@context-cost-of-agent-text`, which each
+actor's text points to, and each judging actor's
 text hosts those it applies whole, so the standard reaches it at its act; the repair steps of the
 agentic-workflow axis's saved workflow, general-purpose agents, read it by a pointer, since a prompt
 of the workflow can host no fragment. Who decides each outcome the standard names is

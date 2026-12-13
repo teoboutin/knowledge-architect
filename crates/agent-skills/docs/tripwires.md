@@ -3,6 +3,23 @@
 Evidence that would reopen a decision of `register@agent-skills@design`. A tripwire leaves this
 file by an exit of `skill@knowledge-architect-issue-tracking@movement-instruction`. What is outstanding is `register@agent-skills@issue`.
 
+## Guarding `design@agent-skills@record-gate`: a session judges right what a developer will need, could not derive again and is likely to reverse `##gate-kept-out-a-needed-statement`
+
+The decision rests on the premise that a session that applies the record gate, to a statement it
+writes or to one that no longer matches the project, judges its three tests right, so that what it
+keeps out of the project's files, or deletes, is a statement no developer needed there.
+
+**Fires when:** a commit on the main branch writes again into the project's files a statement or a
+reason that the gate kept out of them or deleted, or restores a choice a commit reversed while its
+reason stood in a commit message alone, or obtains again the evidence that refuted a design no
+`rejected` entry held; and its message, or the review before its merge, names the earlier
+judgement of the gate as wrong.
+**Response:** reopen `design@agent-skills@record-gate`.
+**Re-entry:** the review before each merge, whose standing-state axis reads this home, and each pass
+of the design-record axis and of the agentic-workflow axis of a project audit.
+**Watches until:** two passes of the design-record axis of a project audit, counted by their audit
+reports, from the commit that writes this line.
+
 ## Guarding `design@agent-skills@one-home-for-head-rules`: no act applies the entry tests with only the primer loaded `##entry-tests-missed-outside-a-skill`
 
 The decision rests on the premise that every act that judges whether a decision earns a head runs
@@ -328,9 +345,10 @@ writes this line.
 
 ## Guarding `design@agent-skills@session-removes-an-entry-that-fails-its-tests`: a session reads the tests right when it removes an entry with no word of the owner `##removal-restored-by-a-later-change`
 
-The decision rests on the premise that a session reads the entry tests and the recording tests
-right when it removes a head that passes no entry test, or a `rejected` entry that passes no
-recording test, with no word of the owner before the removal and only the report after it.
+The decision rests on the premise that a session reads the record gate, the placement tests and
+the doubt test right when it removes a head that fails the gate or passes no placement test, or a
+`rejected` entry that passes neither the gate nor the doubt test, with no word of the owner before
+the removal and only the report after it.
 
 **Fires when:** a commit on the main branch restores a head or a `rejected` entry that a session
 removed as failing every test, or writes it again under another slug, and its message, or the

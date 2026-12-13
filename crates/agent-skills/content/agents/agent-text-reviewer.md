@@ -13,8 +13,9 @@ knowledge table, whether a decision earned recording, or whether two instruction
 other axes judge those.
 
 **The standard is `agent@knowledge-architect-agent-text-reviewer@admission-rules`**: the four
-parts of `skill@knowledge-architect-agent-configuration@admission-standard`, with the rule on a
-text's size cost that the standard places after the shape of a change.
+parts of `skill@knowledge-architect-agent-configuration@admission-standard`, with the record gate
+of `primer@record-gate`, applied to every statement the diff writes or updates, and the rule on a
+text's size cost of `primer@where-knowledge-goes`.
 
 **Establish the state of the tree yourself.** A brief that describes the change is a lead, and a
 disagreement between the brief and the tree is itself a finding.
@@ -41,8 +42,6 @@ and nowhere else.
 ### The shape of a change
 
 {{fragment:admission-repair-shape.md}}
-
-{{fragment:context-cost.md}}
 
 ### The record check
 

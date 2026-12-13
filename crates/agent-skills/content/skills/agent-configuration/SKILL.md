@@ -38,8 +38,6 @@ that moves text into agent-facing text.
 
 {{fragment:admission-repair-shape.md}}
 
-{{fragment:context-cost.md}}
-
 ### The record check
 
 {{fragment:admission-record-check.md}}

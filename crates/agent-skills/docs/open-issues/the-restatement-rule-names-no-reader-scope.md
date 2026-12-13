@@ -1,16 +1,14 @@
 ---
 kind: design
 ---
-# The restatement rule names no reader, so a document for readers outside the repository reads two ways under it
+# A document for the project's users that copies the decisions they must respect has no rule that keeps its copies from drifting
 
 ## Summary
 
-`primer@where-knowledge-goes` restates a directive only where the restatement is no longer than a
-pointer, and never restates more than one sentence of it. It names no reader, where
-`primer@working-prose`, beside it, scopes the prose rules by who reads the text. A project that
-generates a document for readers who cannot follow a pointer into its repository, copying whole
-the decisions they must respect, met a reviewer who read the copies as breaking the rule and a
-session that read the document as end-user text outside it.
+`primer@where-knowledge-goes` binds only texts written for the project's developers: a text written
+for its users is not bound by the restatement rule, per `design@agent-skills@restatement-size-test`
+and `goal@each-statement-once-for-each-reader`. What keeps a user document that states the
+decisions its readers must respect from drifting from the design heads that hold them is open.
 
 ## Details
 
@@ -21,61 +19,38 @@ The instance: the workflow file
 from its protocol's types, a reference document for authors of backends in other languages. The
 generating source copies each decision those authors must respect whole, each copy with a pointer
 comment to its design head. A decision-record reviewer raised a possible conflict between the
-project's new row of the knowledge table for that document and the restatement rule; the session
-argued that the document is end-user text, as a README's usage contract is, and the project's
-owner approved the row.
+project's row of the knowledge table for that document and the restatement rule; the session argued
+that the document is end-user text, as a README's usage contract is, and the project's owner
+approved the row.
 
-The texts, on main at `v0.11.0-412`:
+Which readers the rule binds is decided: the project's developers alone. A user document may state
+a rule in its own shape and words, since it carries what a user must know to use the project, where
+the head carries why the project works so. A copy in a user document still drifts from its head as
+any copy does, and nothing in the workflow asks that a change of the head revisit it, beyond the
+reference rule of `primer@where-knowledge-goes` where the user document can hold a reference.
 
-- `path@agent-skills@content/PRIMER.md`, the restatement rule: "A directive is restated where it
-  has to be delivered only when the restatement is no longer than a pointer to it ... More than one
-  sentence of it is never restated: a partial copy drifts, and its reader takes it for the whole."
-  Its one exception is "A whole text that the workflow's own build copies from one file into
-  several installed texts", which a project's generator is not.
-- The same file, the prose rules: "Text the product's end users read follows the product's own
-  style contract ... The test is who reads the text, not where it is stored."
-- The knowledge table's row "how a user can use a Component, and what to respect | its
-  `README.md`", a user-facing home that the restatement rule neither includes nor excludes.
-
-The head the rule states, `design@agent-skills@restatement-size-test`, gives two reasons: keeping
-unrelated text out of a session's load, which concerns agent-facing text; and "A partial copy
-drifts, and its reader takes it for the whole", which holds for any reader.
-
-Suspected mechanism, in one sentence: the rule was argued for agent-facing text and states no
-reader, so a text for readers who cannot follow a pointer is covered by its words and not by half
-its reasons.
+Suspected mechanism, in one sentence: the drift of a copy is a property of the copy, whoever reads
+it, and the rules that bound it were written for developer texts only.
 
 The shapes, none ranked by the record:
 
-- the rule binds text the project's contributors read, and text for the product's users follows
-  the project's own row; it keeps the load reason and drops the drift reason for user text, though
-  a hand copy in a generating source drifts as any copy does;
-- no change, each project's rows deciding; the instance shows a reviewer cannot tell whether such
-  a row conflicts with the primer;
-- a document for outside readers is a home of the user contract, as the README row is: the head
-  holds the decision and its argument, the user text states the rule as the user meets it, and the
-  two are two statements, not a restatement; what keeps the user text from drifting from the head
-  is then the open part.
+- the user document cites the head beside each statement it copies, which the reference rule then
+  revisits on a change, where the document's format admits a reference;
+- a generator that copies the head's text at build time, as the workflow's own fragments do;
+- no rule, each project's rows deciding.
 
 `rejected@agent-skills@directive-restated-everywhere` bounds every shape: none may bring back a
-directive restated wherever it is delivered.
+directive restated wherever it is delivered in developer texts.
 
-Re-entry point: the next change to `design@agent-skills@restatement-size-test` or to the
-restatement rule of `primer@where-knowledge-goes` that changes which readers it binds, or the next
-review or retrospective that meets a document for readers outside the repository under that rule.
-A change to which copies the build's exception covers, as the removal of its length bound was,
-leaves the reader the rule binds unchanged.
+Re-entry point: the next review or retrospective that meets a user document whose copy of a
+decision drifted from its head.
 
 ### Why it matters
 
-`design@agent-skills@no-two-installed-instructions-contradict` has each installed instruction say
-what it requires plainly enough to follow; here a reviewer and a session read one sentence two
-ways, and the project's own row cannot be judged against it. The fix narrows or reads
-`design@agent-skills@restatement-size-test`.
+A user who follows a drifted copy acts against the decision the project holds, and no check or
+review reports it, against `goal@documentation-stays-consistent`.
 
 ### What would close it
 
-A decision under `skill@knowledge-architect-design` on the reader the restatement rule binds, and
-on how a document for outside readers keeps the decisions it states from drifting, written in
-`design@agent-skills@restatement-size-test` and in the primer's sentence, or a ruling that the
-sentence stays as it is, with the reason.
+A decision under `skill@knowledge-architect-design` on how a user document keeps the decisions it
+states from drifting, or a ruling that each project's rows decide it, with the reason.

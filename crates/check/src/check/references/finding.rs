@@ -281,9 +281,8 @@ impl ReferencesFinding {
                      principle"
                 ),
                 "cite it from the design head or the principle whose argument covers it, or from \
-                 a head of absence that records the decision not to build it; where what it lost \
-                 to is an instruction no head states, delete it and name the design and its \
-                 reason beside that instruction"
+                 a head of absence that records the decision not to build it; where no head's \
+                 argument covers it any longer, delete it"
                     .to_string(),
             ),
             Malformed {

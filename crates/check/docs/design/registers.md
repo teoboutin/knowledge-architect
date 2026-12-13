@@ -52,9 +52,9 @@ register and no principle cites inside its own section, in any anchor. A citatio
 issue, a tripwire, another `rejected` entry, or a design home outside its entries, does not count.
 The finding names the repair: cite it from the design head or the principle whose argument covers
 it, or from a head
-of absence that records the decision not to build it; or, where what it lost to is an instruction no
-head states, delete it and name the design and its reason beside that instruction, which
-`skill@knowledge-architect-decision-recording@losing-alternatives` admits since no head cites it. It is raised over a tree in
+of absence that records the decision not to build it; or, where no head's argument covers it any
+longer, delete it, which `skill@knowledge-architect-decision-recording@losing-alternatives` asks of
+an entry no head cites: the history keeps it. It is raised over a tree in
 `path@check@src/check/references.rs`, not over a commit message, which holds no design entry.
 
 It serves `goal@documentation-stays-consistent`: a head cites the designs its argument

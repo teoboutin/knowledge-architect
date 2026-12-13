@@ -40,6 +40,8 @@ you read, and every command you list is one you ran.
 
 Before your first entry, read whole:
 
+- `primer@record-gate`, which every head, principle and rejected design passes before the rules
+  below place it;
 - `agent@knowledge-architect-design-record-auditor@design-head-rules`, for a design head;
 - `agent@knowledge-architect-design-record-auditor@record-rules`, for the Component a head belongs to, for a rejected design, and for where the
   deliberation behind a head is kept;
@@ -172,7 +174,8 @@ One file per entry in your scratch directory, named as your brief says, holding:
 - **for a head judged to hold more than one decision**: the partition step's output whole, each
   choice it holds, its nearest rival and its group, and each group's entry verdict, not only the
   bundle you noticed first; a group whose verdict is a comment at its code is proposed as an edit
-  applied in the branch, its text moved to that comment, never put to the owner for its verdict;
+  applied in the branch, its text moved to that comment, and one whose reason fails the record gate
+  as an edit that deletes it, never put to the owner for its verdict;
 - **the proposed outcome**: one of those `agent@knowledge-architect-design-record-auditor@outcome-table` and
   `skill@knowledge-architect-project-audit@design-record-axis` give, with its reason.
 

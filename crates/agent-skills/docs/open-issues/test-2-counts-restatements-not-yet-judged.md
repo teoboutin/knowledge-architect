@@ -9,16 +9,18 @@ The second judging pass of this repository's design heads and `rejected` entries
 where one judge failed every test and the other passed one: test 2 for 25 of them, test 1 for 18,
 test 3 for 2 and test 4 for 1. Most of the test 2 verdicts count as a second site a text that
 restates the decision: a fragment, a skill section, a `CLAUDE.md` line, an agent or a code comment.
-The owner reported that many of these restatements look debatable. The entries are kept until each restatement is judged.
+The owner reported that many of these restatements look debatable. The restatement rule now
+decides most of them, and every entry now passes the record gate before a placement test; the
+entries are kept until each is judged again.
 
 ## Details
 
 ### What
 
 Entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` counts each text
-that states the instruction as one site. `primer@where-knowledge-goes` admits a restatement only
-where it is no longer than a pointer, or is the one sentence the point of delivery needs. If the
-restatement is not justified, it should become a pointer or be deleted. The decision then has one
+that states the instruction as one site. `primer@where-knowledge-goes` admits no restatement in a
+text that reaches a session in the same work as its home, and elsewhere one sentence with its
+pointer, where the act needs it. A restatement it does not admit becomes a pointer or is deleted. The decision then has one
 site, and its head fails test 2. A count of sites that includes an unjustified restatement keeps a
 head the restatement alone sustains.
 
@@ -31,7 +33,7 @@ judge's verdict and that judge's reason, which names the sites for test 2. The o
 - `design@agent-skills@outcome-over-display`: passes-2; the passing judge's reason: unsure: stated in the design skill and in crates/agent-skills/CLAUDE.md, which cites it, two texts, but the design skill's line may only name tables as a display.
 - `design@agent-skills@goal-holds-one-intent`: passes-2; the passing judge's reason: The goal-standard fragment (rule 5) and the goal reviewer agent, whose grading table holds the two-intents finding, are two sites.
 - `design@agent-skills@goal-owner-statements-go-to-the-reviewer`: passes-2; the passing judge's reason: unsure: stated by the goal-setting skill (step 4, every relevant statement verbatim) and by the goal reviewer agent (line 41), two texts; the part on the display is an absence no text states.
-- `design@agent-skills@term-defined-at-first-load`: passes-2; the passing judge's reason: what-earns-a-record.md argues from it (line 193), project-configuration.md cites it in an argument, and the primer and the plan-terms fragment carry its %% lines.
+- `design@agent-skills@term-defined-by-the-text-that-coins-it`: passes-2; the passing judge's reason: what-earns-a-record.md argues from it (line 193), project-configuration.md cites it in an argument, and the primer and the plan-terms fragment carry its %% lines.
 - `design@agent-skills@divergence-routed-by-its-authority`: passes-2; the passing judge's reason: unsure: the primer's `primer@intent-and-claims` and the development skill both state how a divergence is treated, though only the primer states the routing to the owner at a fork; no head relies on it.
 - `design@agent-skills@spec-and-milestone`: passes-2; the passing judge's reason: unsure: the planning skill and fragments/plan-terms.md state one plan document per layer, and no text states a separate detailed plan, which makes the rejected shape a practice the project does not build; whether the two texts state this decision or only the vocabulary is the doubt.
 - `design@agent-skills@transcript-pushed-with-the-branch`: passes-2; the passing judge's reason: unsure: at none, a practice the installed text does not build, an approval round per transcript, which no text states (no shipped text ties a transcript to a push); test 4 fails, refuted by argument.
@@ -81,15 +83,13 @@ prevent. Each later pruning pass will disagree on the same entries again.
 
 ### What would close it
 
-Take each entry that passed test 2 and read each site its passing judge named against
-`primer@where-knowledge-goes`.
-Is the site a pointer, a justified one-sentence restatement, or an unjustified copy?
+Take each listed entry, and judge it first against the record gate of `primer@record-gate`, per
+`design@agent-skills@record-gate`: one that fails it is removed by the session as
+`design@agent-skills@session-removes-an-entry-that-fails-its-tests` says. For one that passes, read
+each site its passing judge named against `primer@where-knowledge-goes`: a pointer, a restatement the
+rule admits, or one it does not.
 
-- An unjustified copy is reduced to a pointer, or deleted.
-- The entry is then judged again under test 2 with the sites that remain: kept, or removed by the
-  session as `design@agent-skills@session-removes-an-entry-that-fails-its-tests` says.
-- The entries that passed another test are judged again on that test by a third reading.
-
-A rule that comes out of this reading, such as a code site under test 2, goes to a discussion under
-`skill@knowledge-architect-design`, together with
-`issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking`.
+- A restatement the rule does not admit is reduced to a pointer, or deleted.
+- The entry is then judged again under test 2 with the sites that remain: kept, or removed.
+- The entries that passed test 1 are judged again on that test by a third reading; those that
+  passed test 3 or 4 are judged on the gate alone, since those tests are now its cases.

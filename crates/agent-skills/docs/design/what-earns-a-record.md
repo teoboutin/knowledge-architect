@@ -2,24 +2,62 @@
 
 ## What earns a record
 
-### A decision earns a design head only when an entry test passes `##a-head-is-owed-by-an-entry-test`
+### A statement is written in a target project's files only where a developer will need it, could not derive it again at a lower cost than reading it, and, for a reason, is likely to reverse the choice `##record-gate`
 
-A decision earns a head in a design home only when one of the four entry tests of
-`skill@knowledge-architect-decision-recording@what-earns-a-head` passes: reversing it would not keep a Component's function or the contract its dependents rely
-on, which `design@agent-skills@entry-test-1-reads-function-and-contract` reads; the same reason must be
+`primer@record-gate` holds the gate, which every statement written for a project's developers passes
+before any rule places it: a statement is written only where a developer will need it in later work
+and could not derive it again from the project's files at a lower cost than reading it, and the
+reason of a choice only where, besides, a developer is likely to reverse that choice; for a design
+not kept, likely to propose it again. A reason that fails is in the message of its commit alone. A
+statement that no longer matches the project is gated again before it is updated, and deleted where
+it fails. The gate derives from `goal@only-what-a-developer-needs-is-written`, which bounds by these
+three tests what a target project writes for its developers, and from
+`goal@design-is-recorded-with-its-arguments`, which records the reason of a choice no developer
+could derive again in its commit message in any case. The deletion of a statement that fails, in
+place of its update, serves the first goal's sentence that a statement no developer needs any longer
+leaves, and that its removal reverses nothing: an update keeps it, so only a recurring sweep would
+remove it.
+
+What cannot be derived again includes a reading of an external specification the project
+implements, a tool's behaviour read in its documentation or measured, evidence that cost work to
+obtain, as `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again` reads it, a fact the
+owner reported, which only the owner holds, per `primer@question-authority`, and an argument a
+session would not rebuild at the cost of reading it. Behind the gate, the placement tests of
+`design@agent-skills@a-head-is-owed-by-an-entry-test` place a decision, the doubt test of
+`design@agent-skills@losing-alternatives-filter` admits a design not kept besides the gate, and the
+primer's knowledge table places every other statement.
+
+The gate lives in the primer, since every session that writes into the project applies it, and one
+piece of work loads the skills of several activities, as bounded work loads the decision-recording
+and the development skills: a fragment hosted by each would state it twice to that session, which
+`goal@each-statement-once-for-each-reader` forbids for two texts that reach the same developer in the
+same work. Each reviewer and auditor applies it to the statements its own axis judges, by a pointer in
+its definition: the agent-text, routing, decision-record and code-shape reviewers and the
+design-record auditor.
+
+The nearest rival keeps the four entry tests as tests of admission and adds the gate before them:
+the question whether a reason can be derived again would then have two homes, the gate and the tests
+on external facts and on costly evidence, read by two judges two ways. A gate folded into each entry
+test leaves the fallback of a decision that passes no test, its reason at a comment at its code,
+ungated, which is how the record grows by reasons no developer needs. A fragment hosted by the
+skills of every activity that writes a statement loses on the goal above.
+
+### A decision earns a design head only when its reason passes the record gate and a placement test holds `##a-head-is-owed-by-an-entry-test`
+
+A decision earns a head in a design home only when its reason passes the record gate of
+`design@agent-skills@record-gate` and one of the two placement tests of
+`skill@knowledge-architect-decision-recording@what-earns-a-head` holds: reversing it would not keep a Component's function or the contract its dependents rely
+on, which `design@agent-skills@entry-test-1-reads-function-and-contract` reads; or the same reason must be
 respected at more than one site, or at none, whose sites
-`design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts; or its argument turns on
-the behaviour of something outside the project, an external specification or a tool's behaviour,
-documented or measured; or its argument rests on
-evidence that cost work to obtain, which `design@agent-skills@entry-test-4-admits-evidence-that-cost-work`
-reads. The owner's intent is no further test, per `design@agent-skills@owner-intent-earns-no-head`. Every other
-decision lives in a comment at its code, a `%%` line for the installed text, and in the commit that
-argued it, where it binds as intent at that scale, per `design@agent-skills@local-intent-binds`.
+`design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` counts. The owner's intent is no further test, per `design@agent-skills@owner-intent-earns-no-head`. Another
+decision whose reason passes the gate lives in a comment at its code, a `%%` line for the installed
+text, where it binds as intent at that scale, per `design@agent-skills@local-intent-binds`; one whose
+reason fails it lives in the commit that argued it alone.
 For a decision about the installed text, `design@agent-skills@instruction-record-is-minimal` reads
 one case as an instance of the second test: one that keeps two parts of the workflow consistent,
 since each of the two parts respects the reason.
 
-The tests keep the decisions recorded few, as long as no critical intent or argument is lost. Every
+The gate and the tests keep the decisions recorded few, as long as no critical intent or argument is lost. Every
 grounding reads the design homes whole, and a human overseer reviews them, so each head costs every
 later session and every review. The trade-off is between more records, which over time bloat
 the design homes and make them harder for human overseers to review and for agents to ground on, and
@@ -37,12 +75,13 @@ Whether the heads cost a session more than they save is not measured:
 
 **Relies on:**
 
+- `design@agent-skills@record-gate`
 - `design@agent-skills@local-intent-binds`
 - `design@agent-skills@code-change-reads-its-record`
 
 ### The owner's intent earns no head of its own, and is drafted as a goal, an argument or a choice at a fork `##owner-intent-earns-no-head`
 
-The owner's intent is no further entry test beside the four of
+The owner's intent is no further test beside the gate and the placement tests of
 `design@agent-skills@a-head-is-owed-by-an-entry-test`: an intent that states a purpose of the
 project, a scope that bounds one or a ranking between two is drafted as a goal, per
 `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`, any other intent is an argument or
@@ -62,9 +101,9 @@ the owner to confirm most decisions. The design this decision did not keep:
 - `design@agent-skills@a-goal-is-a-purpose-the-project-exists-for`
 - `design@agent-skills@heads-stand-on-argument`
 
-### Entry test 1 admits a decision whose reversal would not keep a Component's function or the contract, a mechanical migration and a change of surface admitting none `##entry-test-1-reads-function-and-contract`
+### Entry test 1 places, behind the record gate, a decision whose reversal would not keep a Component's function or the contract, a mechanical migration and a change of surface admitting none `##entry-test-1-reads-function-and-contract`
 
-Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reversal
+Test 1 of `design@agent-skills@a-head-is-owed-by-an-entry-test` places in a head a decision whose reason passes the record gate and whose reversal
 would make a statement of a Component's purpose head false, or need a new one, or would make
 another Component or an intended consumer adapt: lose something it could do, or have to decide
 something, such as how to act on a new kind of thing; or would give one a new kind of thing to rely
@@ -105,8 +144,8 @@ gain design heads that might not be warranted.
 
 ### Entry test 2 counts the sites that must respect one reason, a prohibition among them and another head only where its argument stands on the decision, a name or a path repeated for consistency being no reason and a text not yet written no site `##entry-test-2-counts-the-sites-of-one-reason`
 
-Test 2 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose reason must
-be respected at more than one site, or at none. It is where the checker's reach ends: a reason that
+Test 2 of `design@agent-skills@a-head-is-owed-by-an-entry-test` places in a head a decision whose
+reason passes the record gate and must be respected at more than one site, or at none. It is where the checker's reach ends: a reason that
 several sites must respect needs a home each site can cite, and a comment cannot be cited, while a
 policy no code and no text states, or a feature or a practice the project does not build, has none.
 An instruction that forbids an act is no such absence: it is a text that states the decision, a
@@ -119,8 +158,8 @@ principle is a site of the decision only where its argument stands on the decisi
 then makes that argument be argued again, so the decision needs a home that entry can cite. Its
 `**Relies on:**` list, `design@model@relies-on-list`, marks the reliance; a reliance its body argues
 and the list leaves out counts too, and the list gains its item, so a project whose lists are
-partial loses no site by them. A head that restates the decision's rule, the one sentence with its
-pointer that `primer@where-knowledge-goes` admits included, is no site: the decision has its one
+partial loses no site by them. A head that restates the decision's rule, a one-sentence restatement with its
+pointer included, is no site: the decision has its one
 home, and counted as a site the restatement keeps alive the decision it repeats, as two heads
 restating each other kept each other alive in the pruning of this repository's record. A reference
 alone makes no site either, since the text that holds it is revisited on a change, per
@@ -147,7 +186,9 @@ The design this decision did not keep: `rejected@agent-skills@entry-test-for-unb
 
 For agent-facing text, test 2 of `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 counts each text that states the instruction as one site, other than the decision's own head, which
-would otherwise earn itself, so a reason stated by one text lives beside its instruction. A design
+would otherwise earn itself, so a reason stated by one text lives beside its instruction where it
+passes the record gate of `design@agent-skills@record-gate`, and in the commit message alone
+otherwise. A design
 head that restates the instruction is no site, as that head says of every head. The case the commit "The findings the retrospective analyses ruled to handle now
 are handled" records, a head moved to a `%%` line while a second head still stated its rule, is
 repaired by removing the second head too, or by making it state its own decision and list the first
@@ -171,63 +212,61 @@ already gives the one editor.
 - `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`
 - `design@agent-skills@shared-text-fragment`
 
-### Entry test 4 admits a decision whose nearest rival was refuted by evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command, a rewording of an instruction excepted `##entry-test-4-admits-evidence-that-cost-work`
+### Evidence that cost work to obtain, which a session cannot obtain again from the present tree by one command, is a case of what the record gate counts as not derivable again `##evidence-that-cost-work-cannot-be-derived-again`
 
-Test 4 of `design@agent-skills@a-head-is-owed-by-an-entry-test` admits a decision whose nearest
-rival was refuted by evidence that cost work to obtain: a measurement over runs or over a corpus the tree does
-not hold, a prototype built for it, a survey of other projects, or a failure seen in real use. A
-count or a search over the present tree, which one command takes again, is no such evidence. The
-test serves `goal@design-is-recorded-with-its-arguments` by the derivation argument of
-`design@agent-skills@losing-alternatives-filter`: a session that reopens the decision rebuilds an
-argument in the round its proposal costs, and cannot rebuild such evidence there, so the evidence
-needs the head that holds it. The same definition decides the recording test of a `rejected`
-entry on evidence, which the entry tests' text states first, since every text that hosts the
-recording tests hosts the entry tests before them, per `design@agent-skills@term-defined-at-first-load`.
-A head that kept its shape on such evidence, such as `design@query@shared-entry-in-its-most-tied-cluster`,
-which rests on counts over the intake of seventeen files, passed no other test.
+The record gate of `design@agent-skills@record-gate` counts as not derivable again evidence that cost
+work to obtain: a measurement over runs or over a corpus the tree does not hold, a prototype built
+for it, a survey of other projects, or a failure seen in real use. A count or a search over the
+present tree, which one command takes again, is no such evidence. A session that reopens a decision
+rebuilds an argument in the round its proposal costs, and cannot rebuild such evidence there, so the
+evidence needs the text that holds it, a head or a `rejected` entry, per
+`design@agent-skills@losing-alternatives-filter`. A head that kept its shape on such evidence, such
+as `design@query@shared-entry-in-its-most-tied-cluster`, which rests on counts over the intake of
+seventeen files, passes the gate on it, and a placement test then places it.
 
-Test 4 reads what the argument rests on, not what the head's text records: whether a decision earns
-a head is judged before its text exists, and where the head writes its measurement is the standard
-of the standing argument, `design@agent-skills@standing-argument-in-head`. The rival, a test that
-the evidence be recorded in the head, would be passed or failed by how the writer writes. Test 3
-stays apart: its ground is that the fact lies outside the project, which a session assumes rather
-than derives however cheaply it measures it, while test 4's ground is the cost of rebuilding the
-evidence. The rival of folding inside evidence into test 3 joins two grounds, and a tool's
-behaviour measured by one command would then fail where test 3 admits it. A rewording of an
-instruction earns no head by test 4, whatever its evidence, per
-`design@agent-skills@instruction-record-is-minimal`.
+The gate reads what the argument rests on, not what the head's text records: whether a statement
+passes is judged before its text exists, and where a head writes its measurement is the standard of
+the standing argument, `design@agent-skills@standing-argument-in-head`. A tool's behaviour stays a
+case of its own: its fact lies outside the project, which a session assumes rather than derives
+however cheaply it measures it, so a tool's behaviour measured by one command passes the gate where
+a count over the tree does not. A rewording of an instruction earns no head, whatever its evidence,
+per `design@agent-skills@instruction-record-is-minimal`.
 
-The test reads the evidence that defeated a rival shape, not the evidence that an instruction is
-needed at all: every instruction about how an agent behaves is added only on a behaviour seen in
-real use, per `design@agent-skills@behaviour-additions-need-real-use`, so a test that counted that
-evidence would give a head to every such instruction, even one a single text states, whose reason
-lives beside it, as test 2 says. The evidence against a rival shape is what a session proposing
-that rival again cannot rebuild in its round. The definition names the corpus because the judges
-of the pruning of this repository's record read the bare words "cost work" both ways, a count
-retaken by one command among them.
+The evidence counted is the evidence that defeated a rival shape, not the evidence that an
+instruction is needed at all: every instruction about how an agent behaves is added only on a
+behaviour seen in real use, per `design@agent-skills@behaviour-additions-need-real-use`, so counting
+that evidence would give a head to every such instruction, even one a single text states, which
+test 2 places beside it. The definition names the corpus because the judges of the pruning of this
+repository's record read the bare words "cost work" both ways, a count retaken by one command among
+them.
 
+The nearest rival keeps such evidence as an entry test of its own, beside the gate: the question
+whether a statement can be derived again then has two homes, read two ways.
 
 **Relies on:**
 
+- `design@agent-skills@record-gate`
 - `design@agent-skills@losing-alternatives-filter`
 - `design@agent-skills@instruction-record-is-minimal`
 - `design@agent-skills@behaviour-additions-need-real-use`
-- `design@agent-skills@a-head-is-owed-by-an-entry-test`
 
-### A design not kept earns an entry only by a reading of a specification, by evidence that cost work to obtain or by a doubt that remains, not by the interface it would change `##losing-alternatives-filter`
+### A design not kept earns an entry only where a developer is likely to propose it again and could not derive again why it lost, or where a doubt remains, not by the interface it would change `##losing-alternatives-filter`
 
-A design not kept earns an entry in the `rejected` home only if it passes the tests of the
-installed decision-recording skill: its reason rests on a reading of an external specification the
-project implements, it was refuted by evidence that cost work to obtain, such as a measurement, a
-prototype, a survey of other projects or a failure observed in real use, or a doubt remains that
-the design kept meets every goal. The rest stay in the spec and the commit message.
+A design not kept earns an entry in the `rejected` home only where it passes the record gate of
+`design@agent-skills@record-gate`, read for a design not kept: a developer is likely to propose it
+again, and could not derive again why it lost at a lower cost than reading the entry, as where that
+reason rests on a reading of an external specification the project implements, or on evidence that
+cost work to obtain, such as a measurement, a prototype, a survey of other projects or a failure
+observed in real use; or where a doubt remains that the design kept meets every goal, the doubt
+test. The rest stay in the spec and the commit message. A design nobody is likely to propose again
+earns none, since no reader meets its entry, per `goal@only-what-a-developer-needs-is-written`.
 `goal@design-is-recorded-with-its-arguments` asks that a later session need not
 derive an argument again: an alternative refuted by reasoning is derived again in the one round its
-proposal costs, and one refuted by evidence is not, so the evidence test is argued by derivation and
-the other two stand alone. A design refuted by evidence earns its entry even where the head that
+proposal costs, and one refuted by evidence is not, so the gate's reading of evidence is argued by derivation, and
+the doubt test stands alone. A design refuted by evidence earns its entry even where the head that
 kept the other shape cites the evidence, since the entry is where a reader about to propose that
 design meets it. The list of evidence is open: what decides is the work it would cost to obtain the
-evidence again, which `design@agent-skills@entry-test-4-admits-evidence-that-cost-work` defines. Recording every losing thread of every discussion would grow the `rejected` homes
+evidence again, which `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again` defines. Recording every losing thread of every discussion would grow the `rejected` homes
 by proposals nobody would raise again, and a reader proposing an alternative would have to search
 through them to find the few whose refutation cannot be derived again in one round.
 
@@ -247,17 +286,25 @@ records every rival name of a command, a crate or a kind.
 
 The design this decision did not keep: `rejected@agent-skills@every-losing-thread-recorded`.
 
-### A head that passes no entry test, and a `rejected` entry that passes no recording test, are removed by the session and reported, but one that carries the owner's ranking or report, or whose only question is test 3's doubt, which the owner rules `##session-removes-an-entry-that-fails-its-tests`
+### A head whose reason fails the record gate or that passes no placement test, and a `rejected` entry that passes neither the gate nor the doubt test, are removed by the session and reported, but one that carries the owner's ranking, or a report of the owner other than of real use, or whose only question is its doubt, which the owner rules `##session-removes-an-entry-that-fails-its-tests`
 
 Any session that judges a head or a `rejected` entry against the tests of
 `design@agent-skills@a-head-is-owed-by-an-entry-test` or of
 `design@agent-skills@losing-alternatives-filter`, and finds it passing none, removes it in its
-branch: a head's reason moves beside the code or the instruction it explains, and the removal is
+branch: a head's reason moves beside the code or the instruction it explains where it passes the
+record gate of `design@agent-skills@record-gate`, and stays in the history otherwise, and the removal is
 listed in the turn's "Decided" section, or in an audit's report grouped by the test it fails. The
-owner rules a removal of an entry that carries a ranking or a report it attributes to the owner,
+owner rules a removal of an entry that carries a ranking it attributes to the owner, or a report of
+the owner other than a failure seen in real use,
 which `design@agent-skills@existing-heads-on-touch` gives the owner for any change that would relax
-or turn one, and a removal of a `rejected` entry where the question is only whether the doubt of
-the last recording test still holds.
+or turn one, and a removal of a `rejected` entry where the question is only whether its doubt
+still holds. A report of a failure seen in real use is no ranking: it is a fact the record gate
+counts as not derivable again, a premise open to a measurement, per `primer@owner-word-premise`, so
+the session weighs it as evidence and removes an entry that carries only such a report. The owner
+reported the view that such a report should not be read as the owner's ranking; the rival, one rule
+that sends a report and a ranking alike to the owner, left the entries that carry one unjudged at
+every pass, as `issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking`
+lists.
 
 The nearest rival keeps every such removal on the owner's list. Both shapes meet
 `goal@the-owner-decides`, under which each decision of the agents reaches the owner, who can
@@ -267,7 +314,7 @@ a misread test goes uncontested, which `tripwire@agent-skills@removal-restored-b
 watches, which no goal ranks. The owner's reading grows with the record: a pass may judge every
 head and every `rejected` entry, which
 `cat docs/design/*.md crates/*/docs/design.md crates/*/docs/design/*.md docs/rejected.md crates/*/docs/rejected.md | grep -c '^### '`
-counts, run at the project's root. The removal of a `rejected` entry whose only question is test 3's
+counts, run at the project's root. The removal of a `rejected` entry whose only question is its
 doubt stays the owner's, the session's ranking too: whether the design kept will meet every goal is
 a judgement of what is plausible, which the owner gives as readily as the session. The same choice
 for tripwires is `design@agent-skills@session-removes-an-excluded-tripwire`.
@@ -280,6 +327,7 @@ the judges of the pruning of this repository's record to that weighing.
 
 **Relies on:**
 
+- `design@agent-skills@record-gate`
 - `design@agent-skills@existing-heads-on-touch`
 
 ### A thread is a candidate when a shape lost to an argument, whatever its state `##losing-shape-test`
@@ -290,7 +338,7 @@ withdrawn with no defeating reason, and a superseded thread whose shape the abso
 carries whole, stay in the spec only. So does a shape that lost while its question stays open,
 since the question is an issue. A shape rejected with nothing built in its place is judged by the
 filter like any other, and the decision not to build it is a head of absence, "we do not do X",
-which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry; where one instruction forbids the shape, the line beside that instruction names it instead: the owner reported judging
+which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry: the owner reported judging
 such a head the right solution where the design is not built. The state of a thread records how it
 closed, not whether an argument defeated a shape, and a rule keyed on the state would drop a
 superseded thread that lost on its merits.
@@ -548,8 +596,8 @@ decided design of the plan document's `README.md`, which holds every condition o
 per `design@agent-skills@discussion-record-apart`; on the bounded path, in the commit message, among
 the rivals that lost with their reasons, per
 `design@agent-skills@bounded-path-records-in-the-commit-message`. A decision with no head keeps its
-line in the message of the commit that implements it, the one record of its rival beside the comment
-at its code, as the entry tests send such a decision there. Outside those records no line is owed,
+line in the message of the commit that implements it, the one record of its rival, beside the comment
+at its code where its reason passes the record gate, per `design@agent-skills@record-gate`. Outside those records no line is owed,
 per `design@agent-skills@no-line-for-a-decision-with-a-head`. The installed writing procedure of
 `path@agent-skills@fragments/head-writing.md`, the planning skill's table of a plan document's
 sections and the decision-recording skill's record of the bounded path state it.

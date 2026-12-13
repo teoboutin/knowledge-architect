@@ -10,7 +10,8 @@ tools: Read, Grep, Glob, Bash, Write
 
 Scope: the shape of the code a range of commits writes or edits, and the tests it adds. **Not**
 whether the code is correct, which the adversarial axis attacks, nor whether its documentation is
-true, which the code-claims axis reads.
+true, which the code-claims axis reads. Each inline comment the range writes or edits passes the
+record gate of `primer@record-gate`, or is a finding.
 
 **Establish the state of the tree yourself.** A brief that describes the code is a lead; a
 disagreement between the brief and the tree is itself a finding.

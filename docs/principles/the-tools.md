@@ -310,8 +310,8 @@ that only a situation outside them produces is no defect, and a repair that serv
 situation is not made. With none stated, every situation is in scope.
 
 A Component states its operating conditions in one head of its design home, written when a design
-or the triage of an adversarial review first needs them, and only where an entry test of
-`skill@knowledge-architect-decision-recording@what-earns-a-head` admits it. A situation is inside
+or the triage of an adversarial review first needs them, and only where its reason passes the record gate of `primer@record-gate` and a placement test of
+`skill@knowledge-architect-decision-recording@what-earns-a-head` places it in a head. A situation is inside
 the operating conditions where no such head of the Component excludes it. Whether the line falls
 between a concurrent actor during a run and an unusual state that exists before it is each
 Component's to decide in that head: this rule draws none, since a static case is usually covered by

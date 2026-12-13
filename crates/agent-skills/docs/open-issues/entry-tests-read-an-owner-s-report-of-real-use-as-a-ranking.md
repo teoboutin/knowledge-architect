@@ -1,33 +1,21 @@
 ---
-kind: design
+kind: todo
 ---
-# The entry tests send to the owner every entry that carries an owner's report, a report of real use included
+# The 74 entries the second judging pass sent to the owner are not yet judged again under the record gate
 
 ## Summary
 
 The second judging pass of this repository's design heads and `rejected` entries sent 74 entries to
 the owner because a judge found in them a ranking, a report or a doubt attributed to the owner. The
-owner reported the view that an owner's report of real use should not be read as an owner's
-ranking. These entries are kept until a discussion of the standard decides how each of them is
-judged.
+standard now decides how they are judged: an owner's report of a failure seen in real use is a fact
+the record gate counts as not derivable again, and the session removes an entry that carries only
+such a report, per `design@agent-skills@session-removes-an-entry-that-fails-its-tests`; a ranking of
+the owner, any other report of the owner, and a doubt alone still send the removal to the owner.
+Each entry is still to be judged again under that standard.
 
 ## Details
 
 ### What
-
-The standard has two rules that send these entries to the owner:
-
-- `skill@knowledge-architect-decision-recording@losing-alternatives` gives the owner the removal of
-  an entry "that carries a ranking or a report its text attributes to the owner", and of one "where
-  the only question is whether the doubt of test 3 still holds";
-- the session's removal of a head, `design@agent-skills@session-removes-an-entry-that-fails-its-tests`,
-  follows the same split for heads.
-
-Entry test 4 of `skill@knowledge-architect-decision-recording@what-earns-a-head` does not say
-whether an owner's report of failures seen in real sessions is evidence that cost work. The judges
-read it two ways. Some took the report as evidence that the instruction is needed, which earns no
-head by itself, and then sent the entry to the owner as a report. Others read the same report as an
-owner's ranking.
 
 The two judges of the pass agreed on these verdicts:
 
@@ -117,33 +105,16 @@ verdicts, and the text a judge read as the owner's.
 - `design@testing@test-files-outside-the-walk`: owner-ranking and passes-2; the text the judge read as the owner's: "the owner ranked the cost of building a shape above its other costs"
 - `rejected@worktree-pool@feature-hook-mode`: owner-ranking and owner-ranking; the text the judge read as the owner's: "It was not kept because the owner reported that"
 
-### Suspected mechanism
-
-The standard puts an owner's report of a failure seen in real use in the same class as an owner's
-ranking of costs no goal ranks. A ranking binds as the owner's word. A report is a premise open to a
-measurement, per `primer@owner-word-premise`. One rule sends both to the owner, so the entry is
-never judged on the report as evidence.
-
 ### Why it matters
 
-These 74 entries stay in the record unjudged. Each later pruning pass sends them to the owner again
-under the same rule, and the owner rules on each one by hand. The standard is
-`design@agent-skills@entry-test-1-reads-function-and-contract` and its siblings. It strains
-`goal@the-owner-decides` both ways: questions the record could answer reach the owner, and the
-owner's report gets no weight as evidence.
-
-### Re-entry point
-
-A discussion of the entry tests and the recording tests under `skill@knowledge-architect-design`.
-It decides two things:
-
-- whether an owner's report of real use is evidence under entry test 4 and recording test 2, or a
-  premise of another kind;
-- whether such a report, and a doubt under recording test 3, still send an entry's removal to the
-  owner.
+These 74 entries stay in the record unjudged under the gate of `design@agent-skills@record-gate`,
+against `goal@only-what-a-developer-needs-is-written`: each that fails it costs every session that
+reads its design home, and is one more to keep true.
 
 ### What would close it
 
-The discussion decides, and the standard is changed or kept, with the reason. Each listed entry is
-then judged again under the standard as it reads after that decision: kept, or removed by whoever
-the standard then gives the removal to.
+Each listed entry is judged again under the record gate and the placement tests of
+`skill@knowledge-architect-decision-recording@what-earns-a-head`, or the gate and the doubt test of
+`skill@knowledge-architect-decision-recording@losing-alternatives` for a `rejected` entry: kept,
+removed by the session where it carries no ranking and no report of the owner but one of real use,
+or put to the owner otherwise.

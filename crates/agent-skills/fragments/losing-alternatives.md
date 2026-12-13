@@ -16,26 +16,30 @@ question is whether **a shape lost to an argument**.
 | withdrawn with no defeating reason | the deliberation only. It carries no argument a later reader could test. |
 | superseded, when the absorbing thread carries its shape whole | the deliberation only |
 | superseded, when a distinct shape lost | judged by the tests below, as a ruled-out thread |
-| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry; where one instruction forbids it, the line beside that instruction names the design and its reason instead |
+| a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry |
 | a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
-**A design earns an entry only if at least one of these holds:**
+%% The gate read for a design not kept: `design@agent-skills@losing-alternatives-filter`.
+**A design earns an entry only in one of two cases:**
 
-1. its reason rests on a reading of an external specification the project implements;
-2. it was refuted by **evidence that cost work to obtain**, as the entry tests above define it, such
-   as a measurement, a prototype, a survey of other projects or a failure observed in real use;
-3. there is still some doubt that the design kept will achieve every goal of the project.
+1. **it passes the record gate** of `primer@record-gate`, read for a design not kept: a developer
+   is likely to propose it again, and could not derive again why it lost at a lower cost than
+   reading the entry, as where that reason rests on a reading of an external specification the
+   project implements, or on evidence that cost work to obtain, such as a measurement, a prototype,
+   a survey of other projects or a failure observed in real use;
+2. **the doubt test**: there is still some doubt that the design kept will achieve every goal of
+   the project.
 
-Test 2 is the load-bearing one. Proposing something again costs one discussion round, and that is
-healthy. What decides an entry by test 2 is whether the refutation can be derived again inside that
-round; tests 1 and 3 stand alone.
+Proposing something again costs one discussion round, and that is healthy. What decides an entry by
+the gate is whether the refutation can be derived again inside that round.
 Reasoning derives again for free, so a design refuted by an argument any competent reader
 reconstructs needs no entry, whatever interface, contract or function it would change: the head
 that kept the other shape states the argument, and a feature not provided has its head of absence.
 Evidence does not, so a design refuted by evidence earns its entry, even where that head cites the
-evidence, since the entry is where a reader about to propose the design meets it.
+evidence, since the entry is where a reader about to propose the design meets it. A design nobody is likely
+to propose again earns none, whatever refuted it.
 
-Test 3 gives future design sessions the designs that were not kept, so they can start from
+The doubt test gives future design sessions the designs that were not kept, so they can start from
 somewhere when the one kept proves insufficient.
 
 A design meeting none of those stays in the deliberation, where
@@ -86,13 +90,10 @@ must not describe as rejected a design the project now has.
 
 %% A session removes what fails every test:
 %% `design@agent-skills@session-removes-an-entry-that-fails-its-tests`.
-**An entry also leaves when it fails every recording test**, removed by the session, which lists
-each removal in its "Decided" section. The owner rules the removal of an entry that carries a
-ranking or a report its text attributes to the owner, and of one where the only question is whether
-the doubt of test 3 still holds. A removal loses no text: the entry stays in the history, where
-`git log -G'<slug>'` finds it. **It also leaves when no design head or principle cites it any
-longer and no head of absence is written for it**,
-as when the heads that cited it leave the design home for a line beside the instruction they state,
-or when what it lost to is an instruction that no head states: the line beside that instruction then
-names the design and the reason it was not kept, so a session that reopens the instruction still
-meets it.
+**An entry also leaves when it passes neither the gate nor the doubt test**, removed by the
+session, which lists each removal in its "Decided" section. The owner rules the removal of an entry
+that carries a ranking its text attributes to the owner, or a report of the owner other than a
+failure seen in real use, and of one where the only
+question is whether its doubt still holds. A removal loses no text: the entry stays in the history,
+where `git log -G'<slug>'` finds it. **It also leaves when no design head or principle cites it any
+longer and no head of absence is written for it.**

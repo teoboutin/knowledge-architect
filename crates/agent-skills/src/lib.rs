@@ -472,17 +472,6 @@ mod tests {
             ],
         ),
         (
-            "context-cost.md",
-            &[
-                ".claude/agents/knowledge-architect-agent-text-reviewer.md",
-                ".claude/knowledge-architect/PRIMER.md",
-                ".claude/skills/knowledge-architect-agent-configuration/SKILL.md",
-                ".claude/skills/knowledge-architect-project-audit/SKILL.md",
-                ".claude/skills/knowledge-architect-retrospective-intake/SKILL.md",
-                ".claude/skills/knowledge-architect-retrospective/SKILL.md",
-            ],
-        ),
-        (
             "retrospective-two-files.md",
             &[
                 ".claude/skills/knowledge-architect-retrospective-intake/SKILL.md",

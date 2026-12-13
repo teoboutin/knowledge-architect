@@ -348,10 +348,10 @@ cover), its parameter (a value the rule takes) and its delivery (where the rule 
 applied) belong to its head, since none means anything without the rule. Any other choice belongs to
 the head when the argument that defeats its nearest rival uses only premises the head's argument
 states; a choice whose rival's defeat needs a premise the head's argument does not state is a
-decision of its own. Each group is then given its entry verdict, the entry test it passes or "a
-comment at its code", by the entry tests of
-`skill@knowledge-architect-decision-recording@what-earns-a-head`: a group takes a head of its own
-when it passes an entry test, and a comment at its code when it passes none.
+decision of its own. Each group is then given its entry verdict, by the record gate of `primer@record-gate`
+and the placement tests of `skill@knowledge-architect-decision-recording@what-earns-a-head`: a group
+whose reason fails the gate is recorded in the commit message alone; one that passes takes a head
+of its own where it passes a placement test, and a comment at its code where it passes none.
 
 The project's **consumer interface** is what its goals name an **intended consumer** for, such as a
 type or a signature that crosses the boundary of a separately built unit (a crate, a package, a
@@ -383,7 +383,8 @@ something it did, or must it decide something? If neither, it does not adapt.
 Most implementation choices earn no head. A unit of work produces dozens of them, and a design home that
 records dozens per unit of work stops being readable and stops being ranked.
 
-**A decision earns an entry in a design home only if at least one of these holds:**
+**A decision earns an entry in a design home only where its reason passes the record gate of
+`primer@record-gate`, and one of these placement tests holds:**
 
 1. reversing it would not keep a Component's **function**, or would not keep the **contract**, as
    defined above these tests. A mechanical migration and a change of surface earn no head by this
@@ -396,28 +397,22 @@ records dozens per unit of work stops being readable and stops being ranked.
    policy that no code and no text of the project states. An instruction that forbids an act is a
    text that states it, and is counted as a site like any other. For a decision about agent-facing
    text, a skill, an agent or a `CLAUDE.md`, each text that states the instruction is one site,
-   other than the decision's own head: a decision stated by one text has one site, and its reason
-   lives in that text, beside the instruction. Another design head or principle is a site only where
-   its argument stands on the decision, since a reversal makes that argument be argued again; its
-   `**Relies on:**` list marks the reliance, and a reliance its body argues that the list leaves out
-   counts too, and gains its item. A head that restates the decision's rule is no site, and a
-   reference alone makes none. A text that a plan document will write is no site until it is
-   written;
-3. **its argument turns on the behaviour of something outside the project**: an external
-   specification the project implements (a standard, a protocol, a rule set), or an external tool's
-   behaviour, read in its documentation or measured; or
-4. **its nearest rival was refuted by evidence that cost work to obtain**, such as a measurement,
-   a prototype, a survey of other projects or a failure observed in real use. Evidence costs work to
-   obtain when a session cannot obtain it again from the present tree by one command: a count or a
-   search over the tree is no such evidence; a measurement over runs or over a corpus the tree does
-   not hold, a prototype built for it, a survey, or a failure seen in real use is. The evidence that
-   an instruction is needed at all, which every instruction about how an agent behaves carries,
-   earns no head by itself, and neither does a rewording of an instruction, whatever its evidence.
+   other than the decision's own head: a decision stated by one text has one site. Another design
+   head or principle is a site only where its argument stands on the decision, since a reversal
+   makes that argument be argued again; its `**Relies on:**` list marks the reliance, and a reliance
+   its body argues that the list leaves out counts too, and gains its item. A head that restates the
+   decision's rule is no site, and a reference alone makes none. A text that a plan document will
+   write is no site until it is written.
 
-**A head that passes none of these leaves its home**: its reason moves to a comment at the code or
-beside the instruction it explains, and the removal is listed in the turn's "Decided" section. The
-owner rules the removal of a head that carries a ranking or a report it attributes to the owner. A
-removal loses no text: the entry stays in the history, where `git log -G'<slug>'` finds it.
+The evidence that an instruction is needed at all, which every instruction about how an agent
+behaves carries, earns no head by itself, and neither does a rewording of an instruction.
+
+**A head whose reason fails the gate, or that passes neither placement test, leaves its home**,
+and the removal is listed in the turn's "Decided" section. Where its reason passes the gate, it
+moves to a comment at the code or beside the one instruction it explains; where it fails, the
+history keeps it. The owner rules the removal of a head that carries a ranking it attributes
+to the owner, or a report of the owner other than a failure seen in real use. A removal loses no text: the entry stays in the history, where
+`git log -G'<slug>'` finds it.
 
 **The owner's intent earns no head of its own.** A decision that would earn a head only as the
 owner's intent is drafted as a goal under `skill@knowledge-architect-goal-setting` where it states
@@ -430,15 +425,11 @@ Where the owner wants an item no goal covers in the consumer interface, the rout
 under `skill@knowledge-architect-goal-setting` that names its intended consumer and their use, never
 a head that declares the item part of the consumer interface on intent alone.
 
-A choice that turns on what the specification means, or on how the tool behaves, is expensive to
-get wrong and expensive to derive again, and it is visible: the argument quotes the specification
-or the documentation, or names the measurement.
-
-Otherwise it belongs in an **inline comment at the code it explains, plus the commit message**.
-The comment is read by every session that touches the code, which a head is only where the session
-finds it on the code's subject, and the commit
-carries the argument. A reason that fits in one comment at one site, about that site's own code,
-fails test 2.
+A decision whose reason passes the gate and neither placement test is written in an **inline
+comment at the code it explains**, or beside the one instruction that states it. The comment is
+read by every session that touches the code, which a head is only where the session finds it on the
+code's subject. A reason that fits in one comment at one site, about that site's own code, fails
+test 2. The commit message carries the argument in every case.
 
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
 How the project is arranged to reach its goals belongs here, each head that derives a constraint
@@ -454,7 +445,7 @@ a decision met during another task and settled there, by the owner's word or by 
 choice. Where the task's work, with the decision, passes the design skill's test of bounded work,
 its bounded path keeps the record in the commit message, so the task needs no plan document and no
 new session; where it fails the test, the work moves to the full path, as that skill says. An addition that the test of one decision of the
-partition step makes a decision of its own takes a head of its own where it passes an entry test, as
+partition step makes a decision of its own takes a head of its own where its reason passes the record gate and a placement test, as
 `skill@knowledge-architect-decision-recording@head-writing` states that test. A member the head's
 argument covers is recorded directly, routed by the rule on a new member of a head; where the owner approved
 it, the approval is recorded in the commit, as the session's decision, not in the head. A change that relocates or rewords

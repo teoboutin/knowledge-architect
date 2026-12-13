@@ -108,11 +108,13 @@ table below gives. The
 unit is a sentence, or a clause when only part of a sentence fails.
 
 - **Whose act.** Any agent that reads the text in its work counts, an agent that maintains the text
-  or writes a brief from it included. A statement whose only reader is the text's maintainer is at
-  most one sentence; in installed text it is a comment of the workflow's source, removed by the
+  or writes a brief from it included. A statement whose only reader is the text's maintainer passes
+  the record gate of `primer@record-gate`, and is at most one sentence; in installed text it is a comment of the workflow's source, removed by the
   build, since no installing project maintains the installed text.
 - **A reason** passes when it states the mechanism an instruction relies on or the failure it
-  prevents, even when the instruction has no exception. A second reason for the same instruction
+  prevents, even when the instruction has no exception, and passes the record gate: a developer
+  could not derive it again at a lower cost than reading it, and is likely to reverse the
+  instruction; otherwise it is in the message of the commit that wrote the instruction. A second reason for the same instruction
   passes only when it names another mechanism or failure. A sentence that narrates where an
   instruction came from or how it turned out fails: "learned by getting them wrong", "and it
   worked".

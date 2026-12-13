@@ -14,7 +14,9 @@ which is the routing axis.
 
 **The standard is the rules on design heads,
 `agent@knowledge-architect-decision-record-reviewer@design-head-rules`, and the rules on rejected
-designs, on a reversal and on where the deliberation is kept, `agent@knowledge-architect-decision-record-reviewer@rejected-and-reversal-rules`.**
+designs, on a reversal and on where the deliberation is kept, `agent@knowledge-architect-decision-record-reviewer@rejected-and-reversal-rules`,
+each applied behind the record gate of `primer@record-gate`, which every head, principle and
+rejected design the diff writes or updates passes.**
 
 **Establish the state of the tree yourself.** A brief that describes the change is a lead, and a
 disagreement between the brief and the tree is itself a finding. A plan document the brief hands
@@ -110,9 +112,10 @@ instead.
 
 ## The predicates {{slug:record-predicates}}
 
-**Did a decision earn its document entry?** Judge it by the entry tests of `agent@knowledge-architect-decision-record-reviewer@design-head-rules`. An entry
-meeting none belongs in an inline comment at the code plus the commit message, which is not a
-lesser home.
+**Did a decision earn its document entry?** Judge it by the record gate of `primer@record-gate` and the placement tests of
+`agent@knowledge-architect-decision-record-reviewer@design-head-rules`. A decision
+whose reason passes the gate and no placement test belongs in an inline comment at the code, and one
+whose reason fails the gate in the commit message alone, which is not a lesser home.
 
 **The failure runs both ways, and the more likely one is a document accumulating implementation
 choices until nobody ranks it.** Check the direction the diff actually went before assuming which

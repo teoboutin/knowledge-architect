@@ -211,7 +211,8 @@ against the owner's rulings.
 
 The installed decision-record reviewer, for a head it judges to hold more than one decision, reports
 the partition step's output whole: each choice the head holds, its nearest rival and its group, and
-each group's entry verdict, the entry test it passes or a comment at its code, not only the bundle
+each group's entry verdict, the entry test it passes, a comment at its code or the commit message
+alone, not only the bundle
 it noticed first; the design-record auditor's draft for such a head holds the same, and proposes a
 group that earns no head as a comment at its code applied in the branch, never put to the owner. The
 writer of the repair applies each verdict, then runs the partition step again on every head the
@@ -397,8 +398,11 @@ judge of that text applies, per `design@agent-skills@admission-rules-home`, at t
 the corpus for the statements that depend on one the diff removes or moves, argued beside the
 reviewer's instruction, and no search for an added
 statement's duplicate, per `design@agent-skills@reviewer-searches-no-corpus-for-an-added-statement`.
-No other axis judges whether a statement is needed: the routing axis judges where it goes, and the
-reviewer agents leave style aside. In the thaum session that wrote a statement failing the need
+No other axis applies the need test: the routing axis judges where a statement goes, and the
+reviewer agents leave style aside. Each axis that judges a statement, this one included, applies to
+the statements of its own axis the record gate of `design@agent-skills@record-gate`, a question the
+need test does not ask: whether a developer will need the statement at all, could not derive it again,
+and, for a reason, is likely to reverse the choice. In the thaum session that wrote a statement failing the need
 test, five review axes passed over it, by the message of thaum's commit that added it. The review of
 a diff is the cheaper place to catch such a statement: catching it there avoids the cost of an
 audit.
@@ -631,8 +635,9 @@ the agent is the same one goal-setting dispatches.
 ### The shape of the code a branch writes is judged against the default shape and the module guidelines by an installed reviewer, before the branch merges `##code-shape-axis`
 
 `agent@knowledge-architect-code-shape-reviewer` judges each unit of code a branch writes or edits
-against the default shape of `design@agent-skills@default-code-shape`, and each test it adds by
-`design@agent-skills@test-economy`, in the review before the merge, so every branch's code is
+against the default shape of `design@agent-skills@default-code-shape`, each test it adds by
+`design@agent-skills@test-economy`, and each inline comment it writes or edits against the record
+gate of `design@agent-skills@record-gate`, whose comments no other axis reads, in the review before the merge, so every branch's code is
 weighed against the shape before it merges. It also hosts the module guidelines of
 `design@agent-skills@module-split-guidelines`, so a signal of them over code the range writes is a
 departure like any other; one over code the range does not write is reported under a heading of its

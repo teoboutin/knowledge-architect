@@ -350,8 +350,6 @@ place of what the session did, each finding numbered `W<n>`, and no standing ans
 
 {{fragment:admission-repair-shape.md}}
 
-{{fragment:context-cost.md}}
-
 ## The tripwire axis {{slug:tripwire-axis}}
 
 **The corpus**: every entry of every tripwires home, as `{{command}} tripwires` lists them, each
