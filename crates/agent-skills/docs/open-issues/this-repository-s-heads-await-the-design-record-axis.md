@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, every head under entry test 1 as it now reads, and the `rejected` entries an interface admitted
+# This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and every head and `rejected` entry under the record gate
 
 ## Summary
 
@@ -10,10 +10,10 @@ beside the reference, the constraint it derives from that goal. This repository 
 builds, so no pin move opens the audit that re-grounds its heads: many cite a goal with no
 constraint stated beside the reference. The same pass judges the older debts of the heads named
 here, which the change that found each read and did not touch, so it owes them nothing; every
-head, under entry test 1 as `design@agent-skills@entry-test-1-reads-function-and-contract` reads it,
-on what a reversal does rather than on the consumer interface; and the `rejected` entries that
-earned their place by changing an interface others consume, a test the recording tests no longer
-hold.
+head, under the record gate of `design@agent-skills@record-gate` and the placement tests, test 1
+read as `design@agent-skills@entry-test-1-reads-function-and-contract` reads it; and every
+`rejected` entry under the gate and the doubt test, first those that earned their place by changing
+an interface others consume.
 
 ## Details
 
@@ -141,8 +141,7 @@ interface found, which that slice's repairs touched by attributing its assumptio
 The `rejected` entries this repository holds that earned their place because they would change an
 interface others consume, a test the recording tests of
 `design@agent-skills@losing-alternatives-filter` no longer hold, which the pass judges under the
-tests that remain: a reading of an external specification, evidence that cost work to obtain, a
-doubt that the design kept meets every goal. They are the entries whose body says "It would change
+gate and the doubt test. They are the entries whose body says "It would change
 an interface others consume", or that it is kept "by test 1", which this command lists, run at the
 repository's root:
 
@@ -152,14 +151,15 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
   docs/rejected.md crates/*/docs/rejected.md
 ```
 
-The owner reported the plan to prune before that pass, on a branch of its own after the change that
-reframed the entry tests lands: agents read every head and every `rejected` entry against the entry
-tests and the recording tests alone, in two passes, each entry read once in each, independently; an
-entry both passes find failing every test is removed, and the others are examined with the owner,
-with the entries the owner rules on under
-`design@agent-skills@session-removes-an-entry-that-fails-its-tests`: one that carries a ranking or a
-report of the owner, and a `rejected` entry whose only question is test 3's doubt.
-The pass then reads fewer entries for the other defects, the wording and the splitting of heads.
+The pruning by the entry tests ran before that pass, on the branch that wrote the record gate of
+`design@agent-skills@record-gate`: two judging passes removed what both found failing every test,
+once under the first wording of the tests and once under their repairs, after a backfill of the
+`**Relies on:**` lists. Its lessons are in
+`issue@agent-skills@an-audit-prunes-by-the-entry-tests-before-it-reads-wording`. The entries it left
+for a further reading are listed by
+`issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking` and
+`issue@agent-skills@test-2-counts-restatements-not-yet-judged`, and the reasons it moved into code by
+`issue@agent-skills@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate`.
 
 ### Why it matters
 
@@ -167,38 +167,16 @@ A head that cites a goal with no constraint beside it leaves a reader to work ou
 binds there, which two heads can read two ways, against
 `goal@design-is-recorded-with-its-arguments`.
 
-### The second judging pass
-
-A first pass of two independent judging passes, by the entry tests and the recording tests alone,
-removed what both found to fail every test, in the commit "[all] The pruning removes the design heads
-and the `rejected` entries that fail every entry or recording test". It found defects of the tests,
-repaired by `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` and
-`design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`. Still owed, in this order, on the
-owner's proposal:
-
-1. Two independent agent passes propose each head's `**Relies on:**` items; the items both propose
-   are added, the others examined with the owner. The reliances
-   `issue@knowledge-architect@heads-stand-on-heads-they-do-not-cite` records are among them.
-2. A second judging pass of every head and `rejected` entry under the repaired tests, in two
-   independent passes; what both find failing every test is removed. Its heads include
-   `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`, whose second site was a
-   restatement, and the five heads the first removal held back for the repaired tests, named in its
-   commit message.
-3. The entries that carry a ranking or a report of the owner, those kept by the doubt of recording
-   test 3 alone, and those the passes disagree on, examined with the owner, the entries resting on
-   the owner's reports of real sessions triaged in detail.
-
 ### What would close it
 
 A pass of the design-record axis over this repository, its outcomes applied: each standing head that
 cites a goal stating its constraint beside the reference, each title judged by
 `design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the three split
 heads against the entry tests included, and repaired where the pass finds it a defect; and each
-head judged under entry test 1 as it now reads, its reason moved to a comment at its code or a
-`%%` line where no entry test admits it; and each `rejected` entry the command above lists judged
-under the recording tests that remain, kept where one admits it, and otherwise removed with the
-citation of each head that cites it. The second judging pass above, its three steps carried out, is part of that
-pass.
+head judged by the record gate and the placement tests, removed where it fails the gate, and its
+reason moved to a comment at its code or a `%%` line where it passes the gate and no placement test;
+and each `rejected` entry, those the command above lists first, judged by the gate and the doubt
+test, kept where one admits it, and otherwise removed with the citation of each head that cites it.
 
 ### Leads
 
