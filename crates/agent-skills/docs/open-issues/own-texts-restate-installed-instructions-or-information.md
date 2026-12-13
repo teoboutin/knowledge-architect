@@ -20,10 +20,9 @@ Each text of this repository's own, read for each statement that restates an ins
 the root `CLAUDE.md`, the scoped `CLAUDE.md` files, `ls crates/*/CLAUDE.md tools/*/CLAUDE.md`, and
 the skills and agents of its own, `ls .claude/skills/klarch-* .claude/agents/klarch-*`. Each scoped
 `CLAUDE.md` is read besides for each statement that restates a head, a principle or another piece
-of information. Instances in the root `CLAUDE.md`, as the commit "[agent-skills, knowledge-architect] An instruction
-reaches each text loaded at its act, the restatement rule binds information alone, and a text of
-the project's own restates no installed instruction" left it: its sentence on dispatching an axis
-named by an agent, under "Skills", and its first bullet under "Verify before relying on anything".
+of information. Instances in the root `CLAUDE.md` as it stands: its sentence on dispatching an
+axis named by an agent, under "Skills", and its first bullet under "Verify before relying on
+anything".
 Whether a scoped `CLAUDE.md` should exist at all is a separate question, which the owner set aside
 for later, and which `issue@check@a-home-for-developer-contracts-outside-agent-configuration` holds.
 

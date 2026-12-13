@@ -108,7 +108,7 @@ that question, and the pass judges each entry once it is answered:
 - `design@agent-skills@one-home-for-head-rules`, two measurements: the inventory of the texts that
   restate parts of the decision-recording skill at commit eee5176f, and the survey of the moments of
   the installed text that apply a rule on heads with only the primer loaded;
-- `rejected@agent-skills@directive-restated-everywhere`, the same inventory;
+- `rejected@agent-skills@directive-hand-copied-wherever-delivered`, the same inventory;
 - `rejected@agent-skills@head-cites-every-owner-ruling`, the share of the owner's citations that are
   an approval.
 

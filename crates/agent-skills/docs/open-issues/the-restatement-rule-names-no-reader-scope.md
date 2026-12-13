@@ -39,8 +39,8 @@ The shapes, none ranked by the record:
 - a generator that copies the head's text at build time, as the workflow's own fragments do;
 - no rule, each project's rows deciding.
 
-`rejected@agent-skills@directive-restated-everywhere` bounds every shape: none may bring back a
-directive restated wherever it is delivered in developer texts.
+`rejected@agent-skills@directive-hand-copied-wherever-delivered` bounds every shape: none may bring back a
+directive copied by hand, in more than one sentence, wherever it is delivered in developer texts.
 
 Re-entry point: the next review or retrospective that meets a user document whose copy of a
 decision drifted from its head.

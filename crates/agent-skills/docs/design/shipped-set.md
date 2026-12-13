@@ -97,7 +97,7 @@ one of them there, the other pointing to it, since that rule states information 
 Two activities that need the same block can receive it written in each text, through a pointer to
 one home, as a file the build copies, a fragment or a snippet, or through a harness hook. Written
 twice, it drifts, as
-`rejected@agent-skills@directive-restated-everywhere` measured. The nearest rival, the pointer read
+`rejected@agent-skills@directive-hand-copied-wherever-delivered` measured. The nearest rival, the pointer read
 whole, loses: a fragment is written once and still delivered
 whole wherever it applies, where a pointer costs the session a decision to fetch it, which the owner
 reported sessions are likely to skip on the ground that they read the target earlier. Where a
