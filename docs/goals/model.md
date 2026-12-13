@@ -19,31 +19,23 @@ and what is wrong where it is not.
 
 ## A project's documentation records the design its developers will need, with the intent and the arguments behind it `##design-is-recorded-with-its-arguments`
 
-In a target project, the documentation records what was decided and why, each statement of it
-where a developer will need it in later work, could not derive it again from the project's files
-at a lower cost than reading it, and, for the reason of a choice, is likely to reverse that choice,
-on purpose or without knowing it. Within that bound, each decision the project records in an entry
-of its own carries its intent, its argument, and the alternatives that lost, with why they lost;
-the reason of any other decision, where its code or its agent-facing text does not show it, is
-recorded beside that code or that text; and what is outstanding is recorded, and so is the
-evidence that would flip a recorded decision. The reason of a choice that a developer could not
-derive again is recorded in the message of its commit in any case. A later session can then tell
-what it may change, and what a change costs, without deriving again an argument it could not
-derive cheaply, or reversing a decision blind.
+In a target project, the documentation records what was decided and why, and of it only each
+statement a developer will need in later work: each decision the project records in an entry of its
+own carries its intent, its argument, and the alternatives that lost, with why they lost; the
+reason of any other decision, where its code or its agent-facing text does not show it, is recorded
+beside that code or that text; and what is outstanding is recorded, and so is the evidence that
+would flip a recorded decision. A later session can then tell what it may change, and what a change
+costs, without reversing a decision blind.
 
-## A target project writes for its developers only what they will need and could not derive again `##only-what-a-developer-needs-is-written`
+## A target project writes for its developers only what they need `##only-what-a-developer-needs-is-written`
 
-In a target project, a statement written for its developers, in its documentation, in a comment of
-its code or in its agent-facing text, is written only where a developer will need it in later work
-and could not derive it again from the project's files at a lower cost than reading it. The reason
-for a choice is written there only where, besides, a developer is likely to reverse that choice, on
-purpose or without knowing it. A reason that fails any of these, such as the cost of renaming a
-command its users type, where nothing but that cost argues for the name, or the reason for a choice
-nobody is likely to reverse, is written in none
-of these texts; the message of the commit that made the choice may still carry it. A statement no
-developer needs any longer leaves, and its removal reverses nothing. A text written for the
-project's users is not one of these texts, even where a developer reads it too. Each statement
-written costs every session that reads it, and is one more to keep true when the project changes.
+In a target project, the texts written for its developers, its documentation, the comments of its
+code and its agent-facing text, hold only what a developer needs in later work. Each statement
+written costs every session that reads it, and is one more to keep true when the project changes;
+a reason that only an unlikely reversal needs can be derived again, or read in the commit that made
+the choice, by the session that reverses. A statement no developer needs any longer leaves, and its
+removal reverses nothing. The message of a commit is not one of these texts, and neither is a text
+written for the project's users, even where a developer reads it too.
 
 ## A target project states each statement once for each of its developers `##each-statement-once-for-each-reader`
 
