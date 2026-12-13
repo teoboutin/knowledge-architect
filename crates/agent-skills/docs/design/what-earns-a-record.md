@@ -12,7 +12,10 @@ three tests what a target project writes for its developers, and from
 could derive again in its commit message in any case. The deletion of a statement that fails, in
 place of its update, serves the first goal's sentence that a statement no developer needs any longer
 leaves, and that its removal reverses nothing: an update keeps it, so only a recurring sweep would
-remove it.
+remove it. Such a deletion is outside `goal@agents-work-without-drift`, under which a reason recorded
+beside code changes only by a change that reverses it on purpose: its "changes" is read as a change
+of the decision the reason argues, and a deletion that reverses no decision changes none, the owner
+choosing among the readings the goal's words permit.
 
 Among its cases of what cannot be derived again, evidence that cost work to obtain is read by
 `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`, and a fact the owner reported
