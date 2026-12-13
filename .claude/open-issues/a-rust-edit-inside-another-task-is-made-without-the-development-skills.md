@@ -29,6 +29,11 @@ The instruction and its two deliveries, both read at the session's start:
   use, together with `skill@knowledge-architect-development`, ... before starting or iterating on
   any change to this repository's Rust source".
 
+The root's bullet restates the primer's entry for `skill@knowledge-architect-development` in
+`primer@installed-skills`, which `design@agent-skills@project-text-restates-no-installed-instruction`
+excludes from a text of the project's own. It stays while this entry is open, since removing a
+delivery decides this entry's question; the delivery this entry's discussion picks settles it.
+
 The instances, from this repository's retrospective files, five project files and one workflow
 file:
 
