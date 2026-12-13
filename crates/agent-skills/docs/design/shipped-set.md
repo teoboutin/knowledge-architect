@@ -72,7 +72,7 @@ undoes it, and the text shipped then differs in every project that installs it.
 
 - `design@check@generated-text-compared-without-line-endings`
 
-### A block that the texts of two separate activities apply whole, whatever its length, is one file the build copies into each of them `##shared-text-fragment`
+### A block that the texts of two separate activities apply whole, whatever its length, is one file the build copies into each of them but where one piece of work loads two of them `##shared-text-fragment`
 
 A block of instructions, information or knowledge that the installed texts of two or more separate
 activities apply whole, whatever its length, is a file of `path@agent-skills@fragments/`. A skill
@@ -87,7 +87,11 @@ but the planning skill and the skill that carries bounded work for the first fra
 tripwire standard, the one exception
 `design@agent-skills@tripwire-admission-test` argues. `FRAGMENT_HOSTS` in
 `path@agent-skills@src/lib.rs` holds each fragment's hosts, which its tests read, and who decides
-them is `design@agent-skills@host-lists-are-the-session-s`.
+them is `design@agent-skills@host-lists-are-the-session-s`. Where one piece of work loads two
+hosts, as bounded work loads the decision-recording and the development skills, the copy states the
+block twice to that session, which `design@agent-skills@restatement-size-test` forbids: one host
+holds the fragment and the other points to it, and the existing pairs are the work of
+`issue@agent-skills@installed-text-restates-statements-another-text-of-the-same-work-states`.
 
 Two activities that need the same block can receive it written in each text, through a pointer to
 one home, as a file the build copies, a fragment or a snippet, or through a harness hook. Written

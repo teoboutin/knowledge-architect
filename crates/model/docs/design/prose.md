@@ -39,7 +39,7 @@ The design this decision did not keep: `rejected@model@hand-rolled-indentation-s
 prose, as `design@model@grammars-not-prefixes` requires, and `pulldown-cmark` reads those ranges as
 it reads a markdown file.
 
-The choice turns on two external tools' behaviour, which a session cannot derive from the project's files, a case of the record gate of `primer@record-gate`. The
+The choice turns on two external tools' behaviour, which a session cannot derive from the project's files, so its reason passes the record gate of `primer@record-gate`; whether a placement test then places it in a head is judged by `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis`. The
 nearest rival, `syn`, drops ordinary comments while lexing, as the prototype that
 `rejected@model@syn-rust-parser` records showed, so a reference in a `//` comment inside a function
 body would need a second pass over the raw text: two readers that each answer half of the question.

@@ -20,8 +20,8 @@ choosing among the readings the goal's words permit.
 Among its cases of what cannot be derived again, evidence that cost work to obtain is read by
 `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`, and a fact the owner reported
 is one since only the owner holds it, per `primer@question-authority`. Behind the gate, the placement tests of
-`design@agent-skills@a-head-is-owed-by-an-entry-test` place a decision, the doubt test of
-`design@agent-skills@losing-alternatives-filter` admits a design not kept besides the gate, and the
+`design@agent-skills@a-head-is-owed-by-an-entry-test` place a decision, the recording tests of
+`design@agent-skills@losing-alternatives-filter` read the gate for a design not kept, and the
 primer's knowledge table places every other statement.
 
 The gate lives in the primer. Every session that changes the project writes statements for its
@@ -271,8 +271,8 @@ derive an argument again: an alternative refuted by reasoning is derived again i
 proposal costs, and one refuted by evidence is not, so the first case is argued by derivation, and
 the doubt test by the reopening it makes likely. A design refuted by evidence earns its entry even where the head that
 kept the other shape cites the evidence, since the entry is where a reader about to propose that
-design meets it. The list of evidence is open: what decides is the work it would cost to obtain the
-evidence again, which `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again` defines. Recording every losing thread of every discussion would grow the `rejected` homes
+design meets it. What counts as evidence is the work it would cost to obtain it again, which
+`design@agent-skills@evidence-that-cost-work-cannot-be-derived-again` defines. Recording every losing thread of every discussion would grow the `rejected` homes
 by proposals nobody would raise again, and a reader proposing an alternative would have to search
 through them to find the few whose refutation cannot be derived again in one round.
 
@@ -292,7 +292,7 @@ records every rival name of a command, a crate or a kind.
 
 The design this decision did not keep: `rejected@agent-skills@every-losing-thread-recorded`.
 
-### A head whose reason fails the record gate or that passes no placement test, and a `rejected` entry that passes neither the gate nor the doubt test, are removed by the session and reported, but one that carries the owner's ranking, or a report of the owner other than of real use, or whose only question is its doubt, which the owner rules `##session-removes-an-entry-that-fails-its-tests`
+### A head whose reason fails the record gate or that passes no placement test, and a `rejected` entry that passes neither recording test, are removed by the session and reported, but one that carries the owner's ranking, or a report of the owner other than of real use, or whose only question is its doubt, which the owner rules `##session-removes-an-entry-that-fails-its-tests`
 
 Any session that judges a head or a `rejected` entry against the tests of
 `design@agent-skills@a-head-is-owed-by-an-entry-test` or of
