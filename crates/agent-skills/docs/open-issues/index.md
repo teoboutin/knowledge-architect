@@ -101,7 +101,7 @@
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
 | todo | [A design-record audit could prune by the record gate before it reads wording](an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
-| todo | [The 74 entries the second judging pass sent to the owner are not yet judged again under the record gate](entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking.md) |
+| todo | [The 74 entries the second judging pass sent to the owner are not yet judged again under the record gate](entries-sent-to-the-owner-await-the-record-gate.md) |
 | todo | [Only the design, setup and review skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
 | todo | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |
 | todo | [Improving performance has no installed activity, nor a benchmark procedure](improving-performance-has-no-activity.md) |

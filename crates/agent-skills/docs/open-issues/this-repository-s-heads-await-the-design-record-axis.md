@@ -157,7 +157,7 @@ once under the first wording of the tests and once under their repairs, after a 
 `**Relies on:**` lists. Its lessons are in
 `issue@agent-skills@an-audit-prunes-by-the-entry-tests-before-it-reads-wording`. The entries it left
 for a further reading are listed by
-`issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking` and
+`issue@agent-skills@entries-sent-to-the-owner-await-the-record-gate` and
 `issue@agent-skills@test-2-counts-restatements-not-yet-judged`, and the reasons it moved into code by
 `issue@agent-skills@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate`.
 

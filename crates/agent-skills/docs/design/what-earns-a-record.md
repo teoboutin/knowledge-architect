@@ -379,7 +379,7 @@ the session weighs it as evidence and removes an entry that carries only such a 
 exception is the removal's alone: an edit that would relax or turn such a report in a head stays the
 owner's, per `design@agent-skills@existing-heads-on-touch`. The rival, one rule that sends a report
 and a ranking alike to the owner, left the entries that carry one unjudged at every pass, as
-`issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking` lists.
+`issue@agent-skills@entries-sent-to-the-owner-await-the-record-gate` lists.
 
 The nearest rival keeps every such removal on the owner's list. Both shapes meet
 `goal@the-owner-decides`, under which each decision of the agents reaches the owner, who can

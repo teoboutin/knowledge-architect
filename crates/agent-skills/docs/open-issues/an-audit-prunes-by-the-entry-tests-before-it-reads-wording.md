@@ -50,7 +50,7 @@ Its measures and its setbacks, read from its commits:
   premise of its entry's argument", which added 262 items to 206 entries.
 - **One rule sent an owner's report and an owner's ranking alike to the owner**: 74 entries went to
   the owner, now judged again under
-  `issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking`; 46 entries kept
+  `issue@agent-skills@entries-sent-to-the-owner-await-the-record-gate`; 46 entries kept
   by one judge on a restatement as a second site, under
   `issue@agent-skills@test-2-counts-restatements-not-yet-judged`.
 - **Judges weighed a removal as permanent** until the rules said that the history keeps the entry.
