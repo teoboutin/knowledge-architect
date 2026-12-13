@@ -564,7 +564,7 @@ session lacks without it being any way to tell the owner that it read a goal.
 - `design@agent-skills@decisions-reported-to-the-owner`
 - `design@agent-skills@goal-one-meaning-any-breadth`
 
-### Each rule on design heads has one home, a fragment cut to the act that applies it and hosted by every text whose act applies it, and the primer hosts only the reading of a head `##one-home-for-head-rules`
+### Each rule on design heads has one home, a fragment cut to the act that applies it and hosted by every text whose act applies it but where one piece of work loads two of its hosts, and the primer hosts only the reading of a head `##one-home-for-head-rules`
 
 The rules on design heads are fragments, per `design@agent-skills@shared-text-fragment`, each cut to
 the act that applies it, and `FRAGMENT_HOSTS` in `path@agent-skills@src/lib.rs` holds the host
@@ -657,6 +657,7 @@ development skills.
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@primer-limit`
 - `design@agent-skills@context-cost-of-agent-text`
+- `design@agent-skills@restatement-size-test`
 
 ### A statement is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer `##restatement-size-test`
 
@@ -673,7 +674,7 @@ The reader scope derives from `goal@each-statement-once-for-each-reader`: two te
 project's developers, which reach the same developer in the same work, do not both state a
 statement; one states it, the other at most points to it. A text written for the project's users is
 no such text, so the rule binds none. The one-sentence restatement stays for a home that does not
-reach the session at its act: the rival, a directive restated wherever it is delivered, gives the
+reach the session in that work: the rival, a directive restated wherever it is delivered, gives the
 partial copies that `design@agent-skills@one-home-for-head-rules` measures, and a partial copy
 drifts, its reader taking it for the whole. That rival's own reason, that a reader who cannot reach
 a statement at the moment of acting is not served by a pointer, stays answered for one sentence, and
@@ -723,8 +724,8 @@ than the statement delivered at its act, the target read and the risk that the s
 memory instead, so the rule counts the sessions that load a text, not its length.
 
 It lives in the primer alone. Every session that writes into the project weighs where a statement
-goes, both misattributions of the session that wrote the first rule having been made with the
-agent-configuration skill unloaded, so the primer reaches the sessions that apply it; a copy in the
+goes, often with the agent-configuration skill unloaded, so the primer reaches the sessions that
+apply it; a copy in the
 texts that host the admission standard would state it twice to a session that loads one of them,
 which the goal above forbids. The rival that keeps it in this repository's root `CLAUDE.md` loses
 because every project that installs the workflow weighs where its text goes, and

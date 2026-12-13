@@ -346,8 +346,8 @@ writes this line.
 ## Guarding `design@agent-skills@session-removes-an-entry-that-fails-its-tests`: a session reads the tests right when it removes an entry with no word of the owner `##removal-restored-by-a-later-change`
 
 The decision rests on the premise that a session reads the record gate, the placement tests and
-the doubt test right when it removes a head that fails the gate or passes no placement test, or a
-`rejected` entry that passes neither the gate nor the doubt test, with no word of the owner before
+the recording tests right when it removes a head that fails the gate or passes no placement test, or a
+`rejected` entry that passes neither recording test, with no word of the owner before
 the removal and only the report after it.
 
 **Fires when:** a commit on the main branch restores a head or a `rejected` entry that a session
