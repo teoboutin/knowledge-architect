@@ -98,7 +98,7 @@
 | todo | [No saved workflow runs the review before a merge, which the owner takes in](a-saved-workflow-runs-the-review-before-a-merge.md) |
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
-| todo | [A design-record audit could prune by the entry tests before it reads wording](an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md) |
+| todo | [A design-record audit could prune by the record gate before it reads wording](an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
 | todo | [The 74 entries the second judging pass sent to the owner are not yet judged again under the record gate](entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking.md) |
 | todo | [Only the design, setup and review skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
@@ -121,5 +121,5 @@
 | todo | [The design skill's duty to bring back a material finding has no design head](the-material-finding-duty-has-no-head.md) |
 | todo | [The setup asks no question on the actions a project reserves to its owner, so a project states none until a session stops short](the-setup-asks-no-action-the-project-reserves-to-its-owner.md) |
 | todo | [The workflow shapes no branch's work for a person's review](the-workflow-shapes-no-branch-s-work-for-review.md) |
-| todo | [This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, every head under entry test 1 as it now reads, and the `rejected` entries an interface admitted](this-repository-s-heads-await-the-design-record-axis.md) |
+| todo | [This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and every head and `rejected` entry under the record gate](this-repository-s-heads-await-the-design-record-axis.md) |
 | todo | [What a project audit puts on the owner's list, narrowed to the closed list, on one branch](what-the-audit-sends-the-owner-on-one-branch.md) |
