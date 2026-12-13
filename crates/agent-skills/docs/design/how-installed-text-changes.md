@@ -268,9 +268,15 @@ to go stale with no work in the project. Whose act counts: an agent that maintai
 a statement for the maintainer alone passes the record gate and is kept concise, at most one sentence, so that it takes little
 room in the text other agents read; and in the installed text it is a `%%` line, per
 `design@agent-skills@shipped-text-line-comments`, since no installing project maintains the
-installed text. The primer and the root `CLAUDE.md` that imports it count as one text, since the
-two are loaded together; the primer's copy stays over the root's, which no goal ranks: the owner's
-ranking. The test's reach strips what is not fully necessary, at the price of some variation
+installed text. Texts loaded together at the same moment count as one text, since a second copy
+there is read in the same reading, an instruction's as much as a piece of information's, so the
+delivery of an instruction at its act, which `design@agent-skills@restatement-size-test` admits,
+gains nothing there: the primer and the root `CLAUDE.md` that imports it, and a skill of the project
+with the installed skill it adds to, which `primer@installed-skills` has a session load together.
+The primer's copy stays over the root's, which no goal ranks: the owner's ranking; the installed
+skill's copy stays over the project skill's, since the project edits no installed text. Two texts
+one piece of work loads at separate moments, as bounded work loads the skills of its groups, are
+not one text. The test's reach strips what is not fully necessary, at the price of some variation
 between its readers: a statement one reader passes is met by a later pass.
 
 The nearest rival, a narrower test under which a second reason, a duplicate inside one text, a

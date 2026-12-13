@@ -43,7 +43,7 @@ question raised by an agent's report, or a default awaiting the owner, is carrie
 where the session records what it holds as settled.
 
 Re-entry point: a design discussion under `skill@knowledge-architect-design` on where the
-instruction is delivered, raised by the next change to the text that delivers it, or earlier on the
+instruction is delivered, raised by the next change to the section that delivers it, or earlier on the
 owner's word.
 
 Source: the answers on caught slips of the files above, routed here, in place of

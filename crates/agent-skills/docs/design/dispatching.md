@@ -50,8 +50,11 @@ The standing argument:
   loads at that moment, per `design@agent-skills@primer-limit`. The rival, the rule stated in each
   activity's skill, restates it in each and reaches only the sessions that load it. The primer can
   dilute in a long session, per `rejected@agent-skills@head-rules-whole-in-primer`; implementation
-  starts at a known point, which points to the section, a pointer and no restatement, since the
-  primer reaches the session in every work, per `design@agent-skills@restatement-size-test`. Claude Code 2.1.321, measured once, gives a
+  starts at a known point, which points to the section, a pointer and no copy: the rule is an
+  instruction, which `design@agent-skills@restatement-size-test` lets reach each text loaded at its
+  act, and a delivery moves only where a lapse recurs at one point of delivery, per
+  `skill@knowledge-architect-agent-configuration@admission-standard`, of which no instance is
+  recorded at that point. Claude Code 2.1.321, measured once, gives a
   general-purpose subagent the `Agent` tool, and the primer reaches the nested agent it dispatches,
   so the section binds an agent that dispatches in turn. The probe that takes each again: one
   general-purpose agent asked to list its tools and to dispatch one nested agent that quotes a

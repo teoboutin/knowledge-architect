@@ -124,8 +124,8 @@ complete output under `path@knowledge-architect@target/gates/`, and prints one v
 gate plus a distilled extract per failure; when the extract is not enough, the named log holds
 every byte, per `design@gates@distill-over-full-logs`.
 
-**Do not filter the tool's output through pipes.** A hand-built filter pipeline hides lines,
-and loses the exit code in a shell without `pipefail`. `cargo x gates` refuses a pipe on stdout for that reason, outside GitHub
+**Do not filter the tool's output through pipes**, for the reason `primer@checker-model` gives of
+a checker's verdict. `cargo x gates` refuses a pipe on stdout for that reason, outside GitHub
 Actions, per `design@gates@gates-refuse-a-pipe`. When the text is wanted, redirect it to a
 file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows: the gate `clean` counts
 any other file no ignore rule covers, per `design@gates@the-clean-gate`.

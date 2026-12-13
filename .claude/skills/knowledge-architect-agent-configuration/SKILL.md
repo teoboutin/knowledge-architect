@@ -44,9 +44,11 @@ unit is a sentence, or a clause when only part of a sentence fails.
   worked".
 - **A duplicate inside one text fails while its twin stays.** A text is read whole once it is
   loaded, so a second statement of the same act adds none. The finding names the copy that stays:
-  the one in the section whose subject it is. The primer and the root `CLAUDE.md` that imports it
-  are one text, since both are loaded together, and the primer's copy is the one that stays. Across
-  other texts, `primer@where-knowledge-goes` decides.
+  the one in the section whose subject it is. Texts loaded together at the same moment are one
+  text, so a second copy there is read in the same reading, whether it states an instruction or
+  information: the primer and the root `CLAUDE.md` that imports it, where the primer's copy stays,
+  and a skill of the project with the installed skill it adds to, where the installed skill's copy
+  stays. Across other texts, `primer@where-knowledge-goes` decides.
 - **A lead, a transition or an emphasis** fails when the statements it introduces or stresses
   already carry every act. A heading is structure, not a statement.
 - **A remark about the text itself** fails unless it tells a reader where to look or what to edit:
@@ -293,6 +295,13 @@ reaches a session**.
 **The primer is an extension of the root `CLAUDE.md`**, which imports it: the part every adopting
 project's root would say alike. The root `CLAUDE.md` never restates an instruction of the primer; it holds what is the project's own, and a statement it shares with the
 primer is a duplicate inside one text, which the need test deletes.
+
+**A text of the project's own never restates an installed instruction, not even in one sentence
+with its pointer: it points to the installed section.** The install copies a fragment into
+installed texts alone, so a copy in the project's root `CLAUDE.md`, a scoped `CLAUDE.md`, or a
+skill, an agent or a saved workflow of its own is written by hand, and drifts from the installed
+text at the next version the project installs. **A scoped `CLAUDE.md` restates no information
+either, not even in one sentence**: it points to the home of what its Component's work needs.
 
 #### Dispatching between them
 

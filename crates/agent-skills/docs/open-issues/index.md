@@ -82,7 +82,7 @@
 | question | [A slice audit's work may stay above half the bound of `worklist` once the milestone holds only what crosses slices](a-slice-audit-s-work-may-stay-above-half-the-worklist-bound.md) |
 | question | [An issue on a split of code that bounded work changes is met at its re-entry point and weighed by no work](a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md) |
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
-| question | [After a version upgrade, nothing re-reads a project's restatements of installed directives, a project skill whose activity an installed skill now covers, or the session's own copy of the new text, nor the agent types it adds](an-upgrade-re-reads-no-root-restatement.md) |
+| question | [After a version upgrade, nothing re-reads a project skill whose activity an installed skill now covers, or the session's own copy of the new text, nor the agent types it adds](an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md) |
 | question | [Test 2 keeps entries whose second site is a restatement no one has judged justified](test-2-counts-restatements-not-yet-judged.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [The bounded path's rule on a reply that brings an argument carries no recorded reason, and its premortem trigger's four kinds are not argued as a closed set](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
@@ -106,7 +106,7 @@
 | todo | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |
 | todo | [Improving performance has no installed activity, nor a benchmark procedure](improving-performance-has-no-activity.md) |
 | todo | [Installed instructions assume pull requests and continuous integration](installed-text-assumes-pull-requests-and-ci.md) |
-| todo | [The installed text states some statements in two texts that reach one session in the same work](installed-text-restates-statements-another-text-of-the-same-work-states.md) |
+| todo | [The installed text states some pieces of information in two texts that reach one session in the same work](installed-text-restates-statements-another-text-of-the-same-work-states.md) |
 | todo | [No check compares an audit pass's count of severe violations left with the previous pass's](no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s.md) |
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |
 | todo | [No installed procedure says how a survey of prior art runs, which the owner takes in](no-installed-procedure-runs-a-survey-of-prior-art.md) |
@@ -114,7 +114,7 @@
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
 | todo | [The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate](reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md) |
-| todo | [This repository's scoped `CLAUDE.md` files restate design heads that the same work loads](scoped-claude-files-restate-design-heads.md) |
+| todo | [This repository's scoped `CLAUDE.md` files restate design heads and installed instructions](scoped-claude-files-restate-design-heads.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |

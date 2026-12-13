@@ -58,3 +58,15 @@ there may not reach the agent working on the code, against
 
 The owner opens the design session they announced, with the investigation's report, or the configuration for several agent providers is designed: that work
 already decides which file holds what, per `issue@check@configuration-for-several-agent-providers`.
+
+### Leads
+
+- What a scoped `CLAUDE.md` holds: the owner proposed, in the design discussion of
+  `design@agent-skills@project-text-restates-no-installed-instruction`, that it hold pointers to
+  information about the project, for the most part, and the instructions that apply only in the
+  Component it governs, if any. Only the two prohibitions of that head were written; the owner asked
+  that the rest be examined again here.
+- The owner reported, in the same discussion, a suspicion that the harness now delivers scoped
+  `CLAUDE.md` files better than the investigation found: they appear to load automatically more
+  often. Not established; the session that takes this issue up measures it before relying on the
+  investigation's finding.
