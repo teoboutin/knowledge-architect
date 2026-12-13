@@ -36,10 +36,17 @@
   gate by one of its recording tests, the doubt test among them; one no head cites any longer is deleted, its reason no longer moved beside
   an instruction. The session removes an entry that carries only the owner's report of a failure
   seen in real use; the owner still rules one that carries the owner's ranking. The primer's
-  restatement rule binds only texts written for the project's developers: a statement is not
-  restated in a text that reaches a session in the same work as its home, and the primer reaches
-  every session; a rule applied at one activity's moment has its home in that activity's skill. The
-  rule on a text's size cost counts every statement a session loads, and is in the primer alone.
+  restatement rule binds only texts written for the project's developers, and only the information
+  they state: a piece of information is not restated in a text that reaches a session in the same
+  work as its home, and the primer reaches every session; an instruction, with its reason and the
+  definitions of the terms it uses, may be delivered in each text loaded at the act it governs; a
+  rule applied at one activity's moment has its home in that activity's skill. A text of the
+  project's own, its root `CLAUDE.md`, a scoped `CLAUDE.md`, or a skill, an agent or a saved
+  workflow of its own, restates no installed instruction, not even in one sentence with its
+  pointer, and a scoped `CLAUDE.md` restates no information. The need test of agent-facing text
+  counts a skill of the project and the installed skill it adds to as one text, as it counts the
+  primer and the root `CLAUDE.md`. The rule on a text's size cost counts every statement a session
+  loads, and is in the primer alone.
   The reviewers of agent-facing text, of routing, of decision records and of code shape, and the
   design-record auditor, apply the gate to the statements of their axis. The checker's finding on a
   `rejected` entry no head cites names its deletion as the third repair. Every recorded head, every

@@ -1,33 +1,39 @@
 ---
 kind: todo
 ---
-# The installed text states some statements in two texts that reach one session in the same work
+# The installed text states some pieces of information in two texts that reach one session in the same work
 
 ## Summary
 
-`design@agent-skills@rule-home-at-its-act` and `design@agent-skills@restatement-size-test` admit no
-statement in two texts that reach a session in the same work, the primer among them, which reaches
-every session. The installed text holds such pairs, which an edit converts one by one; no pass has
-listed them.
+`design@agent-skills@restatement-size-test` admits no piece of information in two texts that reach
+a session in the same work, the primer among them, which reaches every session, and
+`design@agent-skills@rule-home-at-its-act` keeps out of the primer a rule only one activity applies.
+The installed text holds such pairs, which an edit converts one by one; no pass has listed them. An
+instruction delivered in each text loaded at its act, with its reason and the definitions of the
+terms it uses, is no such pair.
 
 ## Details
 
 ### What
 
-Three kinds, each to list over `path@agent-skills@content/` and `path@agent-skills@fragments/`:
+Four kinds, each to list over `path@agent-skills@content/` and `path@agent-skills@fragments/`:
 
 - a rule the primer states whole that only one activity applies, whose home moves to that
   activity's skill, the primer pointing to it;
-- a skill or an agent that restates a statement of the primer, which reaches every session;
-- a fragment hosted by two texts that one piece of work loads, such as the entry tests hosted by the
-  decision-recording, planning and development skills, which bounded work loads together; and the
-  entries of `primer@coined-terms` that restate a definition their skill holds, per
-  `design@agent-skills@term-defined-by-the-text-that-coins-it`.
+- a skill or an agent that restates a piece of information the primer states, the primer reaching
+  every session;
+- an entry of `primer@coined-terms` that restates a definition its skill holds, per
+  `design@agent-skills@term-defined-by-the-text-that-coins-it`;
+- a fragment that holds information alone, which no instruction of its hosts uses, hosted by two
+  texts one piece of work loads, which `design@agent-skills@shared-text-fragment` gives one host
+  there.
 
 ### Why it matters
 
-A statement read twice in one work costs each session its second reading, and two copies to keep
-true, against `goal@each-statement-once-for-each-reader`.
+A piece of information read twice in one work costs each session its second reading, and two copies
+to keep true, against `goal@each-statement-once-for-each-reader`; a rule of one activity in the
+primer costs every session that never meets its act, per
+`design@agent-skills@context-cost-of-agent-text`.
 
 ### What would close it
 

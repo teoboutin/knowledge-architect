@@ -132,7 +132,10 @@ fragment for the whole standard loses to the host rule: a planning session, and 
 bounded work, would load the second fragment, the rules on a recorded tripwire and its entry's shape
 and horizon, which their act of admitting a criterion does not apply. The rival that has the skill
 carrying bounded work judge the causes itself, hosting both fragments, loads the second fragment
-twice into a bounded session, whose decision-recording group holds the section that hosts both. A
+into every bounded session from its convergence, where its act comes at the end of the work, at
+which the decision-recording group reads again the section that hosts both: the copy brings the
+fragment no nearer to that act, and costs each bounded session its words, per
+`design@agent-skills@context-cost-of-agent-text`. A
 text that judges a cause hosting the first fragment alone leaves it without the
 rules on a doubt and on a slip that its judgement applies.
 

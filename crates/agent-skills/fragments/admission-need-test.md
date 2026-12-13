@@ -17,9 +17,11 @@ unit is a sentence, or a clause when only part of a sentence fails.
   worked".
 - **A duplicate inside one text fails while its twin stays.** A text is read whole once it is
   loaded, so a second statement of the same act adds none. The finding names the copy that stays:
-  the one in the section whose subject it is. The primer and the root `CLAUDE.md` that imports it
-  are one text, since both are loaded together, and the primer's copy is the one that stays. Across
-  other texts, `primer@where-knowledge-goes` decides.
+  the one in the section whose subject it is. Texts loaded together at the same moment are one
+  text, so a second copy there is read in the same reading, whether it states an instruction or
+  information: the primer and the root `CLAUDE.md` that imports it, where the primer's copy stays,
+  and a skill of the project with the installed skill it adds to, where the installed skill's copy
+  stays. Across other texts, `primer@where-knowledge-goes` decides.
 - **A lead, a transition or an emphasis** fails when the statements it introduces or stresses
   already carry every act. A heading is structure, not a statement.
 - **A remark about the text itself** fails unless it tells a reader where to look or what to edit:

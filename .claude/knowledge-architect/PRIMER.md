@@ -448,18 +448,24 @@ users, even where a developer reads it too.
 
 **Every durable decision has exactly one home.** A second mention of a decision is a reference to
 it, never a copy, because a copy starts drifting the moment it is written.
-**A statement is not restated in a text that reaches a session in the same work as its home**,
-which states it once for that session: there it is only pointed to. A text reaches a session in a
-piece of work when the work loads it, or requires the session to read it; the primer reaches every
-session. A text written for the project's users is not bound by this rule, even where a developer
-reads it too. **A rule applied at the moment of one activity has its home in that activity's skill**,
-and the primer points to it; the primer is the home of the rules every session applies. Where the
-home does not reach the session in that work, the statement is delivered there by a
+**A piece of information is not restated in a text that reaches a session in the same work as its
+home**, which states it once for that session: there it is only pointed to. A text reaches a
+session in a piece of work when the work loads it, or requires the session to read it; the primer
+reaches every session. A text written for the project's users is not bound by this rule, even where
+a developer reads it too. **An instruction**, a sentence that tells an agent to do or not to do an
+act at a moment, with its stated reason and the definitions of the terms it uses, **may be delivered
+in each text loaded at the act it governs**, since it serves its reader read right before that act;
+information is every other statement, such as what the project holds. **A rule applied at the moment
+of one activity has its home in that activity's skill**, and the primer points to it: the primer is
+the home of the rules every session applies, since each statement it holds costs every session.
+Where the home does not reach the session in that work, the statement is delivered there by a
 pointer to its home, with an instruction to read the home whole at that moment, or by one sentence
-of it restated with its pointer beside it, where that sentence is what the act needs; where the two
-disagree, the restatement is the defect. More than one sentence of it is never restated: a partial
-copy drifts, and its reader takes it for the whole. A whole text that the workflow's own build
-copies from one file into several installed texts cannot drift from that file. For installed text,
+of it restated with its pointer beside it, where that sentence is what the act needs, but an
+installed instruction in a text of the project's own, which
+`skill@knowledge-architect-agent-configuration@where-text-goes` excludes; where the two disagree,
+the restatement is the defect. More than one sentence of it is never restated: a partial copy
+drifts, and its reader takes it for the whole. A whole text that the workflow's own build copies
+from one file into several installed texts cannot drift from that file. For installed text,
 the home a pointer names is installed text, a skill's section or the primer's, since installed text
 cites no entry of the project. An existing restatement is removed or converted when a change edits
 what it says; re-pointing a reference in it does not count.

@@ -48,10 +48,11 @@ primer's knowledge table places every other statement.
 
 The gate lives in the primer. Every session that changes the project writes statements for its
 developers, many under no skill that would host the gate, such as an issue entry or a `README.md`
-written for developers; and one piece of work loads the skills of several activities, as bounded
-work loads the decision-recording and the development skills, so a fragment hosted by each would
-state it twice to that session, which `goal@each-statement-once-for-each-reader` forbids for two
-texts that reach the same developer in the same work. The primer is read at a session's start and
+written for developers. A fragment hosted by each skill whose act applies the gate, which
+`goal@each-statement-once-for-each-reader` admits for an instruction, is not made: those skills are
+loaded in sessions the primer already reaches, and a delivery moves only where a lapse recurs at one
+point of delivery, per `skill@knowledge-architect-agent-configuration@admission-standard`, of which
+no instance is recorded for the gate. The primer is read at a session's start and
 can dilute in a long one, the mechanism `rejected@agent-skills@head-rules-whole-in-primer` records in
 real use; the cost is accepted, since the texts of the acts that apply the gate most, the entry
 tests, the partition step, the need test and the comment species, point to it at their act, and the

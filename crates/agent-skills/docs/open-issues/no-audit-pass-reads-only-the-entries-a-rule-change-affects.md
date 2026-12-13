@@ -49,6 +49,14 @@ The fifth instance: the record gate of `design@agent-skills@record-gate`, which 
 entry and to every statement of agent-facing text, so a pass narrowed to the entries it affects
 would select every one.
 
+The sixth instance: a text of the project's own that restates no installed instruction, not even in
+one sentence, per `design@agent-skills@project-text-restates-no-installed-instruction`. Its
+Migration entry names "The agentic-workflow axis", the whole pass: a sentence of a project's text
+that restates an installed instruction is found only by reading each project text against the
+installed text, the axis's own work, so a narrowed pass would select its whole corpus; the scoped
+`CLAUDE.md` files the same head binds are outside that corpus, per
+`design@agent-skills@workflow-axis-corpus`, and no pass reads them.
+
 The suspected mechanism, in one sentence: an audit axis's method selects its corpus by the kind of
 entry, never by the rule a change touched, so a Migration entry can trigger only a whole axis.
 
