@@ -37,9 +37,8 @@ unit is a sentence, or a clause when only part of a sentence fails.
   the record gate of `primer@record-gate`, and is at most one sentence; in installed text it is a comment of the workflow's source, removed by the
   build, since no installing project maintains the installed text.
 - **A reason** passes when it states the mechanism an instruction relies on or the failure it
-  prevents, even when the instruction has no exception, and passes the record gate: a developer
-  could not derive it again at a lower cost than reading it, and is likely to reverse the
-  instruction; otherwise it is in the message of the commit that wrote the instruction. A second reason for the same instruction
+  prevents, even when the instruction has no exception, and passes the record gate of
+  `primer@record-gate`. A second reason for the same instruction
   passes only when it names another mechanism or failure. A sentence that narrates where an
   instruction came from or how it turned out fails: "learned by getting them wrong", "and it
   worked".
@@ -70,8 +69,8 @@ minimal.
 | the failing statement | outcome |
 | --- | --- |
 | it carries no instruction: narration, a remark about the text, outside state no act uses, a duplicate whose twin stays, a lead or an emphasis whose statements carry every act | deleted in the branch: by the session, which applies an audit's outcomes, or as a review's repair |
-| it is maintainer-only, in installed text | moved to a comment of the workflow's source |
-| it is maintainer-only, in a project's own text, and longer than one sentence | cut to one sentence |
+| it is maintainer-only, in installed text | moved to a comment of the workflow's source where it passes the record gate, and deleted otherwise |
+| it is maintainer-only, in a project's own text | cut to one sentence where it passes the record gate and is longer, and deleted where it fails the gate |
 | it is an instruction whose act no agent performs | a decision, since deleting it changes what agents are told, and whether its act is still wanted is the intent of whoever wrote it, which the project's record may not hold |
 | a suspect statement that passes | no finding; a suspect statement found false is a factual error |
 

@@ -102,7 +102,8 @@ fn plan(
             refusals.push(format!("commit {commit}: its new message is empty"));
         } else if message == object.message() {
             // Refused, not written as the file gives it: a run naming only such commits would make
-            // a backup ref and move the branch to the commit it is already on, and one naming
+            // a backup ref and replay commits that change nothing, the branch moved to the commit it
+            // is on, or past a signed commit to a copy that lost its signature, and one naming
             // others beside them would hide that a message file was not the one meant, since the
             // caller names a commit to change its message.
             refusals.push(format!(

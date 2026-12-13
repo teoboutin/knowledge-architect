@@ -6,7 +6,7 @@
 %% "unstable", which says an item will become stable; "the public API", since "public" keeps Rust's
 %% meaning of visibility, which an internal crate's items keep, per
 %% `principle@integrated-test-through-public-api`; "supported", which suggests a support service;
-%% and "contract", which already names what a caller must respect. "Consumer interface" also covers commands, options, file formats and printed output.
+%% and "contract", which already names what a caller must respect. "Consumer interface" also covers what "API" does not: commands, options, manifest keys, file formats and the output a head names.
 The project's **consumer interface** is what its goals name an **intended consumer** for, such as a
 type or a signature that crosses the boundary of a separately built unit (a crate, a package, a
 library, a module others import), a file format, a document grammar or a command line that an

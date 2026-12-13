@@ -143,7 +143,7 @@ A decision whose reason passes the gate and neither placement test is written in
 comment at the code it explains**, or beside the one instruction that states it. The comment is
 read by every session that touches the code, which a head is only where the session finds it on the
 code's subject. A reason that fits in one comment at one site, about that site's own code, fails
-test 2. The commit message carries the argument in every case.
+test 2.
 
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
 How the project is arranged to reach its goals belongs here, each head that derives a constraint
@@ -558,18 +558,17 @@ question is whether **a shape lost to an argument**.
 | a shape rejected with nothing built in its place | judged by the tests below; the decision not to build it is a head of absence, "we do not do X", which entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits where no instruction states it, and which cites the entry |
 | a shape that lost while the question it answers stays open | the deliberation only, and the question is an issue under `skill@knowledge-architect-issue-tracking` |
 
-**A design earns an entry only in one of two cases:**
+**A design earns an entry only where it passes the record gate** of `primer@record-gate`, read
+for a design not kept, by one of two cases, the **recording tests**:
 
-1. **it passes the record gate** of `primer@record-gate`, read for a design not kept: a developer
-   is likely to propose it again, and could not derive again why it lost at a lower cost than
-   reading the entry, as where that reason rests on a reading of an external specification the
-   project implements, or on evidence that cost work to obtain, such as a measurement, a prototype,
-   a survey of other projects or a failure observed in real use;
+1. a developer is likely to propose it again, and could not derive again why it lost at a lower
+   cost than reading the entry;
 2. **the doubt test**: there is still some doubt that the design kept will achieve every goal of
-   the project.
+   the project, a doubt no developer derives from the files, which makes the design not kept one a
+   developer is likely to reopen.
 
 Proposing something again costs one discussion round, and that is healthy. What decides an entry by
-the gate is whether the refutation can be derived again inside that round.
+the first test is whether the refutation can be derived again inside that round.
 Reasoning derives again for free, so a design refuted by an argument any competent reader
 reconstructs needs no entry, whatever interface, contract or function it would change: the head
 that kept the other shape states the argument, and a feature not provided has its head of absence.
@@ -580,7 +579,7 @@ to propose again earns none, whatever refuted it.
 The doubt test gives future design sessions the designs that were not kept, so they can start from
 somewhere when the one kept proves insufficient.
 
-A design meeting none of those stays in the deliberation, where
+A design meeting neither stays in the deliberation, where
 `skill@knowledge-architect-decision-recording@three-homes` keeps it, and nowhere else.
 
 **Write the entry so that it cannot be read as the current design.** Name the design and the reason
@@ -626,7 +625,7 @@ somewhere and does not say where.
 **A rejected design that is reopened, chosen and implemented moves out of the home.** The home
 must not describe as rejected a design the project now has.
 
-**An entry also leaves when it passes neither the gate nor the doubt test**, removed by the
+**An entry also leaves when it passes neither recording test**, removed by the
 session, which lists each removal in its "Decided" section. The owner rules the removal of an entry
 that carries a ranking its text attributes to the owner, or a report of the owner other than a
 failure seen in real use, and of one where the only

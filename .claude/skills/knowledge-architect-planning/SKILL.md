@@ -429,7 +429,7 @@ A decision whose reason passes the gate and neither placement test is written in
 comment at the code it explains**, or beside the one instruction that states it. The comment is
 read by every session that touches the code, which a head is only where the session finds it on the
 code's subject. A reason that fits in one comment at one site, about that site's own code, fails
-test 2. The commit message carries the argument in every case.
+test 2.
 
 **A head carries the intent it serves, its shape and the standing argument, not implementation.**
 How the project is arranged to reach its goals belongs here, each head that derives a constraint

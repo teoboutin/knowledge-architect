@@ -113,9 +113,8 @@ instead.
 ## The predicates {{slug:record-predicates}}
 
 **Did a decision earn its document entry?** Judge it by the record gate of `primer@record-gate` and the placement tests of
-`agent@knowledge-architect-decision-record-reviewer@design-head-rules`. A decision
-whose reason passes the gate and no placement test belongs in an inline comment at the code, and one
-whose reason fails the gate in the commit message alone, which is not a lesser home.
+`agent@knowledge-architect-decision-record-reviewer@design-head-rules`; the commit message, where
+they send a reason, is not a lesser home.
 
 **The failure runs both ways, and the more likely one is a document accumulating implementation
 choices until nobody ranks it.** Check the direction the diff actually went before assuming which

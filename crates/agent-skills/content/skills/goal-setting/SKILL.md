@@ -28,9 +28,9 @@ word**: when the owner abandons it, or rules that it is no purpose, scope or ran
 
 ## The shape of a goal entry {{slug:goal-entry-shape}}
 
-%% The body has no length bound because a session that argues from a goal applies it whole, so its
-%% words cost that session nothing, while a goal pressed into few sentences packs its sets into long
-%% ones and reads two ways, per `design@agent-skills@goal-entry-shape`. It holds no fixed block of
+%% The body has no length bound because a session that argues from a goal applies it whole, so a
+%% word cut from it is one that session needed, while a goal pressed into few sentences packs its
+%% sets into long ones and reads two ways, per `design@agent-skills@goal-entry-shape`. It holds no fixed block of
 %% cases, per `design@agent-skills@a-goal-carries-an-example-only-for-its-direction`; that it holds
 %% no measure is rule 7 of the standard, stated once in this skill.
 A level-two heading stating the goal as a sentence, its slug at the end, then the body: what the

@@ -33,7 +33,8 @@ Its measures and its setbacks, read from its commits:
   116 `rejected` entries, in the commit "[all] The pruning removes the design heads and the
   `rejected` entries that fail every entry or recording test". The second pass read 1157 heads and
   `rejected` entries again: both passes found 25 failing every test, an agent briefed to refute each
-  removal refuted 3, and 19 were removed, in the commit "[all] The second pruning pass removes the
+  removal refuted 3, 3 more were held for the owner because their history showed the owner's ruling
+  or argument, and 19 were removed, in the commit "[all] The second pruning pass removes the
   design heads and the `rejected` entries that fail every entry or recording test as the repaired
   tests read them".
 - **The tests decided placement, not need.** A removed head's reason moved beside its code or its

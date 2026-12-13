@@ -57,7 +57,7 @@ A decision whose reason passes the gate and neither placement test is written in
 comment at the code it explains**, or beside the one instruction that states it. The comment is
 read by every session that touches the code, which a head is only where the session finds it on the
 code's subject. A reason that fits in one comment at one site, about that site's own code, fails
-test 2. The commit message carries the argument in every case.
+test 2.
 
 %% The purpose of the project is its goals home's, per the knowledge table of the primer; the
 %% former sentence, "What the project is for … belongs here", sent the owner's statement of a goal

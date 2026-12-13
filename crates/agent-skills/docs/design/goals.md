@@ -26,8 +26,8 @@ fixed block of cases, per `design@agent-skills@a-goal-carries-an-example-only-fo
 What it may state is the goal standard's, per `design@agent-skills@goal-standard-rules`. The body has
 no bound on its length, and names the members of a set in a list where it has several.
 
-A session that argues from a goal applies the goal whole, so the words it reads cost that session
-nothing, by the primer's rule on the size cost of agent-facing text; a goal pressed into few
+A session that argues from a goal applies the goal whole, so a word cut from it is one that session
+needed, and its reading is the cost the primer's rule on a text's size cost counts; a goal pressed into few
 sentences carries its sets in long ones, and long sentences read two ways, against the goal
 standard's rule of one direction. The standard needs more than four sentences to state what
 matters, and the bound probably makes one reading harder to keep; the owner reported being fairly

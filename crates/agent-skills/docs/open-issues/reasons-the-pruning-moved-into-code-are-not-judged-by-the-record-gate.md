@@ -23,6 +23,12 @@ Rust source files of the `check`, `cli`, `model`, `query` and `history` Componen
 `path@cli@Cargo.toml`, `%%` lines of installed skills, agents and fragments, the root `CLAUDE.md`,
 and principles.
 
+Leads from the review before the merge of the branch that opened this entry, which judged how
+faithfully the reasons moved: the comment at `--redact` in `path@cli@src/cli/transcript.rs` dropped
+why the residual leak is tolerable, that the repository's own address publishes it anyway; the `%%`
+line of the retrospective-intake skill on taking the project file dropped that it keeps the
+recurrence of a caught slip reaching this repository.
+
 ### Why it matters
 
 A moved reason that fails the gate costs every session that reads its file, and is one more

@@ -29,7 +29,8 @@ change, which for a decision a plan document carries is its harvest, per
   this change, so no commit holds two homes for one question.
 - **It earns durable text whatever the entry tests of
   `skill@knowledge-architect-decision-recording@what-earns-a-head` say.** The
-  incumbent's head now states something false, so the minimum is rewriting it, or replacing it by
+  incumbent's head now states something false, so the minimum is rewriting it, each statement the
+  rewrite keeps passing the record gate of `primer@record-gate` again, or replacing it by
   the successor's head where the successor goes to another Component; a rewrite keeps no statement
   whose premise the successor defeats, each kept statement argued again as a dependant's argument
   is. The entry tests

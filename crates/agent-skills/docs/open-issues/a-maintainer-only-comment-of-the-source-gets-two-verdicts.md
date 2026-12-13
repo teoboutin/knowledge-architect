@@ -17,12 +17,14 @@ comment of several sentences passes one rule and fails the other.
 The two rules, in the installed copy of the agent-configuration skill, whose source is
 `path@agent-skills@fragments/admission-need-test.md` for the first:
 
-- the need test, under "Whose act": "A statement whose only reader is the text's maintainer is at
-  most one sentence; in installed text it is a comment of the workflow's source, removed by the
-  build, since no installing project maintains the installed text."
+- the need test, under "Whose act": "A statement whose only reader is the text's maintainer passes
+  the record gate of `primer@record-gate`, and is at most one sentence; in installed text it is a
+  comment of the workflow's source, removed by the build, since no installing project maintains the
+  installed text."
 - the table "The outcomes of a need-test failure": "it is maintainer-only, in installed text | moved
-  to a comment of the workflow's source", beside "it is maintainer-only, in a project's own text,
-  and longer than one sentence | cut to one sentence".
+  to a comment of the workflow's source where it passes the record gate, and deleted otherwise",
+  beside "it is maintainer-only, in a project's own text | cut to one sentence where it passes the
+  record gate and is longer, and deleted where it fails the gate".
 
 Read one way, the cap of one sentence binds the source's comment too; read the other, the table
 gives installed text no cap, only the move, and keeps the cap for a project's own text.

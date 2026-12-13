@@ -90,7 +90,7 @@ milestone's first slice names them as that measurement's instances; no issue ent
 before this one:
 
 - `design@history@a-stale-base-shows-in-the-plan`, split in pull request 114: fails test 1, since
-  `design@history@history-output-shape` declares that output no contract; test 3 at best.
+  `design@history@history-output-shape` declares that output no contract; the gate's case of a tool's behaviour at best.
 - `design@history@no-reflog-entry-holds-a-backup-ref-s-commits`, split in pull request 114: test 2
   "at no site" at best.
 - `design@worktree-pool@clean-needs-no-owner-word`, split in pull request 108: a reading of a goal;
