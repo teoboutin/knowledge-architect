@@ -6,9 +6,10 @@ this way is `register@xtask@design`. The gates run through the published library
 
 ## Prints go through `say` and `complain`
 
-xtask writes its stdout through `knowledge_architect_gates::process::say`, never a bare
-`println!`. It writes its stderr through `complain`, never a bare `eprintln!`, as its `abort` does,
-per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+Outside the tests' stand-in `path@xtask@src/bin/fake_cargo.rs`, xtask writes its stdout through
+`knowledge_architect_gates::process::say`, never a bare `println!`. It writes its stderr through
+`complain`, never a bare `eprintln!`, as its `abort` does, per
+`design@knowledge-architect@stderr-written-with-its-error-ignored`.
 
 ## No test here may invoke the gates
 

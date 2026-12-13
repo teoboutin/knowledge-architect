@@ -8,6 +8,5 @@ Before classing a value of the transcripts' format, read
 
 Before writing to stdout, read the module comment of `path@transcript@src/output.rs`.
 
-The fixtures under `path@testing@tests/transcripts/` are read by the tests of the binary, in `path@testing@tests/transcript.rs` and
-`path@testing@tests/transcript_redact.rs`, per
-`design@testing@binary-tests-in-testing`.
+Before adding a test of the command's output, read `design@testing@binary-tests-in-testing`
+whole.
