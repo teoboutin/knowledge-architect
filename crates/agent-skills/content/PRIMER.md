@@ -467,7 +467,8 @@ users, even where a developer reads it too.
   fails, such as the cost of renaming a command its users type, where nothing but that cost argues
   for the name.
 - **The message of the commit that made a choice carries its reason** where a developer, without
-  what the change writes, could not tell it by reading the project's files, whether or not the
+  what the change writes beside its code or its agent-facing text, could not tell it by reading the
+  project's files, whether or not the
   reason passes the gate; a reason that fails the gate is written in no other text.
 - **Before a statement that no longer matches the project is updated, the gate is applied to it
   again**: one that fails is deleted, not updated, and its removal reverses nothing.
