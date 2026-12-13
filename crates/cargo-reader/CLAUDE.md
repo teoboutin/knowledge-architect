@@ -13,13 +13,3 @@ its own.
 
 **`path@cargo-reader@docs/grounding/` holds the readings of Cargo that the code relies on**, each
 read in the Cargo book or measured with the command it names.
-
-**Every failure is an `Err` carrying the reason, never an empty answer**, per
-`design@cargo-reader@failed-cargo-is-an-error`, and no default of Cargo's is applied to a field,
-per `design@cargo-reader@a-manifest-is-read-as-written`.
-
-**Every item public here is the library's interface**, per `design@knowledge-architect@api-facade`:
-`path@cargo-reader@src/lib.rs` re-exports each public item of a module, and
-`#![warn(unreachable_pub)]` makes any other a warning the clippy gate refuses. An item is made
-public because a tool that calls this library needs it, never for a test of this crate, as
-`check`'s facade is shaped, per `design@check@the-facade-publishes-what-a-consumer-needs`.

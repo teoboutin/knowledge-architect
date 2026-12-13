@@ -278,8 +278,7 @@ nearest rival, a `find` and `jq` pipeline written for the occasion, is code no t
 with global depth options reads 42 of the 963 files the reader reads, the subagent files missed, as
 the message of "[core] The line-type command of the transcript format head reads the subagent files
 too" measured on the owner's machine on 2026-10-31. The inventory is the maintenance tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`, and `path@transcript@CLAUDE.md` states the
-instruction.
+`design@xtask@a-local-task-is-the-maintenance-tool-s`.
 
 ### A text the harness cut before writing it is named in every header, with the file the harness names as holding it whole, which the reader does not read `##cut-text-reported`
 

@@ -4,9 +4,7 @@ Creates a project and adds a Component to one. What it is for is
 `design@knowledge-architect@create-crate`; what it does for a user is
 `path@create@README.md`; why it is shaped this way is `register@create@design`.
 
-**Every refusal comes before the first write**, per `design@create@init-asks-no-confirmation`: exit 2 promises an untouched tree,
-and after a write a failure is exit 1.
+**Every refusal comes before the first write**: exit 2 promises an untouched tree, and after a
+write a failure is exit 1.
 
-**A call into `check` goes through its facade**, per `design@check@the-facade-publishes-what-a-consumer-needs`.
-
-Its tests that run the binary are `path@cli@tests/init.rs`, since `CARGO_BIN_EXE_klarch` is set there alone.
+Before adding a test that runs the binary, read `design@testing@binary-tests-in-testing` whole.
