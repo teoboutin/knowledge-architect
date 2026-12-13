@@ -63,20 +63,17 @@ This repository's own rows, each refining or adding to the primer's, per
 | how a user can use a published crate, beyond the primer's README row | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` | the contract changes |
 | the description of a crate's library API | the crate-level documentation of its lib.rs, which docs.rs renders | its contract changes |
 | what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose interface a consumer meets the change through, per `design@knowledge-architect@entry-owning-component`, for a change of the consumer interface that `design@knowledge-architect@this-repository-s-consumer-interface` lists: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them | a released section's content never changes; its structure may, and the `Next release` section may change at any time, per `design@knowledge-architect@changelog-section-fixed-at-release` |
-| a finding read outside this project, in another project's source or documentation or in a specification, that a decision here leans on; a figure measured in another project goes to what it serves, per `primer@where-knowledge-goes` | `docs/grounding/<subject>.md` in the Component the decision belongs to | the source is superseded, or a better one lands |
+| a finding read outside this project, in another project's source or documentation or in a specification, that a decision here leans on; a figure measured in another project is not this row's, per `primer@where-knowledge-goes` | `docs/grounding/<subject>.md` in the Component the decision belongs to | the source is superseded, or a better one lands |
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool | the tool is retired |
 | the analysis of a workflow file or an audit file this repository receives, or of its own retrospective project file, the outcome of each finding, and the owner's ruling on each one the owner holds, refining the primer's row for a project's retrospective file | one file per received file in `path@knowledge-architect@docs/retrospective-reports/`, per `design@knowledge-architect@committed-findings-analysis`, written under `skill@knowledge-architect-retrospective-intake` with what `skill@klarch-retrospective-intake` adds | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
-
-**Before adding a row, read `skill@knowledge-architect-agent-configuration@project-knowledge-rows`
-whole.**
 
 **Never record a number that will go stale, unless staleness is the point.** A figure carries the
 claim it supports, the command that re-takes it, and the direction that would reopen the argument.
 It does not carry the magnitude, which goes in the commit and cannot go stale there. A threshold, a
 count over a frozen corpus, which names the corpus and the state it was counted in, and a zero keep
 their digits, because in those the value _is_ the claim.
-An issue entry keeps its magnitudes, per the cold-reader standard of
-`skill@knowledge-architect-issue-tracking`.
+This rule does not bind an issue entry, whose numbers
+`skill@knowledge-architect-issue-tracking@cold-reader-standard` governs.
 
 ## Verify before relying on anything `##verify-before-relying`
 
@@ -100,8 +97,7 @@ ls docs/goal-reviews/             # the records of goal-setting batches whose go
 
 ## Verify mechanically `##verify-mechanically`
 
-The gates are how a session checks that it broke nothing project-wide. **One command runs every
-gate, and its exit code is trustworthy:**
+The project's one gates command is:
 
 ```sh
 cargo x gates
@@ -123,9 +119,8 @@ complete output under `path@knowledge-architect@target/gates/`, and prints one v
 gate plus a distilled extract per failure; when the extract is not enough, the named log holds
 every byte, per `design@gates@distill-over-full-logs`.
 
-**Do not filter the tool's output through pipes**, for the reason `primer@checker-model` gives of
-a checker's verdict. `cargo x gates` refuses a pipe on stdout for that reason, outside GitHub
-Actions, per `design@gates@gates-refuse-a-pipe`. When the text is wanted, redirect it to a
+`cargo x gates` refuses a pipe on stdout outside GitHub Actions, per
+`design@gates@gates-refuse-a-pipe`. When the text is wanted, redirect it to a
 file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows: the gate `clean` counts
 any other file no ignore rule covers, per `design@gates@the-clean-gate`.
 
@@ -146,8 +141,8 @@ cargo test --workspace --no-fail-fast
 
 **Which gates you owe depends on what you touched.** Anything that writes a reference or touches a
 register entry owes `cargo klarch check`. Any change to the Rust source owes fmt, clippy, clippy for
-Windows, the documentation build and the test suite. Every commit owes `commits`: its message and its tree. **Its range, after each commit, is the
-whole branch, `cargo klarch commits origin/main..HEAD`.** The range is the whole branch because this repository refuses citations of its branch's own
+Windows, the documentation build and the test suite. **`commits` takes `origin/main..HEAD`, the
+primer's `<main>..HEAD` here, never a narrower range**: this repository refuses citations of its branch's own
 commits by SHA, and `commits` sees a citation only of a commit in the range it judges, per
 `design@check@branch-shas-are-refused`; the checker-side fix is
 `issue@check@branch-sha-citations-are-judged-within-the-range-only`. A commit whose message fails
@@ -156,16 +151,8 @@ commits by SHA, and `commits` sees a citation only of a commit in the range it j
 
 ## Skills `##repository-skills`
 
-**A skill is one activity**: the scope over which a complete set of procedures makes sense, per
-`skill@knowledge-architect-agent-configuration@where-text-goes`. Read the matching skill before
-doing that kind of work.
-
 **This repository installs its own skills**, with `cargo klarch install-agent-skills`, and
-commits them under .claude. The harness lists each installed skill with its description, so a
-session finds which applies there. An axis of a review named by an agent, installed or the
-project's own, is dispatched as that agent, and any other axis as a fresh general-purpose
-subagent, per
-`skill@knowledge-architect-review`, but for the agent the next paragraph names.
+commits them under .claude.
 
 **A session whose branch changes or adds a skill or an agent under .claude, which
 `git diff --name-only origin/main...HEAD -- .claude/` lists, follows the branch's copy, not the one the
@@ -175,8 +162,8 @@ name, and a dispatch by agent type give the main branch's copy, per
 `design@agent-skills@no-remedy-for-the-main-branch-copies`. Such a skill is read whole
 from the feature worktree's file with Read, in place of the Skill tool. Such an agent, dispatched at
 any step, goes out as a general-purpose agent whose brief opens with the feature worktree's agent
-file, body included, in place of the dispatch as that agent that the paragraph above and
-`skill@knowledge-architect-review` give: this repository's branches often rewrite the installed
+file, body included, in place of the dispatch as that agent that
+`skill@knowledge-architect-review@review-axes` gives: this repository's branches often rewrite the installed
 reviewers, and a branch that rewrites one would otherwise be judged by the copy it replaces. The
 session ranked that judgement above the reads this costs a session, over no mitigation, which no
 goal ranks; it reopens on a review that passed a branch which the branch's own new reviewer, run
@@ -196,9 +183,9 @@ alone names each fragment by a placeholder. A check of the text as it ships stil
 installed copy.
 
 **This repository's own skills and agents take the prefix `klarch-`, the binary's name**, not the
-project's name that `design@agent-skills@project-name-prefix` gives: a name beginning with
-`knowledge-architect-` is the installer's namespace, so the checker reports such a skill as
-unshipped, per `design@check@owned-namespace-check`, and the install deletes it.
+project's name that `design@agent-skills@project-name-prefix` gives, since that name gives the
+installer's prefix, per `skill@knowledge-architect-agent-configuration@shaping-a-skill`; the
+checker reports a skill under the installer's prefix as unshipped, per `design@check@owned-namespace-check`.
 
 **The findings of both files of `skill@knowledge-architect-retrospective`, and those of the
 agentic-workflow axis of `skill@knowledge-architect-project-audit` on the installed text, are handled
@@ -231,9 +218,8 @@ only for temporary testing is outside every rule of this section**, such as the 
 adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` from its `take` to its
 `release`, per `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 
-1. **All work happens on a branch.**
+1. **The branch's commits and its changelog.**
 
-- No exception by size or kind.
 - Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
   pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-trigger-shape`.
   A history edit of the branch then drops no pushed commit, the loss
@@ -339,9 +325,6 @@ plain `--continue` deletes every line of the message opening with `#`. The range
   before a merge to main. Something waits on the owner's word while a question, a default or a
   review item put to the owner, per `primer@question-authority`, has no answer, or the owner asked
   to see the work first.
-- Use `skill@knowledge-architect-review` before the merge.
-- The axes are those `skill@knowledge-architect-review@review-axes` says the review before a
-  merge owes.
 - A repair, a repaired commit message and the record of the review land as
   `skill@knowledge-architect-review@what-review-leaves` says, read whole, by the procedures of
   point 2. The decision is `design@agent-skills@review-repair-appended-or-folded`.
