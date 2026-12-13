@@ -21,20 +21,6 @@ the standing-state review.
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, counted from the commit that writes
 this line.
 
-## Guarding `principle@safe-fix-definition`: a fix that makes a choice `##fix-makes-a-choice`
-
-**Fires when:** a fix of `check --fix` whose bytes are not fully determined by the tree and the
-pinned version, or that writes or removes a file outside the installer's namespace and the
-generated list, is found after the merge of the branch that added it, the review of that branch
-having passed it.
-**Response:** reopen `principle@safe-fix-definition`, rather than widen what `--fix` does under
-its present argument.
-**Re-entry:** the review of a later branch that reads the code of `check --fix`, a project audit,
-and a retrospective file the intake receives.
-**Watches until:** three commits on the main branch that change the text of
-`design@check@fix-scope`, or three release tags, whichever come first, counted from the commit that
-writes this line.
-
 ## Guarding `principle@code-designed-for-its-operating-conditions`: the session's exclusions drop a situation the intended use meets `##an-exclusion-drops-an-intended-use`
 
 The admission test leaves each exclusion to the session's argument, and a review reads an

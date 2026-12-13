@@ -333,7 +333,7 @@ parts would give one subject two homes.
 - `design@agent-skills@root-cause-repair`
 - `design@agent-skills@admission-rules-home`
 
-### A coined term is defined in the text of the activity that coins it, and the primer points to it, defining only the terms it coins and the senses of each word used in more than one `##term-defined-by-the-text-that-coins-it`
+### A coined term is defined in the text of the activity that coins it, and an entry of the primer's terms section that a change writes or edits points to it, the section defining only the terms the primer coins and the senses of each word used in more than one `##term-defined-by-the-text-that-coins-it`
 
 A term the installed text gives a meaning of its own is defined once, in the text of the activity
 that coins it. `primer@coined-terms`, the primer's last section, points to that home for each coined

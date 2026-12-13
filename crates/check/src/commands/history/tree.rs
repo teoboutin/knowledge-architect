@@ -374,9 +374,8 @@ pub(super) fn commit_tree(
         .cloned()
         .collect();
     // The changelog crates are read from the commit's own `Cargo.toml` blobs, before the walk, as
-    // `Model::build` reads them off the disk: they decide whether the assembled changelog is a
-    // generated path, which the walk leaves out, so reading them from what the walk hands over
-    // would decide the walk from what the walk produces. Over the files alone, as `Model::build`
+    // `Model::build` reads them off the disk, for the reason the model's module
+    // `changelogs::crates` states. Over the files alone, as `Model::build`
     // lists them, so a `Cargo.toml` held as a symlink is no crate's in either tree; a blob that is
     // not text answers as a file on disk that is not, and a listed file with no blob as one the
     // tree does not hold.

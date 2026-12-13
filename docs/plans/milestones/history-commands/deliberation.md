@@ -67,7 +67,8 @@ copy of the writer, argued: `argument@history-commands@arg-63`; the rebase revis
 fifth, argued: `argument@history-commands@arg-73`. Arguments:
 `argument@history-commands@arg-1`, `argument@history-commands@arg-6`. Shape: built by slice 1, recorded in
 `design@knowledge-architect@history-crate` and
-`history-and-klarch-history-names`.
+design@knowledge-architect@history-and-klarch-history-names, which a later branch removed, per
+`issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`.
 
 ### The commands are subcommands of `klarch`; `history` runs where no manifest is found, refused there as `init` is, and is refused like any command where one is `##history-in-klarch`
 
@@ -394,11 +395,12 @@ branch are neither"; "Against `git`: that name is taken by the library."
 
 The reply to transcript 1, L441, the session. Threads: `thread@history-commands@history-in-klarch`. Key words:
 "The record already places them there: `design@knowledge-architect@one-program-for-the-tools`";
-"The rival is a separate program ... It loses to `one-program-per-tool`:
+"The rival is a separate program ... It loses to rejected@knowledge-architect@one-program-per-tool:
 a command of `klarch` reaches every project by its pin move alone"; "Your doubt, that this is off the
 subject of a documentation binary, is a cost of `--help` readability. No goal ranks it against
 reach"; "`klarch history list-large-paths` does not run in a repository that has not adopted
-knowledge-architect, triocfd included."
+knowledge-architect, triocfd included." The entry this quotation names left the record on a later branch, per
+`issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`.
 
 ### What `git` gains, and two shapes for a tree `##arg-8`
 

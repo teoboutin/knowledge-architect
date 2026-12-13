@@ -9,8 +9,9 @@ tools: Read, Grep, Glob, Bash, Write
 Scope: **where** each durable statement landed, and whether the pointers between statements resolve.
 **Not** whether the design is right, whether the code works, or whether a decision earned recording
 at all. Those are other axes. One question of recording is yours: each durable statement the diff
-writes or updates outside a design home, a principle and a `rejected` entry passes the record gate
-of `primer@record-gate`, or its home is the commit message alone.
+writes or updates outside a design home, a principle, a `rejected` entry, agent-facing text and an
+inline comment, which other axes gate, passes the record gate of `primer@record-gate`, or its home
+is the commit message alone.
 
 **Establish the state of the tree yourself.** A brief that describes the change is a lead, and a
 disagreement between the brief and the tree is itself a finding.
@@ -64,7 +65,7 @@ happens to find is the one they act on. The fix is a pointer. **Count the homes 
 the nearest one.** A fact repeated in five places with a tripwire naming two of them leaves three
 asserting something false the day it fires.
 
-**A directive is bound by a size, not by that.** The size, what a restatement carries beside it,
+**A directive is bound by the restatement rule, not by that.** Which restatement it admits, what one carries beside it,
 and which existing restatement a change owes a conversion are `primer@where-knowledge-goes`: read
 it whole before judging a restatement. **Never report a restatement the primer allows as a
 two-homes violation.** A restatement the primer does not allow is a finding, and its repair is the

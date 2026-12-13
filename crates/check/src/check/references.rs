@@ -1337,10 +1337,12 @@ mod tests {
             "the `rejected` entry `not-kept` of `a-project` is cited by no design entry and no \
              principle"
         );
-        assert!(action.contains("head of absence"), "{action}");
-        assert!(
-            action.ends_with("where no head's argument covers it any longer, delete it"),
-            "the third route of the repair, which moves no reason anywhere: {action}"
+        assert_eq!(
+            action,
+            "cite it from the design head or the principle whose argument covers it, or from a \
+             head of absence that records the decision not to build it; where no head's argument \
+             covers it any longer, delete it",
+            "the three routes of the repair, the third moving no reason anywhere"
         );
     }
 

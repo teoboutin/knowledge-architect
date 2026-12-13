@@ -479,7 +479,7 @@ piece of work when the work loads it, or requires the session to read it; the pr
 session. A text written for the project's users is not bound by this rule, even where a developer
 reads it too. **A rule applied at the moment of one activity has its home in that activity's skill**,
 and the primer points to it; the primer is the home of the rules every session applies. Where the
-home does not reach the session at the moment of its act, the statement is delivered there by a
+home does not reach the session in that work, the statement is delivered there by a
 pointer to its home, with an instruction to read the home whole at that moment, or by one sentence
 of it restated with its pointer beside it, where that sentence is what the act needs; where the two
 disagree, the restatement is the defect. More than one sentence of it is never restated: a partial
@@ -495,8 +495,7 @@ text's length.** Every statement a session loads costs that session its reading,
 act applies it, and is one more statement to keep true when the project changes. A pointer the
 session must follow costs more than the statement delivered at its act: the reference resolved, the
 location found and the target read, each in context and in time, and the risk that the session acts
-from memory instead. So a statement an act needs is delivered in the text loaded at that act, and
-the primer holds only what every session applies.
+from memory instead. So a statement an act needs is delivered in the text loaded at that act.
 
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
@@ -504,7 +503,7 @@ the primer holds only what every session applies.
 | what a Component is for | the root's design home, in the head that argues the Component's existence | the design changes: the entry is rewritten in place |
 | how the project or a Component is built, and why | that Component's design home, `register@*@design` | the design changes: the entry is rewritten in place |
 | a rule every future design decision on its subject must follow, and why | the principles home of the project's root, `register@principle` | the rule changes: the entry is rewritten in place |
-| a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads or the principles whose argument covers it | it is reopened, chosen and built; it fails every recording test, removed by the session, the owner ruling where it carries a ranking attributed to the owner, or a report of the owner other than a failure seen in real use, or where only whether its doubt still holds is in question; or no design head or principle cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it if it meets a recording test of `skill@knowledge-architect-decision-recording` |
+| a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads or the principles whose argument covers it | it is reopened, chosen and built; it leaves as `skill@knowledge-architect-decision-recording@losing-alternatives` says; or no design head or principle cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it where that section admits it |
 | what is outstanding: a defect, an unexplained observation, an open question, missing work | one file in the owning anchor's issue directory, `register@*@issue` in a Component | the issue closes |
 | evidence that would flip a recorded decision whose work exists, or that no work implements | the owning Component's tripwires home, `register@*@tripwire` | it fires, its horizon passes, its decision is gone, another entry or a check takes it over, or a condition of the tripwire standard of `skill@knowledge-architect-decision-recording@ruled-tripwires` excludes it |
 | a contract or a trap that only a developer needs, true of the code as it stands | the scoped `CLAUDE.md` nearest the code | the contract changes or the trap is removed |

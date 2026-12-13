@@ -39,9 +39,9 @@ pub(crate) fn head(top: &Path) -> Result<(Option<String>, Option<String>), Strin
 pub(crate) fn head_refusal(branch: Option<&str>, head_ref: Option<&str>) -> Option<String> {
     // A branch under `refs/heads/` alone, not any ref HEAD points at: a rewrite moves the branch by
     // compare-and-swap, per `design@git@ref-writes-never-overwrite-another-writer`, and keeps it in
-    // the backup ref's name, so a tag taken for the branch would be moved by `reword --apply`. A
-    // failed git is not read as HEAD on no branch: `head` returns it as an error, exit 2, where
-    // this refusal is exit 1.
+    // the backup ref's name, so a tag taken for the branch would be moved by the `--apply` of any
+    // of the three rewriting commands. A failed git is not read as HEAD on no branch: `head`
+    // returns it as an error, exit 2, where this refusal is exit 1.
     match (branch, head_ref) {
         (Some(_), _) => None,
         (None, Some(target)) => Some(format!(

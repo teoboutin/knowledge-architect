@@ -5,12 +5,8 @@
 ### A statement is written in a target project's files only where a developer will need it, could not derive it again at a lower cost than reading it, and, for a reason, is likely to reverse the choice `##record-gate`
 
 `primer@record-gate` holds the gate, which every statement written for a project's developers passes
-before any rule places it: a statement is written only where a developer will need it in later work
-and could not derive it again from the project's files at a lower cost than reading it, and the
-reason of a choice only where, besides, a developer is likely to reverse that choice; for a design
-not kept, likely to propose it again. A reason that fails is in the message of its commit alone. A
-statement that no longer matches the project is gated again before it is updated, and deleted where
-it fails. The gate derives from `goal@only-what-a-developer-needs-is-written`, which bounds by these
+before any rule places it, and which a statement that no longer matches the project passes again
+before it is updated. The gate derives from `goal@only-what-a-developer-needs-is-written`, which bounds by these
 three tests what a target project writes for its developers, and from
 `goal@design-is-recorded-with-its-arguments`, which records the reason of a choice no developer
 could derive again in its commit message in any case. The deletion of a statement that fails, in
@@ -18,20 +14,28 @@ place of its update, serves the first goal's sentence that a statement no develo
 leaves, and that its removal reverses nothing: an update keeps it, so only a recurring sweep would
 remove it.
 
-What cannot be derived again includes a reading of an external specification the project
-implements, a tool's behaviour read in its documentation or measured, evidence that cost work to
-obtain, as `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again` reads it, a fact the
-owner reported, which only the owner holds, per `primer@question-authority`, and an argument a
-session would not rebuild at the cost of reading it. Behind the gate, the placement tests of
+Among its cases of what cannot be derived again, evidence that cost work to obtain is read by
+`design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`, and a fact the owner reported
+is one since only the owner holds it, per `primer@question-authority`. Behind the gate, the placement tests of
 `design@agent-skills@a-head-is-owed-by-an-entry-test` place a decision, the doubt test of
 `design@agent-skills@losing-alternatives-filter` admits a design not kept besides the gate, and the
 primer's knowledge table places every other statement.
 
-The gate lives in the primer, since every session that writes into the project applies it, and one
-piece of work loads the skills of several activities, as bounded work loads the decision-recording
-and the development skills: a fragment hosted by each would state it twice to that session, which
-`goal@each-statement-once-for-each-reader` forbids for two texts that reach the same developer in the
-same work. Each reviewer and auditor applies it to the statements its own axis judges, by a pointer in
+The gate lives in the primer. Every session that changes the project writes statements for its
+developers, many under no skill that would host the gate, such as an issue entry or a `README.md`
+written for developers; and one piece of work loads the skills of several activities, as bounded
+work loads the decision-recording and the development skills, so a fragment hosted by each would
+state it twice to that session, which `goal@each-statement-once-for-each-reader` forbids for two
+texts that reach the same developer in the same work. The primer is read at a session's start and
+can dilute in a long one, the mechanism `rejected@agent-skills@head-rules-whole-in-primer` records in
+real use; the cost is accepted, since the texts of the acts that apply the gate most, the entry
+tests, the partition step, the need test and the comment species, point to it at their act, and the
+reviewers apply it to every statement a diff writes, so a statement a diluted session writes past it
+is a finding before the merge. `rejected@agent-skills@admission-standard-in-primer` keeps out of the
+primer a standard that only writing agent-facing text applies, where the gate binds every text
+written for developers; `rejected@agent-skills@entry-tests-in-primer-beside-the-reading` keeps the
+entry tests out of it, and they stay out, placing in the skills that apply them what the gate admits.
+`design@agent-skills@primer-limit` lists it among the primer's members. Each reviewer and auditor applies it to the statements its own axis judges, by a pointer in
 its definition: the agent-text, routing, decision-record and code-shape reviewers and the
 design-record auditor.
 
@@ -250,20 +254,19 @@ whether a statement can be derived again then has two homes, read two ways.
 - `design@agent-skills@instruction-record-is-minimal`
 - `design@agent-skills@behaviour-additions-need-real-use`
 
-### A design not kept earns an entry only where a developer is likely to propose it again and could not derive again why it lost, or where a doubt remains, not by the interface it would change `##losing-alternatives-filter`
+### A design not kept earns an entry only where a developer is likely to propose it again and could not derive again why it lost, or where a doubt in the design kept makes it likely to be reopened, not by the interface it would change `##losing-alternatives-filter`
 
 A design not kept earns an entry in the `rejected` home only where it passes the record gate of
-`design@agent-skills@record-gate`, read for a design not kept: a developer is likely to propose it
-again, and could not derive again why it lost at a lower cost than reading the entry, as where that
-reason rests on a reading of an external specification the project implements, or on evidence that
-cost work to obtain, such as a measurement, a prototype, a survey of other projects or a failure
-observed in real use; or where a doubt remains that the design kept meets every goal, the doubt
-test. The rest stay in the spec and the commit message. A design nobody is likely to propose again
+`design@agent-skills@record-gate`, read for a design not kept by
+`skill@knowledge-architect-decision-recording@losing-alternatives` in two cases: a developer is likely
+to propose it again and could not derive again why it lost; or a doubt remains that the design kept
+meets every goal, the doubt test, a doubt no developer derives from the files and which makes the
+design not kept one a developer is likely to reopen, so that the gate admits it too. The rest stay in the spec and the commit message. A design nobody is likely to propose again
 earns none, since no reader meets its entry, per `goal@only-what-a-developer-needs-is-written`.
 `goal@design-is-recorded-with-its-arguments` asks that a later session need not
 derive an argument again: an alternative refuted by reasoning is derived again in the one round its
-proposal costs, and one refuted by evidence is not, so the gate's reading of evidence is argued by derivation, and
-the doubt test stands alone. A design refuted by evidence earns its entry even where the head that
+proposal costs, and one refuted by evidence is not, so the first case is argued by derivation, and
+the doubt test by the reopening it makes likely. A design refuted by evidence earns its entry even where the head that
 kept the other shape cites the evidence, since the entry is where a reader about to propose that
 design meets it. The list of evidence is open: what decides is the work it would cost to obtain the
 evidence again, which `design@agent-skills@evidence-that-cost-work-cannot-be-derived-again` defines. Recording every losing thread of every discussion would grow the `rejected` homes
@@ -300,11 +303,11 @@ which `design@agent-skills@existing-heads-on-touch` gives the owner for any chan
 or turn one, and a removal of a `rejected` entry where the question is only whether its doubt
 still holds. A report of a failure seen in real use is no ranking: it is a fact the record gate
 counts as not derivable again, a premise open to a measurement, per `primer@owner-word-premise`, so
-the session weighs it as evidence and removes an entry that carries only such a report. The owner
-reported the view that such a report should not be read as the owner's ranking; the rival, one rule
-that sends a report and a ranking alike to the owner, left the entries that carry one unjudged at
-every pass, as `issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking`
-lists.
+the session weighs it as evidence and removes an entry that carries only such a report. The
+exception is the removal's alone: an edit that would relax or turn such a report in a head stays the
+owner's, per `design@agent-skills@existing-heads-on-touch`. The rival, one rule that sends a report
+and a ranking alike to the owner, left the entries that carry one unjudged at every pass, as
+`issue@agent-skills@entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking` lists.
 
 The nearest rival keeps every such removal on the owner's list. Both shapes meet
 `goal@the-owner-decides`, under which each decision of the agents reaches the owner, who can

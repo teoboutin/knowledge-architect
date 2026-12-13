@@ -293,7 +293,8 @@ the live tree.
   `principle@printed-paths-with-slashes`, `principle@failed-git-or-cargo-is-an-error`,
   `principle@branch-spans-one-session`, `principle@ask-by-reliance`.
 - `design@knowledge-architect@one-program-for-the-tools` and
-  `one-program-per-tool`; `design@knowledge-architect@platforms-served`;
+  rejected@knowledge-architect@one-program-per-tool, which a later branch removed, per
+  `issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`; `design@knowledge-architect@platforms-served`;
   `design@knowledge-architect@a-stopped-rebase-keeps-its-message`;
   `a-typed-command-prints-and-returns-its-code` (now `design@knowledge-architect@a-typed-command-returns-its-outcome`) and
   `design@knowledge-architect@a-copy-of-the-writer-per-crate`, whose lists of crates name the

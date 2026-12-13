@@ -223,17 +223,14 @@ Versions with no category and no class: 0.1.0.
   bounded work, the decision-recording, planning and development skills, the decision-record
   reviewer and the design-record auditor all include, and which also defines an intended consumer
   and the consumer interface. The recording tests of a `rejected` entry lose their test on an
-  interface: a design refuted by an argument takes no entry, whatever it would change, and the
-  evidence test is open, a failure observed in real use among its examples. Every recorded head and
+  interface: a design refuted by an argument takes no entry, whatever it would change. Every recorded head and
   every `rejected` entry must meet the new tests: a project judges them in a pass of the
   design-record axis, the project-audit skill's section "The design-record axis", run after the pin
   move as the setup skill's section "Moving the pin" says.
-- Workflow, patch: a head that passes no entry test and a `rejected` entry that passes no recording
-  test are removed by any session that judges them, a head's reason moved beside the code or the
-  instruction it explains, and listed in its "Decided" section, or in an audit's report by the test
-  each fails; they no longer go to the owner, but where the entry carries a ranking or a report
-  attributed to the owner, or, for a `rejected` entry, where only whether its doubt still holds is
-  in question. The bounded path's premortem runs for a reversal that a
+- Workflow, patch: a head or a `rejected` entry that fails its tests is removed by any session that
+  judges it, and listed in its "Decided" section, or in an audit's report by the test it fails,
+  rather than going to the owner; the removals that stay the owner's are those the entry on the
+  record gate names. The bounded path's premortem runs for a reversal that a
   contract would make a dependent adapt to, no longer for any interface other code or people
   consume.
 - Workflow, patch: the code-claims reviewer asks whether the documentation of each public item states

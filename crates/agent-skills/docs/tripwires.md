@@ -365,13 +365,12 @@ The decision rests on the premise that a session reading whether a reversal leav
 choice to make" counts a choice the dependent must make of its own, and not an edit every caller
 makes the same way, so that test 1 admits fewer decisions than the consumer interface admits.
 
-**Fires when:** a pass of the design-record axis, or the pruning of the record by the entry tests
-that `issue@agent-skills@this-repository-s-heads-await-the-design-record-axis` plans, finds on the
+**Fires when:** a pass of the design-record axis finds on the
 main branch a head written after the commit that writes this line, which passes test 1 alone, on a
 choice its dependents make by an edit that follows from the change alone.
 **Response:** reopen `design@agent-skills@entry-test-1-reads-function-and-contract` on its words for
 adapting.
-**Re-entry:** each pass of the design-record axis of a project audit, and that pruning.
+**Re-entry:** each pass of the design-record axis of a project audit.
 **Watches until:** one pass of the design-record axis of a project audit, counted by its audit
 report, from the commit that writes this line.
 

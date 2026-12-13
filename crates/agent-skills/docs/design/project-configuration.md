@@ -170,7 +170,8 @@ them in the primer; the outcomes of something met outside the task,
 `design@agent-skills@branch-commits-judged-at-tip`; the reading of a design head's ground and the backstop's trigger, which a session applies with
 no skill loaded, `design@agent-skills@one-home-for-head-rules`; how a size cost of agent-facing text is
 weighed, `design@agent-skills@context-cost-of-agent-text`, since every session weighs where a text
-goes; the reading of the record of code before changing it,
+goes; the record gate, `design@agent-skills@record-gate`, since every session that changes the project
+writes statements for its developers; the reading of the record of code before changing it,
 `design@agent-skills@code-change-reads-its-record`; the shell write of a report file a brief
 asks, `design@agent-skills@report-written-through-the-shell`, since a dispatch that no skill fixes
 loads no skill that states it; the binding of a Component by the design of
@@ -591,7 +592,12 @@ procedure held there would be run as a property; the rules of a `**Relies on:**`
 `design@model@relies-on-list` are among them. A text whose act applies a rule on design heads, a
 text that writes or judges a head among them, hosts the fragment that holds the rule rather than
 pointing to it, since a pointer read whole costs the words of the fragment and a lookup the session
-may skip; a fragment is cut so that each host applies it whole, and a new rule on heads joins a
+may skip, except where one piece of work loads two of its hosts, as bounded work loads the
+decision-recording and the development skills: there the copy would state the rule twice to that
+session, which `design@agent-skills@restatement-size-test` forbids, so one host holds the fragment
+and the other points to it; the existing pairs are the work of
+`issue@agent-skills@installed-text-restates-statements-another-text-of-the-same-work-states`. A
+fragment is cut so that each host applies it whole, and a new rule on heads joins a
 fragment whose every host applies it whole, an existing one or a new one. Every other text points to
 the rules, per `design@agent-skills@restatement-size-test`. The record gate of
 `design@agent-skills@record-gate`, which a head passes before these rules place it, is no rule on
@@ -654,16 +660,14 @@ development skills.
 
 ### A statement is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer `##restatement-size-test`
 
-`primer@where-knowledge-goes` holds the rule: a statement is not restated in a text that reaches a
-session in the same work as its home, where it is only pointed to; a text reaches a session in a
-piece of work when that work loads it, or requires the session to read it, and the primer reaches
-every session. Where the home does not reach the session at the moment of its act, the statement is
-delivered there by a pointer, read whole at that moment, or by one sentence of it with its pointer
-beside it; more than one sentence is never restated. A fragment the build copies into several texts
-cannot drift from its one file, per `design@agent-skills@shared-text-fragment`. For installed text,
-the home a pointer names is installed text, per `design@agent-skills@shipped-text-cites-no-entry`.
-An existing restatement is removed or converted when a change edits what it says, and no sweep on
-this rule's own account converts them all; re-pointing a reference in it does not count as an edit.
+`primer@where-knowledge-goes` holds the rule, with the one-sentence restatement it keeps for a home
+that does not reach the session in that work. A fragment the build copies into several texts cannot
+drift from its one file, per `design@agent-skills@shared-text-fragment`, yet states its text twice to
+a session whose work loads two of its hosts, which the rule forbids as for any copy; the existing
+pairs are `issue@agent-skills@installed-text-restates-statements-another-text-of-the-same-work-states`.
+For installed text, the home a pointer names is installed text, per
+`design@agent-skills@shipped-text-cites-no-entry`. An existing restatement is removed or converted
+when a change edits what it says, and no sweep on this rule's own account converts them all.
 
 The reader scope derives from `goal@each-statement-once-for-each-reader`: two texts written for the
 project's developers, which reach the same developer in the same work, do not both state a
@@ -708,21 +712,15 @@ decision, split further by act in `design@agent-skills@one-home-for-head-rules`.
 
 ### The size cost of a text is counted in the context of the sessions that load it: every statement loaded costs each session that loads it, and a pointer to follow costs more than a statement delivered at its act `##context-cost-of-agent-text`
 
-The rule is in `primer@where-knowledge-goes`: every statement a session loads costs that session its
-reading, whether or not its act applies it, and is one more statement to keep true when the project
-changes; a pointer the session must follow costs more than the statement delivered at its act, the
-reference resolved, the location found and the target read, in context and in time, and the risk
-that the session acts from memory instead. So a statement an act needs is delivered in the text
-loaded at that act, and the primer holds only what every session applies.
+The rule is in `primer@where-knowledge-goes`, beside the restatement rule.
 
 `goal@only-what-a-developer-needs-is-written` states that each statement written costs every
 session that reads it, and is one more to keep true; the rule counts the cost so, against the
 rival under which a statement a session applies to its act costs it nothing, which counted no cost
 for a second statement of what the session already holds, and so admitted the copies
-`goal@each-statement-once-for-each-reader` excludes. The owner reported that sessions of this
-project, the owner thinks, tend to count as a cost the length of a text a session already had to
-read, and asked for a rule on how a size cost is weighed: the rule counts the sessions that load a
-text, not its length.
+`goal@each-statement-once-for-each-reader` excludes. A pointer the session must follow costs more
+than the statement delivered at its act, the target read and the risk that the session acts from
+memory instead, so the rule counts the sessions that load a text, not its length.
 
 It lives in the primer alone. Every session that writes into the project weighs where a statement
 goes, both misattributions of the session that wrote the first rule having been made with the

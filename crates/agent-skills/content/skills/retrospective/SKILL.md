@@ -179,7 +179,10 @@ finding gets one id in each file, each naming the other, since the two files may
 %% into before the retrospective. Every retrospective loads the question though most sessions set up
 %% no tool. The load is accepted because no route costing nothing exists for a tool set up in a
 %% project; the command's header was such a route, and it defeated
-%% `rejected@agent-skills@retrospective-asks-for-unrecognised-lines`.
+%% `rejected@agent-skills@retrospective-asks-for-unrecognised-lines`. Two losses are accepted: a
+%% report is lost when no retrospective runs, as `design@agent-skills@installed-fix-goes-upstream`
+%% accepts, and so is a tool set up after its session's retrospective ran, since one is offered once
+%% per session, per `design@agent-skills@retro-offered-once`.
 - Did this session, or one of its subagents, set up or change a tool or a procedure that makes the
   project's development more efficient or the project better, such as a gate, a maintenance
   command, a skill or an agent of the project's own, a kind of reviewer, an external survey, a

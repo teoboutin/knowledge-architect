@@ -143,8 +143,7 @@ namespace are knowledge-architect's by their path, per `design@check@owned-names
 how a fix counts them is `design@check@a-fix-counts-the-installer-s-namespace-whole`. A fix that
 makes a choice, or touches git or a hand-written file, would rewrite what a writer meant, so its
 repair stays the reader's. The test is what keeps `--fix` safe to run after every edit, which serves
-`goal@agents-work-without-drift`. `tripwire@knowledge-architect@fix-makes-a-choice` watches
-it.
+`goal@agents-work-without-drift`.
 
 **Constrains:**
 

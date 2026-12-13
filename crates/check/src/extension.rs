@@ -25,6 +25,8 @@ pub use crate::model::declared::{normalise_list, normalise_one};
 use crate::model::extension::Contribution;
 pub use crate::model::generated::{label, rel_from};
 pub use crate::model::listing::Outside;
+// Published so that an extension's findings and generated files spell a path as the checker's do,
+// per `goal@projects-add-their-own-checks`.
 pub use crate::model::slashed;
 pub use crate::model::table::DumpRow;
 use crate::model::Manifest;
