@@ -38,7 +38,8 @@ its code or in its agent-facing text, is written only where a developer will nee
 and could not derive it again from the project's files at a lower cost than reading it. The reason
 for a choice is written there only where, besides, a developer is likely to reverse that choice, on
 purpose or without knowing it. A reason that fails any of these, such as the cost of renaming a
-command its users type, or the reason for a choice nobody is likely to reverse, is written in none
+command its users type, where nothing but that cost argues for the name, or the reason for a choice
+nobody is likely to reverse, is written in none
 of these texts; the message of the commit that made the choice may still carry it. A statement no
 developer needs any longer leaves, and its removal reverses nothing. A text written for the
 project's users is not one of these texts, even where a developer reads it too. Each statement
