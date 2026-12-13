@@ -36,7 +36,7 @@ principle. Where a principle and the shape that applies it are written as one he
 
 **Scope.** A principle may constrain one Component. A rule that recurs in the heads of several
 Components is a hint that a principle may exist, never a requirement.
-The standard is no entry test: it places a decision the entry tests of
+The standard is no entry test: it places a decision that the record gate and the entry tests of
 `skill@knowledge-architect-decision-recording@what-earns-a-head` already admit, and a decision already built may be a principle.
 
 **The `**Constrains:**` list.** A principle's body carries a line holding `**Constrains:**` alone,

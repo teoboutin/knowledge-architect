@@ -352,7 +352,8 @@ Every finding takes exactly one outcome, from the generic table of
 in the branch, put to the owner, sent upstream, an issue entry, or nothing. An edit that changes no
 ruling of the owner is applied in the audit's branch: a rewording, a tense, a reference, a split
 that moves no word of the owner, a rejected alternative repaired in place, a factual error, a
-pointer whose target exists under another name, a drifted restatement brought back to its home, an
+pointer whose target exists under another name, a drifted restatement deleted or brought back to its home, once the record gate of
+`design@agent-skills@record-gate` is applied to it again, an
 instruction read two ways reworded to the reading a design head or another instruction states. An
 approval or an argument attributed in a head is removed in the branch, and a fork's choice is
 recorded with the provenance of its ranking, per
@@ -386,7 +387,7 @@ issue entry, a finding the table sends there being put to the owner instead, per
 `design@agent-skills@statement-names-an-act`, takes the outcome of the table of
 `skill@knowledge-architect-agent-configuration@admission-standard`: deleted in the branch where it
 carries no instruction, moved to a `%%` comment of the installed source where only its maintainer
-reads it, and, where it is an instruction no agent performs, a decision, which the audit's outcome
+reads it and it passes the record gate, and, where it is an instruction no agent performs, a decision, which the audit's outcome
 table routes: deleted where the record settles that its act is no longer wanted, and otherwise put
 to the owner. A review applies the same table, so the two judge one statement alike, and routes the
 decision by `primer@question-authority` to the same two outcomes. A provable gap is filled in the

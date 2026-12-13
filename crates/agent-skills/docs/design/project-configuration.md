@@ -178,7 +178,7 @@ every intermediate Component enclosing it, `design@agent-skills@enclosing-design
 reading of a design home, in any activity, meets it; the paragraph that opens the list of installed
 skills, on loading each skill whole at its moment, whose second sentence is
 `design@agent-skills@installed-skill-takes-precedence`; and the terms the primer uses, each restated with
-its pointer, `design@agent-skills@term-defined-at-first-load`; and when a session carries a piece
+its pointer, `design@agent-skills@term-defined-by-the-text-that-coins-it`; and when a session carries a piece
 of its work and when it dispatches one, with the independent verification of what comes back,
 `design@agent-skills@session-carries-its-own-work` and
 `design@agent-skills@at-least-one-independent-verification`, since every session that can dispatch
@@ -571,7 +571,7 @@ lists, which its tests read:
 
 | fragment | what it holds | its hosts beside the decision-recording skill, the decision-record reviewer and the design-record auditor, which host every fragment below |
 | --- | --- | --- |
-| `path@agent-skills@fragments/head-entry-tests.md` | what earns a head, the removal of a head that earns none, and the backstop | the development skill, whose implementation meets choices that earn no head, judged with no recording skill loaded, and the planning skill, whose assembly of a plan document gives each decision its entry verdict |
+| `path@agent-skills@fragments/head-entry-tests.md` | the placement tests that put a decision whose reason passes the record gate in a head, the removal of a head that earns none, and the backstop | the development skill, whose implementation meets choices that earn no head, judged with no recording skill loaded, and the planning skill, whose assembly of a plan document gives each decision its entry verdict |
 | `path@agent-skills@fragments/function-and-contract.md` | what keeping a Component's function and keeping the contract mean: adapting, a mechanical migration, a change of surface, and an intended consumer | the development and planning skills, beside the entry tests, and the design skill, whose test of bounded work applies the same words |
 | `path@agent-skills@fragments/new-member-routing.md` | the routing of a new member of a head by its ground | the development and planning skills, beside the entry tests, and the design-conformance reviewer, which judges a widening of a head |
 | `path@agent-skills@fragments/head-ground.md` | the standing argument, the table of what the owner brings and the reading of a ground that cites the owner | the design skill, whose discussion lands what the owner brings |
@@ -593,8 +593,9 @@ text that writes or judges a head among them, hosts the fragment that holds the 
 pointing to it, since a pointer read whole costs the words of the fragment and a lookup the session
 may skip; a fragment is cut so that each host applies it whole, and a new rule on heads joins a
 fragment whose every host applies it whole, an existing one or a new one. Every other text points to
-the rules, or restates one sentence of them with its pointer, per
-`design@agent-skills@restatement-size-test`. The fragments are also the home of two rules on heads
+the rules, per `design@agent-skills@restatement-size-test`. The record gate of
+`design@agent-skills@record-gate`, which a head passes before these rules place it, is no rule on
+heads alone: it binds every statement written for developers, and lives in the primer. The fragments are also the home of two rules on heads
 that have no head of their own: present tense, and a decision worth a slug has its own level-three
 heading; and of fidelity to the position the owner was shown, read by its direction, whose head is
 `design@agent-skills@ruling-read-by-its-direction`.
@@ -651,33 +652,31 @@ development skills.
 - `design@agent-skills@primer-limit`
 - `design@agent-skills@context-cost-of-agent-text`
 
-### A directive is restated only where the restatement is no longer than a pointer to it `##restatement-size-test`
+### A statement is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer `##restatement-size-test`
 
-A directive is restated at its point of delivery only when the restatement is no longer than a
-pointer to it: a path, a file name, a command, a value, or one sentence, a sentence carrying its
-pointer beside it. A longer directive is delivered by a pointer to its home, read whole at that
-moment, and more than one sentence of it is never restated. In the shipped workflow, a block that the texts
-of two separate activities apply whole, whatever its length, is instead a fragment that the build
-copies into every text that applies it, per `design@agent-skills@shared-text-fragment`: no copy can
-drift from its one file, so the primer counts it no restatement and the one-sentence bound does not
-apply to it. For installed text, the home a pointer names is
-installed text, since installed text cites no entry of the project, per
-`design@agent-skills@shipped-text-cites-no-entry`. The rule governs new text and text a change
-touches: an existing longer restatement is converted when a change edits what it says, and no sweep
-converts them all; re-pointing a reference in it does not count as an edit, since it changes no
-directive. A sweep would convert at once every long restatement a project holds, each of them a
-delivery choice of its owner, where a conversion at an edit costs one read of a text the change
-already reads. The rule is the primer's `primer@where-knowledge-goes`.
+`primer@where-knowledge-goes` holds the rule: a statement is not restated in a text that reaches a
+session in the same work as its home, where it is only pointed to; a text reaches a session in a
+piece of work when that work loads it, or requires the session to read it, and the primer reaches
+every session. Where the home does not reach the session at the moment of its act, the statement is
+delivered there by a pointer, read whole at that moment, or by one sentence of it with its pointer
+beside it; more than one sentence is never restated. A fragment the build copies into several texts
+cannot drift from its one file, per `design@agent-skills@shared-text-fragment`. For installed text,
+the home a pointer names is installed text, per `design@agent-skills@shipped-text-cites-no-entry`.
+An existing restatement is removed or converted when a change edits what it says, and no sweep on
+this rule's own account converts them all; re-pointing a reference in it does not count as an edit.
 
-The test: a restatement significantly bigger than a pointer is replaced by the pointer. Its reason:
-restating a directive wherever it is delivered is meant
-to keep unrelated text out of a session's load, a path or a file name costs no more than its
-pointer, and a skill cannot be restated inside every other one. One sentence is the checkable form of that size, since a pointer with its instruction to
-read the home whole is itself about one sentence. A partial copy drifts, and its reader takes it for
-the whole: the rival, a directive restated wherever it is delivered, gives the partial restatements that
-`design@agent-skills@one-home-for-head-rules` measures. That rival's own reason, that a reader who cannot reach a statement at the moment
-of acting is not served by a pointer, stays answered for a short directive, which is still restated,
-and for a block applied whole at several places by the fragment, whose copy is written by the build and not by hand.
+The reader scope derives from `goal@each-statement-once-for-each-reader`: two texts written for the
+project's developers, which reach the same developer in the same work, do not both state a
+statement; one states it, the other at most points to it. A text written for the project's users is
+no such text, so the rule binds none. The one-sentence restatement stays for a home that does not
+reach the session at its act: the rival, a directive restated wherever it is delivered, gives the
+partial copies that `design@agent-skills@one-home-for-head-rules` measures, and a partial copy
+drifts, its reader taking it for the whole. That rival's own reason, that a reader who cannot reach
+a statement at the moment of acting is not served by a pointer, stays answered for one sentence, and
+for a block applied whole at several places by the fragment. The rival that keeps a one-sentence
+restatement also where the home reaches the same session loses on the goal above, and on
+`design@agent-skills@context-cost-of-agent-text`: the session reads the statement twice, and keeps
+two copies true.
 
 The design this decision did not keep: `rejected@agent-skills@directive-restated-everywhere`.
 
@@ -686,29 +685,54 @@ The design this decision did not keep: `rejected@agent-skills@directive-restated
 - `design@agent-skills@shared-text-fragment`
 - `design@agent-skills@shipped-text-cites-no-entry`
 
-### The size cost of agent-facing text is counted in the context of the sessions that load it, never in the text's length `##context-cost-of-agent-text`
+### A rule applied at the moment of one activity has its home in that activity's skill, and the primer holds the rules every session applies and points to the others `##rule-home-at-its-act`
 
-The rule is `path@agent-skills@fragments/context-cost.md`: a statement a session applies to its act
-costs that session nothing when the text it loads delivers it; a pointer the session must follow
-costs more, the reference resolved, the location found and the target read, in context and in time,
-and the risk that the session acts from memory instead; a size cost exists only for a session that
-loads a statement its act does not apply. It is a fragment, per
-`design@agent-skills@shared-text-fragment`. The primer hosts it in `primer@where-knowledge-goes`,
-beside the restatement rule, and every host of the shape of a change of
-`skill@knowledge-architect-agent-configuration@admission-standard` hosts it after that fragment.
+`primer@where-knowledge-goes` states it, beside the restatement rule of
+`design@agent-skills@restatement-size-test`: a rule that one activity's act applies has its home in
+that activity's skill, which reaches the session at that act, and the primer points to it; the
+primer is the home of the rules every session applies, such as the record gate of
+`design@agent-skills@record-gate`. Since a statement is not restated in a text that reaches the same
+session as its home, and the primer reaches every session, a rule cannot be both in the primer and
+in a skill: one of them is its home, and the moment of the act chooses it.
 
-The owner reported that sessions of this project, the owner thinks, tend to count as a cost the
-length of a text a session already had to read, and asked for a rule on how a size cost is weighed.
-Its wording and its two locations stand on their arguments. The primer reaches the sessions that
-weigh where a text goes without loading the agent-configuration skill: both misattributions of the
-session that wrote the rule were made with that skill unloaded, one mapping the installed text, one
-discussing a design, which defeats the rival that keeps the rule in the admission standard alone.
-The rival that keeps it in this repository's root `CLAUDE.md` loses because every project that
-installs the workflow weighs where its text goes, in its audits, retrospectives and repairs. The
-rule agrees with `design@agent-skills@restatement-size-test`, whose restatement keeps unrelated text
-out of a session's load, and `design@agent-skills@primer-limit` admits it, since every session
-weighs where a text goes. Its cost is the rule's length in every session, re-taken with `wc -w` over
-the fragment's lines but its `%%` line.
+The rival that keeps such a rule in the primer, read again at the act, is
+`rejected@agent-skills@head-rules-whole-in-primer`: the primer is read once at the start of a
+session and can dilute in a long one, the mechanism observed in real use that the entry records,
+and a reread is a pointer the session may skip. The rival that states it in both, the primer and
+the skill, loses on `goal@each-statement-once-for-each-reader`. Rules on heads are one case of this
+decision, split further by act in `design@agent-skills@one-home-for-head-rules`.
+
+**Relies on:**
+
+- `design@agent-skills@restatement-size-test`
+
+### The size cost of a text is counted in the context of the sessions that load it: every statement loaded costs each session that loads it, and a pointer to follow costs more than a statement delivered at its act `##context-cost-of-agent-text`
+
+The rule is in `primer@where-knowledge-goes`: every statement a session loads costs that session its
+reading, whether or not its act applies it, and is one more statement to keep true when the project
+changes; a pointer the session must follow costs more than the statement delivered at its act, the
+reference resolved, the location found and the target read, in context and in time, and the risk
+that the session acts from memory instead. So a statement an act needs is delivered in the text
+loaded at that act, and the primer holds only what every session applies.
+
+`goal@only-what-a-developer-needs-is-written` states that each statement written costs every
+session that reads it, and is one more to keep true; the rule counts the cost so, against the
+rival under which a statement a session applies to its act costs it nothing, which counted no cost
+for a second statement of what the session already holds, and so admitted the copies
+`goal@each-statement-once-for-each-reader` excludes. The owner reported that sessions of this
+project, the owner thinks, tend to count as a cost the length of a text a session already had to
+read, and asked for a rule on how a size cost is weighed: the rule counts the sessions that load a
+text, not its length.
+
+It lives in the primer alone. Every session that writes into the project weighs where a statement
+goes, both misattributions of the session that wrote the first rule having been made with the
+agent-configuration skill unloaded, so the primer reaches the sessions that apply it; a copy in the
+texts that host the admission standard would state it twice to a session that loads one of them,
+which the goal above forbids. The rival that keeps it in this repository's root `CLAUDE.md` loses
+because every project that installs the workflow weighs where its text goes, and
+`design@agent-skills@primer-limit` admits it, since every session weighs where a text goes. Its cost
+is the rule's length in every session, re-taken with `wc -w` over its paragraph in the primer's
+source.
 
 **Relies on:**
 

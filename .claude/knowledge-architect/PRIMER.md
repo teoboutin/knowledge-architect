@@ -411,32 +411,60 @@ shaped, are in `primer@where-knowledge-goes`.
   checker bare, or redirect its output to a file, read its last line, and chain nothing on the
   redirection's command.
 
+## What is written in the project's files `##record-gate`
+
+**A statement is written in the project's files only where it passes the record gate**: a
+developer of the project, a person or a session that works on its code, its documentation or its
+agent-facing text, will need it in later work, and could not derive it again from the project's
+files at a lower cost than reading it. **The reason of a choice passes only where, besides, a
+developer is likely to reverse that choice**, on purpose or without knowing it; a design not kept
+passes where a developer is likely to propose it again. The gate binds every text written for the
+project's developers: a design head, a principle, a `rejected` entry, a tripwire, an issue entry, a
+`CLAUDE.md`, a comment in the code, a `README.md` written for developers, and any other
+agent-facing text. It binds neither the message of a commit nor a text written for the project's
+users, even where a developer reads it too.
+
+- **What a developer could not derive again** includes a reading of an external specification the
+  project implements, a tool's behaviour read in its documentation or measured, evidence that cost
+  work to obtain, such as a measurement over runs or over a corpus the tree does not hold, a
+  prototype, a survey of other projects or a failure seen in real use, a fact the owner reported,
+  and an argument a session would not rebuild at the cost of reading it. A count or a search over
+  the present tree is derived again by one command.
+- **A reason that fails the gate is written in the message of the commit that made the choice**,
+  and in no other text; a reason no developer could derive again is written there in any case.
+- **Before a statement that no longer matches the project is updated, the gate is applied to it
+  again**: one that fails is deleted, not updated, and its removal reverses nothing.
+- **A statement that passes is then placed**: by the table below, and, for a decision or a design
+  not kept, by `skill@knowledge-architect-decision-recording@what-earns-a-head` and
+  `skill@knowledge-architect-decision-recording@losing-alternatives`.
+
 ## Where knowledge goes `##where-knowledge-goes`
 
 **Every durable decision has exactly one home.** A second mention of a decision is a reference to
-it, never a copy, because a copy starts drifting the moment it is written. **A directive is
-restated where it has to be delivered only when the restatement is no longer than a pointer to
-it**: a path, a file name, a command, a value, or one sentence. A directive sentence carries its
-pointer beside it, and where the two disagree the restatement is the defect. A directive longer
-than one sentence is delivered by a pointer to its home, with an instruction to read the home whole
-at that moment, or by one of its sentences restated with its pointer beside it, where that one
-sentence is what the point of delivery needs. More than one sentence of it is never restated: a
-partial copy drifts, and its reader takes it for the whole. A whole text that the workflow's own
-build copies from one file into several installed texts is no restatement, since no copy can drift
-from that file. For installed text, the home a pointer
-names is installed text, a skill's section or the primer's, since installed text cites no entry of
-the project. An existing longer restatement is converted when a change edits what it says;
-re-pointing a reference in it does not count. Until then, its length alone is no defect, whenever
-it was written.
+it, never a copy, because a copy starts drifting the moment it is written.
+**A statement is not restated in a text that reaches a session in the same work as its home**,
+which states it once for that session: there it is only pointed to. A text reaches a session in a
+piece of work when the work loads it, or requires the session to read it; the primer reaches every
+session. A text written for the project's users is not bound by this rule, even where a developer
+reads it too. **A rule applied at the moment of one activity has its home in that activity's skill**,
+and the primer points to it; the primer is the home of the rules every session applies. Where the
+home does not reach the session at the moment of its act, the statement is delivered there by a
+pointer to its home, with an instruction to read the home whole at that moment, or by one sentence
+of it restated with its pointer beside it, where that sentence is what the act needs; where the two
+disagree, the restatement is the defect. More than one sentence of it is never restated: a partial
+copy drifts, and its reader takes it for the whole. A whole text that the workflow's own build
+copies from one file into several installed texts cannot drift from that file. For installed text,
+the home a pointer names is installed text, a skill's section or the primer's, since installed text
+cites no entry of the project. An existing restatement is removed or converted when a change edits
+what it says; re-pointing a reference in it does not count.
 
-**The size cost of agent-facing text is counted in the context of the sessions that load it, never
-in the text's length.** A statement a session applies to its act costs that session nothing when
-the text it loads delivers it, since the session holds it either way. A pointer the session must
-follow costs more: the reference resolved, the location found and the target read, each in context
-and in time, and the risk that the session acts from memory instead. A size cost exists only for a
-session that loads a statement its act does not apply: the primer's text, in every session that
-never meets its occasion, or the copy of a text that the build places in several texts, in a text
-whose act does not apply it whole.
+**The size cost of a text is counted in the context of the sessions that load it, never in the
+text's length.** Every statement a session loads costs that session its reading, whether or not its
+act applies it, and is one more statement to keep true when the project changes. A pointer the
+session must follow costs more than the statement delivered at its act: the reference resolved, the
+location found and the target read, each in context and in time, and the risk that the session acts
+from memory instead. So a statement an act needs is delivered in the text loaded at that act, and
+the primer holds only what every session applies.
 
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
@@ -444,7 +472,7 @@ whose act does not apply it whole.
 | what a Component is for | the root's design home, in the head that argues the Component's existence | the design changes: the entry is rewritten in place |
 | how the project or a Component is built, and why | that Component's design home, `register@*@design` | the design changes: the entry is rewritten in place |
 | a rule every future design decision on its subject must follow, and why | the principles home of the project's root, `register@principle` | the rule changes: the entry is rewritten in place |
-| a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads or the principles whose argument covers it | it is reopened, chosen and built; it fails every recording test, removed by the session, the owner ruling where it carries a ranking or a report attributed to the owner or where only whether its doubt still holds is in question; or no design head or principle cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it if it meets a recording test of `skill@knowledge-architect-decision-recording` |
+| a design not kept, and why | that Component's `register@*@rejected`, each entry cited by the design heads or the principles whose argument covers it | it is reopened, chosen and built; it fails every recording test, removed by the session, the owner ruling where it carries a ranking attributed to the owner, or a report of the owner other than a failure seen in real use, or where only whether its doubt still holds is in question; or no design head or principle cites it any longer and no head of absence is written for it; a reversal moves the reversed decision into it if it meets a recording test of `skill@knowledge-architect-decision-recording` |
 | what is outstanding: a defect, an unexplained observation, an open question, missing work | one file in the owning anchor's issue directory, `register@*@issue` in a Component | the issue closes |
 | evidence that would flip a recorded decision whose work exists, or that no work implements | the owning Component's tripwires home, `register@*@tripwire` | it fires, its horizon passes, its decision is gone, another entry or a check takes it over, or a condition of the tripwire standard of `skill@knowledge-architect-decision-recording@ruled-tripwires` excludes it |
 | a contract or a trap that only a developer needs, true of the code as it stands | the scoped `CLAUDE.md` nearest the code | the contract changes or the trap is removed |

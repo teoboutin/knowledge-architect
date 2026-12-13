@@ -32,8 +32,8 @@ prevent.
 
 ### What would close it
 
-The repair step dispatched as an agent type that hosts `path@agent-skills@fragments/admission-repair-shape.md`
-and `path@agent-skills@fragments/context-cost.md`, an existing one such as the workflow auditor
+The repair step dispatched as an agent type that hosts `path@agent-skills@fragments/admission-repair-shape.md`,
+the rule on a text's size cost being the primer's, which reaches every agent, an existing one such as the workflow auditor
 under a brief of its own, or a new one, argued against `design@agent-skills@root-cause-repair`,
 which keeps those agents general-purpose; or a recorded ruling that the pointer stays, with its
 reason.

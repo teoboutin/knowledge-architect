@@ -1339,8 +1339,8 @@ mod tests {
         );
         assert!(action.contains("head of absence"), "{action}");
         assert!(
-            action.contains("name the design and its reason beside that instruction"),
-            "the third route of the repair: {action}"
+            action.ends_with("where no head's argument covers it any longer, delete it"),
+            "the third route of the repair, which moves no reason anywhere: {action}"
         );
     }
 

@@ -309,7 +309,8 @@ Neither carries the history of a change: that lives in the commit message.
   do, its errors and its panics, and the pitfalls of using it. It does not explain the
   implementation: a reader who never opens the body must get everything they need from it.
 - **An inline comment addresses the next developer of this code**: what the code is meant to do and
-  why it is shaped that way, so the intent can be recovered when it turns out wrong. **Give the
+  why it is shaped that way, so the intent can be recovered when it turns out wrong, written only
+  where it passes the record gate of `primer@record-gate`. **Give the
   domain of validity explicitly**: the cases the code handles, and why it holds for them. Write the
   current intent, not the episode. A past-tense reference earns its place only where a reader would
   otherwise re-introduce the defect, and then it names the mechanism, not the fix. What a comment

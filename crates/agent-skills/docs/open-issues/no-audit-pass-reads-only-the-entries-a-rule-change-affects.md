@@ -39,9 +39,15 @@ test 1 alone are found only by judging every head again, and a narrowed pass wou
 The fourth instance: entry test 2 counting a head as a site only where its argument stands on
 the decision, which its `**Relies on:**` list marks, and a prohibition as a site, the new entry test 4, and the definition of evidence that cost
 work to obtain, per `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` and
-`design@agent-skills@entry-test-4-admits-evidence-that-cost-work`. Its Migration entry names "The
+`design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`. Its Migration entry names "The
 design-record axis", the whole pass: as in the third, no head records which test admitted it, so a
 narrowed pass would select every head.
+
+The fifth instance: the record gate of `design@agent-skills@record-gate`, which every head and every
+`rejected` entry passes before the placement tests and the doubt test. Its Migration entry names
+"The design-record axis" and "The agentic-workflow axis", each whole: the gate applies to every
+entry and to every statement of agent-facing text, so a pass narrowed to the entries it affects
+would select every one.
 
 The suspected mechanism, in one sentence: an audit axis's method selects its corpus by the kind of
 entry, never by the rule a change touched, so a Migration entry can trigger only a whole axis.

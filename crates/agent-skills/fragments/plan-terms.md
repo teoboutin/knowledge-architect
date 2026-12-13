@@ -1,4 +1,4 @@
-%% The terms shared by writing a plan document and carrying one out: `design@agent-skills@term-defined-at-first-load`.
+%% The terms shared by writing a plan document and carrying one out: `design@agent-skills@term-defined-by-the-text-that-coins-it`.
 The word "plan" alone never names a document: say spec, milestone document, or plan document.
 **The owner** is the person whose word closes a fork, and every question `primer@question-authority` reserves to the owner.
 

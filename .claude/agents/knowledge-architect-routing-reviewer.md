@@ -8,7 +8,9 @@ tools: Read, Grep, Glob, Bash, Write
 
 Scope: **where** each durable statement landed, and whether the pointers between statements resolve.
 **Not** whether the design is right, whether the code works, or whether a decision earned recording
-at all. Those are other axes.
+at all. Those are other axes. One question of recording is yours: each durable statement the diff
+writes or updates outside a design home, a principle and a `rejected` entry passes the record gate
+of `primer@record-gate`, or its home is the commit message alone.
 
 **Establish the state of the tree yourself.** A brief that describes the change is a lead, and a
 disagreement between the brief and the tree is itself a finding.

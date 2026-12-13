@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-117 entries
+119 entries
 
 | kind | title |
 | --- | --- |
@@ -42,12 +42,10 @@
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
-| design | [The entry tests send to the owner every entry that carries an owner's report, a report of real use included](entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
 | design | [No design head argues that an installed instruction prevails over one the configuration adds, nor that the installed text may rely on the harness's own mechanisms](no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness.md) |
-| design | [No design head argues the expectation that a target project records little of its own about its agent-facing text](no-head-argues-that-a-target-project-records-little-about-its-agent-facing-text.md) |
 | design | [No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles](no-head-argues-where-the-rule-against-unneeded-structure-applies.md) |
 | design | [No review compares the readings that several design heads take of one goal](no-review-compares-the-readings-heads-take-of-one-goal.md) |
 | design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |
@@ -60,7 +58,7 @@
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |
 | design | [The labels head and the primer give two answers for a label that reaches a branch's commit messages](the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md) |
 | design | [The primer holds text whose act is another activity's: anchor detail, and a restatement of the design skill's trigger](the-primer-holds-text-whose-act-is-another-activity-s.md) |
-| design | [The restatement rule names no reader, so a document for readers outside the repository reads two ways under it](the-restatement-rule-names-no-reader-scope.md) |
+| design | [A document for the project's users that copies the decisions they must respect has no rule that keeps its copies from drifting](the-restatement-rule-names-no-reader-scope.md) |
 | design | [The installed review names neither of two questions of meaning that a passing check leaves open](the-review-does-not-ask-whether-items-are-cited-where-they-bear.md) |
 | design | [The record of a whole-set goal review must hold reviewers' material that is not in checked forms](the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md) |
 | design | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
@@ -102,16 +100,20 @@
 | todo | [Rules of the installed text that no head argues, each given its argument or refused, on one branch](agent-skills-heads-owing-an-argument-on-one-branch.md) |
 | todo | [A design-record audit could prune by the entry tests before it reads wording](an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md) |
 | todo | [The project audit has three axes, and the other axes the owner named have none](audit-axes-beyond-the-design-record.md) |
+| todo | [The 74 entries the second judging pass sent to the owner are not yet judged again under the record gate](entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking.md) |
 | todo | [Only the design, setup and review skills state what they expect of the owner](expectation-sets-for-the-installed-skills.md) |
 | todo | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |
 | todo | [Improving performance has no installed activity, nor a benchmark procedure](improving-performance-has-no-activity.md) |
 | todo | [Installed instructions assume pull requests and continuous integration](installed-text-assumes-pull-requests-and-ci.md) |
+| todo | [The installed text states some statements in two texts that reach one session in the same work](installed-text-restates-statements-another-text-of-the-same-work-states.md) |
 | todo | [No check compares an audit pass's count of severe violations left with the previous pass's](no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s.md) |
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |
 | todo | [No installed procedure says how a survey of prior art runs, which the owner takes in](no-installed-procedure-runs-a-survey-of-prior-art.md) |
 | todo | [No test runs the saved workflows' own logic: the audit counts reported as exact and the record search's checks are untested](no-test-runs-a-saved-workflow-s-logic.md) |
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
+| todo | [The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate](reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md) |
+| todo | [This repository's scoped `CLAUDE.md` files restate design heads that the same work loads](scoped-claude-files-restate-design-heads.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |

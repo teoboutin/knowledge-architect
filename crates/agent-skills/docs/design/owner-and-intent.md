@@ -112,7 +112,8 @@ that code is superfluous. The decision-record reviewer reports a diff that defea
 without arguing against it.
 
 Since the workflow instructs that the code follows the design, code whose reason no design record
-argues could be judged superfluous and deleted by an agent without the owner. Fewer heads, per `design@agent-skills@a-head-is-owed-by-an-entry-test`, leaves more intent in comments.
+argues could be judged superfluous and deleted by an agent without the owner. Fewer heads, per `design@agent-skills@a-head-is-owed-by-an-entry-test`, leaves more intent in comments, and in
+commit messages for a reason that fails the record gate of `design@agent-skills@record-gate`.
 Without a class of its own, an inline comment reads as a claim about the code, to verify and
 discard; and `skill@knowledge-architect-design@incumbent-evaluation`'s rule on an implementation coincidence applies only while an incumbent
 design is evaluated. A comment is part of the code, so the head prevails over it. The order serves

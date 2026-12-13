@@ -209,8 +209,6 @@ End with **proposals**: for each finding that has one, what to change, and where
 
 {{fragment:admission-repair-shape.md}}
 
-{{fragment:context-cost.md}}
-
 ## Two files, sorted by whose text must change {{slug:two-files}}
 
 %% The project's findings never leave the project, so only the workflow's file is held to the rule

@@ -184,7 +184,8 @@ and changes where the deliberation is kept, never how large the discussion may g
 A decision goes through the design skill, whatever activity met it, when it creates a design head,
 contradicts a statement of one, its argument included, or adds a member the head's argument does not
 cover. An addition that the test of one decision makes a decision of its own takes a head of its own
-where it passes an entry test, per `design@agent-skills@one-decision-per-head`. A member the head's
+where its reason passes the record gate and a placement test, per
+`design@agent-skills@one-decision-per-head`. A member the head's
 argument covers is recorded directly, routed per `design@agent-skills@extension-follows-the-ground`;
 an approval the owner gave it is recorded in the commit, as the session's decision, not in the head,
 per `design@agent-skills@heads-stand-on-argument`. A change that relocates or rewords recorded
@@ -368,8 +369,9 @@ parameter (a value the rule takes) and its delivery (where the rule is stated or
 its head, since none means anything without the rule. Any other choice belongs to the head when the
 argument that defeats its nearest rival uses only premises the head's argument states; a choice
 whose rival's defeat needs a premise the head's argument does not state is a decision of its own,
-which takes a head of its own where it passes an entry test, and a comment at its code where it
-passes none. A title joined by "and" over two decisions shows a bundle, and rewording the title to
+which takes a head of its own where its reason passes the record gate of
+`design@agent-skills@record-gate` and a placement test, a comment at its code where it passes the
+gate and no placement test, and the commit message alone where it fails the gate. A title joined by "and" over two decisions shows a bundle, and rewording the title to
 state both does not make them one; a member of a set the title's rule admits is no decision, so a
 member missing from a title is no finding. The installed text states this test once, as the
 partition step, and runs it before a head is written, before a head is judged to hold one decision,

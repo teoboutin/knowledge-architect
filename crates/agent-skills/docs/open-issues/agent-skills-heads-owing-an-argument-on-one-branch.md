@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-A cluster of the issue record: four entries, each a rule the installed text states with no head of
+A cluster of the issue record: three entries, each a rule the installed text states with no head of
 `register@agent-skills@design` arguing it, which one branch closes together. Each member's own entry
 holds its observation, its reason and its closing work; this entry holds only that they go together.
 
@@ -16,7 +16,6 @@ holds its observation, its reason and its closing work; this entry holds only th
 The members:
 
 - `issue@agent-skills@no-head-argues-where-the-rule-against-unneeded-structure-applies`
-- `issue@agent-skills@no-head-argues-that-a-target-project-records-little-about-its-agent-facing-text`
 - `issue@agent-skills@the-material-finding-duty-has-no-head`
 - `issue@agent-skills@no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness`
 

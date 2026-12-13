@@ -569,8 +569,8 @@ such a situation is not made. With none stated, every situation is in scope. Whe
 states operating conditions, and which, is its project's choice.
 
 - **Where they are stated.** In one head of the Component's design home, written when a design or
-  the triage of an adversarial review first needs it, and only where an entry test of
-  `skill@knowledge-architect-decision-recording@what-earns-a-head` admits it. A situation is **inside** the operating
+  the triage of an adversarial review first needs it, and only where its reason passes the record gate of `primer@record-gate` and a
+  placement test of `skill@knowledge-architect-decision-recording@what-earns-a-head` places it. A situation is **inside** the operating
   conditions where no such head of the Component excludes it. The **intended use** is the uses the
   project's goals serve. Whether the line falls between a concurrent actor during a run and an
   unusual state that exists before it is each Component's to decide in that head.

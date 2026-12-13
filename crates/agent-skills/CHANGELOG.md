@@ -8,20 +8,37 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, patch: entry test 2 of a design head counts another design head or principle as a
-  site of a decision only where its argument stands on that decision, which its `**Relies on:**`
-  list marks, a reliance the list leaves out gaining its item; a head that restates the decision's
-  rule is no site, and a reference alone makes none. An instruction that forbids an act is a site
-  like any other, while "at none" admits a feature or a practice the project does not build. A new
-  entry test 4 admits a decision whose nearest rival was refuted by evidence that cost work to
-  obtain, which the entry tests define: evidence a session cannot obtain again from the present tree
-  by one command, such as a measurement over runs or over a corpus the tree does not hold, a
-  prototype, a survey or a failure seen in real use; a count or a search over the tree is none, and
-  neither the evidence that an instruction is needed at all nor a rewording earns a head by it. The
-  recording test of a `rejected` entry on evidence uses the same definition, and both removal rules
-  say that a removal loses no text, since the history keeps the entry. Every recorded head and every `rejected` entry must meet the new tests: a project
-  judges them in a pass of the design-record axis, the project-audit skill's section "The
-  design-record axis", run after the pin move as the setup skill's section "Moving the pin" says.
+- Migration, patch: the primer's new section "What is written in the project's files" holds the
+  record gate: a statement is written in a project's files for its developers, a design head, a
+  `rejected` entry, a comment, a `CLAUDE.md` or other agent-facing text, only where a developer will
+  need it in later work and could not derive it again from the project's files at a lower cost than
+  reading it, and the reason of a choice only where a developer is likely to reverse that choice; a
+  design not kept, where a developer is likely to propose it again. A reason that fails is written
+  in its commit message alone. What cannot be derived again includes a reading of an external
+  specification, a tool's behaviour documented or measured, evidence that cost work to obtain,
+  which a session cannot obtain again from the present tree by one command, a fact the owner
+  reported, and an argument a session would not rebuild at the cost of reading it. A statement that
+  no longer matches the project is gated again before it is updated, and deleted where it fails.
+  The entry tests of a design head now only place a decision whose reason passes the gate: test 1,
+  a reversal that would not keep a Component's function or the contract, and test 2, one reason at
+  several sites or at none, which counts another design head or principle as a site only where its
+  argument stands on the decision, as its `**Relies on:**` list marks, and an instruction that
+  forbids an act as a site like any other; a decision that passes the gate and neither test is a
+  comment at its code, or beside the one instruction that states it. A `rejected` entry passes the
+  gate or the doubt test; one no head cites any longer is deleted, its reason no longer moved beside
+  an instruction. The session removes an entry that carries only the owner's report of a failure
+  seen in real use; the owner still rules one that carries the owner's ranking. The primer's
+  restatement rule binds only texts written for the project's developers: a statement is not
+  restated in a text that reaches a session in the same work as its home, and the primer reaches
+  every session; a rule applied at one activity's moment has its home in that activity's skill. The
+  rule on a text's size cost counts every statement a session loads, and is in the primer alone.
+  The reviewers of agent-facing text, of routing, of decision records and of code shape, and the
+  design-record auditor, apply the gate to the statements of their axis. The checker's finding on a
+  `rejected` entry no head cites names its deletion as the third repair. Every recorded head, every
+  `rejected` entry and every statement of agent-facing text must pass the gate: a project judges
+  them in a pass of the project-audit skill's section "The design-record axis" and one of its
+  section "The agentic-workflow axis", each run after the pin move as the setup skill's section
+  "Moving the pin" says.
 - Workflow, patch: a Component may state its operating conditions, the situations its code is
   designed for, in one head of its design home; a failure that only a situation outside them
   produces is no defect, and no repair is made for it. The design skill opens a thread on a work's

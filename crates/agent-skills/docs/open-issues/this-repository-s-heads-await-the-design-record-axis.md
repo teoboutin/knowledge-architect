@@ -173,7 +173,7 @@ A first pass of two independent judging passes, by the entry tests and the recor
 removed what both found to fail every test, in the commit "[all] The pruning removes the design heads
 and the `rejected` entries that fail every entry or recording test". It found defects of the tests,
 repaired by `design@agent-skills@entry-test-2-counts-the-sites-of-one-reason` and
-`design@agent-skills@entry-test-4-admits-evidence-that-cost-work`. Still owed, in this order, on the
+`design@agent-skills@evidence-that-cost-work-cannot-be-derived-again`. Still owed, in this order, on the
 owner's proposal:
 
 1. Two independent agent passes propose each head's `**Relies on:**` items; the items both propose

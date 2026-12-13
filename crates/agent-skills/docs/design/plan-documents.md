@@ -320,7 +320,8 @@ this repository, those sessions loaded the development, decision-recording, issu
 where needed, agent-configuration skills at the start of the work. A record left incomplete is read
 by later sessions as the decision's record, against `goal@design-is-recorded-with-its-arguments`,
 under which each decision recorded in an entry of its own carries its argument and the alternatives
-that lost, and the reason of any other decision is in the message of its commit. The mechanism is the one
+that lost, and the reason of a choice no developer could derive again is in the message of its
+commit in any case. The mechanism is the one
 `design@agent-skills@design-home-write-loads-recording` records: a text loaded at the session's
 start is applied at its end from memory, and an act it owes is forgotten. A skill loaded at
 convergence states each act when the work starts.

@@ -91,9 +91,12 @@ records for the claim check.
 
 Re-entry point: the design discussion of
 `issue@agent-skills@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`,
-since a delivery at the commit may serve the reference forms too; the slips in heads and plans take
-a discussion of their own under `skill@knowledge-architect-design`, raised by the next change to the
-primer's section, or the owner's word.
+since a delivery at the commit may serve the reference forms too; the slips in heads and plans, a
+missing citation or a statement outside its home, take a discussion of their own under
+`skill@knowledge-architect-design`, raised by the next change to where the primer's section is
+delivered, or the owner's word. The restatement slips are judged under the rule of
+`design@agent-skills@restatement-size-test` as it now reads, which no instance above was written
+under.
 
 Source: the answers on caught slips of the files above, routed here, in place of
 `issue@agent-skills@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine
