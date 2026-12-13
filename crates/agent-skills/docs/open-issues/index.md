@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-115 entries
+117 entries
 
 | kind | title |
 | --- | --- |
@@ -42,6 +42,7 @@
 | design | [An intake's analysis can leave before the owner's ruling in it is committed](an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md) |
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
+| design | [The entry tests send to the owner every entry that carries an owner's report, a report of real use included](entry-tests-read-an-owner-s-report-of-real-use-as-a-ranking.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
@@ -83,6 +84,7 @@
 | question | [An issue on a split of code that bounded work changes is met at its re-entry point and weighed by no work](a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md) |
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [After a version upgrade, nothing re-reads a project's restatements of installed directives, a project skill whose activity an installed skill now covers, or the session's own copy of the new text, nor the agent types it adds](an-upgrade-re-reads-no-root-restatement.md) |
+| question | [Test 2 keeps entries whose second site is a restatement no one has judged justified](test-2-counts-restatements-not-yet-judged.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [The bounded path's rule on a reply that brings an argument carries no recorded reason, and its premortem trigger's four kinds are not argued as a closed set](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
 | question | [The audit that ends the move of an adopting project's documents is stated where the move's sessions do not read](the-closing-audit-of-a-move-reaches-no-planning-text.md) |
