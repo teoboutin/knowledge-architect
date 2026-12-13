@@ -1,18 +1,14 @@
 # xtask
 
-Workflow automation. What it does and how to run it is `path@xtask@README.md`; why it is shaped
+What it does and how to run it is `path@xtask@README.md`; why it is shaped
 this way is `register@xtask@design`. The gates run through the published library,
 `path@gates@CLAUDE.md`, whose contracts hold for every gate this tool runs.
 
-**This file holds what is true of the code as it stands.**
-
 ## Prints go through `say` and `complain`
 
-The library's output helpers, `knowledge_architect_gates::process::{say, complain}`, ignore write
-errors, so a reader that closes the pipe truncates output instead of panicking the run into exit
-101. xtask prints through them too, as its `abort` does; a bare `println!` or `eprintln!` added
-here reintroduces that panic. This is a restatement; its home is
-`design@gates@verdict-from-each-gate-s-own-result`.
+xtask writes its stdout through `knowledge_architect_gates::process::say`, never a bare
+`println!`. It writes its stderr through `complain`, never a bare `eprintln!`, as its `abort` does,
+per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
 
 ## No test here may invoke the gates
 

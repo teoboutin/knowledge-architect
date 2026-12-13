@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-120 entries
+119 entries
 
 | kind | title |
 | --- | --- |
@@ -112,7 +112,6 @@
 | todo | [No installed procedure says how a survey of prior art runs, which the owner takes in](no-installed-procedure-runs-a-survey-of-prior-art.md) |
 | todo | [No test runs the saved workflows' own logic: the audit counts reported as exact and the record search's checks are untested](no-test-runs-a-saved-workflow-s-logic.md) |
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
-| todo | [This repository's own agent-facing texts restate installed instructions, and its scoped `CLAUDE.md` files restate information](own-texts-restate-installed-instructions-or-information.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
 | todo | [The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate](reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |
