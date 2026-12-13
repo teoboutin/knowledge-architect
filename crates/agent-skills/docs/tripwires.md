@@ -3,7 +3,7 @@
 Evidence that would reopen a decision of `register@agent-skills@design`. A tripwire leaves this
 file by an exit of `skill@knowledge-architect-issue-tracking@movement-instruction`. What is outstanding is `register@agent-skills@issue`.
 
-## Guarding `design@agent-skills@record-gate`: a session judges right what a developer will need, could not derive again and is likely to reverse `##gate-kept-out-a-needed-statement`
+## Guarding `design@agent-skills@record-gate`: a session judges right what a developer will need, could not tell from the files and is likely to reverse `##gate-kept-out-a-needed-statement`
 
 The decision rests on the premise that a session that applies the record gate, to a statement it
 writes or to one that no longer matches the project, judges its three tests right, so that what it

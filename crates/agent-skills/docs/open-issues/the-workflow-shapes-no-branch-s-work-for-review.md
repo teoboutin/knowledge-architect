@@ -33,8 +33,10 @@ schedules the design of one. One head of the record stands against the goal:
   history edits, and the premise no longer holds once worked methods and tools for history edits
   ship. The history commands of `milestone@plans@history-commands` are such tools.
 - **A competition no goal ranks**: the commits a branch drops in a shaping can carry the reason an
-  approach was dropped, which `goal@design-is-recorded-with-its-arguments` records in the message
-  of its commit. On the owner's word, no ranking is written, and one is drafted if such a case is
+  approach was dropped, which `design@agent-skills@commit-carries-a-reason-the-files-cannot-tell`
+  keeps in the message of its commit where the files cannot tell it; since that is a head, a case
+  where both cannot be met is one the goal `goal@branch-work-shaped-for-review` wins, per
+  `primer@goals-bind`. On the owner's word, no ranking is written, and one is drafted if such a case is
   shown; the owner reported judging a case where both goals cannot be met implausible. The goal
   reviewer found no such case: a reason can always move into a message the shaping keeps.
 - Bearing on it: `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`,
