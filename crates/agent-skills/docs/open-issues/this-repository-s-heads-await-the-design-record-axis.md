@@ -184,3 +184,22 @@ test, kept where one admits it, and otherwise removed with the citation of each 
   heads on the design skill and heads on a head's shape. `cargo klarch worklist` names no cluster of
   it above the bound; whether its heads answer questions about parts that change apart, the subject
   standard's second ground, is for the pass to judge.
+- Met by the agents of this repository's second pruning pass, for the pass to judge:
+  - `design@knowledge-architect@toolchain-is-pinned` is cited by no text, which test 2 reads as one
+    site at most.
+  - The `rejected` entries of `register@gates@rejected` on cross-clippy give a ground that no
+    recording test admits.
+  - `rejected@create@init-git-init-anywhere-outside-a-worktree`: the commit "[check, cli, create,
+    gates, history, model, mutate, query, testing, transcript] The design and rejected homes of the
+    other crates attribute the owner only by the table" turned the owner's choice of a refusal over
+    following `cargo init` into a plain argument; whether it is a fork's choice, owed the weak form,
+    is open.
+  - `design@agent-skills@shipped-text-line-comments` and `design@agent-skills@content-is-in-the-walk`
+    would list each other in their `**Relies on:**` lists if both reliances are kept.
+  - The measurement of 6 findings in 14 that `design@agent-skills@workflow-axis-finding-standard`
+    carries is the argument against the rival of
+    `design@agent-skills@confirmed-finding-never-left-to-judgement` and of
+    `rejected@agent-skills@two-readings-left-to-judgement`, so it may belong in one of those.
+  - Two readings the judges took that no text states: a code site counts for test 2 where a separate
+    function respects the reason; a count taken by one command over a past commit is no evidence
+    that cost work, which the primer's gate states only of the present tree.

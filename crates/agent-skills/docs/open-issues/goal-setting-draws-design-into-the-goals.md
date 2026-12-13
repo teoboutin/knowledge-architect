@@ -18,9 +18,9 @@ to hold it.
 ### What
 
 The instance: the reword of `goal@only-what-a-developer-needs-is-written` and
-`goal@design-is-recorded-with-its-arguments`, on the branch that added the record gate. The owner's
-intent, as the owner stated it, was to stop recording what a developer does not need: every
-statement recorded costs each read, while the occasional reversal can derive a reason again itself.
+`goal@design-is-recorded-with-its-arguments`, on the branch that added the record gate. The intent
+was to stop recording what a developer does not need, on the argument that every statement
+recorded costs each read, while the occasional reversal can derive a reason again itself.
 The drafts carried, inside the goals, the whole test of the gate: that a developer will need the
 statement, could not tell it by reading the files the work loads or requires, is likely to reverse
 the choice, and could not tell why the rival loses; which rival, which files, how much effort, what

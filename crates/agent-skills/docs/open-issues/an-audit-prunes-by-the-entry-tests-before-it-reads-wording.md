@@ -54,6 +54,13 @@ Its measures and its setbacks, read from its commits:
   by one judge on a restatement as a second site, under
   `issue@agent-skills@test-2-counts-restatements-not-yet-judged`.
 - **Judges weighed a removal as permanent** until the rules said that the history keeps the entry.
+- **Ordering the tests by the first that passes made the judges argue over the costliest one**,
+  test 2, whose sites are counted across the record; the gate judged first, then the placement
+  tests, gives each judge the cheaper question first.
+- **`rg` skips `.claude/` unless given `--hidden`**, so a judge that searched for a statement's
+  other sites with it missed the installed copies; a judge's brief names the flag.
+- **The verdict that flags the owner's ranking ran only on entries failing otherwise**: heads that
+  passed the tests while their text carried a ranking of the owner went unreported.
 
 The shape these suggest: the pruning step judges the record gate first, then the placement tests;
 the `**Relies on:**` lists are complete before it; the entries both passes fail go to one agent
