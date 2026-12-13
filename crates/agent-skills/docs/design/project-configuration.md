@@ -657,11 +657,16 @@ development skills.
 - `design@agent-skills@context-cost-of-agent-text`
 - `design@agent-skills@restatement-size-test`
 
-### A piece of information is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer, while an instruction may be delivered in each text loaded at its act `##restatement-size-test`
+### A piece of information is not restated in a text that reaches a session in the same work as its home, and elsewhere only in one sentence with its pointer, while an instruction may be delivered in each text loaded at its act, whole only as a fragment and by hand in one sentence at most `##restatement-size-test`
 
 `primer@where-knowledge-goes` holds the rule, with the one-sentence restatement it keeps for a home
-that does not reach the session in that work. It binds information, every statement that does not
-tell an agent how to work, such as what the project holds. An instruction, a sentence that tells an
+that does not reach the session in that work, and points to
+`skill@knowledge-architect-agent-configuration@where-text-goes` for a text of the project's own,
+which restates no installed instruction, per
+`design@agent-skills@project-text-restates-no-installed-instruction`, and, for a scoped
+`CLAUDE.md`, no information, per `design@agent-skills@scoped-claude-restates-no-information`. It
+binds information, every statement that does not tell an agent how to work, such as what the
+project holds. An instruction, a sentence that tells an
 agent to do or not to do an act at a moment, carries with it its stated reason and the definitions
 of the terms it uses, and may be delivered in each text loaded at the act it governs: whole, only as
 a fragment the build copies from one file, per `design@agent-skills@shared-text-fragment`, and by
@@ -674,24 +679,26 @@ The reader scope derives from `goal@each-statement-once-for-each-reader`: two te
 project's developers, which reach the same developer in the same work, do not both state the same
 information; one states it, the other at most points to it; an instruction may reach the developer
 in each text loaded at the act it governs. A text written for the project's users is no such text,
-so the rule binds none. The goal leaves to design where an instruction ends and information begins.
-An instruction's reason and the definitions of its terms travel with it, since an instruction
-delivered without them is applied from a pointer, the cost
-`design@agent-skills@context-cost-of-agent-text` counts above the statement delivered at its act;
-the rival that makes every definition information sends each fragment that defines a term it uses to
-point to that definition from one of its hosts. A definition stated for its own sake, such as an
+so the rule binds none. The goal defines information as every statement that does not say how to
+work, and its words read two ways on a statement that serves an instruction: the reading taken
+counts an instruction's stated reason and the definitions of the terms it uses as saying how to
+work, since they say how the instruction is applied, so they travel with it; the rival reading
+counts them as information, since neither directs an act itself, and loses on
+`design@agent-skills@context-cost-of-agent-text`: an instruction delivered without them is applied
+from a pointer, which costs more than the statement delivered at its act, and each fragment that
+defines a term it uses would point to that definition from one of its hosts. A definition stated for its own sake, such as an
 entry of `primer@coined-terms`, is information.
 
 The one-sentence restatement stays for a home that does not reach the session in that work: the
-rival, a directive restated wherever it is delivered, gives the partial copies that
+rival, a directive restated by hand, in more than one sentence, wherever it is delivered, gives the partial copies that
 `design@agent-skills@one-home-for-head-rules` measures, and a partial copy drifts, its reader taking
 it for the whole. The rival that keeps a one-sentence restatement of information also where the
 home reaches the same session loses on the goal above, and on
 `design@agent-skills@context-cost-of-agent-text`: the session reads the statement twice, and keeps
 two copies true. The rival that keeps one host of an instruction and a pointer in the other, where
-one piece of work loads both, loses on the same cost head: the owner reported that such hosts, such
-as the decision-recording and the development skills, load at separate moments or one without the
-other, so the pointer is followed, or skipped, at the act.
+one piece of work loads both, loses on the same cost head: such hosts load at separate moments or
+one without the other, as `skill@knowledge-architect-bounded-work@task-list` loads each group's
+skill when the group starts, so the pointer is followed, or skipped, at the act.
 
 The design this decision did not keep: `rejected@agent-skills@directive-restated-everywhere`.
 
@@ -701,30 +708,37 @@ The design this decision did not keep: `rejected@agent-skills@directive-restated
 - `design@agent-skills@shipped-text-cites-no-entry`
 - `design@agent-skills@context-cost-of-agent-text`
 
-### A text of the project's own restates no installed instruction, and a scoped `CLAUDE.md` restates no information, each not even in one sentence `##project-text-restates-no-installed-instruction`
+### A text of the project's own restates no installed instruction, not even in one sentence `##project-text-restates-no-installed-instruction`
 
 `skill@knowledge-architect-agent-configuration@where-text-goes` states it, and the restatement rule
-of `primer@where-knowledge-goes` excepts it from the one-sentence restatement it keeps. A project's
-root `CLAUDE.md`, a scoped `CLAUDE.md`, and a skill, an agent or a saved workflow of its own point
-to an installed instruction's section. The install copies a fragment into installed texts alone,
-per `design@agent-skills@shared-text-fragment`, so a copy in a text of the project's own is written
-by hand: it drifts as the hand copies of `rejected@agent-skills@directive-restated-everywhere` did,
+of `primer@where-knowledge-goes` points to that section for it. A project's root `CLAUDE.md`, a
+scoped `CLAUDE.md`, and a skill, an agent or a saved workflow of its own point to an installed
+instruction's section. The install copies a fragment into installed texts alone, per
+`design@agent-skills@shared-text-fragment`, so a copy in a text of the project's own is written by
+hand: it drifts as the hand copies of `rejected@agent-skills@directive-restated-everywhere` did,
 and a pin move changes the installed text and leaves the copy as it was, since the install writes
 no text of the project's own. The rival, the one-sentence restatement with its pointer that
-`design@agent-skills@restatement-size-test` keeps for a home that does not reach the session, loses
-on the owner's argument that an installed instruction cannot reach a text of the project's own by a
-copy that does not drift.
-
-A scoped `CLAUDE.md` restates no information either: it points to the home of what its Component's
-work needs. No restatement over the one-sentence restatement with its pointer: the owner ranked a
-scoped file that holds no copy of information above the lookup its pointer costs a session, which
-no goal ranks. What a scoped `CLAUDE.md` holds besides is the row of the primer's
-knowledge table, and whether the workflow keeps recommending scoped files is
-`issue@check@a-home-for-developer-contracts-outside-agent-configuration`.
+`design@agent-skills@restatement-size-test` admits by hand, loses there: no copy of an installed
+instruction reaches a text of the project's own without that drift.
 
 **Relies on:**
 
 - `design@agent-skills@shared-text-fragment`
+- `design@agent-skills@restatement-size-test`
+
+### A scoped `CLAUDE.md` restates no information, not even in one sentence `##scoped-claude-restates-no-information`
+
+`skill@knowledge-architect-agent-configuration@where-text-goes` states it, and the restatement rule
+of `primer@where-knowledge-goes` points to that section for it: a scoped `CLAUDE.md` points to the
+home of what its Component's work needs. No restatement over the one-sentence restatement with its
+pointer that `design@agent-skills@restatement-size-test` keeps for a home that does not reach the
+session: the owner ranked a scoped file that holds no copy of information above the lookup its
+pointer costs a session, which no goal ranks. What a scoped `CLAUDE.md` holds besides is the row of
+the primer's knowledge table, and whether the workflow keeps recommending scoped files is
+`issue@check@a-home-for-developer-contracts-outside-agent-configuration`.
+
+**Relies on:**
+
 - `design@agent-skills@restatement-size-test`
 
 ### A rule applied at the moment of one activity has its home in that activity's skill, and the primer holds the rules every session applies and points to the others `##rule-home-at-its-act`

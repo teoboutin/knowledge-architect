@@ -285,8 +285,9 @@ needs in place. A content rule naming each kind of unneeded statement, such as "
 project" beside "current reality only", grows one clause per case observed, the mechanism
 `design@agent-skills@capabilities-not-structure` records, and would refuse a statement an act needs,
 such as a tool's behaviour a command relies on. A duplicate fails only while its twin stays, and its
-finding names the copy that stays, the one in the section whose subject it is, or the primer's
-across the primer and the root `CLAUDE.md`: two passes that each delete the copy they flagged would
+finding names the copy that stays, the one in the section whose subject it is, the primer's
+across the primer and the root `CLAUDE.md`, or the installed skill's across it and a skill of the
+project that adds to it: two passes that each delete the copy they flagged would
 otherwise delete both.
 
 **Relies on:**

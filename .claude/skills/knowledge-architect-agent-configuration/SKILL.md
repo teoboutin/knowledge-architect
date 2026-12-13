@@ -293,14 +293,15 @@ reaches a session**.
 | a subagent definition | only when a subagent of that type is spawned, and then from its first token | a task only ever done by a subagent, such as a reviewer following a fixed standard |
 
 **The primer is an extension of the root `CLAUDE.md`**, which imports it: the part every adopting
-project's root would say alike. The root `CLAUDE.md` never restates an instruction of the primer; it holds what is the project's own, and a statement it shares with the
+project's root would say alike. The root `CLAUDE.md` holds what is the project's own, and a statement it shares with the
 primer is a duplicate inside one text, which the need test deletes.
 
 **A text of the project's own never restates an installed instruction, not even in one sentence
 with its pointer: it points to the installed section.** The install copies a fragment into
 installed texts alone, so a copy in the project's root `CLAUDE.md`, a scoped `CLAUDE.md`, or a
 skill, an agent or a saved workflow of its own is written by hand, and drifts from the installed
-text at the next version the project installs. **A scoped `CLAUDE.md` restates no information
+text at the next version the project installs.
+**A scoped `CLAUDE.md` restates no information
 either, not even in one sentence**: it points to the home of what its Component's work needs.
 
 #### Dispatching between them

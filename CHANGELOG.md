@@ -39,7 +39,8 @@
   restatement rule binds only texts written for the project's developers, and only the information
   they state: a piece of information is not restated in a text that reaches a session in the same
   work as its home, and the primer reaches every session; an instruction, with its reason and the
-  definitions of the terms it uses, may be delivered in each text loaded at the act it governs; a
+  definitions of the terms it uses, may be delivered in each text loaded at the act it governs,
+  whole only as the workflow's build copies it and by hand in one sentence with its pointer at most; a
   rule applied at one activity's moment has its home in that activity's skill. A text of the
   project's own, its root `CLAUDE.md`, a scoped `CLAUDE.md`, or a skill, an agent or a saved
   workflow of its own, restates no installed instruction, not even in one sentence with its

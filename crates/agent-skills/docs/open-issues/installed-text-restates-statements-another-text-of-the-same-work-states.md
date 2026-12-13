@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# The installed text states some pieces of information in two texts that reach one session in the same work
+# The installed text states some pieces of information in two texts that reach one session in the same work, and some rules of one activity in the primer
 
 ## Summary
 
@@ -16,7 +16,7 @@ terms it uses, is no such pair.
 
 ### What
 
-Four kinds, each to list over `path@agent-skills@content/` and `path@agent-skills@fragments/`:
+Five kinds, each to list over `path@agent-skills@content/` and `path@agent-skills@fragments/`:
 
 - a rule the primer states whole that only one activity applies, whose home moves to that
   activity's skill, the primer pointing to it;
@@ -26,7 +26,10 @@ Four kinds, each to list over `path@agent-skills@content/` and `path@agent-skill
   `design@agent-skills@term-defined-by-the-text-that-coins-it`;
 - a fragment that holds information alone, which no instruction of its hosts uses, hosted by two
   texts one piece of work loads, which `design@agent-skills@shared-text-fragment` gives one host
-  there.
+  there;
+- a statement that a fragment hosted by two texts one piece of work loads carries as the reason of
+  an instruction or the definition of a term it uses, where no instruction of the fragment uses it:
+  information stated twice in that work, though classed as travelling with an instruction.
 
 ### Why it matters
 
