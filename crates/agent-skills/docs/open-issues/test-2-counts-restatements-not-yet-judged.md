@@ -10,18 +10,20 @@ where one judge failed every test and the other passed one: test 2 for 25 of the
 test 3 for 2 and test 4 for 1. Most of the test 2 verdicts count as a second site a text that
 restates the decision: a fragment, a skill section, a `CLAUDE.md` line, an agent or a code comment.
 The owner reported that many of these restatements look debatable. The restatement rule now
-decides most of them, and every entry now passes the record gate before a placement test; the
-entries are kept until each is judged again.
+decides those that restate information, and every entry now passes the record gate before a
+placement test; the entries are kept until each is judged again.
 
 ## Details
 
 ### What
 
 Entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head` counts each text
-that states the instruction as one site. `primer@where-knowledge-goes` admits no restatement in a
-text that reaches a session in the same work as its home, and elsewhere one sentence with its
-pointer, where the act needs it. A restatement it does not admit becomes a pointer or is deleted. The decision then has one
-site, and its head fails test 2. A count of sites that includes an unjustified restatement keeps a
+that states the instruction as one site. `primer@where-knowledge-goes` admits no restatement of a
+piece of information in a text that reaches a session in the same work as its home, and elsewhere
+one sentence with its pointer, where the act needs it; it admits an instruction in each text
+loaded at its act, whole only as a fragment and by hand in one sentence at most. A restatement it
+does not admit becomes a pointer or is deleted. The decision then has one site, and its head fails
+test 2; a fragment's copy of an instruction, or one sentence of it with its pointer, stays a site. A count of sites that includes an unjustified restatement keeps a
 head the restatement alone sustains.
 
 The pass ran over the tree of the commit "[all] The `Relies on` lists take the third judgement's

@@ -106,15 +106,15 @@
 | todo | [How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed](how-parallel-work-is-partitioned-among-agents.md) |
 | todo | [Improving performance has no installed activity, nor a benchmark procedure](improving-performance-has-no-activity.md) |
 | todo | [Installed instructions assume pull requests and continuous integration](installed-text-assumes-pull-requests-and-ci.md) |
-| todo | [The installed text states some pieces of information in two texts that reach one session in the same work](installed-text-restates-statements-another-text-of-the-same-work-states.md) |
+| todo | [The installed text states some pieces of information in two texts that reach one session in the same work, and some rules of one activity in the primer](installed-text-restates-statements-another-text-of-the-same-work-states.md) |
 | todo | [No check compares an audit pass's count of severe violations left with the previous pass's](no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s.md) |
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |
 | todo | [No installed procedure says how a survey of prior art runs, which the owner takes in](no-installed-procedure-runs-a-survey-of-prior-art.md) |
 | todo | [No test runs the saved workflows' own logic: the audit counts reported as exact and the record search's checks are untested](no-test-runs-a-saved-workflow-s-logic.md) |
 | todo | [No tool assembles an intake's analyses from its drafts, which the owner takes in](no-tool-assembles-an-intake-s-analyses.md) |
+| todo | [This repository's own agent-facing texts restate installed instructions, and its scoped `CLAUDE.md` files restate information](own-texts-restate-installed-instructions-or-information.md) |
 | todo | [A project cannot change one instruction of an installed skill](patching-an-installed-skill.md) |
 | todo | [The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate](reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md) |
-| todo | [This repository's scoped `CLAUDE.md` files restate design heads and installed instructions](scoped-claude-files-restate-design-heads.md) |
 | todo | [The agentic-workflow audit's cluster, merge and repair agents read the admission standard by a pointer](the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |

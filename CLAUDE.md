@@ -67,9 +67,8 @@ This repository's own rows, each refining or adding to the primer's, per
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool | the tool is retired |
 | the analysis of a workflow file or an audit file this repository receives, or of its own retrospective project file, the outcome of each finding, and the owner's ruling on each one the owner holds, refining the primer's row for a project's retrospective file | one file per received file in `path@knowledge-architect@docs/retrospective-reports/`, per `design@knowledge-architect@committed-findings-analysis`, written under `skill@knowledge-architect-retrospective-intake` with what `skill@klarch-retrospective-intake` adds | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
 
-**The primer's last row, ask the owner, is for a statement with no home, not for a choice between
-two**, per `skill@knowledge-architect-agent-configuration@project-knowledge-rows`, read whole before
-adding a row.
+**Before adding a row, read `skill@knowledge-architect-agent-configuration@project-knowledge-rows`
+whole.**
 
 **Never record a number that will go stale, unless staleness is the point.** A figure carries the
 claim it supports, the command that re-takes it, and the direction that would reopen the argument.
@@ -295,9 +294,8 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   worktree other than the one that rewrites it is rewritten only after that worktree is removed.
 - To test a previous state of the project, take a slot of the pool at its commit,
   `cargo klarch worktree take --at <commit> --agent <name>`, and run
-  `cargo klarch worktree release <take id>` once done. The session enters the slot by no `cd` and
-  by no edit there, per `skill@knowledge-architect-review@review-invariants`: it briefs an agent with
-  the slot, or names the slot's path in each command it runs.
+  `cargo klarch worktree release <take id>` once done. The session uses the slot as
+  `skill@knowledge-architect-review@review-invariants` says.
 - **Confirm that what you committed is what you wrote** before moving on. A file reverted to an
   earlier state passes every check it passed then, so only this comparison finds it.
 
@@ -347,9 +345,6 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 - A repair, a repaired commit message and the record of the review land as
   `skill@knowledge-architect-review@what-review-leaves` says, read whole, by the procedures of
   point 2. The decision is `design@agent-skills@review-repair-appended-or-folded`.
-- Every finding gets one of the outcomes of `skill@knowledge-architect-review@what-review-leaves`: repaired, opened as an
-  issue entry per `skill@knowledge-architect-issue-tracking`, or judged to need nothing, with the
-  reason.
 - Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft,
   with its title and body given so that no prompt waits: `gh pr create --fill`, or
   `gh pr create --title <title> --body <body>`, per `design@knowledge-architect@ci-trigger-shape`.
