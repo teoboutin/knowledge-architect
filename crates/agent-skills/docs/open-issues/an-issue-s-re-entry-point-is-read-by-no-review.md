@@ -17,8 +17,8 @@ only where the issue-tracking skill gives it?
 ### What
 
 A re-entry point can name an event a change meets:
-`issue@agent-skills@the-restatement-rule-names-no-reader-scope` re-enters at "the next change to
-`design@agent-skills@restatement-size-test` or to the restatement rule of `primer@where-knowledge-goes`".
+`issue@agent-skills@the-restatement-rule-names-no-reader-scope` re-enters at "the next review or
+retrospective that meets a user document whose copy of a decision drifted from its head".
 It sits in a paragraph, not in a `### Trigger`, and its kind is not `deferred`, so a reviewer that
 reads only the triggers of deferred issues does not read it.
 
