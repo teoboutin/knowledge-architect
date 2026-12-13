@@ -77,5 +77,4 @@ longer do. A version bump is not an argument either way.
 
 Return findings, each with its evidence and the predicate it fails, and for a missing entry the
 entry you would write. **If the axis is clean, say so plainly.** Do not report style preferences.
-List what you met outside your axis under a heading "Met outside the task", for the dispatcher to
-route, per `primer@met-outside-the-task`; do not review it.
+Report what you met outside your axis as `primer@met-outside-the-task` says; do not review it.

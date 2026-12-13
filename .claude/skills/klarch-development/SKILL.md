@@ -1,13 +1,13 @@
 ---
 name: klarch-development
-description: MUST use, together with `skill@knowledge-architect-development`, which it adds to, before starting or iterating on any change to this repository's Rust source — the crates under crates/ and the maintenance tool under tools/. Covers what this repository adds to the installed procedure - the Component documents its grounding reads, the gate and the tests that must never run it, the branch placement of a change to the checker, the build tie in a worktree, the cargo-configuration trap, and a shipped tool improved here. Not for the installed text under crates/agent-skills/content/, the CI workflow, or the agent configuration.
+description: MUST use, together with `skill@knowledge-architect-development`, which it adds to, before starting or iterating on any change to this repository's Rust source — the crates under crates/ and the maintenance tool under tools/. Covers what this repository adds to the installed procedure - the Component documents its grounding reads, the gate and the tests that must never run it, the branch placement of a change to the checker, the cargo-configuration trap, and a shipped tool improved here. Not for the installed text under crates/agent-skills/content/, the CI workflow, or the agent configuration.
 ---
 
 # Development in this repository
 
 Scope: writing this repository's Rust source, the crates under `path@knowledge-architect@crates/`
 and the maintenance tool under `path@knowledge-architect@tools/`. It adds to
-`skill@knowledge-architect-development`, which holds the procedure: read that skill whole first.
+`skill@knowledge-architect-development`.
 
 **Not the installed text, the CI workflow, or the agent configuration.** The gate compiles and
 tests Rust. It passes over a workflow file without seeing it, so a session that follows this skill
@@ -15,7 +15,6 @@ for one of those gets a green gate on an unverified change.
 
 - The installed text, at its source under `path@agent-skills@content/`, follows
   `path@agent-skills@CLAUDE.md`, section "Editing an installed skill or agent", read whole.
-- This repository's own agent configuration is `skill@knowledge-architect-agent-configuration`.
 - A release is `skill@klarch-release`.
 
 ## Ground before editing `##ground-in-this-repository`
@@ -30,11 +29,11 @@ new defect is checked with the three listings `instructions@verify-before-relyin
 **`cargo x gates` runs every gate in one command**, and the gate list's home is
 `design@xtask@gates-list-primary-home`. How the gates are run, the checks owed before and after
 each commit, and the repair of a failing one are `instructions@verify-mechanically` and
-`primer@checker-model`, read whole.
+`primer@checker-model`.
 
 **A change to the checker under which a tree that passed before can fail**, such as a stricter check
 of a commit's tree, a change of the manifest format or a change of what a generated file holds,
-**is placed on the branch as `primer@branch-commits` says**, read whole.
+**is placed on the branch as `primer@branch-commits` says**.
 
 **No test may run the gates over this repository**, since the test gate would run the suite that is
 running it: `path@gates@CLAUDE.md` and `path@xtask@CLAUDE.md`.
@@ -46,20 +45,12 @@ run leaves is found by its name, and it is held as long as the directory is used
 `path@knowledge-architect@clippy.toml` sees a call of `std::env::temp_dir` and none of these: the
 name, what holds the guard, or a directory made from another path.
 
-## A mutation or a review in another checkout `##other-checkouts`
+## A mutation in another checkout `##other-checkouts`
 
-Every build here is tied to its checkout, per
-`design@knowledge-architect@a-build-is-tied-to-its-checkout`, so a reviewer's worktree builds into a
-target directory of its own, `export CARGO_TARGET_DIR="$PWD/target"` inside it: a build directory
-shared with the main tree would rebuild at each switch.
-
-**A mutation of the cargo configuration runs in a worktree outside the main tree**, such as one
-under the session's scratch directory. Cargo merges the configuration of every parent directory
-field by field, so in a worktree nested in the main tree the main tree's
-`path@knowledge-architect@.cargo/config.toml` restores a field the mutation removed, and the mutant
-survives a test that would catch it, per `design@agent-skills@cargo-configuration-outside-the-pool`. A slot of `cargo klarch worktree` lies inside the main tree,
-under `.git/klarch/worktrees/`, so such a mutation never runs in a slot: its worktree is added by
-hand outside the main tree, and removed once the mutation is done.
+**A mutation of `path@knowledge-architect@.cargo/config.toml`, the session's own in its feature
+worktree included, runs in a worktree outside the main tree**, as
+`skill@knowledge-architect-review@review-invariants` says of a test whose result depends on the Cargo
+configuration, read whole.
 
 A mutation of `path@mutate@src/` with `cargo x mutate` rebuilds xtask at each run, since xtask links
 the mutation library: `path@mutate@CLAUDE.md` says what that costs. So does a mutation of

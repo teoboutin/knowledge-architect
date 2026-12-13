@@ -49,10 +49,8 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    `cargo klarch index`, which writes the assembled CHANGELOG.md at the root. The version chosen at
    step 1 follows the highest bump class among its entries over every crate, a patch at least,
    which `cargo klarch check` judges.
-3. **Commit**, with `cargo klarch check --staged` before and
-   `cargo klarch commits origin/main..HEAD` after: the whole branch, per
-   `instructions@verify-mechanically`, `design@agent-skills@staged-check-before-each-commit`, and
-   `issue@check@branch-sha-citations-are-judged-within-the-range-only`.
+3. **Commit**, with the checks that `instructions@verify-mechanically` and `primer@checker-model`
+   owe each commit.
    Cargo refuses to package an uncommitted tree, so the commit comes before the next steps. Then
    push the branch, which has no pull request until its work is ready, per
    `instructions@git-workflow`, points 1 and 4.
@@ -118,10 +116,10 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    `rejected@knowledge-architect@dev-profile-opt-level` reopens, under
    `skill@knowledge-architect-design`. This repository's pin is `"self"` and never moves, so the
    release is its occasion for the re-check that `skill@knowledge-architect-setup@moving-the-pin`
-   gives a pin move. Then each tripwire whose horizon passes at this release's tag is deleted on
-   this branch, ahead of the tag, in a commit that names the tag as the occasion, as its horizon's
-   exit says: no branch is opened between this branch's merge and the tag of step 11, and the
-   review below reads the deletion. Then `cargo --locked x gates --merge-ready`, then the push, and the
+   gives a pin move. Then each tripwire whose horizon passes at this release's tag leaves by its
+   exit in `skill@knowledge-architect-issue-tracking@movement-instruction`, naming this release's
+   tag among its occasions, on this branch, ahead of the tag: no branch is opened between this
+   branch's merge and the tag of step 11, and the review below reads the deletion. Then `cargo --locked x gates --merge-ready`, then the push, and the
    review
    under `skill@knowledge-architect-review`. Its axes include
    `agent@klarch-changelog-reviewer`, dispatched on `v<previous>..<commit under review>`, the head's commit at the dispatch: every change of the range
