@@ -10,7 +10,7 @@ line endings apart, so a project
 cannot edit it. A project adds to it through a skill of its own, and the installed
 agent-configuration skill says such an addition "never contradicts" the installed text. A project
 whose need is to change or remove one instruction of an installed skill has no sanctioned means.
-This repository already sets installed instructions aside in its root CLAUDE.md, in three cases, so the need
+This repository already sets installed instructions aside in its root CLAUDE.md, in two cases, so the need
 is met here, not only in an adopting project.
 
 ## Details
@@ -24,10 +24,8 @@ that maps every superseding instruction, and each says what is superseded, where
 instruction is, and why it is needed, concisely. For instance, a project's own `<project>-review`
 skill could hold instructions that supersede some of `skill@knowledge-architect-review`.
 
-The three supersessions this repository holds today, each ruled by the owner:
+The two supersessions this repository holds today, each ruled by the owner:
 
-- the project skill prefix `klarch-`, against the installed rule that the prefix is the project's
-  name and a hyphen, per `instructions@repository-skills`;
 - a retrospective's workflow file handled here rather than filed as an issue on GitHub, per
   `design@knowledge-architect@workflow-findings-stay-here`; with it, `skill@klarch-retrospective-intake`
   sets aside two instructions of `skill@knowledge-architect-retrospective-intake`: a workflow
@@ -59,7 +57,7 @@ by the check, so that an upgrade either applies it again or reports that it no l
 whose need is a contradiction is left two moves: report it to this repository, or declare
 `harness = []` and lose the installed workflow, the checks of `design@check@installed-files-compared-by-bytes`
 and the overlay rule with it. That threatens `goal@every-target-project-can-adopt-it`.
-This repository's own three supersessions stand against the agent-configuration skill's "never
+This repository's own two supersessions stand against the agent-configuration skill's "never
 contradicts it" as written, which the first run of the agentic-workflow axis reported. The
 retrospective asks about the need at every session, by a standing question of
 `skill@knowledge-architect-retrospective@what-it-examines`.
@@ -69,7 +67,7 @@ retrospective asks about the need at every session, by a standing question of
 A design discussion under `skill@knowledge-architect-design` that decides the shape from the
 leads the owner reported, and its work landed: the agent-configuration skill and
 `design@agent-skills@overlay-by-separate-skills` say how a project supersedes installed text and
-where it documents each supersession, and this repository's root CLAUDE.md documents its three in
+where it documents each supersession, and this repository's root CLAUDE.md documents its two in
 that shape.
 
 ### What bears on it
