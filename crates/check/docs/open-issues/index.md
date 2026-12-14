@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-44 entries
+42 entries
 
 | kind | title |
 | --- | --- |
@@ -22,7 +22,6 @@
 | design | [A generated index that conflicts at a rebase stop cannot always be regenerated](a-generated-index-at-a-rebase-stop-cannot-always-be-regenerated.md) |
 | design | [A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check](a-plain-hash-item-name-is-read-by-nothing.md) |
 | design | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
-| design | [The head on the per-commit gate says a stricter checker fails every earlier commit of the branch, where it fails only a commit whose tree breaks the new rule](a-stricter-checker-is-said-to-fail-every-earlier-commit.md) |
 | design | [`commits` judges every commit of a range and orders its findings by family, where stopping at the first failing commit, its tree before its message, would put each repair in the commit that introduced its defect](commits-stops-at-the-first-failing-commit.md) |
 | design | [After `index --staged` and the commit, the working tree's generated file is stale](index-staged-leaves-the-working-tree-s-generated-file-stale.md) |
 | design | [No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer](no-checked-form-cites-a-point-inside-a-section.md) |
@@ -43,7 +42,6 @@
 | todo | [A level-two section of a plan's `README.md` that the fixed list does not name passes the check](a-plan-readme-s-level-two-section-outside-the-fixed-list-passes.md) |
 | todo | [A refusal of `check --fix` is a string, so a caller tells its kind and its paths by text](a-refusal-of-check-fix-is-text.md) |
 | todo | [An extension cannot see which register, anchor or entry a document belongs to](an-extension-cannot-see-which-register-a-document-belongs-to.md) |
-| todo | [`commits` sees a citation of a branch commit by SHA only when the cited commit is in the range it judges](branch-sha-citations-are-judged-within-the-range-only.md) |
 | todo | [No check holds that a project's changelog crates declare one `repository`](no-check-holds-that-the-changelog-crates-share-one-repository.md) |
 | todo | [Texts that state what a relocation costs are read again once its bound is argued](texts-citing-the-relocation-goal-state-its-old-measure.md) |
 | todo | [The install's and the installed-file check's comparisons that misjudge a state, fixed on one branch](the-installer-s-comparisons-on-one-branch.md) |
