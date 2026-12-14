@@ -32,6 +32,47 @@ The instances:
   in the commit "[review] Repairs of the review before the merge: `--ci` moves into the gates
   library, three bundled heads split, and the stale statements of the branch repaired".
 
+Twenty-three further instances, each a part of the work added or changed after the search ran
+with no search of its own, are listed under `## Supplement`, with the rewordings of loop step 1
+that retrospective files propose.
+
+The suspected mechanism, in one sentence: a search judges the draft it is given, so a thread or a
+fix added to the work after it ran is judged by no search unless the session runs one, which
+`design@agent-skills@record-searched-before-the-work` asks and nothing checks. Not established for
+the first instance, whose work the search was given.
+
+### Why it matters
+
+An entry a search grades `unrelated` is read by the session only by its line, so a miss reaches the
+work unweighed, and is found only by a review after the work exists, where it costs rework instead
+of a ruling, against `goal@agents-work-without-drift`.
+
+### What would close it
+
+The design discussion that reopens `design@agent-skills@one-record-searcher` on the causes the
+tripwire's response named: the size of an agent's load, a split of a search unit, the reading, the
+quotation a verdict rests on, or a thread or a fix on a subject the search's work did not cover;
+the decision kept, changed or reversed there, with
+`rejected@agent-skills@conformance-reader-at-the-checkpoint` weighed again.
+
+### Re-entry
+
+The next design discussion whose own work includes reopening
+`design@agent-skills@one-record-searcher`, which the owner schedules.
+
+The design discussion of the milestone on split guidelines and plan directories met the earlier
+re-entry point, which also named the next discussion that changes the grounding's steps; on the
+owner's word, given as its Q6, the reopening was kept out of that milestone. The discussion of
+the record search's saved workflow, whose spec the commit "[plans] The spec of the record search's
+saved workflow, with the closing sections and the verdict order a passing `worklist --verify`
+writes" added, met it too: on the owner's word, given as that spec's Q1, the reopening of
+`design@agent-skills@one-record-searcher` was kept out of that work, which rewrote only where the
+dispatch lives.
+
+## Supplement
+
+### Further instances
+
 Four more, in the files of the intake of 47 received files, 2026-11-07 to 2026-11-14, each a part
 of the work added after the search ran, by a thread's moved position, a step of an audit or a
 thread opened after the search, with no search of its own:
@@ -156,6 +197,8 @@ each a part of the work added or changed after the search ran, with no search of
   the exit codes of the gates runner was a premise of a new head on standard error, whose scope was
   widened after the search; the re-review found it. Not established: whether the search returned it.
 
+### The rewordings of loop step 1 the files propose
+
 The rewordings of loop step 1 the files propose: a search whenever the work gains a subject or a
 site its draft did not hold, by a new thread or a widened one (W2 of
 2026-11-11-knowledge-architect-searcher-check-reviewer-reports-klarch-workflow, the second instance
@@ -167,39 +210,6 @@ reaches a site or a decision the searched draft did not hold" (W1 of
 above), whose rival, relying on the plan review, it rejects because that review runs after the owner
 has ruled on a premise the search would have checked; it adds that `klarch show` on the heads of the
 new site may suffice, at the cost of one sentence.
-
-The suspected mechanism, in one sentence: a search judges the draft it is given, so a thread or a
-fix added to the work after it ran is judged by no search unless the session runs one, which
-`design@agent-skills@record-searched-before-the-work` asks and nothing checks. Not established for
-the first instance, whose work the search was given.
-
-### Why it matters
-
-An entry a search grades `unrelated` is read by the session only by its line, so a miss reaches the
-work unweighed, and is found only by a review after the work exists, where it costs rework instead
-of a ruling, against `goal@agents-work-without-drift`.
-
-### What would close it
-
-The design discussion that reopens `design@agent-skills@one-record-searcher` on the causes the
-tripwire's response named: the size of an agent's load, a split of a search unit, the reading, the
-quotation a verdict rests on, or a thread or a fix on a subject the search's work did not cover;
-the decision kept, changed or reversed there, with
-`rejected@agent-skills@conformance-reader-at-the-checkpoint` weighed again.
-
-### Re-entry
-
-The next design discussion whose own work includes reopening
-`design@agent-skills@one-record-searcher`, which the owner schedules.
-
-The design discussion of the milestone on split guidelines and plan directories met the earlier
-re-entry point, which also named the next discussion that changes the grounding's steps; on the
-owner's word, given as its Q6, the reopening was kept out of that milestone. The discussion of
-the record search's saved workflow, whose spec the commit "[plans] The spec of the record search's
-saved workflow, with the closing sections and the verdict order a passing `worklist --verify`
-writes" added, met it too: on the owner's word, given as that spec's Q1, the reopening of
-`design@agent-skills@one-record-searcher` was kept out of that work, which rewrote only where the
-dispatch lives.
 
 ### Leads
 

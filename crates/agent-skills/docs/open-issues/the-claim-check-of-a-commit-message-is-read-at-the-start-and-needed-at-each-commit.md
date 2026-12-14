@@ -34,18 +34,72 @@ nine of this repository's ten begun after the restatement among them.
   ruling on each", under `path@knowledge-architect@docs/retrospective-reports/`.
 - `primer@checker-model` asks for `cargo klarch check --staged` "after staging and before each
   commit", the one command every session runs at that moment; it judges the tree, not the claims.
-- Further instances, in the intake of seventeen retrospective files of 2026-10-25 to 2026-10-31: six of this repository's eight workflow files of sessions of
-  2026-10-25 to 2026-10-31 report the lapse, those of the design-home split, the graded entries and
-  `klarch id`, `klarch worklist`, `klarch transcript`, the tripwire standard and the primer's terms
-  section; three of them include a false answer to the owner. The analyses are in the commit
-  "[intake] The analyses of seventeen received retrospective files, every outcome decided by the
-  session".
 - A candidate the retrospective of the session that built `klarch transcript` proposes: `cargo
   klarch commits`, which the primer asks for after each commit, prints one line naming what it did
   not judge, a count, a search, a quotation or an attribution in a message, with a pointer to
   `primer@verify-before-relying`. The file places the line after the verdict;
   `path@check@README.md` keeps the verdict as the last line a person reads, so such a line goes
   above it.
+- Further instances, in five later intakes, and the count after the restatement in the development
+  skill's commit step, are in `## Supplement`.
+
+The suspected mechanism, in one sentence: an instruction read once at the start of a long session
+is not recalled at the moment it binds, which recurs at every commit.
+
+Re-entry point: a design discussion under `skill@knowledge-architect-design`, raised at the next
+retrospective intake whose files report the lapse, whose work is to decide the outcome of each
+lapse it receives, or earlier on the owner's word. A change of what a session reads or runs at a
+commit, the earlier re-entry point, met it twice and took up neither time the work this entry
+names, so it schedules nothing.
+
+That earlier re-entry point was met twice. The second time, the branch that makes `commits` with
+no range the run after each commit, in the commit "[check] `commits` refuses a citation of any
+commit of the branch by SHA, whatever range it judges, and judges HEAD alone when given no range",
+left this entry open, as a design of its own. The first time: slice 2 of the milestone on the development skill and the
+Components discussed it in its thread on the commit's claim check, chose the restatement in the
+development skill's commit step, in the commit "[agent-skills] The installed development skill,
+its review agents, and the local skill cut to an overlay", and kept this entry open for the other
+candidates below. No later change to the installed text's source or its fragments touches what a
+session reads at a commit: `git log -G` over them, from the commit "[review] Repairs of the review
+before the merge of slice 2, and D3 ruled" to the commit "[intake] The owner's rulings on the three
+pending outcomes, and the thaum rule widened to every document", for "before each commit", "after
+each commit" and "--staged", returns no commit.
+
+The final check of the writing procedure restates the claim check before each commit that writes a
+head, as the milestone on review rounds decided on the false or unchecked claims among the findings
+on commit lines; it reaches neither a commit of an issue entry nor one of a plan document, a
+retrospective analysis or a fix of agent-facing text that writes no head.
+
+The same mechanism, for the rule against a commit or a push chained after a failing check, is
+`issue@agent-skills@a-command-chained-after-a-failing-check-recurs`, whose re-entry point is this
+discussion, since a delivery at the commit, a hook among them, may serve both.
+
+### Why it matters
+
+Each lapse costs an amend or a history edit, and a claim that survives misleads every later reader
+of the history, against `goal@agents-work-without-drift`. Under the lapse rule
+of `skill@knowledge-architect-agent-configuration@admission-standard`, a lapse that recurs at one
+point of delivery is repaired by moving where the instruction is delivered.
+
+### What would close it
+
+The discussion picks a delivery at the commit, or rules that none is worth its cost: a line printed
+by `check --staged` on its verdict, which changes `design@knowledge-architect@phases-gate-the-report`'s summary; a
+sentence of the primer beside the staged check, read at the start as now; a line printed by
+`commits` above its verdict, after the commit, where an amend still repairs the message, which
+changes `design@check@every-commit-judged-by-the-tip-checker`'s summary; a project's commit hook,
+which the installed text cannot rely on.
+
+## Supplement
+
+### The further instances, by intake
+
+- Further instances, in the intake of seventeen retrospective files of 2026-10-25 to 2026-10-31: six of this repository's eight workflow files of sessions of
+  2026-10-25 to 2026-10-31 report the lapse, those of the design-home split, the graded entries and
+  `klarch id`, `klarch worklist`, `klarch transcript`, the tripwire standard and the primer's terms
+  section; three of them include a false answer to the owner. The analyses are in the commit
+  "[intake] The analyses of seventeen received retrospective files, every outcome decided by the
+  session".
 - Further instances, in the intake of forty retrospective files of 2026-10-31 to 2026-11-07:
   twenty-one of its 23 workflow files report the lapse, 15 of this repository's 17 and all 6 of
   thaum's, at least 54 instances, each caught before the merge. By where the false claim was
@@ -97,13 +151,6 @@ nine of this repository's ten begun after the restatement among them.
   were not run, three of which failed (the gates on Windows and macOS). The analysis is the section
   `verify-before-relying-lapses` of the analyses of the intake of twenty files, in the commit that
   adds them under `path@knowledge-architect@docs/retrospective-reports/`.
-- The count after the restatement in the development skill's commit step: of this repository's
-  ten files whose session began after that restatement shipped, nine report the lapse; the one
-  without is that of the slice that put `cli` on top. At least one lapse was in a message about
-  Rust work, where the restatement is delivered: the slice that built the `model` crate, whose
-  message said each public item was found by the compiler's errors. Whether that session loaded
-  the development skill at the commit is an assumption: its file does not say. The six thaum files
-  used 0.9.0, which ships no development skill.
 - Further instances, in the intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07:
   36 of the 46 workflow files in the subject report the lapse, of the claim check or of
   `primer@owner-word-premise`, 4 of them thaum's and 7 ventus's, each caught before the merge. The
@@ -204,49 +251,12 @@ nine of this repository's ten begun after the restatement among them.
   - 2026-12-04-ventus-shared-service-rescope-klarch-workflow, 0.11.0
   - 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow, v0.11.0-104-g8d389fd4
 
-The suspected mechanism, in one sentence: an instruction read once at the start of a long session
-is not recalled at the moment it binds, which recurs at every commit.
+### The count after the restatement in the development skill's commit step
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design`, raised at the next
-retrospective intake whose files report the lapse, whose work is to decide the outcome of each
-lapse it receives, or earlier on the owner's word. A change of what a session reads or runs at a
-commit, the earlier re-entry point, met it twice and took up neither time the work this entry
-names, so it schedules nothing.
-
-That earlier re-entry point was met twice. The second time, the branch that makes `commits` with
-no range the run after each commit, in the commit "[check] `commits` refuses a citation of any
-commit of the branch by SHA, whatever range it judges, and judges HEAD alone when given no range",
-left this entry open, as a design of its own. The first time: slice 2 of the milestone on the development skill and the
-Components discussed it in its thread on the commit's claim check, chose the restatement in the
-development skill's commit step, in the commit "[agent-skills] The installed development skill,
-its review agents, and the local skill cut to an overlay", and kept this entry open for the other
-candidates below. No later change to the installed text's source or its fragments touches what a
-session reads at a commit: `git log -G` over them, from the commit "[review] Repairs of the review
-before the merge of slice 2, and D3 ruled" to the commit "[intake] The owner's rulings on the three
-pending outcomes, and the thaum rule widened to every document", for "before each commit", "after
-each commit" and "--staged", returns no commit.
-
-The final check of the writing procedure restates the claim check before each commit that writes a
-head, as the milestone on review rounds decided on the false or unchecked claims among the findings
-on commit lines; it reaches neither a commit of an issue entry nor one of a plan document, a
-retrospective analysis or a fix of agent-facing text that writes no head.
-
-The same mechanism, for the rule against a commit or a push chained after a failing check, is
-`issue@agent-skills@a-command-chained-after-a-failing-check-recurs`, whose re-entry point is this
-discussion, since a delivery at the commit, a hook among them, may serve both.
-
-### Why it matters
-
-Each lapse costs an amend or a history edit, and a claim that survives misleads every later reader
-of the history, against `goal@agents-work-without-drift`. Under the lapse rule
-of `skill@knowledge-architect-agent-configuration@admission-standard`, a lapse that recurs at one
-point of delivery is repaired by moving where the instruction is delivered.
-
-### What would close it
-
-The discussion picks a delivery at the commit, or rules that none is worth its cost: a line printed
-by `check --staged` on its verdict, which changes `design@knowledge-architect@phases-gate-the-report`'s summary; a
-sentence of the primer beside the staged check, read at the start as now; a line printed by
-`commits` above its verdict, after the commit, where an amend still repairs the message, which
-changes `design@check@every-commit-judged-by-the-tip-checker`'s summary; a project's commit hook,
-which the installed text cannot rely on.
+- The count after the restatement in the development skill's commit step: of this repository's
+  ten files whose session began after that restatement shipped, nine report the lapse; the one
+  without is that of the slice that put `cli` on top. At least one lapse was in a message about
+  Rust work, where the restatement is delivered: the slice that built the `model` crate, whose
+  message said each public item was found by the compiler's errors. Whether that session loaded
+  the development skill at the commit is an assumption: its file does not say. The six thaum files
+  used 0.9.0, which ships no development skill.

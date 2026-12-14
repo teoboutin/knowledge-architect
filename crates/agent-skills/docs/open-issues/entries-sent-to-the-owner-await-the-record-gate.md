@@ -24,11 +24,30 @@ The two judges of the pass agreed on these verdicts:
 - the other 14 entries are a ranking, a report or a doubt for one judge only, and the other judge
   passed or failed them.
 
+The 74 entries, each with its two verdicts and the text a judge read as the owner's, are listed
+under `## Supplement`.
+
+### Why it matters
+
+These 74 entries stay in the record unjudged under the gate of `design@agent-skills@record-gate`,
+against `goal@only-what-a-developer-needs-is-written`: each that fails it costs every session that
+reads its design home, and is one more to keep true.
+
+### What would close it
+
+Each entry listed under `## Supplement` is judged again under the record gate and the placement
+tests of `skill@knowledge-architect-decision-recording@what-earns-a-head`, or the gate and the doubt
+test of `skill@knowledge-architect-decision-recording@losing-alternatives` for a `rejected` entry:
+kept, removed by the session where it carries no ranking and no report of the owner but one of real
+use, or put to the owner otherwise.
+
+## Supplement
+
+### Instances
+
 The pass ran over the tree of the commit "[all] The `Relies on` lists take the third judgement's
 defaults on the items the two passes did not agree on". Each line below gives the entry, the two
 verdicts, and the text a judge read as the owner's.
-
-### Instances
 
 - `design@agent-skills@owner-words-kept-in-an-issue-on-request`: fails-all and owner-ranking; the text the judge read as the owner's: "The exception is chosen over an issue entry that never quotes the owner"
 - `design@agent-skills@no-untested-snippet-is-authority`: owner-ranking and owner-ranking; the text the judge read as the owner's: "The owner reported, from detailed plans seen in use"
@@ -104,17 +123,3 @@ verdicts, and the text a judge read as the owner's.
 - `rejected@query@small-units-in-large-units-room`: owner-doubt and owner-doubt; the text the judge read as the owner's: "It is kept because a doubt remains"
 - `design@testing@test-files-outside-the-walk`: owner-ranking and passes-2; the text the judge read as the owner's: "the owner ranked the cost of building a shape above its other costs"
 - `rejected@worktree-pool@feature-hook-mode`: owner-ranking and owner-ranking; the text the judge read as the owner's: "It was not kept because the owner reported that"
-
-### Why it matters
-
-These 74 entries stay in the record unjudged under the gate of `design@agent-skills@record-gate`,
-against `goal@only-what-a-developer-needs-is-written`: each that fails it costs every session that
-reads its design home, and is one more to keep true.
-
-### What would close it
-
-Each listed entry is judged again under the record gate and the placement tests of
-`skill@knowledge-architect-decision-recording@what-earns-a-head`, or the gate and the doubt test of
-`skill@knowledge-architect-decision-recording@losing-alternatives` for a `rejected` entry: kept,
-removed by the session where it carries no ranking and no report of the owner but one of real use,
-or put to the owner otherwise.
