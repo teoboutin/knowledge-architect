@@ -99,8 +99,8 @@ thread opened after the search, with no search of its own:
   the thread's subject covered by that search and ran no third, and the design-conformance review
   found the contradiction.
 
-Two more, in the same files, each a decided shape that changed after the search with no new thread,
-so that no rule asked for a search:
+Three more, two in the same files and one in this repository, each a decided shape that changed
+after the search with no new thread, so that no rule asked for a search:
 
 - W1 of 2026-11-12-knowledge-architect-new-crate-placeholder-klarch-workflow: the search judged a
   draft that carried the session's default at a fork; the owner picked the other shape, and no
