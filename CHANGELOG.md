@@ -422,6 +422,9 @@
   `[history] base` names; and `Manifest::components`, every Component, the root first, each with its
   name and its path, whose `owning` gives the deepest Component holding a project-relative path,
   whether or not the tree holds it.
+- minor: where the goals home is a directory, `worklist --out` gives the agent that
+  grades goals the home's `README.md` once, under its first goals file's heading, so the definitions
+  the goals share reach the goal agents, and counts it in that agent's load.
 
 ### Workflow
 

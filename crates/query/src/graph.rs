@@ -12,7 +12,8 @@
 //! entries of its search unit that the unit's entries cite, and the issues and tripwires of its
 //! search unit that cite them. What no cluster holds, its goals and its principles apart, is the
 //! search unit's remainder, one group. The goals are grouped apart, one group per goals file of a
-//! search unit, with the file's prose above its first goal, and read by goal agents; the
+//! search unit, with the file's prose above its first goal and, where the goals home is a
+//! directory, the home's `README.md`, given once per agent, and read by goal agents; the
 //! principles likewise, one group per principles file, read by principle agents.
 //!
 //! A cluster agent is given, beside the entries it grades, what it reads and does not grade: the
@@ -147,6 +148,10 @@ pub(crate) struct Group {
     /// For a goals or a principles file, its text above its first entry; empty for the other
     /// kinds.
     pub prose: String,
+    /// For a goals file in a goals home of the directory shape, the text of the home's
+    /// `README.md`, which holds what the goals share and no goal; empty otherwise. Every goals
+    /// group holds the same text, which an agent reads, and its load counts, once.
+    pub home_prose: String,
 }
 
 /// Every entry of the record and every group it is read in: the whole record as [`graph`]
@@ -251,7 +256,8 @@ impl Graph {
 
     /// The load of one agent given `groups`, as if they were one group: the words of the entries
     /// it grades, of its context entries, of its goals' title lines and of the title lines of the
-    /// entries it cites, each once, and the prose of each goals or principles file among them.
+    /// entries it cites, each once, the prose of each goals or principles file among them, and the
+    /// goals home's `README.md` once where a goals group among them holds it.
     pub(crate) fn load(&self, groups: &[usize]) -> usize {
         let graded: usize = self
             .graded(groups)
@@ -274,7 +280,12 @@ impl Graph {
             .iter()
             .map(|&g| self.groups[g].prose.split_whitespace().count())
             .sum();
-        graded + context + titles + prose
+        let homes: BTreeSet<&str> = distinct
+            .iter()
+            .map(|&g| self.groups[g].home_prose.as_str())
+            .collect();
+        let home_prose: usize = homes.iter().map(|t| t.split_whitespace().count()).sum();
+        graded + context + titles + prose + home_prose
     }
 
     /// The words of the entries one group grades, which the notice of a group above the bound
@@ -404,6 +415,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
             kind: GroupKind::Cluster,
             entries: list,
             prose: String::new(),
+            home_prose: String::new(),
         });
     }
 
@@ -426,6 +438,21 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
     for (unit, members) in remainder {
         groups.push(remainder_group(unit, members, &entries));
     }
+    // The goals home's `README.md` where the home is a directory: what the goals share, such as
+    // the definitions of their terms, which no goals file's text above its first goal holds, per
+    // `design@query@goal-context-once`.
+    let goals_readme: String = anchors
+        .instances()
+        .into_iter()
+        .find(|(anchor, register, _)| {
+            anchor.name == anchors.root_name() && register.name == Role::Goal.word()
+        })
+        .and_then(|(_, _, home)| {
+            by_path
+                .get(home.readme.as_path())
+                .map(|d| d.text.trim().to_string())
+        })
+        .unwrap_or_default();
     let mut titles: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     for ((role, unit, file), mut members) in files {
         members.sort_by_key(|&i| entries[i].record.site.line);
@@ -445,6 +472,11 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
             },
             entries: members,
             prose,
+            home_prose: if role == Role::Goal {
+                goals_readme.clone()
+            } else {
+                String::new()
+            },
         });
     }
     // The goals are the root's alone, per `design@query@goal-context-once`, so every search unit
@@ -487,6 +519,7 @@ pub(crate) fn remainder_group(unit: String, mut members: Vec<usize>, entries: &[
         kind: GroupKind::Remainder,
         entries: members,
         prose: String::new(),
+        home_prose: String::new(),
     }
 }
 
@@ -1377,6 +1410,40 @@ mod tests {
             .sum();
         // "# Goals\n\nThe root's prose." holds 5 words.
         assert_eq!(g.load(&[goals]), goal_words + 5);
+    }
+
+    /// The claim: where the goals home is a directory, each goals file's group carries the home's
+    /// `README.md`, which an agent's load counts once whatever the number of its goals groups.
+    /// Mutation checked: in `load`, the README term counted per group,
+    /// `distinct.iter().map(|&g| self.groups[g].home_prose.split_whitespace().count()).sum()`;
+    /// caught.
+    #[test]
+    fn a_directory_goals_home_s_readme_is_counted_once_per_agent() {
+        const README: &str = "# Goals\n\n- [Ends](ends.md)\n- [Means](means.md)\n\nA wug counts.\n";
+        let mut docs: Vec<(&str, &str)> = project()
+            .into_iter()
+            .filter(|(p, _)| *p != "docs/goals.md")
+            .collect();
+        docs.push(("docs/goals/README.md", README));
+        docs.push((
+            "docs/goals/ends.md",
+            "# Ends\n\n## A top goal `##top-goal`\n\nThe top.\n",
+        ));
+        docs.push((
+            "docs/goals/means.md",
+            "# Means\n\n## A fine goal `##fine-goal`\n\nIt refines `goal@top-goal`.\n",
+        ));
+        let g = graph_of(&docs);
+        let ends = at(&g, "a-project :: docs/goals/ends.md");
+        let means = at(&g, "a-project :: docs/goals/means.md");
+        assert_eq!(g.groups[ends].home_prose, README.trim());
+        let readme = README.split_whitespace().count();
+        assert_eq!(
+            g.load(&[ends, means]),
+            g.load(&[ends]) + g.load(&[means]) - readme
+        );
+        let design = at(&g, "a-project :: First subject");
+        assert_eq!(g.groups[design].home_prose, "");
     }
 
     /// The groups of `plan`'s agent, by search unit, each once.
