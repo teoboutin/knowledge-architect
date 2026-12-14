@@ -16,9 +16,9 @@ use crate::links::link_dir;
 use crate::runner;
 use crate::support::fixtures::*;
 
-/// `commits <base>..HEAD` over the project of `history`, which must run.
+/// `commits <base>..HEAD --base <base>` over the project of `history`, which must run.
 fn commits_since(history: &History, base: &str) -> CommitsOutcome {
-    runner::commits(&history.dir, &format!("{base}..HEAD"))
+    runner::commits_over(&history.dir, Some(&format!("{base}..HEAD")), Some(base))
         .unwrap_or_else(|e| panic!("commits runs: {e}"))
 }
 

@@ -127,7 +127,7 @@ pub enum CommitCause {
         /// How many.
         findings: usize,
     },
-    /// Its message cites a commit of the range by SHA this many times.
+    /// Its message or its tree cites a commit of the branch by SHA this many times.
     CitesShas {
         /// How many citations.
         citations: usize,

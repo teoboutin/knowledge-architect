@@ -19,7 +19,7 @@ pub const DEFAULT_MIN_BYTES: u64 = 512 * 1024;
 /// The arguments of `list-large-paths`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListLargePathsArgs {
-    /// The base, `--base`, a revision, over the manifest's `[history] base`; `None` where the
+    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
     /// caller gave none.
     pub base: Option<String>,
     /// The size in bytes a blob is reported at or above, `--min-bytes`; [`DEFAULT_MIN_BYTES`] by
@@ -73,7 +73,7 @@ struct ReportedBlob {
 }
 
 /// Run `list-large-paths` in the repository whose top level is `top`, `configured` the manifest's
-/// `[history] base`, or `None`: it prints the range, the size, and each blob at or above it, then
+/// `[project] base`, or `None`: it prints the range, the size, and each blob at or above it, then
 /// returns exit 0 where it found at least one, 1 where it found none.
 pub(crate) fn list_large_paths(
     top: &Path,

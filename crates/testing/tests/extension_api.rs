@@ -541,7 +541,7 @@ fn commits_names_the_commit_of_a_message_finding_with_no_place() {
     };
     commit(&["-m", "The base"]);
     commit(&["--allow-empty", "-m", "One"]);
-    let outcome = commands::commits(&manifest, "HEAD~1..HEAD", &[], &mut extensions)
+    let outcome = commands::commits(&manifest, Some("HEAD~1..HEAD"), None, &[], &mut extensions)
         .expect("the run completes");
     let head = String::from_utf8(
         std::process::Command::new("git")

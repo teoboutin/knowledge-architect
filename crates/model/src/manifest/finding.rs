@@ -159,6 +159,8 @@ pub enum ManifestFinding {
         /// The command as declared.
         command: String,
     },
+    /// `[commits] refuse-branch-shas` is on and `[project] base` is absent.
+    BranchShasWithoutBase,
     /// `[project] checker-version` is absent.
     PinAbsent,
     /// `[project] checker-version` is no version, `"fixture"` or `"self"`.
@@ -873,6 +875,14 @@ impl ManifestFinding {
             ManifestFinding::UnprintableCommand { command } => (
                 format!("[project] command {command:?} cannot be printed as one command"),
                 "declare a non-empty command on one line, with no backtick".into(),
+            ),
+            ManifestFinding::BranchShasWithoutBase => (
+                "[commits] refuse-branch-shas is on, and [project] base is absent: `commits` \
+                 refuses the SHAs of the branch, merge-base(<base>, HEAD)..HEAD, and has no base"
+                    .into(),
+                "declare [project] base, the revision the project's branches merge into, such as \
+                 \"origin/main\", named alike in every clone; or turn the option off"
+                    .into(),
             ),
             ManifestFinding::PinAbsent => (
                 "[project] checker-version is absent".into(),

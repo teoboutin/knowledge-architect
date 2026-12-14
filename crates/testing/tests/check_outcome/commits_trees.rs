@@ -20,9 +20,11 @@ use crate::links::link_file;
 use crate::runner;
 use crate::support::fixtures::*;
 
-/// `commits <base>..HEAD` over `history`'s project, which must run.
+/// `commits <base>..HEAD --base <base>` over `history`'s project, which must run: the branch whose
+/// SHAs are refused is then the range judged.
 fn judged(history: &History, base: &str) -> CommitsOutcome {
-    runner::commits(&history.dir, &format!("{base}..HEAD")).expect("the run completes")
+    runner::commits_over(&history.dir, Some(&format!("{base}..HEAD")), Some(base))
+        .expect("the run completes")
 }
 
 /// The verdict of the commit named `short`, which the range must hold.
@@ -97,13 +99,13 @@ fn of_commits(kind: CommitsFinding, source: Option<Source>) -> Finding {
     })
 }
 
-/// The citation of `cited` by its abbreviation, a commit of `range`, at `source`.
-fn citation(cited: &CommitId, range: &str, source: Option<Source>) -> Finding {
+/// The citation of `cited` by its abbreviation, a commit of the branch over `base`, at `source`.
+fn citation(cited: &CommitId, base: &str, source: Option<Source>) -> Finding {
     of_commits(
         CommitsFinding::BranchShaCited {
             word: cited.short().to_string(),
             commit: cited.clone(),
-            range: range.to_string(),
+            base: base.to_string(),
         },
         source,
     )
@@ -243,13 +245,12 @@ fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas(
         "A second change\n\nIt follows {first}.\nIt names {first} again.\n"
     ));
     let outcome = judged(&history, &base);
-    let range = format!("{base}..HEAD");
     let (cited, citing) = (id(&history, &first), id(&history, &second));
     assert_eq!(
         outcome.findings,
         vec![
-            citation(&cited, &range, in_message(&citing, Some(3))),
-            citation(&cited, &range, in_message(&citing, Some(4))),
+            citation(&cited, &base, in_message(&citing, Some(3))),
+            citation(&cited, &base, in_message(&citing, Some(4))),
         ]
     );
     assert_eq!(
@@ -259,10 +260,13 @@ fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas(
     assert_eq!(verdict(&outcome, &first), &CommitVerdict::Passed);
     assert_eq!(
         repair(&outcome, &outcome.findings[0]),
-        "name that commit by its subject; where the word cites a commit outside the range whose \
-         first digits are the same, write enough of its digits that no commit of the range starts \
-         with them",
-        "the repair of a SHA outside the range that shares the digits is named"
+        format!(
+            "name that commit by its subject; where it is already on the branch {base} names, \
+             {base} is stale: fetch it and run again; where the word cites a commit outside the \
+             branch whose first digits are the same, write enough of its digits that no commit of \
+             the branch starts with them"
+        ),
+        "the repair of a stale base, and of a SHA outside the branch that shares the digits, is named"
     );
 }
 
@@ -320,7 +324,7 @@ fn a_citation_in_a_commit_whose_tree_fails_is_reported_beside_the_tree_finding()
         citations(&outcome),
         vec![&citation(
             &id(&history, &first),
-            &format!("{base}..HEAD"),
+            &base,
             in_message(&citing, Some(3))
         )]
     );
@@ -345,12 +349,11 @@ fn a_citation_in_a_commit_whose_tree_stops_at_phase_two_is_reported() {
     ));
     let outcome = judged(&history, &base);
     let (cited, citing) = (id(&history, &first), id(&history, &second));
-    let range = format!("{base}..HEAD");
     assert_eq!(
         citations(&outcome),
         vec![
-            &citation(&cited, &range, in_message(&citing, Some(3))),
-            &citation(&cited, &range, in_message(&citing, Some(4))),
+            &citation(&cited, &base, in_message(&citing, Some(3))),
+            &citation(&cited, &base, in_message(&citing, Some(4))),
         ]
     );
     assert_eq!(
@@ -436,7 +439,7 @@ fn a_rust_document_citing_a_commit_of_the_range_fails() {
         outcome.findings,
         vec![citation(
             &id(&history, &first),
-            &format!("{base}..HEAD"),
+            &base,
             in_tree(&id(&history, &second), "src/lib.rs", Some(1))
         )]
     );
@@ -460,7 +463,7 @@ fn a_document_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas
         outcome.findings,
         vec![citation(
             &id(&history, &first),
-            &format!("{base}..HEAD"),
+            &base,
             in_tree(&id(&history, &second), "README.md", Some(3))
         )]
     );
@@ -865,7 +868,7 @@ fn commits_reads_every_checker_directory_as_data_in_each_commits_tree() {
     let range = format!("{base}..HEAD");
     let (a, b) = (history.dir.join("tool-a"), history.dir.join("tool-b"));
     let judge = |dirs: &[&Path]| {
-        commands::commits(&manifest, &range, dirs, &mut []).expect("the run completes")
+        commands::commits(&manifest, Some(&range), None, dirs, &mut []).expect("the run completes")
     };
     // The literals are live where no directory covers them, so the fixture can fail.
     let outcome = judge(&[]);
@@ -1101,4 +1104,97 @@ fn a_branch_that_renames_an_installed_section_passes_commits_on_every_commit() {
     history.commit("Rename the section and repair its citation\n");
     let outcome = judged(&history, &base);
     assert_eq!(outcome.findings, vec![]);
+}
+
+/// The claim (closing `issue@check@branch-sha-citations-are-judged-within-the-range-only`): under
+/// `refuse-branch-shas`, the SHAs refused are the branch's, `merge-base(<base>, HEAD)..HEAD`, with
+/// the base `[project] base` names, whatever the range judged. `commits` with no range judges HEAD
+/// alone and refuses there a citation of an earlier commit of the branch, outside the range
+/// `HEAD~1..HEAD` refuses it too, and the binary takes no range and `--base`, per
+/// `design@check@branch-shas-are-refused` and
+/// `design@check@one-command-judges-messages-after-the-commit`. Mutations checked, in
+/// `path@check@src/commands/history.rs`: in `branch_of`,
+/// `&format!("{}..{}", merge_base.as_str(), head.commit.as_str()),` made
+/// `&format!("{}~1..{}", head.commit.as_str(), head.commit.as_str()),`, which refuses only the
+/// last commit's SHA; caught. In `commits`, `None => vec![crate::git::rev_parse(root, "HEAD")`
+/// made `None => vec![crate::git::rev_parse(root, "HEAD~1").unwrap_or_default(),
+/// crate::git::rev_parse(root, "HEAD")`, which judges two commits; caught.
+#[test]
+fn the_branch_s_shas_are_refused_whatever_the_range_and_no_range_is_head_alone() {
+    let history = History::new("commit-branch-sha-whole-branch");
+    tiny_project_refusing_branch_shas(&history);
+    history.commit("The project is created\n");
+    history.git(&["tag", "base"]);
+    let first = history.commit("A first change\n");
+    history.commit("A second change\n");
+    let third = history.commit(&format!("A third change\n\nIt follows {first}.\n"));
+    let (cited, citing) = (id(&history, &first), id(&history, &third));
+    let expected = vec![citation(&cited, "base", in_message(&citing, Some(3)))];
+
+    let alone = runner::commits_over(&history.dir, None, None).expect("the run completes");
+    assert_eq!(alone.range, "HEAD alone");
+    assert_eq!(alone.commits.len(), 1, "{:#?}", alone.commits);
+    assert_eq!(alone.findings, expected);
+    let last = runner::commits(&history.dir, "HEAD~1..HEAD").expect("the run completes");
+    assert_eq!(last.findings, expected);
+
+    let (out, err, code) = history.run(&["commits"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("commits in HEAD alone: 1 commit, 0 passed, 1 failed"),
+        "{out}"
+    );
+    // `--base` overrides the manifest: over `HEAD~1`, the cited commit is no longer the branch's.
+    let (out, err, code) = history.run(&["commits", "--base", "HEAD~1"]);
+    assert_eq!(code, 0, "{out}{err}");
+}
+
+/// The claim: `commits` with no range judges a root commit alone, with no parent.
+#[test]
+fn no_range_judges_a_root_commit() {
+    let history = History::new("commit-root-alone");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    let outcome = runner::commits_over(&history.dir, None, None).expect("the run completes");
+    assert_eq!(outcome.commits.len(), 1, "{:#?}", outcome.commits);
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
+/// The claim: under `refuse-branch-shas`, a base that names no commit, and a base that shares no
+/// history with HEAD, refuse the run, exit 2, the second naming both causes, a shallow clone and an
+/// unrelated base, per `design@history@no-merge-base-refused-naming-both-causes`, rather than
+/// refusing nothing. Mutation checked, in `branch_of` of `path@check@src/commands/history.rs`:
+/// `HEAD: {e}"))?` made `HEAD: {e}"))?.or(Some(head.commit.clone()))`, which reads no merge base
+/// as HEAD, an empty branch; caught.
+#[test]
+fn a_base_that_names_nothing_or_shares_no_history_refuses_the_run() {
+    let history = History::new("commit-branch-sha-no-merge-base");
+    tiny_project_refusing_branch_shas(&history);
+    history.commit("The project is created\n");
+    let err = runner::commits_over(&history.dir, None, None).expect_err("no base ref");
+    assert!(
+        err.contains("`base`") && err.contains("names no commit"),
+        "{err}"
+    );
+
+    let out = Command::new("git")
+        .args([
+            "commit-tree",
+            "-m",
+            "unrelated",
+            "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+        ])
+        .current_dir(history.repo.path())
+        .output()
+        .expect("git runs");
+    assert!(out.status.success(), "an unrelated root commit");
+    let unrelated = String::from_utf8(out.stdout).expect("utf-8");
+    history.git(&["tag", "base", unrelated.trim()]);
+    let err = runner::commits_over(&history.dir, None, None).expect_err("no merge base");
+    assert!(
+        err.contains("no merge base") && err.contains("shallow") && err.contains("does not share"),
+        "{err}"
+    );
+    let (out, err, code) = history.run(&["commits"]);
+    assert_eq!(code, 2, "{out}{err}");
 }

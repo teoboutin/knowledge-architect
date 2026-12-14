@@ -401,7 +401,7 @@ fn cause(cause: &CommitCause) -> String {
             format!("its message carries {findings} finding(s)")
         }
         CommitCause::CitesShas { citations } => {
-            format!("it cites the range by SHA {citations} time(s)")
+            format!("it cites the branch's commits by SHA {citations} time(s)")
         }
     }
 }
@@ -583,7 +583,7 @@ mod tests {
         assert_eq!(
             commit_lines(&outcome),
             "  aaaaaaa passed\n  bbbbbbb failed: its tree stops at phase 2 with 2 finding(s); its \
-             message was judged against nothing; it cites the range by SHA 1 time(s)\n  \
+             message was judged against nothing; it cites the branch's commits by SHA 1 time(s)\n  \
              docs/open-issues/index.md: 3 commits fail on this generated file; regenerate it at \
              each of them and fold each regeneration into its commit\n"
         );

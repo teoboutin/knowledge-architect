@@ -2,10 +2,35 @@
 
 ## Next release
 
+### Migration
+
+#### knowledge-architect
+
+- major: the base of the history commands moves from `[history] base` to
+  `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
+  `[project]`, keeping its value. `[history]` holds no key. The library reads it as
+  `Manifest::base` in place of `Manifest::history_base`.
+- minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
+  SHA of any commit of the branch, `merge-base(<base>, HEAD)..HEAD`, whatever range it judges,
+  where it refused only the commits of that range, and the option with no `[project] base` is a
+  finding of the manifest: a project with the option on declares `base` in `[project]`, the
+  revision its branches merge into, such as `"origin/main"`, named alike in every clone. A base
+  that names no commit, or that shares no history with HEAD, as in a shallow clone whose boundary
+  lies above the branch's start, refuses the run, exit 2.
+
+### New features
+
+#### knowledge-architect
+
+- minor: `commits` with no range judges HEAD alone, the commit just made, and
+  `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
+
 ### Workflow
 
 #### knowledge-architect-agent-skills
 
+- patch: after each commit, a session runs `commits` with no range, which judges the
+  commit just made, in place of `commits <main>..HEAD` over the whole branch.
 - patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
   and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
   with the crates at 0 and at 1, beside the local development iteration; where the two point to

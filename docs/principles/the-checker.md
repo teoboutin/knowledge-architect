@@ -77,13 +77,16 @@ These are compiled in, and none of them describes a project:
 ### No check and no gate reads the history before the base of the branch it judges `##no-history-beyond-the-branch`
 
 Every check of the checker and every gate of the gates library judges the tree it is given and,
-where it judges commits, the commits of the branch alone: `commits` takes an explicit range that
-starts at the branch's base, per `design@check@check-reads-no-range-of-history`, and no check
+where it judges commits, the commits of the branch alone: `commits` judges the range it is given,
+from the branch's base in the gates, or HEAD alone, per
+`design@check@check-reads-no-range-of-history`, and no check
 compares a file with its content at a tag, a release or any commit before that base. A question to
 git about the base itself is within the rule: the gate `rebased` of `path@gates@src/gates.rs`, which
 `--merge-ready` runs, per `design@gates@merge-checks-behind-one-flag`, asks whether the base the
 project passes is an ancestor of `HEAD`, by `git merge-base --is-ancestor`, and a check that asks whether the range it lists is complete, as
-`issue@git@a-shallow-clone-shortens-the-range-commits-judges` needs, asks the same kind of question.
+`issue@git@a-shallow-clone-shortens-the-range-commits-judges` needs, asks the same kind of question. So does
+`commits` asking git for the merge base of the base and `HEAD`, where the branch whose SHAs it
+refuses starts, per `design@check@branch-shas-are-refused`.
 
 A check that read past history would cost each run more with every commit the project makes, with
 no bound the project controls, for every future run. `goal@every-target-project-can-adopt-it`

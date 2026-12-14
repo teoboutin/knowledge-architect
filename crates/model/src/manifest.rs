@@ -271,6 +271,11 @@ pub(crate) struct Project {
     /// than a deserialisation error.
     #[serde(default)]
     pub checker_version: Option<String>,
+    /// The revision a branch is cut from and merges into, such as `origin/main`, as written: the
+    /// base the history commands and the citation scan of `commits` read where no `--base` is
+    /// given, per `design@history@range-and-base`. Absent where the key is.
+    #[serde(default)]
+    pub base: Option<String>,
 }
 
 /// What `[project] checker-version` says, per `design@check@installed-binary-version-check`.
@@ -321,16 +326,12 @@ pub(crate) struct CommitsDecl {
     pub refuse_branch_shas: bool,
 }
 
-/// The `[history]` table: what the commands of `knowledge-architect-history` read of the manifest.
-/// A built-in table, so no extension claims the name.
+/// The `[history]` table: what the commands of `knowledge-architect-history` read of the manifest,
+/// beside `[project] base`. A built-in table, so no extension claims the name; it holds no key yet,
+/// and refuses every key.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
-pub(crate) struct HistoryDecl {
-    /// The revision a branch is cut from, which `--base` overrides. Absent where the table holds
-    /// no such key.
-    #[serde(default)]
-    pub base: Option<String>,
-}
+pub(crate) struct HistoryDecl {}
 
 /// One component: a directory carrying its own documents, every component register, and each
 /// `opt-in` register attached to it.
@@ -460,9 +461,12 @@ struct Declared {
     /// no extension claims the name.
     #[serde(default)]
     changelog: Option<crate::changelogs::Declared>,
-    /// `[history]`, opt-in, whose base [`Manifest::history_base`] returns. A built-in table, so no
-    /// extension claims the name.
+    /// `[history]`, opt-in and holding no key. A built-in table, so no extension claims the name.
     #[serde(default)]
+    #[expect(
+        dead_code,
+        reason = "parsed so the table is accepted and an unknown key in it refused; no key is read yet"
+    )]
     history: Option<HistoryDecl>,
     #[serde(flatten)]
     tables: BTreeMap<String, toml::Value>,
@@ -644,6 +648,18 @@ impl Manifest {
         let plans = resolve_anchors(&mut declared, &registers, &mut complaints);
         resolve_agents(&mut declared, &mut complaints);
         resolve_command(&mut declared, &mut complaints);
+        // **The option needs the base of the branch whose SHAs it refuses**, per
+        // `design@check@branch-shas-are-refused`: a run with neither the key nor `--base` would
+        // have no branch to refuse, and a fallback to the range's own SHAs would keep, with
+        // nothing reporting it, the citation the run after a commit exists to refuse.
+        if declared
+            .commits
+            .as_ref()
+            .is_some_and(|c| c.refuse_branch_shas)
+            && declared.project.base.is_none()
+        {
+            complaints.push(ManifestFinding::BranchShasWithoutBase.on_manifest());
+        }
         let pin = resolve_checker(&declared, &mut complaints);
         let citation_free =
             crate::citation_free::resolve(&declared.walk.citation_free, &mut complaints);
@@ -705,10 +721,11 @@ impl Manifest {
         self.changelog.as_ref()
     }
 
-    /// `[history] base`, the revision the commands of `knowledge-architect-history` take as the
-    /// base where no `--base` is given, or `None` where the manifest declares no such key.
-    pub fn history_base(&self) -> Option<&str> {
-        self.declared.history.as_ref()?.base.as_deref()
+    /// `[project] base`, the revision the commands of `knowledge-architect-history` take as the
+    /// base, and `commits` as the base of the branch whose SHAs it refuses, where no `--base` is
+    /// given; `None` where the manifest declares no such key.
+    pub fn base(&self) -> Option<&str> {
+        self.declared.project.base.as_deref()
     }
 
     /// What `[project] checker-version` says, or `None` while its complaint stands.
@@ -738,8 +755,10 @@ impl Manifest {
             .unwrap_or(DEFAULT_COMMAND)
     }
 
-    /// Whether `commits` refuses a citation of a commit of its range by SHA: off unless the
-    /// `[commits]` table turns it on, per `design@check@branch-shas-are-refused`.
+    /// Whether `commits` refuses a citation of a commit of the branch by SHA: off unless the
+    /// `[commits]` table turns it on, per `design@check@branch-shas-are-refused`. Where it is on
+    /// and [`Manifest::base`] is `None`, the manifest holds the complaint
+    /// [`ManifestFinding::BranchShasWithoutBase`].
     pub fn refuses_branch_shas(&self) -> bool {
         self.declared
             .commits

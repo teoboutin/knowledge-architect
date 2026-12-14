@@ -33,7 +33,7 @@ pub struct RewordArgs {
     /// of the process. At least one: an empty list is a refusal of the arguments, before any git
     /// runs, exit 2, per `principle@a-refusal-by-arguments-writes-nothing`.
     pub messages: Vec<(String, PathBuf)>,
-    /// The base, `--base`, a revision, over the manifest's `[history] base`; `None` where the
+    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
     /// caller gave none.
     pub base: Option<String>,
     /// Whether to write, `--apply`; the plan alone otherwise.
@@ -238,7 +238,7 @@ fn verify(
 }
 
 /// Run `reword` in the repository whose top level is `top`, `configured` the manifest's
-/// `[history] base`, or `None`.
+/// `[project] base`, or `None`.
 pub(crate) fn reword(
     top: &Path,
     args: &RewordArgs,

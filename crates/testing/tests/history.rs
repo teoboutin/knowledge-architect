@@ -188,7 +188,7 @@ fn history_is_refused_where_the_manifest_pins_another_version() {
 /// The claim (H7 of the adversarial review of slice 1's steps 2 to 4, in the milestone's decided
 /// design of the dispatch): a git repository of its own nested in a project's directory, with no
 /// manifest of its own, is governed by no manifest: the project's pin of another version refuses
-/// nothing there, the project's `[history] base` is not its base, and `--base` runs it; in the
+/// nothing there, the project's `[project] base` is not its base, and `--base` runs it; in the
 /// project itself, the same manifest still refuses. Mutation checked, in
 /// `history_without_manifest` of `path@cli@src/cli/mod.rs`:
 /// `Ok(manifest) => !in_the_work_tree(manifest.root()),` made `Ok(_) => false,`, which governs the
@@ -201,7 +201,7 @@ fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
         let version = format!("checker-version = \"{}\"", env!("CARGO_PKG_VERSION"));
         assert!(text.contains(&version), "{text}");
         let text = text.replace(&version, "checker-version = \"0.0.1\"");
-        format!("{text}\n[history]\nbase = \"nowhere\"\n")
+        text.replacen("[project]\n", "[project]\nbase = \"nowhere\"\n", 1)
     });
     let inner = sandbox.path("inner");
     std::fs::create_dir_all(&inner).expect("the nested repository's directory");
@@ -210,7 +210,7 @@ fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
     let (out, err, code) = run_in(&inner, &["history", "list-large-paths"]);
     assert_eq!(code, 2, "{out}{err}");
     assert!(
-        err.contains("`--base <rev>`") && err.contains("`[history]`"),
+        err.contains("`--base <rev>`") && err.contains("`[project]`"),
         "{err}"
     );
     assert!(!err.contains("0.0.1") && !err.contains("nowhere"), "{err}");
@@ -236,13 +236,13 @@ fn a_manifest_that_cannot_be_read_refuses_history() {
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
-/// The claim (C11, with a manifest): `[history] base` is the base where no `--base` is given,
+/// The claim (C11, with a manifest): `[project] base` is the base where no `--base` is given,
 /// and `--base` overrides it. Mutation checked, in `run` of `path@cli@src/cli/mod.rs`:
-/// `manifest.history_base(),` made `None,`; caught.
+/// `manifest.base(),` made `None,`; caught.
 #[test]
 fn the_manifest_s_base_serves_and_the_argument_overrides_it() {
     let sandbox = committed_project("history-base", |text| {
-        format!("{text}\n[history]\nbase = \"nowhere\"\n")
+        text.replacen("[project]\n", "[project]\nbase = \"nowhere\"\n", 1)
     });
     let (out, err, code) = sandbox.run(&["history", "list-large-paths"]);
     assert_eq!(code, 2, "{out}{err}");
@@ -361,7 +361,7 @@ fn with_no_base_the_run_names_both_repairs() {
     let (out, err, code) = repo.run(&["history", "list-large-paths"]);
     assert_eq!(code, 2, "{out}{err}");
     assert!(
-        err.contains("`--base <rev>`") && err.contains("`[history]`"),
+        err.contains("`--base <rev>`") && err.contains("`[project]`"),
         "{err}"
     );
     let (out, err, code) = repo.run(&["history", "list-large-paths", "--base", "nowhere"]);

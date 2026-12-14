@@ -8,6 +8,20 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: the base of the history commands moves from `[history] base` to
+  `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
+  `[project]`, keeping its value. `[history]` holds no key. The library reads it as
+  `Manifest::base` in place of `Manifest::history_base`.
+- Migration, minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
+  SHA of any commit of the branch, `merge-base(<base>, HEAD)..HEAD`, whatever range it judges,
+  where it refused only the commits of that range, and the option with no `[project] base` is a
+  finding of the manifest: a project with the option on declares `base` in `[project]`, the
+  revision its branches merge into, such as `"origin/main"`, named alike in every clone. A base
+  that names no commit, or that shares no history with HEAD, as in a shallow clone whose boundary
+  lies above the branch's start, refuses the run, exit 2.
+- New features, minor: `commits` with no range judges HEAD alone, the commit just made, and
+  `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
+
 ## 0.12.0
 
 - Migration, major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`

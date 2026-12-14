@@ -478,9 +478,16 @@ pub struct IndexArgs {
 /// The arguments of `commits`.
 #[derive(Args)]
 pub struct CommitsArgs {
-    /// The range to walk, as `git rev-list` reads one.
+    /// The range to walk, as `git rev-list` reads one, such as `origin/main..HEAD` for the whole
+    /// branch; with none, HEAD alone, the commit just made. `HEAD`, one revision, is every
+    /// ancestor of HEAD
     #[arg(value_name = "RANGE")]
-    pub range: String,
+    pub range: Option<String>,
+    /// The base of the branch whose SHAs `[commits] refuse-branch-shas` refuses,
+    /// `merge-base(<BASE>, HEAD)..HEAD`, a revision such as `origin/main`; overrides the
+    /// manifest's `[project] base`
+    #[arg(long, value_name = "BASE")]
+    pub base: Option<String>,
 }
 
 /// The arguments of `show`.
@@ -605,8 +612,14 @@ pub fn run(
         }
         Command::Anchors => query::anchors(manifest, checker),
         Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
-        Command::Commits(args) => commands::commits(manifest, &args.range, checker, extensions)
-            .map(|o| commands::render(&o.into())),
+        Command::Commits(args) => commands::commits(
+            manifest,
+            args.range.as_deref(),
+            args.base.as_deref(),
+            checker,
+            extensions,
+        )
+        .map(|o| commands::render(&o.into())),
         Command::InstallAgentSkills => {
             commands::install_agent_skills(manifest).map(|o| commands::render(&o.into()))
         }
@@ -627,7 +640,7 @@ pub fn run(
             // The hook, built where the manifest is found, runs on each new commit's tree of a
             // rewrite that changes trees.
             let hook = generated_files::GeneratedFiles::new(manifest.root(), checker, extensions)?;
-            knowledge_architect_history::run(&top, &command, manifest.history_base(), Some(&hook))
+            knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))
         }
         // A binary hands `init` to [`init`] before it locates a project, since `init` is what
         // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching
@@ -840,7 +853,7 @@ pub fn history(
 /// `true` where no manifest is found, and where the manifest found lies above the top level of the
 /// git work tree the working directory is in, or the working directory lies in no work tree: such
 /// a manifest is another repository's, as a project's directory holding a repository of its own
-/// that is no submodule, a mock project or a vendored one; its `[history] base` names a ref of its
+/// that is no submodule, a mock project or a vendored one; its `[project] base` names a ref of its
 /// own repository, and its pin guards that project's records, none of which this repository holds.
 /// `true` also while `GIT_INDEX_FILE` is set, answered without asking git, since [`history`]
 /// refuses the variable before any git runs. `false` where the manifest found lies at or below the

@@ -273,14 +273,23 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     );
 }
 
-/// `tiny_project`, with `[commits] refuse-branch-shas = true` in its manifest.
+/// `tiny_project`, with `[commits] refuse-branch-shas = true` in its manifest, and
+/// `[project] base = "base"`, the option's base, a ref the test creates where a run reads it
+/// rather than a `--base`.
 pub fn tiny_project_refusing_branch_shas(history: &History) {
     tiny_project(history, false);
     let manifest = history.dir.join("knowledge-architect.toml");
     let text = std::fs::read_to_string(&manifest).expect("the manifest");
+    assert!(
+        text.starts_with("[project]\n"),
+        "the base goes under the first table"
+    );
     std::fs::write(
         &manifest,
-        format!("{text}\n[commits]\nrefuse-branch-shas = true\n"),
+        format!(
+            "[project]\nbase = \"base\"\n{}\n[commits]\nrefuse-branch-shas = true\n",
+            &text["[project]\n".len()..]
+        ),
     )
     .expect("the manifest is rewritten");
 }
