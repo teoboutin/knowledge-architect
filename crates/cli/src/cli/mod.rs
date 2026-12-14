@@ -480,12 +480,15 @@ pub struct IndexArgs {
 pub struct CommitsArgs {
     /// The range to walk, as `git rev-list` reads one, such as `origin/main..HEAD` for the whole
     /// branch; with none, HEAD alone, the commit just made. `HEAD`, one revision, is every
-    /// ancestor of HEAD
+    /// ancestor of HEAD.
     #[arg(value_name = "RANGE")]
     pub range: Option<String>,
     /// The base of the branch whose SHAs `[commits] refuse-branch-shas` refuses,
-    /// `merge-base(<BASE>, HEAD)..HEAD`, a revision such as `origin/main`; overrides the
-    /// manifest's `[project] base`
+    /// `merge-base(<BASE>, <tip>)..<tip>`, `<tip>` the newest commit judged, a revision such as
+    /// `origin/main`. It overrides the manifest's `[project] base` where a judged commit's
+    /// manifest turns the option on, and stands in for no absent key: the option with no
+    /// `[project] base` stops that commit's tree in phase 1. A base that names no commit, or that
+    /// has no merge base with the tip, refuses the run, exit 2.
     #[arg(long, value_name = "BASE")]
     pub base: Option<String>,
 }

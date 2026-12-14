@@ -172,6 +172,27 @@ pub fn merge_base(root: &Path, a: &ObjectId, b: &ObjectId) -> io::Result<Option<
     printed_id(&out, "`git merge-base`").map(Some)
 }
 
+/// The commits of the branch of `tip` over `base`, `merge-base(<base>, <tip>)..<tip>`, oldest
+/// first, as [`rev_list`] lists them; `None` where `base` and `tip` have no merge base, as
+/// [`merge_base`] says. One operation in git's terms, per
+/// `principle@an-operation-in-git-s-terms-is-the-library-s`: what a tool does with the branch,
+/// such as refusing a citation of one of its commits, is the tool's.
+///
+/// # Errors
+///
+/// Any failure of git, with git's reason, as [`merge_base`] and [`rev_list`] say: never read as an
+/// empty branch.
+pub fn branch_commits(
+    root: &Path,
+    base: &ObjectId,
+    tip: &ObjectId,
+) -> io::Result<Option<Vec<String>>> {
+    let Some(start) = merge_base(root, base, tip)? else {
+        return Ok(None);
+    };
+    rev_list(root, &format!("{}..{}", start.as_str(), tip.as_str())).map(Some)
+}
+
 /// One blob a range adds, with its size in bytes and each path it is added under.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AddedBlob {
@@ -1306,6 +1327,40 @@ mod tests {
         assert_eq!(merge_base(repo, &other, &head).expect("none"), None);
         let missing = ObjectId::from_hex(&"1".repeat(40)).expect("an id");
         assert!(merge_base(repo, &missing, &head).is_err());
+    }
+
+    /// The claim: the branch of a tip over a base is the commits after their merge base up to the
+    /// tip, oldest first, the tip of a side branch included, and `None` where the two share no
+    /// commit. Mutation checked, in `branch_commits`: `return Ok(None)` made
+    /// `return Ok(Some(Vec::new()))`; caught. The listing of `{start}..{tip}` made `{base}..{tip}`
+    /// survives, and is equivalent: git lists the same commits for both wherever a merge base
+    /// exists, so the merge base serves to tell that none does.
+    #[test]
+    fn a_branch_is_the_commits_after_the_merge_base_up_to_the_tip() {
+        let scratch = isolated_repository("branch-commits");
+        let repo = scratch.path();
+        write(repo, "a.md", "a\n");
+        let fork = commit_all(repo, "fork");
+        write(repo, "a.md", "main\n");
+        let main = commit_all(repo, "main");
+        git(repo)
+            .args(["checkout", "-q", "-b", "side", fork.as_str()])
+            .output()
+            .expect("a side branch");
+        write(repo, "b.md", "1\n");
+        let one = commit_all(repo, "one");
+        write(repo, "b.md", "2\n");
+        let two = commit_all(repo, "two");
+        assert_eq!(
+            branch_commits(repo, &main, &two).expect("a branch"),
+            Some(vec![one.as_str().to_string(), two.as_str().to_string()])
+        );
+        git(repo)
+            .args(["checkout", "-q", "--orphan", "other"])
+            .output()
+            .expect("an orphan branch");
+        let other = commit_all(repo, "unrelated");
+        assert_eq!(branch_commits(repo, &other, &two).expect("none"), None);
     }
 
     /// The claim: the commits of a range come oldest first with the parents the objects name

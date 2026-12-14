@@ -128,7 +128,7 @@ fn unresolved(outcome: &CommitsOutcome) -> Vec<(&str, Option<&Source>)> {
         .collect()
 }
 
-/// The citations of the range by SHA among the outcome's findings.
+/// The citations of the branch's commits by SHA among the outcome's findings.
 fn citations(outcome: &CommitsOutcome) -> Vec<&Finding> {
     outcome
         .findings
@@ -229,11 +229,11 @@ fn commits_names_the_repair_of_a_generated_file_several_commits_fail_on() {
     assert_eq!(outcome.shared_generated, vec![], "a hand-written file");
 }
 
-/// The claim: under `refuse-branch-shas`, a message citing a commit of the range by its SHA
+/// The claim: under `refuse-branch-shas`, a message citing a commit of the branch by its SHA
 /// fails, one finding per citation naming the commit and the line, and the citing commit is
 /// failed, its verdict naming the citations and how many; the repair, whose wording is the claim
-/// and is rendered against the run's context, names the subject, and how a SHA outside the range
-/// that shares the digits is written. Mutations checked: the count off by one; the repair's
+/// and is rendered against the run's context, names the subject, a stale base, and how a SHA
+/// outside the branch that shares the digits is written. Mutations checked: the count off by one; the repair's
 /// "write enough of its digits that no commit" made "cite it freely that no commit".
 #[test]
 fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas() {
@@ -1106,7 +1106,7 @@ fn a_branch_that_renames_an_installed_section_passes_commits_on_every_commit() {
     assert_eq!(outcome.findings, vec![]);
 }
 
-/// The claim (closing `issue@check@branch-sha-citations-are-judged-within-the-range-only`): under
+/// The claim: under
 /// `refuse-branch-shas`, the SHAs refused are the branch's, `merge-base(<base>, HEAD)..HEAD`, with
 /// the base `[project] base` names, whatever the range judged. `commits` with no range judges HEAD
 /// alone and refuses there a citation of an earlier commit of the branch, outside the range
@@ -1149,7 +1149,10 @@ fn the_branch_s_shas_are_refused_whatever_the_range_and_no_range_is_head_alone()
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: `commits` with no range judges a root commit alone, with no parent.
+/// The claim: `commits` with no range judges a root commit alone, with no parent, where
+/// `HEAD~1..HEAD` names no range. Mutation checked, in `commits` of
+/// `path@check@src/commands/history.rs`: the run with no range made
+/// `crate::git::rev_list(root, "HEAD~1..HEAD").map_err(|e| e.to_string())?`; caught.
 #[test]
 fn no_range_judges_a_root_commit() {
     let history = History::new("commit-root-alone");
@@ -1195,6 +1198,82 @@ fn a_base_that_names_nothing_or_shares_no_history_refuses_the_run() {
         err.contains("no merge base") && err.contains("shallow") && err.contains("does not share"),
         "{err}"
     );
+    let (out, err, code) = history.run(&["commits"]);
+    assert_eq!(code, 2, "{out}{err}");
+}
+
+/// The claim: under `refuse-branch-shas`, the branch whose SHAs are refused is the judged range's
+/// tip's, not HEAD's: `commits base..feature` run with another branch checked out refuses a
+/// citation of a commit of `feature`, per `design@check@branch-shas-are-refused`. Mutation
+/// checked, in `commits` of `path@check@src/commands/history.rs`:
+/// `Branches::over(&tip)` made
+/// `Branches::over(&crate::git::rev_parse(root, "HEAD").unwrap_or_default())`; caught.
+#[test]
+fn the_refused_branch_is_the_range_tip_s_whatever_is_checked_out() {
+    let history = History::new("commit-branch-sha-tip");
+    tiny_project_refusing_branch_shas(&history);
+    history.commit("The project is created\n");
+    history.git(&["tag", "base"]);
+    history.git(&["checkout", "-q", "-b", "feature"]);
+    let first = history.commit("A first change\n");
+    let second = history.commit(&format!("A second change\n\nIt follows {first}.\n"));
+    history.git(&["checkout", "-q", "base"]);
+    let outcome =
+        runner::commits_over(&history.dir, Some("base..feature"), None).expect("the run completes");
+    assert_eq!(
+        outcome.findings,
+        vec![citation(
+            &id(&history, &first),
+            "base",
+            in_message(&id(&history, &second), Some(3))
+        )]
+    );
+}
+
+/// The claim: each judged commit's base is its own manifest's `[project] base`, not the working
+/// tree's, and a range whose commits name two bases refuses each commit against its own: a commit
+/// whose own base is the cited commit itself passes its citation, while the working tree names a
+/// base that resolves to nothing. Mutations checked, in `path@check@src/commands/history.rs`: in
+/// `commits`, `branches.of(root, base, &tree.manifest)?` made `branches.of(root, base, manifest)?`
+/// at both sites, which reads the working tree's base; caught. In `Branches::of`,
+/// `if !self.read.contains_key(&base)` made `if self.read.is_empty()` and
+/// `Ok(&self.read[&base])` made `Ok(self.read.values().next().expect("one"))`, which serves every
+/// commit the first base read; caught.
+#[test]
+fn each_commit_is_refused_against_its_own_manifest_s_base() {
+    let history = History::new("commit-branch-sha-own-base");
+    tiny_project_refusing_branch_shas(&history);
+    history.commit("The project is created\n");
+    history.git(&["tag", "base"]);
+    let first = history.commit("A first change\n");
+    history.git(&["tag", "later", first.as_str()]);
+    let manifest = history.dir.join("knowledge-architect.toml");
+    let text = std::fs::read_to_string(&manifest).expect("the manifest");
+    let rebased = text.replacen("base = \"base\"", "base = \"later\"", 1);
+    assert_ne!(rebased, text, "the fixture names its base");
+    std::fs::write(&manifest, &rebased).expect("the manifest is rewritten");
+    history.commit(&format!("The base moves\n\nIt follows {first}.\n"));
+    // The working tree's base names nothing, so a run that read it would refuse to run.
+    std::fs::write(
+        &manifest,
+        rebased.replacen("base = \"later\"", "base = \"nowhere\"", 1),
+    )
+    .expect("the working manifest is rewritten");
+    let outcome =
+        runner::commits_over(&history.dir, Some("base..HEAD"), None).expect("the run completes");
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
+/// The claim: `commits` with no range, in a repository that holds no commit, refuses the run,
+/// exit 2, naming HEAD. Mutation checked, in `commits` of `path@check@src/commands/history.rs`:
+/// `})?],` closing the run with no range made `}).unwrap_or_default()],`, which judges an empty
+/// name; caught.
+#[test]
+fn no_range_with_no_commit_refuses_the_run() {
+    let history = History::new("commit-no-commit");
+    tiny_project(&history, false);
+    let err = runner::commits_over(&history.dir, None, None).expect_err("no commit");
+    assert!(err.contains("HEAD names no commit"), "{err}");
     let (out, err, code) = history.run(&["commits"]);
     assert_eq!(code, 2, "{out}{err}");
 }

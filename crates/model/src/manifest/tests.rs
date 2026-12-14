@@ -133,13 +133,17 @@ fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
     assert!(!with_agents("").refuses_branch_shas());
     assert!(!with_agents("[commits]\n").refuses_branch_shas());
     assert!(!with_agents("[commits]\nrefuse-branch-shas = false\n").refuses_branch_shas());
-    assert!(with_agents("[commits]\nrefuse-branch-shas = true\n").refuses_branch_shas());
+    assert!(with_project(
+        "base = \"origin/main\"",
+        "[commits]\nrefuse-branch-shas = true\n"
+    )
+    .refuses_branch_shas());
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[commits]\nno-such-key = true\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n";
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
 }
 
-/// The claim (C11 of the history milestone's first slice): `[history]` is a built-in table, which
+/// The claim: `[history]` is a built-in table, which
 /// holds no key and refuses every key, `base` among them; a manifest holding it passes phase 1
 /// with no extension claiming it; and an extension that registers a table of that name is told it
 /// is missing. Mutation checked, in `Declared`: `#[serde(skip)]` put before
@@ -179,12 +183,15 @@ fn with_project(extra: &str, tables: &str) -> Manifest {
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// The claim: `[project] base` is what `Manifest::base` answers, absent where the key is; and
-/// `[commits] refuse-branch-shas = true` with no base is the complaint
-/// `BranchShasWithoutBase`, which a base, or the option off, removes, per
-/// `design@check@branch-shas-are-refused`. Mutations checked, in `Manifest::parse`:
-/// `&& declared.project.base.is_none()` made `&& true`; caught. The push of the complaint
-/// removed; caught.
+/// The claim: `[project] base` is what `Manifest::base` answers, absent where the key is;
+/// `[commits] refuse-branch-shas = true` with no base is the complaint `BranchShasWithoutBase`,
+/// which a base, or the option off, removes, and which turns the option off in the configuration;
+/// and a base that is empty, opens with `-` or holds whitespace is the complaint `UnusableBase`,
+/// which removes it, per `design@check@branch-shas-are-refused` and
+/// `design@model@a-wrong-declaration-is-a-finding`. Mutations checked, in `resolve_base`:
+/// `if refuses && declared.project.base.is_none()` made `if refuses`; caught. The push of
+/// `BranchShasWithoutBase` removed; caught. `commits.refuse_branch_shas = false;` removed; caught.
+/// `|| base.starts_with('-')` removed; caught. `declared.project.base = None;` removed; caught.
 #[test]
 fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
     assert_eq!(with_project("", "").base(), None);
@@ -200,6 +207,24 @@ fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
     assert!(both.complaints().is_empty(), "{:?}", kinds(&both));
     let off = with_project("", "[commits]\nrefuse-branch-shas = false\n");
     assert!(off.complaints().is_empty(), "{:?}", kinds(&off));
+    assert!(
+        !with_project("", on).refuses_branch_shas(),
+        "a refused option is off"
+    );
+    for bad in ["\"\"", "\"-x\"", "\" origin/main\"", "\"origin main\""] {
+        let unusable = with_project(&format!("base = {bad}"), on);
+        assert_eq!(unusable.base(), None, "{bad}");
+        assert_eq!(
+            kinds(&unusable),
+            [
+                ManifestFinding::UnusableBase {
+                    base: bad.trim_matches('"').to_string()
+                },
+                ManifestFinding::BranchShasWithoutBase
+            ],
+            "{bad}"
+        );
+    }
 }
 
 /// The claim: without an `[agents]` table the project serves `claude` and every component

@@ -226,8 +226,6 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   own, or behind `&&` on the bare check. A push after `;`, or after a check whose output went
   through a pipe in a shell without `pipefail`, runs whatever the check found. Its home is
   `design@knowledge-architect@push-after-the-commits-check`.
-- A repair folded into an earlier commit, per `primer@branch-commits`, uses the procedure of
-  point 2.
 - **The branch writes its changelog entries**, in the `Next release` section of the CHANGELOG.md
   of each crate under crates/ whose interface a consumer meets the change through, per
   `design@knowledge-architect@the-branch-writes-its-changelog-entries`; `cargo klarch check` judges

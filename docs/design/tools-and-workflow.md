@@ -107,3 +107,26 @@ delivers it to the agents that run the tool.
 - `principle@ask-by-reliance`
 - `design@agent-skills@asks-stated-in-installed-text`
 - `principle@code-designed-for-its-operating-conditions`
+
+### The base of a project's branches is one manifest key, `[project] base`, naming a whole revision alike in every clone `##one-base-key-names-a-whole-revision`
+
+The revision a project's branches are cut from and merge into is one key of the manifest,
+`[project] base`, which `model` parses and refuses where it is empty, opens with `-` or holds
+whitespace, and which every tool that needs the base reads: the history commands, per
+`design@history@range-and-base`, and `commits`, for the branch whose SHAs it refuses, per
+`design@check@branch-shas-are-refused`. One key states one fact of the project; a key in the table
+of each tool that reads it would leave a project to keep them equal by hand.
+
+**The key names a whole revision, such as `origin/main`, and a project names the remote alike in
+every clone.** The owner reported that `origin`, the name `git clone` gives the remote, is the
+name most people work with, as far as the owner knows, and judged that naming it alike in every
+clone is a small requirement for an adopting project. The rival, a key naming the branch alone with
+its remote read from the checkout's configuration, finds none where the base is needed: a branch
+has no upstream before its first push, since `cargo klarch worktree feature` starts it from a
+commit; a checkout of one commit, as `path@knowledge-architect@.github/workflows/ci.yml` makes,
+leaves HEAD on no branch; and in a fork the branch's remote is the fork, not the repository it
+merges into. The local main branch's remote, read instead, needs a local main branch that a
+checkout of one commit need not hold. The cost of the key: in a clone whose merge target is another
+remote's, as a fork's clone whose `origin` is the fork, the key names a base that lags the merge
+target, which shows as findings whose repair names a fetch, or names nothing, which refuses the
+run; such a clone passes `--base` to the command.

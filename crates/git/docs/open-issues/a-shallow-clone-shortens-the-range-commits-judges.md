@@ -45,14 +45,19 @@ Ruled out:
   established.
 - The gate `rebased` of `cargo --locked x gates --merge-ready`, in `path@gates@src/gates.rs`, asks
   `git merge-base --is-ancestor`, which exits 1 in the shallow clone above, so that gate fails
-  there. A run without `--merge-ready`, and `cargo klarch commits` run alone, are not guarded.
+  there. A run without `--merge-ready`, and `cargo klarch commits` run alone, are not guarded
+  where `[commits] refuse-branch-shas` is off. Where it is on, `commits` asks for the merge base of
+  the base and the range's tip, and refuses the run, exit 2, where the clone's boundary lies above
+  it, per `design@check@branch-shas-are-refused`: the shallow clone above is refused, and the
+  defect stands for a project with the option off.
 
 `history` takes its range as `merge-base(<base>, HEAD)..HEAD` and refuses where no merge base
 exists, naming a shallow clone and `git fetch --unshallow`, per
 `design@history@no-merge-base-refused-naming-both-causes`: on a linear range the merge base is
 absent or the range whole, as `design@history@a-shallow-clone-runs-where-the-merge-base-exists`
 measures, so the history
-commands do not meet this defect. A check of `commits` could take the same read.
+commands do not meet this defect. A check of `commits` with the option off could take the same
+read.
 
 ### Why it matters
 

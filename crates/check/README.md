@@ -507,8 +507,8 @@ every ancestor of HEAD, as git reads it.
 
 **A project whose merges rewrite SHAs refuses citations of its branch's own commits.** Under
 `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex digits
-that prefixes the SHA of a commit of the branch, `merge-base(<base>, HEAD)..HEAD`, whatever range
-it judges, in a message or in a document of a judged commit's tree: a rebase merge gives those
+that prefixes the SHA of a commit of the branch, `merge-base(<base>, <tip>)..<tip>`, `<tip>` the
+newest commit judged, whatever range it judges, in a message or in a document of a judged commit's tree: a rebase merge gives those
 commits new SHAs, and the citation would then name nothing. Name such a commit by its subject. A
 SHA already on the main branch may be cited. The option is off when absent, and is read from each
 commit's own manifest, with the base, `[project] base`, which `--base <rev>` overrides:
@@ -521,8 +521,9 @@ base = "origin/main"   # the revision the branches merge into, named alike in ev
 refuse-branch-shas = true
 ```
 
-The option with no base is a finding of the manifest. A base that names no commit, or that shares no
-history with HEAD, as a shallow clone whose boundary lies above the branch's start gives, refuses
+The option with no base is a finding of the manifest, and so is a base that is empty, opens with
+`-` or holds whitespace; `--base` overrides a declared base and stands in for no absent one. A base
+that names no commit, or that shares no history with the tip, as a shallow clone whose boundary lies above the branch's start gives, refuses
 the run, exit 2. Where the cited commit is already on the main branch, the base is stale: fetch it.
 The argument is `design@check@branch-shas-are-refused`.
 
@@ -531,7 +532,7 @@ The argument is `design@check@branch-shas-are-refused`.
 `commits origin/main..HEAD` as a gate.
 
 **The range need not end at the checkout.** Any range `git rev-list` resolves is judged, commit by
-commit; where HEAD sits changes only the branch whose SHAs are refused. The uses a range serves:
+commit, and where HEAD sits changes nothing. The uses a range serves:
 
 | use | range |
 | --- | --- |

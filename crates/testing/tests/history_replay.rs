@@ -81,8 +81,8 @@ fn issue(title: &str) -> String {
 /// run in order, bring the branch, the index and the working tree back to the old tip. It holds
 /// for a project at the top level of its repository and for one below it, whose generated files
 /// the hook names from the top. Mutations checked: in the `history` arm of `run` of `path@cli@src/cli/mod.rs`,
-/// `knowledge_architect_history::run(&top, &command, manifest.history_base(), Some(&hook))` made
-/// `knowledge_architect_history::run(&top, &command, manifest.history_base(), None)`, which stops
+/// `knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))` made
+/// `knowledge_architect_history::run(&top, &command, manifest.base(), None)`, which stops
 /// the plan at the first conflict; in `regenerate` of `path@cli@src/cli/generated_files.rs`,
 /// `git::write_tree(root, Some(&tree), &changes)` made `git::write_tree(root, Some(&tree), &[])`,
 /// which keeps the conflicted index; in `report_move` of `path@history@src/rewrite.rs`, the line

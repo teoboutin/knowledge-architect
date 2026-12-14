@@ -273,7 +273,7 @@ pub(crate) struct Project {
     pub checker_version: Option<String>,
     /// The revision a branch is cut from and merges into, such as `origin/main`, as written: the
     /// base the history commands and the citation scan of `commits` read where no `--base` is
-    /// given, per `design@history@range-and-base`. Absent where the key is.
+    /// given, per `design@history@range-and-base`. `None` where the key is absent, or refused.
     #[serde(default)]
     pub base: Option<String>,
 }
@@ -320,7 +320,7 @@ pub(crate) struct AgentsDecl {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct CommitsDecl {
-    /// Refuse a message or a document that cites a commit of the judged range by its SHA,
+    /// Refuse a message or a document that cites a commit of the branch by its SHA,
     /// per `design@check@branch-shas-are-refused`. Off when absent.
     #[serde(default)]
     pub refuse_branch_shas: bool,
@@ -328,7 +328,10 @@ pub(crate) struct CommitsDecl {
 
 /// The `[history]` table: what the commands of `knowledge-architect-history` read of the manifest,
 /// beside `[project] base`. A built-in table, so no extension claims the name; it holds no key yet,
-/// and refuses every key.
+/// and refuses every key. It is kept while empty because the owner reported further keys of it
+/// planned, such as the default size of
+/// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`: removing it would
+/// refuse, until they land, a table those keys bring back.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct HistoryDecl {}
@@ -648,18 +651,7 @@ impl Manifest {
         let plans = resolve_anchors(&mut declared, &registers, &mut complaints);
         resolve_agents(&mut declared, &mut complaints);
         resolve_command(&mut declared, &mut complaints);
-        // **The option needs the base of the branch whose SHAs it refuses**, per
-        // `design@check@branch-shas-are-refused`: a run with neither the key nor `--base` would
-        // have no branch to refuse, and a fallback to the range's own SHAs would keep, with
-        // nothing reporting it, the citation the run after a commit exists to refuse.
-        if declared
-            .commits
-            .as_ref()
-            .is_some_and(|c| c.refuse_branch_shas)
-            && declared.project.base.is_none()
-        {
-            complaints.push(ManifestFinding::BranchShasWithoutBase.on_manifest());
-        }
+        resolve_base(&mut declared, &mut complaints);
         let pin = resolve_checker(&declared, &mut complaints);
         let citation_free =
             crate::citation_free::resolve(&declared.walk.citation_free, &mut complaints);
@@ -756,9 +748,9 @@ impl Manifest {
     }
 
     /// Whether `commits` refuses a citation of a commit of the branch by SHA: off unless the
-    /// `[commits]` table turns it on, per `design@check@branch-shas-are-refused`. Where it is on
-    /// and [`Manifest::base`] is `None`, the manifest holds the complaint
-    /// [`ManifestFinding::BranchShasWithoutBase`].
+    /// `[commits]` table turns it on, per `design@check@branch-shas-are-refused`. Where the table
+    /// turns it on and [`Manifest::base`] is `None`, it is off, and the manifest holds the
+    /// complaint [`ManifestFinding::BranchShasWithoutBase`].
     pub fn refuses_branch_shas(&self) -> bool {
         self.declared
             .commits
@@ -1405,6 +1397,40 @@ fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) 
             .on_manifest(),
         );
         declared.project.command = None;
+    }
+}
+
+/// Refuse a `[project] base` no command can hand git as one revision, and the option
+/// `[commits] refuse-branch-shas` with no base, each a complaint whose declaration leaves the
+/// configuration, per `design@model@a-wrong-declaration-is-a-finding`.
+///
+/// **The option needs the base of the branch whose SHAs it refuses**, per
+/// `design@check@branch-shas-are-refused`: a run with no base would have no branch to refuse, and a
+/// fallback to the range's own SHAs would keep, with nothing reporting it, the citation the run
+/// after a commit exists to refuse. A base that is empty, opens with `-` or holds whitespace names
+/// no revision git resolves, so it would pass `check` and refuse every run of `commits` and of the
+/// history commands instead.
+fn resolve_base(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
+    if let Some(base) = declared.project.base.as_deref() {
+        if base.is_empty() || base.starts_with('-') || base.contains(char::is_whitespace) {
+            complaints.push(
+                ManifestFinding::UnusableBase {
+                    base: base.to_string(),
+                }
+                .on_manifest(),
+            );
+            declared.project.base = None;
+        }
+    }
+    let refuses = declared
+        .commits
+        .as_ref()
+        .is_some_and(|c| c.refuse_branch_shas);
+    if refuses && declared.project.base.is_none() {
+        complaints.push(ManifestFinding::BranchShasWithoutBase.on_manifest());
+        if let Some(commits) = declared.commits.as_mut() {
+            commits.refuse_branch_shas = false;
+        }
     }
 }
 
