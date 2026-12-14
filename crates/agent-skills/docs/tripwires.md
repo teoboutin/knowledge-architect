@@ -197,8 +197,9 @@ chosen.
 **Re-entry:** the design-record axis of `skill@knowledge-architect-project-audit`, and the
 decision-record review of a branch that touches a head citing a `rejected` entry it did not
 add.
-**Watches until:** 15 commits on the main branch that add a level-three heading to a `rejected`
-home, and one pass of the design-record axis.
+**Watches until:** both of these have occurred, the later one ending the watch: 15 commits on the
+main branch that add a level-three heading to a `rejected` home, and one pass of the design-record
+axis.
 
 ## Guarding `design@agent-skills@workflow-axis-lenses`: in a pass, one agent of each duplicated lens alone reports every confirmed finding of that lens `##duplicate-auditors-add-nothing`
 
