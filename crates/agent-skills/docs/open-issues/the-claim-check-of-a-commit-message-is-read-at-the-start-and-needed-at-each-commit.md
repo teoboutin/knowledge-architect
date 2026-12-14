@@ -216,7 +216,7 @@ names, so it schedules nothing.
 That earlier re-entry point was met twice. The second time, the branch that makes `commits` with
 no range the run after each commit, in the commit "[check] `commits` refuses a citation of any
 commit of the branch by SHA, whatever range it judges, and judges HEAD alone when given no range",
-left this entry open on the owner's word, as a design of its own. The first time: slice 2 of the milestone on the development skill and the
+left this entry open, as a design of its own. The first time: slice 2 of the milestone on the development skill and the
 Components discussed it in its thread on the commit's claim check, chose the restatement in the
 development skill's commit step, in the commit "[agent-skills] The installed development skill,
 its review agents, and the local skill cut to an overlay", and kept this entry open for the other

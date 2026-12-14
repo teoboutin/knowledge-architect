@@ -121,7 +121,8 @@ of each tool that reads it would leave a project to keep them equal by hand.
 
 The value of `[project] base`, per `design@knowledge-architect@the-branch-base-is-one-project-key`,
 is a whole revision, such as `origin/main`, and a project names the remote alike in every clone.
-The owner reported that `origin`, the name `git clone` gives the remote, is the name most people
+A remote-tracking ref lies in git's common directory, so it resolves alike in every worktree of a
+clone, a feature worktree's included. The owner reported that `origin`, the name `git clone` gives the remote, is the name most people
 work with, as far as the owner knows, and judged that naming it alike in every clone is a small
 requirement for an adopting project. The rival, a key naming the branch alone with its remote read
 from the checkout's configuration, finds none where the base is needed: a branch has no upstream
