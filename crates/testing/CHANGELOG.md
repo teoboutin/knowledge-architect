@@ -17,6 +17,8 @@ Versions with no category and no class: 0.1.0.
   which is internal.
 - Migration, major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
   gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
+- New features, minor: `Report` implements `Debug`, so a test can print a run's report, or call
+  `unwrap_err` on a result that holds one.
 
 ## 0.11.0
 

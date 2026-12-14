@@ -32,7 +32,9 @@ Versions with no category and no class: 0.1.0.
   comment at its code, or beside the one instruction that states it. A `rejected` entry passes the
   gate by one of its recording tests, the doubt test among them; one no head cites any longer is deleted, its reason no longer moved beside
   an instruction. The session removes an entry that carries only the owner's report of a failure
-  seen in real use; the owner still rules one that carries the owner's ranking. The primer's
+  seen in real use; the owner still rules the removal of one that carries a ranking attributed to
+  the owner, or a report of the owner other than a failure seen in real use, and of a `rejected`
+  entry where the only question is whether its doubt still holds. The primer's
   restatement rule binds only texts written for the project's developers, and only the information
   they state: a piece of information is not restated in a text that reaches a session in the same
   work as its home, and the primer reaches every session; an instruction, with its reason and the
@@ -88,9 +90,7 @@ Versions with no category and no class: 0.1.0.
   list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when
   its group starts, and before the review checks every act the work owes against the tree and the
   branch's commits: the record in the commit message, each premortem cause with its outcome, and
-  the claims of each commit message. The partition of a design discussion's decisions runs before
-  the first of their heads is written, on the bounded path into the draft of the commit message,
-  where it ran when the commit message was written. The new skill, not the design skill, admits the
+  the claims of each commit message. The new skill, not the design skill, admits the
   bounded path's acceptance criteria, and the decision-recording skill's section on a premortem's
   tripwires judges its causes. The decision-recording skill is loaded before a write into a design
   home, the principles home or a rejected home, and no longer when a decision is made.
@@ -109,12 +109,10 @@ Versions with no category and no class: 0.1.0.
   apart, or in another order than they are applied. Run the agentic-workflow axis of the audit, the
   project-audit skill's section "The agentic-workflow axis", whose two new lenses read a project's
   text for them.
-- Workflow, patch: a Migration entry that names an audit, an axis of the project audit or the
-  review of the whole goal set, keeps a change on the design skill's bounded path: the pin move
-  answers it by the issue the setup skill opens, unless a gate fails or an installed instruction
-  cannot be followed on the existing record until the audit runs. The session that merges a pin
-  move asks the owner whether to run each owed audit next, naming its issue, and offers no default
-  to run it: the audit runs when the owner schedules it.
+- Workflow, patch: the session that merges a pin move whose Migration entries name an audit, an
+  axis of the project audit or the review of the whole goal set asks the owner whether to run each
+  owed audit next, naming the issue the setup skill opens for it, and offers no default to run it:
+  the audit runs when the owner schedules it.
 - Workflow, patch: the agent-facing-text reviewer reads whole each text a change touches, as a
   session loads it, judges each added or moved statement for its place there, and searches for the
   statements that rely on each one the change removes or moves. The agentic-workflow axis of the
@@ -127,11 +125,9 @@ Versions with no category and no class: 0.1.0.
   second review; a spec no longer lands with its work. On such a branch, for a plan document assembled
   from a transcript, the transcript reviewer runs twice, alone before the other axes and alone and
   last. Once merged, a plan document changes on
-  its work's branch only by the design audit's answers, the harvest and its leaving; a revision a
+  its work's branch only by the design audit's answers, a change to the slices and the owner's
+  ruling on a choice between shapes among them, the harvest and its leaving; a revision a
   converged design session writes, and a spec split into a milestone, go on a branch of their own.
-- Workflow, patch: the review skill has the dispatcher tell each subagent it gives a slot of
-  `worktree take` to run every cargo command of the project in its slot, since the scratch
-  directory a take makes holds a workspace of its own, where such a command refuses.
 - Workflow, patch: the agentic-workflow audit's saved workflow stops with an error before any step
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
   its cluster step over the confirmed findings an earlier run left in the scratch directory, as
@@ -207,7 +203,7 @@ Versions with no category and no class: 0.1.0.
   "Where a session works" says. The setup skill asks that the clone's `.git` lie inside its main checkout and that
   sessions start at the main checkout's root, since the harness keeps a `cd` only inside the
   directory a session started in.
-- Migration, patch: the setup skill asks the documentation lints, `missing_docs`,
+- Workflow, patch: the setup skill asks the documentation lints, `missing_docs`,
   `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
   gate, only of a crate in the project's consumer interface, or partly in it, as its heads record
   it, and of the crate that defines an item a crate of it re-exports, and recommends them on every
@@ -236,7 +232,8 @@ Versions with no category and no class: 0.1.0.
   bounded work, the decision-recording, planning and development skills, the decision-record
   reviewer and the design-record auditor all include, and which also defines an intended consumer
   and the consumer interface. The recording tests of a `rejected` entry lose their test on an
-  interface: a design refuted by an argument takes no entry, whatever it would change. Every recorded head and
+  interface: a design refuted by an argument whose premises the project's files hold takes no
+  entry, whatever it would change. Every recorded head and
   every `rejected` entry must meet the new tests: a project judges them in a pass of the
   design-record axis, the project-audit skill's section "The design-record axis", run after the pin
   move as the setup skill's section "Moving the pin" says.
@@ -295,7 +292,9 @@ Versions with no category and no class: 0.1.0.
   `git worktree remove`: the dispatcher of a review, of a development checkpoint's adversarial
   reviewers and of the design-record auditor of a plan document runs one
   `worktree take --at <commit>` per batch, copies each agent's slot, target directory, scratch directory and build job
-  count into its brief, and runs `worktree release <take id>` once every finding has its outcome;
+  count into its brief, with the instruction to run every cargo command of the project in its
+  slot, since the scratch directory a take makes holds a workspace of its own, where such a command
+  refuses, and runs `worktree release <take id>` once every finding has its outcome;
   each agent exports `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` as its brief names them; the
   dispatcher never enters a slot, by `cd` or by an edit; and `worktree prune` and
   `worktree release --force` are the owner's, never run on an instruction of the installed text. A
@@ -321,9 +320,8 @@ Versions with no category and no class: 0.1.0.
   it. A project's heads that argue its Components' existence need no change: a session that weighs
   a split or a merge of a Component applies the criteria as they stand.
 - Workflow, patch: when a thread of a design discussion closes `approved` or `argued`, the session
-  gives each statement of its shape its nearest rival and groups the statements into the decisions
-  the thread carries, as the design skill's section "Threads and states" says; the thread stays one
-  thread. Each decision is recorded in one line, its statements, its nearest rival and the fact
+  gives each statement of its shape its nearest rival; the thread stays one thread, and the
+  partition step groups its statements into decisions before the first head of them is written. Each decision is recorded in one line, its statements, its nearest rival and the fact
   that defeated it: in the thread's subsection of a plan document's decided design, in the commit
   message on the bounded path, and, for a decision with no head, in the message of the commit that
   implements it; a commit that writes a head records no line for its decision. The bounded path's one message to the owner names the nearest rival of each decision the
@@ -375,7 +373,7 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: the CI workflow the setup skill shows runs on every push to an open pull
   request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
-  the gates library at 0.10.0 or later. A project may bring its own workflow to it.
+  the gates library at 0.12.0 or later. A project may bring its own workflow to it.
 - Workflow, patch: the record search, at a design grounding, a design audit and a retrospective
   intake, reads a selection of the record rather than the whole of it, by steps the design,
   plan-execution and retrospective-intake skills state alike: the session writes the title listing
@@ -418,7 +416,10 @@ Versions with no category and no class: 0.1.0.
   record search and a plan document of its own. "In-change path" leaves every installed text. In a
   change no plan document plans, a touched head owes only what the change writes, moves or makes
   false, and each older defect of it is opened as a `deferred` issue whose trigger is the next pass
-  of the design-record axis.
+  of the design-record axis. A Migration entry that names an audit, an axis of the project audit or
+  the review of the whole goal set keeps a pin move on the bounded path: the pin move answers it by
+  the issue the setup skill opens, unless a gate fails or an installed instruction cannot be
+  followed on the existing record until the audit runs.
 - Workflow, patch: a project audit acts on a finding an issue entry records, and its repair closes
   the issue, unless the entry holds a reason to wait: the owner's deferral, a trigger or a re-entry
   point naming another occasion not yet occurred, or an issue a pass of the audit opened for a
@@ -471,10 +472,12 @@ Versions with no category and no class: 0.1.0.
   rules, a split's re-run, the scope of a touched head, the record of the decisions and a final
   check that runs every binding rule on each head as committed, then the claim check of the commit
   message. The planning skill runs the same partition step when it assembles a plan document, and the
-  decision-recording skill when it writes the record of the bounded path.
+  decision-recording skill when it writes the record of the bounded path, into the draft of the
+  commit message: either way before the first head of the decisions is written.
 - Workflow, patch: a decision-record reviewer's finding, and a design-record auditor's draft, on a
-  head that holds more than one decision give each group its entry verdict; a group that earns no
-  head is proposed as a comment at its code, applied in the branch, never put to the owner.
+  head that holds more than one decision give each group its entry verdict; a group whose reason
+  passes the record gate and no placement test is proposed as a comment at its code, and one whose
+  reason fails the gate as a deletion, each applied in the branch, never put to the owner.
 - Workflow, patch: a head that a plan document's list of touched heads missed owes, in the change
   that touches it, only the statements the change writes, moves or makes false, as a head an
   unplanned change touches does; each older defect of it is opened as an older-debt issue.
