@@ -483,8 +483,9 @@ tests and one run of the suite, each level in a target directory of its own and 
 a `--config` given to the outer cargo, so the suite would measure a mixed build. The workspace's
 crates at 1 lengthen the build after each edit, and a continuous integration that rebuilds them on
 every run pays that on each run. So if the project uses automatic CI runs, measure there too: a
-run of its gates at each level, the level set by the same variable in the job's environment, each
-with a cache of its own, and a second run for a warm sample. Where the iteration and the CI run
+run of its gates at each level, the level set by the same variable in the job's environment, and,
+where its CI caches the build, each level with a cache of its own and a second run for a warm
+sample. Where the iteration and the CI run
 point to different levels, the choice is the owner's.
 
 **The crate.** It depends on the checker, the gates library and the mutation library, all three

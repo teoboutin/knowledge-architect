@@ -1092,7 +1092,7 @@ a change it must make.
 
 - `design@knowledge-architect@dev-deps-opt-level`
 
-### The workspace's own crates build at opt-level 1 only where its measured iteration, and its CI run where the project has automatic ones, are shorter `##workspace-opt-level-measured`
+### The workspace's own crates build at opt-level 1 where its measured iteration, and its CI run where the project has automatic ones, are shorter with it, and on the owner's choice where the two disagree `##workspace-opt-level-measured`
 
 `skill@knowledge-architect-setup@rust-project` has a project whose test suite spends its time in
 its own Rust code set `opt-level = 1` under `[profile.dev]` as well, in its text alone and not in
@@ -1115,8 +1115,9 @@ reported of a project of that kind, and the answer moves as a project grows, per
 knowledge-architect's own repository the iteration was shorter with its crates at 1 and the CI run
 longer, as the message of its commit "[knowledge-architect, agent-skills] The workspace's crates
 stay at opt-level 0 in the dev profile, for the CI run their optimised build lengthens" measures. A
-rule on the local iteration alone, the nearest rival of the CI measurement, would then set a level
-whose cost the project pays on every CI run without having weighed it. The two nearest rivals of
+rule on the local iteration alone, `rejected@agent-skills@local-iteration-alone-chooses-the-opt-level`,
+the nearest rival of the CI measurement, would then set a level whose cost the project pays on every
+CI run without having weighed it. The two nearest rivals of
 the rule, the workspace's crates at 1 always and at 0 always, lose to the argument above, since the
 answer differs between projects. A project that sets its crates at 1 records its choice as any
 measured decision, by the rules on design heads, with the command that re-takes it. The step, and

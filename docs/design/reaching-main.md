@@ -119,8 +119,8 @@ A failure that one of those systems alone shows is then seen on the pull request
 and read after the merge, per `design@knowledge-architect@post-merge-platform-read`, while the work's
 context is at hand. Its run passes no `--merge-ready`, since its job can start after the merge,
 per `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The nearest rival, `rejected@knowledge-architect@other-systems-weekly-on-main`,
-finds such a failure up to a week later, among a week of merges, and needs a schedule and a
-judgement of when to start a run by hand. The cost is the runner time of two more systems on each
+finds such a failure up to a week later, among a week of merges, and needs a judgement of when to
+start a run by hand. The cost is the runner time of two more systems on each
 pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a
 defect on the pull request that caused it, with no judgement of when to start a run, above the
 runner minutes the schedule saves, which no goal ranks.
@@ -149,13 +149,16 @@ key the Linux job that blocks a merge restores no cache `cache.yml` saved. A pul
 still saves, for its own later runs, which restore it before main's, and the action saves nothing
 after a restore that matched the key in full, printing "Cache up-to-date.", as run 47883197270 of
 `ci.yml` does: so a pull request saves a cache only where its key differs from main's, a change of
-`Cargo.lock`, a manifest or a toolchain, which its later runs then restore. The nearest rival, a
-save on main alone by `save-if`, keeps the storage of those pull requests and rebuilds the
-dependencies they change on each of their later runs. Without a run on main, every pull request
-saves its own copy of one key on each system, which fills the repository's 10 GB, as `gh api
-repos/{owner}/{repo}/actions/caches` lists. A run whose gates fail saves nothing, the action's
-`cache-on-failure` being false, and a failure of a scheduled run notifies the user who last modified
-its cron line, per the same file.
+`Cargo.lock`, a manifest or a toolchain, which its later runs then restore. The nearest rival,
+`rejected@knowledge-architect@save-on-main-alone`, rebuilds the dependencies such a pull request
+changes on each of its later runs. When a pull request closes, merged or not,
+`path@knowledge-architect@.github/workflows/cache-cleanup.yml` deletes the caches of its merge ref,
+which no later run reads, so they do not compete with main's for the storage until their eviction,
+as GitHub's guide on managing caches advises against the eviction of the default branch's caches,
+per the same file. Without a run on main, every pull request saves its own copy of one key on each
+system, which fills the repository's 10 GB, as `gh api repos/{owner}/{repo}/actions/caches` lists. A
+run whose gates fail saves nothing, the action's `cache-on-failure` being false, and a failure of a
+scheduled run notifies the user who last modified its cron line, per the same file.
 
 The cache holds the dependencies alone, `cache-workspace-crates` staying false, and its key changes
 only with `Cargo.lock`, a manifest, the Cargo configuration, a compiler variable or a toolchain
@@ -165,12 +168,12 @@ rival, `ci.yml` and `platforms.yml` started on a push to main as well, loses on 
 change of `Cargo.lock` or of the runner image moves serves again from the next weekly run, and a
 change of the pinned toolchain from the push trigger. Weekly is the eviction of a cache nobody reads
 for 7 days. The run calls `gates.yml` rather than a build of its own, since which builds fill the
-cache is the gate list's to say, per `design@xtask@gates-list-primary-home`. Against no run on
-main, the wait accepted: the run shortens the builds of a pull request's first run on each system,
-as the gate times before and after a restore in the commit "[knowledge-architect, xtask] A weekly
-run on main saves the build caches that a pull request's first run restores" measure, and costs
-runner time that a public repository does not pay, a fourth workflow, and a notice when a scheduled
-run fails.
+cache is the gate list's to say, per `design@xtask@gates-list-primary-home`. The run over no run on
+main: the owner's pick at that fork, which no goal ranks, the builds a pull request's first run
+saves on each system, as the gate times before and after a restore in the commit
+"[knowledge-architect, xtask] A weekly run on main saves the build caches that a pull request's
+first run restores" measure, above two more workflows, this one and the cleanup, and a notice when
+a scheduled run fails, its runner time being free in a public repository.
 
 **Relies on:**
 

@@ -1079,3 +1079,12 @@ tell, before choosing, whether the work's first commit changes what the per-comm
 failures the writer's criteria exclude, and the next round raises them again, since the writer's
 instructions give them no repair. A doubt remains on the design kept: a reviewer told the operating
 conditions may stop attacking outside them, the one place a head drawn too narrowly shows.
+
+### The workspace's opt-level chosen by the local development iteration alone `##local-iteration-alone-chooses-the-opt-level`
+
+`live`. In knowledge-architect's own repository the iteration was shorter with the workspace's
+crates at 1, and a CI run of the gates, which rebuilds those crates on every run, longer on each
+system, cold and warm: the measurements are in the message of its commit "[knowledge-architect,
+agent-skills] The workspace's crates stay at opt-level 0 in the dev profile, for the CI run their
+optimised build lengthens". A rule on the iteration alone sets a level whose cost a project with
+automatic CI runs pays on every run without weighing it.
