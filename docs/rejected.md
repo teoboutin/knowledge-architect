@@ -117,16 +117,16 @@ as a break, against `design@knowledge-architect@versioning-policy`.
 
 ### The whole workspace at opt-level 1 in the dev profile `##dev-profile-opt-level`
 
-`live`. Measured by the iteration that `design@knowledge-architect@dev-deps-opt-level` re-takes, on
-one machine: the build of the test binaries after an edit inside a function body took longer, in
-the mean, than with the workspace's crates at 0, and the whole iteration, that build and one run of
-the suite, took longer than with the dependencies alone at 1. In CI the workspace's crates are built
-on every run, so the test build of every run, a warm cache included, took longer, in the runs that
-the message of the commit "[agent-skills, cli, create, knowledge-architect] The dev profile builds
-the dependencies at opt-level 1, here and in the workspace the setup skill shows" records with the
-workflows that took them. Each release re-takes that iteration with the workspace's crates at 0 and
-at 1, per `skill@klarch-release@release-branch`; the workspace at 1 measured shorter there reopens
-this entry.
+`live`. Measured by the iteration and the CI run that
+`design@knowledge-architect@dev-deps-opt-level` re-takes: on one machine the local iteration was
+shorter with the workspace's crates at 1, the suite shorter by more than the build after an edit
+grew, while in CI, which rebuilds the workspace's crates on every run whatever its cache holds, the
+build of the tests took longer on each system, cold and warm, by more than the spread between
+samples, and so did the Linux job. That head ranks the CI wait above the local saving, which no goal
+ranks; the measurements and the workflow that took them are in the message of the commit
+"[knowledge-architect, agent-skills] The workspace's crates stay at opt-level 0 in the dev profile,
+for the CI run their optimised build lengthens". Each release re-takes both, per
+`skill@klarch-release@release-branch`.
 
 ### The dependencies at opt-level 2 in the dev profile `##dependencies-at-opt-level-2`
 

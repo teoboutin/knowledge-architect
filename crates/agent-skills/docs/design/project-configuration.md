@@ -1106,9 +1106,10 @@ each level in a target directory of its own. When the measurement is taken again
 The standing argument: the workspace's crates at 1 lengthen the build after every edit, and a CI
 that rebuilds the workspace's crates on every run pays that on each run, while they shorten the
 suite only by the share of its time spent in the project's own code. So which level is shorter
-depends on where the suite spends its time: in this repository the workspace at 1 loses,
-`rejected@knowledge-architect@dev-profile-opt-level`, and in a project whose suite runs heavy work in
-its own Rust code it wins, as the owner reported of a project of that kind. The two nearest rivals,
+depends on where the suite spends its time, which differs between projects: in a project whose
+suite runs heavy work in its own Rust code the workspace at 1 wins, as the owner reported of a
+project of that kind, and in a new project the workspace at 0 very likely does, as the owner
+reported, per `design@agent-skills@workspace-opt-recheck`. The two nearest rivals,
 the workspace's crates at 1 always and at 0 always, lose to that argument, since the answer differs
 between projects. A project that sets its crates at 1 records its choice as any measured decision,
 by the rules on design heads, with the command that re-takes it. The step is a generic part of the

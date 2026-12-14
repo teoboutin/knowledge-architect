@@ -379,16 +379,20 @@ aliases build in release, `cargo x` per `design@agent-skills@release-maintenance
 it reaches neither. CI builds under the same profile as a local run, with no variable of its own,
 per `design@xtask@ci-differs-by-flags`.
 
-The standing argument is a measurement of one development iteration: an edit inside a function
-body, the build of the test binaries, then one run of the suite. With the dependencies at 1 the
-iteration is shorter than with every crate at 0: the suite runs shorter, and the build after an
-edit takes as long, since an edit inside the workspace rebuilds no dependency. The workspace's
-crates at 1 as well lose, `rejected@knowledge-architect@dev-profile-opt-level`: every edit then
-compiles the edited crate and the crates that depend on it with optimisation. The dependencies at
-2 lose too, `rejected@knowledge-architect@dependencies-at-opt-level-2`. Building the tests in
-release instead loses on `design@agent-skills@release-maintenance-build`, since `cargo test --release`
-writes in the directory of the running `cargo x`. The cost accepted is a longer clean build of the
-dependencies.
+The standing argument is a measurement of one development iteration: an edit inside a function body,
+the build of the test binaries, then one run of the suite. With the dependencies at 1 the iteration
+is shorter than with every crate at 0: the suite runs shorter, and the build after an edit takes as
+long, since an edit inside the workspace rebuilds no dependency. The workspace's crates at 1 as
+well, `rejected@knowledge-architect@dev-profile-opt-level`, give a shorter local iteration still, a
+suite shorter by more than the build after each edit grows, and a longer CI run: CI rebuilds the
+workspace's crates on every run, warm or cold, since its cache holds the dependencies alone, so
+every run pays their build with optimisation, while on Linux's runners the suite runs no shorter
+beyond the spread between samples. The workspace's crates at 0 over 1: the session ranked the wait
+for a pull request's CI run above the saving of each local iteration, which no goal ranks. The
+dependencies at 2 lose too, `rejected@knowledge-architect@dependencies-at-opt-level-2`. Building the
+tests in release instead loses on `design@agent-skills@release-maintenance-build`, since `cargo test
+--release` writes in the directory of the running `cargo x`. The cost accepted is a longer clean
+build of the dependencies.
 
 The measurement is re-taken in a checkout of its own, with sccache off, `CARGO_BUILD_RUSTC_WRAPPER=`,
 and for each configuration a `CARGO_TARGET_DIR` of its own. The configurations are the profile as it
@@ -403,6 +407,15 @@ statement such as `std::hint::black_box(1);` inside the body of the function `re
 `cargo test --workspace --no-fail-fast`. A `touch` of a file, or a function added to it, measures
 nothing: the build after either takes as long at every opt-level. An iteration measured so that is
 longer than with the dependencies at 0 reopens the decision.
+
+The CI run is re-taken by the workflow that the message of the commit "[knowledge-architect,
+agent-skills] The workspace's crates stay at opt-level 0 in the dev profile, for the CI run their
+optimised build lengthens" holds: pushed on a scratch branch of its own, it runs
+`cargo --locked x gates --locked --full --ci` on Linux, Windows and macOS with the profile as it
+stands and with `CARGO_PROFILE_DEV_OPT_LEVEL=1` in the job's environment, each with a cache of its
+own, and a re-run of it gives a warm sample. Where the workspace at 1 gives the shorter local
+iteration and a warm Linux job no longer longer than the profile as it stands, beyond the spread
+between its samples, the shapes are ranked with no fork left, and the decision reopens.
 
 A debugger stepping into a dependency meets optimised code. The comment at the table names the
 override that builds the dependencies at 0 for such a session.
