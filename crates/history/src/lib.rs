@@ -48,7 +48,7 @@
 //! made.
 //!
 //! The range is `merge-base(<base>, HEAD)..HEAD`. The base is the command's own argument, over the
-//! base its caller read from the project's manifest, `[history] base`; with neither, the run is
+//! base its caller read from the project's manifest, `[project] base`; with neither, the run is
 //! refused. A run with no merge base of the base and HEAD is refused, naming two histories that
 //! share no commit and a shallow clone, and for a shallow clone `git fetch --unshallow`.
 //!
@@ -131,7 +131,7 @@ pub enum Command {
 }
 
 /// Run `command` in the git work tree whose top level is `top`, `configured_base` the base the
-/// project's manifest declares in `[history] base`, or `None` where no manifest of the repository
+/// project's manifest declares in `[project] base`, or `None` where no manifest of the repository
 /// is found or it declares none, and `hook` the [`TreeFixer`] a tree-changing rewrite runs on each
 /// new commit's tree, `None` where no manifest is found. It prints as it works and returns the
 /// command's exit code.

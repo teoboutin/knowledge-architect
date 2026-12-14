@@ -61,7 +61,7 @@ nothing over such a model either, an installed file included; it prints the stop
 exits 1, per `design@check@fixes-after-a-full-check`. `commits` judges
 no message's references against a commit whose tree stops early, and says so, since a message
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
-range by SHA needs no entity table, so it still reads that message, per
+branch's commits by SHA needs no entity table, so it still reads that message, per
 `design@check@branch-shas-are-refused`. What a writer writes is read off the walked documents, so
 no writer needs to refuse a stale install.
 

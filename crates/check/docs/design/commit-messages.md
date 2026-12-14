@@ -40,12 +40,12 @@ commit existed, and a second pass would take bytes of a commit out of the regime
 
 ### One command judges messages, after the commit exists `##one-command-judges-messages-after-the-commit`
 
-`commits <range>` judges every commit of the range against its own tree, with its first parent. It
-is run over `HEAD~1..HEAD` after each commit, or over the branch where `design@check@branch-shas-are-refused` is turned on, per
-`issue@check@branch-sha-citations-are-judged-within-the-range-only`, so a finding in the newest
-commit's message is repaired by `git commit --amend`, or, where the tree holds uncommitted work,
-by `klarch history reword`, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`, and over the branch by the gates and by CI
-before any merge, which is where the guarantee lies: `main` is never rewritten, so what must not
+`commits <range>` judges every commit of the range against its own tree, with its first parent, and
+`commits` with no range judges HEAD alone, with its first parent, or with none for a root commit.
+It is run with no range after each commit, so a finding in the newest commit's message is repaired
+by `git commit --amend`, or, where the tree holds uncommitted work, by `klarch history reword`, per
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`, and over the branch,
+`<base>..HEAD`, by the gates and by CI before any merge, which is where the guarantee lies: `main` is never rewritten, so what must not
 happen is a message with a finding reaching it, and the range check before the merge excludes that.
 No hook judges a draft before the commit exists. A hook repeats the range check's message half, not
 its tree half, at every commit; it is per-clone state a session has to install and check; and it
@@ -53,6 +53,19 @@ resolves a message against HEAD, which under an amend, a reword or a squash is t
 replaced, so it refuses history edits the range check accepts. A `commit` subcommand that runs the
 checks and then `git commit` loses on the same HEAD, and guards nothing, since a session can still
 call `git commit` directly.
+
+**HEAD alone is the default, since the run after a commit is the one a session makes most, and it
+costs one commit's tree whatever the branch's length.** The run over the branch costs about one
+check of a tree per commit of the range, retaken by `/usr/bin/time target/release/klarch commits
+origin/main..HEAD` against the same command over `HEAD~1..HEAD` on a long branch; a measure where the
+two cost alike would reopen the default. A default of `<base>..HEAD` pays that growth at every
+commit, and the commits not yet pushed,
+`@{upstream}..HEAD`, need an upstream a branch lacks before its first push and a detached checkout
+lacks always, while a commit is pushed only once `commits` has passed on it, so they are HEAD alone
+whenever that rule is followed. HEAD alone, rather than `HEAD~1..HEAD`, is defined at a root
+commit, and judges one commit at a merge commit, where `HEAD~1..HEAD` lists the merged side's
+commits. `commits HEAD`, one revision, keeps git's reading, every ancestor of HEAD, as
+`design@check@check-judges-no-given-commit` uses it for a root commit.
 
 The designs this decision did not keep: `rejected@check@check-refusing-a-pipe` and
 `rejected@check@commit-msg-hook`.
@@ -78,8 +91,9 @@ failed messages in the header lose to this: one commit can fail on both, so eith
 overlaps the other, or one source is left out.
 
 **A branch that makes the checker stricter orders its commits for it.** A new check, or a change
-to the manifest format, makes every earlier commit of the same branch fail under the tip checker.
-Such a branch puts that change in its first commit, with every fix the tree needs to pass it, or
+to the manifest format, makes an earlier commit of the same branch fail under the tip checker where
+that commit's tree breaks the new rule. A branch whose earlier trees break it puts that change in
+its first commit, with every fix the tree needs to pass it, or
 is squashed to one commit before its review. Checker changes are rare and land on branches of
 their own, so this costs a history edit on those branches alone; the alternative that avoids it,
 building each commit's own checker, costs one release build per commit on every branch.
@@ -127,8 +141,9 @@ would let a reference that resolves in neither pass.
 
 A message is not a file of the tree, and a check whose verdict moved with the branch's history would be a check nobody could reproduce from a checkout:
 `git stash` alone would move it. `check --staged` reads HEAD's tree and the index, one tree and no
-range, per `design@check@staged-tree-source`. The range is always explicit, and the gates pass the range from the
-remote `main` to `HEAD`, so what is judged is the branch's own commits and never `main`'s. No
+range, per `design@check@staged-tree-source`. `commits` judges the range it is given, or HEAD alone
+with none, never a range read from the history, and the gates pass the range from the remote `main`
+to `HEAD`, so what is judged is the branch's own commits and never `main`'s. No
 check and no gate reads the history before that base, per
 `principle@no-history-beyond-the-branch`, which this head serves for `check`.
 
@@ -161,33 +176,54 @@ which reaches the main branch with nothing reporting it. The design not kept:
 
 - `design@model@a-harvested-slice-is-frozen`
 
-### `commits` refuses a citation of a commit of its range by SHA, where the manifest turns it on `##branch-shas-are-refused`
+### `commits` refuses a citation of a commit of the branch by SHA, whatever range it judges, where the manifest turns it on `##branch-shas-are-refused`
 
 Under `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex
 digits, bounded by bytes that are not ASCII letters, digits or `_`, that prefixes the SHA of a
-commit of the range it judges: in each commit's message, and in the whole text of each document of
-that commit's tree, a Rust file's code and literals included. A commit whose tree stops at phase 2
-or 3 is scanned too, since the scan needs no entity table and no verdict. One whose tree stops at
-phase 1 is not: its manifest did not resolve, so the option is not read from it, and no document of
-it was read. The range a branch is judged over is
-its own commits, so these are exactly the commits a merge that rebases gives new SHAs; a citation of
-one would name nothing once the branch merges. A SHA on the main branch, or of another project, is
-not in the range and passes, unless its first 7 digits collide with a SHA of the range. **A citation
-is seen only when the cited commit is in the range judged**, so where the option is on, the check
-after a commit is run over the branch, `<main>..HEAD`: over `HEAD~1..HEAD`, a citation of an earlier
-commit of the branch passes, and fails first at the merge gate, after the push, per
-`issue@check@branch-sha-citations-are-judged-within-the-range-only`. Only lowercase counts, since git
-prints a SHA in lowercase, and `_` bounds a word as a letter or a digit does, since it joins the
-parts of an identifier. A project whose branch commits keep their SHAs until they reach the main
-branch has nothing to refuse; a rebase onto main before a fast-forward rewrites them as surely as a
-rebase merge does, so the check is off unless the manifest turns it on. It serves
+commit of the branch, `merge-base(<base>, HEAD)..HEAD`: in each judged commit's message, and in the
+whole text of each document of that commit's tree, a Rust file's code and literals included. The
+base is `--base`, or else `[project] base` of the judged commit's own manifest, which the option
+is read from too, per `design@check@a-commit-message-is-a-document`. The branch's commits are
+exactly those a merge that rebases gives new SHAs; a citation of one would name nothing once the
+branch merges. A SHA on the main branch, or of another project, passes, unless its first 7 digits
+collide with a SHA of the branch.
+
+**The branch, not the range judged, is what is refused**, so the run with no range after a commit,
+per `design@check@one-command-judges-messages-after-the-commit`, refuses a citation of an earlier
+commit of the branch while an amend still repairs it, rather than the merge gate after the push. A
+narrower set, the range's own SHAs, lets such a citation through every run but the one over the
+whole branch. **The option with no `[project] base` is a finding of the manifest**, in phase 1,
+since a fallback to the range's SHAs would keep that hole with nothing reporting it; `--base`
+answers a run where the manifest is not to be edited. **With no merge base of the base and HEAD,
+as a shallow clone whose boundary lies above it gives, the run is refused, exit 2, naming both
+causes**, as `design@history@no-merge-base-refused-naming-both-causes` refuses for the same
+question: an empty set would pass every citation. Reading the merge base asks git about the base
+itself, within `principle@no-history-beyond-the-branch`. **The finding names the base, and a fetch of
+it as the repair where the cited commit is already on the main branch**: a stale remote-tracking
+base counts commits already merged as the branch's, and a finding that did not name that cause
+would show them as the branch's own, as `design@history@a-stale-base-shows-in-the-plan` refuses for
+the history commands' plan.
+
+A commit whose tree stops at phase 2 or 3 is scanned too, since the scan needs no entity table and
+no verdict. One whose tree stops at phase 1 is not: its manifest did not resolve, so the option is
+not read from it, and no document of it was read. Only lowercase counts, since git prints a SHA in
+lowercase, and `_` bounds a word as a letter or a digit does, since it joins the parts of an
+identifier. A project whose branch commits keep their SHAs until they reach the main branch has
+nothing to refuse; a rebase onto main before a fast-forward rewrites them as surely as a rebase
+merge does, so the check is off unless the manifest turns it on. It serves
 `goal@documentation-stays-consistent`: a rule against such citations is kept by running
 `commits`, not by a reviewer remembering it.
 
-The check lives in `commits` because it already holds every input: the range's commits, each
+The check lives in `commits` because it already holds every input: the judged commits, each
 message byte for byte, and each commit's tree assembled into a model. A gate of its own would
 list the range and read the messages again. A SHA in a file the walk does not read is not seen,
 which is the checker's scope everywhere else. Sixty-four digits is the length of a SHA in a
-repository under SHA-256. A citation of a commit the branch rewrote before `commits` ran is not in
-the range, and is not seen: no clone can tell reliably which commits a branch once held, since a
+repository under SHA-256. A citation of a commit the branch rewrote before `commits` ran is not on
+the branch, and is not seen: no clone can tell reliably which commits a branch once held, since a
 fresh clone, such as CI's, never fetched them.
+
+**Relies on:**
+
+- `design@check@a-commit-message-is-a-document`
+- `design@history@no-merge-base-refused-naming-both-causes`
+- `principle@no-history-beyond-the-branch`

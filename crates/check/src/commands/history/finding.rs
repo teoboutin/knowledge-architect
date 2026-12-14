@@ -21,15 +21,15 @@ pub enum CommitsFinding {
         /// git's reason.
         reason: String,
     },
-    /// A word of the commit's message, or of a document of its tree, cites a commit of the range
-    /// by its SHA.
+    /// A word of the commit's message, or of a document of its tree, cites a commit of the branch,
+    /// `merge-base(<base>, HEAD)..HEAD`, by its SHA.
     BranchShaCited {
         /// The word as written.
         word: String,
-        /// The commit of the range it is a prefix of.
+        /// The commit of the branch it is a prefix of.
         commit: CommitId,
-        /// The range, as the caller of `commits` names it.
-        range: String,
+        /// The base of the branch, as `--base` or `[project] base` names it.
+        base: String,
     },
 }
 
@@ -52,20 +52,20 @@ impl CommitsFinding {
                 ),
                 IGNORE_REPAIR.to_string(),
             ),
-            CommitsFinding::BranchShaCited {
-                word,
-                commit,
-                range,
-            } => (
+            CommitsFinding::BranchShaCited { word, commit, base } => (
                 format!(
-                    "`{word}` cites commit {}, a commit of the range {range}, by its SHA; a \
+                    "`{word}` cites commit {}, a commit of the branch over {base}, by its SHA; a \
                      rebase merge gives that commit a new SHA, and the citation then names nothing",
                     commit.short()
                 ),
-                "name that commit by its subject; where the word cites a commit outside the \
-                 range whose first digits are the same, write enough of its digits that no commit \
-                 of the range starts with them"
-                    .to_string(),
+                // A stale remote-tracking base counts commits already merged as the branch's,
+                // so the repair names that cause, per `design@check@branch-shas-are-refused`.
+                format!(
+                    "name that commit by its subject; where it is already on the branch {base} \
+                     names, {base} is stale: fetch it and run again; where the word cites a commit \
+                     outside the branch whose first digits are the same, write enough of its \
+                     digits that no commit of the branch starts with them"
+                ),
             ),
         }
     }

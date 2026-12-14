@@ -29,7 +29,7 @@ The checker's commands, the smallest manifest and the exit codes are described i
 
 ```sh
 klarch check                     # every check over the tree; the last line is the verdict
-klarch commits <range>           # every commit message of a range, judged as a document
+klarch commits [<range>]         # every commit message of a range, or of HEAD alone, judged as a document
 klarch issues                    # every open issue, one row each
 klarch show <ref>                # one entry in full, and every reference to it
 klarch index                     # regenerate the generated listings

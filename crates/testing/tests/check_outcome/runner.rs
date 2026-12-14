@@ -27,7 +27,17 @@ pub fn check(dir: &Path, mode: CheckMode) -> Result<CheckOutcome, String> {
 
 /// `commits <range>` over the project found from `dir`, or its could-not-run message.
 pub fn commits(dir: &Path, range: &str) -> Result<CommitsOutcome, String> {
-    commands::commits(&manifest(dir), range, &[], &mut [])
+    commits_over(dir, Some(range), None)
+}
+
+/// `commits`, over `range` or HEAD alone, with `--base` where `base` is given, over the project
+/// found from `dir`, or its could-not-run message.
+pub fn commits_over(
+    dir: &Path,
+    range: Option<&str>,
+    base: Option<&str>,
+) -> Result<CommitsOutcome, String> {
+    commands::commits(&manifest(dir), range, base, &[], &mut [])
 }
 
 /// `index` in `mode` over the project found from `dir`, or its could-not-run message.

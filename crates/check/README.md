@@ -465,7 +465,7 @@ its commit's tree. The argument is
 `design@check@a-commit-message-is-a-document`.
 
 ```sh
-cargo klarch commits HEAD~1..HEAD        # the commit just made, where branch SHAs are not refused
+cargo klarch commits                     # the commit just made, HEAD alone
 cargo klarch commits origin/main..HEAD   # the branch's own commits
 ```
 
@@ -500,30 +500,42 @@ that makes it stricter puts that change in its first commit or is squashed befor
 commit's tree **or its first parent's**, which is what lets a commit that closes an issue name it; a
 parent whose manifest fails phase 1 is not read, and serves as no parent, per
 `design@check@message-references-resolve-in-either-tree`. No hook judges a message before the
-commit exists: the range is run after each commit, and a finding in the newest commit is repaired
-by an amend, per `design@check@one-command-judges-messages-after-the-commit`.
+commit exists: `commits` with no range, which judges HEAD alone, is run after each commit, and a
+finding in the newest commit is repaired by an amend, per
+`design@check@one-command-judges-messages-after-the-commit`. `commits HEAD`, one revision, is
+every ancestor of HEAD, as git reads it.
 
 **A project whose merges rewrite SHAs refuses citations of its branch's own commits.** Under
 `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex digits
-that prefixes the SHA of a commit of the range, in a message or in a document of a commit's tree: a
-rebase merge gives those commits new SHAs, and the citation would then name nothing. Name such a
-commit by its subject. A SHA already on the main branch may be cited. The option is off when absent,
-and is read from each commit's own manifest. A citation is seen only when the cited commit is in the
-range judged, so with the option on, run the check after a commit over the branch, `<base>..HEAD`:
-over `HEAD~1..HEAD`, a citation of an earlier commit of the branch passes, per
-`issue@check@branch-sha-citations-are-judged-within-the-range-only`. The argument is
-`design@check@branch-shas-are-refused`.
+that prefixes the SHA of a commit of the branch, `merge-base(<base>, HEAD)..HEAD`, whatever range
+it judges, in a message or in a document of a judged commit's tree: a rebase merge gives those
+commits new SHAs, and the citation would then name nothing. Name such a commit by its subject. A
+SHA already on the main branch may be cited. The option is off when absent, and is read from each
+commit's own manifest, with the base, `[project] base`, which `--base <rev>` overrides:
 
-`check` reads no range of history, and the range is always explicit, per
+```toml
+[project]
+base = "origin/main"   # the revision the branches merge into, named alike in every clone
+
+[commits]
+refuse-branch-shas = true
+```
+
+The option with no base is a finding of the manifest. A base that names no commit, or that shares no
+history with HEAD, as a shallow clone whose boundary lies above the branch's start gives, refuses
+the run, exit 2. Where the cited commit is already on the main branch, the base is stale: fetch it.
+The argument is `design@check@branch-shas-are-refused`.
+
+`check` reads no range of history, and `commits` judges the range it is given, or HEAD alone, per
 `design@check@check-reads-no-range-of-history`. `cargo x gates` runs
 `commits origin/main..HEAD` as a gate.
 
 **The range need not end at the checkout.** Any range `git rev-list` resolves is judged, commit by
-commit, and where HEAD sits changes nothing. The uses a range serves:
+commit; where HEAD sits changes only the branch whose SHAs are refused. The uses a range serves:
 
 | use | range |
 | --- | --- |
-| the commit just made, before it is amended or built on | `HEAD~1..HEAD`, or `<base>..HEAD` under `refuse-branch-shas` |
+| the commit just made, before it is amended or built on | none: HEAD alone |
 | a branch's own commits, before review and merge | `<base>..HEAD` |
 | CI over a pull request, which checks out the branch's head | `<base>..HEAD` |
 | a pre-push hook: git gives it, per pushed ref, the local and the remote sha, and with `git push origin other-branch` the local sha is not HEAD | `<remote sha>..<local sha>` |

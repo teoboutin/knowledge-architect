@@ -195,7 +195,7 @@ the live tree.
   where `cli::history_without_manifest` answers `true` for what it found, per
   `design@cli@init-is-handed-over-before-a-project-is-located`; every other case goes through
   `cli::refuse_a_foreign_build`, then `cli::refuse_another_version`, then `cli::run`, whose arm for
-  `Command::History` reads `[history] base` by `Manifest::history_base` and calls the history
+  `Command::History` reads `[project] base` by `Manifest::base` and calls the history
   crate's `run` with the hook `cli` implements over `check`.
   The example in `path@cli@src/lib.rs` is a `no_run` doctest, compiled and never
   run. `cli::locate` returns `Result<Manifest, String>` over `Manifest::find` of
@@ -470,7 +470,7 @@ arguments writes no object either, per `principle@a-refusal-by-arguments-writes-
 
 | command | outcome | code |
 | --- | --- | --- |
-| every command | an argument refused, a revision that names no commit among them; for every command but `backups`, no `--base` and no `[history] base`; no git repository at or above the working directory; git cannot answer; a git below 2.40 for a command that runs `merge_tree`; `GIT_INDEX_FILE` set; a binary from another checkout; where a manifest is found, a version other than its pin, or a manifest that cannot be read; a working directory that cannot be read | 2, nothing written |
+| every command | an argument refused, a revision that names no commit among them; for every command but `backups`, no `--base` and no `[project] base`; no git repository at or above the working directory; git cannot answer; a git below 2.40 for a command that runs `merge_tree`; `GIT_INDEX_FILE` set; a binary from another checkout; where a manifest is found, a version other than its pin, or a manifest that cannot be read; a working directory that cannot be read | 2, nothing written |
 | every command but `backups` | no merge base of the base and HEAD: the refusal names histories with no common commit and a shallow clone, told apart by `rev-parse --is-shallow-repository`, and for a shallow clone `git fetch --unshallow` | 2, nothing written |
 | a rewriting command, without `--apply` | `--apply` would succeed | 0 |
 | a rewriting command, without `--apply` | `--apply` would refuse: a merge commit in the range, its parents read from its raw object; a detached HEAD, or a HEAD that is a symbolic ref to a ref outside `refs/heads/`, such as a tag or a remote-tracking ref, named in the refusal; a dirty tree, for every command but `reword`; a conflict on a path the hook does not regenerate; a commit's tree the hook refuses, per `design@model@assembled-file-not-overwritten`; a commit the rewrite would empty; a fixup whose target is not in the range; a commit named that is not in the range; a message holding a NUL byte | 1, no ref moved |
@@ -587,7 +587,7 @@ None awaits the owner.
 - **The merge predicate**: `issue@xtask@the-merge-predicate-has-no-command`; where the maintenance
   tool keeps a reword or a fold of its own, it calls the published command and keeps only this
   repository's part.
-- **The gates' base**: `--merge-ready` could read the manifest's `[history] base`; a later
+- **The gates' base**: `--merge-ready` could read the manifest's `[project] base`; a later
   decision of the gates.
 - **Another command used outside a target project**, such as `transcript`: admitted by the reworded
   goal, owed by none; a work of its own.

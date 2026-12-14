@@ -29,7 +29,7 @@ target project, a repository with no manifest included, with no guarantee there.
 
 ## What a program does with it
 
-Call `run` with the work tree's top level, a `Command`, the base the project's manifest declares in `[history] base`, or
+Call `run` with the work tree's top level, a `Command`, the base the project's manifest declares in `[project] base`, or
 none, and a `TreeFixer`, the hook a rewrite that changes trees runs on each new commit, or none. It prints as it works and
 returns its exit code.
 

@@ -60,7 +60,7 @@ pub enum Selection {
 pub struct SquashScatteredArgs {
     /// What it gathers.
     pub selection: Selection,
-    /// The base, `--base`, a revision, over the manifest's `[history] base`; `None` where the
+    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
     /// caller gave none.
     pub base: Option<String>,
     /// Whether to write, `--apply`; the plan alone otherwise.
@@ -275,7 +275,7 @@ fn joined(named: &[&[u8]]) -> Vec<u8> {
 }
 
 /// Run `squash-scattered` in the repository whose top level is `top`, `configured` the manifest's
-/// `[history] base`, with the hook `hook` where one is given.
+/// `[project] base`, with the hook `hook` where one is given.
 pub(crate) fn squash_scattered(
     top: &Path,
     args: &SquashScatteredArgs,

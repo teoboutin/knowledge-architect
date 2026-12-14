@@ -11,7 +11,7 @@ did not keep are `register@history@rejected`.
 The crate needs nothing of the workspace's crates but `git`: it takes no decision about a project's
 documents, so it reads no manifest, no model and no check, and it runs in a repository no manifest
 governs, per `design@check@installed-binary-version-check`, where the model has nothing to read.
-`cli` reads `[history] base` and hands it over, per `design@history@range-and-base`. Of `check` it
+`cli` reads `[project] base` and hands it over, per `design@history@range-and-base`. Of `check` it
 would use the writer to stdout alone, one function with its test, which it holds as a copy, per
 `design@knowledge-architect@a-copy-of-the-writer-per-crate`. The rival, a dependency on `check` for
 that writer, brings the model's parse into the build of a crate that runs with no manifest, which
@@ -477,21 +477,29 @@ the rival, a refusal in each command, leaves a command added without it unrefuse
 
 - `design@git@index-file-variable-kept`
 
-### The base is `--base`, or the manifest's `[history] base`, and with neither the run is refused `##range-and-base`
+### The base is `--base`, or the manifest's `[project] base`, and with neither the run is refused `##range-and-base`
 
 `--base <rev>` overrides the key; with neither, the run is refused, exit 2, naming both repairs. The
-key is a built-in table of the manifest, `[history]` holding `base` alone and refusing every other key,
-per `design@model@an-extension-claims-its-manifest-tables`, which `Manifest::history_base` answers;
-`cli` reads it and hands it over, so the crate reads no manifest. Where no manifest of the repository
+key sits in `[project]`, which `Manifest::base` answers, since `commits` reads the same base for
+the commits whose SHAs it refuses, per `design@check@branch-shas-are-refused`: one key for the
+branch's base, rather than one per table of a command that reads it. `cli` reads it and hands it
+over, so the crate reads no manifest. Where no manifest of the repository
 is found, the key cannot exist, so `--base` is needed there. The rivals lose: the base always
-required, as `commits` takes its range, meets no criterion the key fails, at the cost of an argument
-at every run, while `principle@nothing-of-a-project-is-compiled-in` has a project's own files declare
-what a tool reads; `origin/HEAD` as the default is a guess the project cannot correct, since a clone
-may have no such ref, or one naming another branch than the one the project merges into.
+required meets no criterion the key fails, at the cost of an argument at every run, while
+`principle@nothing-of-a-project-is-compiled-in` has a project's own files declare what a tool reads;
+`origin/HEAD` as the default is a guess the project cannot correct, since a clone may have no such
+ref, or one naming another branch than the one the project merges into. **The key names a whole
+revision, such as `origin/main`, and every clone names the remote alike**, `origin` being the name
+`git clone` gives it. The rival, a key naming the branch alone with its remote read from the
+checkout's configuration, finds none where the base is needed: a branch has no upstream before its
+first push, since `cargo klarch worktree feature` starts it from a commit, a checkout of one commit,
+as `path@knowledge-architect@.github/workflows/ci.yml` makes, leaves HEAD on no branch, and in a
+fork the branch's remote is the fork, not the repository it merges into; the local main branch's
+remote, read instead, needs a local main branch that a checkout of one commit need not hold.
 
 **Relies on:**
 
-- `design@model@an-extension-claims-its-manifest-tables`
+- `design@check@branch-shas-are-refused`
 - `principle@nothing-of-a-project-is-compiled-in`
 
 ### A revision the caller names is resolved once, and every later question to git takes what it resolved `##a-revision-is-resolved-once`

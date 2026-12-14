@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: after each commit, a session runs `commits` with no range, which judges the
+  commit just made, in place of `commits <main>..HEAD` over the whole branch.
+
 - Workflow, patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
   and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
   with the crates at 0 and at 1, beside the local development iteration; where the two point to

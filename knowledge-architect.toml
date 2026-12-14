@@ -21,6 +21,10 @@ checker-version = "self"
 # The command this repository runs the checker by: the cargo alias that builds it from the
 # checkout. It is printed in messages and generated headers, per `design@check@declared-command`.
 command = "cargo klarch"
+# The revision this repository's branches are cut from and merge into, named alike in every clone:
+# the base of the history commands, and of the branch whose SHAs `commits` refuses, per
+# `design@history@range-and-base` and `design@check@branch-shas-are-refused`.
+base = "origin/main"
 components = [
     "crates/check",
     "crates/agent-skills",

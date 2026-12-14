@@ -31,7 +31,7 @@ pub struct MoveCommitsArgs {
     pub commits: Vec<String>,
     /// Where they move.
     pub destination: Destination,
-    /// The base, `--base`, a revision, over the manifest's `[history] base`; `None` where the
+    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
     /// caller gave none.
     pub base: Option<String>,
     /// Whether to write, `--apply`; the plan alone otherwise.
@@ -112,7 +112,7 @@ fn listed(order: &[ObjectId], old: &[(ObjectId, CommitObject)], moved: &[ObjectI
 }
 
 /// Run `move-commits` in the repository whose top level is `top`, `configured` the manifest's
-/// `[history] base`, with the hook `hook` where one is given.
+/// `[project] base`, with the hook `hook` where one is given.
 pub(crate) fn move_commits(
     top: &Path,
     args: &MoveCommitsArgs,

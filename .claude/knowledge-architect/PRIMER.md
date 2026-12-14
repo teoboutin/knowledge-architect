@@ -401,10 +401,11 @@ shaped, are in `primer@where-knowledge-goes`.
   register, is the common case. Take one of the two repairs it names: `cargo klarch index --staged`
   then `cargo klarch check --staged`, to commit the staged part, or `cargo klarch index`, to take the
   working tree whole, staged after it.
-- `cargo klarch commits <range>` judges each commit of a range, its message and its tree: a commit
-  message is a document, read long after it is written, and every reference in it must resolve,
-  against its own commit's tree or its first parent's. Run `cargo klarch commits <main>..HEAD` after
-  each commit, where an amend still repairs a failing message.
+- `cargo klarch commits <range>` judges each commit of a range, its message and its tree, and
+  `cargo klarch commits` with no range judges HEAD alone: a commit message is a document, read long
+  after it is written, and every reference in it must resolve, against its own commit's tree or its
+  first parent's. Run `cargo klarch commits` after each commit, where an amend still repairs a
+  failing message.
 - Never chain a command on a verdict that went through a pipe: in `check | tail && git commit`, a
   shell without `pipefail` takes the exit status of `tail`, so the commit runs whatever the check
   found, and a filter drops lines in any shell. Run the
@@ -596,7 +597,7 @@ commit failing is folded into the earliest commit it repairs**:
 committed as `git commit --fixup=<commit>`, then folded by
 `cargo klarch history squash-scattered --fixups`, which prints its plan and moves no ref, then by
 the same command with `--apply` where the plan run exits 0, each given `--base <the main branch>`
-where the manifest declares no `[history] base`. The command refuses a tree holding uncommitted
+where the manifest declares no `[project] base`. The command refuses a tree holding uncommitted
 work, checks that the tree at HEAD is unchanged, and keeps the old head in a backup ref.
 
 ## Reading a design head `##reading-heads`

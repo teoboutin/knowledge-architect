@@ -1,5 +1,5 @@
 //! The range every command that takes a base reads: `merge-base(<base>, HEAD)..HEAD`, its base the
-//! command's `--base` over the manifest's `[history] base`, per `design@history@range-and-base`.
+//! command's `--base` over the manifest's `[project] base`, per `design@history@range-and-base`.
 
 use knowledge_architect_git::{self as git, ObjectId};
 use std::path::Path;
@@ -21,7 +21,7 @@ pub(crate) struct Range {
 }
 
 /// The base a command reads its range from: `argument`, its `--base`, over `configured`, the
-/// manifest's `[history] base`, which a run with no manifest has none of.
+/// manifest's `[project] base`, which a run with no manifest has none of.
 ///
 /// The refusal names both repairs, since either gives a base; it is a refusal of the arguments,
 /// exit 2, before git runs.
@@ -30,7 +30,7 @@ pub(crate) fn base<'a>(
     configured: Option<&'a str>,
 ) -> Result<&'a str, String> {
     argument.or(configured).ok_or_else(|| {
-        "no base for the range: pass `--base <rev>`, or set `base` in the `[history]` table of \
+        "no base for the range: pass `--base <rev>`, or set `base` in the `[project]` table of \
          the project's manifest"
             .to_string()
     })
@@ -135,7 +135,7 @@ mod tests {
         assert_eq!(base(Some("a"), None), Ok("a"));
         let refused = base(None, None).expect_err("refused");
         assert!(refused.contains("`--base <rev>`"), "{refused}");
-        assert!(refused.contains("`[history]`"), "{refused}");
+        assert!(refused.contains("`[project]`"), "{refused}");
     }
 
     /// The claim (C12, its wording): the base's line names a remote-tracking ref with when it last

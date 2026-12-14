@@ -54,7 +54,7 @@ pub struct HistoryListLargePathsArgs {
     #[arg(long = "min-bytes", value_name = "SIZE", value_parser = parse_size, default_value_t = DEFAULT_MIN_BYTES)]
     pub min_bytes: u64,
     /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
-    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    /// overrides the manifest's `[project] base`, and is needed where no manifest declares one.
     #[arg(long, value_name = "REV")]
     pub base: Option<String>,
 }
@@ -84,7 +84,7 @@ pub struct HistoryRewordArgs {
     #[arg(long = "message-file", value_name = "FILE", requires = "commit")]
     pub message_file: Option<PathBuf>,
     /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
-    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    /// overrides the manifest's `[project] base`, and is needed where no manifest declares one.
     #[arg(long, value_name = "REV")]
     pub base: Option<String>,
     /// Write: replay, verify, keep the old head in a backup ref and move the branch; without it,
@@ -125,7 +125,7 @@ pub struct HistoryMoveCommitsArgs {
     #[arg(long, value_name = "REV")]
     pub onto: Option<String>,
     /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
-    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    /// overrides the manifest's `[project] base`, and is needed where no manifest declares one.
     #[arg(long, value_name = "REV")]
     pub base: Option<String>,
     /// Write: replay, verify, keep the old head in a backup ref, move the branch and bring the
@@ -162,7 +162,7 @@ pub struct HistorySquashScatteredArgs {
     #[arg(long = "keep-anchor-message")]
     pub keep_anchor_message: bool,
     /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
-    /// overrides the manifest's `[history] base`, and is needed where no manifest declares one.
+    /// overrides the manifest's `[project] base`, and is needed where no manifest declares one.
     #[arg(long, value_name = "REV")]
     pub base: Option<String>,
     /// Write: replay, verify, keep the old head in a backup ref, move the branch and bring the

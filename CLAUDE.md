@@ -141,12 +141,7 @@ cargo test --workspace --no-fail-fast
 
 **Which gates you owe depends on what you touched.** Anything that writes a reference or touches a
 register entry owes `cargo klarch check`. Any change to the Rust source owes fmt, clippy, clippy for
-Windows, the documentation build and the test suite. **`commits` takes `origin/main..HEAD`, the
-primer's `<main>..HEAD` here, never a narrower range**: this repository refuses citations of its branch's own
-commits by SHA, and `commits` sees a citation only of a commit in the range it judges, per
-`design@check@branch-shas-are-refused`; the checker-side fix is
-`issue@check@branch-sha-citations-are-judged-within-the-range-only`. A commit whose message fails
-`commits` is repaired by a reword, per `## Git` point 2. A branch about to merge owes all of them: one
+Windows, the documentation build and the test suite. A branch about to merge owes all of them: one
 `cargo --locked x gates --merge-ready`.
 
 ## Skills `##repository-skills`
@@ -265,14 +260,12 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   `git range-diff <old-base>..<old-head> <new-base>..HEAD` reports every commit carried over.
 - **To reword the message of a commit of the branch**, other than by an amend of the newest commit
   with a clean tree: write each new message to a file, run
-  `cargo klarch history reword --base origin/main --message-for <commit> <file>`, the option
+  `cargo klarch history reword --message-for <commit> <file>`, the option
   repeated for each commit, which prints its plan and writes nothing, then the same command with
   `--apply`. It replaces only the messages it names, keeps every tree, checks that the tree at HEAD
   is unchanged, and keeps the old head in a backup ref, which it prints with the command that undoes
   the move. It leaves the index and the working tree untouched, so it runs while uncommitted changes
   exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
-- **To fold a repair into an earlier commit**, as `primer@branch-commits` says, give each run
-  `--base origin/main`: the manifest declares no `[history] base`.
 - **main's history is never rewritten**: the ruleset of
   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main. It is the
   shared trunk. A pushed branch of your own may
@@ -296,7 +289,7 @@ git fetch origin main
 git merge-base --is-ancestor origin/main HEAD    # if false, rebase
 ```
 
-**The rebase is `cargo klarch history move-commits --onto origin/main --base origin/main`**, its
+**The rebase is `cargo klarch history move-commits --onto origin/main`**, its
 plan run, then the same command with `--apply` where the plan run exits 0, per
 `design@history@fold-and-rebase-are-modes`. It regenerates a
 generated file in conflict that the commit's own regeneration writes. Where it refuses, exit 1,
