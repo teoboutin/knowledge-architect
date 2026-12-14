@@ -110,10 +110,11 @@ On a branch of its own, `release-<version>`, under the Git rules of the root `CL
    is expected: the whitelist keeps the tests out.
 9. **The gates and the review.** First, the opt-level of the workspace's crates, chosen as
    `design@agent-skills@workspace-opt-level-measured` says, at the occasion
-   `design@agent-skills@workspace-opt-recheck` gives: read `design@knowledge-architect@dev-deps-opt-level`
-   whole, and re-take its iteration and its CI run, by their commands, with the profile as it
-   stands and with the workspace at 1. Where they meet the condition that head names for
-   reopening, the decision reopens, under `skill@knowledge-architect-design`. This repository's pin is `"self"` and never moves, so the
+   `design@agent-skills@workspace-opt-recheck` gives: read
+   `design@knowledge-architect@workspace-crates-at-opt-level-0` whole, and re-take its iteration
+   and its CI run, by their commands, with the profile as it stands and with the workspace at 1.
+   Where they meet the condition that head names for reopening, the decision reopens, under
+   `skill@knowledge-architect-design`. This repository's pin is `"self"` and never moves, so the
    release is its occasion for the re-check that `skill@knowledge-architect-setup@moving-the-pin`
    gives a pin move. Then each tripwire whose horizon passes at this release's tag leaves by its
    exit in `skill@knowledge-architect-issue-tracking@movement-instruction`, naming this release's

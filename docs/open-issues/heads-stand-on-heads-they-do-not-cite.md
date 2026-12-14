@@ -45,9 +45,9 @@ Each line: the head, the head it stands on, and the sentence of its body that sh
 - `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file` on
   `design@knowledge-architect@rebase-merge-alone`: "GitHub's rebase merge drops it" is its ground.
 - `design@knowledge-architect@post-merge-platform-read` on
-  `design@knowledge-architect@other-systems-on-each-pull-request`: "No workflow runs on main, so that
-  run is the only one of Windows and macOS before a release", a run that exists because that head
-  runs the two systems on each pull request.
+  `design@knowledge-architect@other-systems-on-each-pull-request`: "that read is the only one that
+  ties a failure of those systems to the pull request that caused it before a release", a run that
+  exists because that head runs the two systems on each pull request.
 - `design@agent-skills@session-removes-an-excluded-tripwire` on
   `design@agent-skills@tripwire-admission-test`: "The session removes a recorded tripwire that a
   condition of the standard excludes", the conditions being that head's.

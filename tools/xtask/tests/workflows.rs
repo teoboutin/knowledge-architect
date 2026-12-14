@@ -68,7 +68,6 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
         with:
           shared-key: gates
-          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: gates
         run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
       - name: gate logs
@@ -145,7 +144,6 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
         with:
           shared-key: gates
-          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: gates
         run: cargo --locked x gates --locked --fail-fast --full --ci
       - name: gate logs
@@ -234,8 +232,13 @@ fn cache_step(workflow: &str) -> Vec<&str> {
 /// The claim: the cache step of `ci.yml` and of `gates.yml` is one step, its inputs included, so
 /// the Linux job of `ci.yml` restores under the key that `gates.yml`'s Linux job, called by
 /// `cache.yml`, saved on main, per `design@knowledge-architect@weekly-cache-fill-on-main`: a key
-/// differs between the two files by any input of the step. Mutation checked: `shared-key: gates`
-/// turned into `shared-key: ci` in `ci.yml`; caught.
+/// differs between the two files by its shared key. The wrong implementation it exists for
+/// spans two files: the cache step of `ci.yml` changed together with the expected text of
+/// `ci_runs_the_gates_on_linux_in_the_one_required_job`, as that test's doc asks, and `gates.yml`
+/// left as it was; every other test then passes. One run of `cargo x mutate` changes one file, so
+/// it cannot show this case: a mutation of one workflow alone, such as `shared-key: gates` turned
+/// into `shared-key: ci` in `ci.yml`, is caught by this test and by that file's whole-file test
+/// alike.
 #[test]
 fn ci_and_gates_yml_share_one_cache_step() {
     let ci = include_str!("../../../.github/workflows/ci.yml");
