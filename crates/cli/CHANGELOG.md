@@ -25,6 +25,14 @@ Versions with no category and no class: 0.1.0.
   base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
 - New features, minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
+- New features, minor: `show --without-supplement <ref>` prints an issue entry up to its
+  `## Supplement`, then one line giving the words it omits, every reference they hold and the
+  command that prints the entry whole; `worklist --out` gives a searcher an issue entry the same
+  way.
+- Migration, minor: an issue entry whose `## Supplement` is followed by a heading of level two or
+  one is a finding of `check`: move `## Supplement` to the end of the entry.
+- Migration, major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
+  by a literal adds `without_supplement: false`.
 
 ## 0.12.0
 

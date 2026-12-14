@@ -282,10 +282,10 @@ pub(super) fn changed_entries(graph: &Graph, paths: &[PathBuf]) -> BTreeSet<usiz
         .collect()
 }
 
-/// One entry whole, as `entries.md` gives it: a line `=== <reference>  <site>`, followed by
-/// `  changed-since` where `changed`, then its body in a fence longer than any run of backticks it
-/// holds, so neither a line of it nor a heading of it reads as the start of another entry or
-/// group.
+/// One entry, as `entries.md` gives it: a line `=== <reference>  <site>`, followed by
+/// `  changed-since` where `changed`, then the text a searcher is given of it, an issue's up to its
+/// supplement, in a fence longer than any run of backticks it holds, so neither a line of it nor a
+/// heading of it reads as the start of another entry or group.
 pub(super) fn entry_block(entry: &graph::Entry, changed: bool) -> String {
     format!(
         "\n=== {}  {}{}\n\n{}",
@@ -296,7 +296,7 @@ pub(super) fn entry_block(entry: &graph::Entry, changed: bool) -> String {
         } else {
             String::new()
         },
-        fenced("markdown", entry.record.body.trim_end())
+        fenced("markdown", &entry.given)
     )
 }
 

@@ -319,7 +319,10 @@ per `design@model@headings-open-with-hash-marks`.
 A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside a
 hand-written `README.md`, a generated `index.md` and an optional `register.toml` declaring the
 group subdirectories. An entry opens with frontmatter carrying each declared metadata key, then a
-level-one title, then the declared sections.
+level-one title, then the declared sections. An `issue` entry may end with a `## Supplement`,
+which holds what a reader fixing the issue needs and a reader judging it against a piece of work
+does not; the check reports a heading of level two or one after it, since `show
+--without-supplement` and the record search give the entry up to that heading alone.
 
 A **directory register** keeps one directory per entry under `<dir>/`, beside a hand-written
 `README.md` and a generated `index.md`. Each entry directory holds a `README.md`, the entry's

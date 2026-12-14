@@ -165,7 +165,7 @@ fn small_graph() -> (Graph, BTreeMap<String, usize>) {
             "# Rules\n\n## A rule `##a-rule`\n\nThe rule.\n",
         ),
     ]);
-    let graph = graph::graph(&model, &anchors, &entities);
+    let graph = graph::graph(&model, &anchors, &entities, "cargo klarch");
     let index = graph
         .entries
         .iter()
@@ -200,7 +200,7 @@ fn a_goals_home_s_readme_is_written_once_for_a_goal_agent_and_never_for_a_princi
             "# Principles\n\n### A principle `##a-principle`\n\n**Constrains:**\n\n- `*`\n",
         ),
     ]);
-    let graph = graph::graph(&model, &anchors, &entities);
+    let graph = graph::graph(&model, &anchors, &entities, "cargo klarch");
     let kind_of = |kind: graph::GroupKind| -> Vec<usize> {
         (0..graph.groups.len())
             .filter(|&g| graph.groups[g].kind == kind)
@@ -1523,7 +1523,7 @@ fn titled_graph() -> Graph {
         ),
         ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n"),
     ]);
-    graph::graph(&model, &anchors, &entities)
+    graph::graph(&model, &anchors, &entities, "cargo klarch")
 }
 
 /// The line `titles::line` writes for the entry of `g` whose reference is `reference`.
@@ -1913,7 +1913,7 @@ fn a_named_entry_is_found_by_its_reference_and_one_naming_nothing_is_refused() {
         "docs/design.md",
         "# Design\n\n## First\n\n### One head `##h-one`\n\nOne.\n",
     )]);
-    let graph = graph::graph(&model, &anchors, &entities);
+    let graph = graph::graph(&model, &anchors, &entities, "cargo klarch");
     let index: BTreeMap<String, usize> = graph
         .entries
         .iter()
@@ -1941,4 +1941,47 @@ fn a_named_entry_is_found_by_its_reference_and_one_naming_nothing_is_refused() {
     )
     .expect_err("a reference naming no entry");
     assert!(refused.contains("the pull-in design@a-project@nothing-here names no entry"));
+}
+
+/// The claim, per `design@query@searcher-given-an-issue-up-to-its-supplement`: a searcher is given
+/// an issue entry up to its `## Supplement`, then the line that stands for the rest, and the
+/// entry's load is the words of that text; an entry with no supplement is given whole. Mutations
+/// checked with `cargo x mutate`, each caught: in `entry_block`, `&entry.given` made
+/// `entry.record.body.trim_end()`; in `graph`, `given.split_whitespace().count()` made
+/// `record.body.split_whitespace().count()`.
+#[test]
+fn a_searcher_is_given_an_issue_up_to_its_supplement_and_its_load_counts_that() {
+    let issue = "---\nkind: todo\n---\n# A long thing\n\n## Summary\n\nIt is long.\n\n\
+                 ## Supplement\n\none two three four five six seven eight nine ten eleven twelve \
+                 thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty, see \
+                 `design@a-project@h-one`.\n";
+    let (model, anchors, entities) = table_of(&[
+        (
+            "docs/design.md",
+            "# Design\n\n## First\n\n### One head `##h-one`\n\nOne.\n",
+        ),
+        ("docs/open-issues/a-long-thing.md", issue),
+    ]);
+    let graph = graph::graph(&model, &anchors, &entities, "cargo klarch");
+    let at = |reference: &str| {
+        graph
+            .entries
+            .iter()
+            .find(|e| e.reference() == reference)
+            .expect("an entry")
+    };
+    let entry = at("issue@a-project@a-long-thing");
+    let block = super::write::entry_block(entry, false);
+    assert!(
+        block.contains(
+            "It is long.\n\n(`## Supplement` omitted: 24 words, citing `design@a-project@h-one`; \
+             `cargo klarch show issue@a-project@a-long-thing` prints the entry whole)"
+        ),
+        "{block}"
+    );
+    assert!(!block.contains("twenty"), "{block}");
+    assert_eq!(entry.words, entry.given.split_whitespace().count());
+    assert!(entry.words < issue.split_whitespace().count());
+    let head = at("design@a-project@h-one");
+    assert_eq!(head.given, head.record.body.trim_end());
 }

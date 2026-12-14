@@ -1,5 +1,7 @@
 //! `show`: one recorded entry, whole, and every reference to it, and the texts `worklist --out`
-//! writes into its snapshot, so the snapshot holds what `show` prints.
+//! writes into its snapshot, so the snapshot holds what `show` prints; and an issue entry up to its
+//! supplement, as `show --without-supplement` prints it and `worklist --out` gives it to a
+//! searcher.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -9,7 +11,12 @@ use crate::model::table::{Anchors, Candidate, Entities};
 use crate::output::outln;
 use crate::Manifest;
 
-/// One recorded entry, whole, and every reference to it.
+/// One recorded entry, whole, and every reference to it; with `without_supplement`, an issue
+/// entry up to its `## Supplement`, followed by one line in its place: the words it omits, every
+/// reference they hold, and the command that prints the entry whole.
+///
+/// `without_supplement` changes only a register entry that carries a supplement: an entry reached
+/// by its path, or of another kind, prints whole.
 ///
 /// **The two failure codes are different questions**, per `principle@exit-code-ladder`: an argument
 /// that is not reference-shaped could not be run and exits 2, and a reference the grammar accepts
@@ -29,7 +36,12 @@ use crate::Manifest;
 /// Where the resolver accepts a `register` reference whose id names no register the manifest
 /// declares. It accepts one only where it finds that register by that id, so a panic is a defect
 /// of the resolver.
-pub fn show(manifest: &Manifest, reference: &str, checker: &[&Path]) -> Result<ExitCode, String> {
+pub fn show(
+    manifest: &Manifest,
+    reference: &str,
+    without_supplement: bool,
+    checker: &[&Path],
+) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let anchors = Anchors::of(manifest, model.listing());
     let reference = reference.trim_matches('`');
@@ -186,7 +198,15 @@ pub fn show(manifest: &Manifest, reference: &str, checker: &[&Path]) -> Result<E
             .into_iter()
             .find(|r| r.anchor == anchor && r.id == id)
     {
-        outln!("{}", record_text(reference, &record));
+        if without_supplement {
+            outln!(
+                "{reference}  {}\n\n{}",
+                record.site,
+                body_without_supplement(reference, &record, manifest.command())
+            );
+        } else {
+            outln!("{}", record_text(reference, &record));
+        }
         found = true;
     }
     if !found {
@@ -210,6 +230,51 @@ pub fn show(manifest: &Manifest, reference: &str, checker: &[&Path]) -> Result<E
 /// it, per `principle@one-question-one-command`.
 pub(crate) fn record_text(reference: &str, record: &crate::model::table::Record) -> String {
     format!("{reference}  {}\n\n{}", record.site, record.body.trim_end())
+}
+
+/// An entry's body as `show --without-supplement` prints it and `worklist --out` gives it to a
+/// searcher: an issue entry up to its `## Supplement`, then a blank line and [`supplement_line`];
+/// any other entry whole.
+///
+/// The cut serves a reader who judges whether a piece of work bears on the entry, per
+/// `design@query@searcher-given-an-issue-up-to-its-supplement`: the line keeps every reference the
+/// supplement holds in view, and names the command that prints the rest.
+pub(crate) fn body_without_supplement(
+    reference: &str,
+    record: &crate::model::table::Record,
+    command: &str,
+) -> String {
+    match supplement_line(reference, record, command) {
+        Some(line) => format!("{}\n\n{line}", record.before_supplement()),
+        None => record.body.trim_end().to_string(),
+    }
+}
+
+/// The one line that stands for an issue entry's supplement where it is omitted: the words it
+/// holds, every reference it holds, and the command that prints the entry whole; `None` where the
+/// entry carries none.
+pub(crate) fn supplement_line(
+    reference: &str,
+    record: &crate::model::table::Record,
+    command: &str,
+) -> Option<String> {
+    let supplement = record.supplement.as_ref()?;
+    let words = record.supplement_text().split_whitespace().count();
+    let cites = if supplement.references.is_empty() {
+        String::new()
+    } else {
+        let listed: Vec<String> = supplement
+            .references
+            .iter()
+            .map(|r| format!("`{r}`"))
+            .collect();
+        format!(", citing {}", listed.join(", "))
+    };
+    Some(format!(
+        "(`## {}` omitted: {words} words{cites}; `{command} show {reference}` prints the entry \
+         whole)",
+        crate::model::table::SUPPLEMENT_SECTION
+    ))
 }
 
 /// What points at an entity, as `show` prints it: `referenced by nothing`, or `referenced at:`

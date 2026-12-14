@@ -380,9 +380,10 @@ weighed split issues at the review before the merge, which would have added far
 more unplanned work, at a time ill suited to it; this is the owner's report, a premise open to
 challenge. The
 re-entry point keeps the issue where the split is weighed: at the grounding of the next designed or
-planned work, the search reads whole each issue its selection holds, and the seed review reads the
+planned work, the search reads each issue its selection holds up to its supplement, which holds
+no re-entry point, per `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`, and the seed review reads the
 re-entry point of every other issue and names a `design` issue whose re-entry point the work meets,
-per `design@agent-skills@seed-review`; the search reads it whole
+per `design@agent-skills@seed-review`; the search reads it
 and grades it `trigger-met`, with the action `rule-before-work`, per
 `design@agent-skills@verdict-report`. That answers the
 owner's report, cited by `design@agent-skills@splits-planned-before-work`, that an issue on a split

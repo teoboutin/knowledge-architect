@@ -983,8 +983,8 @@ mod planted {
                 "registers",
                 vec![
                     // One defect per shape assertion over what is there: an undeclared kind, a
-                    // missing owed subsection, an undeclared group, a file of another suffix, and
-                    // frontmatter that does not parse.
+                    // missing owed subsection, a supplement followed by a section, an undeclared
+                    // group, a file of another suffix, and frontmatter that does not parse.
                     registers(
                         RegistersFinding::UnacceptedValue {
                             key: s("kind"),
@@ -1010,6 +1010,13 @@ mod planted {
                             under: Some(s("Details")),
                         },
                         "docs/open-issues/a-missing-subsection.md",
+                    ),
+                    registers(
+                        RegistersFinding::SupplementNotLast {
+                            register: s("issue"),
+                            next: s("## Notes"),
+                        },
+                        "docs/open-issues/a-supplement-not-last.md",
                     ),
                     registers(
                         RegistersFinding::UndeclaredGroup {
@@ -1624,8 +1631,9 @@ mod planted {
     #[test]
     fn every_shape_a_file_register_asserts_has_a_planted_defect() {
         // One per shape assertion, over a real walk: the missing index, a kind the closed
-        // list does not hold, a missing owed subsection, a subdirectory that is no declared
-        // group, and a file of another suffix inside the instance. The retired file shape
+        // list does not hold, a missing owed subsection, a supplement followed by a section, a
+        // subdirectory that is no declared group, and a file of another suffix inside the
+        // instance. The retired file shape
         // and an id no reference can spell are `unsound`'s.
         let (name, planted) = &PLANTED[2];
         assert_eq!(*name, "registers");
@@ -1644,7 +1652,7 @@ mod planted {
             })
             .cloned()
             .collect();
-        assert_eq!(want.len(), 6, "{want:#?}");
+        assert_eq!(want.len(), 7, "{want:#?}");
         let have: Vec<Finding> = findings()
             .into_iter()
             .filter(|f| matches!(f, Finding::Registers(_)))

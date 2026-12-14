@@ -637,7 +637,9 @@ choices whose option space genuinely is closed and consequence-free.
    Keep `<scratch>` until the review before the merge, whose
    design-conformance reviewer reads there what the search did not
    read. `{{command}} show <kind>@<anchor>@<id>` reads any other entry
-   the question bears on. Act on each verdict by its action:
+   the question bears on, and `{{command}} show --without-supplement`
+   an issue up to its `## Supplement`, where the question needs only
+   whether the issue bears on it. Act on each verdict by its action:
 
    - `respect`: the shapes keep within the quoted sentence;
    - `check-reversal`: `skill@knowledge-architect-decision-recording@reversal-check`,

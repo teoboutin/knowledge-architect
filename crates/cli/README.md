@@ -47,6 +47,8 @@ cargo klarch check                     every check, over one walk, in four phase
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
 cargo klarch check --staged            every check, over the tree git's index would commit
 cargo klarch show <kind>@<anchor>@<id> one recorded entry, and every reference to it
+                  [--without-supplement]
+                                       an issue entry up to its `## Supplement`
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
 cargo klarch issues [anchor] [--kind k] [--group g] [text …]
                                        every issue entry, one row each
@@ -142,6 +144,10 @@ entity table, so what they print is what `check` resolves against.
   plans that cite it, with or without the trailing slash; one the check refuses resolves to nothing.
 - `register@<anchor>@<register>` prints the home the tree holds, the file or the directory, with
   the register's shape, for each Component under `*`; one the check refuses resolves to nothing.
+
+**`show --without-supplement <ref>`** prints an issue entry up to its `## Supplement`, then one line
+in its place: the words it omits, every reference they hold, and the command that prints the entry
+whole. An entry with no supplement, and an entry reached by its path, print whole.
 
 **The two failures are different questions**: an argument that is not reference-shaped is exit 2
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
@@ -467,7 +473,8 @@ writes into `<dir>`, a new or empty directory outside the project:
 - `work.txt`: a line `work <absolute path>` per file of the work, a line `subject <id>` per subject, then,
   with `--seeds-from`, a line `spec <citation> <path>`, and, with `--since`, a line
   `since <subject>`, the commit named by its subject;
-- per agent, `agent-<n>/entries.md`, every entry it grades, whole, cluster by cluster, a goal
+- per agent, `agent-<n>/entries.md`, every entry it grades, whole but an issue entry, given as
+  `show --without-supplement` prints it, cluster by cluster, a goal
   agent's goals each under its goals file's heading as the paragraph above says, then its context
   entries and its title lines, and `agent-<n>/report.md`, the skeleton it fills, one line per
   entry it grades, listing the verdicts the entry's register admits;

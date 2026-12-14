@@ -499,6 +499,10 @@ pub struct ShowArgs {
     /// The reference to print, `<kind>@<anchor>@<id>`.
     #[arg(value_name = "REF")]
     pub reference: String,
+    /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
+    /// omitted, every reference they hold, and the command that prints the entry whole.
+    #[arg(long)]
+    pub without_supplement: bool,
 }
 
 /// The arguments of `issues`.
@@ -582,7 +586,9 @@ pub fn run(
     match command {
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
-        Command::Show(args) => query::show(manifest, &args.reference, checker),
+        Command::Show(args) => {
+            query::show(manifest, &args.reference, args.without_supplement, checker)
+        }
         Command::Id(args) => query::id(manifest, &args.ids, checker),
         Command::Issues(args) => query::issues(
             manifest,

@@ -21,6 +21,10 @@
   that shares no history with the tip, refuses the run, exit 2, where it judged a shortened range
   and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
   base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
+- minor: an issue entry whose `## Supplement` is followed by a heading of level two or
+  one is a finding of `check`: move `## Supplement` to the end of the entry.
+- major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
+  by a literal adds `without_supplement: false`.
 
 ### New features
 
@@ -28,6 +32,10 @@
 
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
+- minor: `show --without-supplement <ref>` prints an issue entry up to its
+  `## Supplement`, then one line giving the words it omits, every reference they hold and the
+  command that prints the entry whole; `worklist --out` gives a searcher an issue entry the same
+  way.
 
 ### Workflow
 
@@ -35,6 +43,11 @@
 
 - patch: after each commit, a session runs `commits` with no range, which judges the
   commit just made, in place of `commits <main>..HEAD` over the whole branch.
+- patch: a session that writes or edits an issue entry moves into an optional last
+  section, `## Supplement`, what only the work that fixes the issue needs, such as a reproduction
+  or a list of instances; a session that checks whether a problem is already recorded, and a design
+  grounding, read an issue with `show --without-supplement`; a record searcher reads an issue whole
+  with `show` before a verdict rests on what its supplement omits.
 - patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
   and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
   with the crates at 0 and at 1, beside the local development iteration; where the two point to

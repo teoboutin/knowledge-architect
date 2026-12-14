@@ -62,6 +62,33 @@ const ENTRY: &str = "---\nkind: defect\n---\n# The title\n\n## Summary\n\nWhat i
                          ## Details\n\n### What\n\nOne.\n\n### Why it matters\n\nTwo.\n\n\
                          ### What would close it\n\nThree.\n";
 
+/// The claim: an issue entry's `## Supplement` is its last section, and a heading of level two or
+/// one after it is a finding naming the first such heading; a level-three heading under it, or a
+/// `## Supplement` alone at the end, is none. Mutations checked with `cargo x mutate`, each caught:
+/// `.find(|(l, _)| *l <= 2)` made `.find(|(l, _)| *l <= 3)`, `.skip(1)` removed, and
+/// `register.name == ISSUE_REGISTER` made `!=`.
+#[test]
+fn an_issue_s_supplement_is_its_last_section() {
+    let last = format!("{ENTRY}\n## Supplement\n\n### Runs\n\nThe runs.\n");
+    assert!(
+        entry_findings(&last).is_empty(),
+        "{:#?}",
+        entry_findings(&last)
+    );
+    let followed =
+        format!("{ENTRY}\n## Supplement\n\n### Runs\n\nThe runs.\n\n## Notes\n\nMore.\n");
+    assert_eq!(
+        entry_findings(&followed),
+        vec![(
+            AT.to_string(),
+            RegistersFinding::SupplementNotLast {
+                register: "issue".to_string(),
+                next: "## Notes".to_string(),
+            }
+        )]
+    );
+}
+
 #[test]
 fn a_well_formed_entry_reports_nothing() {
     assert!(

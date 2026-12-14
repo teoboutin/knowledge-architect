@@ -47,6 +47,23 @@ pub struct Record {
     /// Every reference to a guarded kind the entry's body carries, as written, in the order
     /// they appear. `guarded` says which kinds those are.
     pub guards: Vec<String>,
+    /// An issue entry's `## Supplement`, where it carries one; `None` for every other entry.
+    pub supplement: Option<Supplement>,
+}
+
+/// The title of the optional last level-two section of an issue entry, which holds what the
+/// record search needs to give none of its verdicts, per
+/// `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
+pub const SUPPLEMENT_SECTION: &str = "Supplement";
+
+/// Where an issue entry's `## Supplement` opens, and what it cites.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Supplement {
+    /// The one-based line of the heading, in the entry's file, which is its body.
+    pub line: u32,
+    /// Every reference written from the heading to the end of the entry, as written, once each, in
+    /// the order they appear: a backticked span the reference grammar reads as one.
+    pub references: Vec<String>,
 }
 
 /// Whether a reference of this kind names something a tripwire guards.
@@ -136,7 +153,38 @@ fn file_record(
         body: doc.text.clone(),
         metadata: key.and_then(|k| value_of(doc, &k)),
         guards: guards(anchors.registers(), doc, 1, u32::MAX),
+        supplement: (kind.name() == ISSUE_REGISTER)
+            .then(|| supplement(anchors, doc))
+            .flatten(),
     }
+}
+
+/// The first level-two heading `Supplement` of a document outside a fence, with the references
+/// written from it to the end.
+///
+/// Read off the scanner's headings and spans, so a line inside a fence is no heading here, as it
+/// is none to the check of an entry's sections. Every reference from the heading on is taken,
+/// whatever follows it: where a section follows, the check reports it, and the entry is still
+/// read whole up to the heading.
+fn supplement(anchors: &Anchors, doc: &Document) -> Option<Supplement> {
+    let line = doc.observations.iter().find_map(|l| match &l.what {
+        Observation::Heading { level: 2, text } if text == SUPPLEMENT_SECTION => Some(l.line),
+        _ => None,
+    })?;
+    let mut references: Vec<String> = Vec::new();
+    for l in doc.observations.iter().filter(|l| l.line > line) {
+        let Observation::Span(span) = &l.what else {
+            continue;
+        };
+        let reads = matches!(
+            candidate(span, anchors),
+            Candidate::Reference { .. } | Candidate::Harness { .. }
+        );
+        if reads && !references.contains(span) {
+            references.push(span.clone());
+        }
+    }
+    Some(Supplement { line, references })
 }
 
 /// A heading register's entry: the heading's own section.
@@ -157,10 +205,35 @@ fn heading_record(
         body: lines(doc, from, to),
         metadata: None,
         guards: guards(anchors.registers(), doc, from, to),
+        supplement: None,
     }
 }
 
 impl Record {
+    /// The entry's body up to its supplement, without the heading and with no trailing blank
+    /// line; the body whole where it carries none.
+    pub fn before_supplement(&self) -> &str {
+        let at = match &self.supplement {
+            Some(s) => self
+                .body
+                .split_inclusive('\n')
+                .take(s.line.saturating_sub(1) as usize)
+                .map(str::len)
+                .sum(),
+            None => self.body.len(),
+        };
+        self.body[..at].trim_end()
+    }
+
+    /// The entry's supplement, from its heading to the end of the entry; empty where it carries
+    /// none.
+    pub fn supplement_text(&self) -> &str {
+        match &self.supplement {
+            Some(_) => self.body[self.before_supplement().len()..].trim(),
+            None => "",
+        }
+    }
+
     /// The row a listing prints for a tripwire: the references it carries, joined.
     pub fn guarding(&self) -> String {
         if self.guards.is_empty() {
@@ -788,6 +861,44 @@ mod tests {
         assert_eq!(found[0].metadata.as_deref(), Some("defect"));
         assert_eq!(found[0].group, None);
         assert_eq!(found[0].body, text, "the file whole, frontmatter included");
+    }
+
+    /// The claim: an issue entry's supplement opens at its first level-two heading `Supplement`
+    /// outside a fence, holds the references written from there on, once each, and the text
+    /// before it is the body cut there; a heading in a fence opens none, and an entry of another
+    /// file register carries none. Mutations checked with `cargo x mutate`, each caught: in
+    /// `file_record`, `(kind.name() == ISSUE_REGISTER)` made `(true)`; in `supplement`, the filter
+    /// `l.line > line` made `l.line >= 1` and `reads && !references.contains(span)` made `reads`;
+    /// in `before_supplement`, `take(s.line.saturating_sub(1) as usize)` made
+    /// `take(s.line as usize)`. The fence is the scanner's, which reads no heading in one.
+    #[test]
+    fn an_issue_s_supplement_opens_at_its_heading_outside_a_fence_and_cuts_the_body_there() {
+        let text = "---\nkind: defect\n---\n# A broken thing\n\n## Summary\n\nSee `issue@notes@other-thing`.\n\n\
+                    ```md\n## Supplement\n```\n\n## Supplement\n\nRuns: `path@notes@runs.txt`, \
+                    `issue@notes@other-thing`, `path@notes@runs.txt`, `a@b`.\n";
+        let found = rows(vec![("notes/open-issues/a-broken-thing.md", text)], "issue");
+        let supplement = found[0].supplement.as_ref().expect("a supplement");
+        assert_eq!(supplement.line, 14, "{text}");
+        assert_eq!(
+            supplement.references,
+            ["`path@notes@runs.txt`", "`issue@notes@other-thing`"]
+                .map(|s| s.trim_matches('`').to_string())
+                .to_vec()
+        );
+        assert_eq!(
+            found[0].before_supplement(),
+            "---\nkind: defect\n---\n# A broken thing\n\n## Summary\n\nSee `issue@notes@other-thing`.\n\n\
+             ```md\n## Supplement\n```"
+        );
+        assert!(found[0]
+            .supplement_text()
+            .starts_with("## Supplement\n\nRuns:"));
+        assert!(found[0].supplement_text().ends_with("`a@b`."));
+        let reading = "# A reading\n\n## Reading\n\nIt reads.\n\n## Supplement\n\nMore.\n";
+        let found = rows(vec![("notes/readings/a-reading.md", reading)], "reading");
+        assert_eq!(found.len(), 1, "{found:#?}");
+        assert_eq!(found[0].supplement, None);
+        assert_eq!(found[0].before_supplement(), reading.trim_end());
     }
 
     #[test]

@@ -91,6 +91,21 @@ the table `check` judges the tree by.
 - `principle@one-question-one-command`
 - `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`
 
+### `show` prints an entry whole, and prints an issue up to its `## Supplement` only under `--without-supplement` `##show-prints-whole-unless-asked-without-supplement`
+
+`show --without-supplement <ref>` prints an issue entry up to its `## Supplement`, then the line
+`design@query@searcher-given-an-issue-up-to-its-supplement` describes, then the inbound list; an
+entry that carries no supplement, one of another register, and one reached by its path print whole.
+Without the option, every entry prints whole, its supplement included.
+
+The rival, the cut by default with the line naming what it omits, loses because the installed text
+names `show` wherever an act reads an entry whole: the primer states that `show` prints the entry
+whole, and the auditors and the searcher read a cited entry whole with it. A cut
+default would make every one of those reads lose the supplement, a reproduction among them, with no
+text changed, and a session that reads the line tends to act on what it was given. The option
+serves the acts that only judge whether an issue bears on a piece of work, and the installed text
+names it at each such act, per `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
+
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
 The `guarding` column of `cargo klarch tripwires`, and its `--guarding` filter, read every
@@ -355,7 +370,8 @@ serves. The design this decision did not keep:
 `klarch worklist --out <dir>` writes `agents.txt`, one line per agent and entry with its role, its
 seed mark and its `changed-since` mark; `work.txt`, the files of the work, the subjects of the work,
 and the plan document and the commit where they are given; per agent `entries.md`, the entries it
-grades whole, then its context entries and its title lines, and `report.md`, one line per entry
+grades whole, an issue entry up to its supplement, per
+`design@query@searcher-given-an-issue-up-to-its-supplement`, then its context entries and its title lines, and `report.md`, one line per entry
 to give a verdict, per `design@query@skeleton-names-the-admitted-verdicts`; and `shown.md`, the
 snapshot of `design@query@verify-reads-the-snapshot-and-no-model`, which also records the planned
 files, the Components named, the seeds, the pull-ins and the whole selection. It takes `--work <path>` for each file of the work, whose
@@ -397,6 +413,35 @@ internal, per
 **Relies on:**
 
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+
+### A searcher is given an issue entry up to its `## Supplement`, then one line standing for the rest, and its load counts that text `##searcher-given-an-issue-up-to-its-supplement`
+
+`worklist --out` writes into an agent's `entries.md` each issue entry it grades up to its
+`## Supplement`, then one line giving the words omitted, every reference they hold, and the
+command that prints the entry whole; an entry with no supplement, and every other entry, comes
+whole. The text is `show --without-supplement`'s, computed by the same function, per
+`design@query@show-prints-whole-unless-asked-without-supplement`, and the load the agents are packed
+by counts its words, per `design@query@clusters-packed-under-a-word-bound`, since that is what the
+searcher reads. What the supplement holds is what no verdict of the search needs, per
+`design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
+
+**The line lists the references the supplement holds**, because a reference there is still an
+edge of the selection, per `design@query@record-is-every-register-entry`: an issue can reach a
+searcher through what only its supplement cites, and a cut with no line would hide why, and with it
+the `touches` its instances would earn. The rival, a cut with no line, gives the searcher no way to
+tell that anything was left out.
+
+**The snapshot and the verdict files keep the entry whole.** An act verdict is one the session
+reasons over, which reads the entry whole, per `design@agent-skills@session-acts-on-the-verdicts`,
+so a cut there would only send it to `show`. `--verify` checks a quotation against the whole text,
+of which the text given is a prefix, so a quotation from the cut text passes and one from the line
+fails.
+
+**Relies on:**
+
+- `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`
+- `design@query@clusters-packed-under-a-word-bound`
+- `design@agent-skills@session-acts-on-the-verdicts`
 
 ### Each line of a report skeleton names the verdicts its entry's register admits `##skeleton-names-the-admitted-verdicts`
 

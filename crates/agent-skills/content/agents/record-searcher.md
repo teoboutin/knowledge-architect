@@ -62,7 +62,10 @@ cites. Do not decide from a title which entries are worth reading: a title does 
 tripwire's firing clause, a deferred issue's trigger, or every member a head's argument covers.
 
 - Each entry you grade is a line `=== <reference>  <file>:<line>`, with `changed-since` after it
-  where its file changed after the `since` commit, then its text, fenced. The entries come cluster by cluster, or, for an agent given goals or
+  where its file changed after the `since` commit, then its text, fenced. An issue entry's text
+  stops at its `## Supplement`, where one line gives the words omitted, every reference they hold
+  and the command that prints the entry whole: **before a verdict rests on what that line omits,
+  read the entry whole** with that command. The entries come cluster by cluster, or, for an agent given goals or
   principles, file by file, after the file's text above its first goal or principle. Where the
   goals home is a directory, its `README.md` comes once, under the first goals file's heading and
   before that file's text: it holds what the goals share, such as the definitions of their terms.
@@ -117,7 +120,8 @@ Edit `report.md` in place. Each line is, in this order:
   `constrains` with the action `none`.
 - **owner-question**: empty, or what only the owner can answer, as above.
 - **quote**: at least eight words copied verbatim, markdown marks included, from the entry's text
-  inside its fence, or the whole of a shorter one; never from its `===` line. For an `unrelated`
+  inside its fence, or the whole of a shorter one; never from its `===` line nor from the line
+  that stands for an issue's supplement. For an `unrelated`
   entry, the sentence that shows the entry's subject. The check refuses a quotation whose words are
   not a run of the text's whole words, any whitespace separating them.
 - **reason**: one line: what in the work meets what in the entry, the seed it cites, or, for
