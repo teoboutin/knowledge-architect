@@ -425,10 +425,10 @@ To move to another version:
    `skill@knowledge-architect-agent-configuration` for what an upgrade owes the project's own
    configuration.
 %% The re-check is `design@agent-skills@workspace-opt-recheck`, the rule it applies `design@agent-skills@workspace-opt-level-measured`.
-4. In a Rust project, first re-take the development iteration that
+4. In a Rust project, first re-take the measurements that
    `skill@knowledge-architect-setup@rust-project` defines, with the workspace's own crates at
-   opt-level 0 and at 1, and keep under `[profile.dev]` the level whose iteration is shorter: where
-   the suite spends its time moves as the project's code and tests grow. Then run the project's
+   opt-level 0 and at 1, and keep under `[profile.dev]` the level its rule gives: where the suite
+   spends its time moves as the project's code and tests grow. Then run the project's
    gates command of `skill@knowledge-architect-setup@setup-gates`, and commit the pin, the installed files and the repairs together, ordered on
    the branch as `primer@branch-commits` says. A new version can change what a command prints,
    which only the tests see.
@@ -482,7 +482,10 @@ tests and one run of the suite, each level in a target directory of its own and 
 `CARGO_PROFILE_DEV_OPT_LEVEL`: a cargo that a test starts inherits that variable, and does not see
 a `--config` given to the outer cargo, so the suite would measure a mixed build. The workspace's
 crates at 1 lengthen the build after each edit, and a continuous integration that rebuilds them on
-every run pays that on each run.
+every run pays that on each run. So if the project uses automatic CI runs, measure there too: a
+run of its gates at each level, the level set by the same variable in the job's environment, each
+with a cache of its own, and a second run for a warm sample. Where the iteration and the CI run
+point to different levels, the choice is the owner's.
 
 **The crate.** It depends on the checker, the gates library and the mutation library, all three
 pinned exactly to the version the project uses, and on clap:
