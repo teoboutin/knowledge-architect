@@ -481,7 +481,7 @@ the rival, a refusal in each command, leaves a command added without it unrefuse
 
 `--base <rev>` overrides the key; with neither, the run is refused, exit 2, naming both repairs. The
 key is `[project] base`, which `Manifest::base` answers, one key for the base of the project's
-branches, per `design@knowledge-architect@one-base-key-names-a-whole-revision`. `cli` reads it and
+branches, per `design@knowledge-architect@the-branch-base-is-one-project-key`. `cli` reads it and
 hands it over, so the crate reads no manifest. Where no manifest of the repository is found, the
 key cannot exist, so `--base` is needed there. The rivals lose: the base always required meets no
 criterion the key fails, at the cost of an argument at every run, while
@@ -491,7 +491,7 @@ such ref, or one naming another branch than the one the project merges into.
 
 **Relies on:**
 
-- `design@knowledge-architect@one-base-key-names-a-whole-revision`
+- `design@knowledge-architect@the-branch-base-is-one-project-key`
 - `principle@nothing-of-a-project-is-compiled-in`
 
 ### A revision the caller names is resolved once, and every later question to git takes what it resolved `##a-revision-is-resolved-once`
