@@ -131,6 +131,36 @@ above the runner minutes the schedule saves, which no goal ranks.
 - `design@knowledge-architect@one-required-context`
 - `design@knowledge-architect@blocking-jobs`
 
+### A weekly run on main saves the build caches that a pull request's first run restores `##weekly-cache-fill-on-main`
+
+`path@knowledge-architect@.github/workflows/cache.yml` calls
+`path@knowledge-architect@.github/workflows/gates.yml` on Linux, Windows and macOS at main's head,
+weekly, on a push to main that changes `rust-toolchain.toml`, and by hand. The cache step of
+`path@knowledge-architect@.github/workflows/ci.yml` and of `gates.yml` is one step, with one
+`shared-key`, and saves on main alone. A pull request's run restores the caches of its own ref, of
+its base and of main, and the cache it saves serves its own re-runs alone, per
+`path@knowledge-architect@docs/grounding/github-actions.md`; with no run on main, every pull
+request's first run built the dependencies from nothing. The action keys a cache by the job's id
+unless a shared key replaces it, and `ci.yml`'s job is `check` where `gates.yml`'s is `gates`, so
+without one key the Linux job that blocks a merge would restore no cache `cache.yml` saved. A save
+from a pull request's run would only fill the repository's 10 GB with caches no other run reads.
+
+The cache holds the dependencies alone, `cache-workspace-crates` staying false, and its key changes
+only with `Cargo.lock`, a manifest, the toolchain or a compiler variable, an older `Cargo.lock`'s
+cache still restoring. So a run on every merge saves what a weekly one saves, and the nearest rival,
+`ci.yml` and `platforms.yml` started on a push to main as well, loses on that. Weekly is the
+eviction of a cache nobody reads for 7 days; a toolchain change makes cargo rebuild every crate,
+which the push trigger answers. The run calls `gates.yml` rather than a build of its own, since
+which builds fill the cache is the gate list's to say, per `design@xtask@gates-list-primary-home`.
+The run against no run on main, the wait accepted: the owner ranked the build a pull request's
+first run waits for above the runner time of a weekly run on three systems, which no goal ranks.
+The gain is measured by the cache step's restore in a job's log, and the time of each gate before
+and after it.
+
+**Relies on:**
+
+- `design@xtask@gates-list-primary-home`
+
 ### CI checks every push to an open pull request, and a branch has no pull request until its work is ready `##ci-trigger-shape`
 
 `path@knowledge-architect@.github/workflows/ci.yml` and
@@ -189,8 +219,9 @@ the verdict is then the run's own, read with `gh run view --exit-status`, which 
 
 Once a pull request is merged, the session reads the conclusion of the latest run of
 `path@knowledge-architect@.github/workflows/platforms.yml` on its last head, as
-`instructions@git-workflow` point 5 shows. No workflow runs on main, so that run is the only one of
-Windows and macOS before a release. A failure gets a fix branch, which repairs the code or the test
+`instructions@git-workflow` point 5 shows. On main, only the weekly run of
+`design@knowledge-architect@weekly-cache-fill-on-main` runs Windows and macOS, so that read is the
+only one of them on the merged work before a week has passed, or before a release. A failure gets a fix branch, which repairs the code or the test
 rather than leave the test out on a system, per `design@knowledge-architect@platform-skips`, or an
 issue entry. The nearest rival, no read, the release gate of
 `design@knowledge-architect@release-platform-check` alone, finds such a failure at the next release,

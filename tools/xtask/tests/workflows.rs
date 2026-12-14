@@ -66,6 +66,9 @@ jobs:
           cargo --version
           rustc -vV
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          shared-key: gates
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: gates
         run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
       - name: gate logs
@@ -140,6 +143,9 @@ jobs:
           cargo --version
           rustc -vV
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          shared-key: gates
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: gates
         run: cargo --locked x gates --locked --fail-fast --full --ci
       - name: gate logs
@@ -175,6 +181,66 @@ jobs:
       ref: ${{ github.event.pull_request.head.sha }}
 ";
     assert_eq!(lines(workflow), lines(expected));
+}
+
+/// The claims: `cache.yml` starts on a weekly schedule, on a push to main that changes
+/// `rust-toolchain.toml`, and by hand, and calls `gates.yml` on Linux, Windows and macOS at the
+/// commit that started it, so each system's job saves its cache on main, per
+/// `design@knowledge-architect@weekly-cache-fill-on-main`. The whole file but its comments is
+/// compared, as for ci.yml. Mutations checked, each caught: `"windows-latest", ` removed from
+/// `systems`; `paths: [rust-toolchain.toml]` removed from `push`.
+#[test]
+fn cache_runs_the_gates_on_main_on_the_three_systems() {
+    let workflow = include_str!("../../../.github/workflows/cache.yml");
+    let expected = "\
+name: cache
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  push:
+    branches: [main]
+    paths: [rust-toolchain.toml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cache
+  cancel-in-progress: true
+jobs:
+  gates:
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '[\"ubuntu-latest\", \"windows-latest\", \"macos-latest\"]'
+      ref: ${{ github.sha }}
+";
+    assert_eq!(lines(workflow), lines(expected));
+}
+
+/// The lines of a workflow's step that uses `Swatinem/rust-cache`, from its `uses:` line to the
+/// next step, comments excepted.
+fn cache_step(workflow: &str) -> Vec<&str> {
+    let all = lines(workflow);
+    let start = all
+        .iter()
+        .position(|l| l.trim_start().starts_with("- uses: Swatinem/rust-cache@"))
+        .expect("a step uses rust-cache");
+    let step = all[start + 1..]
+        .iter()
+        .take_while(|l| !l.trim_start().starts_with("- "))
+        .count();
+    all[start..=start + step].to_vec()
+}
+
+/// The claim: the cache step of `ci.yml` and of `gates.yml` is one step, its inputs included, so
+/// the Linux job of `ci.yml` restores under the key that `gates.yml`'s Linux job, called by
+/// `cache.yml`, saved on main, per `design@knowledge-architect@weekly-cache-fill-on-main`: a key
+/// differs between the two files by any input of the step. Mutation checked: `shared-key: gates`
+/// turned into `shared-key: ci` in `ci.yml`; caught.
+#[test]
+fn ci_and_gates_yml_share_one_cache_step() {
+    let ci = include_str!("../../../.github/workflows/ci.yml");
+    let gates = include_str!("../../../.github/workflows/gates.yml");
+    assert_eq!(cache_step(ci), cache_step(gates));
 }
 
 /// The names of the jobs of a workflow: the keys indented by two spaces under `jobs:`, plain or
@@ -238,7 +304,7 @@ fn no_workflow_but_ci_names_a_job_check() {
             assert!(check, "ci.yml names no job `check`");
         }
     }
-    assert!(read >= 4, "{read} workflows read");
+    assert!(read >= 5, "{read} workflows read");
 }
 
 /// The claims: `release.yml` starts on a version tag alone; its job `verify` checks that the tag

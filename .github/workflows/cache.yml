@@ -1,0 +1,37 @@
+# The build caches on main that a pull request's first run restores, per
+# `design@knowledge-architect@weekly-cache-fill-on-main`: a pull request's run restores a cache of
+# its own ref or of main, and nothing else runs on main to save one.
+#
+# It calls gates.yml on the three systems, so each job saves the cache of its system under the key
+# ci.yml and gates.yml share, and the run is the same gates run as every other caller's: which
+# builds fill the cache is for the gate list to say, per `design@xtask@gates-list-primary-home`.
+#
+name: cache
+
+on:
+  # Weekly: a cache nothing reads for 7 days is evicted, and the key changes only with the
+  # toolchain, Cargo.lock, a manifest or a variable, an older Cargo.lock's cache still restoring.
+  schedule:
+    - cron: '17 4 * * 1'
+  # After a toolchain change, cargo rebuilds every crate for the new compiler, so no older cache
+  # serves until a run on the new toolchain saves one.
+  push:
+    branches: [main]
+    paths: [rust-toolchain.toml]
+  workflow_dispatch:
+
+# Read-only: nothing here writes to the repository or publishes anything.
+permissions:
+  contents: read
+
+# One run at a time: a later run saves the same caches.
+concurrency:
+  group: cache
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      ref: ${{ github.sha }}
