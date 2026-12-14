@@ -532,7 +532,8 @@ Write the analysis in docs/retrospective-reports/ at the project's root, as `<st
   change included: a finding, a noted item, and a judgement on a standing entry. A standing entry
   the file may meet gets a section of its own: a tripwire that may have fired, a deferred trigger, a
   design issue's re-entry; whether it fired, and its response, are what its entry and the tripwire
-  standard settle. The `Outcome` line holds one of:
+  standard settle. The `Outcome` line is written whole on one line, never wrapped, since the search
+  for pending outcomes before the merge reads one line at a time; it holds one of:
   - `decided by the session: <outcome>. Ground: <the argument, with its references>`;
   - `for the owner (<the kind of question>): pending`, then, once the owner rules,
     `for the owner (<the kind of question>): <the choice>. The owner: "<the words, verbatim>"`.

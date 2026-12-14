@@ -50,7 +50,9 @@ tripwire's firing clause, a deferred issue's trigger, or every member a head's a
 
 - Each entry you grade is a line `=== <reference>  <file>:<line>`, with `changed-since` after it
   where its file changed after the `since` commit, then its text, fenced. The entries come cluster by cluster, or, for an agent given goals or
-  principles, file by file, after the file's text above its first goal or principle.
+  principles, file by file, after the file's text above its first goal or principle. Where the
+  goals home is a directory, its `README.md` comes once, under the first goals file's heading and
+  before that file's text: it holds what the goals share, such as the definitions of their terms.
 - Under `## Context entries` are the heads, the `rejected` entries and the entries of a declared
   register that an entry you grade cites and another agent grades, and each head no agent grades
   that an entry you grade cites and that an issue or a tripwire attached to the selection cites:

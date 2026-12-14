@@ -759,6 +759,9 @@
   bounded path or any design entry, and before a harvest writes into a design home; that skill's
   section "Three homes" states what the bounded path's commit message holds. The design skill no
   longer proposes to the owner where a decision lands: the decision-recording skill decides it.
+- patch: the retrospective intake writes each `Outcome` line of an analysis whole on one
+  line, never wrapped, since the search for pending outcomes before the merge reads one line at a
+  time.
 
 ## 0.11.0
 
