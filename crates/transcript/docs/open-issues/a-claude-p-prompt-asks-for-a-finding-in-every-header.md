@@ -34,12 +34,21 @@ Measured on the owner's machine at the intake of 2026-11-14:
   `promptSource` and none of `origin`, `isMeta`, `isCompactSummary` and `toolUseResult`, finds
   exactly six: the first prompt of six headless sessions, each `promptSource` `sdk` and
   `turnOrigin` `sdk`, five of them probes a review of this repository ran with `claude -p`;
-- none is in this project's transcript directory: each lies in the directory the harness names
-  after the scratch directory the probe ran in, so a run over this project alone, such as
-  `cargo klarch transcript list --branch planned-splits`, prints no `unlabelled` line; only a run
-  with `--all-projects`, or `cargo x transcript-kinds`, counts them.
+- none was then in this project's transcript directory: each lay in the directory the harness
+  names after the scratch directory the probe ran in, so a run over this project alone, such as
+  `cargo klarch transcript list --branch planned-splits`, printed no `unlabelled` line; only a run
+  with `--all-projects`, or `cargo x transcript-kinds`, counted them. A probe run from a directory
+  inside this project's checkout lands in its transcripts: on 2026-12-14, `cargo klarch transcript
+  list` over this project printed `# unlabelled lines: 3`, the first prompts of three `claude -p`
+  sessions of 2026-12-05, harness 2.1.337, in the directories the harness names after
+  the probe worktree `probe-local` under the checkout's `.claude` directory and after slot 1 of the pool of worktrees, found by the same
+  script.
 
 Instances:
+
+- the issue on two attachment types and five unlabelled lines, opened 2026-12-12, whose five lines
+  were, as measured on 2026-12-14, two queued task notifications with no `origin`, which the reader
+  now labels, and these three prompts;
 
 - the first slice of the goals' milestone, 2026-11-11, C1(b) of its workflow file: "4 lines are
   counted unlabelled", reported as asked;
