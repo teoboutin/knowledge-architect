@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
+  and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
+  with the crates at 0 and at 1, beside the local development iteration; where the two point to
+  different levels, the session puts the choice to the owner.
+
 ## 0.12.0
 
 - Migration, patch: the primer's new section "What is written in the project's files" holds the

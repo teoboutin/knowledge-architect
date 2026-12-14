@@ -1,5 +1,16 @@
 **Generated — do not edit.** `cargo klarch index`
 
+## Next release
+
+### Workflow
+
+#### knowledge-architect-agent-skills
+
+- patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
+  and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
+  with the crates at 0 and at 1, beside the local development iteration; where the two point to
+  different levels, the session puts the choice to the owner.
+
 ## 0.12.0
 
 ### Migration

@@ -1092,7 +1092,7 @@ a change it must make.
 
 - `design@knowledge-architect@dev-deps-opt-level`
 
-### The workspace's own crates build at opt-level 1 only where one measured iteration is shorter with them than without `##workspace-opt-level-measured`
+### The workspace's own crates build at opt-level 1 only where its measured iteration, and its CI run where the project has automatic ones, are shorter `##workspace-opt-level-measured`
 
 `skill@knowledge-architect-setup@rust-project` has a project whose test suite spends its time in
 its own Rust code set `opt-level = 1` under `[profile.dev]` as well, in its text alone and not in
@@ -1100,27 +1100,35 @@ the snippet, and keep it where one development iteration, an edit inside a funct
 build of the tests and one run of the suite, is shorter with it than without. The section defines
 how that iteration is measured: the workspace's level set by `CARGO_PROFILE_DEV_OPT_LEVEL`, which a
 cargo started by a test inherits where a `--config` given to the outer cargo does not reach it, and
-each level in a target directory of its own. When the measurement is taken again is
-`design@agent-skills@workspace-opt-recheck`.
+each level in a target directory of its own. A project that uses automatic CI runs measures a run
+of its gates there at each level too, and where the iteration and the CI run point to different
+levels, the owner chooses, since no rule ranks a developer's loop against the wait for CI. When the
+measurements are taken again is `design@agent-skills@workspace-opt-recheck`.
 
 The standing argument: the workspace's crates at 1 lengthen the build after every edit, and a CI
-that rebuilds the workspace's crates on every run pays that on each run, while they shorten the
-suite only by the share of its time spent in the project's own code. So which level is shorter
-depends on where the suite spends its time, which differs between projects: in a project whose
-suite runs heavy work in its own Rust code the workspace at 1 wins, as the owner reported of a
-project of that kind, and in a new project the workspace at 0 very likely does, as the owner
-reported, per `design@agent-skills@workspace-opt-recheck`. The two nearest rivals,
-the workspace's crates at 1 always and at 0 always, lose to that argument, since the answer differs
-between projects. A project that sets its crates at 1 records its choice as any measured decision,
-by the rules on design heads, with the command that re-takes it. The step is a generic part of the
-project's build, shipped on the owner's word, as `goal@generic-tools-and-procedures-are-shipped`
-reserves the take-in to knowledge-architect's owner.
+that rebuilds the workspace's crates on every run pays their optimised build on each run, while
+they shorten the suite only by the share of its time spent in the project's own code. So which
+level is shorter depends on where the suite spends its time, which differs between projects: in a
+project whose suite runs heavy work in its own Rust code the workspace at 1 wins, as the owner
+reported of a project of that kind, and the answer moves as a project grows, per
+`design@agent-skills@workspace-opt-recheck`. The two can also disagree in one project: in
+knowledge-architect's own repository the iteration was shorter with its crates at 1 and the CI run
+longer, as the message of its commit "[knowledge-architect, agent-skills] The workspace's crates
+stay at opt-level 0 in the dev profile, for the CI run their optimised build lengthens" measures. A
+rule on the local iteration alone, the nearest rival of the CI measurement, would then set a level
+whose cost the project pays on every CI run without having weighed it. The two nearest rivals of
+the rule, the workspace's crates at 1 always and at 0 always, lose to the argument above, since the
+answer differs between projects. A project that sets its crates at 1 records its choice as any
+measured decision, by the rules on design heads, with the command that re-takes it. The step, and
+the CI measurement with the owner's choice, are a generic part of the project's build, shipped on
+the owner's word, as `goal@generic-tools-and-procedures-are-shipped` reserves the take-in to
+knowledge-architect's owner.
 
 ### Every pin move chooses again the opt-level of the workspace's own crates `##workspace-opt-recheck`
 
 `skill@knowledge-architect-setup@moving-the-pin` has every Rust project, whether or not it set its
-crates at 1 at setup, re-take the iteration of `design@agent-skills@workspace-opt-level-measured`
-at both levels before its gates, and keep the shorter.
+crates at 1 at setup, re-take the measurements of `design@agent-skills@workspace-opt-level-measured`
+at both levels before its gates, and keep the level that head's rule gives.
 
 The standing argument: where the suite spends its time moves as the project grows. In a new
 project, the owner reported, the workspace's crates at 0 very likely give the shorter iteration,
@@ -1129,7 +1137,8 @@ goes stale, and it is made again at a later occasion: the pin move, since every 
 performs it and its section is read whole each time. That occasion is not the moment
 `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from` asks for, a
 practice whose problem appears during work. Its cost is one measurement per pin move: per level, a
-clean build, a build after an edit and a run of the suite. The re-check is shipped on the owner's word, as
+clean build, a build after an edit and a run of the suite, and, where the project uses automatic CI
+runs, a cold and a warm run there. The re-check is shipped on the owner's word, as
 `goal@generic-tools-and-procedures-are-shipped` reserves the take-in to knowledge-architect's owner.
 
 The pin move happens only when knowledge-architect publishes a version, so the occasion rests on a
