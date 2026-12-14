@@ -58,6 +58,14 @@ workspace the setup skill shows".
 A merge does not wait for the Windows job, per `design@knowledge-architect@blocking-jobs`; a release
 does, per `design@knowledge-architect@release-platform-check`, and every pull request still runs it.
 
+**Leads, not measured.** `scaffold.rs` builds into a fresh target directory, a
+`tempfile::TempDir` under `CARGO_TARGET_TMPDIR` removed when the test ends, so each run compiles the
+scaffolded workspace and its dependencies in release from nothing: a target directory kept between
+runs would make every run after the first an incremental build, at the cost of no longer showing a
+build from nothing, and would gain nothing in CI unless a cache held it. The owner proposed running
+`scaffold.rs` at a release alone. For `binary.rs`, the process starts are
+`issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
+
 ### Why it matters
 
 Every pull request runs the Windows job, and a release waits for it before the owner's approval.
