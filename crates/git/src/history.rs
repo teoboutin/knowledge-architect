@@ -10,7 +10,7 @@
 #[cfg(doc)]
 use crate::invocation::Invocation;
 use crate::invocation::{git, nul_separated};
-use crate::objects::{printed_id, ObjectId};
+use crate::objects::{printed_id, read_commit_object, ObjectId};
 use crate::refs::ListedRef;
 use crate::repository::commit_of;
 use std::collections::{BTreeMap, BTreeSet};
@@ -134,15 +134,23 @@ pub fn paths_changed_since(root: &Path, commit: &str) -> io::Result<Vec<PathBuf>
     Ok(out)
 }
 
-/// One commit's message, subject line and body, exactly as it was written.
+/// One commit's message, subject line and body, as its stored object holds it: every byte after
+/// the blank line that ends its headers, read by [`read_commit_object`], so neither a configuration
+/// of `git log` nor a replace ref reaches it, such as `log.showSignature`, which prints a signature's verification
+/// before the message, or `i18n.logOutputEncoding`, which transcodes it. Bytes that are no UTF-8,
+/// as a message under an `encoding` header other than UTF-8 holds, are each replaced by U+FFFD;
+/// git adds no newline.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git log` fails, as for a `sha` that names no revision,
-/// as [`Invocation::output`] says.
+/// - `sha` is no full object name, before git runs;
+/// - git fails, as for a `sha` that names no commit, with git's reason, as [`Invocation::output`]
+///   says, or the object is no commit.
 pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
-    let out = git(root).args(["log", "-1", "--format=%B", sha]).output()?;
-    Ok(String::from_utf8_lossy(&out).into_owned())
+    let id = ObjectId::from_hex(sha)
+        .ok_or_else(|| io::Error::other(format!("`{sha}` is no full object name")))?;
+    let object = read_commit_object(root, &id)?;
+    Ok(String::from_utf8_lossy(object.message()).into_owned())
 }
 
 /// The merge base of `a` and `b`, the best common ancestor `git merge-base` names; `None` where
@@ -701,6 +709,57 @@ mod tests {
     use crate::objects::{write_tree, TreeChange};
     use crate::repository::rev_parse;
     use crate::snapshot::{blobs, snapshot_entries, Source};
+
+    /// The claim: a message is read from the commit's object, so a configuration of `git log` does
+    /// not reach it: under `log.showSignature`, with a `gpg.program` that writes to its stderr,
+    /// which `git log` prints before the message, a signed commit's message comes back alone,
+    /// with no newline added; and a replace ref is not followed. Mutation checked: `commit_message`'s
+    /// body made `git log -1 --format=%B <sha>`, as it read before; caught.
+    #[test]
+    fn a_message_is_read_from_the_object_whatever_the_log_configuration() {
+        let scratch = isolated_repository("message-object");
+        let repo = scratch.path();
+        let base = commit_all(repo, "base");
+        let tree = crate::objects::read_commit_object(repo, &base)
+            .expect("the base")
+            .tree();
+        let raw = format!(
+            "tree {}\nauthor a <a@b> 1 +0000\ncommitter a <a@b> 1 +0000\n\
+             gpgsig -----BEGIN PGP SIGNATURE-----\n \n abc\n -----END PGP SIGNATURE-----\n\n\
+             the subject\n\nthe body\n",
+            tree.as_str()
+        );
+        let signed = hash_raw(repo, "commit", raw.as_bytes());
+        let gpg = repo.join(".git").join("klarch-fake-gpg");
+        std::fs::write(&gpg, "#!/bin/sh\necho FAKE-GPG >&2\nexit 0\n").expect("a program");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            std::fs::set_permissions(&gpg, std::fs::Permissions::from_mode(0o755))
+                .expect("executable");
+        }
+        for (key, value) in [
+            ("log.showSignature", "true"),
+            ("gpg.program", gpg.to_str().expect("a UTF-8 path")),
+        ] {
+            git(repo)
+                .args(["config", key, value])
+                .output()
+                .expect("configured");
+        }
+        let message = commit_message(repo, signed.as_str()).expect("a message");
+        assert_eq!(message, "the subject\n\nthe body\n");
+        // A replace ref is not followed: the message is the stored object's.
+        git(repo)
+            .args(["replace", signed.as_str(), base.as_str()])
+            .output()
+            .expect("replaced");
+        assert_eq!(
+            commit_message(repo, signed.as_str()).expect("a message"),
+            "the subject\n\nthe body\n"
+        );
+        assert!(commit_message(repo, "HEAD").is_err(), "no full object name");
+    }
 
     #[test]
     fn the_log_names_paths_relative_to_the_project_and_not_to_the_repository() {

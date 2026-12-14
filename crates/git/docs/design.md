@@ -495,9 +495,9 @@ git --no-replace-objects cat-file commit $M | grep -c '^parent'    # 2
 `added_blobs` asks `git log` with `-c log.showSignature=false`, `--diff-merges=first-parent`, `--no-relative`,
 `--no-renames` and `--no-abbrev`; `commits_with_parents` asks `rev-list` with `--topo-order`; `full_ref_name` asks
 `rev-parse --symbolic-full-name` with `--verify`. The nearest rival, git's defaults, reads an answer whose form a user's
-configuration or git's own default changes, so a list would lose or misname entries with no error. `commit_message`,
-which the checker reads through `git log`, names no such option, a defect recorded in
-`issue@git@a-commit-message-is-read-through-git-log-which-a-configuration-rewrites`.
+configuration or git's own default changes, so a list would lose or misname entries with no error. `commit_message`
+reads no text output: it reads the commit's object, as `design@git@commits-rewritten-from-the-raw-object` reads a
+message, which no configuration of `git log` reaches.
 
 Measured with git 2.53.0, the Debian package, each by the script below it, run in a new empty directory:
 
