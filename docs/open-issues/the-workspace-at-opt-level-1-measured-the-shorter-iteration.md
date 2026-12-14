@@ -35,8 +35,8 @@ of every CI run with the workspace's crates at 1.
 
 ### Why it matters
 
-The `rejected` entry's local ground no longer holds on this machine: the owner observed that the
-suite has grown enough for the workspace at 1 to give the shorter iteration. Until the discussion
+The `rejected` entry's local ground no longer holds on this machine: the session measured the
+shorter iteration with the workspace at 1, in the table above. Until the discussion
 runs, every development iteration here, and in a project that follows the workspace the setup skill
 shows, keeps the longer configuration. The profile is a development setting: it changes no
 published crate's code.
