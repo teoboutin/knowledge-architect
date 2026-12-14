@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.12.0
+
 - Migration, major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
   its place, the run before a merge. A command that passed `--require-rebased`, such as a CI
   workflow's, passes `--merge-ready` instead, and is run as `cargo --locked x gates --merge-ready`.

@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.12.0
+
 - Migration, major: `Report.findings` holds `knowledge_architect::Finding`, an enum, and
   `Stop.findings` holds `ModelFinding`; neither has the fields `file`, `line`, `what` and `action`.
   A test compares the set of findings, an extension's own read by `custom()` and told apart by its

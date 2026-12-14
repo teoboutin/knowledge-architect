@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.12.0
+
 - Migration, patch: the repair of the finding on a `rejected` entry that no design entry and no
   principle cites names, as its third route, the entry's deletion where no head's argument covers it
   any longer, in place of its deletion with its design and reason named beside an instruction. A
