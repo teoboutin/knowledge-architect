@@ -312,7 +312,11 @@ heading statement without its slug, with its reference. A goal brings in nothing
 tripwire that cites only goals is no member of a cluster through them. The goals are graded apart,
 grouped by goals file, each group with its file's text above its first goal, and packed into goal agents by the
 rules of the cluster agents, per `design@query@search-unit-above-half-the-bound-alone`; so each goal
-is graded once, by an agent that reads it whole.
+is graded once, by an agent that reads it whole. Where the goals home is a directory, a goal agent is
+also given its `README.md` once, under its first goals file's heading: it holds what the goals share, such as
+the definitions of their terms, and no goal, so no goals file's text holds it, and a goal graded
+without it is read with its words in their common sense. Once per agent rather than above each goals
+file, since one agent can grade several files of one home, each of which would repeat it.
 
 It serves `goal@agents-get-a-complete-workflow`: an agent's reading grows with
 the distinct entries of the record, not with how many clusters cite a goal. A title states the goal,
@@ -601,8 +605,9 @@ the review before the merge of the branch that built the record search's saved w
 An item is a search unit packed whole or a group of a split one, per
 `design@query@search-unit-above-half-the-bound-alone`. A group's load is the words of the entries it
 grades, of its context entries and of its title lines, a goals file's group counting its text above
-its first goal; a context entry or a title line that two groups of one agent share is counted in
-each, so an agent's true load is at most the sum. The bound left is the bound less the words of the
+its first goal and, where the goals home is a directory, the home's `README.md`; a context entry, a
+title line or that `README.md` that two groups of one agent share is counted in each, so an agent's
+true load is at most the sum. The bound left is the bound less the words of the
 work. An item above it goes to an agent alone, never split. `worklist` prints a notice naming each
 subject of the whole record that holds a head the selection holds and whose own entries exceed the
 bound, counted whole whatever the selection holds of it, since a search that reaches the subject

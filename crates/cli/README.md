@@ -449,7 +449,8 @@ head, `rejected` entry or entry of a declared register that an entry it grades c
 agent grades, or, for a head no agent grades, that an issue or a tripwire the selection attached
 cites; the **title lines** of the other entries its graded entries cite, a principle or an entry
 no agent grades; and the title lines of the goals, which the root alone carries.
-Goal agents grade the goals, each goals file after its text above its first goal, and principle
+Goal agents grade the goals, each goals file after its text above its first goal, and, where the
+goals home is a directory, after the home's `README.md`, given once per agent, and principle
 agents the principles selected, packed as the goals are. A search unit
 whose load, its entries, context entries and title lines in words, exceeds half the bound left gets
 agents of its own, its groups spread under the bound where it does not fit one; the others are
@@ -465,8 +466,9 @@ writes into `<dir>`, a new or empty directory outside the project:
 - `work.txt`: a line `work <absolute path>` per file of the work, a line `subject <id>` per subject, then,
   with `--seeds-from`, a line `spec <citation> <path>`, and, with `--since`, a line
   `since <subject>`, the commit named by its subject;
-- per agent, `agent-<n>/entries.md`, every entry it grades, whole, cluster by cluster, then its
-  context entries and its title lines, and `agent-<n>/report.md`, the skeleton it fills, one line per
+- per agent, `agent-<n>/entries.md`, every entry it grades, whole, cluster by cluster, a goal
+  agent's goals each under its goals file's heading as the paragraph above says, then its context
+  entries and its title lines, and `agent-<n>/report.md`, the skeleton it fills, one line per
   entry it grades, listing the verdicts the entry's register admits;
 - `shown.md`, the **snapshot**: a line `planned <path>` per planned file, `component <name>` per
   Component named, `seed <reference>` per seed, `pull-in <reference>` per pull-in and

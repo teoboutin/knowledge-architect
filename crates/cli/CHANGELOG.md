@@ -206,6 +206,9 @@ Versions with no category and no class: 0.1.0.
   another one was made, and lists what it wrote and removed before the failure; it exits 2 only
   when it wrote and removed nothing. A script that handles exit 2 of it by repairing the path its
   error names and running it again does the same on exit 1.
+- New features, minor: where the goals home is a directory, `worklist --out` gives the agent that
+  grades goals the home's `README.md` once, under its first goals file's heading, so the definitions
+  the goals share reach the goal agents, and counts it in that agent's load.
 
 ## 0.11.0
 

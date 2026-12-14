@@ -303,7 +303,9 @@ pub(super) fn entry_block(entry: &graph::Entry, changed: bool) -> String {
 /// Every file of the work list, by path under its directory.
 ///
 /// Each agent's `entries.md` holds, group by group, the entries it grades; a goals or a principles
-/// file's group opens with the file's prose above its first entry. An agent's file then holds its
+/// file's group opens with the file's prose above its first entry, and the first goals group of an
+/// agent opens, under its heading and before that prose, with the goals home's `README.md`, where the
+/// home is a directory. An agent's file then holds its
 /// context entries whole, under `## Context entries`, the title lines of the other entries its
 /// graded entries cite, under `## Cited titles`, and, for a cluster agent, the goals' title lines,
 /// under `## Goal titles`, each title line the entry's reference and its title: all are read only,
@@ -342,6 +344,7 @@ pub(super) fn render(
             named.join(", ")
         );
         let mut given: BTreeSet<usize> = BTreeSet::new();
+        let mut home_given = false;
         for &g in groups {
             let group = &graph.groups[g];
             let heading = match group.kind {
@@ -351,6 +354,14 @@ pub(super) fn render(
             };
             entries.push_str(&format!("\n## {heading}: {}\n", group.name));
             report.push_str(&format!("\n## {heading}: {}\n\n", group.name));
+            let home = group.home_prose.trim();
+            if !home.is_empty() && !home_given {
+                home_given = true;
+                entries.push_str(&format!(
+                    "\nThe goals home's README.md, which every goals file shares:\n\n{}",
+                    fenced("markdown", home)
+                ));
+            }
             let prose = group.prose.trim();
             if !prose.is_empty() {
                 let file = if group.kind == graph::GroupKind::Principles {

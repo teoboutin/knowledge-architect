@@ -383,6 +383,50 @@ fn worklist_gives_cluster_agents_title_lines_and_goal_agents_the_goals() {
     );
 }
 
+/// The claim: where the goals home is a directory, its `README.md`, which holds what the goals
+/// share and no goal, is given to the agent that grades the goals, once, above its first goals
+/// file, though the goals are split over two files. Mutation checked: in `graph` of
+/// `path@query@src/graph.rs`, the goals group's `home_prose` made `String::new()`, which gives the
+/// agent no README; caught.
+#[test]
+fn worklist_gives_a_goal_agent_the_goals_home_s_readme_once() {
+    let (sandbox, out) = worklist_project("worklist-goals-home");
+    std::fs::remove_file(sandbox.path("docs/goals.md")).expect("the single-file home removed");
+    sandbox.write(
+        "docs/goals/README.md",
+        "# Goals — core-mock\n\n- [Ends](ends.md)\n- [Means](means.md)\n\n\
+         A wug is the unit every goal counts.\n",
+    );
+    sandbox.write(
+        "docs/goals/ends.md",
+        "# Ends\n\n## A top goal `##top-goal`\n\nThe top.\n",
+    );
+    sandbox.write(
+        "docs/goals/means.md",
+        "# Means\n\n## A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
+         ## A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n",
+    );
+    sandbox.stage();
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let (entries, references) = worklist_entries_of(&out, "goal@top-goal");
+    assert!(
+        references.contains(&"goal@fine-goal".to_string()),
+        "one agent grades both files: {references:?}"
+    );
+    assert_eq!(
+        entries
+            .matches("A wug is the unit every goal counts.")
+            .count(),
+        1,
+        "{entries}"
+    );
+    let readme = entries.find("A wug is the unit").expect("the README given");
+    let first_goals = entries.find("## Goals: ").expect("a goals group");
+    assert!(first_goals < readme, "{entries}");
+}
+
 /// The claim: the words of the work come out of the bound, so a bound of 400 with a work of 300
 /// words packs as a bound of 100 does; `work.txt` lists the work's file and the subjects, and the
 /// one subject `whole-work` where none is named; a file of the work that cannot be read is refused
