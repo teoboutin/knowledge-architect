@@ -71,3 +71,39 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   pipelines that generate a non-zero exit status." The table of supported shells,
   `path@elsewhere@docs/data/reusables/actions/supported-shells.md`, gives the command of an unspecified shell on Linux
   as `bash -e {0}`, and of `bash` as `bash --noprofile --norc -eo pipefail {0}`.
+
+## How a build cache is scoped and keyed
+
+The first two findings are read in `path@elsewhere@docs/content/actions/reference/workflows-and-actions/dependency-caching.md`
+at the commit 2acea33b3562 of github/docs, on 2026-12-14; the others in the README of
+Swatinem/rust-cache at the commit 6323deb102c3 that the workflows pin,
+`path@elsewhere@rust-cache/README.md`, read the same day with
+`gh api repos/Swatinem/rust-cache/contents/README.md?ref=<commit>`.
+
+- **A pull request's run restores the caches of its own ref, of its base branch and of the default
+  branch, and the cache it saves serves its own re-runs alone.** Section "Restrictions for accessing
+  a cache": "Workflow runs can restore caches created in either the current branch or the default
+  branch (usually `main`). If a workflow run is triggered for a pull request, it can also restore
+  caches created in the base branch", and "When a cache is created by a workflow run triggered on a
+  pull request, the cache is created for the merge ref (`refs/pull/.../merge`). Because of this, the
+  cache will have a limited scope and can only be restored by re-runs of the pull request. It cannot
+  be restored by the base branch or other pull requests targeting that base branch."
+- **A cache nobody reads for 7 days is evicted, and a repository holds 10 GB by default.** Section
+  "Usage limits and eviction policy": "{% data variables.product.github %} will remove any cache
+  entries that have not been accessed in over 7 days." and "By default, the limit is 10 GB per
+  repository".
+- **The action keys a cache by the job's id unless a shared key replaces it.** "This cache is
+  automatically keyed by: the github `job_id` (if `add-job-id-key` is `"true"`), the rustc release /
+  host / hash", and, by default, "a hash of all `Cargo.lock` / `Cargo.toml` files found anywhere in
+  the repository", of the toolchain files and of the Cargo configuration files at the root,
+  and of compiler variables; the input `shared-key` is "A cache key that is used instead of the
+  automatic `job`-based key, and is stable over multiple jobs."
+- **It caches the dependencies alone, and restores an older `Cargo.lock`'s cache.** It caches
+  "`~/.cargo`" and "`./target` (build artifacts of dependencies)"; "the workspace crates themselves
+  are not cached", the input `cache-workspace-crates` defaulting to `"false"`; and "The action will
+  try to restore from a previous `Cargo.lock` version as well, so lockfile updates should only
+  re-build changed dependencies."
+- **`save-if` keeps a job from saving.** "If `false`, the cache is only restored. Useful for jobs
+  where the matrix is additive e.g. additional Cargo features, or when only runs from `master`
+  should be saved to the cache."
+

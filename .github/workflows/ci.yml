@@ -80,6 +80,14 @@ jobs:
         # `cache-workspace-crates: false` is load-bearing: the workspace crates, the
         # checker among them, are rebuilt on every run, so a restored binary never carries a
         # stale checker path.
+        #
+        # One `shared-key` in ci.yml and gates.yml, so a job of either restores the cache that the
+        # job of its system in cache.yml saved on main, whatever its job's id; and only a run on main
+        # saves, since a cache a pull request's run saves is restorable by that pull request's
+        # re-runs alone. Both per `design@knowledge-architect@weekly-cache-fill-on-main`.
+        with:
+          shared-key: gates
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: gates
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
