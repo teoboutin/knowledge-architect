@@ -57,8 +57,10 @@ the one you happen to think of is not the check.
 **Before concluding that a behaviour is a new problem, list the issues and the tripwires of every
 anchor**, `cargo klarch issues` and `cargo klarch tripwires`, and read closely the entries of the anchor
 it appears in, `cargo klarch issues <anchor>`, and those whose title comes near, each with
-`cargo klarch show --without-supplement`, which leaves out what only the work that fixes it needs.
-Diagnosing a recorded issue again costs a session and produces nothing. The same applies before attributing a
+`cargo klarch show --without-supplement`, which leaves out what only the work that fixes it needs;
+read whole, with `cargo klarch show`, an entry that may record the behaviour, since its supplement
+can hold the reproduction and what was ruled out. Diagnosing a recorded issue again costs a session
+and produces nothing. The same applies before attributing a
 measurement to a change.
 
 ## An issue entry `##issue-entry`
@@ -88,8 +90,7 @@ What the listing and a reader skimming need. Any length.
 
 ## Supplement
 
-Optional: what the work that fixes it needs, and a judgement of the entry against other work does
-not.
+Optional.
 ```
 
 - The frontmatter carries `kind` and nothing else, with a value from the closed list below. A key

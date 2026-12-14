@@ -310,6 +310,57 @@ fn worklist_section<'a>(entries: &'a str, heading: &str) -> &'a str {
     &rest[..end]
 }
 
+/// The claim, per `design@query@searcher-given-an-issue-up-to-its-supplement`: `worklist --out`
+/// gives a searcher an issue up to its `## Supplement`, then the line that names the words below the
+/// heading, every reference they hold and the project's declared command, and the snapshot keeps
+/// the issue whole. Mutation checked with `cargo x mutate`: in `Record::of` of
+/// `path@query@src/worklist/scope.rs`, `manifest.command()` made `"cargo klarch"`; caught.
+#[test]
+fn worklist_gives_an_issue_up_to_its_supplement_naming_the_declared_command() {
+    let (sandbox, out) = worklist_project("worklist-supplement");
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("manifest");
+    assert!(manifest.contains("name = \"core-mock\"\n"), "{manifest}");
+    sandbox.write(
+        "knowledge-architect.toml",
+        &manifest.replace(
+            "name = \"core-mock\"\n",
+            "name = \"core-mock\"\ncommand = \"klarch\"\n",
+        ),
+    );
+    sandbox.write(
+        "docs/open-issues/with-a-supplement.md",
+        &format!(
+            "{}\n## Supplement\n\nThe runs, see `design@core-mock@first-head` and `goal@top-goal`.\n",
+            worklist_issue("nothing")
+        ),
+    );
+    sandbox.stage();
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--out",
+        &out_text,
+        "--pull-in",
+        "issue@core-mock@with-a-supplement",
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let (entries, _) = worklist_entries_of(&out, "issue@core-mock@with-a-supplement");
+    assert!(
+        entries.contains(
+            "x\n\n(`## Supplement` omitted: 6 words, citing `design@core-mock@first-head`, \
+             `goal@top-goal`; `klarch show issue@core-mock@with-a-supplement` prints the entry whole)"
+        ),
+        "{entries}"
+    );
+    assert!(!entries.contains("The runs, see"), "{entries}");
+    let shown = std::fs::read_to_string(out.join("shown.md")).expect("shown.md");
+    assert!(
+        shown.contains("The runs, see"),
+        "the snapshot keeps the issue whole"
+    );
+}
+
 /// The claim: an issue citing a head another agent grades is given that head whole as a context
 /// entry, which its agent's report and its list do not name. At a bound of 120 `widget`'s issue on
 /// the root's first head is graded apart from the root's split search unit. Mutation checked: in

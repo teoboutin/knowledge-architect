@@ -74,7 +74,7 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 pub enum Command {
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
-    /// One recorded entry, whole, and every reference to it.
+    /// One recorded entry, whole, or an issue up to its `## Supplement`, and every reference to it.
     Show(ShowArgs),
     /// Whether each id is free: every entity the project defines under it, or `free`, or that it
     /// is no id.
@@ -238,6 +238,7 @@ pub struct WorklistArgs {
     /// is a seed or a pull-in. It writes `agents.txt`, `work.txt`, `shown.md`, the snapshot no
     /// agent is given, which also lists the planned files, the Components named, the seeds, the
     /// pull-ins and every entry selected, and per agent a directory holding its entries whole,
+    /// an issue up to its `## Supplement` as `show --without-supplement` prints it,
     /// with its context entries, the title lines of the principles its entries cite and of the
     /// other entries they cite that no agent grades, and the goal title lines, and the report it
     /// fills. It prints the selection's size against the whole record's.
@@ -500,7 +501,9 @@ pub struct ShowArgs {
     #[arg(value_name = "REF")]
     pub reference: String,
     /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
-    /// omitted, every reference they hold, and the command that prints the entry whole.
+    /// omitted, every reference they hold, and the command that prints the entry whole, then every
+    /// reference to the entry. An entry with no supplement, an entry of another register, and a
+    /// `path`, `register`, `planned` or harness reference print as without the option.
     #[arg(long)]
     pub without_supplement: bool,
 }

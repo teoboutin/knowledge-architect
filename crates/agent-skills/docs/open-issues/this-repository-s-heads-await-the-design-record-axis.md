@@ -56,7 +56,7 @@ interface others consume, a test the recording tests of
 `design@agent-skills@losing-alternatives-filter` no longer hold, which the pass judges under the
 gate and the doubt test. They are the entries whose body says "It would change
 an interface others consume", or that it is kept "by test 1", which the command under
-`## Supplement` lists.
+`## Supplement` lists, run at the repository's root.
 
 The pruning by the entry tests ran before that pass, on the branch that wrote the record gate of
 `design@agent-skills@record-gate`: two judging passes removed what both found failing every test,

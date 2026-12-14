@@ -25,7 +25,7 @@ reports, and the reading of the record is the agents'.
 - `design@query@cluster-rooted-at-a-subject`
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property`
 
-### An issue entry may end with a `## Supplement` holding what no verdict of the record search needs, which the searcher is given in one line `##an-issue-supplement-holds-what-no-verdict-needs`
+### An issue entry may end with a `## Supplement` holding what no verdict of the record search needs `##an-issue-supplement-holds-what-no-verdict-needs`
 
 An issue entry's optional last level-two section, `## Supplement`, holds what someone fixing the
 issue needs and someone judging whether a piece of work closes, touches, worsens or depends on it,
@@ -36,14 +36,24 @@ searcher given the entry up to its supplement judges `trigger-met` against the f
 `design@agent-skills@verdict-report`, and the third is input to the discussion that judges the
 entry. The searcher is given the entry up
 to the section, per `design@query@searcher-given-an-issue-up-to-its-supplement`, and reads the rest
-with `show` where a verdict would rest on it. The issue-tracking skill states the test where an
-entry is written or edited, and names `show --without-supplement` where a session judges whether a
-problem is already recorded; the design skill names it where the grounding reads an issue.
+with `show` where a verdict would rest on it. `skill@knowledge-architect-issue-tracking@issue-entry`
+states the test where an entry is written or edited, and
+`skill@knowledge-architect-issue-tracking@read-before-diagnosing` names `show --without-supplement`
+for the scan of the candidate entries; `skill@knowledge-architect-design@discussion-loop` names it
+where the grounding reads an issue.
 
-The cold-reader standard makes an issue entry long on purpose, and each searcher reads its entries
-whole under a bound in words, per `design@agent-skills@one-record-searcher` and
-`design@query@worklist-bound-is-40000-words`: a reproduction no verdict needs costs every search that
-selects the entry, in agents or in the room left for other entries. The rivals:
+`skill@knowledge-architect-issue-tracking@cold-reader-standard` makes an issue entry long on purpose,
+and each searcher reads the entries it is given under a bound in words, per
+`design@agent-skills@one-record-searcher` and `design@query@worklist-bound-is-40000-words`: a
+reproduction no verdict needs costs every search that selects the entry, in agents or in the room
+left for other entries. Most of the words of this repository's open issue entries sit outside
+`## Summary`, `### Why it matters`, `### What would close it` and `### Trigger`, as the command in
+the message of the commit "[review] Repairs of the review before the merge of the issue
+supplement, and its record" measures; a share that fell to a small part of those words would leave
+the section little to save, and reopen this decision. The rivals:
+
+- **No section, the word bound packing the issues as they are**: the share above is a cost every
+  search pays.
 
 - **The search reads only the fields every entry owes beside `### What`**: `### What` states the
   claim and its mechanism, which `touches` and `worsens` judge against, and nothing checks what
@@ -55,7 +65,9 @@ selects the entry, in agents or in the room left for other entries. The rivals:
   written is.
 
 The test applies when an entry is written or edited, so an entry written before it conforms as it
-stands, and a project that installs the workflow owes no migration.
+stands. The one migration is that of an issue entry already holding a level-two `## Supplement`
+followed by a heading of level two or one, which the check reports, per
+`design@check@a-file-register-is-a-directory-of-entries`.
 
 **Relies on:**
 
@@ -317,8 +329,8 @@ Components the work touches; the seeds, numbered; the entries the selection hold
 numbers of the seeds that select it, computed by the function `--out` calls, per
 `design@query@seeded-selection`; and every other entry but the goals by its title, an issue with its
 trigger and its re-entry point where it states one, and a tripwire with its firing clause, since a
-title shows neither. It judges on that listing and opens no entry: a searcher reads whole each entry
-the search selects, so an entry the reviewer opened would be read twice, and an entry whose title
+title shows neither. It judges on that listing and opens no entry: a searcher reads each entry the
+search selects, an issue up to its supplement, so an entry the reviewer opened would be read twice, and an entry whose title
 leaves a doubt is named for a searcher to read. It returns the seeds it doubts, each with its reason
 and the entries reached through that seed alone that still bear on the work; and the entries the
 search would miss, each with what in the work meets it and whether the work changes it. It names

@@ -36,7 +36,7 @@ use serde::Deserialize;
 
 use crate::model::declared::{Register, Shape, ISSUE_REGISTER};
 use crate::model::document::Observation;
-use crate::model::table::{Anchor, Anchors, Home, SUPPLEMENT_SECTION};
+use crate::model::table::{supplement_heading, Anchor, Anchors, Home};
 use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
@@ -706,17 +706,20 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
     // --without-supplement` give the entry up to that heading alone, so a section after it would
     // leave with it, per `design@check@a-file-register-is-a-directory-of-entries`.
     if register.name == ISSUE_REGISTER {
-        let after = headings
-            .iter()
-            .skip_while(|(l, t)| !(*l == 2 && *t == SUPPLEMENT_SECTION))
-            .skip(1)
-            .find(|(l, _)| *l <= 2);
+        let after = supplement_heading(doc).and_then(|at| {
+            doc.observations.iter().find_map(|l| match &l.what {
+                Observation::Heading { level, text } if l.line > at && *level <= 2 => {
+                    Some((*level, text.as_str()))
+                }
+                _ => None,
+            })
+        });
         if let Some((level, next)) = after {
             out.push(
                 Found::in_file(
                     RegistersFinding::SupplementNotLast {
                         register: register.name.clone(),
-                        next: format!("{} {next}", "#".repeat(*level as usize)),
+                        next: format!("{} {next}", "#".repeat(level as usize)),
                     },
                     &doc.rel,
                 )

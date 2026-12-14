@@ -198,15 +198,12 @@ pub fn show(
             .into_iter()
             .find(|r| r.anchor == anchor && r.id == id)
     {
-        if without_supplement {
-            outln!(
-                "{reference}  {}\n\n{}",
-                record.site,
-                body_without_supplement(reference, &record, manifest.command())
-            );
+        let body = if without_supplement {
+            body_without_supplement(reference, &record, manifest.command())
         } else {
-            outln!("{}", record_text(reference, &record));
-        }
+            record.body.trim_end().to_string()
+        };
+        outln!("{}", entry_text(reference, &record.site, &body));
         found = true;
     }
     if !found {
@@ -229,7 +226,13 @@ pub fn show(
 /// into its snapshot, so the snapshot holds what `show` prints rather than a second rendering of
 /// it, per `principle@one-question-one-command`.
 pub(crate) fn record_text(reference: &str, record: &crate::model::table::Record) -> String {
-    format!("{reference}  {}\n\n{}", record.site, record.body.trim_end())
+    entry_text(reference, &record.site, record.body.trim_end())
+}
+
+/// A register entry's reference and site, a blank line, then `body`: the one layout `show` prints
+/// an entry in, whole or without its supplement, and the snapshot holds.
+fn entry_text(reference: &str, site: &crate::model::table::Site, body: &str) -> String {
+    format!("{reference}  {site}\n\n{body}")
 }
 
 /// An entry's body as `show --without-supplement` prints it and `worklist --out` gives it to a
@@ -251,15 +254,18 @@ pub(crate) fn body_without_supplement(
 }
 
 /// The one line that stands for an issue entry's supplement where it is omitted: the words it
-/// holds, every reference it holds, and the command that prints the entry whole; `None` where the
-/// entry carries none.
+/// holds below its heading, which the line names itself, every reference it holds, and the command
+/// that prints the entry whole; `None` where the entry carries none.
 pub(crate) fn supplement_line(
     reference: &str,
     record: &crate::model::table::Record,
     command: &str,
 ) -> Option<String> {
     let supplement = record.supplement.as_ref()?;
-    let words = record.supplement_text().split_whitespace().count();
+    let words = record
+        .supplement_text()
+        .split_once('\n')
+        .map_or(0, |(_, below)| below.split_whitespace().count());
     let cites = if supplement.references.is_empty() {
         String::new()
     } else {

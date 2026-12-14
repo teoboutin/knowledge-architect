@@ -18,7 +18,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// The file holding an agent's entries whole.
+/// The file holding the entries an agent grades, an issue up to its supplement, and its read-only
+/// context.
 pub(super) const ENTRIES_FILE: &str = "entries.md";
 
 /// Write the work list into `dir`.
