@@ -80,7 +80,9 @@ pub(super) struct Scope {
 
 impl Scope {
     /// What a run prints of its scope, one line each: the selection's size against that of
-    /// `graph`, the whole record, so that a seed list that inflates it is seen at once, per
+    /// `graph`, the whole record, in entries and in the words a searcher is given of them, an issue
+    /// counted up to its supplement with the line that stands for the rest, so that a seed list
+    /// that inflates it is seen at once, per
     /// `design@query@seeded-selection`; the Components the work touches; and the seeds a design
     /// audit's plan document gave.
     pub(super) fn summary(&self, graph: &Graph) -> Vec<String> {

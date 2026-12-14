@@ -1,6 +1,6 @@
 ---
 name: knowledge-architect-record-searcher
-description: Reads whole the entries of the project's record that `cargo klarch worklist --out` gave one agent directory, gives each entry it grades a verdict against a piece of work, with a quotation the command checks and a reason, and fills that agent's report. The saved workflow `knowledge-architect-record-search` dispatches one per agent directory, at the record search of a design discussion's grounding, of the design audit of a milestone slice or of a spec, and of a retrospective intake, as the skill of each occasion says; a session that cannot run the workflow dispatches it as that skill says, with the script's prompt.
+description: Reads whole the entries of the project's record, an issue up to its `## Supplement`, that `cargo klarch worklist --out` gave one agent directory, gives each entry it grades a verdict against a piece of work, with a quotation the command checks and a reason, and fills that agent's report. The saved workflow `knowledge-architect-record-search` dispatches one per agent directory, at the record search of a design discussion's grounding, of the design audit of a milestone slice or of a spec, and of a retrospective intake, as the skill of each occasion says; a session that cannot run the workflow dispatches it as that skill says, with the script's prompt.
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 

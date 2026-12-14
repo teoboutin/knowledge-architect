@@ -666,11 +666,13 @@ fn show_prints_the_entry_and_what_points_at_it() {
 
 /// The claim, per `design@query@show-prints-whole-unless-asked-without-supplement`: `show` prints an
 /// issue entry whole, its supplement included, and `show --without-supplement` prints it up to its
-/// `## Supplement`, then one line giving the words omitted, the references they hold and the
-/// command that prints the entry whole, then what points at it; an entry with no supplement prints
-/// whole either way. Mutations checked with `cargo x mutate`, each caught: in `show`, `if
-/// without_supplement {` made `if false {`; in `supplement_line`, `split_whitespace().count()` made
-/// `0`.
+/// `## Supplement`, then one line giving the words below the heading, each reference they hold,
+/// listed apart, or none, and the command that prints the entry whole, then what points at it; an
+/// entry with no supplement prints whole either way. Mutations checked with `cargo x mutate`, each
+/// caught: in `show`, `let body = if without_supplement {` made `let body = if false {`; in
+/// `supplement_line`, `below.split_whitespace().count()` made `below.split_whitespace().count() + 2`,
+/// the separator `", "` made `" "`, and the empty case's `String::new()` made
+/// `", citing".to_string()`.
 #[test]
 fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omits() {
     let sandbox = Sandbox::new("show-supplement", "minimal");
@@ -690,13 +692,54 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
     assert_eq!(code, 0, "{stderr}");
     assert!(
         cut.contains(
-            "The material moved.\n\n(`## Supplement` omitted: 9 words, citing \
+            "The material moved.\n\n(`## Supplement` omitted: 7 words, citing \
          `design@minimal@mock-anchor`; `klarch show issue@minimal@a-long-thing` prints the entry \
          whole)\n\nreferenced by nothing"
         ),
         "{cut}"
     );
     assert!(!cut.contains("Five words of the runs"), "{cut}");
+
+    // Two references, listed apart; and a supplement with no word and no reference.
+    sandbox.write(
+        "docs/open-issues/two-references.md",
+        "---\nkind: todo\n---\n# Two references\n\n## Summary\n\nS.\n\n## Details\n\n\
+         ### What\n\nW.\n\n### Why it matters\n\nM.\n\n### What would close it\n\nC.\n\n\
+         ## Supplement\n\n`design@minimal@mock-anchor` then `issue@minimal@the-mock-has-one-issue`.\n",
+    );
+    sandbox.write(
+        "docs/open-issues/an-empty-supplement.md",
+        "---\nkind: todo\n---\n# An empty supplement\n\n## Summary\n\nS.\n\n## Details\n\n\
+         ### What\n\nW.\n\n### Why it matters\n\nM.\n\n### What would close it\n\nC.\n\n\
+         ## Supplement\n",
+    );
+    let (two, stderr, code) = sandbox.run(&[
+        "show",
+        "--without-supplement",
+        "issue@minimal@two-references",
+    ]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        two.contains(
+            "(`## Supplement` omitted: 3 words, citing `design@minimal@mock-anchor`, \
+             `issue@minimal@the-mock-has-one-issue`; `klarch show issue@minimal@two-references` \
+             prints the entry whole)"
+        ),
+        "{two}"
+    );
+    let (empty, stderr, code) = sandbox.run(&[
+        "show",
+        "--without-supplement",
+        "issue@minimal@an-empty-supplement",
+    ]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        empty.contains(
+            "C.\n\n(`## Supplement` omitted: 0 words; `klarch show \
+             issue@minimal@an-empty-supplement` prints the entry whole)"
+        ),
+        "{empty}"
+    );
 
     let (plain, stderr, code) = sandbox.run(&[
         "show",

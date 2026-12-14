@@ -126,13 +126,13 @@ Its home is `<dir>/`. Every `.md` file under it is an entry named by its basenam
 and nothing else, groups nest one level, and a file of another suffix is a finding. An entry
 carries frontmatter with each declared metadata key, a level-one title, the declared level-two
 sections in order, and — for the issue register — the level-three subsections its kind owes.
-An issue entry may end with a `## Supplement`, which is then its last level-two section: a heading
-of level two or one after it is a finding, since `show --without-supplement` and the record search
-give the entry up to that heading alone, per
-`design@query@searcher-given-an-issue-up-to-its-supplement`, and a section after it would be cut
-with it.
 The rule holds for `issue` and for each register a project declares of the File shape; a plan type
 takes no File shape, its specs/ holding one directory per spec, per `design@model@plans-split-dirs`.
+An entry of the `issue` register alone may end with a `## Supplement`, which is then its last
+level-two section: a heading of level two or one after it is a finding, since
+`show --without-supplement` and the record search give the entry up to that heading alone, per
+`design@query@searcher-given-an-issue-up-to-its-supplement`, and a section after it would be cut
+with it.
 
 **One file per entry, because a tool that edits a tracker edits the whole file.** Sessions editing
 a shared tracker with `sed` and a string replacement have replaced every occurrence in the file

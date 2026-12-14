@@ -32,6 +32,13 @@ A second instance: the branch of the release's quick fixes, bounded work, change
 records, adding a field to a test helper and a test of `render`; its standing-state reviewer
 reported the re-entry point met with no work weighing the split, and the branch kept the issue open.
 
+A third instance: the branch that let an issue entry end with `## Supplement`, bounded work, changed
+the code of `path@query@src/worklist/tests.rs`, `path@testing@tests/binary.rs` and
+`path@testing@tests/checks_over_mocks.rs`; its record search graded
+`issue@query@worklist-tests-rs-is-past-one-read`, `issue@testing@binary-rs-is-past-one-read` and
+`issue@testing@checks-over-mocks-rs-is-past-one-read` `trigger-met`, and the branch kept the three
+open.
+
 The head's second premise reads: "the code a split issue names is changed, while the issue is open,
 by a work that is designed or planned; were it changed only by works that go through neither, the
 issue would sit untouched, and this head would be argued again". Bounded work goes through the

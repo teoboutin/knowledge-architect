@@ -21,8 +21,10 @@
   that shares no history with the tip, refuses the run, exit 2, where it judged a shortened range
   and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
   base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
-- minor: an issue entry whose `## Supplement` is followed by a heading of level two or
-  one is a finding of `check`: move `## Supplement` to the end of the entry.
+- minor: an issue entry whose level-two `## Supplement` is followed by a heading of
+  level two or one is a finding of `check`, and `worklist --out` gives a searcher an issue entry
+  up to its `## Supplement` alone: rename the level-two heading `## Supplement` of every issue entry
+  written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 - major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
   by a literal adds `without_supplement: false`.
 

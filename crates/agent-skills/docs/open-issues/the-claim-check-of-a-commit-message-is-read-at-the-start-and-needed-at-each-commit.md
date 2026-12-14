@@ -92,7 +92,7 @@ which the installed text cannot rely on.
 
 ## Supplement
 
-### The further instances, by intake
+### The further instances, by intake, with the count after the restatement
 
 - Further instances, in the intake of seventeen retrospective files of 2026-10-25 to 2026-10-31: six of this repository's eight workflow files of sessions of
   2026-10-25 to 2026-10-31 report the lapse, those of the design-home split, the graded entries and
@@ -151,6 +151,13 @@ which the installed text cannot rely on.
   were not run, three of which failed (the gates on Windows and macOS). The analysis is the section
   `verify-before-relying-lapses` of the analyses of the intake of twenty files, in the commit that
   adds them under `path@knowledge-architect@docs/retrospective-reports/`.
+- The count after the restatement in the development skill's commit step: of this repository's
+  ten files whose session began after that restatement shipped, nine report the lapse; the one
+  without is that of the slice that put `cli` on top. At least one lapse was in a message about
+  Rust work, where the restatement is delivered: the slice that built the `model` crate, whose
+  message said each public item was found by the compiler's errors. Whether that session loaded
+  the development skill at the commit is an assumption: its file does not say. The six thaum files
+  used 0.9.0, which ships no development skill.
 - Further instances, in the intake of seventy-nine retrospective files of 2026-11-26 to 2026-12-07:
   36 of the 46 workflow files in the subject report the lapse, of the claim check or of
   `primer@owner-word-premise`, 4 of them thaum's and 7 ventus's, each caught before the merge. The
@@ -250,13 +257,3 @@ which the installed text cannot rely on.
   - 2026-11-30-knowledge-architect-retrospective-slips-klarch-workflow, v0.10.0-465-g38c93f34
   - 2026-12-04-ventus-shared-service-rescope-klarch-workflow, 0.11.0
   - 2026-12-05-knowledge-architect-worktree-pool-spec-klarch-workflow, v0.11.0-104-g8d389fd4
-
-### The count after the restatement in the development skill's commit step
-
-- The count after the restatement in the development skill's commit step: of this repository's
-  ten files whose session began after that restatement shipped, nine report the lapse; the one
-  without is that of the slice that put `cli` on top. At least one lapse was in a message about
-  Rust work, where the restatement is delivered: the slice that built the `model` crate, whose
-  message said each public item was found by the compiler's errors. Whether that session loaded
-  the development skill at the commit is an assumption: its file does not say. The six thaum files
-  used 0.9.0, which ships no development skill.

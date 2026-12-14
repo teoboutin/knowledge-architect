@@ -99,10 +99,14 @@ entry that carries no supplement, one of another register, and one reached by it
 Without the option, every entry prints whole, its supplement included.
 
 The rival, the cut by default with the line naming what it omits, loses because the installed text
-names `show` wherever an act reads an entry whole: the primer states that `show` prints the entry
-whole, and the auditors and the searcher read a cited entry whole with it. A cut
-default would make every one of those reads lose the supplement, a reproduction among them, with no
-text changed, and a session that reads the line tends to act on what it was given. The option
+names `show` wherever an act reads an entry whole: `primer@checker-model` states that `show` prints
+the entry whole, and `agent@knowledge-architect-record-searcher`,
+`agent@knowledge-architect-design-record-auditor`, `agent@knowledge-architect-tripwire-auditor` and
+`agent@knowledge-architect-workflow-auditor` read an entry whole with it. A cut default would make
+every one of those reads lose the supplement, a reproduction among them, with no text changed. The
+line names the command that prints the rest, which a session runs only where it checks what it was
+given, and `primer@verify-before-relying` records that an agent tends to act on what it assumes
+without checking it. The option
 serves the acts that only judge whether an issue bears on a piece of work, and the installed text
 names it at each such act, per `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
 

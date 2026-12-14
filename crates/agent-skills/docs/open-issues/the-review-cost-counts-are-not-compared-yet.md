@@ -41,6 +41,11 @@ discussion, or that loses on a fact no count bears on, is no occasion.
 
 ### Occasions judged none
 
+Each was judged against the series as it stood then: the first after the counts of the intake of
+twenty files, 2026-11-14 to 2026-11-25; the second and the third after the decision-record rounds
+of fifteen pull requests, and before the counts of the intake of seventy-nine files, 2026-11-26 to
+2026-12-07.
+
 An occasion met and judged none: the work that made the record search read a selection, with the
 seed review as new workflow text, met the trigger's wording, since it adds workflow text and its
 decision weighs the rework of a miss a review catches. It was judged no occasion:

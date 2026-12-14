@@ -1974,7 +1974,7 @@ fn a_searcher_is_given_an_issue_up_to_its_supplement_and_its_load_counts_that() 
     let block = super::write::entry_block(entry, false);
     assert!(
         block.contains(
-            "It is long.\n\n(`## Supplement` omitted: 24 words, citing `design@a-project@h-one`; \
+            "It is long.\n\n(`## Supplement` omitted: 22 words, citing `design@a-project@h-one`; \
              `cargo klarch show issue@a-project@a-long-thing` prints the entry whole)"
         ),
         "{block}"
