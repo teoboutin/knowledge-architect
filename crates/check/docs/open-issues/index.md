@@ -1,10 +1,9 @@
 **Generated — do not edit.** `cargo klarch index`
 
-45 entries
+44 entries
 
 | kind | title |
 | --- | --- |
-| defect | [A declared command holding a quote or a backslash installs saved workflows that do not parse](a-declared-command-with-a-quote-breaks-the-installed-workflows.md) |
 | defect | [A manifest held as a symbolic link passes `check` and is refused by `check --staged` and `commits`; the owner is inclined to refuse every symbolic link, early and with no row to silence it](a-linked-manifest-splits-the-readers.md) |
 | defect | [`commits` reads a parent tree it cannot assemble as no parent, in silence, so a message's reference into that tree dangles](a-parent-tree-that-cannot-be-assembled-serves-as-no-parent.md) |
 | defect | [In a project that builds the checker from its own tree, `check --staged` compares the staged installed files with unstaged shipped text](a-staged-check-compares-installed-files-with-unstaged-shipped-text.md) |

@@ -7,7 +7,8 @@
 //! crate's changelog enters, per `design@knowledge-architect@this-repository-s-consumer-interface` and
 //! `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`.
 //!
-//! Each entry is the path the file is installed at, relative to the project root, and its text.
+//! Each entry is the path the file is installed at, relative to the project root, and its text, which
+//! [`render`] fills with a project's declared command.
 //! The list is generated from this crate's content/ directory by its build script, each file
 //! rendered with the snippets of snippets/ that its placeholder lines name.
 
@@ -24,6 +25,40 @@ pub static FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/files.rs
 /// order: `klarch init --rust` writes every one of them but `ci.yml`, so a project gets what the
 /// skill shows. A text holds LF line endings, as those of [`FILES`] do.
 pub static SNIPPETS: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/snippets.rs"));
+
+/// What a project's declared command takes the place of in a shipped text.
+pub const COMMAND_PLACEHOLDER: &str = "{{command}}";
+
+/// The shipped text `template`, installed at `path`, with every [`COMMAND_PLACEHOLDER`] replaced by
+/// the project's declared `command`. In a saved workflow, a `.js` file, every placeholder sits in a
+/// single-quoted string literal or a `//` comment, so the command is written escaped for such a
+/// literal: a backslash and a single quote, which bend or end the literal, and U+2028 and U+2029,
+/// which end a `//` comment, each as its JavaScript escape; the script then holds the command as
+/// declared, and a comment shows its escape. Elsewhere the command is written as it is. A line feed
+/// and a carriage return, which neither a literal nor a comment holds, the manifest refuses, per
+/// `design@check@declared-command`. The rule lives beside the text it serves, whose saved workflows
+/// this crate's `node` test parses as rendered.
+pub fn render(path: &str, template: &str, command: &str) -> String {
+    template.replace(COMMAND_PLACEHOLDER, &command_for(path, command))
+}
+
+/// The text a placeholder takes in the installed file at `path`, as [`render`] says.
+fn command_for(path: &str, command: &str) -> String {
+    if !path.ends_with(".js") {
+        return command.to_string();
+    }
+    let mut out = String::with_capacity(command.len());
+    for c in command.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\'' => out.push_str("\\'"),
+            '\u{2028}' => out.push_str("\\u2028"),
+            '\u{2029}' => out.push_str("\\u2029"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
 
 /// This crate's directory, compiled in, so a binary that links it can refuse a build made from
 /// another checkout, per `design@check@a-foreign-build-is-refused`.

@@ -14,9 +14,6 @@ use crate::model::declared::owned_path;
 use crate::model::Fix;
 use crate::model::{slashed, Manifest};
 
-/// What the shipped text writes where the project's declared command goes.
-const PLACEHOLDER: &str = "{{command}}";
-
 /// The install path of the primer, which the project's root CLAUDE.md imports.
 pub(crate) const PRIMER: &str = ".claude/knowledge-architect/PRIMER.md";
 
@@ -24,9 +21,12 @@ pub(crate) const PRIMER: &str = ".claude/knowledge-architect/PRIMER.md";
 /// `design@check@import-on-first-line`, followed by `\n` or `\r\n` unless it is the whole file.
 pub const IMPORT_LINE: &str = "@.claude/knowledge-architect/PRIMER.md";
 
-/// A shipped template with the project's command filled in, with LF line endings.
-pub(crate) fn render(template: &str, command: &str) -> String {
-    lf(&template.replace(PLACEHOLDER, command))
+/// A shipped template installed at `path` with the project's command filled in, as
+/// [`knowledge_architect_agent_skills::render`] writes it there, with LF line endings.
+pub(crate) fn render(path: &str, template: &str, command: &str) -> String {
+    lf(&knowledge_architect_agent_skills::render(
+        path, template, command,
+    ))
 }
 
 /// Every file this version installs into the project, at its install path, rendered. Empty when
@@ -45,7 +45,7 @@ pub(crate) fn shipped_from(
     }
     templates
         .iter()
-        .map(|(path, text)| (PathBuf::from(path), render(text, manifest.command())))
+        .map(|(path, text)| (PathBuf::from(path), render(path, text, manifest.command())))
         .collect()
 }
 
@@ -419,6 +419,22 @@ mod shipped_text_tests {
         assert_eq!(
             shipped_from(&manifest(""), &templates)[0].1,
             "run `klarch check`"
+        );
+    }
+
+    /// The claim: the install writes the declared command escaped in a saved workflow, the text
+    /// both the install and the check of the installed bytes read. Mutation checked: `render`'s
+    /// call of the agent-skills `render` made a plain replace; caught.
+    #[test]
+    fn a_saved_workflow_is_rendered_with_the_command_escaped() {
+        let templates = [(
+            ".claude/workflows/knowledge-architect-a.js",
+            "const run = 'run {{command}} check'",
+        )];
+        let declared = manifest("command = \"cargo 'klarch\"\n");
+        assert_eq!(
+            shipped_from(&declared, &templates)[0].1,
+            "const run = 'run cargo \\'klarch check'"
         );
     }
 

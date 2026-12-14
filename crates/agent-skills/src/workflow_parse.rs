@@ -125,6 +125,51 @@ fn every_installed_saved_workflow_parses() {
     }
 }
 
+/// The claim: every saved workflow parses with any command written in its place as the install
+/// writes it, by [`crate::render`]: a command holding every printable ASCII character, U+2028
+/// and U+2029, which the manifest accepts but for the backtick, parses; and the same command put in
+/// unescaped fails, so the check reaches the placeholders. Mutation checked: in `command_for`, the
+/// arm `'\u{2028}' => out.push_str("\\u2028"),` removed; caught.
+#[test]
+fn every_saved_workflow_parses_with_any_command_the_install_writes() {
+    let hostile: String = (' '..='~').chain(['\u{2028}', '\u{2029}']).collect();
+    for (path, text) in workflows() {
+        assert!(text.contains("{{command}}"), "{path} renders no command");
+        let rendered = crate::render(path, text, &hostile);
+        match checked(node_check(NODE, &rendered), required()) {
+            Err(failure) => panic!("{failure}"),
+            Ok(None) => return eprintln!("{SKIPPED}"),
+            Ok(Some(result)) => assert_eq!(result, Ok(()), "{path}"),
+        }
+        let raw = text.replace("{{command}}", &hostile);
+        assert!(
+            node_check(NODE, &raw).expect("node ran").is_err(),
+            "{path} with the command unescaped"
+        );
+    }
+}
+
+/// The claim: the escape touches a saved workflow alone, and there writes each of the four
+/// characters as its escape, so the script holds the command as declared, which a parse alone does
+/// not show: `\]` parses as `]`. Mutation checked: in `command_for`, the backslash's arm removed;
+/// caught.
+#[test]
+fn the_command_is_escaped_in_a_saved_workflow_alone() {
+    let command = "a'b\\c\u{2028}d";
+    assert_eq!(
+        crate::command_for(".claude/skills/x/SKILL.md", command),
+        command
+    );
+    assert_eq!(
+        crate::command_for(".claude/workflows/x.js", command),
+        "a\\'b\\\\c\\u2028d"
+    );
+    assert_eq!(
+        crate::command_for(".claude/workflows/x.js", "cargo klarch"),
+        "cargo klarch"
+    );
+}
+
 /// The claim: the check discriminates. Each installed workflow with one stray `)` planted on a
 /// line fails it, and the same text with a top-level `return`, legal in the harness, passes.
 /// Mutation checked: in `node_run`, which `node_check` calls, `Some(if out.status.success() {` made

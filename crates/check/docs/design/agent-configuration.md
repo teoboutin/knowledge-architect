@@ -109,7 +109,15 @@ as thaum runs its rules extension through a cargo alias, and `klarch` refuses a 
 holding a table only an extension claims. An extension project therefore declares a command that
 runs its own binary, preferably a cargo alias such as `cargo klarch`, and does not install its
 binary under the plain name. A command that cannot be printed on one line in a code span, empty or
-holding a line break or a backtick, is refused in phase 1, and the default stands. This serves
+holding a line break or a backtick, is refused in phase 1, and the default stands. In a saved
+workflow, where the command sits in single-quoted JavaScript string literals and `//` comments, the
+install writes it escaped for such a literal, its backslash, its single quote, U+2028 and U+2029
+each as an escape: unescaped, a single quote ends the literal and U+2028 or U+2029 ends a comment,
+each breaking the script's parse, so every audit run and every record search of the project would
+stop at its first step, and a backslash breaks the parse or makes the literal name another command
+than the one declared. The escape keeps every command a project can
+declare today, where a refusal of those characters would make a project that declares one choose
+another spelling. This serves
 `goal@every-target-project-can-adopt-it`: every project, extended or not, reads
 instructions that name the command it actually runs.
 
