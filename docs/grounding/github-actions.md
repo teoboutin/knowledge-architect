@@ -109,3 +109,12 @@ Swatinem/rust-cache at the commit 6323deb102c3 that the workflows pin,
   are not cached", the input `cache-workspace-crates` defaulting to `"false"`; and "The action will
   try to restore from a previous `Cargo.lock` version as well, so lockfile updates should only
   re-build changed dependencies."
+- **A failed job saves no cache, by default.** The input `cache-on-failure`: "Determines if the
+  cache should be saved even when the workflow has failed." with "default: "false"".
+- **Many caches of pull requests can evict the default branch's.** `path@elsewhere@docs/content/actions/how-tos/manage-workflow-runs/manage-caches.md`,
+  at the same commit of github/docs, section "Force deleting cache entries": "If caches limited to a
+  specific branch are using a lot of storage quota, it may cause caches from the `default` branch to
+  be created and deleted at a high frequency.", and it shows a workflow that, "once a pull request
+  is closed", deletes the caches of `refs/pull/<number>/merge` with `gh cache list` and
+  `gh cache delete`, under `permissions: actions: write`.
+

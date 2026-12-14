@@ -214,6 +214,42 @@ jobs:
     assert_eq!(lines(workflow), lines(expected));
 }
 
+/// The claims: `cache-cleanup.yml` starts when a pull request closes, merged or not, and deletes the
+/// caches of that pull request's merge ref alone, with a token that may write Actions data and
+/// nothing else, per `design@knowledge-architect@weekly-cache-fill-on-main`; a failed listing fails
+/// the job. The whole file but its comments is compared, as for ci.yml. Mutations checked, each
+/// caught: `types: [closed]` removed; `--ref "$REF" ` removed from the listing.
+#[test]
+fn cache_cleanup_deletes_a_closed_pull_request_s_caches() {
+    let workflow = include_str!("../../../.github/workflows/cache-cleanup.yml");
+    let expected = r#"name: cache-cleanup
+on:
+  pull_request:
+    types: [closed]
+permissions:
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: delete the pull request's caches
+        run: |
+          ids=$(gh cache list --ref "$REF" --limit 100 --json id --jq '.[].id')
+          for id in $ids; do
+            gh cache delete "$id" || true
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+"#;
+    assert_eq!(lines(workflow), lines(expected));
+}
+
 /// The lines of a workflow's step that uses `Swatinem/rust-cache`, from its `uses:` line to the
 /// next step, comments excepted.
 fn cache_step(workflow: &str) -> Vec<&str> {
@@ -307,7 +343,7 @@ fn no_workflow_but_ci_names_a_job_check() {
             assert!(check, "ci.yml names no job `check`");
         }
     }
-    assert!(read >= 5, "{read} workflows read");
+    assert!(read >= 6, "{read} workflows read");
 }
 
 /// The claims: `release.yml` starts on a version tag alone; its job `verify` checks that the tag

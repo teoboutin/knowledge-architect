@@ -206,3 +206,14 @@ outside the intended use and a cover needing more than one check at a site that 
 the operation, are the session's to argue.
 A doubt remains that the session's exclusions serve every goal: an exclusion that drops a case the
 intended use meets is the failure this design would have caught before it was written.
+
+### The build cache saved on main alone, by the action's `save-if` `##save-on-main-alone`
+
+`live`. A cache a pull request's run saves serves that pull request's later runs, not only its
+re-runs: run 47883197270 of `ci.yml`, at a new head of a pull request, restored in full the cache
+run 47875879133 saved at its previous head, per
+`path@knowledge-architect@docs/grounding/github-actions.md`. With a save on main alone, a pull
+request that changes `Cargo.lock`, a manifest or a toolchain rebuilds the changed dependencies on
+each of its runs; and the storage it would keep is a copy of main's key, which a pull request no
+longer saves once main holds the cache, the action saving nothing after a restore that matched in
+full.
