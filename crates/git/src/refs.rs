@@ -1,5 +1,5 @@
-//! Refs read, created, moved and deleted: the compare-and-swap move, the create that never
-//! overwrites, the delete of a ref still at an expected value, the refs under a prefix, the full
+//! Refs read, created, moved and deleted: the compare-and-swap move, the create that overwrites no
+//! ref but in the race `create_ref` names, the delete of a ref still at an expected value, the refs under a prefix, the full
 //! name of the ref a revision names, the objects a notes ref annotates, the branch HEAD is on, and
 //! when a ref last moved.
 //!
@@ -86,34 +86,54 @@ fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
     ])
 }
 
-/// Create the ref `name` at `id`, only where no ref of that name exists, in one step of git's.
+/// Create the ref `name` at `id`, only where no ref of that name exists: git's create refuses a
+/// ref of that name, and a symbolic ref of that name is refused first, by a read of its own, per
+/// `design@git@a-ref-write-never-reaches-a-symbolic-ref-s-target`, which says on which git a symbolic
+/// ref made between the read and the create is still replaced.
 ///
 /// # Errors
 ///
 /// - `name` is no full ref name, before git runs;
-/// - a ref of that name exists, a symbolic ref whose target does not exist included, which stays
-///   as it was, or git fails, with git's reason, as [`Invocation::output`] says.
+/// - a symbolic ref of that name exists, its target existing or not, which stays as it was;
+/// - a ref of that name exists, which stays as it was, or git fails, with git's reason, as
+///   [`Invocation::output`] says.
 pub fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
-    create_ref_invocation(root, full_name(name)?, id)
-        .output()
-        .map(|_| ())
+    let name = full_name(name)?;
+    if is_symbolic_ref(root, name)? {
+        return Err(io::Error::other(format!(
+            "`{name}` is a symbolic ref: no ref was created"
+        )));
+    }
+    create_ref_invocation(root, name, id).output().map(|_| ())
+}
+
+/// Whether the full name `name`, which opens with `refs/` and so reads as no option, is a symbolic ref, its target existing or not: `git symbolic-ref
+/// -q` exits 0 for one, and 1 for a ref that is none or for no ref, measured with git 2.40.0,
+/// 2.43.0 and 2.53.0. `for-each-ref`, which `list_refs` runs, lists no symbolic ref whose target
+/// does not exist, measured on the same three.
+fn is_symbolic_ref(root: &Path, name: &str) -> io::Result<bool> {
+    let code = git(root)
+        .args(["symbolic-ref", "-q", name])
+        .accept(1)
+        .code()?;
+    Ok(code == 0)
 }
 
 /// Create a ref at `id` named `name`, or, where that name exists, `<name>-<n>` with the smallest
 /// `n` from 2 that names no ref, and give the name created.
 ///
-/// Each attempt is [`create_ref`]'s create that never overwrites, so no existing ref changes,
-/// whatever another writer creates meanwhile: a name taken between the check and the create is
-/// passed over for the next.
+/// Each attempt is [`create_ref`]'s create, so no existing ref changes, whatever another writer
+/// creates meanwhile, but in the race [`create_ref`] names: a name taken between the check and the
+/// create is passed over for the next.
 ///
 /// # Errors
 ///
 /// - `name` is no full ref name, before git runs;
 /// - git fails asked whether a name exists, or fails to create a name that does not exist, with
 ///   git's reason, as [`Invocation::output`] says; no ref is then created. A dangling symbolic
-///   ref at a candidate name is such a name: `git show-ref --verify` reads it as no ref, and the
-///   create refuses it, measured with git 2.53.0, so the run ends there rather than passing over
-///   it, and nothing is lost.
+///   ref at a candidate name is such a name: `git show-ref --verify` reads it as no ref, and
+///   [`create_ref`] refuses it, so the run ends there rather than passing over it, and nothing is
+///   lost.
 pub fn create_unique_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<String> {
     let name = full_name(name)?;
     let mut n = 1u64;
@@ -535,11 +555,15 @@ mod tests {
 
     /// The claim (B1 of the adversarial review of `backups`): a delete, a move and a create of a
     /// name that is a symbolic ref write that name alone, never the ref it points to, and
-    /// `list_refs` lists each ref's object type and the target of a symbolic ref. Mutations
-    /// checked: `"--no-deref",` removed from `delete_ref_invocation`, which deletes the target;
-    /// from `move_ref_invocation`, which moves it; from `create_ref_invocation`, which creates the
-    /// target of a dangling symbolic ref; and in `list_refs`, `symref: (!symref.is_empty()).then(||
-    /// symref.to_string()),` made `symref: None,`; each caught.
+    /// `list_refs` lists each ref's object type and the target of a symbolic ref; a create of a
+    /// dangling symbolic ref's name is refused by the library itself, whatever git's version.
+    /// Mutations checked: `"--no-deref",` removed from `delete_ref_invocation`, which deletes the
+    /// target; from `move_ref_invocation`, which moves it; in `create_ref`, `if
+    /// is_symbolic_ref(root, name)? {` made `if false && is_symbolic_ref(root, name)? {`; and in
+    /// `list_refs`, `symref: (!symref.is_empty()).then(|| symref.to_string()),` made `symref:
+    /// None,`; each caught. `"--no-deref",` removed from `create_ref_invocation` is caught by
+    /// `every_writing_invocation_of_the_refs_turns_automatic_gc_off`, since the library's refusal
+    /// comes first here.
     #[test]
     fn a_write_of_a_symbolic_ref_never_reaches_its_target() {
         let scratch = isolated_repository("symbolic");
@@ -577,7 +601,11 @@ mod tests {
         assert_eq!(at(root, "refs/heads/side").as_deref(), Some(first.as_str()));
 
         symbolic(link, "refs/heads/nowhere");
-        assert!(create_ref(root, link, &first).is_err(), "a dangling link");
+        let refused = create_ref(root, link, &first).expect_err("a dangling link");
+        assert!(
+            refused.to_string().contains("is a symbolic ref"),
+            "the library's own refusal: {refused}"
+        );
         assert_eq!(at(root, "refs/heads/nowhere"), None);
     }
 

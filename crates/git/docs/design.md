@@ -356,10 +356,13 @@ index-reading operation set by its caller is `rejected@git@index-named-by-the-ca
 
 - `design@git@index-file-variable-kept`
 
-### A ref write never overwrites what another writer put there `##ref-writes-never-overwrite-another-writer`
+### A ref write never overwrites what another writer put there, but in the race of a create over a symbolic ref on a git older than 2.53.0 `##ref-writes-never-overwrite-another-writer`
 
 `move_ref` of `path@git@src/refs.rs` moves a ref by compare-and-swap, `update-ref <ref> <new> <old>`, and answers a lost
-swap as a loss, never forcing it; `create_ref` creates a ref with an empty old value, which fails where the ref exists;
+swap as a loss, never forcing it; `create_ref` creates a ref with an empty old value, which fails where the ref exists,
+but for a dangling symbolic ref made during the call on git 2.40.0 and 2.43.0, as measured, and
+on any git before 2.53.0 not measured, which
+`issue@git@a-create-over-a-symbolic-ref-made-after-its-check-overwrites-it-on-an-older-git` holds open;
 `create_unique_ref` takes the first free name of `<name>`, `<name>-2`, `<name>-3` and so on by repeated creates of that
 kind, so two rewrites in one second need not fail; and `delete_ref` deletes a ref at the value its caller read. Every name
 opens with `refs/`, refused before git runs otherwise. The nearest rival, an unconditional write, overwrites a ref another
@@ -377,7 +380,14 @@ Every write of `path@git@src/refs.rs`, `move_ref`, `create_ref` and `delete_ref`
 2.53.0, the Debian package: without it, `update-ref -d` of a symbolic ref deletes its target and leaves the symbolic ref
 dangling, and a create through a dangling symbolic ref, `update-ref refs/heads/d <id> ""` with `refs/heads/d` pointing to
 a missing `refs/heads/nothere`, exits 0 and creates the target; with it, the delete removes the symbolic ref alone and
-the create is refused, exit 128, "cannot lock ref 'refs/heads/d2': dangling symref already exists", nothing created. So
+the create is refused, exit 128, "cannot lock ref 'refs/heads/d2': dangling symref already exists", nothing created.
+git 2.40.0 and 2.43.0, each built from its release source, exit 0 on that last create and replace the dangling
+symbolic ref with a ref at `<id>`, which would overwrite what another writer put there, against
+`design@git@ref-writes-never-overwrite-another-writer`; so `create_ref` also refuses a name that `git symbolic-ref -q`
+reads as a symbolic ref, before the create, one check at the site that performs the write. On those gits, a symbolic
+ref made by another writer between the check and the create is still replaced, a race
+`issue@git@a-create-over-a-symbolic-ref-made-after-its-check-overwrites-it-on-an-older-git` holds open; the ref
+replaced holds no commit, so no commit is lost. So
 a symbolic ref under a prefix a caller lists can never make a write reach another ref, and `list_refs` gives each ref's
 object type and a symbolic ref's target, so the caller can tell such a ref apart. A caller that moves the branch HEAD
 names reads it by `current_branch`, which follows a chain of symbolic refs to its end and answers a branch under
