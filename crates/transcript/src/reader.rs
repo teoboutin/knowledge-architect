@@ -923,6 +923,15 @@ impl Labelling<'_> {
                         None if attachment.get("isMeta").and_then(Value::as_bool) == Some(true) => {
                             Label::Injected("meta".to_string())
                         }
+                        // A task's notification the harness queued, by its `commandMode`, where
+                        // it wrote no `origin`: 3 such lines, harness 2.1.325 to 2.1.337, beside
+                        // 2468 that carry both, measured on 2026-12-14 over every project's files
+                        // of one machine, per `design@transcript@transcript-labels-in-code`.
+                        None if str_field(attachment, "commandMode")
+                            == Some("task-notification") =>
+                        {
+                            Label::Injected("task-notification".to_string())
+                        }
                         None => self.unlabelled(),
                     };
                     entries.push(entry(label, prompt, None));

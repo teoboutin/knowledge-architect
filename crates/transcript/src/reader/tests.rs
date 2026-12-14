@@ -717,6 +717,8 @@ fn every_known_value_is_surveyed_without_a_note() {
         "dynamic_skill",
         "workflow_size_guideline_change",
         "session_cron_carry",
+        "agent_ask_notice",
+        "critical_system_reminder",
     ] {
         lines.push(
             json!({ "type": "attachment", "attachment": { "type": attachment } }).to_string(),
@@ -746,6 +748,7 @@ fn every_known_value_is_surveyed_without_a_note() {
             "message": { "content": [
                 { "type": "text", "text": "x" },
                 { "type": "tool_result", "tool_use_id": "t1", "content": "y" },
+                { "type": "image", "source": { "type": "base64", "media_type": "image/png", "data": "iVBO" } },
             ] },
         })
         .to_string(),
@@ -765,4 +768,27 @@ fn every_known_value_is_surveyed_without_a_note() {
     let mut inventory = Inventory::default();
     inventory.survey(&file(&lines), "t", false);
     assert!(inventory.unknown.is_empty(), "{:?}", inventory.unknown);
+}
+
+/// The claim: a queued command that carries no `origin` and no `isMeta` is a task's notification
+/// where its `commandMode` says so, and stays unlabelled otherwise. Mutation checked: the row's
+/// `Some("task-notification")` made `Some("prompt")`; caught.
+#[test]
+fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
+    let queued = |mode: &str| {
+        json!({
+            "type": "attachment",
+            "attachment": {
+                "type": "queued_command",
+                "prompt": "<task-notification>done</task-notification>",
+                "commandMode": mode,
+            },
+        })
+        .to_string()
+    };
+    let (notification, prompt) = (queued("task-notification"), queued("prompt"));
+    assert_eq!(
+        labels(&[&notification, &prompt], false),
+        ["injected task-notification", "unlabelled"]
+    );
 }

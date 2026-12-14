@@ -176,7 +176,7 @@ what a handle already is.
 
 Each kept line takes the label of the first row of the mapping it meets, over `type`, `isMeta`,
 `isCompactSummary`, `origin.kind`, `interruptedMessageId`, `toolUseResult`, `attachment.type`,
-`attachment.origin.kind`, the `system` subtypes, and whether the line sits in a subagent file. The
+`attachment.origin.kind`, a queued command's `attachment.commandMode` where it carries no origin, the `system` subtypes, and whether the line sits in a subagent file. The
 owner's words are the lines labelled `owner`, `owner-queued`, `owner-answer` (an answer to a
 question tool) and `owner-command` (a command such as `/clear`, read from its `local_command`
 line's `commandRun`, or, where the harness writes none, from the leading `<command-name>` tag of its
