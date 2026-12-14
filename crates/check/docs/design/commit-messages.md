@@ -190,7 +190,8 @@ digits, bounded by bytes that are not ASCII letters, digits or `_`, that prefixe
 commit of the branch, `merge-base(<base>, <tip>)..<tip>`, `<tip>` the newest commit the run
 judges, HEAD for the run with no range: in each judged commit's message, and in the whole text of
 each document of that commit's tree, a Rust file's code and literals included. The base is
-`[project] base`, per `design@knowledge-architect@one-base-key-names-a-whole-revision`, read from
+`[project] base`, per `design@knowledge-architect@the-branch-base-is-one-project-key`, a whole
+revision, per `design@knowledge-architect@the-base-key-names-a-whole-revision`, read from
 the judged commit's own manifest, which the option is read from too, per
 `design@check@a-commit-message-is-a-document`, or `--base`, which overrides it for a run. The
 branch is the tip's rather than HEAD's, so a range that does not end at the checkout, such as a
@@ -238,5 +239,6 @@ fresh clone, such as CI's, never fetched them.
 
 - `design@check@a-commit-message-is-a-document`
 - `design@history@no-merge-base-refused-naming-both-causes`
-- `design@knowledge-architect@one-base-key-names-a-whole-revision`
+- `design@knowledge-architect@the-base-key-names-a-whole-revision`
+- `design@knowledge-architect@the-branch-base-is-one-project-key`
 - `principle@no-history-beyond-the-branch`

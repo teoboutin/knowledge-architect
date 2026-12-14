@@ -1107,7 +1107,7 @@ fn a_branch_that_renames_an_installed_section_passes_commits_on_every_commit() {
 }
 
 /// The claim: under
-/// `refuse-branch-shas`, the SHAs refused are the branch's, `merge-base(<base>, HEAD)..HEAD`, with
+/// `refuse-branch-shas`, the SHAs refused are the branch's, `merge-base(<base>, <tip>)..<tip>`, with
 /// the base `[project] base` names, whatever the range judged. `commits` with no range judges HEAD
 /// alone and refuses there a citation of an earlier commit of the branch, outside the range
 /// `HEAD~1..HEAD` refuses it too, and the binary takes no range and `--base`, per
