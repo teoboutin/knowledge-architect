@@ -13,12 +13,16 @@ Versions with no category and no class: 0.1.0.
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
   `Manifest::base` in place of `Manifest::history_base`.
 - Migration, minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
-  SHA of any commit of the branch, `merge-base(<base>, HEAD)..HEAD`, whatever range it judges,
-  where it refused only the commits of that range, and the option with no `[project] base` is a
-  finding of the manifest: a project with the option on declares `base` in `[project]`, the
-  revision its branches merge into, such as `"origin/main"`, named alike in every clone. A base
-  that names no commit, or that shares no history with HEAD, as in a shallow clone whose boundary
-  lies above the branch's start, refuses the run, exit 2.
+  SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
+  whatever range it judges, where it refused only the commits of that range, and the option with
+  no `[project] base` is a finding of the manifest: a project with the option on declares
+  `base = "origin/main"` in `[project]`, the remote-tracking ref of the branch it merges into,
+  named alike in every clone. A base that is empty, opens with `-` or holds whitespace is a
+  finding of the manifest too.
+- Migration, minor: under `[commits] refuse-branch-shas = true`, a base that names no commit, or
+  that shares no history with the tip, refuses the run, exit 2, where it judged a shortened range
+  and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
+  base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
 - New features, minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
 

@@ -159,8 +159,13 @@ pub enum ManifestFinding {
         /// The command as declared.
         command: String,
     },
-    /// `[commits] refuse-branch-shas` is on and `[project] base` is absent.
+    /// `[commits] refuse-branch-shas` is on and `[project] base` is absent, or refused.
     BranchShasWithoutBase,
+    /// `[project] base` is empty, opens with `-` or holds whitespace.
+    UnusableBase {
+        /// The base as declared.
+        base: String,
+    },
     /// `[project] checker-version` is absent.
     PinAbsent,
     /// `[project] checker-version` is no version, `"fixture"` or `"self"`.
@@ -882,6 +887,15 @@ impl ManifestFinding {
                     .into(),
                 "declare [project] base, the revision the project's branches merge into, such as \
                  \"origin/main\", named alike in every clone; or turn the option off"
+                    .into(),
+            ),
+            ManifestFinding::UnusableBase { base } => (
+                format!(
+                    "[project] base {base:?} names no revision a command can hand git: it is \
+                     empty, opens with `-` or holds whitespace"
+                ),
+                "declare the revision the project's branches merge into, such as \"origin/main\", \
+                 or name a ref whose short name opens with `-` by its full name"
                     .into(),
             ),
             ManifestFinding::PinAbsent => (

@@ -76,8 +76,9 @@ mod snapshot;
 mod worktree;
 
 pub use history::{
-    added_blobs, changed_paths, commit_message, commits_only_reached_by, commits_with_parents,
-    last_changed, merge_base, patch_id, paths_changed_since, rev_list, AddedBlob, AddedPath,
+    added_blobs, branch_commits, changed_paths, commit_message, commits_only_reached_by,
+    commits_with_parents, last_changed, merge_base, patch_id, paths_changed_since, rev_list,
+    AddedBlob, AddedPath,
 };
 pub use invocation::{git, Invocation};
 pub use listing::{

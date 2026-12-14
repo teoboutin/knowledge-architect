@@ -242,17 +242,19 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// `design@check@every-commit-judged-by-the-tip-checker`. The outcome fails on a finding.
 ///
 /// **Where a judged commit's manifest turns `[commits] refuse-branch-shas` on, the SHAs refused are
-/// the branch's**, `merge-base(<base>, HEAD)..HEAD`, whatever the range, per
-/// `design@check@branch-shas-are-refused`. The base is `base` where given, and otherwise
-/// `[project] base` of that commit's own manifest, which a manifest that turns the option on holds,
-/// or the commit's tree stops in phase 1 and is not scanned.
+/// the branch's**, `merge-base(<base>, <tip>)..<tip>`, `<tip>` the newest commit judged, HEAD
+/// where no range is given, whatever the range, per `design@check@branch-shas-are-refused`. The
+/// base is `base` where given, and otherwise `[project] base` of that commit's own manifest, which
+/// a manifest that turns the option on holds, or the commit's tree stops in phase 1 and is not
+/// scanned.
 ///
 /// # Errors
 ///
 /// Returns a could-not-run message when git does not resolve `range` to a list of commits, or
-/// HEAD to a commit; when git cannot read the message of a commit of the range; and, where the
-/// option is on, when the base names no commit, or the base and HEAD have no merge base, as a
-/// shallow clone whose boundary lies above it gives. A commit whose tree does not load, or whose
+/// HEAD to a commit where no range is given; when git cannot read the message of a commit of the
+/// range; and, where the option is on, when the base names no commit, when the base and the tip
+/// have no merge base, as a shallow clone whose boundary lies above it gives, and when git fails
+/// to compute that merge base or to list the branch. A commit whose tree does not load, or whose
 /// message's ignore question git refuses, is a finding, not an error.
 pub fn commits(
     manifest: &Manifest,
@@ -274,15 +276,14 @@ pub fn commits(
             )
         })?,
         None => vec![crate::git::rev_parse(root, "HEAD").ok_or_else(|| {
-            "HEAD names no commit: `commits` with no range judges HEAD, and the repository \
-             holds no commit yet\n       commit first, or name a range"
+            "HEAD names no commit: `commits` with no range judges HEAD, and git resolves it to \
+             none, as in a repository that holds no commit yet\n       commit first, or name a \
+             range"
                 .to_string()
         })?],
     };
     let range = range.unwrap_or(HEAD_ALONE);
-    // The branch's SHAs, per base, computed where a judged commit first needs them.
-    let mut branches = Branches::default();
-    if shas.is_empty() {
+    let Some(tip) = shas.last().cloned() else {
         return Ok(CommitsOutcome {
             range: range.to_string(),
             commits: Vec::new(),
@@ -290,7 +291,7 @@ pub fn commits(
             findings: Vec::new(),
             context,
         });
-    }
+    };
     // The checker's own directories, project-relative, so a per-commit model reads the tool's
     // own fixtures as data the way `check` does.
     let checker_rel: Vec<PathBuf> = checker
@@ -298,6 +299,9 @@ pub fn commits(
         .filter_map(|c| c.strip_prefix(root).ok().map(Path::to_path_buf))
         .collect();
     let checker_rel: Vec<&Path> = checker_rel.iter().map(PathBuf::as_path).collect();
+    // Read from git only where a judged commit turns the option on, so a run over a project that
+    // leaves it off asks no base and runs no git for it.
+    let mut branches = Branches::over(&tip);
 
     let mut summary: Vec<(String, CommitVerdict)> = Vec::new();
     let mut findings: Vec<Finding> = Vec::new();
@@ -360,7 +364,7 @@ pub fn commits(
                     findings: trouble,
                 });
                 // The citation scan needs no entity table and no verdict: the manifest, the
-                // message, the documents and the range's SHAs. A tree stopped at phase 2 or 3
+                // message, the documents and the branch's SHAs. A tree stopped at phase 2 or 3
                 // has all four, so its citations are reported in this run rather than in the
                 // one after its tree is repaired. A tree stopped at phase 1 read no document,
                 // and its manifest did not resolve, so the option is not read from it, per
@@ -554,11 +558,11 @@ fn sort_for_the_range(findings: &mut [Finding], shas: &[String], checks: &[&[&'s
     });
 }
 
-/// Every citation of a commit of the range in `text`: a run of 7 to 64 lowercase hex digits,
+/// Every citation of a commit of `shas` in `text`: a run of 7 to 64 lowercase hex digits,
 /// with no ASCII letter, digit or underscore on either side, that is a prefix of one of `shas`.
 /// Each is the line, counted from one, the run as written, and the full SHA it names.
 ///
-/// **Only the range's commits are refused**, per `design@check@branch-shas-are-refused`: they are
+/// **Only the branch's commits are refused**, per `design@check@branch-shas-are-refused`: they are
 /// the ones a rebase merge gives a new SHA. A SHA on the main branch, or of another project, is
 /// never a prefix of one of them, except by a collision of its first 7 digits, so a citation of
 /// either passes.
@@ -595,7 +599,7 @@ fn branch_sha_citations<'a>(text: &str, shas: &'a [String]) -> Vec<(u32, String,
     out
 }
 
-/// The findings for every citation of a commit of the range in the message of the commit `sha`
+/// The findings for every citation of a commit of `branch` in the message of the commit `sha`
 /// and in its tree's documents, each at its line of the message, or of the document in that
 /// commit's tree.
 fn branch_sha_findings(sha: &str, message: &str, tree: &Assembly, branch: &Branch) -> Vec<Finding> {
@@ -636,16 +640,28 @@ fn branch_sha_findings(sha: &str, message: &str, tree: &Assembly, branch: &Branc
 struct Branch {
     /// The base as the caller or the manifest names it.
     base: String,
-    /// The commits of `merge-base(<base>, HEAD)..HEAD`.
+    /// The commits of `merge-base(<base>, <tip>)..<tip>`.
     shas: Vec<String>,
 }
 
-/// The branch of each base a run has met, read from git once per base: a branch's commits
-/// usually all name one base, and a branch that changes it reads each once.
-#[derive(Default)]
-struct Branches(BTreeMap<String, Branch>);
+/// The branch of the run's tip over each base a run has met, read from git once per base: a
+/// branch's commits usually all name one base, and a branch that changes it reads each once.
+struct Branches {
+    /// The newest commit the run judges, whose branch is refused: HEAD where no range is given.
+    tip: String,
+    /// The branch, per base.
+    read: BTreeMap<String, Branch>,
+}
 
 impl Branches {
+    /// No branch read yet, of the tip `tip`.
+    fn over(tip: &str) -> Self {
+        Self {
+            tip: tip.to_string(),
+            read: BTreeMap::new(),
+        }
+    }
+
     /// The branch against `base` where given, or else against `[project] base` of `manifest`,
     /// the judged commit's own, as everything a commit is judged against is read from that
     /// commit's tree, per `design@check@a-commit-message-is-a-document`.
@@ -654,9 +670,9 @@ impl Branches {
     ///
     /// A could-not-run message where neither names a base, which a manifest that turns the option
     /// on never leaves, since the tree then stops in phase 1 and is not scanned; where the base or
-    /// HEAD names no commit; and where the two have no merge base, naming both causes, per
+    /// the tip names no commit; where the two have no merge base, naming both causes, per
     /// `design@history@no-merge-base-refused-naming-both-causes`: an empty set would pass every
-    /// citation.
+    /// citation; and where git fails.
     fn of(
         &mut self,
         root: &Path,
@@ -667,46 +683,43 @@ impl Branches {
             .or_else(|| manifest.base())
             .ok_or(
                 "no base: `commits` refuses the SHAs of the branch, and neither `--base` nor \
-                    [project] base names its base",
+                 [project] base names its base",
             )?
             .to_string();
-        if !self.0.contains_key(&base) {
+        if !self.read.contains_key(&base) {
             let branch = Branch {
-                shas: branch_of(root, &base)?,
+                shas: branch_of(root, &base, &self.tip)?,
                 base: base.clone(),
             };
-            self.0.insert(base.clone(), branch);
+            self.read.insert(base.clone(), branch);
         }
-        Ok(&self.0[&base])
+        Ok(&self.read[&base])
     }
 }
 
-/// The commits of `merge-base(<base>, HEAD)..HEAD`, oldest first. Asking git for the merge base
+/// The commits of `merge-base(<base>, <tip>)..<tip>`, oldest first. Asking git for the merge base
 /// asks about the base itself, which `principle@no-history-beyond-the-branch` admits.
-fn branch_of(root: &Path, base: &str) -> Result<Vec<String>, String> {
+fn branch_of(root: &Path, base: &str, tip: &str) -> Result<Vec<String>, String> {
     let resolved = crate::git::resolve_revision(root, base).map_err(|e| {
         format!(
             "`{base}`, the base of the branch whose SHAs `commits` refuses, names no commit: \
              {e}\n       fetch it, or correct [project] base or `--base`"
         )
     })?;
-    let head = crate::git::resolve_revision(root, "HEAD")
-        .map_err(|e| format!("HEAD names no commit: {e}"))?;
-    let merge_base = crate::git::merge_base(root, &resolved.commit, &head.commit)
-        .map_err(|e| format!("git could not compute the merge base of `{base}` and HEAD: {e}"))?
+    let tip_id = crate::git::ObjectId::from_hex(tip)
+        .ok_or_else(|| format!("git named `{tip}` for the range's tip, which is no object name"))?;
+    crate::git::branch_commits(root, &resolved.commit, &tip_id)
+        .map_err(|e| format!("git could not list the branch of {tip} over `{base}`: {e}"))?
         .ok_or_else(|| {
             format!(
-                "`{base}` and HEAD have no merge base, so `commits` cannot tell the branch whose \
-                 SHAs it refuses: the clone is shallow and its boundary lies above where the branch \
-                 starts, or `{base}` names a history HEAD does not share\n       deepen the clone, \
-                 `git fetch --unshallow`, or correct [project] base or `--base`"
+                "`{base}` and the range's tip, {}, have no merge base, so `commits` cannot tell \
+                 the branch whose SHAs it refuses: the clone is shallow and its boundary lies \
+                 above where the branch starts, or `{base}` names a history the tip does not \
+                 share\n       deepen the clone, `git fetch --unshallow`, or correct [project] \
+                 base or `--base`",
+                &tip[..7.min(tip.len())]
             )
-        })?;
-    crate::git::rev_list(
-        root,
-        &format!("{}..{}", merge_base.as_str(), head.commit.as_str()),
-    )
-    .map_err(|e| format!("git could not list the branch over `{base}`: {e}"))
+        })
 }
 
 /// A finding of the message of the commit `sha` as a whole.

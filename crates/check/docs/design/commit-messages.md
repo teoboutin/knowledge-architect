@@ -41,8 +41,8 @@ commit existed, and a second pass would take bytes of a commit out of the regime
 ### One command judges messages, after the commit exists `##one-command-judges-messages-after-the-commit`
 
 `commits <range>` judges every commit of the range against its own tree, with its first parent, and
-`commits` with no range judges HEAD alone, with its first parent, or with none for a root commit.
-It is run with no range after each commit, so a finding in the newest commit's message is repaired
+`commits` with no range judges HEAD alone, per `design@check@no-range-judges-head-alone`. It is run
+with no range after each commit, so a finding in the newest commit's message is repaired
 by `git commit --amend`, or, where the tree holds uncommitted work, by `klarch history reword`, per
 `design@knowledge-architect@history-edited-only-with-a-clean-tree`, and over the branch,
 `<base>..HEAD`, by the gates and by CI before any merge, which is where the guarantee lies: `main` is never rewritten, so what must not
@@ -54,21 +54,28 @@ replaced, so it refuses history edits the range check accepts. A `commit` subcom
 checks and then `git commit` loses on the same HEAD, and guards nothing, since a session can still
 call `git commit` directly.
 
-**HEAD alone is the default, since the run after a commit is the one a session makes most, and it
-costs one commit's tree whatever the branch's length.** The run over the branch costs about one
-check of a tree per commit of the range, retaken by `/usr/bin/time target/release/klarch commits
-origin/main..HEAD` against the same command over `HEAD~1..HEAD` on a long branch; a measure where the
-two cost alike would reopen the default. A default of `<base>..HEAD` pays that growth at every
-commit, and the commits not yet pushed,
-`@{upstream}..HEAD`, need an upstream a branch lacks before its first push and a detached checkout
-lacks always, while a commit is pushed only once `commits` has passed on it, so they are HEAD alone
-whenever that rule is followed. HEAD alone, rather than `HEAD~1..HEAD`, is defined at a root
-commit, and judges one commit at a merge commit, where `HEAD~1..HEAD` lists the merged side's
-commits. `commits HEAD`, one revision, keeps git's reading, every ancestor of HEAD, as
-`design@check@check-judges-no-given-commit` uses it for a root commit.
-
 The designs this decision did not keep: `rejected@check@check-refusing-a-pipe` and
 `rejected@check@commit-msg-hook`.
+
+**Relies on:**
+
+- `design@check@no-range-judges-head-alone`
+
+### `commits` with no range judges HEAD alone, the run made after a commit `##no-range-judges-head-alone`
+
+`commits` with no range judges HEAD, with its first parent, or with none for a root commit. The
+run after a commit is the one a session makes most, and HEAD alone costs one commit's tree whatever
+the branch's length, while the run over the branch costs about one check of a tree per commit of
+the range, retaken by `/usr/bin/time target/release/klarch commits origin/main..HEAD` against the
+same command over `HEAD~1..HEAD` on a long branch; a measure where the two cost alike would reopen
+the default. A default of `<base>..HEAD` pays that growth at every commit. The commits not yet
+pushed, `@{upstream}..HEAD`, need an upstream, which a branch lacks before its first push and a
+checkout of one commit lacks always. HEAD alone, rather than `HEAD~1..HEAD`, is defined at a root
+commit, and judges one commit at a merge commit, where `HEAD~1..HEAD` lists the merged side's
+commits. `commits HEAD`, one revision, keeps git's reading, every ancestor of HEAD, as
+`design@check@check-judges-no-given-commit` uses it for a root commit. A citation, in HEAD, of an
+earlier commit of the branch is still refused, since the SHAs refused are the branch's, per
+`design@check@branch-shas-are-refused`.
 
 ### Every commit of the range is judged by the tip checker, and a tree that fails is a finding `##every-commit-judged-by-the-tip-checker`
 
@@ -82,8 +89,8 @@ says so. No commit is set apart as the range's tip: a range that does not end at
 such as a pre-push hook's or an audit of old history, holds no commit that `check` has judged,
 and treating its last commit specially would leave that commit's failure unreported as a finding.
 The summary counts the range's commits, how many passed and how many failed. A commit fails when
-any finding of the run belongs to it: its tree's, its message's, or a citation of the range by
-SHA. Its line names
+any finding of the run belongs to it: its tree's, its message's, or a citation of the branch's
+commits by SHA. Its line names
 each of those sources, with its count of findings, except a tree that does not load, which is one
 finding. So the header agrees with the verdict line, and passed plus failed is
 the number of commits. Separate counts of failed trees and
@@ -180,10 +187,14 @@ which reaches the main branch with nothing reporting it. The design not kept:
 
 Under `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex
 digits, bounded by bytes that are not ASCII letters, digits or `_`, that prefixes the SHA of a
-commit of the branch, `merge-base(<base>, HEAD)..HEAD`: in each judged commit's message, and in the
-whole text of each document of that commit's tree, a Rust file's code and literals included. The
-base is `--base`, or else `[project] base` of the judged commit's own manifest, which the option
-is read from too, per `design@check@a-commit-message-is-a-document`. The branch's commits are
+commit of the branch, `merge-base(<base>, <tip>)..<tip>`, `<tip>` the newest commit the run
+judges, HEAD for the run with no range: in each judged commit's message, and in the whole text of
+each document of that commit's tree, a Rust file's code and literals included. The base is
+`[project] base`, per `design@knowledge-architect@one-base-key-names-a-whole-revision`, read from
+the judged commit's own manifest, which the option is read from too, per
+`design@check@a-commit-message-is-a-document`, or `--base`, which overrides it for a run. The
+branch is the tip's rather than HEAD's, so a range that does not end at the checkout, such as a
+pre-push hook's for another branch, refuses the citations of its own branch. The branch's commits are
 exactly those a merge that rebases gives new SHAs; a citation of one would name nothing once the
 branch merges. A SHA on the main branch, or of another project, passes, unless its first 7 digits
 collide with a SHA of the branch.
@@ -194,7 +205,8 @@ commit of the branch while an amend still repairs it, rather than the merge gate
 narrower set, the range's own SHAs, lets such a citation through every run but the one over the
 whole branch. **The option with no `[project] base` is a finding of the manifest**, in phase 1,
 since a fallback to the range's SHAs would keep that hole with nothing reporting it; `--base`
-answers a run where the manifest is not to be edited. **With no merge base of the base and HEAD,
+stands in for no absent key, since a manifest's verdict does not move with a command's arguments.
+**With no merge base of the base and the tip,
 as a shallow clone whose boundary lies above it gives, the run is refused, exit 2, naming both
 causes**, as `design@history@no-merge-base-refused-naming-both-causes` refuses for the same
 question: an empty set would pass every citation. Reading the merge base asks git about the base
@@ -226,4 +238,5 @@ fresh clone, such as CI's, never fetched them.
 
 - `design@check@a-commit-message-is-a-document`
 - `design@history@no-merge-base-refused-naming-both-causes`
+- `design@knowledge-architect@one-base-key-names-a-whole-revision`
 - `principle@no-history-beyond-the-branch`

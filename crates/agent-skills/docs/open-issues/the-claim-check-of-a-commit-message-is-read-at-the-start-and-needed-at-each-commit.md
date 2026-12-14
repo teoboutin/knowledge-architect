@@ -207,10 +207,16 @@ nine of this repository's ten begun after the restatement among them.
 The suspected mechanism, in one sentence: an instruction read once at the start of a long session
 is not recalled at the moment it binds, which recurs at every commit.
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design`, raised when work next
-changes what a session reads or runs at a commit, or earlier on the owner's word.
+Re-entry point: a design discussion under `skill@knowledge-architect-design`, raised at the next
+retrospective intake whose files report the lapse, whose work is to decide the outcome of each
+lapse it receives, or earlier on the owner's word. A change of what a session reads or runs at a
+commit, the earlier re-entry point, met it twice and took up neither time the work this entry
+names, so it schedules nothing.
 
-That re-entry point was met once: slice 2 of the milestone on the development skill and the
+That earlier re-entry point was met twice. The second time, the branch that makes `commits` with
+no range the run after each commit, in the commit "[check] `commits` refuses a citation of any
+commit of the branch by SHA, whatever range it judges, and judges HEAD alone when given no range",
+left this entry open on the owner's word, as a design of its own. The first time: slice 2 of the milestone on the development skill and the
 Components discussed it in its thread on the commit's claim check, chose the restatement in the
 development skill's commit step, in the commit "[agent-skills] The installed development skill,
 its review agents, and the local skill cut to an overlay", and kept this entry open for the other
@@ -218,8 +224,7 @@ candidates below. No later change to the installed text's source or its fragment
 session reads at a commit: `git log -G` over them, from the commit "[review] Repairs of the review
 before the merge of slice 2, and D3 ruled" to the commit "[intake] The owner's rulings on the three
 pending outcomes, and the thaum rule widened to every document", for "before each commit", "after
-each commit" and "--staged", returns no commit. The next such change meets the
-re-entry point again.
+each commit" and "--staged", returns no commit.
 
 The final check of the writing procedure restates the claim check before each commit that writes a
 head, as the milestone on review rounds decided on the false or unchecked claims among the findings

@@ -480,26 +480,18 @@ the rival, a refusal in each command, leaves a command added without it unrefuse
 ### The base is `--base`, or the manifest's `[project] base`, and with neither the run is refused `##range-and-base`
 
 `--base <rev>` overrides the key; with neither, the run is refused, exit 2, naming both repairs. The
-key sits in `[project]`, which `Manifest::base` answers, since `commits` reads the same base for
-the commits whose SHAs it refuses, per `design@check@branch-shas-are-refused`: one key for the
-branch's base, rather than one per table of a command that reads it. `cli` reads it and hands it
-over, so the crate reads no manifest. Where no manifest of the repository
-is found, the key cannot exist, so `--base` is needed there. The rivals lose: the base always
-required meets no criterion the key fails, at the cost of an argument at every run, while
-`principle@nothing-of-a-project-is-compiled-in` has a project's own files declare what a tool reads;
-`origin/HEAD` as the default is a guess the project cannot correct, since a clone may have no such
-ref, or one naming another branch than the one the project merges into. **The key names a whole
-revision, such as `origin/main`, and every clone names the remote alike**, `origin` being the name
-`git clone` gives it. The rival, a key naming the branch alone with its remote read from the
-checkout's configuration, finds none where the base is needed: a branch has no upstream before its
-first push, since `cargo klarch worktree feature` starts it from a commit, a checkout of one commit,
-as `path@knowledge-architect@.github/workflows/ci.yml` makes, leaves HEAD on no branch, and in a
-fork the branch's remote is the fork, not the repository it merges into; the local main branch's
-remote, read instead, needs a local main branch that a checkout of one commit need not hold.
+key is `[project] base`, which `Manifest::base` answers, one key for the base of the project's
+branches, per `design@knowledge-architect@one-base-key-names-a-whole-revision`. `cli` reads it and
+hands it over, so the crate reads no manifest. Where no manifest of the repository is found, the
+key cannot exist, so `--base` is needed there. The rivals lose: the base always required meets no
+criterion the key fails, at the cost of an argument at every run, while
+`principle@nothing-of-a-project-is-compiled-in` has a project's own files declare what a tool
+reads; `origin/HEAD` as the default is a guess the project cannot correct, since a clone may have no
+such ref, or one naming another branch than the one the project merges into.
 
 **Relies on:**
 
-- `design@check@branch-shas-are-refused`
+- `design@knowledge-architect@one-base-key-names-a-whole-revision`
 - `principle@nothing-of-a-project-is-compiled-in`
 
 ### A revision the caller names is resolved once, and every later question to git takes what it resolved `##a-revision-is-resolved-once`
