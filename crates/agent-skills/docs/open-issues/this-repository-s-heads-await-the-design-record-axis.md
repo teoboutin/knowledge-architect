@@ -32,6 +32,64 @@ test that a slug and a title stay aligned with the full scope of the decision. A
 grew by a clause that does not narrow what the title admits may then be shortened, each as a change
 of its head's wording.
 
+The pass also judges the older debts of the heads that `## Supplement` lists, each with the
+reviewer that found it, among them three heads that review splits cut out of larger heads and that
+state no entry test.
+
+Four entries rest on a count that read-only agents judged item by item, which no command takes
+again and no script re-runs, so none meets the rule on what a head stands on, which asks a
+measurement for a command a reader runs on the corpus it names. The rule has no form for such a
+count: `issue@agent-skills@the-rule-on-a-measurement-admits-no-count-judged-item-by-item` holds
+that question, and the pass judges each entry once it is answered. `## Supplement` lists the four
+entries.
+
+A fork's choice written in the conversion form, "X over Y, which no goal ranks: the owner's
+ranking" or "the session's ranking", is owed only where the record names no costs; where the head's
+body or its record names a cost on each side, the weak form is owed, which ranks one above the other.
+`## Supplement` gives the count of the forks in the conversion form and the command that takes it.
+
+The branch that converted the attributions of the owner judged the form of only those it rewrote;
+the pass judges each of the rest against its record.
+
+The `rejected` entries this repository holds that earned their place because they would change an
+interface others consume, a test the recording tests of
+`design@agent-skills@losing-alternatives-filter` no longer hold, which the pass judges under the
+gate and the doubt test. They are the entries whose body says "It would change
+an interface others consume", or that it is kept "by test 1", which the command under
+`## Supplement` lists.
+
+The pruning by the entry tests ran before that pass, on the branch that wrote the record gate of
+`design@agent-skills@record-gate`: two judging passes removed what both found failing every test,
+once under the first wording of the tests and once under their repairs, after a backfill of the
+`**Relies on:**` lists. Its lessons are in
+`issue@agent-skills@an-audit-prunes-by-the-entry-tests-before-it-reads-wording`. The entries it left
+for a further reading are listed by
+`issue@agent-skills@entries-sent-to-the-owner-await-the-record-gate` and
+`issue@agent-skills@test-2-counts-restatements-not-yet-judged`, and the reasons it moved into code by
+`issue@agent-skills@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate`.
+
+### Why it matters
+
+A head that cites a goal with no constraint beside it leaves a reader to work out what the goal
+binds there, which two heads can read two ways, against
+`goal@design-is-recorded-with-its-arguments`.
+
+### What would close it
+
+A pass of the design-record axis over this repository, its outcomes applied: each standing head that
+cites a goal stating its constraint beside the reference, each title judged by
+`design@agent-skills@title-misleads-bar`, and each older debt `## Supplement` lists judged, the
+three split heads against the entry tests included, and repaired where the pass finds it a defect;
+and each head judged by the record gate and the placement tests, removed where it fails the gate,
+and its reason moved to a comment at its code or a `%%` line where it passes the gate and no
+placement test; and each `rejected` entry, those the command under `## Supplement` lists first,
+judged by the gate and the doubt test, kept where one admits it, and otherwise removed with the
+citation of each head that cites it.
+
+## Supplement
+
+### The older debts of the heads
+
 The older debts of these heads, the first four found by the design-record auditor at the design
 audit of the slice "the rule in the installed text" of the milestone of the consumer interface, each
 read and not touched by that slice, and the others by the reviewer each names:
@@ -80,6 +138,8 @@ read and not touched by that slice, and the others by the reviewer each names:
   design-record axis, and the section's title verbatim against a category or a structured field of
   the entry.
 
+### The three heads cut out by review splits
+
 Three heads that review splits cut out of larger heads, on branches merged on 2026-12-05 and
 2026-12-06, state no entry test, and a reading of each finds at best a weak pass, named beside it, against
 `design@agent-skills@a-head-is-owed-by-an-entry-test`. Not established: each is an inference of the
@@ -96,11 +156,7 @@ before this one:
 - `design@worktree-pool@clean-needs-no-owner-word`, split in pull request 108: a reading of a goal;
   test 2 "at none" at best.
 
-Four entries rest on a count that read-only agents judged item by item, which no command takes
-again and no script re-runs, so none meets the rule on what a head stands on, which asks a
-measurement for a command a reader runs on the corpus it names. The rule has no form for such a
-count: `issue@agent-skills@the-rule-on-a-measurement-admits-no-count-judged-item-by-item` holds
-that question, and the pass judges each entry once it is answered:
+### The four entries that rest on a count judged item by item
 
 - `design@agent-skills@title-states-the-rule`, 27 of the 189 design heads at commit eee5176f, whose
   total alone is recorded;
@@ -112,9 +168,8 @@ that question, and the pass judges each entry once it is answered:
 - `rejected@agent-skills@head-cites-every-owner-ruling`, the share of the owner's citations that are
   an approval.
 
-A fork's choice written in the conversion form, "X over Y, which no goal ranks: the owner's
-ranking" or "the session's ranking", is owed only where the record names no costs; where the head's
-body or its record names a cost on each side, the weak form is owed, which ranks one above the other.
+### The count of the forks in the conversion form
+
 On 2026-12-12 the design, `rejected` and principle homes held 44 forks in the conversion form,
 counted by this command, run at the repository's root, wrapped lines joined:
 
@@ -126,8 +181,7 @@ for f in $(git ls-files 'docs/design/*.md' 'docs/rejected.md' 'docs/principles/*
 done
 ```
 
-The branch that converted the attributions of the owner judged the form of only those it rewrote;
-the pass judges each of the rest against its record.
+### The older debt the transcript review found
 
 The older debt of one head that the transcript review of slice 2 of the milestone of the consumer
 interface found, which that slice's repairs touched by attributing its assumption alone:
@@ -138,45 +192,13 @@ interface found, which that slice's repairs touched by attributing its assumptio
   states that no machine-readable form of what `klarch` prints is built, data a consumer needs being
   offered by the Rust library, which the head can then cite in place of the assumption.
 
-The `rejected` entries this repository holds that earned their place because they would change an
-interface others consume, a test the recording tests of
-`design@agent-skills@losing-alternatives-filter` no longer hold, which the pass judges under the
-gate and the doubt test. They are the entries whose body says "It would change
-an interface others consume", or that it is kept "by test 1", which this command lists, run at the
-repository's root:
+### The command that lists the `rejected` entries kept for an interface
 
 ```sh
 perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,$b)=($1,$2);
   $b=~s/\s+/ /g; print "$ARGV $s\n" if $b=~/interface\s+others\s+consume|by\s+test\s+1\b/i}' \
   docs/rejected.md crates/*/docs/rejected.md
 ```
-
-The pruning by the entry tests ran before that pass, on the branch that wrote the record gate of
-`design@agent-skills@record-gate`: two judging passes removed what both found failing every test,
-once under the first wording of the tests and once under their repairs, after a backfill of the
-`**Relies on:**` lists. Its lessons are in
-`issue@agent-skills@an-audit-prunes-by-the-entry-tests-before-it-reads-wording`. The entries it left
-for a further reading are listed by
-`issue@agent-skills@entries-sent-to-the-owner-await-the-record-gate` and
-`issue@agent-skills@test-2-counts-restatements-not-yet-judged`, and the reasons it moved into code by
-`issue@agent-skills@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate`.
-
-### Why it matters
-
-A head that cites a goal with no constraint beside it leaves a reader to work out what the goal
-binds there, which two heads can read two ways, against
-`goal@design-is-recorded-with-its-arguments`.
-
-### What would close it
-
-A pass of the design-record axis over this repository, its outcomes applied: each standing head that
-cites a goal stating its constraint beside the reference, each title judged by
-`design@agent-skills@title-misleads-bar`, and each older debt the What lists judged, the three split
-heads against the entry tests included, and repaired where the pass finds it a defect; and each
-head judged by the record gate and the placement tests, removed where it fails the gate, and its
-reason moved to a comment at its code or a `%%` line where it passes the gate and no placement test;
-and each `rejected` entry, those the command above lists first, judged by the gate and the doubt
-test, kept where one admits it, and otherwise removed with the citation of each head that cites it.
 
 ### Leads
 

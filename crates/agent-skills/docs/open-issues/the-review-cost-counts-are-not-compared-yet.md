@@ -16,10 +16,55 @@ change.
 ### What
 
 The counts reach this repository in the answers of received workflow files, and
-`skill@klarch-retrospective-intake` adds each branch's counts to the series below. No comparison has been made, so
+`skill@klarch-retrospective-intake` adds each branch's counts to the series in `## Supplement`. No comparison has been made, so
 whether the workflow lowers the cost of a change, which `goal@agents-get-a-complete-workflow` asks,
 and whether the dispatches of `design@agent-skills@review-cadence` are too many, has no
 measurement.
+
+### Why it matters
+
+Until the counts are compared across branches, whether the workflow lowers the review rounds, the
+repairs and the corrections that cost the efficiency `goal@agents-get-a-complete-workflow` is there
+to raise is not known, and a proposal to add or cut workflow text, which `design@agent-skills@capabilities-not-structure`
+weighs, is argued from intuition. The compared counts are also the evidence
+`goal@the-workflow-improves-through-real-use` names: real sessions as the test
+of the workflow. The count of drift corrections would also measure the supervision
+`goal@agents-work-without-drift` saves.
+
+### Trigger
+
+The decision on a proposal to add or cut workflow text, or to change when a review runs, that
+argues from review cost, where the decision turns on that cost; or the owner's request for the
+comparison. The discussion or the intake that decides such a proposal runs the comparison over the
+series in `## Supplement`, and this entry closes with it. A proposal that arrives and is sent to another
+discussion, or that loses on a fact no count bears on, is no occasion.
+
+### Occasions judged none
+
+An occasion met and judged none: the work that made the record search read a selection, with the
+seed review as new workflow text, met the trigger's wording, since it adds workflow text and its
+decision weighs the rework of a miss a review catches. It was judged no occasion:
+`design@agent-skills@search-reads-a-selection` turns on the owner's ranking of that rework
+below the cost of reading the whole record at every search, a cost the owner knew, and not on a
+measured review cost, so the comparison was not run.
+
+A second occasion met and judged none: the milestone on review rounds, which cut workflow text to
+lower the decision-record rounds per branch, met the trigger's wording. It was judged no occasion:
+no shape of that milestone turned on whether the workflow
+lowers the cost of a change across branches; its shapes turned on where re-review findings land,
+measured within branches, and the cost it addressed is the one the owner reported.
+
+A third occasion met and judged none: the work that shaped every change to agent-facing text at
+the scale of the texts it touches, and had the agent-facing-text reviewer read each touched text
+whole, met the trigger's wording, since it adds workflow text and its rival is cheaper to review.
+It loses on a fact no count bears on, which the trigger names as no occasion: a duplicate inside one
+text and an instruction away from its moment are made by a statement and the text around it, which
+a diff does not show, per `design@agent-skills@reviewer-reads-touched-texts-whole`; so the
+comparison was not run.
+
+## Supplement
+
+### The series
 
 The series, with the figures and the reports that preceded the question:
 
@@ -119,13 +164,6 @@ line per branch merged, 12 lines, as each file gives them:
 - 2026-11-25-knowledge-architect-tmp-cleanup-klarch-workflow: 5 rounds (nine axes; decision recording and routing; decision recording; transcript; fidelity); 12 repair commits; 0 owner corrections of drift, the owner correcting the session's reading of the owner's own words three times.
 - 2026-11-25-knowledge-architect-windows-and-macos-gates-klarch-workflow: 5 rounds (the spec's seven axes; the adversarial axis, three reviewers; the review before the merge, ten; the second on the repairs, two; the transcript axis); 12 repair commits, one of them a note met outside the task; 0 owner corrections of drift, the owner correcting five things of the session's own.
 
-An occasion met and judged none: the work that made the record search read a selection, with the
-seed review as new workflow text, met the trigger's wording, since it adds workflow text and its
-decision weighs the rework of a miss a review catches. It was judged no occasion:
-`design@agent-skills@search-reads-a-selection` turns on the owner's ranking of that rework
-below the cost of reading the whole record at every search, a cost the owner knew, and not on a
-measured review cost, so the comparison was not run.
-
 The decision-record rounds of fifteen pull requests of this repository, counted for the milestone
 on review rounds and re-taken at the harvest of its first slice by reading each pull request's
 commits on the main branch: the first review before the merge that ran the decision-record axis
@@ -152,20 +190,6 @@ whole. Repair commits and the owner's corrections were not counted.
 - #118, 2026-12-06: 2.
 
 Averages: before 2026-11-15, 1.8 [2.2]; 2026-12-05 and 2026-12-06, 3.0 [3.4].
-
-A second occasion met and judged none: the milestone on review rounds, which cut workflow text to
-lower the decision-record rounds per branch, met the trigger's wording. It was judged no occasion:
-no shape of that milestone turned on whether the workflow
-lowers the cost of a change across branches; its shapes turned on where re-review findings land,
-measured within branches, and the cost it addressed is the one the owner reported.
-
-A third occasion met and judged none: the work that shaped every change to agent-facing text at
-the scale of the texts it touches, and had the agent-facing-text reviewer read each touched text
-whole, met the trigger's wording, since it adds workflow text and its rival is cheaper to review.
-It loses on a fact no count bears on, which the trigger names as no occasion: a duplicate inside one
-text and an instruction away from its moment are made by a statement and the text around it, which
-a diff does not show, per `design@agent-skills@reviewer-reads-touched-texts-whole`; so the
-comparison was not run.
 
 The counts of 46 of the 47 workflow files of the intake of seventy-nine files, the one left giving none, 2026-11-26 to 2026-12-07, one line per branch merged, 57 lines, as each file gives them. Eight of these branches are also among the fifteen pull requests above, counted there by decision-record rounds alone: thread-decisions-at-closure (#103), the cut grounds of a Component (#104), local-instruction-file (#106), permanent-worktree-slots (#108), goal-case-answer-by-layer (#111), the two branches of consumer-interface-and-thread-slug (#113 and #115) and history-slice-1 (#114).
 
@@ -226,21 +250,3 @@ The counts of 46 of the 47 workflow files of the intake of seventy-nine files, t
 - 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow, the spec and implementation of feature worktrees: about 5 rounds (the plan review; the review before the merge; a re-review; a decision-record re-review; the transcript review), read from commit subjects; 5 repair commits; 0 owner corrections.
 - 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow, the fix of the test on every system: 2 rounds; 2 repair commits; 0 owner corrections.
 - 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow, the move by `cd`: 2 rounds (nine axes; the transcript review); 3 repair commits; 0 owner corrections.
-
-### Why it matters
-
-Until the counts are compared across branches, whether the workflow lowers the review rounds, the
-repairs and the corrections that cost the efficiency `goal@agents-get-a-complete-workflow` is there
-to raise is not known, and a proposal to add or cut workflow text, which `design@agent-skills@capabilities-not-structure`
-weighs, is argued from intuition. The compared counts are also the evidence
-`goal@the-workflow-improves-through-real-use` names: real sessions as the test
-of the workflow. The count of drift corrections would also measure the supervision
-`goal@agents-work-without-drift` saves.
-
-### Trigger
-
-The decision on a proposal to add or cut workflow text, or to change when a review runs, that
-argues from review cost, where the decision turns on that cost; or the owner's request for the
-comparison. The discussion or the intake that decides such a proposal runs the comparison over the
-series above, and this entry closes with it. A proposal that arrives and is sent to another
-discussion, or that loses on a fact no count bears on, is no occasion.

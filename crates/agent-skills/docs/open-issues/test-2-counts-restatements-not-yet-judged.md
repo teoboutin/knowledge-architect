@@ -26,6 +26,32 @@ does not admit becomes a pointer or is deleted. The decision then has one site, 
 test 2; a fragment's copy of an instruction, or one sentence of it with its pointer, stays a site. A count of sites that includes an unjustified restatement keeps a
 head the restatement alone sustains.
 
+The 46 entries, each with its passing judge's verdict and that judge's reason, are listed under
+`## Supplement`.
+
+### Why it matters
+
+If a head stands only on an unjustified restatement, two costs follow. The record carries a head no
+test admits. The restatement can drift from its home, which `primer@where-knowledge-goes` exists to
+prevent. Each later pruning pass will disagree on the same entries again.
+
+### What would close it
+
+Take each entry listed under `## Supplement`, and judge it first against the record gate of
+`primer@record-gate`, per `design@agent-skills@record-gate`: one that fails it is removed by the session as
+`design@agent-skills@session-removes-an-entry-that-fails-its-tests` says. For one that passes, read
+each site its passing judge named against `primer@where-knowledge-goes`: a pointer, a restatement the
+rule admits, or one it does not.
+
+- A restatement the rule does not admit is reduced to a pointer, or deleted.
+- The entry is then judged again under test 2 with the sites that remain: kept, or removed.
+- The entries that passed test 1 are judged again on that test by a third reading; those that
+  passed test 3 or 4 are judged on the gate alone, since those tests are now its cases.
+
+## Supplement
+
+### The entries and their verdicts
+
 The pass ran over the tree of the commit "[all] The `Relies on` lists take the third judgement's
 defaults on the items the two passes did not agree on". Each line below gives the entry, the passing
 judge's verdict and that judge's reason, which names the sites for test 2. The other judge found every test failed.
@@ -76,22 +102,3 @@ judge's verdict and that judge's reason, which names the sites for test 2. The o
 - `design@worktree-pool@scratch-per-agent-of-a-take`: passes-1; the passing judge's reason: The refusals with exit 2 and the scratch directory per agent are part of the take a consumer runs.
 - `design@worktree-pool@scratch-in-command`: passes-1; the passing judge's reason: The rival adds an option --scratch whose path every consumer would have to choose.
 - `design@xtask@source-view-in-the-tool`: passes-2; the passing judge's reason: unsure: the root CLAUDE.md and the tool's README state the instruction to use cargo x skill, sites that a reversal would edit, though the head applies `design@xtask@a-local-task-is-the-maintenance-tool-s` to one command.
-
-### Why it matters
-
-If a head stands only on an unjustified restatement, two costs follow. The record carries a head no
-test admits. The restatement can drift from its home, which `primer@where-knowledge-goes` exists to
-prevent. Each later pruning pass will disagree on the same entries again.
-
-### What would close it
-
-Take each listed entry, and judge it first against the record gate of `primer@record-gate`, per
-`design@agent-skills@record-gate`: one that fails it is removed by the session as
-`design@agent-skills@session-removes-an-entry-that-fails-its-tests` says. For one that passes, read
-each site its passing judge named against `primer@where-knowledge-goes`: a pointer, a restatement the
-rule admits, or one it does not.
-
-- A restatement the rule does not admit is reduced to a pointer, or deleted.
-- The entry is then judged again under test 2 with the sites that remain: kept, or removed.
-- The entries that passed test 1 are judged again on that test by a third reading; those that
-  passed test 3 or 4 are judged on the gate alone, since those tests are now its cases.
