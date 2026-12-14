@@ -17,7 +17,6 @@ Reproduced by the adversarial reviewer of the work that created the git Componen
 
 - `ignores(root, "--stdin")` answers `Ok(false)`: git reads its empty standard input and exits 1,
   whatever the ignore rules say of a path of that name;
-- `commit_message(root, "--reverse")` answers `Ok` with HEAD's message;
 - `rev_list(root, "--max-count=0")` is refused with git's usage, an `Err`, which is no defect;
 - `blob_bytes(root, Source::Commit("HEAD"), ["d"])`, `d` a directory of the commit, answers an
   entry keyed `d` holding the tree object's raw bytes; whether `blobs` drops it as text that is not
