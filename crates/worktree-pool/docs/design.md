@@ -21,7 +21,9 @@ the same kind: each of the checks can change with no change there.
 ### A slot outlives its lease, with its build, so its next take builds incrementally `##slot-persistence`
 
 A slot is a linked worktree that no verb but `prune` removes: `release` ends its lease and leaves
-the slot, its `target/` and the scratch directories of its take. The next take of the slot, at
+the slot, its `target/` and the scratch directories of its take. A slot exists once git has added
+its worktree and the take has written its state: a worktree git made before it failed, as a
+`post-checkout` hook that fails makes it, holds no state, no lease and no build, and is no slot. The next take of the slot, at
 another commit, detaches it there and builds over the target directory the earlier lease left, so
 cargo recompiles what the change reaches, and every slot path stays fixed, which keeps the value
 `design@knowledge-architect@a-build-is-tied-to-its-checkout` ties a build to constant for the slot.

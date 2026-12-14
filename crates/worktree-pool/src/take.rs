@@ -32,7 +32,7 @@ use crate::time::{now, take_id_base};
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
-    prune_worktrees, unlock_worktree,
+    prune_worktrees, remove_worktree, unlock_worktree,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -116,7 +116,8 @@ pub(crate) struct Taken {
 /// And where, after its first write, a slot it took at the commit leaves `target/` unignored, a new
 /// slot it made is skipped, as its warning says, a directory of the pool cannot be read, a file of
 /// the pool cannot be written, or git cannot add a new slot: the take's leases are then removed,
-/// its record written with its end, and nothing is deleted. A stdout that cannot be written ends
+/// its record written with its end, and nothing is deleted but a worktree git made at a new slot's
+/// path before it failed, as a failing `post-checkout` hook makes it, which holds no slot state. A stdout that cannot be written ends
 /// the take the same way, then the process with exit 2, since the caller never receives the take
 /// id.
 pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
@@ -518,12 +519,24 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
         // worktree at its path, "missing but already registered": `git worktree prune` deletes
         // the records of the worktrees whose directory is gone, a locked one's excepted, and the
         // add is tried once more. The prune is the one `prune` runs; a worktree of the clone whose
-        // directory is gone loses its record to it, as to `git gc`.
-        let added = add_detached_worktree(&pool.root, &path, commit).or_else(|first| {
-            prune_worktrees(&pool.root).map_err(|_| first)?;
-            add_detached_worktree(&pool.root, &path, commit)
-        });
+        // directory is gone loses its record to it, as to `git gc`. A worktree git made before it
+        // failed ends the run at either add, as `made_then_failed` says, so the retry runs only
+        // where git made nothing, and a second add never fails on the path the first one filled.
+        let mut added = add_detached_worktree(&pool.root, &path, commit);
+        if let Err(e) = &added {
+            if let Some(refusal) = made_then_failed(pool, &path, e) {
+                return Err(refusal);
+            }
+        }
+        if let Err(first) = added {
+            added = prune_worktrees(&pool.root)
+                .map_err(|_| first)
+                .and_then(|()| add_detached_worktree(&pool.root, &path, commit));
+        }
         if let Err(e) = added {
+            if let Some(refusal) = made_then_failed(pool, &path, &e) {
+                return Err(refusal);
+            }
             // The empty directory this run created, and nothing else.
             let _ = std::fs::remove_dir(&path);
             return Err(format!("cannot add a slot at {}: {e}", path.display()));
@@ -540,6 +553,27 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
         return Ok(n);
     }
     unreachable!("a u32 of slot numbers runs out before the directory entries of one directory")
+}
+
+/// The refusal of a take whose add of the slot at `path` failed with `e` after git made and
+/// registered the worktree, as a `post-checkout` hook that fails makes it, a linked worktree
+/// holding a `.git` file; `None` where git made none. Such a worktree holds no slot state and no
+/// lease, and its checkout ran a hook that failed, so its tree may be incomplete, as an LFS
+/// checkout's is where `git-lfs` is missing: a later take would lease it as a slot, so it is
+/// removed, as `feature` removes its own, and the refusal names git's error and whether the
+/// removal succeeded.
+fn made_then_failed(pool: &Pool, path: &Path, e: &io::Error) -> Option<String> {
+    if !path.join(".git").exists() {
+        return None;
+    }
+    let left = match remove_worktree(&pool.root, path) {
+        Ok(()) => "The worktree git made there was removed.".to_string(),
+        Err(r) => format!("The worktree git made there could not be removed: {r}"),
+    };
+    Some(format!(
+        "git failed after it made a slot at {}: {e}. {left}",
+        path.display()
+    ))
 }
 
 /// Lease slot `n` for `holder` and reset it to `to`'s commit, as [`Reset`] says; `Err`, the slot
@@ -1043,6 +1077,89 @@ mod tests {
         let second = repo.take(&["b"], NOW + 10).expect("a take");
         assert_eq!(slot_numbers(&second), vec![1]);
         assert!(second.slots[0].path.join("README.md").is_file());
+    }
+
+    /// The claim: where git fails after it made the worktree of a new slot, as a `post-checkout`
+    /// hook that exits 1 makes it, the take is refused and the worktree removed, so a take with the
+    /// hook gone leases slot 1; the refusal carries git's first error, not that of a second add at
+    /// the path. Mutations checked, in `new_slot`: `if path.join(".git").exists() {` made `if false
+    /// {`; the removal's `remove_worktree(&pool.root, &path)` made `Ok::<(), std::io::Error>(())`; and
+    /// the refusal's `{e}` removed; each caught.
+    #[cfg(unix)]
+    #[test]
+    fn a_failure_of_git_after_it_made_a_slot_removes_its_worktree() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let repo = Repo::new("take-hook-fails");
+        let hooks = repo.root().join(".git").join("failing-hooks");
+        std::fs::create_dir_all(&hooks).expect("a hooks directory");
+        let hook = hooks.join("post-checkout");
+        std::fs::write(&hook, "#!/bin/sh\nexit 1\n").expect("a hook");
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
+            .expect("executable");
+        let set_hooks = |dir: &Path| {
+            git(&repo.root())
+                .args([
+                    "config",
+                    "core.hooksPath",
+                    dir.to_str().expect("a UTF-8 path"),
+                ])
+                .output()
+                .expect("configured")
+        };
+        set_hooks(&hooks);
+        let why = repo.take(&["a"], NOW).expect_err("refused");
+        assert!(why.contains("git failed after it made a slot"), "{why}");
+        assert!(why.contains("was removed"), "{why}");
+        assert!(why.contains("`git worktree add"), "git's error: {why}");
+        assert!(
+            !why.contains("already exists"),
+            "git's first error, not a retry's: {why}"
+        );
+        assert!(
+            !repo.pool_dir().join("worktrees").join("1").exists(),
+            "the worktree removed"
+        );
+        set_hooks(&repo.root().join(".git").join("no-hooks"));
+        let taken = repo.take(&["b"], NOW + 10).expect("a take with no hook");
+        assert_eq!(slot_numbers(&taken), vec![1]);
+    }
+
+    /// The claim: where a slot's directory was deleted by hand, so the first add fails and the
+    /// retry after the prune runs, and git fails after it made the worktree on that retry, the
+    /// worktree is removed too, so a later take makes slot 1 anew rather than leasing it. Mutation
+    /// checked: in `new_slot`, the check after the retry, `if let Some(refusal) =
+    /// made_then_failed(pool, &path, &e) {`, made `if let Some(refusal) = None::<String> {`; caught.
+    #[cfg(unix)]
+    #[test]
+    fn a_failure_of_git_after_it_made_a_slot_on_the_retry_removes_its_worktree() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let repo = Repo::new("take-hook-fails-on-retry");
+        let first = repo.take(&["a"], NOW).expect("a take");
+        repo.release_all(&first);
+        std::fs::remove_dir_all(&first.slots[0].path).expect("deleted by hand");
+        let hooks = repo.root().join(".git").join("failing-hooks");
+        std::fs::create_dir_all(&hooks).expect("a hooks directory");
+        let hook = hooks.join("post-checkout");
+        std::fs::write(&hook, "#!/bin/sh\nexit 1\n").expect("a hook");
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
+            .expect("executable");
+        let set_hooks = |dir: &Path| {
+            git(&repo.root())
+                .args([
+                    "config",
+                    "core.hooksPath",
+                    dir.to_str().expect("a UTF-8 path"),
+                ])
+                .output()
+                .expect("configured")
+        };
+        set_hooks(&hooks);
+        let why = repo.take(&["b"], NOW + 10).expect_err("refused");
+        assert!(why.contains("git failed after it made a slot"), "{why}");
+        assert!(
+            !repo.pool_dir().join("worktrees").join("1").exists(),
+            "the worktree removed"
+        );
     }
 
     /// The claim: for a project in a subdirectory of its repository, whose own `.gitignore` ignores
