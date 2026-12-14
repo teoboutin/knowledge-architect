@@ -21,8 +21,9 @@ it runs only to fill a cache, each gate deciding what it skips.
 holds `~/.cargo` and the dependencies' build artifacts alone, per
 `path@knowledge-architect@docs/grounding/github-actions.md`, so of a gates run only its builds
 fill it: the build of `cargo x` itself, clippy, clippy for the Windows target, the documentation
-build and the build of the tests. The test run fills nothing, and is the larger part of a job on
-Windows, per `issue@knowledge-architect@the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes`.
+build and the build of the tests. The test run fills nothing more, unless a build a test starts
+compiles a dependency the build of the tests does not, which is not established below; it is the
+larger part of a job on Windows, per `issue@knowledge-architect@the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes`.
 
 The shape the owner proposed: a flag, such as `--cache`, that the library passes to each gate, and
 each gate decides what it skips under it: the test gate builds the test binaries,

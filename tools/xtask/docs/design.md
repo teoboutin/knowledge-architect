@@ -58,9 +58,10 @@ gate is for it.
 A local run is `cargo x gates`, and CI runs the same tool in one step, on each system of
 `design@knowledge-architect@platforms-served`: in the job `check` of
 `path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
-`path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS and at a release tag,
-when `design@knowledge-architect@other-systems-on-each-pull-request` and
-`design@knowledge-architect@release-platform-check` say. The flags each run passes are
+`path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS, at a release tag, and
+on main to save the build caches, when `design@knowledge-architect@other-systems-on-each-pull-request`,
+`design@knowledge-architect@release-platform-check` and
+`design@knowledge-architect@weekly-cache-fill-on-main` say. The flags each run passes are
 `design@xtask@ci-differs-by-flags`, and which run passes the merge flag is
 `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The step names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list
 and not the other makes a local run pass what CI fails, or the reverse. A subset of the gates named for the two
@@ -122,8 +123,10 @@ blocks no merge, per `design@knowledge-architect@other-systems-on-each-pull-requ
 start after the merge, once main holds the branch's commits under new SHAs, and the gate `rebased`
 would then fail with no verdict on the code; the gate `clean` would add nothing there, on the
 assumption `design@xtask@ci-differs-by-flags` states of a fresh checkout. CI's run at a release tag passes none: a tag is judged
-and is no branch, and the commit it names is on main, which the release's job `verify` checks. So
-`path@knowledge-architect@.github/workflows/gates.yml`, which both of those call, takes no flag.
+and is no branch, and the commit it names is on main, which the release's job `verify` checks. The
+run that saves the build caches passes none: it runs on main's head, which is no pull request's
+branch. So `path@knowledge-architect@.github/workflows/gates.yml`, which each of those calls, takes
+no flag.
 
 The nearest rival, the flag kept on Windows and macOS and a late job run again, loses: a run again
 checks out the same commit and fails the same way while main is ahead of it. A flag passed only

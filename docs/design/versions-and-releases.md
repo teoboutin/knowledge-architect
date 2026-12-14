@@ -443,7 +443,8 @@ SHAs, so no pull request's run checked the commit main holds. A test of
 `path@xtask@tests/workflows.rs` compares the workflow whole.
 
 The nearest rival, a step of `skill@klarch-release` that looks for a successful run on the three
-systems before the tag, can be skipped, and finds no run on main's commit unless it starts one. The
+systems before the tag, can be skipped, and finds no run on main's commit unless it starts one, or
+a run of `design@knowledge-architect@weekly-cache-fill-on-main` happened to start at that commit. The
 cost is one run on the three systems per release before the approval, longer while no macOS runner
 is free.
 

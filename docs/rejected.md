@@ -118,11 +118,11 @@ as a break, against `design@knowledge-architect@versioning-policy`.
 ### The whole workspace at opt-level 1 in the dev profile `##dev-profile-opt-level`
 
 `live`. Measured by the iteration and the CI run that
-`design@knowledge-architect@dev-deps-opt-level` re-takes: on one machine the local iteration was
+`design@knowledge-architect@workspace-crates-at-opt-level-0` re-takes: on one machine the local iteration was
 shorter with the workspace's crates at 1, the suite shorter by more than the build after an edit
 grew, while in CI, which rebuilds the workspace's crates on every run whatever its cache holds, the
 build of the tests took longer on each system, cold and warm, by more than the spread between
-samples, and so did the Linux job. That head ranks the CI wait above the local saving, which no goal
+samples, and so did the Linux job. That head chooses the CI wait above the local saving, which no goal
 ranks; the measurements and the workflow that took them are in the message of the commit
 "[knowledge-architect, agent-skills] The workspace's crates stay at opt-level 0 in the dev profile,
 for the CI run their optimised build lengthens". Each release re-takes both, per
@@ -169,8 +169,8 @@ ready, Linux alone blocks a merge, and a release waits for the three systems".
 `live`. The design: each pull request runs the gates on Linux alone, and Windows and macOS run weekly
 on main, near a release, and by hand on a branch judged sensitive to the platform. A defect that only
 one of those systems shows is then found up to a week later, among every merge of that week, where a
-run of each pull request shows it on the one that caused it, and the design needs a schedule and a
-judgement of when to start a run by hand: over the 18 runs of `ci.yml` with the
+run of each pull request shows it on the one that caused it, and the design needs a judgement of
+when to start a run by hand: over the 18 runs of `ci.yml` with the
 three systems, from 2026-11-25 to 2026-12-01, one pull request had such a defect, run 46517048652 on
 Windows, which clippy for Windows run on Linux had passed. A scheduled workflow runs on the default
 branch alone, and is turned off after 60 days with no activity in a public repository, per

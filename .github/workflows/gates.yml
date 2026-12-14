@@ -1,6 +1,6 @@
 # The gates on each system a caller gives, at the commit it gives: called by
-# `.github/workflows/platforms.yml` on a pull request and by `.github/workflows/release.yml` at a
-# release tag. It starts on no event of its own.
+# `.github/workflows/platforms.yml` on a pull request, by `.github/workflows/release.yml` at a
+# release tag and by `.github/workflows/cache.yml` on main. It starts on no event of its own.
 #
 # ONE STEP RUNS THE GATES: `cargo x gates`, whose list in tools/xtask/src/gates.rs is the one
 # gate list, per `design@xtask@gates-list-primary-home`. Why each flag is CI's is
@@ -49,8 +49,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           # The commit the caller names: a pull request's head, never its synthetic merge commit,
-          # which would be the last commit of the range `commits` judges and never lands; or the
-          # commit a release tag names.
+          # which would be the last commit of the range `commits` judges and never lands; the
+          # commit a release tag names; or main's head.
           ref: ${{ inputs.ref }}
           # FULL DEPTH. The range check resolves origin/main..HEAD; a shallow clone cannot.
           fetch-depth: 0
@@ -68,13 +68,10 @@ jobs:
         # checker among them, are rebuilt on every run, so a restored binary never carries a
         # stale checker path.
         #
-        # One `shared-key` in ci.yml and gates.yml, so a job of either restores the cache that the
-        # job of its system in cache.yml saved on main, whatever its job's id; and only a run on main
-        # saves, since a cache a pull request's run saves is restorable by that pull request's
-        # re-runs alone. Both per `design@knowledge-architect@weekly-cache-fill-on-main`.
+        # One `shared-key` in ci.yml and gates.yml, per
+        # `design@knowledge-architect@weekly-cache-fill-on-main`.
         with:
           shared-key: gates
-          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: gates
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
