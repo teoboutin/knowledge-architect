@@ -4,13 +4,6 @@
 
 ### Migration
 
-#### knowledge-architect-check
-
-- patch: the repair of the finding on a `rejected` entry that no design entry and no
-  principle cites names, as its third route, the entry's deletion where no head's argument covers it
-  any longer, in place of its deletion with its design and reason named beside an instruction. A
-  consumer whose tests pin that repair text changes them.
-
 #### knowledge-architect-agent-skills
 
 - patch: the primer's new section "What is written in the project's files" holds the
@@ -35,7 +28,9 @@
   comment at its code, or beside the one instruction that states it. A `rejected` entry passes the
   gate by one of its recording tests, the doubt test among them; one no head cites any longer is deleted, its reason no longer moved beside
   an instruction. The session removes an entry that carries only the owner's report of a failure
-  seen in real use; the owner still rules one that carries the owner's ranking. The primer's
+  seen in real use; the owner still rules the removal of one that carries a ranking attributed to
+  the owner, or a report of the owner other than a failure seen in real use, and of a `rejected`
+  entry where the only question is whether its doubt still holds. The primer's
   restatement rule binds only texts written for the project's developers, and only the information
   they state: a piece of information is not restated in a text that reaches a session in the same
   work as its home, and the primer reaches every session; an instruction, with its reason and the
@@ -99,12 +94,6 @@
   `CLAUDE.md` says where its sessions work, such as on a branch checked out in the main checkout,
   removes that instruction, or brings it into line with the primer's section "Where a session
   works".
-- patch: the setup skill asks the documentation lints, `missing_docs`,
-  `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
-  gate, only of a crate in the project's consumer interface, or partly in it, as its heads record
-  it, and of the crate that defines an item a crate of it re-exports, and recommends them on every
-  other published crate: a project may drop the three lints from a published crate the ask does not
-  cover, or keep them as the recommendation.
 - patch: the maintenance crate's main that the setup skill shows and `init --rust` writes
   writes its messages to stderr with `writeln!` on `std::io::stderr()`, its error ignored, so
   `cargo x gates`, `cargo x klarch` and `cargo x mutate` exit 2, not 101, where they cannot run
@@ -128,7 +117,8 @@
   bounded work, the decision-recording, planning and development skills, the decision-record
   reviewer and the design-record auditor all include, and which also defines an intended consumer
   and the consumer interface. The recording tests of a `rejected` entry lose their test on an
-  interface: a design refuted by an argument takes no entry, whatever it would change. Every recorded head and
+  interface: a design refuted by an argument whose premises the project's files hold takes no
+  entry, whatever it would change. Every recorded head and
   every `rejected` entry must meet the new tests: a project judges them in a pass of the
   design-record axis, the project-audit skill's section "The design-record axis", run after the pin
   move as the setup skill's section "Moving the pin" says.
@@ -173,13 +163,18 @@
 #### knowledge-architect-gates
 
 - major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
-  its place, the run before a merge. A command that passed `--require-rebased`, such as a CI
-  workflow's, passes `--merge-ready` instead, and is run as `cargo --locked x gates --merge-ready`.
-  Under it the run also requires a clean tree and passes `--locked` to every gate that resolves
-  dependencies, so a CI step that writes a file no ignore rule covers into the checkout before the
-  gates fails the gate `clean`; a project whose ignore files, and the clone's `.git/info/exclude`,
-  do not cover `target/` adds the rule `/target/`, since the run writes its logs there before
-  `clean` reads the tree.
+  its place, the run before a merge, and the field `GatesArgs::require_rebased` is renamed
+  `merge_ready`: a value built with its fields named renames it. A command that passed
+  `--require-rebased`, such as a CI workflow's, passes `--merge-ready` instead, and is run as
+  `cargo --locked x gates --merge-ready`. Under it the run passes `--locked` to every gate that
+  resolves dependencies, and the recommended list `rust_project` also requires a clean tree, so a
+  CI step that writes a file no ignore rule covers into the checkout before the gates fails the gate
+  `clean`; a project whose ignore files, and the clone's `.git/info/exclude`, do not cover `target/`
+  adds the rule `/target/`, since the run writes its logs there before `clean` reads the tree.
+- patch: the example of a maintenance binary in the crate documentation writes its
+  message with `writeln!` on `std::io::stderr()`, its error ignored, where `eprintln!` panicked
+  with exit 101 on a stderr whose reader has closed: a binary whose main copied the example's
+  `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
 - major: a `Gate`'s command moves into its new field `check`: a value built with its
   fields named wraps `program`, `args`, `envs` and `resolves` in `Check::Command { .. }`, and renames
   `rebased_only` to `merge_ready_only`.
@@ -207,10 +202,8 @@
   is internal: it changes in any release with no entry. An extension's tests compare findings by
   their variant, their source and, for an extension's own, the `check` and `name` of its `Custom`,
   never by their text. Of what `klarch` prints, the exit codes and the last line of `check` and of
-  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal,
-  the forms of `anchors`, `changelog`, `worklist`, `worktree feature` and `transcript` included,
-  which were named before. A script that reads one of them reads it at its own risk, or calls the
-  library.
+  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal. A
+  script that reads one of them reads it at its own risk, or calls the library.
 - major: `check --fix` writes only after a full check, from the fixes its findings
   carry. Over a tree whose phases 1 to 3 find anything it writes nothing, the installed files
   included, and exits 1: run `install-agent-skills` to repair the installed set there. A refusal of
@@ -302,7 +295,7 @@
 - patch: the CI workflow the setup skill shows runs on every push to an open pull
   request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
   so a test that needs a tool fails where the tool is missing rather than skips; the command needs
-  the gates library at 0.10.0 or later. A project may bring its own workflow to it.
+  the gates library at 0.12.0 or later. A project may bring its own workflow to it.
 
 #### knowledge-architect-gates
 
@@ -324,6 +317,10 @@
   `Model::changelog_crates`: the repair of a changelog crate's `Cargo.toml` that the changelog
   checks cannot use, by its kind, which the `changelog` check's finding and the writers' refusal
   both state.
+- minor: `CargoTrouble::file`, the `Cargo.toml` a trouble reached through
+  `Model::changelog_crates` is about; and `Hash` on `document::SlugSite`, on `CargoTrouble`, on the
+  `ChangelogTable` that `Manifest::changelog` returns and on the citation-free `Level` that
+  `Manifest::citation_free` gives, so each can be collected in a set.
 - minor: `transcript list --branch` and `transcript search --branch` also keep a
   session one of whose lines has its directory in the branch's feature worktree, so a session that
   moved there with `cd`, whose lines can name another branch or `HEAD`, is found.
@@ -345,8 +342,10 @@
   a session carries its branch: a linked worktree at `<common>/klarch/features/<name>`, each `/` of
   the branch written `+`, on a new branch at `--at` or HEAD. It prints the worktree's absolute path
   alone on its first line, then `branch <branch> at commit <sha>`; no other verb of `worktree` lists,
-  prunes or leases it.
-- patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
+  prunes or leases it. It refuses, exit 2 and writing nothing, where no ignore rule covers the
+  project's `target/`, since `git worktree remove` then refuses the worktree. The library gains
+  `WorktreeVerb::Feature` and its arguments, `WorktreeFeatureArgs`, in `cli`.
+- minor: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
 - minor: under the `claude` harness, which the manifest it writes declares, `init`
@@ -426,6 +425,11 @@
   grades goals the home's `README.md` once, under its first goals file's heading, so the definitions
   the goals share reach the goal agents, and counts it in that agent's load.
 
+#### knowledge-architect-testing
+
+- minor: `Report` implements `Debug`, so a test can print a run's report, or call
+  `unwrap_err` on a result that holds one.
+
 ### Workflow
 
 #### knowledge-architect-agent-skills
@@ -451,18 +455,14 @@
   list in its scratch space, the work's tasks grouped by activity, loads each activity's skill when
   its group starts, and before the review checks every act the work owes against the tree and the
   branch's commits: the record in the commit message, each premortem cause with its outcome, and
-  the claims of each commit message. The partition of a design discussion's decisions runs before
-  the first of their heads is written, on the bounded path into the draft of the commit message,
-  where it ran when the commit message was written. The new skill, not the design skill, admits the
+  the claims of each commit message. The new skill, not the design skill, admits the
   bounded path's acceptance criteria, and the decision-recording skill's section on a premortem's
   tripwires judges its causes. The decision-recording skill is loaded before a write into a design
   home, the principles home or a rejected home, and no longer when a decision is made.
-- patch: a Migration entry that names an audit, an axis of the project audit or the
-  review of the whole goal set, keeps a change on the design skill's bounded path: the pin move
-  answers it by the issue the setup skill opens, unless a gate fails or an installed instruction
-  cannot be followed on the existing record until the audit runs. The session that merges a pin
-  move asks the owner whether to run each owed audit next, naming its issue, and offers no default
-  to run it: the audit runs when the owner schedules it.
+- patch: the session that merges a pin move whose Migration entries name an audit, an
+  axis of the project audit or the review of the whole goal set asks the owner whether to run each
+  owed audit next, naming the issue the setup skill opens for it, and offers no default to run it:
+  the audit runs when the owner schedules it.
 - patch: the agent-facing-text reviewer reads whole each text a change touches, as a
   session loads it, judges each added or moved statement for its place there, and searches for the
   statements that rely on each one the change removes or moves. The agentic-workflow axis of the
@@ -475,11 +475,9 @@
   second review; a spec no longer lands with its work. On such a branch, for a plan document assembled
   from a transcript, the transcript reviewer runs twice, alone before the other axes and alone and
   last. Once merged, a plan document changes on
-  its work's branch only by the design audit's answers, the harvest and its leaving; a revision a
+  its work's branch only by the design audit's answers, a change to the slices and the owner's
+  ruling on a choice between shapes among them, the harvest and its leaving; a revision a
   converged design session writes, and a spec split into a milestone, go on a branch of their own.
-- patch: the review skill has the dispatcher tell each subagent it gives a slot of
-  `worktree take` to run every cargo command of the project in its slot, since the scratch
-  directory a take makes holds a workspace of its own, where such a command refuses.
 - patch: the agentic-workflow audit's saved workflow stops with an error before any step
   where `from` is set to a value other than `verify`, `cluster` and `repairs`, rather than running
   its cluster step over the confirmed findings an earlier run left in the scratch directory, as
@@ -541,6 +539,12 @@
   "Where a session works" says. The setup skill asks that the clone's `.git` lie inside its main checkout and that
   sessions start at the main checkout's root, since the harness keeps a `cd` only inside the
   directory a session started in.
+- patch: the setup skill asks the documentation lints, `missing_docs`,
+  `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, turned into failures by the clippy
+  gate, only of a crate in the project's consumer interface, or partly in it, as its heads record
+  it, and of the crate that defines an item a crate of it re-exports, and recommends them on every
+  other published crate: a project may drop the three lints from a published crate the ask does not
+  cover, or keep them as the recommendation.
 - patch: a head or a `rejected` entry that fails its tests is removed by any session that
   judges it, and listed in its "Decided" section, or in an audit's report by the test it fails,
   rather than going to the owner; the removals that stay the owner's are those the entry on the
@@ -588,7 +592,9 @@
   `git worktree remove`: the dispatcher of a review, of a development checkpoint's adversarial
   reviewers and of the design-record auditor of a plan document runs one
   `worktree take --at <commit>` per batch, copies each agent's slot, target directory, scratch directory and build job
-  count into its brief, and runs `worktree release <take id>` once every finding has its outcome;
+  count into its brief, with the instruction to run every cargo command of the project in its
+  slot, since the scratch directory a take makes holds a workspace of its own, where such a command
+  refuses, and runs `worktree release <take id>` once every finding has its outcome;
   each agent exports `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` as its brief names them; the
   dispatcher never enters a slot, by `cd` or by an edit; and `worktree prune` and
   `worktree release --force` are the owner's, never run on an instruction of the installed text. A
@@ -614,9 +620,8 @@
   it. A project's heads that argue its Components' existence need no change: a session that weighs
   a split or a merge of a Component applies the criteria as they stand.
 - patch: when a thread of a design discussion closes `approved` or `argued`, the session
-  gives each statement of its shape its nearest rival and groups the statements into the decisions
-  the thread carries, as the design skill's section "Threads and states" says; the thread stays one
-  thread. Each decision is recorded in one line, its statements, its nearest rival and the fact
+  gives each statement of its shape its nearest rival; the thread stays one thread, and the
+  partition step groups its statements into decisions before the first head of them is written. Each decision is recorded in one line, its statements, its nearest rival and the fact
   that defeated it: in the thread's subsection of a plan document's decided design, in the commit
   message on the bounded path, and, for a decision with no head, in the message of the commit that
   implements it; a commit that writes a head records no line for its decision. The bounded path's one message to the owner names the nearest rival of each decision the
@@ -686,7 +691,10 @@
   record search and a plan document of its own. "In-change path" leaves every installed text. In a
   change no plan document plans, a touched head owes only what the change writes, moves or makes
   false, and each older defect of it is opened as a `deferred` issue whose trigger is the next pass
-  of the design-record axis.
+  of the design-record axis. A Migration entry that names an audit, an axis of the project audit or
+  the review of the whole goal set keeps a pin move on the bounded path: the pin move answers it by
+  the issue the setup skill opens, unless a gate fails or an installed instruction cannot be
+  followed on the existing record until the audit runs.
 - patch: a project audit acts on a finding an issue entry records, and its repair closes
   the issue, unless the entry holds a reason to wait: the owner's deferral, a trigger or a re-entry
   point naming another occasion not yet occurred, or an issue a pass of the audit opened for a
@@ -731,10 +739,12 @@
   rules, a split's re-run, the scope of a touched head, the record of the decisions and a final
   check that runs every binding rule on each head as committed, then the claim check of the commit
   message. The planning skill runs the same partition step when it assembles a plan document, and the
-  decision-recording skill when it writes the record of the bounded path.
+  decision-recording skill when it writes the record of the bounded path, into the draft of the
+  commit message: either way before the first head of the decisions is written.
 - patch: a decision-record reviewer's finding, and a design-record auditor's draft, on a
-  head that holds more than one decision give each group its entry verdict; a group that earns no
-  head is proposed as a comment at its code, applied in the branch, never put to the owner.
+  head that holds more than one decision give each group its entry verdict; a group whose reason
+  passes the record gate and no placement test is proposed as a comment at its code, and one whose
+  reason fails the gate as a deletion, each applied in the branch, never put to the owner.
 - patch: a head that a plan document's list of touched heads missed owes, in the change
   that touches it, only the statements the change writes, moves or makes false, as a head an
   unplanned change touches does; each older defect of it is opened as an older-debt issue.

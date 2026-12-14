@@ -31,10 +31,8 @@ Versions with no category and no class: 0.1.0.
   is internal: it changes in any release with no entry. An extension's tests compare findings by
   their variant, their source and, for an extension's own, the `check` and `name` of its `Custom`,
   never by their text. Of what `klarch` prints, the exit codes and the last line of `check` and of
-  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal,
-  the forms of `anchors`, `changelog`, `worklist`, `worktree feature` and `transcript` included,
-  which were named before. A script that reads one of them reads it at its own risk, or calls the
-  library.
+  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal. A
+  script that reads one of them reads it at its own risk, or calls the library.
 - Migration, major: `check --fix` writes only after a full check, from the fixes its findings
   carry. Over a tree whose phases 1 to 3 find anything it writes nothing, the installed files
   included, and exits 1: run `install-agent-skills` to repair the installed set there. A refusal of
@@ -52,6 +50,10 @@ Versions with no category and no class: 0.1.0.
   `Model::changelog_crates`: the repair of a changelog crate's `Cargo.toml` that the changelog
   checks cannot use, by its kind, which the `changelog` check's finding and the writers' refusal
   both state.
+- New features, minor: `CargoTrouble::file`, the `Cargo.toml` a trouble reached through
+  `Model::changelog_crates` is about; and `Hash` on `document::SlugSite`, on `CargoTrouble`, on the
+  `ChangelogTable` that `Manifest::changelog` returns and on the citation-free `Level` that
+  `Manifest::citation_free` gives, so each can be collected in a set.
 - New features, minor: `transcript list --branch` and `transcript search --branch` also keep a
   session one of whose lines has its directory in the branch's feature worktree, so a session that
   moved there with `cd`, whose lines can name another branch or `HEAD`, is found.
@@ -94,8 +96,10 @@ Versions with no category and no class: 0.1.0.
   a session carries its branch: a linked worktree at `<common>/klarch/features/<name>`, each `/` of
   the branch written `+`, on a new branch at `--at` or HEAD. It prints the worktree's absolute path
   alone on its first line, then `branch <branch> at commit <sha>`; no other verb of `worktree` lists,
-  prunes or leases it.
-- New features, patch: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
+  prunes or leases it. It refuses, exit 2 and writing nothing, where no ignore rule covers the
+  project's `target/`, since `git worktree remove` then refuses the worktree. The library gains
+  `WorktreeVerb::Feature` and its arguments, `WorktreeFeatureArgs`, in `cli`.
+- New features, minor: the workspace's Cargo.toml that `init --rust` writes builds the dependencies
   at opt-level 1 in the dev profile, `opt-level = 1` under `[profile.dev.package."*"]`, the
   workspace's own crates staying at 0, as the setup skill's section "In a Rust project" says.
 - New features, minor: under the `claude` harness, which the manifest it writes declares, `init`

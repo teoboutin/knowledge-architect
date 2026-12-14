@@ -11,13 +11,18 @@ Versions with no category and no class: 0.1.0.
 ## 0.12.0
 
 - Migration, major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
-  its place, the run before a merge. A command that passed `--require-rebased`, such as a CI
-  workflow's, passes `--merge-ready` instead, and is run as `cargo --locked x gates --merge-ready`.
-  Under it the run also requires a clean tree and passes `--locked` to every gate that resolves
-  dependencies, so a CI step that writes a file no ignore rule covers into the checkout before the
-  gates fails the gate `clean`; a project whose ignore files, and the clone's `.git/info/exclude`,
-  do not cover `target/` adds the rule `/target/`, since the run writes its logs there before
-  `clean` reads the tree.
+  its place, the run before a merge, and the field `GatesArgs::require_rebased` is renamed
+  `merge_ready`: a value built with its fields named renames it. A command that passed
+  `--require-rebased`, such as a CI workflow's, passes `--merge-ready` instead, and is run as
+  `cargo --locked x gates --merge-ready`. Under it the run passes `--locked` to every gate that
+  resolves dependencies, and the recommended list `rust_project` also requires a clean tree, so a
+  CI step that writes a file no ignore rule covers into the checkout before the gates fails the gate
+  `clean`; a project whose ignore files, and the clone's `.git/info/exclude`, do not cover `target/`
+  adds the rule `/target/`, since the run writes its logs there before `clean` reads the tree.
+- Migration, patch: the example of a maintenance binary in the crate documentation writes its
+  message with `writeln!` on `std::io::stderr()`, its error ignored, where `eprintln!` panicked
+  with exit 101 on a stderr whose reader has closed: a binary whose main copied the example's
+  `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
 - Migration, major: a `Gate`'s command moves into its new field `check`: a value built with its
   fields named wraps `program`, `args`, `envs` and `resolves` in `Check::Command { .. }`, and renames
   `rebased_only` to `merge_ready_only`.
