@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-32 entries
+33 entries
 
 | kind | title |
 | --- | --- |
@@ -35,4 +35,5 @@
 | todo | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
 | todo | [The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches](the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes.md) |
 | todo | [The installed set has no skill for work on a branch under a linear history, or for releasing](the-workflow-has-no-skill-for-branch-work-or-releasing.md) |
+| todo | [The workspace at opt-level 1 measured the shorter development iteration at the release of 0.12.0](the-workspace-at-opt-level-1-measured-the-shorter-iteration.md) |
 | todo | [This repository's own skills, agents and commands are not checked for a generic part to ship](this-repository-s-own-tools-are-not-checked-for-a-generic-part.md) |
