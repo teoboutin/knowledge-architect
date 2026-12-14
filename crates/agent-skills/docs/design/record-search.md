@@ -6,7 +6,8 @@
 
 `agent@knowledge-architect-record-searcher` takes the path of `work.txt` and one agent directory that
 `klarch worklist --out` wrote, per `design@query@worklist-writes-and-verifies-the-reports`. It reads
-every file of the work whole, then its entries whole, leaning to recall, with their context entries
+every file of the work whole, then its entries whole, an issue up to its `## Supplement`, per
+`design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`, leaning to recall, with their context entries
 and its goal title lines, edits its report in place and runs `klarch worklist --check` on it,
 repairing each finding, before it returns, per `design@query@worklist-check-judges-one-report`, or returns it as text where the harness refuses every
 write of it. The same agent grades the clusters of a cluster agent and the goals of a goal agent,
@@ -23,6 +24,42 @@ reports, and the reading of the record is the agents'.
 
 - `design@query@cluster-rooted-at-a-subject`
 - `design@agent-skills@dispatch-fixed-only-on-a-step-property`
+
+### An issue entry may end with a `## Supplement` holding what no verdict of the record search needs, which the searcher is given in one line `##an-issue-supplement-holds-what-no-verdict-needs`
+
+An issue entry's optional last level-two section, `## Supplement`, holds what someone fixing the
+issue needs and someone judging whether a piece of work closes, touches, worsens or depends on it,
+or meets its trigger, does not: reproduction steps, a series of figures, a list of instances, logs,
+the detail of what was ruled out. `## Details` alone states the claim, why it matters and what would
+close it; a trigger, a re-entry point and the owner's words kept verbatim stay there, since a
+searcher given the entry up to its supplement judges `trigger-met` against the first two, per
+`design@agent-skills@verdict-report`, and the third is input to the discussion that judges the
+entry. The searcher is given the entry up
+to the section, per `design@query@searcher-given-an-issue-up-to-its-supplement`, and reads the rest
+with `show` where a verdict would rest on it. The issue-tracking skill states the test where an
+entry is written or edited, and names `show --without-supplement` where a session judges whether a
+problem is already recorded; the design skill names it where the grounding reads an issue.
+
+The cold-reader standard makes an issue entry long on purpose, and each searcher reads its entries
+whole under a bound in words, per `design@agent-skills@one-record-searcher` and
+`design@query@worklist-bound-is-40000-words`: a reproduction no verdict needs costs every search that
+selects the entry, in agents or in the room left for other entries. The rivals:
+
+- **The search reads only the fields every entry owes beside `### What`**: `### What` states the
+  claim and its mechanism, which `touches` and `worsens` judge against, and nothing checks what
+  `## Summary` holds.
+- **The supplement in a second file beside the entry**: one file per entry, per
+  `design@check@a-file-register-is-a-directory-of-entries`.
+- **A checked bound in words on `## Summary` and `## Details`**: no measurement gives a threshold,
+  and what an entry holds is already the instructions' to state, as every rule on how the record is
+  written is.
+
+The test applies when an entry is written or edited, so an entry written before it conforms as it
+stands, and a project that installs the workflow owes no migration.
+
+**Relies on:**
+
+- `design@agent-skills@one-record-searcher`
 
 ### A report that fails `klarch worklist --verify` goes back to its searcher, at most twice, and its dispatcher never repairs it `##failing-report-goes-back-to-its-searcher`
 

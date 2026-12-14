@@ -162,6 +162,13 @@ pub enum RegistersFinding {
         /// The section the owed headings sit under, where the level is a subsection's.
         under: Option<String>,
     },
+    /// An issue entry whose `## Supplement` is followed by a heading of level two or one.
+    SupplementNotLast {
+        /// The register.
+        register: String,
+        /// The first such heading after it, its marks included.
+        next: String,
+    },
 }
 
 /// What a home's groups hold: the entries of a file register, or the specs of specs/.
@@ -424,6 +431,13 @@ impl RegistersFinding {
                     ),
                 )
             }
+            RegistersFinding::SupplementNotLast { register, next } => (
+                format!("this {register} entry's `## Supplement` is followed by `{next}`"),
+                "move `## Supplement` to the end of the entry: the record search and `show \
+                 --without-supplement` give the entry up to that heading alone, so what follows \
+                 it is cut with it"
+                    .to_string(),
+            ),
         }
     }
 }

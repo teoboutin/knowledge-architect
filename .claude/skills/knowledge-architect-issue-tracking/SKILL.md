@@ -41,6 +41,7 @@ cargo klarch issues --group <group>          # only the entries in one group sub
 cargo klarch tripwires                       # every tripwire entry, and the decisions each guards
 cargo klarch tripwires --guarding <ref>      # only the entries guarding that decision or goal
 cargo klarch show <kind>@<anchor>@<id>       # one entry in full, and every reference to it
+cargo klarch show --without-supplement <ref> # an issue entry up to its `## Supplement`
 ```
 
 All three read the entity table at run time, the same table `cargo klarch check` resolves against,
@@ -55,8 +56,9 @@ the one you happen to think of is not the check.
 
 **Before concluding that a behaviour is a new problem, list the issues and the tripwires of every
 anchor**, `cargo klarch issues` and `cargo klarch tripwires`, and read closely the entries of the anchor
-it appears in, `cargo klarch issues <anchor>`, and those whose title comes near. Diagnosing a
-recorded issue again costs a session and produces nothing. The same applies before attributing a
+it appears in, `cargo klarch issues <anchor>`, and those whose title comes near, each with
+`cargo klarch show --without-supplement`, which leaves out what only the work that fixes it needs.
+Diagnosing a recorded issue again costs a session and produces nothing. The same applies before attributing a
 measurement to a change.
 
 ## An issue entry `##issue-entry`
@@ -83,6 +85,11 @@ What the listing and a reader skimming need. Any length.
 ### Why it matters
 
 ### What would close it
+
+## Supplement
+
+Optional: what the work that fixes it needs, and a judgement of the entry against other work does
+not.
 ```
 
 - The frontmatter carries `kind` and nothing else, with a value from the closed list below. A key
@@ -92,6 +99,18 @@ What the listing and a reader skimming need. Any length.
 - Under `## Details`, the three level-three subsections in that order. A `deferred` entry carries
   `### Trigger` in place of `### What would close it`. Further level-three subsections may follow
   them.
+- `## Supplement`, where present, is the last level-two section: `cargo klarch check` reports a
+  heading of level two or one after it. The record search gives a searcher the entry up to it,
+  followed by one line giving the words it omits, every reference they hold and the command that
+  prints the entry whole, and `cargo klarch show --without-supplement` prints the same.
+
+**When you write or edit an entry, move into `## Supplement` what someone fixing the issue needs and
+someone judging whether a piece of work closes, touches, worsens or depends on it, or meets its
+trigger, does not**: reproduction steps, a series of figures, a list of instances, logs, the detail
+of what was ruled out. `## Details` alone still states the claim, why it matters and what would
+close it. A trigger, a re-entry point and the owner's words kept verbatim stay in `## Details`: a
+searcher, given the entry up to its supplement, judges against the first two whether a work meets
+them, and the third is input to the discussion that judges the entry.
 
 The three subsections are the three fields every kind owes:
 

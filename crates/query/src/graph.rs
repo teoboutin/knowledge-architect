@@ -89,7 +89,10 @@ pub(crate) struct Entry {
     pub key: EntryKey,
     pub role: Role,
     pub record: Record,
-    /// The whitespace-separated tokens of the entry's body.
+    /// The text a searcher is given of the entry: its body, an issue's up to its supplement with
+    /// the line that stands for the rest, per `crate::show::body_without_supplement`.
+    pub given: String,
+    /// The whitespace-separated tokens of `given`, which is what the searcher reads.
     pub words: usize,
     /// The search unit the entry belongs to, by its anchor's name.
     pub unit: String,
@@ -310,13 +313,19 @@ pub(crate) fn record_kinds(registers: &Registers) -> Vec<Kind> {
 }
 
 /// The record's entries, grouped into clusters, remainders and goals files, each inside its
-/// search unit.
-pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Graph {
+/// search unit; `command` is the project's declared command, which the line standing for an
+/// issue's supplement names.
+pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, command: &str) -> Graph {
     let kinds = record_kinds(anchors.registers());
     let mut entries: Vec<Entry> = Vec::new();
     for kind in &kinds {
         for record in table::records(model, anchors, entities, kind) {
-            let words = record.body.split_whitespace().count();
+            let given = crate::show::body_without_supplement(
+                &table::spelled(kind.name(), &record.anchor, &record.id),
+                &record,
+                command,
+            );
+            let words = given.split_whitespace().count();
             let unit = search_unit(anchors, &record.anchor);
             let role = Role::of(kind);
             // The model's parse of the list, so the selection reads the Components the check of
@@ -334,6 +343,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities) -> Gr
                 key: (kind.clone(), record.anchor.clone(), record.id.clone()),
                 role,
                 record,
+                given,
                 words,
                 unit,
                 constrains,
@@ -911,7 +921,7 @@ mod tests {
         let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
         let anchors = Anchors::of(manifest, &paths);
         let entities = Entities::build(&model, &anchors);
-        graph(&model, &anchors, &entities)
+        graph(&model, &anchors, &entities, "cargo klarch")
     }
 
     /// The index of the group named `name`.

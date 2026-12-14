@@ -40,7 +40,7 @@ impl<'a> Record<'a> {
     pub(super) fn of(manifest: &Manifest, model: &'a Model) -> Self {
         let anchors = Anchors::of(manifest, model.listing());
         let entities = Entities::build(model, &anchors);
-        let graph = graph::graph(model, &anchors, &entities);
+        let graph = graph::graph(model, &anchors, &entities, manifest.command());
         let index = graph
             .entries
             .iter()

@@ -664,6 +664,50 @@ fn show_prints_the_entry_and_what_points_at_it() {
     }
 }
 
+/// The claim, per `design@query@show-prints-whole-unless-asked-without-supplement`: `show` prints an
+/// issue entry whole, its supplement included, and `show --without-supplement` prints it up to its
+/// `## Supplement`, then one line giving the words omitted, the references they hold and the
+/// command that prints the entry whole, then what points at it; an entry with no supplement prints
+/// whole either way. Mutations checked with `cargo x mutate`, each caught: in `show`, `if
+/// without_supplement {` made `if false {`; in `supplement_line`, `split_whitespace().count()` made
+/// `0`.
+#[test]
+fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omits() {
+    let sandbox = Sandbox::new("show-supplement", "minimal");
+    sandbox.write(
+        "docs/open-issues/a-long-thing.md",
+        "---\nkind: todo\n---\n# A long thing\n\n## Summary\n\nIt is long.\n\n## Details\n\n\
+         ### What\n\nThe claim.\n\n### Why it matters\n\nIt costs reading.\n\n\
+         ### What would close it\n\nThe material moved.\n\n## Supplement\n\n\
+         Five words of the runs, then `design@minimal@mock-anchor`.\n",
+    );
+    let (whole, stderr, code) = sandbox.run(&["show", "issue@minimal@a-long-thing"]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(whole.contains("Five words of the runs"), "{whole}");
+
+    let (cut, stderr, code) =
+        sandbox.run(&["show", "--without-supplement", "issue@minimal@a-long-thing"]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(
+        cut.contains(
+            "The material moved.\n\n(`## Supplement` omitted: 9 words, citing \
+         `design@minimal@mock-anchor`; `klarch show issue@minimal@a-long-thing` prints the entry \
+         whole)\n\nreferenced by nothing"
+        ),
+        "{cut}"
+    );
+    assert!(!cut.contains("Five words of the runs"), "{cut}");
+
+    let (plain, stderr, code) = sandbox.run(&[
+        "show",
+        "--without-supplement",
+        "issue@minimal@the-mock-has-one-issue",
+    ]);
+    assert_eq!(code, 0, "{stderr}");
+    let (whole, _, _) = sandbox.run(&["show", "issue@minimal@the-mock-has-one-issue"]);
+    assert_eq!(plain, whole);
+}
+
 /// The claim, per `design@model@register-home-reference`: `show` on a `register` reference prints
 /// the home the tree holds, a file for a heading home in one file and a directory for one split
 /// into a directory, with the register's shape, then every site that cites it; one the check
@@ -2562,6 +2606,7 @@ fn show_child_entry() {
     };
     let command = knowledge_architect::cli::Command::Show(knowledge_architect::cli::ShowArgs {
         reference: reference.to_string(),
+        without_supplement: false,
     });
     let code =
         knowledge_architect::cli::run(command, &manifest, &dirs, &mut []).expect("show runs");

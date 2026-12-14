@@ -386,3 +386,19 @@ a list item count as a site.
 **Re-entry:** each pass of the design-record axis of a project audit.
 **Watches until:** one pass of the design-record axis of a project audit, counted by its audit
 report, from the commit that writes this line.
+
+## Guarding `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`: a supplement holds nothing a verdict of the record search needs `##a-verdict-needed-what-a-supplement-held`
+
+The decision rests on the premise that what a session moves into an issue's `## Supplement` under
+the issue-tracking skill's test is never what a searcher needs to give a verdict, beside the
+references the line that stands for it lists.
+
+**Fires when:** a review, an audit or a retrospective file the intake receives records a verdict of
+a record search that was wrong, or an issue the search graded `unrelated` that bore on the work,
+and names as the cause a fact the issue held in its `## Supplement` alone.
+**Response:** reopen `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs` on the
+test of what a supplement holds, or on what the line that stands for it gives.
+**Re-entry:** the intake of a retrospective file, and the review before each merge, whose
+standing-state axis reads this home.
+**Watches until:** the first ten commits on the main branch that add a `## Supplement` to an issue
+entry, counted from the commit that writes this line.

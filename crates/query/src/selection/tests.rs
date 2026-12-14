@@ -82,7 +82,7 @@ pub(crate) fn graph_over(docs: &[(&str, String)]) -> Graph {
     let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     let anchors = Anchors::of(&manifest, &paths);
     let entities = Entities::build(&model, &anchors);
-    graph(&model, &anchors, &entities)
+    graph(&model, &anchors, &entities, "cargo klarch")
 }
 
 fn at(g: &Graph, reference: &str) -> usize {
