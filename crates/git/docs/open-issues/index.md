@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-14 entries
+15 entries
 
 | kind | title |
 | --- | --- |
@@ -10,6 +10,7 @@
 | defect | [`rev_parse` answers `None` for every failure of git, though its contract says only a missing revision does](rev-parse-answers-none-for-every-git-failure.md) |
 | defect | [git's ignore match ignores case where the repository says so, so a reference passes on one machine and fails on another](the-ignore-match-follows-the-case-of-the-disk.md) |
 | defect | [`worktree_prefix` decodes git's bytes, so a directory whose name is no UTF-8 loses its prefix](the-worktree-prefix-is-decoded.md) |
+| design | [`history.rs` of `git` is past one read](history-rs-is-past-one-read.md) |
 | design | [The rule that a rewrite names each commit whose signature it dropped names no rival it defeats](the-report-of-dropped-signatures-names-no-rival.md) |
 | design | [Whom the git library serves, and why no tool wraps git itself, are argued by no head](whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head.md) |
 | observation | [A path or a revision a caller hands the git library can reach git as an option, and a directory reads as a blob](arguments-reach-git-unchecked.md) |
