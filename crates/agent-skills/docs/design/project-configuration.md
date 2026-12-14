@@ -1139,7 +1139,7 @@ performs it and its section is read whole each time. That occasion is not the mo
 `issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from` asks for, a
 practice whose problem appears during work. Its cost is one measurement per pin move: per level, a
 clean build, a build after an edit and a run of the suite, and, where the project uses automatic CI
-runs, a cold and a warm run there. The re-check is shipped on the owner's word, as
+runs, a run there, and a second, warm one where its CI caches the build. The re-check is shipped on the owner's word, as
 `goal@generic-tools-and-procedures-are-shipped` reserves the take-in to knowledge-architect's owner.
 
 The pin move happens only when knowledge-architect publishes a version, so the occasion rests on a
