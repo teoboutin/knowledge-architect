@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.12.0
+
 - Migration, patch: the primer's new section "What is written in the project's files" holds the
   record gate: a statement is written in a project's files for its developers, a design head, a
   `rejected` entry, a comment, a `CLAUDE.md` or other agent-facing text, only where a developer will

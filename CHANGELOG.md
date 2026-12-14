@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-## Next release
+## 0.12.0
 
 ### Migration
 

@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.12.0
+
 - Migration, major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`
   is the one an extension builds, and phases 1 to 3 return a `ModelFinding`, its variant `Custom`
   likewise. An extension builds a finding as `Custom::at(CHECK, NAME, file, line, what, action)`,
