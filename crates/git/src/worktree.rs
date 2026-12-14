@@ -22,6 +22,7 @@
 
 use crate::invocation::{as_path, git, Invocation};
 use crate::objects::ObjectId;
+use crate::repository::commit_of;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -155,11 +156,10 @@ pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str)
 ///
 /// git carries over a change to a tracked file that the checkout leaves untouched, and refuses one
 /// the checkout would overwrite: a caller that wants the commit's tree exactly asks
-/// [`tracked_differs_from_head`] first. `commit` follows `--end-of-options`, so it is read as a
-/// revision, never as an option, with a git that reads that marker so for `checkout`: the release
-/// notes of git 2.43.1 say `--end-of-options` failed before then to make `checkout` read a value
-/// that starts with `-` as a revision. That an older git refuses such a value rather than reading
-/// it as an option is an assumption no run has checked, since no git older than 2.53 was run.
+/// [`tracked_differs_from_head`] first. `commit` is resolved to its full object name first, as
+/// [`commit_of`] does, and git is given that name, which opens with no `-`, so it is read as a
+/// revision, never as an option. git 2.40.0 and 2.43.0 refuse `--end-of-options` after `--detach`,
+/// "--detach does not take a path argument", and accept the bare object name, measured on both.
 ///
 /// # Errors
 ///
@@ -168,14 +168,9 @@ pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str)
 ///   carrying git's reason, as [`Invocation::output`] says.
 pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
     refuse_index_file("detaching a worktree")?;
+    let commit = commit_of(worktree, commit)?;
     git(worktree)
-        .args([
-            "checkout",
-            "--quiet",
-            "--detach",
-            "--end-of-options",
-            commit,
-        ])
+        .args(["checkout", "--quiet", "--detach", &commit])
         .output()
         .map(|_| ())
 }
@@ -506,7 +501,7 @@ mod tests {
         );
     }
     use crate::invocation::tests::{isolated_repository, scratch_repository, write};
-    use crate::repository::{commit_of, main_worktree_path};
+    use crate::repository::main_worktree_path;
 
     /// Commit every change of `repo` with `message`, and give the commit's full object name.
     fn commit_all(repo: &Path, message: &str) -> String {
@@ -998,6 +993,21 @@ mod tests {
         assert_eq!(
             unreached_commit_since(&slot, None).expect("a commit the branch holds, not its tip"),
             None
+        );
+    }
+
+    /// The claim: `detach_at` reads its `commit` as a revision, never as an option, so a value such
+    /// as `--force`, which `git checkout --detach` would read as discarding the slot's uncommitted
+    /// change, is refused and the change kept. Mutation checked: `let commit = commit_of(worktree,
+    /// commit)?;` made `let commit = commit.to_string();`; caught.
+    #[test]
+    fn a_detach_reads_an_option_shaped_value_as_no_revision() {
+        let (_scratch, slot) = repository_with_slot("worktree-option", &[("a.md", "# A\n")]);
+        write(&slot, "a.md", "# A, an agent's change\n");
+        assert!(detach_at(&slot, "--force").is_err(), "no such revision");
+        assert_eq!(
+            std::fs::read_to_string(slot.join("a.md")).expect("the file"),
+            "# A, an agent's change\n"
         );
     }
 

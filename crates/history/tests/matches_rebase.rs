@@ -99,7 +99,9 @@ fn rebased(repo: &Path, todo: &str) -> Outcome {
     let editor = format!("cp '{}'", file.display());
     let ran = git::git(repo)
         .args(["-c", &format!("sequence.editor={editor}")])
-        .args(["rebase", "-q", "-i", "--empty=stop", "base"])
+        // `ask`, which git 2.43.0 accepts and 2.53.0 reads as `stop` with a deprecation warning on
+        // stderr; 2.43.0 refuses `stop`, measured on both.
+        .args(["rebase", "-q", "-i", "--empty=ask", "base"])
         .output();
     let outcome = if ran.is_ok() {
         Outcome::Trees(trees(repo, "scripted"))
