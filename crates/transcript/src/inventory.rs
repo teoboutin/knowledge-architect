@@ -155,6 +155,17 @@ const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     // the prompt is a copy of the input of that session's call of `ScheduleWakeup`, which its own
     // file holds, so the line delivers no message. What a non-empty `tasks` holds is not measured.
     "session_cron_carry",
+    // The two below, measured with `cargo x transcript-kinds` over every project's files of one
+    // machine, 2026-12-14, 5312 files read, harness 2.1.337, each read whole with a `python3 -I`
+    // script. `agent_ask_notice`, 2 lines, none in a subagent's file, holds `lines`, a list of
+    // texts, the harness's notice that a subagent waits for a permission or that none waits, and
+    // `open`, a list of tool-use ids: a notice the harness adds, with no message of the owner or of
+    // an agent.
+    "agent_ask_notice",
+    // `critical_system_reminder`, 1 line, in a subagent's file, holds `content`, the harness's
+    // notice of the time that passed between a tool call and its result, and
+    // `onlyAsSystemMessage`, `true`: a reminder the harness adds, with no message of the owner.
+    "critical_system_reminder",
 ];
 
 /// The `origin.kind` values: `human` is the owner, the others are injected.
@@ -164,8 +175,11 @@ pub(crate) const KNOWN_ORIGIN_KINDS: &[&str] =
 /// The content item types of an `assistant` line.
 const KNOWN_ASSISTANT_ITEMS: &[&str] = &["text", "tool_use", "thinking"];
 
-/// The content item types of a `user` line.
-const KNOWN_USER_ITEMS: &[&str] = &["text", "tool_result"];
+/// The content item types of a `user` line. `image`, measured with `cargo x transcript-kinds` on
+/// 2026-12-14, 1 line, harness 2.1.337, an image the owner pasted, its `source` the base64 of a
+/// PNG, beside a `text` item that names it `[Image #1]`: ignored on purpose, its bytes being no
+/// text a session reads.
+const KNOWN_USER_ITEMS: &[&str] = &["text", "tool_result", "image"];
 
 /// What a run read and did not recognise, for the header.
 #[derive(Default)]
