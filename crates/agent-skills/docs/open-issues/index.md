@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-118 entries
+119 entries
 
 | kind | title |
 | --- | --- |
@@ -51,6 +51,7 @@
 | design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |
 | design | [A question or a default put to the owner is recorded as decided by the session, in several sessions](questions-of-the-owner-are-decided-by-the-session-in-several-sessions.md) |
 | design | [An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common](re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md) |
+| design | [A session may need the transcript to recover what it told the owner before compaction](recovering-context-after-compaction.md) |
 | design | [A reversal's repair misses texts that restate or depend on the old decision, in several sessions](reversal-repairs-miss-texts-in-several-sessions.md) |
 | design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |

@@ -515,6 +515,19 @@ to the owner; an answer on a reading or a fact is checked against its source, pe
 `design@agent-skills@answer-keeps-its-authority`. The reviewer assumes no shape of the work: a plan
 document is one home among the others.
 
+When agents do all the work, the next agent starts from what the last one left in the project.
+A finding left without a repair or a record disappears from that starting point. An invented
+fact or a stronger claim than the owner made can enter it as a premise for later work. A review
+of the change alone can miss both. The transcript gives the reviewer an independent place to
+look for the finding and to check what evidence a claim had when the session made it.
+
+The same comparison matters to the owner's control of the work. An agent can act without
+telling the owner something the owner was due to hear. The resulting tree alone shows neither
+everything the agent did nor what it reported. Checking for such an omission takes evidence
+of the action and of what the owner was shown. The two checks above cover the outcomes of
+findings and the fidelity of rulings. They do not establish that every fact was verified or
+that every action due to be reported reached the owner.
+
 It is an agent, not a line in a skill, because its standard is fixed. Its extraction is the
 checker's, per `design@agent-skills@transcript-extraction-is-the-checker-s`. It serves
 `goal@the-owner-decides`, whose forks are the owner's, so a ruling misrecorded
