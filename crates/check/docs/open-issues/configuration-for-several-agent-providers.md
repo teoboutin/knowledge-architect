@@ -1,33 +1,35 @@
 ---
-kind: deferred
+kind: todo
 ---
 # The agent configuration serves one provider's harness
 
 ## Summary
 
-`[agents] harness` declares the agent harnesses a project serves, and the checker knows one,
-`claude`: it requires a CLAUDE.md in every component and installs into the `.claude/` layout.
-Projects often keep their agent instructions in a generic AGENTS.md, with CLAUDE.md, GEMINI.md and
-others as symlinks to it or as files importing it. The checker has no harness for either.
+On the owner's word, take in Codex alongside Claude Code. The checker accepts only `claude`
+in the list of harnesses. A project cannot declare Codex alone or both harnesses together.
 
 ## Details
 
 ### What
 
-Harness values for other providers, each requiring its own file and installing into its own
-layout, and AGENTS.md as the generic file; and, for `klarch transcript`, a reader of each other
-harness's session transcripts. The mechanism exists; what each value requires is open.
+Record the supported harnesses in the design. Decide what the checker requires and the installer
+writes for each combination, including how an agent gets the primer, the instructions of a
+Component, the skills and the agents. The design skill's fallback for a session without the
+Workflow tool reads the saved workflow's script to build the searchers' briefs. A Codex project
+that lacks that script needs a way to run the search too.
+
+Read each use of `goal@serves-one-kind-of-project` that assumes Claude Code alone, including
+`design@check@agents-table` and `design@transcript@transcript-reads-claude-code-alone`.
+Decide how the activities that read transcripts get those of Codex.
 
 ### Why it matters
 
-It extends `design@check@agents-table`, whose list holds one value, and a second harness's
-transcripts strain `design@transcript@transcript-reads-claude-code-alone`.
-`goal@serves-one-kind-of-project` asks every target project to run its agents
-under `claude`, and excludes a mode of the checker for another harness, so no target project needs
-this work while that ask stands. The entry keeps what a second harness would need.
+`goal@supported-agent-harnesses` requires each combination in one project.
+`goal@agents-get-a-complete-workflow` covers the activities an agent must be able to carry out
+under each harness.
 
-### Trigger
+### What would close it
 
-The owner changes the ask of `goal@serves-one-kind-of-project` that every target
-project's agents run under `claude`: that change is already deciding which harnesses
-knowledge-architect serves.
+A project can set up, check and use the complete workflow with Claude Code alone, Codex alone
+or both together. The checker and installer tests cover all three and the empty list, which
+keeps checker-only use possible.
