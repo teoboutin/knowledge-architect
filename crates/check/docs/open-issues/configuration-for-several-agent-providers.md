@@ -20,7 +20,17 @@ that lacks that script needs a way to run the search too.
 
 Read each use of `goal@serves-one-kind-of-project` that assumes Claude Code alone, including
 `design@check@agents-table` and `design@transcript@transcript-reads-claude-code-alone`.
-Decide how the activities that read transcripts get those of Codex.
+Give the transcript commands a common model and output with a reader for each harness.
+Compare the evidence each reader can recover against what
+`design@agent-skills@transcript-reviewer-agent` needs. Distinguish the owner's own words from
+injected text, preserve the order of findings and responses, and show where evidence is
+missing, cut or of uncertain origin.
+
+In particular, `agent@knowledge-architect-transcript-reviewer` asks for `transcript show`
+with `--full`, which prints retained texts whole, and omits `--tools`, which keeps tool calls
+and results. Decide how to check for a claim without evidence or an action the owner should
+have heard about. A tool request alone cannot show whether the action succeeded, and an
+assistant message in a log need not have been shown to the owner.
 
 ### Why it matters
 
