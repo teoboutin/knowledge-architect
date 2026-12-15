@@ -15,7 +15,6 @@
 | deferred | [Whether a manifest key declaring a Component internal, with a check refusing a changelog entry in it, is built for every project](a-manifest-key-could-declare-a-component-internal-and-refuse-its-changelog-entries.md) |
 | deferred | [A submodule is a project of its own, or nothing, and the tool has no model for either](a-submodule-is-a-project-of-its-own.md) |
 | deferred | [The citation regime could be offered by `check` over any pinned text](citation-regime-over-any-pinned-text.md) |
-| deferred | [The agent configuration serves one provider's harness](configuration-for-several-agent-providers.md) |
 | deferred | [A project cannot reference an entry of another project](cross-project-references.md) |
 | deferred | [A finding carries a fix, which `check --fix` applies, and no suggestion an editor or an agent could offer beside it](no-suggestion-is-carried-beside-a-fix.md) |
 | design | [The repair of a bare id names only the live entry, where the span names an entry the work removed](a-bare-id-repair-retargets-a-span-that-names-a-removed-entry.md) |
@@ -42,6 +41,7 @@
 | todo | [A level-two section of a plan's `README.md` that the fixed list does not name passes the check](a-plan-readme-s-level-two-section-outside-the-fixed-list-passes.md) |
 | todo | [A refusal of `check --fix` is a string, so a caller tells its kind and its paths by text](a-refusal-of-check-fix-is-text.md) |
 | todo | [An extension cannot see which register, anchor or entry a document belongs to](an-extension-cannot-see-which-register-a-document-belongs-to.md) |
+| todo | [The agent configuration serves one provider's harness](configuration-for-several-agent-providers.md) |
 | todo | [No check holds that a project's changelog crates declare one `repository`](no-check-holds-that-the-changelog-crates-share-one-repository.md) |
 | todo | [Texts that state what a relocation costs are read again once its bound is argued](texts-citing-the-relocation-goal-state-its-old-measure.md) |
 | todo | [The install's and the installed-file check's comparisons that misjudge a state, fixed on one branch](the-installer-s-comparisons-on-one-branch.md) |
