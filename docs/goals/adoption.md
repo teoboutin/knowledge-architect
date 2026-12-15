@@ -23,14 +23,14 @@ knowledge-architect's own repository is one. Every other goal that speaks of a p
 adopter, means a target project.
 
 knowledge-architect asks more of a target project than these conditions. Among what it asks, the
-project is a git repository, uses both the workflow and the checker, and its agents run under the
-`claude` harness. A project may use the checker without the workflow, at its own risk:
+project is a git repository, uses both the workflow and the checker, and its agents run under
+harnesses knowledge-architect supports. A project may use the checker without the workflow, at its own risk:
 knowledge-architect keeps that use possible and builds nothing else for it, other than what helps
 the project come to use the workflow, and what the next paragraph admits. A project that does not yet follow an ask is still a target
 project. knowledge-architect guarantees its working only as far as a project follows what
 knowledge-architect asks, and builds nothing only to serve a state that does not follow an ask,
 other than what helps a project follow what knowledge-architect asks, and what the next paragraph
-admits: not a mode of the checker for another harness.
+admits.
 
 What knowledge-architect provides for a target project may also be made usable outside a target
 project or where a project does not follow an ask, doing there what it does for a target project.
@@ -47,6 +47,12 @@ what knowledge-architect covers. That argument still counts for the economy of t
 for whether an instruction enters it, for the choice of knowledge-architect's owner to take in the
 generic part of a tool or a procedure, and for the order of known work, which is
 knowledge-architect's owner's.
+
+## A target project can use any combination of supported agent harnesses `##supported-agent-harnesses`
+
+knowledge-architect supports several agent harnesses. A target project can use the workflow
+under any one of them alone or under any combination of them in the same project.
+knowledge-architect keeps the workflow working under each harness it takes in.
 
 ## Every target project can adopt knowledge-architect, and a new one is served first `##every-target-project-can-adopt-it`
 
