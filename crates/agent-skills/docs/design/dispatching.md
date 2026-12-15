@@ -1,5 +1,33 @@
 # Agent skills design: Dispatching work
 
+## What the workflow assumes of the main session
+
+### The workflow is written for a frontier-tier model carrying the main session `##main-session-model`
+
+The owner expects a frontier-tier model to follow complex instructions through long tasks
+with few lapses and to miss a simple instruction, such as reading a named file before an
+edit, very rarely. This is an assumption about the intended reader. It gives no measured
+rate of success. A simple instruction can therefore carry a step without a reminder at
+each place that leads to it. Where real use shows that the step is missed, the assumption
+alone cannot answer why.
+
+A session can give a smaller model a part of the work it can carry. The main session
+remains responsible for checking what it uses. How a conclusion gets checked is
+`design@agent-skills@at-least-one-independent-verification`. The requirement on the model
+that discusses design with the owner is `design@agent-skills@frontier-tier-only`.
+
+### The workflow assumes routine tool calls can proceed without the owner approving each one `##routine-tool-permissions`
+
+The owner expects a project to entrust routine work to its agents or arrange permissions
+so that it can proceed without constant intervention. A session that needs a person at
+each edit or test run makes that person stay through the task, even where nothing calls
+for their judgement. That defeats the reduction in supervision that
+`goal@agents-work-without-drift` seeks.
+
+The assumption leaves the means to the project. A harness can ask before particular
+operations. Permission to run a command settles none of the decisions reserved to the
+owner by `goal@the-owner-decides`, including whether to take an irreversible action.
+
 ## Dispatching work
 
 ### A session carries its own work, and dispatches an agent where a step fixes the dispatch or where it judges that a piece runs better apart `##session-carries-its-own-work`
