@@ -14,7 +14,8 @@ Whatever the argument settles, the project's owner decides every action that can
 knowledge-architect's own owner decides each addition, tightening or removal of a
 condition of `goal@serves-one-kind-of-project` or of an ask that goal names, but not of the means a
 recorded decision gives that ask, and whether and when it takes in the generic part of a tool or a
-procedure. A push to the project's repository is not among the actions that
+procedure. Work to add support for an agent harness starts only when knowledge-architect's
+owner starts a session asking to add it. A push to the project's repository is not among the actions that
 cannot be undone the owner decides, whatever it holds and whoever it notifies; an action the push
 sets off stays the owner's to decide where it cannot be undone, beyond notifying what the push holds.
 
