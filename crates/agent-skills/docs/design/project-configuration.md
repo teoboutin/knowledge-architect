@@ -735,7 +735,7 @@ pointer that `design@agent-skills@restatement-size-test` keeps for a home that d
 session: the owner ranked a scoped file that holds no copy of information above the lookup its
 pointer costs a session, which no goal ranks. What a scoped `CLAUDE.md` holds besides is the row of
 the primer's knowledge table, and whether the workflow keeps recommending scoped files is
-`issue@check@a-home-for-developer-contracts-outside-agent-configuration`.
+`milestone@plans@supported-harnesses`.
 
 **Relies on:**
 

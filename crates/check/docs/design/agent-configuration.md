@@ -18,11 +18,8 @@ Under `claude`, the machine-local instruction file is kept out of every commit, 
 `design@check@local-file-ignored` and `design@check@local-file-committed-is-a-finding`.
 
 Under an empty list, the files of the installer's namespace are walked as the project's own
-documents, like any others. A harness for another provider would be a value added to the list,
-requiring its own file and its own layout, which
-`issue@check@configuration-for-several-agent-providers` records;
-`goal@serves-one-kind-of-project` asks every target project to run its agents
-under `claude`, and excludes a mode of the checker for another harness.
+documents, like any others. The first additional harness and the installation for a mixed project are scheduled in
+`milestone@plans@supported-harnesses` under `goal@supported-agent-harnesses`.
 
 The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
 as the doc of `PLANTED` in `path@testing@tests/checks_over_mocks.rs` says, so that none changes with the shipped set; and a project that uses

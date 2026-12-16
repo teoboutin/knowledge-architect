@@ -40,7 +40,7 @@ and `show` lists every one.
 The root CLAUDE.md alone is modelled, over modelling none now, which no goal ranks: the owner's
 ranking. A scoped CLAUDE.md is not modelled: the owner reported that the harness delivers a scoped
 CLAUDE.md unreliably, and what such a file holds is the subject of
-`issue@check@a-home-for-developer-contracts-outside-agent-configuration`.
+`milestone@plans@supported-harnesses`.
 
 ### Under the `claude` harness, a skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `##harness-entity-names`
 

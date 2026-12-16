@@ -1,0 +1,149 @@
+# Slice 5 — Keep Claude behaviour while separating transcript evidence
+
+Read `milestone@plans@supported-harnesses` first. Follow its “How the work is done”.
+
+## Builds
+
+1. Capture the existing Claude fixtures through the command binary, including list, search,
+   show, JSON, line bounds, branch filters and redaction. Split the transcript binary tests
+   by discovery, classification and output before adding cases. Keep shared builders in support.
+2. Extract a backend boundary around discovery and decoding in `path@transcript@src/reader.rs`.
+   Move Claude directory selection, chain reconstruction and labelling behind it. Keep
+   corpus relationships in a separate module. Preserve original session coordinates.
+3. In `path@transcript@src/command.rs` separate `root_filter` and `read_project` from `header`
+   and `print_entry`. Feed a single ordered stream to list, search and show. Retain one
+   redaction boundary for every string the redacted command emits, including errors.
+4. Compare the old and new results over the same fixtures, then expose the evidence needed
+   to distinguish an attempted action from a result. Document unavoidable differences before
+   enabling a second provider. Exercise the inventory tool against the adapter.
+
+## Claims
+
+- Compare decoded events and user-facing output for the Claude corpus before and after the
+  move. Relabel an injected summary as owner input to demonstrate the owner filter catches it.
+- Match bounds on the raw owner's message before redaction. Put a synthetic private path
+  in that message, an attached child, a header and a failure. Move the redaction step before
+  matching or omit one output site. The fixture must catch each defect.
+- The same chronological subset survives the split at a clear, a fork and a compaction.
+  Attach a child to the wrong parent and require a failure. A partial write or an unknown
+  event must yield a visible gap. Remove the warning to demonstrate the negative control.
+
+## Fixtures
+
+Keep the existing Claude mock histories. Include queued input, a question answer, a shell
+command, interruption, a dispatch with identical text to a later user message, a partial
+tool result, a fork and a nested report. Use invented private terms for redaction tests.
+Preserve existing CLI spelling and examples while only one reader is live.
+
+Split the tests in a move-only commit before changing fixtures. Keep cases spanning
+verbs together by behaviour. For `issue@transcript@a-persisted-tool-result-is-named-in-no-header`,
+warn for a selected session whose tool result is only a persisted preview. Redact the
+path on redacted output. Compare a preview with a complete result and a filtered session.
+
+## Audit subjects
+
+Read `path@transcript@src/reader.rs` from `transcript_dir` and `project_files` through `Label` and
+`Corpus`, `path@transcript@src/command.rs`, its redaction code, the CLI option mapping and
+tools/xtask's transcript inventory. Read the transcript reviewer, planning procedure
+and retrospective reporting instructions with the output open.
+
+## Fails alone on
+
+A Claude-only result changes with the adapter but no second backend present, or a displayed
+message loses its source coordinate.
+
+## Premises that expire
+
+There is one backend during the differential test. Keep that test runnable with the Claude
+backend selected after introducing Codex.
+
+## What is already decided
+
+Preserve `design@transcript@transcript-runs-whatever-the-declared-harness`,
+`design@transcript@show-bounds-by-the-owner-s-typed-text`,
+`design@transcript@transcript-format-tolerated-and-reported`,
+`design@transcript@from-and-to-match-the-raw-text` and `design@transcript@show-redacts-private-data`.
+Scope `design@transcript@transcript-session-split` and
+`design@transcript@subagent-file-attached-to-its-dispatcher` to their Claude evidence.
+Keep the existing Claude classification in `design@transcript@transcript-labels-in-code`.
+
+### Characterise the reader before changing it
+
+Compare the existing Claude results before changing any classification. Then test each
+intentional difference separately. A recognised noninteractive `claude -p` prompt has an
+unattributed origin. Keep it distinct from both an owner turn and an unknown event.
+For `--containing`, show linked fork and continuation handles without attributing inherited
+text to the later author. Count cuts only for selected sessions and fields in which the
+harness reports a cut. A command printing an identical marker is the negative control.
+
+### Decisions to check at harvest
+
+Revisit each premise below. Retain the rule wherever the reason still holds. Numbers name
+current citing files to check alongside the decision. A dash means no other literal citation
+in the scanned Markdown outside issue records and indexes. Repeat the lookup at execution.
+
+| Record | Change to assess | Sites |
+| --- | --- | --- |
+| `design@transcript@transcript-session-split` | Scope the measured split and compaction rules to Claude and establish Codex session boundaries separately. | 3, 4 |
+| `design@transcript@subagent-file-attached-to-its-dispatcher` | The common relationship model must extend the Claude file and dispatch metadata rule with Codex evidence and account for unattached children. | — |
+| `design@transcript@transcript-labels-in-code` | Adding Codex event mappings extends the ordered Claude mapping. Preserve field priority and prevent quotations from changing attribution. | 1, 3, 4, 5 |
+| `design@transcript@transcript-format-tolerated-and-reported` | Extend known event sets and omission reporting beyond Claude chain lines while keeping unknown values visible and nonfatal. | 2, 4, 5, 6 |
+| `design@transcript@cut-text-reported` | Visible omissions across harnesses require extending the Claude marker rule while retaining source locations and distinguishing cuts from reader gaps. | 4 |
+
+1. `path@agent-skills@docs/design/owner-and-intent.md`
+2. `path@agent-skills@docs/design/retrospective.md`
+3. `path@agent-skills@docs/design/reviews.md`
+4. `register@transcript@design`
+5. `register@transcript@rejected`
+6. `path@knowledge-architect@docs/principles/the-checker.md`
+
+## Decided design
+
+### Evidence behind the four changes to Claude output
+
+- `issue@transcript@a-claude-p-prompt-asks-for-a-finding-in-every-header`. The SDK
+  origin identifies a known input channel but cannot identify its caller. Display an
+  unattributed prompt without an unknown-format finding. Keep the warning for unknown
+  shapes. Review `design@transcript@transcript-labels-in-code` at the change.
+- `issue@transcript@list-containing-misses-a-fork-s-continuation`. A shared opening
+  message can lead to divergent outcomes. Show the related handles in both directions
+  where the derivation is known. Merging would hide which branch received a later
+  instruction. Keep the split and let the reader choose the continuation.
+- `issue@transcript@a-marker-a-command-prints-is-read-as-a-cut-by-the-harness`.
+  Arbitrary command output can quote the marker. Require evidence in the harness's
+  own truncation field or wrapper before asserting loss. Report ambiguous evidence
+  as uncertain.
+- `issue@transcript@the-header-names-the-cuts-of-sessions-a-filter-left-out`.
+  A warning about an excluded session cannot explain a gap in the selected material.
+  Compute cut notices after selection. Retain independent warnings about failures
+  that prevented selection itself. Rewrite `design@transcript@cut-text-reported`.
+
+
+### Evidence belongs to the event
+
+A session carries its harness, opaque source identity, project and branch evidence,
+parentage when known and ordered events. Each event carries a source coordinate, its
+content, provenance, completeness and any relation to a dispatch or call. Retain the
+native event identity where present. Keep the public view independent of provider storage.
+
+| Evidence | Common interpretation |
+| --- | --- |
+| Attributable user action | Owner input with its original subtype and words |
+| Generated response | Agent message, with visibility unknown unless established |
+| Agent invocation | Dispatch and child relation when supported |
+| Harness context, summaries and delivered reports | Injected material with kind |
+| Tool request or result | Tool event with direction, identity and outcome when known |
+| Unclassified, missing or cut material | Preserve the available text and report uncertainty |
+
+Owner filtering uses positive evidence. An unknown event never becomes approval. Absence of
+a result leaves the outcome unknown. A label shared with owner text in a provider's protocol
+does not by itself prove who wrote a message. Preserve the choice to include tools and the
+separate choice to expand text. The reviewer can inspect action evidence without putting it
+into the transcript committed with a plan.
+
+## Harvest
+
+Record `thread@supported-harnesses@transcript-model` in the transcript design. Split the
+common query contract from Claude storage rules. Update the crate purpose, inventory and
+redaction references where the extracts move. Preserve the rationale for transcript review
+under `design@agent-skills@transcript-reviewer-agent`.

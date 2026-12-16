@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-42 entries
+40 entries
 
 | kind | title |
 | --- | --- |
@@ -11,11 +11,9 @@
 | defect | [An extension's generated file names one repair whatever tree the run judges, so under `check --staged` it cannot name `index --staged`](an-extension-s-generated-file-names-one-repair-whatever-tree-is-judged.md) |
 | defect | [One changelog crate's unusable `Cargo.toml` also raises the findings of a project with fewer changelog crates](an-unread-changelog-cargo-toml-also-raises-findings-for-fewer-crates.md) |
 | defect | [The tests of `check`, `cli` and `testing` read the machine's git configuration, so a machine setting can fail a correct tree](the-tests-read-the-machine-s-git-configuration.md) |
-| deferred | [Developer contracts sit in scoped CLAUDE.md files, which reach agents unreliably and are not required without a harness](a-home-for-developer-contracts-outside-agent-configuration.md) |
 | deferred | [Whether a manifest key declaring a Component internal, with a check refusing a changelog entry in it, is built for every project](a-manifest-key-could-declare-a-component-internal-and-refuse-its-changelog-entries.md) |
 | deferred | [A submodule is a project of its own, or nothing, and the tool has no model for either](a-submodule-is-a-project-of-its-own.md) |
 | deferred | [The citation regime could be offered by `check` over any pinned text](citation-regime-over-any-pinned-text.md) |
-| deferred | [The agent configuration serves one provider's harness](configuration-for-several-agent-providers.md) |
 | deferred | [A project cannot reference an entry of another project](cross-project-references.md) |
 | deferred | [A finding carries a fix, which `check --fix` applies, and no suggestion an editor or an agent could offer beside it](no-suggestion-is-carried-beside-a-fix.md) |
 | design | [The repair of a bare id names only the live entry, where the span names an entry the work removed](a-bare-id-repair-retargets-a-span-that-names-a-removed-entry.md) |

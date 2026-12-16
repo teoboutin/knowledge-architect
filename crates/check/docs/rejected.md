@@ -152,7 +152,7 @@ declare its own set is checked against nothing, and CLAUDE.md is where a compone
 developer are routed, so requiring it guarantees them a home. It loses for the agent document alone:
 the declaration that removes it removes nothing else, so every other document is still compiled in
 and checked. Doubt remains on the second half of the argument, and
-`issue@check@a-home-for-developer-contracts-outside-agent-configuration` records it.
+`milestone@plans@supported-harnesses` records it.
 
 ### A struct literal of `Inputs` in each caller, accepting a break per new input `##inputs-struct-literal`
 

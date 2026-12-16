@@ -292,12 +292,10 @@ the script cites none. A file per axis stays available for reading guidance that
 The rival of one workflow auditing every axis at once lost: it audits all axes of the project at
 once and produces a single report, which is too large a scope.
 
-`goal@serves-one-kind-of-project` asks every target project's agents to run
-under `claude`, and a second provider waits for a change of that ask, per
-`issue@check@configuration-for-several-agent-providers`; the defeat of the rival below, a skill
-written for the Workflow tool alone, was argued before that ask, on its failing in every other
-harness, and is to be argued again, per `issue@agent-skills@heads-argued-from-another-harness`.
-A saved workflow is a mechanism of that harness, which every target project's agents run under: it
+`goal@supported-agent-harnesses` requires a way to audit without the Workflow tool.
+`milestone@plans@supported-harnesses` schedules that path under
+`issue@agent-skills@heads-argued-from-another-harness`.
+A saved workflow is a mechanism of Claude Code alone: it
 is particular to no target project, which `goal@every-target-project-can-adopt-it`
 excludes, and it is no instruction from outside what knowledge-architect provides and what the
 project adds, which `goal@agents-get-a-complete-workflow` excludes. The owner reported, a
