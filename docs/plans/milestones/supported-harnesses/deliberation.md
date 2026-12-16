@@ -85,6 +85,8 @@ Shape in Decided design of slice 2.
 ### Revisit startup text for specialised agents `##subagent-instructions`
 
 Owner proposal in L6. State — parked.
+L9 offered Claude’s omitClaudeMd setting as a candidate. It can remove user, project
+and local instructions together. Establish each role’s dependencies before trying it.
 Reviewers seldom change files. Reopen during the instruction economy pass with evidence that a specific startup rule is unnecessary for that role.
 
 See `argument@supported-harnesses@arg-6`.
@@ -109,7 +111,9 @@ Shape in Decided design of slice 7.
 ### Compare official history interfaces against real evidence `##transcript-access`
 
 Session proposal in L17. Owner response in L22. State — approved.
-The owner reports frequent schema changes in L15. The app-server and SDK are candidates. Neither has yet demonstrated the complete evidence required.
+The owner reports frequent schema changes in L15. The app-server and SDK are candidates.
+L21 argues for retaining the existing Claude reader during evaluation because it encodes
+prior findings and an SDK would add a runtime requirement to a Rust tool. Neither has yet demonstrated the complete evidence required.
 
 See `argument@supported-harnesses@arg-9`, `argument@supported-harnesses@arg-11`, `argument@supported-harnesses@arg-12`, `argument@supported-harnesses@arg-13`.
 Shape in Decided design of slice 6.
@@ -289,7 +293,9 @@ Shape in Decided design of slice 8.
 ### Keep bundling and the model together `##bundler-boundary`
 
 Session proposal in L43. Owner response in L44. State — approved at the L64 checkpoint.
-The earlier two-crate lead separates consumers of the same syntax. L44 accepts one internal crate and keeps project policy with the checker.
+The earlier two-crate lead separates consumers of the same syntax. In L44 the owner accepts one internal crate and the ownership policy.
+Keeping installation policy in the checker was the session’s proposal in L40. L43 left
+filesystem placement open. L64 approves the resulting plan.
 
 See `argument@supported-harnesses@arg-21`, `argument@supported-harnesses@arg-22`, `argument@supported-harnesses@arg-23`.
 Shape in Decided design of slice 1.
@@ -338,7 +344,7 @@ Transcript 1, L5. The session wrote “The primer exceeds it independently.”
 
 ### Scope must survive changes of membership `##arg-5`
 
-Transcript 1, L6. The owner wants each combination maintained and new members admitted on request.
+Transcript 1, L6. The owner wants each combination maintained and a new harness admitted only when the owner starts a session asking to add it, per `goal@the-owner-decides`.
 
 `thread@supported-harnesses@supported-harnesses`.
 
@@ -429,6 +435,9 @@ Transcript 1, L40. The session wrote “Representation, parsing, composition, as
 ### One authoring tree avoids later moves `##arg-20`
 
 Transcript 1, L41. The owner favours assembly even without comments, accepts the checker direction and wants reuse kept possible.
+At the time the owner reported being the only consumer and having no projects using
+.agents. That lowered the initial cost of mandatory assembly. It gives no installer
+permission to replace an occupied destination.
 
 `thread@supported-harnesses@common-instructions`, `thread@supported-harnesses@shared-agents`, `thread@supported-harnesses@generated-instructions`, `thread@supported-harnesses@skill-composition`, `thread@supported-harnesses@machine-local-instructions`, `thread@supported-harnesses@source-and-installation`, `thread@supported-harnesses@public-bundling-library`, `thread@supported-harnesses@project-owned-skills`, `thread@supported-harnesses@agent-composition`, `thread@supported-harnesses@source-provenance`.
 
