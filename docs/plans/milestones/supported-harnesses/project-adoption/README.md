@@ -5,12 +5,13 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 ## Builds
 
 1. Compare a dry in-memory installation plan against the existing Claude fixture. Separate
-   assembly from `install_into` in `check/src/agents.rs`. Keep path validation and writes
-   together in `check/src/commands/apply.rs`. Preserve staged checks and mixed-state refusal.
+   assembly from `install_into` in `path@check@src/agents.rs`. Keep path validation and writes
+   together in `path@check@src/commands/apply.rs`. Preserve staged checks and mixed-state refusal.
 2. Implement the ownership table and preflight the complete set of creates, replacements,
-   links and deletions. Compare bytes by the existing newline rule for text and exactly
-   for opaque assets. Detect aliases and case collisions on the destination platform.
-3. Share scaffold construction across `init` and `new_component` in `create/src/command.rs`.
+   links and deletions. Compare raw bytes for explicit installation. For text currency in
+   `check` and `check --fix` normalise CRLF to LF. For opaque assets always compare
+   raw bytes. Test the same CRLF-only difference through all three commands. Detect aliases and case collisions on the destination platform.
+3. Share scaffold construction across `init` and `new_component` in `path@create@src/command.rs`.
    Keep the CLI argument declarations in the existing command enum. Use the existing
    manifest list to select the outputs. A new project can edit that list and reinstall.
    Keep edits to unrelated manifest content and settings out of the installation.
@@ -56,9 +57,9 @@ definition. Exercise the actual installation on Linux, macOS and Windows.
 
 ## Audit subjects
 
-Read `model/src/manifest.rs` functions `resolve_agents` and `owned_path`,
-`check/src/agents.rs` functions `install_into` and `owned_on_disk`, the checker's agent
-findings, `create/src/command.rs`, the staged writer, Git listing, command help, setup
+Read `path@model@src/manifest.rs` functions `resolve_agents` and `owned_path`,
+`path@check@src/agents.rs` functions `install_into` and `owned_on_disk`, the checker's agent
+findings, `path@create@src/command.rs`, the staged writer, Git listing, command help, setup
 and the existing project-specific agent configuration. Review the project location and
 citation-free globs in `knowledge-architect.toml`, all README adoption instructions,
 the workflow tests, fixtures and package metadata.
@@ -112,7 +113,7 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@check@local-file-committed-is-a-finding` | Move the prohibition to the new path for every judged commit even after later removal. | 18 |
 | `design@check@installed-copies-read-at-the-level-entries` | Reporting once at source changes the installed-copy finding location. Preserve checks of matched historical copies. | 2, 13, 18, 25, 38, 41, 42, 43 |
 | `design@check@owned-namespace-check` | Generated roots, shared directories and project extensions replace prefix-only ownership. Protect unknown files before cleanup. | 2, 6, 10, 13, 18, 22, 30, 40, 64, 66 |
-| `design@check@installed-files-compared-by-bytes` | Compute expected bytes from project additions plus the pinned bundle for each selection. Preserve line ending normalization. | 3, 6, 10, 18, 23, 28, 41, 54, 55 |
+| `design@check@installed-files-compared-by-bytes` | Compute expected bytes from project additions plus the pinned bundle for each selection. Normalise text only for currency. Explicit installation compares bytes. | 3, 6, 10, 18, 23, 28, 41, 54, 55 |
 | `design@check@primer-import-line` | Generated instructions and Claude links displace a project-written import at the old location. | 11, 18, 27 |
 | `design@check@import-on-first-line` | Explicit loading replaces the first-line guarantee. Verify delivery in fresh contexts. | 5, 18, 64 |
 | `design@check@import-line-exact-bytes` | The generated read instruction replaces the exact import comparison and its repair. | 5 |
@@ -123,72 +124,72 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `principle@ask-by-reliance` | The Claude-only ask is obsolete. State required capabilities and any new ignore requirement where relied upon. Manual dispatch keeps native workflows optional. | 5, 8, 10, 12, 14, 15, 19, 32, 52, 58, 60, 61, 62, 65 |
 | `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | Moving reusable slots outside Git changes the stated example. Justify isolation there and resolve the unshipped namespace deletion conflict before adopting existing files. | 30, 31, 34, 36, 40, 45, 52, 56, 60, 61, 62 |
 
-1. .claude/agents/klarch-changelog-reviewer.md
+1. `path@agent-config@agents/klarch-changelog-reviewer.md`
 2. CLAUDE.md
-3. crates/agent-skills/README.md
-4. crates/agent-skills/content/agents/spec-first-reviewer.md
-5. crates/agent-skills/content/skills/setup/SKILL.md
-6. crates/agent-skills/docs/design/README.md
-7. crates/agent-skills/docs/design/design-skill-and-heads.md
-8. crates/agent-skills/docs/design/development.md
-9. crates/agent-skills/docs/design/how-installed-text-changes.md
-10. crates/agent-skills/docs/design/project-configuration.md
-11. crates/agent-skills/docs/design/retrospective.md
-12. crates/agent-skills/docs/design/reviews.md
-13. crates/agent-skills/docs/design/shipped-set.md
-14. crates/agent-skills/docs/design/what-earns-a-record.md
-15. crates/agent-skills/docs/design/where-a-session-works.md
-16. crates/cargo-reader/README.md
-17. crates/check/README.md
-18. crates/check/docs/design/agent-configuration.md
-19. crates/check/docs/design/changelogs.md
-20. crates/check/docs/design/entities-and-headings.md
-21. crates/check/docs/design/extensions-and-api.md
-22. crates/check/docs/design/generated-files-and-fixes.md
-23. crates/check/docs/design/git-and-the-walk.md
-24. crates/check/docs/design/prose.md
-25. crates/check/docs/design/reference-lints.md
-26. crates/check/docs/design/run-model.md
-27. crates/check/docs/rejected.md
-28. crates/cli/README.md
-29. crates/create/README.md
-30. crates/create/docs/design.md
-31. crates/create/docs/rejected.md
-32. crates/gates/docs/design.md
-33. crates/git/README.md
-34. crates/git/docs/design.md
-35. crates/history/README.md
-36. crates/history/docs/design.md
-37. crates/model/README.md
-38. crates/model/docs/design/agent-configuration.md
-39. crates/model/docs/design/anchors.md
-40. crates/model/docs/design/changelogs.md
-41. crates/model/docs/design/git-and-the-walk.md
-42. crates/model/docs/design/plan-documents.md
-43. crates/model/docs/design/reference-lints.md
-44. crates/model/docs/design/the-crate.md
-45. crates/mutate/docs/design.md
-46. crates/query/README.md
-47. crates/query/docs/design.md
-48. crates/testing/docs/design.md
-49. crates/transcript/README.md
-50. crates/transcript/docs/design.md
-51. crates/worktree-pool/README.md
-52. crates/worktree-pool/docs/design.md
-53. docs/design/build-and-tests.md
-54. docs/design/components.md
-55. docs/design/naming-and-packaging.md
-56. docs/design/reaching-main.md
-57. docs/design/run-phases.md
-58. docs/design/tools-and-workflow.md
-59. docs/design/versions-and-releases.md
-60. docs/plans/milestones/history-commands/README.md
-61. docs/plans/milestones/history-commands/deliberation.md
-62. docs/plans/milestones/history-commands/harvested/replay-and-gather/README.md
-63. docs/plans/milestones/history-commands/harvested/write-side-and-reword/README.md
-64. docs/principles/the-checker.md
-65. docs/principles/the-record-and-the-workflow.md
-66. docs/principles/the-tools.md
+3. `path@agent-skills@README.md`
+4. `path@agent-skills@content/agents/spec-first-reviewer.md`
+5. `path@agent-skills@content/skills/setup/SKILL.md`
+6. `register@agent-skills@design`
+7. `path@agent-skills@docs/design/design-skill-and-heads.md`
+8. `path@agent-skills@docs/design/development.md`
+9. `path@agent-skills@docs/design/how-installed-text-changes.md`
+10. `path@agent-skills@docs/design/project-configuration.md`
+11. `path@agent-skills@docs/design/retrospective.md`
+12. `path@agent-skills@docs/design/reviews.md`
+13. `path@agent-skills@docs/design/shipped-set.md`
+14. `path@agent-skills@docs/design/what-earns-a-record.md`
+15. `path@agent-skills@docs/design/where-a-session-works.md`
+16. `path@cargo-reader@README.md`
+17. `path@check@README.md`
+18. `path@check@docs/design/agent-configuration.md`
+19. `path@check@docs/design/changelogs.md`
+20. `path@check@docs/design/entities-and-headings.md`
+21. `path@check@docs/design/extensions-and-api.md`
+22. `path@check@docs/design/generated-files-and-fixes.md`
+23. `path@check@docs/design/git-and-the-walk.md`
+24. `path@check@docs/design/prose.md`
+25. `path@check@docs/design/reference-lints.md`
+26. `path@check@docs/design/run-model.md`
+27. `register@check@rejected`
+28. `path@cli@README.md`
+29. `path@create@README.md`
+30. `register@create@design`
+31. `register@create@rejected`
+32. `register@gates@design`
+33. `path@git@README.md`
+34. `register@git@design`
+35. `path@history@README.md`
+36. `register@history@design`
+37. `path@model@README.md`
+38. `path@model@docs/design/agent-configuration.md`
+39. `path@model@docs/design/anchors.md`
+40. `path@model@docs/design/changelogs.md`
+41. `path@model@docs/design/git-and-the-walk.md`
+42. `path@model@docs/design/plan-documents.md`
+43. `path@model@docs/design/reference-lints.md`
+44. `path@model@docs/design/the-crate.md`
+45. `register@mutate@design`
+46. `path@query@README.md`
+47. `register@query@design`
+48. `register@testing@design`
+49. `path@transcript@README.md`
+50. `register@transcript@design`
+51. `path@worktree-pool@README.md`
+52. `register@worktree-pool@design`
+53. `path@knowledge-architect@docs/design/build-and-tests.md`
+54. `path@knowledge-architect@docs/design/components.md`
+55. `path@knowledge-architect@docs/design/naming-and-packaging.md`
+56. `path@knowledge-architect@docs/design/reaching-main.md`
+57. `path@knowledge-architect@docs/design/run-phases.md`
+58. `path@knowledge-architect@docs/design/tools-and-workflow.md`
+59. `path@knowledge-architect@docs/design/versions-and-releases.md`
+60. `milestone@plans@history-commands` (README.md)
+61. `milestone@plans@history-commands` (deliberation.md)
+62. `milestone@plans@history-commands` (harvested/replay-and-gather/README.md)
+63. `milestone@plans@history-commands` (harvested/write-side-and-reword/README.md)
+64. `path@knowledge-architect@docs/principles/the-checker.md`
+65. `path@knowledge-architect@docs/principles/the-record-and-the-workflow.md`
+66. `path@knowledge-architect@docs/principles/the-tools.md`
 
 ## Decided design
 

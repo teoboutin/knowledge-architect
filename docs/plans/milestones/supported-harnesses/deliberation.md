@@ -15,7 +15,7 @@ Owner proposal in L1. Owner response in L10. State — approved.
 Q1 in L6 requires every subset and continuing support. G1 approved the three goals in L10. Adding another harness changes membership without reopening project scope.
 
 See `argument@supported-harnesses@arg-1`, `argument@supported-harnesses@arg-5`, `argument@supported-harnesses@arg-8`.
-Shape in Decided design of the milestone.
+Shape in What the work is and Mapping tables in the milestone.
 
 ### Use AGENTS.md at the root `##common-instructions`
 
@@ -43,7 +43,7 @@ Owner proposal in L1. Owner response in L41. State — approved at the L64 check
 L5 found a directory link cannot turn Claude Markdown into Codex TOML. Both forms must receive the same assembled brief.
 
 See `argument@supported-harnesses@arg-1`, `argument@supported-harnesses@arg-3`, `argument@supported-harnesses@arg-18`, `argument@supported-harnesses@arg-19`, `argument@supported-harnesses@arg-20`.
-Shape in Decided design of slice 7.
+Shape in Builds step 2 of slice 7.
 
 ### Keep shared procedures available without native workflows `##harness-workflows`
 
@@ -122,6 +122,9 @@ Shape in Decided design of slice 6.
 
 Session proposal in L17. Owner response in L22. State — approved.
 L18 endorses backend separation. Different storage and parentage conventions must feed the same evidence checks. Keep the existing Claude reader as a control.
+The conformance review distinguished four deliberate behaviour changes from the initial
+extraction. Slice 5 gives the reasons for separating known prompts from unknown events,
+linking divergent continuations and limiting cut warnings to verified, selected evidence.
 
 See `argument@supported-harnesses@arg-11`, `argument@supported-harnesses@arg-12`, `argument@supported-harnesses@arg-13`.
 Shape in Decided design of slice 5.
@@ -148,7 +151,7 @@ Owner proposal in L29. Owner response in L33. State — approved.
 Rare lapses on simple instructions are an expectation without a measured rate. Keep a single explicit read unless use defeats it.
 
 See `argument@supported-harnesses@arg-14`, `argument@supported-harnesses@arg-15`.
-Shape in Decided design of the milestone.
+Shape in What is already decided in the milestone.
 
 ### Allow routine tools to work autonomously `##routine-tool-permissions`
 
@@ -156,7 +159,7 @@ Owner proposal in L29. Owner response in L33. State — approved.
 Per-edit intervention consumes the owner's attention. The assumption leaves permission policy and irreversible decisions with the owner.
 
 See `argument@supported-harnesses@arg-14`, `argument@supported-harnesses@arg-15`.
-Shape in Decided design of slice 4.
+Shape in What is already decided in the milestone and Placement and coexistence in slice 4.
 
 ### Keep independent verification `##delegated-verification`
 
@@ -164,7 +167,7 @@ Session proposal in L32. Owner response in L33. State — approved.
 Q2 confirms the main session may rely on a separate verifier. Personal re-verification of every result is not required.
 
 See `argument@supported-harnesses@arg-14`, `argument@supported-harnesses@arg-15`.
-Shape in Decided design of the milestone.
+Shape in What is already decided in the milestone.
 
 ### Use one ignored pool in the principal checkout `##worktree-location`
 
@@ -220,7 +223,7 @@ Session proposal in L37. Owner response in L38. State — approved.
 The primer is particular to this workflow. The shared discovery path is for skills and agents.
 
 See `argument@supported-harnesses@arg-17`, `argument@supported-harnesses@arg-18`.
-Shape in Decided design of slice 7.
+Shape in the ownership table in slice 8.
 
 ### Installer creates links and checker verifies them `##symlink-management`
 
@@ -280,7 +283,7 @@ Session proposal in L40. Owner response in L41. State — approved at the L64 ch
 One fragment can reach several files. Repeated diagnostics on generated copies obscure the single repair.
 
 See `argument@supported-harnesses@arg-19`, `argument@supported-harnesses@arg-20`.
-Shape in Decided design of slice 2.
+Shape in Builds step 2 of slice 2.
 
 ### Define every managed destination `##generated-ownership`
 
@@ -306,7 +309,7 @@ Session proposal in L45. Owner response in L46. State — approved at the L64 ch
 The adopter invokes klarch and depends on syntax and effects. The owner's clarification changes no implementation requirement.
 
 See `argument@supported-harnesses@arg-22`, `argument@supported-harnesses@arg-23`, `argument@supported-harnesses@arg-24`, `argument@supported-harnesses@arg-25`.
-Shape in Decided design of slice 8.
+Shape in Harvest of slice 8 and What is already decided in slice 2.
 
 ### Read each tree's own installed definitions `##historical-agent-configuration`
 

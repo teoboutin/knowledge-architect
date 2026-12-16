@@ -5,11 +5,11 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 ## Builds
 
 1. Give the scanner the path, file kind and bytes of each input. Compare its old-layout
-   projection with `Model::build` in `model/src/model.rs` and `commit_tree` in
-   `check/src/commands/history/tree.rs`. Keep the existing entity vocabulary and check phases.
-2. Separate harness selection in `model/src/manifest.rs` from version validation. Separate
-   harness definitions in `model/src/entity.rs` from register lookup and required instruction
-   paths in `model/src/tree.rs` from plan layout. Keep one interpretation of the manifest.
+   projection with `Model::build` in `path@model@src/model.rs` and `commit_tree` in
+   `path@check@src/commands/history/tree.rs`. Keep the existing entity vocabulary and check phases.
+2. Separate harness selection in `path@model@src/manifest.rs` from version validation. Separate
+   harness definitions in `path@model@src/entity.rs` from register lookup and required instruction
+   paths in `path@model@src/tree.rs` from plan layout. Keep one interpretation of the manifest.
 3. Add the new layout as an explicit input to the scanner's fixtures. Construct the logical
    entities from canonical installed Markdown alone. Resolve source findings using the origin
    map of slice two. Preserve checked references in the author's comments and distinguish
@@ -21,7 +21,7 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 ## Claims
 
 - Extend `a_branch_that_renames_an_installed_section_passes_commits_on_every_commit` in
-  `testing/tests/check_outcome/commits_trees.rs`. Rename a project extension's section,
+  `path@testing@tests/check_outcome/commits_trees.rs`. Rename a project extension's section,
   change the selected harnesses and repair the citation in the same commit. Both trees pass.
   Undo just the citation repair in a third tree. Only that tree fails. Replacing the earlier
   blobs with the tip's copies must fail the positive case.
@@ -33,7 +33,7 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 
 ## Fixtures
 
-Keep the existing skipped-namespace test in `testing/tests/check_outcome/installed.rs`.
+Keep the existing skipped-namespace test in `path@testing@tests/check_outcome/installed.rs`.
 Use a tracked link with a relative target and a worktree where the same path is a regular
 file. Supply each snapshot directly. Include a missing installed file with a valid source
 so the currency check names the missing copy independently of resolution.
@@ -67,7 +67,7 @@ addressable by path. Update model fixtures and the checker reference help in tha
 
 ### Before editing resolution
 
-Move the inline reference fixtures out of check/src/check/references.rs. Exercise the
+Move the inline reference fixtures out of `path@check@src/check/references.rs`. Exercise the
 directory-to-link transition using the index mode and commit blobs while the working tree
 holds the opposite layout. A stale citation in an ordinary document must fail. A commit
 message can resolve against either tree and would mask this error. A repair for a removed
@@ -99,30 +99,30 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@model@links-are-no-documents` | Allowing managed Claude links changes the phase-two refusal. Verify their mode and target separately without reading them as documents. | — |
 | `design@model@section-homes-carry-slugs` | The canonical root and supported selections change section homes. Preserve level-two slug checks at editable sources. | 1, 5, 11, 14 |
 
-1. crates/agent-skills/content/skills/agent-configuration/SKILL.md
-2. crates/agent-skills/docs/design/documents-point.md
-3. crates/agent-skills/docs/design/shipped-set.md
-4. crates/check/README.md
-5. crates/check/docs/design/agent-configuration.md
-6. crates/check/docs/design/commit-messages.md
-7. crates/check/docs/design/extensions-and-api.md
-8. crates/check/docs/design/reference-lints.md
-9. crates/check/docs/design/registers.md
-10. crates/check/docs/design/run-model.md
-11. crates/model/docs/design/agent-configuration.md
-12. crates/model/docs/design/anchors.md
-13. crates/model/docs/design/changelogs.md
-14. crates/model/docs/design/entities-and-headings.md
-15. crates/model/docs/design/git-and-the-walk.md
-16. crates/model/docs/design/paths-and-links.md
-17. crates/model/docs/design/reference-lints.md
-18. crates/model/docs/design/registers.md
-19. crates/query/docs/design.md
-20. crates/transcript/docs/design.md
-21. docs/design/naming-and-packaging.md
-22. docs/design/run-phases.md
-23. docs/design/versions-and-releases.md
-24. docs/principles/the-checker.md
+1. `path@agent-skills@content/skills/agent-configuration/SKILL.md`
+2. `path@agent-skills@docs/design/documents-point.md`
+3. `path@agent-skills@docs/design/shipped-set.md`
+4. `path@check@README.md`
+5. `path@check@docs/design/agent-configuration.md`
+6. `path@check@docs/design/commit-messages.md`
+7. `path@check@docs/design/extensions-and-api.md`
+8. `path@check@docs/design/reference-lints.md`
+9. `path@check@docs/design/registers.md`
+10. `path@check@docs/design/run-model.md`
+11. `path@model@docs/design/agent-configuration.md`
+12. `path@model@docs/design/anchors.md`
+13. `path@model@docs/design/changelogs.md`
+14. `path@model@docs/design/entities-and-headings.md`
+15. `path@model@docs/design/git-and-the-walk.md`
+16. `path@model@docs/design/paths-and-links.md`
+17. `path@model@docs/design/reference-lints.md`
+18. `path@model@docs/design/registers.md`
+19. `register@query@design`
+20. `register@transcript@design`
+21. `path@knowledge-architect@docs/design/naming-and-packaging.md`
+22. `path@knowledge-architect@docs/design/run-phases.md`
+23. `path@knowledge-architect@docs/design/versions-and-releases.md`
+24. `path@knowledge-architect@docs/principles/the-checker.md`
 
 ## Decided design
 

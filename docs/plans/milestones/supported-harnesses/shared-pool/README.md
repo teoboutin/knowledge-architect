@@ -4,11 +4,11 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 
 ## Builds
 
-1. Separate path resolution in `worktree-pool/src/pool.rs` from lease parsing and agent
+1. Separate path resolution in `path@worktree-pool@src/pool.rs` from lease parsing and agent
    argument validation. Keep one path policy. Test the existing locations through this
    seam before switching. Put principal-worktree discovery behind the Git library.
 2. Require the anchored ignore rule for `/.knowledge-architect/worktrees/` before creating
-   working files there. Have `write_ignore_rules` in `create/src/command.rs` supply it.
+   working files there. Have `write_ignore_rules` in `path@create@src/command.rs` supply it.
    Update this repository, setup, the project check and the mock projects in the activation
    commit. Where a caller has no project manifest, check the destination before allocation.
 3. Switch creation and lookup together. Preserve lease exclusion across versions. Discover
@@ -46,8 +46,8 @@ for duplicate discoveries with the dispatcher still in its original directory.
 ## Audit subjects
 
 Read `Pool::open`, `Pool::worktrees`, `Pool::features`, `feature_path` and `feature_worktree`
-in `worktree-pool/src/feature.rs` for the latter two, the take, release and prune paths,
-`git/src/worktree.rs` and `git/src/listing.rs`. Check the ignore tests, the review skill's
+in `path@worktree-pool@src/feature.rs` for the latter two, the take, release and prune paths,
+`path@git@src/worktree.rs` and `path@git@src/listing.rs`. Check the ignore tests, the review skill's
 scratch instructions and use of old paths in history discovery.
 
 ## Fails alone on
@@ -99,19 +99,19 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@knowledge-architect@pool-component` | An ignored location in the main checkout replaces the common directory for working files. Revisit the stated purpose for slots and feature trees. | 5, 8, 12 |
 | `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | Moving the pool to the main checkout invalidates the stated location. Retain native spelling for absolute output. | 11, 12, 13 |
 
-1. crates/agent-skills/content/PRIMER.md
-2. crates/agent-skills/content/skills/review/SKILL.md
-3. crates/agent-skills/docs/design/reviews.md
-4. crates/agent-skills/docs/design/where-a-session-works.md
-5. crates/history/docs/design.md
-6. crates/mutate/docs/rejected.md
-7. crates/transcript/docs/design.md
-8. crates/worktree-pool/docs/design.md
-9. crates/worktree-pool/docs/rejected.md
-10. docs/design/components.md
-11. docs/plans/milestones/history-commands/deliberation.md
-12. docs/plans/milestones/history-commands/harvested/write-side-and-reword/README.md
-13. docs/principles/the-tools.md
+1. `path@agent-skills@content/PRIMER.md`
+2. `path@agent-skills@content/skills/review/SKILL.md`
+3. `path@agent-skills@docs/design/reviews.md`
+4. `path@agent-skills@docs/design/where-a-session-works.md`
+5. `register@history@design`
+6. `register@mutate@rejected`
+7. `register@transcript@design`
+8. `register@worktree-pool@design`
+9. `register@worktree-pool@rejected`
+10. `path@knowledge-architect@docs/design/components.md`
+11. `milestone@plans@history-commands` (deliberation.md)
+12. `milestone@plans@history-commands` (harvested/write-side-and-reword/README.md)
+13. `path@knowledge-architect@docs/principles/the-tools.md`
 
 ## Decided design
 

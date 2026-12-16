@@ -113,29 +113,29 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@agent-skills@project-text-restates-no-installed-instruction` | Project instructions now have installed renderings and project fragments so revisit the assumption that all project copies are manual. | 3, 5, 15 |
 
 1. CLAUDE.md
-2. crates/agent-skills/CLAUDE.md
-3. crates/agent-skills/content/PRIMER.md
-4. crates/agent-skills/content/agents/agent-text-reviewer.md
-5. crates/agent-skills/content/skills/agent-configuration/SKILL.md
-6. crates/agent-skills/content/skills/development/SKILL.md
-7. crates/agent-skills/content/skills/retrospective-intake/SKILL.md
-8. crates/agent-skills/content/skills/retrospective/SKILL.md
-9. crates/agent-skills/docs/design/audit-method.md
-10. crates/agent-skills/docs/design/audit-workflow-axis.md
-11. crates/agent-skills/docs/design/components.md
-12. crates/agent-skills/docs/design/design-skill-and-heads.md
-13. crates/agent-skills/docs/design/dispatching.md
-14. crates/agent-skills/docs/design/plan-documents.md
-15. crates/agent-skills/docs/design/project-configuration.md
-16. crates/agent-skills/docs/design/record-search.md
-17. crates/agent-skills/docs/design/retrospective.md
-18. crates/agent-skills/docs/design/reviews.md
-19. crates/agent-skills/docs/design/what-earns-a-record.md
-20. crates/agent-skills/docs/design/where-a-session-works.md
-21. crates/agent-skills/docs/rejected.md
-22. crates/agent-skills/fragments/record-search-steps.md
-23. crates/check/docs/design/agent-configuration.md
-24. docs/principles/the-checker.md
+2. `path@agent-skills@CLAUDE.md`
+3. `path@agent-skills@content/PRIMER.md`
+4. `path@agent-skills@content/agents/agent-text-reviewer.md`
+5. `path@agent-skills@content/skills/agent-configuration/SKILL.md`
+6. `path@agent-skills@content/skills/development/SKILL.md`
+7. `path@agent-skills@content/skills/retrospective-intake/SKILL.md`
+8. `path@agent-skills@content/skills/retrospective/SKILL.md`
+9. `path@agent-skills@docs/design/audit-method.md`
+10. `path@agent-skills@docs/design/audit-workflow-axis.md`
+11. `path@agent-skills@docs/design/components.md`
+12. `path@agent-skills@docs/design/design-skill-and-heads.md`
+13. `path@agent-skills@docs/design/dispatching.md`
+14. `path@agent-skills@docs/design/plan-documents.md`
+15. `path@agent-skills@docs/design/project-configuration.md`
+16. `path@agent-skills@docs/design/record-search.md`
+17. `path@agent-skills@docs/design/retrospective.md`
+18. `path@agent-skills@docs/design/reviews.md`
+19. `path@agent-skills@docs/design/what-earns-a-record.md`
+20. `path@agent-skills@docs/design/where-a-session-works.md`
+21. `register@agent-skills@rejected`
+22. `path@agent-skills@fragments/record-search-steps.md`
+23. `path@check@docs/design/agent-configuration.md`
+24. `path@knowledge-architect@docs/principles/the-checker.md`
 
 ## Decided design
 
@@ -163,7 +163,7 @@ in the migration review. Check callers and citations in code as well as document
 | Fixture usage | Keep in the fixture or helper documentation | When Sandbox must stage a changed fixture |
 
 For the gates example, `design@gates@test-gate-runs-every-binary` explains which tests
-run. The module comment in tools/xtask/tests/gates_bin.rs already explains the recursion
+run. The module comment in `path@xtask@tests/gates_bin.rs` already explains the recursion
 and points back to the scoped file. Remove that dependency. Verify a search for a new
 gate test finds the constraint before assuming a comment alone covers new files.
 Repeat for full and bounded work using the same pre-selection search. Use actual records
@@ -178,6 +178,24 @@ Qualify `design@agent-skills@search-runs-a-saved-workflow` and
 `design@agent-skills@search-workflow-ships-installed`. Install the script for Claude and
 use it when available and authorised. The shared manual route keeps the session’s worklist
 commands, seed review, identical briefs, report checks and retries without the script.
+
+### One audit protocol with two ways to run it
+
+Revisit the respect verdicts for `design@agent-skills@one-run-pass`,
+`design@agent-skills@run-counts-computed-by-the-workflow` and
+`design@agent-skills@application-judge-in-workflow` alongside the general audit rule.
+The script used to be the one home of the steps. Reading it by hand cannot serve a
+project that never installs it. Give the ordered steps and brief templates one shared
+source. Generate the manual instructions and the Claude workflow from it. Compare each
+stage's inputs, delivered brief and required result on the same recorded pass.
+
+Keep one preflight, one coordinated pass and one report. On the manual route the
+coordinator handles intermediate returns without substituting its own judgement for a
+verifier's. Run the application judgement separately with the same independent judge,
+diff and evidence. Keep application with the session. Compute counts from structured
+returns mechanically on both paths. Give the manual path a shared counting command
+and compare it with the script's totals, including an empty category and a retry.
+An agent counting by reading has previously returned wrong subtotals.
 
 ### Dispatch and verification
 

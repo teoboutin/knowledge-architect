@@ -70,15 +70,15 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@agent-skills@content-mirrors-the-install-layout` | Per-project assembly and multiple outputs break the build's final install-path mapping. Retain exhaustive source discovery and rejection of unmapped files. | 1, 9 |
 | `design@agent-skills@overlay-by-separate-skills` | Project additions to installed bodies, triggers and briefs widen the separate skill overlay. | 2, 3, 4, 5, 6, 7, 8 |
 
-1. crates/agent-skills/CLAUDE.md
-2. crates/agent-skills/README.md
-3. crates/agent-skills/content/skills/retrospective/SKILL.md
-4. crates/agent-skills/docs/design/development.md
-5. crates/agent-skills/docs/design/project-configuration.md
-6. crates/agent-skills/docs/design/retrospective.md
-7. crates/check/docs/design/agent-configuration.md
-8. crates/check/docs/design/generated-files-and-fixes.md
-9. crates/model/docs/design/agent-configuration.md
+1. `path@agent-skills@CLAUDE.md`
+2. `path@agent-skills@README.md`
+3. `path@agent-skills@content/skills/retrospective/SKILL.md`
+4. `path@agent-skills@docs/design/development.md`
+5. `path@agent-skills@docs/design/project-configuration.md`
+6. `path@agent-skills@docs/design/retrospective.md`
+7. `path@check@docs/design/agent-configuration.md`
+8. `path@check@docs/design/generated-files-and-fixes.md`
+9. `path@model@docs/design/agent-configuration.md`
 
 ## Decided design
 

@@ -5,8 +5,10 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 ## Builds
 
 1. Capture the existing bundle with a test that enumerates `FILES` and `SNIPPETS` by path,
-   renders a custom command and compares each result with the same revision's source view
-   and installed fixture. Keep an external baseline from the parent revision for byte comparison.
+   renders a custom command and captures the source view separately. Compare each path
+   and form byte for byte with that same form from the parent using identical inputs.
+   Keep the source comments and inclusion markers in the source baseline. Compare installed
+   bytes with the installed fixture after command substitution and comment removal.
    Record the existing build cost with the same toolchain and a clean target directory.
 2. Introduce `planned@knowledge-architect@crates/agent-skills-model/` as a workspace crate.
    Add its manifest, Component documents, tests, package metadata and release ordering.
@@ -39,9 +41,9 @@ fixture to catch substitution at the wrong phase.
 
 ## Audit subjects
 
-Read `agent-skills/build.rs` functions `main`, `install_path` and `substitute`,
-`agent-skills/src/render.rs` functions `shipped_text` and `source_view`, `agent-skills/src/lib.rs`
-and tools/xtask/src/skill.rs. Inspect the package include lists, publication order,
+Read `path@agent-skills@build.rs` functions `main`, `install_path` and `substitute`,
+`path@agent-skills@src/render.rs` functions `shipped_text` and `source_view`, `path@agent-skills@src/lib.rs`
+and `path@xtask@src/skill.rs`. Inspect the package include lists, publication order,
 workspace release tooling and the consumers of `FILES` and `SNIPPETS`.
 
 ## Fails alone on
@@ -67,13 +69,13 @@ and the root Component table at the move.
 
 Before this slice, handle `issue@knowledge-architect@the-sites-a-new-published-crate-joins-are-listed-in-no-text`
 on its own branch. Put the checklist in the project's development skill so the next
-crate author has one inventory. Before the first edit to testing/tests/binary.rs, split
+crate author has one inventory. Before the first edit to `path@testing@tests/binary.rs`, split
 by command in a move-only commit with shared support. Include directory counts and
 foreign builds alongside the clean build in the subsequent crate inventory checks. Trace the
 workspace members, version, package include and repository metadata, seed documents and
-root instructions. Check `linked` in cli/src/main.rs, the clean build in testing/tests/binary.rs,
-the package inventory in testing/tests/package_include.rs and both verification and publication
-order in .github/workflows/release.yml. Update comments that enumerate the graph. Exercise
+root instructions. Check `linked` in `path@cli@src/main.rs`, the clean build in `path@testing@tests/binary.rs`,
+the package inventory in `path@testing@tests/package_include.rs` and both verification and publication
+order in `path@knowledge-architect@.github/workflows/release.yml`. Update comments that enumerate the graph. Exercise
 packaging from the published inputs before relying on a workspace build.
 
 ### Decisions to check at harvest
@@ -89,15 +91,15 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@knowledge-architect@xtask-crate` | Using the shared source parser changes the maintenance tool dependency and file inclusion list. Check transcript inventory imports after the reader split. | 8 |
 | `design@knowledge-architect@internals-included-not-exported` | The source view can call the parser needed by model and the build directly. Revisit the render file include and preserve private inventory access without maintenance-only exports. | 7 |
 
-1. crates/check/docs/design/changelogs.md
-2. crates/check/docs/design/run-model.md
-3. crates/model/CLAUDE.md
-4. crates/model/docs/design/changelogs.md
-5. crates/model/docs/design/the-crate.md
-6. crates/query/docs/design.md
-7. docs/design/components.md
-8. docs/design/naming-and-packaging.md
-9. docs/design/versions-and-releases.md
+1. `path@check@docs/design/changelogs.md`
+2. `path@check@docs/design/run-model.md`
+3. `path@model@CLAUDE.md`
+4. `path@model@docs/design/changelogs.md`
+5. `path@model@docs/design/the-crate.md`
+6. `register@query@design`
+7. `path@knowledge-architect@docs/design/components.md`
+8. `path@knowledge-architect@docs/design/naming-and-packaging.md`
+9. `path@knowledge-architect@docs/design/versions-and-releases.md`
 
 ## Decided design
 

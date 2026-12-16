@@ -44,7 +44,7 @@ deleted Windows checkout path. Preserve uncertainty when no branch can be establ
 
 ## Audit subjects
 
-Read the common evidence contract, `transcript/src/command.rs` functions `list`, `show`,
+Read the common evidence contract, `path@transcript@src/command.rs` functions `list`, `show`,
 `search` and `root_filter` and the transcript CLI arguments. Check the current protocol at
 https://learn.chatgpt.com/docs/app-server and the generated definitions for thread listing,
 turns, items and child links. Confirm the filters include the relevant child sources and
@@ -81,7 +81,7 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@transcript@branch-sessions-by-git-branch-or-worktree` | Multiple pool locations and differing branch evidence widen the single caller-supplied feature path and Claude field rule for both verbs. | 1 |
 | `design@transcript@transcript-directory-resolution` | Codex adds another store and project evidence. Include main and linked checkout histories across the pool move. | 1 |
 
-1. crates/transcript/docs/design.md
+1. `register@transcript@design`
 
 ## Decided design
 

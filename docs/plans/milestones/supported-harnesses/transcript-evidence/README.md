@@ -7,10 +7,10 @@ Read `milestone@plans@supported-harnesses` first. Follow its “How the work is 
 1. Capture the existing Claude fixtures through the command binary, including list, search,
    show, JSON, line bounds, branch filters and redaction. Split the transcript binary tests
    by discovery, classification and output before adding cases. Keep shared builders in support.
-2. Extract a backend boundary around discovery and decoding in `transcript/src/reader.rs`.
+2. Extract a backend boundary around discovery and decoding in `path@transcript@src/reader.rs`.
    Move Claude directory selection, chain reconstruction and labelling behind it. Keep
    corpus relationships in a separate module. Preserve original session coordinates.
-3. In `transcript/src/command.rs` separate `root_filter` and `read_project` from `header`
+3. In `path@transcript@src/command.rs` separate `root_filter` and `read_project` from `header`
    and `print_entry`. Feed a single ordered stream to list, search and show. Retain one
    redaction boundary for every string the redacted command emits, including errors.
 4. Compare the old and new results over the same fixtures, then expose the evidence needed
@@ -42,8 +42,8 @@ path on redacted output. Compare a preview with a complete result and a filtered
 
 ## Audit subjects
 
-Read `transcript/src/reader.rs` from `transcript_dir` and `project_files` through `Label` and
-`Corpus`, `transcript/src/command.rs`, its redaction code, the CLI option mapping and
+Read `path@transcript@src/reader.rs` from `transcript_dir` and `project_files` through `Label` and
+`Corpus`, `path@transcript@src/command.rs`, its redaction code, the CLI option mapping and
 tools/xtask's transcript inventory. Read the transcript reviewer, planning procedure
 and retrospective reporting instructions with the output open.
 
@@ -90,14 +90,34 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@transcript@transcript-format-tolerated-and-reported` | Extend known event sets and omission reporting beyond Claude chain lines while keeping unknown values visible and nonfatal. | 2, 4, 5, 6 |
 | `design@transcript@cut-text-reported` | Visible omissions across harnesses require extending the Claude marker rule while retaining source locations and distinguishing cuts from reader gaps. | 4 |
 
-1. crates/agent-skills/docs/design/owner-and-intent.md
-2. crates/agent-skills/docs/design/retrospective.md
-3. crates/agent-skills/docs/design/reviews.md
-4. crates/transcript/docs/design.md
-5. crates/transcript/docs/rejected.md
-6. docs/principles/the-checker.md
+1. `path@agent-skills@docs/design/owner-and-intent.md`
+2. `path@agent-skills@docs/design/retrospective.md`
+3. `path@agent-skills@docs/design/reviews.md`
+4. `register@transcript@design`
+5. `register@transcript@rejected`
+6. `path@knowledge-architect@docs/principles/the-checker.md`
 
 ## Decided design
+
+### Evidence behind the four changes to Claude output
+
+- `issue@transcript@a-claude-p-prompt-asks-for-a-finding-in-every-header`. The SDK
+  origin identifies a known input channel but cannot identify its caller. Display an
+  unattributed prompt without an unknown-format finding. Keep the warning for unknown
+  shapes. Review `design@transcript@transcript-labels-in-code` at the change.
+- `issue@transcript@list-containing-misses-a-fork-s-continuation`. A shared opening
+  message can lead to divergent outcomes. Show the related handles in both directions
+  where the derivation is known. Merging would hide which branch received a later
+  instruction. Keep the split and let the reader choose the continuation.
+- `issue@transcript@a-marker-a-command-prints-is-read-as-a-cut-by-the-harness`.
+  Arbitrary command output can quote the marker. Require evidence in the harness's
+  own truncation field or wrapper before asserting loss. Report ambiguous evidence
+  as uncertain.
+- `issue@transcript@the-header-names-the-cuts-of-sessions-a-filter-left-out`.
+  A warning about an excluded session cannot explain a gap in the selected material.
+  Compute cut notices after selection. Retain independent warnings about failures
+  that prevented selection itself. Rewrite `design@transcript@cut-text-reported`.
+
 
 ### Evidence belongs to the event
 

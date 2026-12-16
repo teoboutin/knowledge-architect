@@ -13,6 +13,11 @@ or rewrite. Names used below are defined here or exist in the project. Follow
 `skill@knowledge-architect-plan-execution@working-a-slice` where the owner's word is pending.
 The milestone leaves under `skill@knowledge-architect-plan-execution@plan-document-leaves`.
 
+The commit “[plans, check, worktree-pool] One project can use Claude Code, Codex or both”
+closes the issues on configuring several providers, housing developer contracts, creating
+projects in scratch and worktrees under protected Git metadata. Its parent holds the
+original observations.
+
 ## How the work is done
 
 Read `skill@knowledge-architect-plan-execution@working-a-slice` whole before each slice.
@@ -35,8 +40,6 @@ readers and direct probes for harness mechanics. Keep private sessions out of fi
 - The principal checkout is the main worktree of a clone. Its linked worktrees share the pool.
 - A backend reads one harness's history. An event records an occurrence and its provenance.
 - The bundle is the versioned content that `agent-skills` embeds for the binary.
-- In the slice specs, paths starting with `crates/` or `tools/` are relative to the repository root.
-  A path beginning with a crate directory name alone is relative to `crates/`.
 
 ## What the work is
 
@@ -46,9 +49,9 @@ The first supported harnesses are Claude Code and Codex. The owner initiates add
 addition preserves every existing combination. Only completed support enters the list in the
 root design home. Subsequent additions change that list.
 
-Today `resolve_agents` in `model/src/manifest.rs` admits Claude alone or no harness.
-`install_into` in `check/src/agents.rs` works with a bundle of installed paths. The project
-extends it with separate skills. `read_project` in `transcript/src/command.rs` consumes
+Today `resolve_agents` in `path@model@src/manifest.rs` admits Claude alone or no harness.
+`install_into` in `path@check@src/agents.rs` works with a bundle of installed paths. The project
+extends it with separate skills. `read_project` in `path@transcript@src/command.rs` consumes
 Claude history. The slices below separate what a project writes from how a harness receives it,
 then demonstrate support across installation, execution and evidence.
 
@@ -173,6 +176,7 @@ The search record predates this proposal. Its scoped-file verdict is reconsidere
 | Manifest | Shared installation | Claude integration | Codex integration |
 | --- | --- | --- | --- |
 | Table absent | Yes | Yes | No |
+| Table present without harness | Invalid, even with a link option | No writes | No writes |
 | Empty list | No | No | No |
 | Claude alone | Yes | Yes | No |
 | Codex alone | Yes | No | Yes |
@@ -245,7 +249,11 @@ maps the discussion threads to the relevant slices.
 
 ## Later consequences
 
+`issue@agent-skills@recovering-context-after-compaction` carries live recovery.
+Before reducing startup text, establish which rules each role relies on.
+
 A future harness must demonstrate every activity on its own and in combination with each
 supported subset. Reopen public library commitments when an external bundler needs them.
-A future economy pass can consolidate repeated instructions once it shows that each reader
-still receives the rule at the time it applies.
+`issue@agent-skills@instruction-economy-across-the-installed-suite` carries wording,
+duplication and inlining. `issue@agent-skills@startup-instructions-by-role` carries the
+separate question of when each role needs the instructions.
