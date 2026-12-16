@@ -120,8 +120,7 @@ a snippet keeps its `%%` lines and its placeholders, and every snippet but the C
 written into a new project by `klarch init --rust`, per `design@create@init-writes-no-ci-workflow`.
 A harness hook delivering
 pointed sections was defeated on its making the shipped workflow depend on a hook one harness runs,
-which an environment of another harness lacks; since `goal@serves-one-kind-of-project` asks every
-target project's agents to run under the `claude` harness, that defeat is to be argued again, per
+which another supported harness may lack. Reassess delivery under `goal@supported-agent-harnesses`, per
 `issue@agent-skills@heads-argued-from-another-harness`.
 
 **Relies on:**

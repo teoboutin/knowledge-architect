@@ -51,7 +51,8 @@ What ties them to this project now:
   breaks both includes;
 - the install lives in `check`, and its public API is the command's entry, `commands::install_agent_skills`, and what `create` calls of it, `shipped`, `install_into`, `Installed` and `IMPORT_LINE`.
 
-The owner has not designed the split. What it must decide includes: whether a consuming project
+`milestone@plans@supported-harnesses` schedules the internal model and assembly passes.
+This issue retains the separate question of distribution by another binary. What it must decide includes: whether a consuming project
 calls the passes from its own `build.rs`, and how the prefix, the layout and the substitutions
 become parameters. Which crate holds the passes and the install, and that the checker keeps its
 check of the installed copies, are leads of the Component split, below.
