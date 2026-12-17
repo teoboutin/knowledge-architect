@@ -8,7 +8,7 @@ use super::format::{
 };
 use super::inputs::{output_dir, read_work, work_load};
 use super::scope::{scope, Record, Scope, ScopeAsked};
-use super::Asked;
+use super::{PreparedSearch, SearchRequest};
 use crate::graph::{self, Graph, Role};
 use crate::model::slashed;
 use crate::output::outln;
@@ -32,13 +32,49 @@ pub(super) const ENTRIES_FILE: &str = "entries.md";
 /// git refuses, and a file of the work it cannot read or whose path holds a line break.
 pub(super) fn write(
     manifest: &Manifest,
-    asked: &Asked,
+    dir: &Path,
+    asked: &SearchRequest,
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
-    let Asked {
-        dir,
+    let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
+    crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (dir, root) = output_dir(manifest, dir)?;
+
+    let prepared = assemble(manifest, &root, &model, asked)?;
+    let files = prepared.files;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?;
+    for (rel, text) in &files {
+        let path = dir.join(rel);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+
+    for line in prepared.summary {
+        outln!("{line}");
+    }
+    outln!(
+        "{} agents in {}; run `{} worklist --verify {}` on their reports",
+        prepared.agents,
+        dir.display(),
+        manifest.command(),
+        dir.display()
+    );
+    Ok(ExitCode::SUCCESS)
+}
+
+/// The programmatic route and file command share selection, packing and rendering.
+pub(super) fn assemble(
+    manifest: &Manifest,
+    root: &Path,
+    model: &crate::Model,
+    asked: &SearchRequest,
+) -> Result<PreparedSearch, String> {
+    let SearchRequest {
         bound,
-        named,
+        seeds: named,
         pull_ins: pulled,
         planned,
         components: named_components,
@@ -47,14 +83,10 @@ pub(super) fn write(
         since,
         seeds_from,
     } = *asked;
-    let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    crate::model::foundation::complete_working_tree(manifest, &model)?;
-    let (dir, root) = output_dir(manifest, dir)?;
-
-    let record = Record::of(manifest, &model);
+    let record = Record::of(manifest, model);
     let search = scope(
         manifest,
-        &root,
+        root,
         &record,
         &ScopeAsked {
             seeds: named,
@@ -98,7 +130,8 @@ pub(super) fn write(
     // Each file of the work is read and refused in the order given, a file given twice included,
     // and known by the real path `absolute` gives an existing file; what the work weighs, and the
     // bound it leaves, is `work_load`'s.
-    let (work_paths, work_words, bound_left) = work_load(&read_work(work)?, bound);
+    let sources = read_work(work)?;
+    let (work_paths, work_words, bound_left) = work_load(&sources, bound);
 
     let plan = graph::plan(&mut graph, bound_left);
     let agent_groups: Vec<Vec<usize>> = plan.agents.iter().map(|a| a.groups.clone()).collect();
@@ -125,7 +158,7 @@ pub(super) fn write(
     };
     files.push((
         PathBuf::from(SHOWN_FILE),
-        snapshot(&graph, &record.anchors, &model, &searched),
+        snapshot(&graph, &record.anchors, model, &searched),
     ));
     files.push((
         PathBuf::from(WORK_FILE),
@@ -139,21 +172,12 @@ pub(super) fn write(
         ),
     ));
 
-    std::fs::create_dir_all(&dir)
-        .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?;
-    for (rel, text) in &files {
-        let path = dir.join(rel);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
-        }
-        std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
-    }
-
+    let mut summary = Vec::new();
     if !work_paths.is_empty() {
-        outln!("the work holds {work_words} words, which leaves {bound_left} of the {bound}-word bound");
+        summary.push(format!("the work holds {work_words} words, which leaves {bound_left} of the {bound}-word bound"));
     }
     for line in scope.summary(whole) {
-        outln!("{line}");
+        summary.push(line);
     }
     if since.is_some() {
         let noun = if changed.len() == 1 {
@@ -161,11 +185,11 @@ pub(super) fn write(
         } else {
             "entries"
         };
-        outln!(
+        summary.push(format!(
             "{} {noun} changed since the commit \"{}\", marked `{CHANGED_MARK}`",
             changed.len(),
             since_subject.as_deref().unwrap_or_default()
-        );
+        ));
     }
     for (n, agent) in plan.agents.iter().enumerate() {
         // Each item carries the load it was packed by, a search unit packed whole or one group of
@@ -176,24 +200,23 @@ pub(super) fn write(
             .iter()
             .map(|(name, load)| format!("{name} ({load} words)"))
             .collect();
-        outln!(
+        summary.push(format!(
             "agent-{}  {} words  {}",
             n + 1,
             graph.load(&agent.groups),
             names.join("; ")
-        );
+        ));
     }
     for line in notices(whole, &graph, &plan.above, bound_left) {
-        outln!("{line}");
+        summary.push(line);
     }
-    outln!(
-        "{} agents in {}; run `{} worklist --verify {}` on their reports",
-        plan.agents.len(),
-        dir.display(),
-        manifest.command(),
-        dir.display()
-    );
-    Ok(ExitCode::SUCCESS)
+    Ok(PreparedSearch {
+        titles: super::titles::listing(whole, scope),
+        work: sources,
+        files,
+        summary,
+        agents: plan.agents.len(),
+    })
 }
 
 /// The notices of a run whose whole record is `whole`, whose selection is `graph`, and whose groups

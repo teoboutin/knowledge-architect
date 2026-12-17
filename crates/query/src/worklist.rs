@@ -7,7 +7,7 @@
 //! are read by the searcher, the session that runs the search and `--verify`, and are
 //! internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 //!
-//! **Five modules, one per part that changes apart, and the two smaller modes beside them.**
+//! The reports module preserves every checked row for programmatic use.
 //! `write` is the `--out` writer, `judge` the `--verify` and `--check` judge, `format` what
 //! both read, `inputs` the refusals of the paths a writing mode is given, and `scope` the seeds and
 //! the selection they give, which `--out` and `--titles` share; `titles`
@@ -216,10 +216,10 @@ pub fn worklist(
             seeds_from,
         } => write(
             manifest,
-            &Asked {
-                dir,
+            dir,
+            &SearchRequest {
                 bound: *bound,
-                named: seeds,
+                seeds,
                 pull_ins,
                 planned,
                 components,
@@ -254,20 +254,60 @@ pub fn worklist(
     }
 }
 
-/// What `WorklistMode::Write` asks, borrowed: one argument of `write`, whose ten fields, with the
-/// manifest and the checker beside them, would make twelve arguments, beyond the seven clippy's
-/// `too_many_arguments` admits, which the clippy gate refuses.
-struct Asked<'a> {
-    dir: &'a Path,
-    bound: usize,
-    named: &'a [String],
-    pull_ins: &'a [String],
-    planned: &'a [PathBuf],
-    components: &'a [String],
-    work: &'a [PathBuf],
-    subjects: &'a [String],
-    since: Option<&'a str>,
-    seeds_from: Option<&'a Path>,
+/// Inputs to selection and partitioning, independent of any output directory.
+#[derive(Clone, Debug)]
+pub struct SearchRequest<'a> {
+    /// Word bound per assignment, including the files of the work.
+    pub bound: usize,
+    /// Explicit seeds, expanded by the same rules as the worklist command.
+    pub seeds: &'a [String],
+    /// Additional entries to read without their neighbours.
+    pub pull_ins: &'a [String],
+    /// Files to change or create.
+    pub planned: &'a [PathBuf],
+    /// Additional affected components.
+    pub components: &'a [String],
+    /// Original work and discussion evidence.
+    pub work: &'a [PathBuf],
+    /// Validated subject ids.
+    pub subjects: &'a [String],
+    /// Mark entries changed since this revision.
+    pub since: Option<&'a str>,
+    /// Plan document supplying audit seeds.
+    pub seeds_from: Option<&'a Path>,
+}
+
+/// Materials from one selection, before writes or worker calls.
+#[derive(Debug)]
+pub struct PreparedSearch {
+    /// Title listing against the exact selection being considered.
+    pub titles: String,
+    /// Text used to compute the word bound, with original absolute paths.
+    pub work: Vec<(PathBuf, String)>,
+    /// Original assignment, work and snapshot texts, entries and report templates.
+    pub files: Vec<(PathBuf, String)>,
+    /// Scope, loads and notices in command order.
+    pub summary: Vec<String>,
+    /// Number of assigned partitions.
+    pub agents: usize,
+}
+
+impl SearchRequest<'_> {
+    /// Prepare a configured project without printing or writing any files.
+    ///
+    /// # Errors
+    ///
+    /// Incomplete model, invalid inputs or missing source.
+    pub fn prepare(
+        &self,
+        manifest: &Manifest,
+        checker: &[&Path],
+    ) -> Result<PreparedSearch, String> {
+        let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
+        crate::model::foundation::complete_working_tree(manifest, &model)?;
+        let root = manifest.root().canonicalize().map_err(|e| e.to_string())?;
+        write::assemble(manifest, &root, &model, self)
+    }
 }
 
 #[cfg(test)]

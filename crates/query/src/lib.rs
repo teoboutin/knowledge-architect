@@ -70,7 +70,10 @@ pub use changelog::{changelog, ChangelogRequest, VersionRange};
 pub use id::id;
 pub use rows::{issues, tripwires, IssuesFilter, TripwiresFilter};
 pub use show::show;
-pub use worklist::{worklist, CheckedSearch, CheckedVerdict, SearchSnapshot, WorklistMode};
+pub use worklist::{
+    worklist, CheckedSearch, CheckedVerdict, PreparedSearch, SearchRequest, SearchSnapshot,
+    WorklistMode,
+};
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.
