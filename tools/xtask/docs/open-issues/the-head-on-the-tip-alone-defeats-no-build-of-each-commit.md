@@ -16,7 +16,7 @@ accepts a cost, and no goal and no ranking stands behind the acceptance.
 
 The instance is the one head, found by the design-record audit that read it for the port of the gates
 to Windows and macOS, which changed its command alone. Two failures of
-`skill@knowledge-architect-decision-recording@head-shape`:
+the head rules in recording guidance:
 
 - **The nearest rival.** "nothing compiles or tests a commit before the tip: the suite takes minutes per
   run" argues against running the suite on each commit of `origin/main..HEAD`. A build of each commit,

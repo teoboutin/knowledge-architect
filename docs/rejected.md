@@ -126,7 +126,7 @@ samples, and so did the Linux job. That head chooses the CI wait above the local
 ranks; the measurements and the workflow that took them are in the message of the commit
 "[knowledge-architect, agent-skills] The workspace's crates stay at opt-level 0 in the dev profile,
 for the CI run their optimised build lengthens". Each release re-takes both, per
-`skill@klarch-release@release-branch`.
+`path@agent-config@release.md`.
 
 ### The dependencies at opt-level 2 in the dev profile `##dependencies-at-opt-level-2`
 

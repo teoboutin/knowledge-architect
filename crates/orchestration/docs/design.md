@@ -102,8 +102,6 @@ Keep the original materials available by digest within the selected Work.
 A changed selection invalidates derived evidence even if the caller
 later restores the old files.
 
-Keep the ceiling from
-`design@agent-skills@failing-report-goes-back-to-its-searcher`.
 Allow a second repair only after explicit direction. A third rejected
 report stops the search with the diagnostics. In a live run an independent
 worker found the missing bound in the earlier transition table. A worker
@@ -179,7 +177,7 @@ Select one full axis on a committed tree. Inventory the corpus, then
 identify exclusions individually with reasons. An audit needs no branch
 changes. A review of the same head cannot stand in for one. Keep the
 record groupings, shared calibration, independent verifiers and cross-check
-of `design@agent-skills@audit-method`. The workflow audit instead applies
+of audit guidance. The workflow audit instead applies
 complementary lenses to the complete corpus. Preserve adversarial checks,
 independent clustering and review of repairs. Keep the prerequisites of
 each assignment explicit so a missing, blocked or superseded assessment
@@ -188,10 +186,6 @@ cannot disappear into a summary.
 A pass ends at main-session judgement. A worker cannot settle its own
 findings. Review the committed application separately, including removed
 tripwires. An application check alone gives no new full-corpus assessment.
-
-**Relies on:**
-
-- `design@agent-skills@audit-method`
 
 ### Preserve the difference between a report and a judgement `##verification-pass`
 

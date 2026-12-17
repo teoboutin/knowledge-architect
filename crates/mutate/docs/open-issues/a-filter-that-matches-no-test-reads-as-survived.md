@@ -7,14 +7,14 @@ kind: defect
 
 `cargo x mutate` runs a command and reads its exit code alone. A test filter that names no test, by
 a wrong module path, runs nothing and exits 0, so the baseline passes and the mutated run reads as
-`SURVIVED`: a false record that a test does not discriminate. The development skill warns of it;
+`SURVIVED`: a false record that a test does not discriminate. The development guidance warns of it;
 two sessions read the warning and met it.
 
 ## Details
 
 ### What
 
-- The development skill, in its source `path@agent-skills@content/skills/development/SKILL.md`:
+- The development guidance, in its source the legacy content/skills/development/SKILL.md source:
   "**The command names the test under check by its module path, with `-- --exact` after it.** A
   filter that matches no test runs nothing, cargo exits 0, and the mutation reads as `SURVIVED`".
 - `run_hand_mutation` in `path@mutate@src/run.rs` runs the baseline, then the mutated command,
@@ -57,7 +57,7 @@ The second closes both false verdicts with one change, so the choice is weighed 
 ### Why it matters
 
 A false `SURVIVED` records a test as not discriminating when it never ran, a false record of a
-test's evidence, against `design@agent-skills@test-economy` and
+test's evidence, against development guidance and
 `goal@the-workflow-leads-to-better-code`; a session that believes it adds a test or a claim for a
 gap that does not exist.
 

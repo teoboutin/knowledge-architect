@@ -77,7 +77,7 @@ pub(super) fn id_lint(
         Observation::BareName(id) => in_goals_home(id, IdForm::Bare),
         Observation::PlainWord(id) => in_goals_home(id, IdForm::Plain),
         // Beside a backticked reference to an issue entry, a token is the pointer no checked form
-        // expresses, which `design@agent-skills@plain-text-exceptions` lets a writer put in
+        // expresses, which `design@methodology@plain-text-exceptions` lets a writer put in
         // plain text beside the issue that records the gap.
         Observation::UnquotedReference {
             token,

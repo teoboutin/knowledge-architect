@@ -52,7 +52,7 @@ Respect `principle@the-record-lives-in-the-repository`. The execution trial vari
 
 ## Decided design
 
-Store structured operational facts in SQLite under ignored `path@knowledge-architect@.knowledge-architect/state/`. Write
+Store structured operational facts in SQLite under ignored `path@agent-config@state/`. Write
 large immutable artifacts separately before publishing their references. Detect missing or
 changed bytes. Record schema version and migrate transactionally. Never hold a transaction over
 a worker call. Reconcile uncertain effects by inspecting external evidence or asking for

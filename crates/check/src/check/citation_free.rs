@@ -52,8 +52,7 @@ const PLAIN_WORD_RENAME: &str = "; where the word is meant as an ordinary term, 
 /// The repair of a span the level `entries` refuses, and of every other finding whose repair
 /// elsewhere names a form of the project's entries or anchors.
 const ENTRIES_REPAIR: &str = "rewrite the sentence in words, naming what it points at with no \
-     reference, or cite only what every installing project holds: a skill, an agent or a section \
-     of the primer, a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` \
+     reference, or cite only shared forms: a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` \
      or `plans`, `register@goal` or `register@principle`; where the sentence illustrates a form, \
      write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed";
 
@@ -156,8 +155,8 @@ impl LevelRefusal {
 
 /// Why the level `entries` refuses a span, or `None` where it admits it.
 ///
-/// **It admits what every installing project holds**: a harness kind but `instructions`, since
-/// the shipped set defines every skill, agent and section of the primer; a `path` or a `register`
+/// Only historical projects can use harness kinds other than `instructions`.
+/// The shared forms include a `path` or a `register`
 /// reference under a reserved anchor, `*` and `plans` naming what each project carries and
 /// `elsewhere` nothing of the project; and `register@goal` and `register@principle`, the root's
 /// homes of the registers only the root carries. **It refuses what names this project**: an entry of any register, a plan

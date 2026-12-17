@@ -643,7 +643,7 @@ open obligations even when a subject view omits a verdict.
 
 ## `worklist`
 
-The work list of a record search, for the record searcher the workflow installs, over the
+The work list of a record search, for independent searchers, over the
 **selection** of the record that the search's seeds give:
 
 - the seeds, every entry that cites a seed and every entry a seed cites, one hop in both
@@ -979,7 +979,7 @@ root. `check --fix` leaves `.gitignore` alone. Where a project occupies a subdir
 both the project and the principal checkout need the line. The pool verifies the
 destination even when no project manifest is present.
 
-New working directories live under `path@knowledge-architect@.knowledge-architect/worktrees/` in the principal
+New working directories live under `path@agent-config@worktrees/` in the principal
 checkout. Detached slots live in `slots/`, scratch directories in `scratch/` and feature
 worktrees in `features/`. Slot state and take records stay under `klarch/` in Git's
 common directory. Use the paths the command prints. An existing worktree can still

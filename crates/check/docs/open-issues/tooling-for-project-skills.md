@@ -5,47 +5,30 @@ kind: todo
 
 ## Summary
 
-A project's agent skills are prose files in its agent configuration. The checker reads each as a
-skill entity, per `design@model@harness-kinds`: its name against the id grammar, per
-`design@model@unusable-harness-name-is-a-finding`, and against its frontmatter `name`, per
-`design@model@harness-entity-names`, and its level-two headings against the section rule. It
-reads nothing else of their structure: the project's prefix and their description fields.
+Project skills and agents are ordinary project files under
+`design@model@harness-kinds`. Reassess the case for structure checks
+before taking on any harness-specific obligations.
 
 ## Details
 
 ### What
 
-Checks over the rest of the structure of a project's own skills and agents: the prefix and the
-description field. Long term; the shape is open. Skills and agents are entities, so the checks read the
-entity table rather than guess from paths.
-
-The direction for the prefix, which the owner reported when the bare-name lint's reliance on it was
-ruled: a check that a project's skill names follow the `<project-name>` prefix rule, possibly with
-the prefix declared in the manifest apart from the project's name, so that a project with a long
-name can shorten it. This repository needs that, since its own skills take the prefix `klarch-`, not
-its name, per `instructions@repository-skills`. A prefix declared in the manifest would also reach
-`design@agent-skills@project-name-prefix`, which names the prefix after the project. Open for that
-check's design session:
-
-- the field's name, its table, and its default when a manifest leaves it out, which decides
-  whether every existing manifest must gain the field;
-- the changelog entries it owes: one in the changelog of the crate `model` for the field, and one
-  in that of the crate `check` for the check;
-- whether a project's own agents and saved workflows follow the same rule: the direction the owner
-  reported names skill names, and `design@agent-skills@project-name-prefix` names skills, agents and
-  saved workflows.
+The owner proposed checking project skill prefixes. A manifest could
+allow a short prefix, as this repository used klarch- for its local skills.
+The installed convention also asked for MUST and a triggering symptom
+at the start of descriptions. Consider names, defaults for absent fields,
+whether the convention extends to agents and saved workflows, and whether
+any model and check changes need migration entries.
 
 ### Why it matters
 
-The installed workflow asks a project to name its skills with its own prefix, per
-`design@agent-skills@project-name-prefix`, and to begin each skill's description with MUST and its
-symptom, per `design@agent-skills@no-routing-table`, since that description is how the skill reaches
-a session. A skill that breaks either is found by review or not at all. The lints on ids,
-`design@check@backticked-bare-id` and `design@check@plain-word-lint`, rest on the prefix too: a
-project skill named like a hyphenated term, such as `follow-up`, makes every use of that term a
-finding, and the prefix is what keeps a project's names apart from such terms.
+A description can determine whether a session discovers a project skill.
+The historical bare-id check also benefited from prefixes because it
+treated ordinary hyphenated terms matching a skill as pointers.
+That reason does not transfer to a tree with the shared introduction.
 
 ### What would close it
 
-Checks shipped in the checker over the rest of a project's own skills' and agents' structure: the
-project's prefix and the description field.
+Decide whether the remaining discovery problem calls for a project
+check. Implement any checks adopted or record why this stays with
+projects and their harnesses.

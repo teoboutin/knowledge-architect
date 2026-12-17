@@ -21,4 +21,4 @@ It stands against `design@model@ignored-targets-are-not-asserted`, whose argumen
 
 ### What would close it
 
-The same verdict in both trees, with a test that runs the check over each, or the head narrowed to what git can answer, under the design skill.
+The same verdict in both trees, with a test that runs the check over each, or the head narrowed to what git can answer, under design guidance.

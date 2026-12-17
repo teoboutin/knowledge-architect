@@ -31,7 +31,7 @@ command's shape is decided: a new command, a `--citing <ref>` filter repeated on
 `tripwires`, or several references accepted by `--guarding`.
 
 The first work list is every text citing an entry whose head changed. The closing steps of
-`skill@knowledge-architect-decision-recording@before-you-finish` run `show` on each head a change
+recording guidance run `show` on each head a change
 edits and read every text that cites it, since "an edit that keeps the slug dangles no reference,
 so no check reports a citing text it made false". In the owner-authority milestone, two routing
 reviews found a citing sentence made false that way, the reference still resolving. That list is
@@ -41,7 +41,7 @@ tripwire entries, and its set of references comes from the range. The retrospect
 one command serves both lists.
 
 A further instance of the first list: C1 of the retrospective of the session that planned the
-Component split, 2026-11-02. `skill@knowledge-architect-planning` asks, for each decision the work
+Component split, 2026-11-02. Planning guidance asks, for each decision the work
 reverses or rewrites, every text that `show` lists as referencing it; the session ran `show` on 19
 heads in a shell loop and grouped the files by hand.
 
@@ -63,7 +63,7 @@ it. Analysed at the intake of 2026-10-24.
 ### Why it matters
 
 `goal@records-reach-their-reader` has a session changing an item able to list what to read again, and
-`primer@verify-before-relying` has a session read two listings: for
+`design@methodology@at-least-one-independent-verification` has a session read two listings: for
 any item, every text that references it, and everything outstanding and every piece of evidence that would flip a decision. For a change that touches several decisions, the tool
 computes the second list one entry at a time and by file and line, and the agent turns that into
 entries. That costs one call per entry and a hand mapping, and a mapping done by hand can drop an

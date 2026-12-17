@@ -5,8 +5,8 @@ kind: design
 
 ## Summary
 
-The planning skill prescribes a plain `#<id>` to name a plan item from outside its plan, and the
-design skill's discussion uses the same form. No check reads that form, plain or in backticks.
+Planning guidance prescribes a plain `#<id>` to name a plan item from outside its plan, and the
+design guidance's discussion uses the same form. No check reads that form, plain or in backticks.
 So a `#<id>` is never checked: inside a plan document, where the checked item form exists, it
 leaves the item "referenced by nothing"; outside, a wrong slug passes every gate, and a name that
 should follow a thread to the head its harvest writes goes stale silently.
@@ -41,7 +41,7 @@ Instances seen, in four retrospectives of two projects:
 
 The forms and checks as they stand:
 
-- `skill@knowledge-architect-planning@plans-layout`: "From anywhere else, a commit message and a
+- planning guidance: "From anywhere else, a commit message and a
   design head included, the plan is cited whole, and an item is named in plain text with a hash
   sign". `principle@plain-text-is-no-repair` admits it.
 - Inside its plan, an item is cited by its checked form, `<kind>@<plan>@<id>`, per
@@ -49,8 +49,8 @@ The forms and checks as they stand:
 - A backticked `#<id>` is read by no lint, whatever it names, per
   `design@check@hash-slug-span-read-by-no-lint`. A plain one is not read either: the lints on ids
   read no word with a hash sign before it, per `design@check@plain-word-lint`.
-- The design skill now says the plan document cites its own items by their checked form. One
-  plain `#<thread>` inside a plan document is prescribed: `skill@knowledge-architect-decision-recording@head-shape` states the pair
+- The design guidance now says the plan document cites its own items by their checked form. One
+  plain `#<thread>` inside a plan document is prescribed: recording guidance states the pair
   `#<thread> → <entry slug>` in the plan document's harvest row, so a check of the inside case
   admits that pair.
 

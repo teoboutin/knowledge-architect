@@ -14,7 +14,7 @@ history was not already linear.
 
 ### The merge waits for the latest run of the required workflow on the head to succeed, not for the exit code of `gh pr checks` `##the-merge-waits-for-a-successful-run-on-the-head`
 
-The merge predicate of `instructions@git-workflow` checks that GitHub's head of the pull request is
+The merge predicate of `path@agent-config@guide.md` checks that GitHub's head of the pull request is
 the session's `HEAD`, and reads, in `gh pr view --json statusCheckRollup`, the check named `check`
 of the workflow `path@knowledge-architect@.github/workflows/ci.yml` on that head, the context the
 ruleset requires, whose conclusion must be `SUCCESS`. GitHub's required status checks read the
@@ -187,7 +187,7 @@ a scheduled run fails, its runner time being free in a public repository.
 activity types, `opened`, `synchronize` and `reopened`, per `path@knowledge-architect@docs/grounding/github-actions.md`, and hold no
 condition on the draft flag. A
 branch's pull request is opened once the branch is rebased and its review's repairs are pushed, per
-`instructions@git-workflow`, so a run judges the work as it reaches main, never a state in the middle
+`path@agent-config@guide.md`, so a run judges the work as it reaches main, never a state in the middle
 of the work, whose verdict has little value and is one more thing an agent watches. A pull request
 opened as a draft is checked like any other. A session runs every gate of
 `design@xtask@gates-list-primary-home` before the merge, `cargo --locked x gates --merge-ready`, so what CI
@@ -212,7 +212,7 @@ After the pull request is opened, and after each push to it, a session waits unt
 the pull request is `git rev-parse HEAD` and the pull request reports the check `check` of
 `path@knowledge-architect@.github/workflows/ci.yml` on it, then follows that check's run with
 `gh run watch <run id> --exit-status`, the run id read from the check's address, as
-`instructions@git-workflow` point 4 shows; the run of that workflow is the merge's verdict, per
+`path@agent-config@guide.md` point 4 shows; the run of that workflow is the merge's verdict, per
 `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. Right after a push,
 the branch's latest run is the previous head's, so the nearest rival, a watch of the branch's latest
 run, follows a run of another commit. The rival lookup of the head's run,
@@ -238,7 +238,7 @@ the verdict is then the run's own, read with `gh run view --exit-status`, which 
 
 Once a pull request is merged, the session reads the conclusion of the latest run of
 `path@knowledge-architect@.github/workflows/platforms.yml` on its last head, as
-`instructions@git-workflow` point 5 shows. On main, only the runs of
+`path@agent-config@guide.md` point 5 shows. On main, only the runs of
 `design@knowledge-architect@weekly-cache-fill-on-main` run Windows and macOS, up to a week apart, so
 that read is the only one that ties a failure of those systems to the pull request that caused it
 before a release. A failure gets a fix branch, which repairs the code or the test
@@ -283,7 +283,7 @@ moves and refuse a tree that is not clean, untracked files included, per
 
 The rule has two reasons. A history edit that checks out trees writes over working-tree content no
 commit holds. And with a clean tree, `git diff <old-head> HEAD` verifies that a rewrite lost
-nothing, which `instructions@git-workflow` point 2 checks after each history edit. The rival, a
+nothing, which `path@agent-config@guide.md` point 2 checks after each history edit. The rival, a
 dirty tree admitted for every history edit, loses to the first reason. A rewrite that checks out
 no tree meets neither reason: it writes over nothing, and the check of the second is made by the
 rewrite itself, which verifies that the tree at HEAD is unchanged before it moves the branch. So
@@ -327,7 +327,7 @@ rebase, and two questions to the owner".
 
 A worktree made only for temporary testing, such as the one an adversarial reviewer runs its
 mutations in, or a slot of the pool of `klarch worktree` from its `take` to its `release`, is
-outside every rule that the root `CLAUDE.md` restates in `instructions@git-workflow`, whichever head
+outside every rule that the project guide restates, whichever head
 is its home: it holds a copy of work committed or kept elsewhere, records nothing durable, and is
 removed, or reset by the next `take`, once the test is done, so nothing in it reaches the main
 branch, and what a test left in it is no work of the project.
@@ -341,7 +341,7 @@ mutation, keeps the rule's letter at the cost of a full build per mutation.
 A slot is within that scope: its next `take` deletes the untracked files that no ignore rule covers,
 bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project
 wrote. A feature worktree is outside that scope, and inside every Git rule: it carries a branch's
-durable work, per `design@agent-skills@session-works-in-a-feature-worktree`. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
+durable work, per the feature worktree procedure. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
 and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
 **Relies on:**
@@ -355,7 +355,7 @@ A commit is pushed only after `commits` has passed on it, since a failing messag
 branch is what a later fetch or review reads. The push runs in a command of its own, or behind
 `&&` on the bare check: after `;`, or after a pipe in a shell without `pipefail`, the shell runs it
 whatever the check found. This repository's harness settings set the option, per
-`design@agent-skills@harness-shell-fails-on-a-pipe`, and the rule stands for `;` and for a shell
+the shell convention, and the rule stands for `;` and for a shell
 started elsewhere.
 
 ### No text cites the SHA of a commit of its own branch `##no-branch-sha-is-cited`

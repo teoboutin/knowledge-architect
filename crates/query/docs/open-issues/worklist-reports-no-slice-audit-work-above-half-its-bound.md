@@ -7,7 +7,7 @@ kind: todo
 
 `klarch worklist` prints the word count of the work under `--out`, and compares it
 with nothing but its bound of 40000 words. A work above 20000 words at a slice's design audit, which
-`issue@agent-skills@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound` watches, is
+`issue@query@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound` watches, is
 reported by nothing.
 
 ## Details
@@ -28,6 +28,6 @@ agents do.
 
 ### What would close it
 
-A notice of `worklist --out` naming a work above half its bound, decided under the design skill,
+A notice of `worklist --out` naming a work above half its bound, decided under design guidance,
 with its changelog entry; or the question issue closing as answered,
 which leaves the notice no doubt to report.

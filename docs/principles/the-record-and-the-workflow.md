@@ -1,6 +1,6 @@
 # knowledge-architect principles: The record and the workflow
 
-The principles on where the record lives and how a finding is repaired, on what the installed text needs of the project that installs it, on what knowledge-architect asks of a project and how a cost is argued, and on the situations the workflow and the checker are designed for.
+The principles on where the record lives and how a finding is repaired, on what the shared guidance needs of an adopting project, on what knowledge-architect asks of a project and how a cost is argued, and on the situations the workflow and the checker are designed for.
 
 ## The record
 
@@ -32,7 +32,7 @@ commit's check reads it.
 **Constrains:**
 
 - `knowledge-architect`
-- `agent-skills`
+- `methodology`
 - `model`
 - `check`
 - `create`
@@ -46,7 +46,7 @@ commit's check reads it.
 
 A form a writer can use is either one the checker judges, and the workflow recommends it, or one
 the checker does not read, and the workflow never directs a pointer into it to clear a finding. So
-no finding's repair, and no installed or project instruction, offers an unchecked form as the way
+no finding's repair, and no shared or project instruction, offers an unchecked form as the way
 to clear a finding. A repair names a checked form: the right anchor, the anchored form for a path of
 this project that its ignore rules cover, which resolves whether or not it exists, per
 `design@model@ignored-targets-are-not-asserted`, a directory spelled with its trailing slash, as
@@ -55,7 +55,7 @@ this project that its ignore rules cover, which resolves whether or not it exist
 included as `path@elsewhere@<project>/<path>`, `planned@<anchor>@<path>` in a plan document for a path its work will create,
 per `design@model@planned-path-form`, an angle-bracket placeholder for an illustration, or a
 rewrite of the sentence.
-The exceptions are `design@agent-skills@plain-text-exceptions`. Prose that mentions a
+Recording guidance describes exceptions for plain text. Prose that mentions a
 directory without asking the reader to follow it is not a repair and is outside this principle. The
 text of a frozen file, under a milestone's `harvested/`, raises no finding, per
 `design@model@a-harvested-slice-is-frozen`, so nothing in it is repaired, in plain text or
@@ -77,7 +77,7 @@ stands beside a citation of the whole plan, because an item reference is refused
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 - `check`
 - `model`
 - `knowledge-architect`
@@ -142,13 +142,13 @@ both.
 
 ## What is asked of a target project, and how a cost is argued
 
-### An ask of a target project is one the scope goal names, or a property an installed instruction or a tool of knowledge-architect relies on with no other mode shipped `##ask-by-reliance`
+### An ask of a target project is one the scope goal names, or a property a shared instruction or a tool of knowledge-architect relies on with no other mode shipped `##ask-by-reliance`
 
 An ask of knowledge-architect has one of two sources:
 
 - **the asks `goal@serves-one-kind-of-project` names**, which knowledge-architect's owner sets and
   changes, per `goal@the-owner-decides`;
-- **every other ask**, a property of a target project that an instruction of the installed text, or
+- **every other ask**, a property of a target project that an instruction of the shared guidance, or
   a tool of knowledge-architect, needs, where knowledge-architect ships no other mode that serves
   its absence: in a project that lacks it, the instruction fails or the tool gives a wrong result.
   Whether to ship such a mode or to ask the property is decided by the head that creates the
@@ -165,50 +165,34 @@ knowledge-architect's decision; how one project meets the rest is its own.
 What the rule admits today:
 
 - the asks the scope goal names: the project is a git repository, which the checker also runs; it
-  uses both the workflow and the checker, the empty harness list keeping the checker's use without
-  the workflow possible, per `design@check@agents-table`; and its agents run under supported
-  harnesses. The legacy installed workflow still uses Claude Code. Executable
+  adopts the workflow and checker. An empty harness list disables independent workers. Executable
   grounding needs access to the selected workers under
   `design@harnesses@worker-selection`. Reading past sessions needs no such access. Their means are recorded decisions, not parts
   of the named asks: the repository found by git from the project's directory, per
   `design@git@repository-variables-dropped`, and git 2.40 or newer, per
   `design@git@merge-replay-needs-git-2-40`, are means of the git ask, and each rule of the checker
   is a means of using the checker;
-- the maintenance crate, whose commands the installed text names, per
-  `design@agent-skills@maintenance-crate-ask`, the hand mutation among them, per
-  `design@agent-skills@hand-mutation-ask`;
-- one gates command whose exit code says whether every gate the project owes passes, which
-  `skill@knowledge-architect-development` runs before each commit, per
-  `design@agent-skills@one-gates-command-ask`;
-- the documentation lints of a crate in the consumer interface, or partly in it, as its heads
-  record it, and of the crate that defines an item a crate of it re-exports, turned into failures
-  by that command's clippy gate with warnings denied, on which the code-claims axis relies, per
-  `design@agent-skills@documentation-lints-asked-where-the-review-relies` and
-  `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`;
-- the lint on `unsafe` code, and in a crate that denies it rather than forbidding it,
-  `clippy::undocumented_unsafe_blocks`, turned into a failure by the same clippy gate, on which the
-  review's lack of a security axis relies, per `design@agent-skills@no-security-axis`;
+- a maintenance crate exposing the pinned command, hand mutation and gates. Development
+  relies on a failed gate marking the whole run failed. Code review relies on documentation
+  lints covering consumer-facing items and their definitions, warnings denied in Clippy
+  and a ban on unsafe code or a denial with documented exceptions;
+- selective ignores for local facts, worktrees and private state so a checkout can expose
+  tracked additions without exposing machine-specific material;
 - the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
   a slot by `klarch worktree take`, the removal of a feature worktree, the tree-changing history
 commands and the gates library's gate `clean` rely, per
   `design@worktree-pool@clean-under-the-pin`;
 - the design heads recording the project's consumer interface, one in its root listing the
   Components in it, argued from goals that name its intended consumers, on which the code-claims
-  axis and the status line of each crate rely, per
-  `design@agent-skills@consumer-interface-recorded-in-heads`;
+  axis and the status line of each crate rely;
 - the main checkout holding the main branch, with no uncommitted change, moved by fast-forward
   alone, on which the default commit of `klarch worktree feature` and the exit of a feature worktree
-  rely, per `design@agent-skills@session-works-in-a-feature-worktree`.
+  rely.
 
-What it leaves unasked: the shape of the gates command, the library and `cargo x gates`,
-recommended, per `design@agent-skills@gates-convention`; the `doc` gate, recommended, and `cross_clippy`, offered, per
-`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`; the documentation lints
-of a published crate the documentation-lint ask does not cover, recommended; and the diff mutation
-sweep, per `design@agent-skills@diff-mutation-sweep`, since nothing relies on them; and a state
-that a head serves by a mode it ships, such as the by-hand line of
-`design@agent-skills@standing-authorization-is-a-workflow-opt-in` and the report returned as text of
-`design@agent-skills@refused-report-returned-as-text`. The setup skill lists every ask, per
-`design@agent-skills@asks-stated-in-installed-text`. Whether the checker checks an ask is
+The recommendation to run the `doc` gate and the option of `cross_clippy` in
+`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`,
+additional documentation lints and the optional diff mutation sweep carry no
+such reliance. The setup guidance states prerequisites. Whether the checker checks an ask is
 `principle@ask-checked-where-cheaper`, and when an ask it does not check is read is
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 
@@ -252,7 +236,7 @@ to a tool where the tool does it at a lower cost to the agent than the agent's o
 complete check that costs less than a reading is the checker's.
 
 The nearest rival makes every ask a rule of the checker. The hand mutation,
-`design@agent-skills@hand-mutation-ask`, defeats it: a project can wire `cargo x mutate` in many
+the requirement for hand mutation, defeats it: a project can wire `cargo x mutate` in many
 shapes, and a check of one shape is passed by another that does not run the mutation, so no
 mechanical check of it is complete, while an agent verifies it by reading the maintenance crate's
 main, one file.
@@ -261,12 +245,11 @@ main, one file.
 
 - `check`
 - `model`
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
 - `principle@ask-by-reliance`
-- `design@agent-skills@hand-mutation-ask`
 
 ### No design excludes a system that a target project is developed or delivered on `##no-system-a-target-project-uses-is-excluded`
 
@@ -306,8 +289,8 @@ ranks as the lowest.
 An expectation is a situation that the workflow and the checker are designed for and that no check
 can verify: how the owner drives the sessions of the agents, or the shape of the project, such as a
 design intent that is discoverable. Each expectation is a principle of this home that cites this
-one. The installed text delivers them to an installing project, which holds the installed text and
-not this repository's principles, per `design@agent-skills@expectation-set-bounds-scope`.
+one. Guidance carries the operative expectations into adopting projects, whose
+agents cannot be expected to consult this repository’s principles.
 
 - A design decision that adds an instruction or a check names the situation it serves, and no
   expectation contradicts that situation.
@@ -318,9 +301,9 @@ not this repository's principles, per `design@agent-skills@expectation-set-bound
   it rules out is implausible and could be covered only by instructions or checks out of proportion
   to it, as the paragraph below says, or, where that argument leaves two sets standing, by the
   owner's choice at that fork, per `goal@the-owner-decides`, recorded in the weak form of
-  `skill@knowledge-architect-decision-recording@head-shape`. A word of the owner where no fork stands adds or removes none.
+  recording guidance. A word of the owner where no fork stands adds or removes none.
 - An expectation is no ask of `principle@ask-by-reliance`: an ask is a property of a target project
-  that the setup skill lists and verifies, and an expectation is a situation that no check can
+  that the setup guidance lists and verifies, and an expectation is a situation that no check can
   verify.
 
 The constraint derives from `goal@only-needed-instructions`: the workflow does not grow without
@@ -335,8 +318,8 @@ probably not pursue the goals the project serves, and covering it would load eve
 text that serves those goals less well. This argues for the set's existence and states no scope on
 target projects, so the expectations are principles, not goals.
 
-The nearest rival keeps only `design@agent-skills@expectation-set-bounds-scope`, which bounds the
-edits of one installed skill once a finding of a retrospective arrives. It judges no design before
+The nearest rival keeps only a scope test after the fact, which bounds the
+edits of one activity once a finding of a retrospective arrives. It judges no design before
 the design is proposed, and it bounds no check of the checker.
 
 **Constrains:**
@@ -349,7 +332,7 @@ The workflow and the checker are designed for sessions that end between pieces o
 `principle@workflow-designed-within-expectations`. Where a session ends before its work or its
 decisions are written, the owner recovers them, by resuming the session or from the harness's
 transcript of it. No instruction of the workflow and no check covers a decision that was never
-written, on any path of the design skill.
+written, on any path of the design activity.
 
 What degrades where it does not hold: the decisions a session reached and did not write are lost
 to the record, and a later session grounds on a record that lacks them. No rule can prevent this,
@@ -376,20 +359,20 @@ gap with no such rule.
 
 ### The owner brings a design question, or a requested change to ground, not a task order to execute unexamined `##owner-brings-a-design-question`
 
-The design skill is designed for an owner who brings a question whose answer neither party knows
-yet, or a requested change for the skill to ground, per
-`principle@workflow-designed-within-expectations`. How the skill takes bounded work is
-`design@agent-skills@bounded-path-records-in-the-commit-message`.
+Design assumes an owner who brings a question whose answer neither party knows
+yet, or a requested change for the procedure to ground, per
+`principle@workflow-designed-within-expectations`. How the procedure takes bounded work is
+given in bounded guidance.
 
 What degrades where it does not hold: an owner who brings an order to execute meets an agent that
-argues against it, since testing a proposal is what the skill is for, and an owner who neither
+argues against it, since testing a proposal is what the procedure is for, and an owner who neither
 answers nor argues leaves a bounded default built. Covering
-the order would need a second mode of the skill that executes without grounding, which is the drift
+the order would need a second mode of the procedure that executes without grounding, which is the drift
 `goal@agents-work-without-drift` rules out.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -397,10 +380,9 @@ the order would need a second mode of the skill that executes without grounding,
 
 ### The owner gives the word that closes a fork `##owner-closes-forks`
 
-The design skill is designed for an owner who rules on each fork put to the owner, per
-`principle@workflow-designed-within-expectations`. How a thread closes, on its argument where one
-shape stands and on the owner's word at a fork, once the record search has run, is
-`design@agent-skills@owner-rules-at-a-fork`.
+Design assumes an owner who rules on each fork put to the owner, per
+`principle@workflow-designed-within-expectations`. After grounding, an argument can settle a thread
+where one shape stands. A surviving fork requires the owner’s word.
 
 What degrades where it does not hold: a fork the owner neither rules on nor contests stays open,
 and the discussion cannot converge. A fork cannot be handed to the agent: "your judgement" is an
@@ -409,7 +391,7 @@ is what `goal@the-owner-decides` reserves to the owner.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -417,18 +399,18 @@ is what `goal@the-owner-decides` reserves to the owner.
 
 ### A closed thread is reopened by the owner's word alone, and a new pick at the same fork needs a goal, a fact or an argument `##closed-thread-not-frozen`
 
-The design skill is designed for an owner who may reopen a closed thread at any time, with no new
+Design assumes an owner who may reopen a closed thread at any time, with no new
 argument, and who expects the reopening to decide nothing, per
-`principle@workflow-designed-within-expectations`. The rule that a new pick at the same fork needs a
-goal, a fact or an argument is `design@agent-skills@owner-rules-at-a-fork`.
+`principle@workflow-designed-within-expectations`. A new pick requires a goal, a fact or an argument
+that changes the grounds of the earlier choice.
 
 What degrades where it does not hold: an owner who expects a reopening to decide finds the thread
 open again with its previous outcome standing until an argument ranks the shapes, as the weak form
-of a fork's choice in `skill@knowledge-architect-decision-recording@head-shape` reopens.
+of a fork's choice in recording guidance reopens.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -436,9 +418,9 @@ of a fork's choice in `skill@knowledge-architect-decision-recording@head-shape` 
 
 ### The owner changes a decision through a goal, a fact or an argument, and gives no word that decides against an argument without one `##owner-decides-with-reasons`
 
-The design skill is designed for an owner whose word against an argument carries a goal, a fact or
-an argument, per `principle@workflow-designed-within-expectations`. The rule is
-`design@agent-skills@intent-through-goals-not-overrule`.
+Design assumes an owner whose word against an argument carries a goal, a fact or
+an argument, per `principle@workflow-designed-within-expectations`. The project records
+changed intent in its goals.
 
 What degrades where it does not hold: a word that decides against an argument with no reason gives
 the reopening rule, which reads a ruled-out thread's reason to decide whether a later proposal is
@@ -447,7 +429,7 @@ record standing on nothing, against `goal@design-is-recorded-with-its-arguments`
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -455,7 +437,7 @@ record standing on nothing, against `goal@design-is-recorded-with-its-arguments`
 
 ### The owner reads the summary tables and contests what is wrong in them `##owner-reads-the-summary-tables`
 
-The design skill is designed for an owner who reads the table put at a checkpoint before confirming
+Design assumes an owner who reads the table put at a checkpoint before confirming
 it, per `principle@workflow-designed-within-expectations`.
 
 What degrades where it does not hold: a confirmation given without reading, which closes every row
@@ -464,7 +446,7 @@ owner's messages for every owner who reads.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -472,7 +454,7 @@ owner's messages for every owner who reads.
 
 ### The owner corrects a stated misreading `##owner-corrects-misreadings`
 
-The design skill is designed for an owner who corrects a reading of the owner's message that the
+Design assumes an owner who corrects a reading of the owner's message that the
 agent states and that is wrong, per `principle@workflow-designed-within-expectations`.
 
 What degrades where it does not hold: an uncorrected wrong reading, which the agent states where a
@@ -481,7 +463,7 @@ ruled.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -489,16 +471,15 @@ ruled.
 
 ### The owner ends a discussion rather than dropping it `##owner-ends-discussions`
 
-The design skill is designed for an owner who ends a discussion by a word, per
-`principle@workflow-designed-within-expectations`. What each word of the owner decides is
-`design@agent-skills@intent-through-goals-not-overrule`.
+Design assumes an owner who ends a discussion by a word, per
+`principle@workflow-designed-within-expectations`.
 
 What degrades where it does not hold: a discussion abandoned in silence leaves its criteria and its
 losing arguments unrecorded.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -506,16 +487,16 @@ losing arguments unrecorded.
 
 ### The owner states the project's long-term intent as goals, early `##owner-states-intent-as-goals`
 
-The design skill is designed for an owner who writes the project's intent as goals before the
+Design assumes an owner who writes the project's intent as goals before the
 decisions that rest on it, per `principle@workflow-designed-within-expectations`.
 
 What degrades where it does not hold: a decision that rests on an intent no goal states has no
 ground the agent can weigh, and a later session cannot tell it from an approval, which
-`skill@knowledge-architect-decision-recording@head-shape` reads as no ground.
+recording guidance reads as no ground.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -523,8 +504,8 @@ ground the agent can weigh, and a later session cannot tell it from an approval,
 
 ### The owner in the conversation is the person who can decide what is the owner's `##owner-holds-the-authority`
 
-The design skill is designed for a conversation in which the person who answers can decide what
-`primer@question-authority` routes to the owner, per
+Design assumes a conversation in which the person who answers can decide what
+session guidance routes to the owner, per
 `principle@workflow-designed-within-expectations`: a fork, a goal, a contradiction no argument
 resolves, a fact only the owner holds and an action that cannot be undone.
 
@@ -533,7 +514,7 @@ discussion converges on a verdict nobody present can act on.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -541,10 +522,10 @@ discussion converges on a verdict nobody present can act on.
 
 ### A design discussion runs in one session, and its memory does not outlive it `##discussion-in-one-session`
 
-The design skill is designed for a discussion held in one session, per
+Design assumes a discussion held in one session, per
 `principle@workflow-designed-within-expectations`. A resumed session with its full transcript
-restored is the same session. What survives the session is the plan document the planning skill
-assembles from its transcript, per `design@agent-skills@ledger-from-transcript`, and the records
+restored is the same session. What survives the session is the plan document the planning guidance
+assembles from its transcript, per planning guidance, and the records
 harvested from it.
 
 What degrades where it does not hold: a discussion spread over sessions loses the threads, the
@@ -553,7 +534,7 @@ alone, so a ruling the record does not hold is argued again.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -561,7 +542,7 @@ alone, so a ruling the record does not hold is argued again.
 
 ### The owner is trying to converge, by arguing, ruling or saying stop `##owner-tries-to-converge`
 
-The design skill is designed for an owner who moves a discussion toward its end, per
+Design assumes an owner who moves a discussion toward its end, per
 `principle@workflow-designed-within-expectations`. Several rules are released only by the owner's
 word.
 
@@ -570,7 +551,7 @@ rather than producing a wrong result, so the cost is the time of a discussion th
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -578,16 +559,16 @@ rather than producing a wrong result, so the cost is the time of a discussion th
 
 ### The owner accepts a methodology, not a script for every exchange `##owner-accepts-a-methodology`
 
-The design skill is designed for an owner who accepts that it states a method and leaves each
+Design assumes an owner who accepts that it states a method and leaves each
 exchange to the agent's judgement, per `principle@workflow-designed-within-expectations`.
 
 What degrades where it does not hold: an owner who expects a script for every exchange finds
-exchanges the skill does not script. A script for every exchange is the unbounded text
+exchanges the procedure does not script. A script for every exchange is the unbounded text
 `goal@only-needed-instructions` rules out.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -595,7 +576,7 @@ exchanges the skill does not script. A script for every exchange is the unbounde
 
 ### The project's design intent is discoverable, or the project is new `##design-intent-discoverable`
 
-The design skill is designed for a project whose design intent can be read, per
+Design assumes a project whose design intent can be read, per
 `principle@workflow-designed-within-expectations`.
 
 What degrades where it does not hold: intent that exists only in someone's memory is not
@@ -604,7 +585,7 @@ README files, the open issues and the tripwires, or failing those the code and i
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -612,17 +593,17 @@ README files, the open issues and the tripwires, or failing those the code and i
 
 ### The owner is present to rule during a setup `##owner-present-at-setup`
 
-The setup skill is designed for an owner present to rule on what it proposes, per
+Setup assumes an owner present to rule on what it proposes, per
 `principle@workflow-designed-within-expectations`: the Components, the goals, the place of each
 existing document that no row of the knowledge table settles, and each choice that changes the
 project's build or a file it already has.
 
 What degrades where it does not hold: a run without an owner, such as a trial, makes alone the
-choices the owner would rule, the goals excepted, as the setup skill says, so a gap it reports in such a choice is not a defect of the skill.
+choices the owner would rule, the goals excepted, as the setup guidance says, so a gap it reports in such a choice is not a defect of the procedure.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 
 **Relies on:**
 
@@ -642,7 +623,7 @@ before that review, which then cannot read them.
 
 **Constrains:**
 
-- `agent-skills`
+- `methodology`
 - `transcript`
 
 **Relies on:**

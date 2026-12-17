@@ -241,7 +241,7 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
     assert!(parsed.is_ok(), "{line}: {:?}", parsed.err());
 }
 
-/// The claim: the CI workflow the setup skill shows has the shapes this project decided for it, the
+/// The claim: the CI workflow the scaffold supplies has the shapes this project decided for it, the
 /// default activity types of `pull_request` and no condition on the draft flag, one job `check` on
 /// `ubuntu-latest`, the context a project's ruleset requires, and the gates command with
 /// `--merge-ready` and `--ci`. The snippet holds no comment, so it is compared whole, line by

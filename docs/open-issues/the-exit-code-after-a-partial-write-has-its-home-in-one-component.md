@@ -5,6 +5,10 @@ kind: question
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 `design@check@fix-exit-code-after-a-write` states, for the commands of `check`, that a failed write
 exits 2 only while nothing is written, and 1 after a write, since code 2 promises an untouched tree.
 The design of `history` cites that head as the ground of its own exit codes, `create` states the same
@@ -33,7 +37,7 @@ or every command that writes, or the commands of `check` alone?
 
 A rule that several Components follow, filed in the design home of one, is not read by a session
 that changes a command of another Component, per
-`skill@knowledge-architect-decision-recording@owning-component`, point 3; a command added to
+skill / knowledge-architect-decision-recording / owning-component, point 3; a command added to
 `query` or `worktree-pool` can then exit 2 after a write with no argument against it. It strains
 `design@check@fix-exit-code-after-a-write` and `principle@exit-code-ladder`.
 

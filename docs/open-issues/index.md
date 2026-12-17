@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-33 entries
+32 entries
 
 | kind | title |
 | --- | --- |
@@ -28,7 +28,6 @@
 | todo | [Design heads stand on heads they do not cite, so no list names the reliance](heads-stand-on-heads-they-do-not-cite.md) |
 | todo | [No command renames an entry or a Component, or moves entries between Components](no-command-renames-or-moves-an-entry-or-a-component.md) |
 | todo | [No release procedure is shipped to a consuming project](no-release-procedure-is-shipped-to-a-consuming-project.md) |
-| todo | [Two questions on how a saved workflow runs under the harness, answered on one branch](saved-workflows-under-the-harness-on-one-branch.md) |
 | todo | [The documents do not yet render as one linked site](the-documents-do-not-render-as-a-site.md) |
 | todo | [The order in which the release publishes the crates is spelled by hand in the release workflow](the-publish-order-is-spelled-by-hand.md) |
 | todo | [The ranking of a lost capability above a migration's cost is to be drafted as a goal](the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal.md) |

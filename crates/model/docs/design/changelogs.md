@@ -106,8 +106,8 @@ is no published crate, as this repository's is; a path covers it.
 The path `[changelog] assembled` names, its default included, per
 `design@model@assembled-changelog-location`, is refused where the writers could not act on it:
 
-- an assembled path that is empty or `.`, which names no file; a path of the installer's
-  namespace, whose files the install alone writes, per `design@check@owned-namespace-check`; or
+- an assembled path that is empty or `.`, which names no file; a historical installer's
+  reserved path, per `design@check@owned-namespace-check`; or
   another generated path, a register's index or an extension's generated file, where each write of
   one of the two files would overwrite the other, so `--fix` would rewrite the file at every run and
   the finding over it would never clear. Each is a finding of the model, raised where the manifest

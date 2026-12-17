@@ -51,13 +51,11 @@ pub enum Target {
     Planned(PathBuf),
 }
 
-/// The repair of a reference to a skill or an agent no file defines. A name of the installer's
-/// namespace has a second cause, an installed file that is missing, whose repair is the install, so
-/// the text names each case, per `principle@finding-names-the-repair`.
+/// Historical references resolve against the committed definitions at that revision.
 fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
     if name.starts_with(crate::manifest::OWNED_PREFIX) {
         format!(
-            "run `install-agent-skills` if the installed {kind} is missing; otherwise name an \
+            "restore the definition from the matching historical version if the installed {kind} is missing; otherwise name an \
              existing {kind}, or repair the reference"
         )
     } else {
@@ -512,7 +510,7 @@ impl Cause {
                 ),
                 if owner.starts_with(crate::manifest::OWNED_PREFIX) {
                     format!(
-                        "run `install-agent-skills` if the installed {kind} is stale; otherwise \
+                        "restore the definition from the matching historical version if the installed {kind} is stale; otherwise \
                          repair the reference"
                     )
                 } else {
@@ -529,7 +527,7 @@ impl Cause {
             NoSection { document, id } => (
                 format!("`{span}` is referenced and {document} defines no section `{id}`"),
                 if *document == "the primer" {
-                    "run `install-agent-skills` if the installed primer is stale; otherwise repair \
+                    "restore the definition from the matching historical version if the installed primer is stale; otherwise repair \
                      the reference"
                         .to_string()
                 } else {

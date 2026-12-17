@@ -40,9 +40,9 @@ The occasion that found it: the in-change record search of the commit "[agent-sk
 knowledge-architect] No published text offers a project with no Rust a way to run the checker" was
 given as its work a
 2001-byte draft of the commit message, `path@cli@CRATES-IO.md`, a document of the design home,
-`path@agent-skills@docs/design/project-configuration.md`, the `rejected` home
-`register@agent-skills@rejected` and the source of the setup skill,
-`path@agent-skills@content/skills/setup/SKILL.md`. The work held 27205 words, which left 12795 of
+the legacy project-configuration.md, the `rejected` home
+of the legacy agent-skills Component and the source of setup guidance,
+the legacy setup skill. The work held 27205 words, which left 12795 of
 the 40000-word bound, and the search ran 62 cluster agents. The owner reported that a search over
 this repository usually takes around 35.
 

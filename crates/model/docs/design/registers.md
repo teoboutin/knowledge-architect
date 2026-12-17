@@ -40,7 +40,7 @@ register bears on is no fact the checker holds, and optional, since a register w
 cited where they bear needs none. The nearest rival, every declared register selected whole at
 every search, grows the selection with the register's size whatever the work touches. A rule that
 names the wrong Components misses entries silently, which a review's label "left out by the
-search" shows, per `design@agent-skills@verdicts-reach-the-conformance-review`.
+search" shows, per review guidance.
 
 **Declarations go in the manifest because its header promises that what is checked is said in one
 place.** Its bulk is comments, which is what a declaration owes a reader.
@@ -53,15 +53,11 @@ place.** Its bulk is comments, which is what a declaration owes a reader.
 
 A goal is what the project is for, so it names no part of the project, and which
 Components exist is a design choice that a goal would otherwise follow, per
-`design@agent-skills@goals-home-at-the-root-only`. A goals home in a Component other than the root
+goals guidance. A goals home in a Component other than the root
 is refused in phase 2, with the repair of its case: deleted where it holds no goal; each goal moved
 to the root's home, or turned into a design head, where it holds one. Since the tool fixes the
 register's one carrier, a goal is cited with no anchor, per
 `design@model@root-register-reference-has-no-anchor`.
-
-**Relies on:**
-
-- `design@agent-skills@goals-home-at-the-root-only`
 
 ### Design principles are a register the project's root alone carries, cited with no anchor, each principle naming the Components it constrains `##design-principles`
 
@@ -71,12 +67,12 @@ heading register whose entries are level-three headings, in one file or in a dir
 principle is cited `principle@<id>`, with no anchor, as a goal is, per
 `design@model@root-register-reference-has-no-anchor`, a `principle` span with an anchor being
 malformed; a principles home in another Component is refused in phase 2, its repair naming the
-decision-recording skill. Each principle carries one `**Constrains:**` bullet list: one or more
+recording guidance. Each principle carries one `**Constrains:**` bullet list: one or more
 Component names in backticks, or `*` in backticks for every Component, which the model parses and
 the checker judges, per `design@check@labelled-lists-checked`; the record search reads a principle
 whole where the work touches a Component its list names, per `design@query@seeded-selection`. What a
-principle is, and how a decision is judged one, is `design@agent-skills@principle-standard`; how it
-binds, `design@agent-skills@goals-bind`.
+principle is, and how a decision is judged one, is recording guidance; how it
+binds, goals guidance.
 
 A principle states a rule every future decision on its subject must follow, and such a rule spans
 Components: one rule, that every reference in every prose is judged with no opt-out, was stated
@@ -84,7 +80,7 @@ piecewise by 13 heads across `check`, `model` and `agent-skills`, counted over t
 head stated it as one. A home in each Component, or a mark on heads left in
 their Component's design home, keeps such a rule piecewise, so no reader sees it whole:
 `rejected@model@principle-home-in-every-component` and `rejected@model@principles-marked-in-place`. The root is where design crossing Components lives,
-per `primer@checker-model`, so a root-only register refines that rather than adding a place; and
+per session guidance, so a root-only register refines that rather than adding a place; and
 since the tool fixes its one carrier, the reference names no anchor. The list of Components a
 principle constrains replaces the placement by Component that a design home gives a head, since a
 principle bound to the Components of its home would miss the Components it binds elsewhere.
@@ -102,7 +98,7 @@ the entry would have to be argued again. The list is optional, since some heads 
 the entry's last block; each item is also cited in the body above it, where the reason for the
 reliance lives; and a principle's list may hold heads as well as principles. The model parses the
 list, and the checker judges it, per `design@check@labelled-lists-checked`. Every reference still
-claims a revisit, per `design@agent-skills@a-reference-claims-a-revisit`: the list marks which of the
+claims a revisit, per recording guidance: the list marks which of the
 body's citations are premises of the standing argument, which the reversal check reads first.
 
 About half of the citations between heads express reliance, in a stratified sample of 80 citations
@@ -116,16 +112,12 @@ shape is not standing on none, as `principle@no-history-beyond-the-branch` argue
 `design@check@check-reads-no-range-of-history`.
 The list is a syntax of its own, unlike the `void` marker, which the checker does not read: no entry
 carried it when the register was built. Every entry that opts in carries
-the list, and the reversal check of `skill@knowledge-architect-decision-recording@reversal-check`
+the list, and the reversal check of recording guidance
 reads it. Entry test 2 reads it too: another head or principle is a site of a decision only where
 its argument stands on that decision, which its list marks, per
-`design@agent-skills@entry-test-2-counts-the-sites-of-one-reason`; a reliance the body argues and the
+recording guidance; a reliance the body argues and the
 list leaves out gains its item there. The record search's selection does not read it, per `design@query@seeded-selection`, since
 the lists are partial.
-
-**Relies on:**
-
-- `design@agent-skills@a-reference-claims-a-revisit`
 
 ### An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `##home-at-the-carrier-path`
 

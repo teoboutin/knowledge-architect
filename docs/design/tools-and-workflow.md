@@ -38,7 +38,7 @@ path, and a finding's text can hold `\` as a character of its own.
 ### An ask the checker does not check is read at adoption and at the pin move that adds it, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
 
 An ask that `principle@ask-checked-where-cheaper` leaves to reading is verified at
-adoption, by the setup skill, and at a pin move, through the Migration entry of the version that
+adoption, by the setup guidance, and at a pin move, through the Migration entry of the version that
 adds it, which the pin move reads, per `design@knowledge-architect@changelog-the-pin-reads`. The two
 occasions are the moments an ask enters a project: its adoption, and the version of
 knowledge-architect that adds the ask.
@@ -62,7 +62,7 @@ hold for every tool as written: the worktree pool exists for concurrent agents o
 `design@worktree-pool@slot-lease`; `mutate` keeps an edit made to a file while a run is under way,
 per `design@mutate@restore-by-comparison`, and a later run safe against a command a killed run left,
 per `design@mutate@hard-kill-leaves-the-command`; and several agents may share one tree on disjoint
-files, which `issue@agent-skills@how-parallel-work-is-partitioned-among-agents` records as safe. A
+files, which `issue@methodology@how-parallel-work-is-partitioned-among-agents` records as safe. A
 shared condition with one exception per tool is the per-Component statement written in one place,
 and it states bounds for Components that no design or triage needed.
 
@@ -70,14 +70,13 @@ and it states bounds for Components that no design or triage needed.
 
 - `principle@code-designed-for-its-operating-conditions`
 
-### An operating condition of a tool knowledge-architect ships is an ask of the second source, stated by the tool's operating conditions head and listed by the setup skill and the tool's README `##shipped-tool-operating-condition-is-an-ask`
+### An operating condition of a tool knowledge-architect ships is an ask of the second source, stated by the tool's operating conditions head and listed by the setup guidance and the tool's README `##shipped-tool-operating-condition-is-an-ask`
 
 An operating condition of a shipped tool, a command or a library of knowledge-architect that a
 target project runs, meets the second source of `principle@ask-by-reliance`: a property of a target
 project that the tool needs, where knowledge-architect ships no other mode that serves its absence,
 and without which the tool gives a wrong result. The tool's operating conditions head states it and
-holds it on its argument; the setup skill lists it among the asks, per
-`design@agent-skills@asks-stated-in-installed-text`; the tool's README lists it among what a user
+holds it on its argument; setup guidance lists it among the asks; the tool's README lists it among what a user
 must respect.
 
 What sets it apart from an expectation of `principle@workflow-designed-within-expectations`: an expectation is how the owner drives the agents, or the shape of the project,
@@ -99,13 +98,12 @@ The rival that reserves each such condition to the owner's word, as an addition 
 `principle@ask-by-reliance`, which no argument for this case supports. Two questions stay open
 until the design that writes the first operating conditions head of a shipped tool, which
 `issue@knowledge-architect@a-shipped-tool-s-operating-condition-reaches-no-agent-yet` records: how
-the setup skill reads such an ask, which no check at adoption verifies, and which installed text
+the setup guidance reads such an ask, which no check at adoption verifies, and which shared guidance
 delivers it to the agents that run the tool.
 
 **Relies on:**
 
 - `principle@ask-by-reliance`
-- `design@agent-skills@asks-stated-in-installed-text`
 - `principle@code-designed-for-its-operating-conditions`
 
 ### The base of a project's branches is one manifest key, `[project] base`, which every tool that needs it reads `##the-branch-base-is-one-project-key`

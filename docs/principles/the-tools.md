@@ -109,7 +109,7 @@ current is `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 - `transcript`
 - `worktree-pool`
 - `history`
-- `agent-skills`
+- `methodology`
 
 ### A tool exposes uncertainty for judgement before acting on it `##judgement-at-uncertainty`
 
@@ -299,10 +299,10 @@ Where what it needs has an effect a dependent could see and it cannot observe it
 API returns, the API hides it from dependents too, and the API is what is fixed; where what it would
 observe has no effect a dependent could see, the claim is a unit test's. Code that no integrated
 test can reach and no dependent can observe is suspect, and its comment and the commit
-that added it are read before any of it is removed, per `design@agent-skills@local-intent-binds`.
-The statement is a property of the default shape of `design@agent-skills@default-code-shape`, a
+that added it are read before any of it is removed, per the rule preserving local intent.
+The statement is a property of the default shape of development guidance, a
 guideline as that head argues, and the
-component-creation skill defines the integrated test in the same words, for the tests a shared test
+components guidance defines the integrated test in the same words, for the tests a shared test
 Component holds.
 
 Testing through the public API drives the improvement of that API, shows where it lacks, benefits
@@ -318,10 +318,6 @@ leaves a unit test where it is.
 
 - `*`
 
-**Relies on:**
-
-- `design@agent-skills@default-code-shape`
-
 ## The situations code is designed for
 
 ### Code is designed for the operating conditions its Component states, and a repair that serves only a situation outside them is not made `##code-designed-for-its-operating-conditions`
@@ -331,14 +327,14 @@ that only a situation outside them produces is no defect, and a repair that serv
 situation is not made. With none stated, every situation is in scope.
 
 A Component states its operating conditions in one head of its design home, written when a design
-or the triage of an adversarial review first needs them, and only where its reason passes the record gate of `primer@record-gate` and a placement test of
-`skill@knowledge-architect-decision-recording@what-earns-a-head` places it in a head. A situation is inside
+or the triage of an adversarial review first needs them, and only where its reason passes the record gate of session guidance and a placement test of
+recording guidance places it in a head. A situation is inside
 the operating conditions where no such head of the Component excludes it. Whether the line falls
 between a concurrent actor during a run and an unusual state that exists before it is each
 Component's to decide in that head: this rule draws none, since a static case is usually covered by
 the one check before the first write that the floor below keeps, and no line holds for every
 Component. No setup step asks a project for its operating conditions: they enter a project when a
-design first needs them, where the design skill opens a thread on them, or at the triage of an
+design first needs them, where the design activity opens a thread on them, or at the triage of an
 adversarial review.
 
 **What is still owed outside the operating conditions.** No correct result, no recovery and no
@@ -361,7 +357,7 @@ fails, the record ranks the outcome: a situation inside the intended use is neve
 repair of it that needs more than one site goes by the centralise rule below; a situation outside
 the intended use whose cover is the floor's guard is covered by it. A
 situation an actor reaches through an input the code accepts is excluded only where the operating
-conditions head argues the exclusion against `design@agent-skills@no-security-axis`, whose ground is
+conditions head argues the exclusion against the review assumptions about unsafe code, whose ground is
 that the adversarial axis covers every accepted input. Every exclusion put to the owner was not
 kept: `rejected@knowledge-architect@exclusion-put-to-the-owner`.
 
@@ -369,10 +365,9 @@ kept: `rejected@knowledge-architect@exclusion-put-to-the-owner`.
 several sites, the design discussion and the session that writes the code look for a shape that
 handles it at one site. Accumulating each write as a path and its bytes from pure functions, checking
 every destination once, then writing all, is such a shape, an instance of
-`design@agent-skills@default-code-shape`, as `design@check@fixes-after-a-full-check` builds it;
+development guidance, as `design@check@fixes-after-a-full-check` builds it;
 where the operating conditions exclude a concurrent writer during the writes, such a writer leaves
-a state not cleaned up. Where a review finds such a case after the code is written, the development
-skill's triage of the adversarial review's failures holds what follows. Repairing in place at every site is the
+a state not cleaned up. Where a review finds such a case after the code is written, the development procedure's triage of the adversarial review's failures holds what follows. Repairing in place at every site is the
 shape that spreads special cases over several functions. In this repository, the one site of a
 guard or of a centralising shape that is an operation in git's terms is the `git` library, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`.
@@ -383,8 +378,7 @@ such guards at once, since each guard's removal is judged against a head that th
 code writes.
 
 The rule serves `goal@the-workflow-leads-to-better-code`: a target project's code is reviewed
-adversarially as this repository's is, so the rule ships to every target project as installed
-text, and a project's choice is only whether, and which, operating conditions it states.
+adversarially as this repository's is, so the rule ships to every target project as shared guidance, and a project's choice is only whether, and which, operating conditions it states.
 The argument is the one `principle@workflow-designed-within-expectations` makes for instructions
 and checks, carried to code: the situations an adversary, an environment or a concurrent actor can
 create have no limit, so without a bound on the situations served, the repairs grow with each one
@@ -396,7 +390,7 @@ guard of `design@history@reword-refuses-no-range-another-ref-points-into` would 
 intended use. The two bounds stay apart: the expectations bound instructions and checks by the
 owner's behaviour and the project's shape, and operating conditions bound code by the situations it
 runs in. The nearest rival widens that principle to code: its expectations ship as the scope test of
-edits of the installed text and cover the owner's behaviour and the project's shape, where operating
+edits of the shared guidance and cover the owner's behaviour and the project's shape, where operating
 conditions differ per Component and bound code.
 
 **Constrains:**
@@ -408,4 +402,3 @@ conditions differ per Component and bound code.
 
 - `principle@workflow-designed-within-expectations`
 - `principle@no-system-a-target-project-uses-is-excluded`
-- `design@agent-skills@no-security-axis`

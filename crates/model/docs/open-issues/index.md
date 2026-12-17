@@ -26,4 +26,4 @@
 | todo | [The refusal of a plan's file cited by its path from the plans anchor names no relative link, even in the plan's own `README.md`](the-refusal-of-a-plan-file-by-its-path-names-no-relative-link.md) |
 | todo | [The scanner's reading of a span or a heading that differs from what the text means, fixed on one branch](the-scanner-s-reading-of-spans-and-headings-on-one-branch.md) |
 | todo | [The walk does not report the untracked files git's per-clone exclude file removes from it](the-walk-does-not-report-what-the-per-clone-exclude-file-removes.md) |
-| todo | [A row of `\[walk\]` may keep out a file the model requires, and only one such case is reported](the-walk-may-exclude-a-file-the-model-requires.md) |
+| todo | [A row of `\[walk\]` may keep out a file the model requires, and diagnostics differ](the-walk-may-exclude-a-file-the-model-requires.md) |

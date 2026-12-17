@@ -1,5 +1,5 @@
 //! `worklist --left-out`: the entries of the record a search's selection did not hold, computed
-//! from the snapshot `--out` wrote, per `design@agent-skills@verdicts-reach-the-conformance-review`,
+//! from the snapshot `--out` wrote, per `design@methodology@verdicts-reach-the-conformance-review`,
 //! for the reviewers who label a finding on one of them. It
 //! reads no model and no report, so the list is the search's whatever the tree has become since.
 

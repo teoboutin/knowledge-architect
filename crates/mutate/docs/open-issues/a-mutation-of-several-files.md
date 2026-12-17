@@ -42,7 +42,7 @@ projects that use the workflow:
 
 - a recorded mutation of a limit a dependency imposes would span a manifest's feature and the call
   that relies on it, two files, so it could not be run; the session recorded why the claim is not
-  shown to discriminate, as the development skill allows (the answer on rules too strict of
+  shown to discriminate, as development guidance allows (the answer on rules too strict of
   2026-12-01-ventus-protocol-slice-1-klarch-workflow, checker 0.10.0);
 - a repair agent found that `run` requires `--file` even with `--patch`, so a patch that touches
   another file, or several, still names one; the file proposes `--file` optional with `--patch` (C3

@@ -4,8 +4,8 @@
 
 ### Every citeable thing is an entity with a kind, an id, a definition site and, where its kind takes one, an anchor, held in one table built from the model, and every check that resolves a name reads that table `##one-entity-table`
 
-**A kind is a register's name, or `path`, or `planned`, or `register`, or, under the `claude`
-harness, a harness kind**: `skill`, `agent`, `primer` or `instructions`, which is no register and takes no anchor, per
+**A kind is a register's name, or `path`, or `planned`, or `register`, or, in an installed Claude
+snapshot, a harness kind**: `skill`, `agent`, `primer` or `instructions`, which is no register and takes no anchor, per
 `design@model@harness-kinds`. The built-in registers give the kinds `design`,
 `goal`, `principle`, `tripwire`, `rejected`, `issue`, `spec`, `milestone`, `thread`, `argument`, `criterion` and
 `acceptance`, and a project's own declarations give the rest, so the kind set is
@@ -56,7 +56,7 @@ and not only design. A plan's items are the one register family read otherwise: 
 a heading sits under gives its kind. Which anchor owns a definition is where its document sits, per
 `design@model@an-entity-belongs-to-its-anchor`.
 
-**The section homes of the harness keep the same rule at level two**, a skill's, an agent's, the
+**The historical section homes of the harness keep the same rule at level two**, a skill's, an agent's, the
 primer and the root CLAUDE.md, per `design@model@section-homes-carry-slugs`: their entries are
 the harness kinds', not a register's, and a slug at a level-two heading there defines a section.
 
@@ -78,7 +78,7 @@ item's, a skill's or an agent's name and a section slug, at every site that judg
 shipped text's section placeholders included. A slug of one segment is reported where it is
 defined, with the repair "rename it with a second segment", so a heading carrying one reads as an
 entry with a wrong slug rather than as one with none. A plan document numbers its argument items
-`arg-1`, `arg-2`, as `skill@knowledge-architect-planning@spec-contents` states. A register's name
+`arg-1`, `arg-2`, as planning guidance states. A register's name
 and its directory keep the grammar of one segment or more: they are the kind and the home a
 reference names, and no lint on ids reports one as an id.
 

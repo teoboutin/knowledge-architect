@@ -22,9 +22,9 @@ every citation of a plan unchecked and every plan document unlisted.
 
 A component gets its register homes at paths the tool fixes, and a built-in register refuses a
 `dir` key, so a declared plans directory would be the only declared path in that family. The tool
-fixing it costs a project whose plans sit elsewhere one move, and a skill written against the fixed
+fixing it costs a project whose plans sit elsewhere one move, and guidance written against the fixed
 path can be followed in every project that installs it, as
-`principle@installed-text-works-with-what-an-installing-project-holds` has an installed text be. A fixed path is the tool's convention, not a project compiled in, per
+`principle@installed-text-works-with-what-an-installing-project-holds` has shared guidance be. A fixed path is the tool's convention, not a project compiled in, per
 `principle@nothing-of-a-project-is-compiled-in`.
 
 **Relies on:**
@@ -77,31 +77,21 @@ zero, so each number has one name. A plan document can be designed long before i
 again before its turn, and audited at each slice, so each of these files is numbered: a second
 discussion or a second audit adds a file beside the first rather than writing over it, and the
 discussions of one plan document stay apart. Which discussions and audits write one is
-`design@agent-skills@transcript-of-a-design-discussion-alone` and
-`design@agent-skills@plan-commits-the-generated-lines`. A date in the name loses: two discussions
+planning guidance. A date in the name loses: two discussions
 held on one day would share it, and git records the date. The single `transcript.txt` kept for the
 first discussion would spare a migration at the cost of two names for one kind of file. The set is
 closed because the searches read the `README.md` alone, per
-`design@agent-skills@discussion-record-apart`, and each file beside it has a role the planning skill
+planning guidance, and each file beside it has a role planning guidance
 states and a regime `design@model@a-harvested-slice-is-frozen` states: a file of no stated role,
 admitted by an open set, is where a session can write a condition of the design that no search then
-reads, with no rule saying what it may hold. What each file holds, and when it is written, is the
-planning skill's, per `design@agent-skills@discussion-record-apart`. A spec of specs/ and a slice
-take the same shape, so the planning skill states one shape of a plan document's directory.
+reads, with no rule saying what it may hold. A spec of specs/ and a slice share one layout.
 
 **A plan document has artifacts with no other home.** Its deliberation sits beside the document the
-search reads, not inside it, per `design@agent-skills@discussion-record-apart`, and the generated
+search reads, and the generated
 lines of its searches and the transcripts of its design discussions are kept beside the document they
-record, per `design@agent-skills@plan-commits-the-generated-lines` and
-`design@agent-skills@committed-transcript`. A spec as one file could hold none of them
+record, per planning guidance. A spec as one file could hold none of them
 beside it without a second home for each, of a kind no register has. The layout is a file format every
 adopting project writes, so a change to it is a Migration entry of the checker's changelog.
-
-**Relies on:**
-
-- `design@agent-skills@discussion-record-apart`
-- `design@agent-skills@plan-commits-the-generated-lines`
-- `design@agent-skills@committed-transcript`
 
 ### The plan registers take a shape of their own, and leave the Directory shape to a declared register `##plan-model-first-class`
 
@@ -118,7 +108,7 @@ carries no `path` kind, where a declared entry does, per `design@model@entry-anc
 the sections its documents owe are compiled in, per `design@check@plan-document-sections-by-kind`. A
 spec departs the same ways, with four item registers. Extending the generic shape to admit them
 breaks that head, or holds each departure as a condition on a register's name inside a shape a
-project declares, which then changes whenever the planning skill changes what a plan document holds.
+project declares, which then changes whenever planning guidance changes what a plan document holds.
 
 **Relies on:**
 
@@ -168,7 +158,7 @@ spec's, or a milestone's, its slices' included, live or harvested. From anywhere
 else, a commit message included, it is refused before its id is looked up, and the repair names
 the document to cite whole: the spec, the live slice that defines the item, or the milestone, for an
 item its own documents or a harvested slice define, with the item named beside it as `#<id>`, the
-name `skill@knowledge-architect-planning@spec-contents` gives an item outside its plan. A
+name planning guidance gives an item outside its plan. A
 whole plan may be cited from anywhere but a goals home, per
 `design@check@goals-home-cites-only-goals-and-root-homes`, a harvested slice excepted, so a
 dependency between plans is carried by the document, and retiring a plan asks no other plan to be
@@ -225,7 +215,7 @@ the anchor position, where two milestones' slices of one name collide, per
 **A milestone's `harvested/` is the one frozen location.** When a slice lands, its directory is
 moved under its milestone's `harvested/`, and the move is the harvested marker: the slice is live
 until the commit that moves it, and frozen from that commit on. Every file under `harvested/` leaves
-the walk by construction, as the installed files do, per
+the walk by construction, as historical installed files do, per
 `design@check@installed-files-outside-the-walk`, and the model parses its markdown files for their
 definitions alone. The regime of each file of a plan document's directory:
 

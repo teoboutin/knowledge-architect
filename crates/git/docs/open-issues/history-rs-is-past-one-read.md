@@ -8,7 +8,7 @@ kind: design
 `path@git@src/history.rs` is larger than a session can read whole in one pass, so a review of a change to
 it reads in parts a file it cannot read whole. The size signal for a split holds; no signal against
 it was found. It is weighed again at the design or the planning of the next work that changes the
-file's code, per `design@agent-skills@split-issue-reenters-at-planning`.
+file's code, per issues guidance.
 
 ## Details
 
@@ -24,7 +24,7 @@ file's code, per `design@agent-skills@split-issue-reenters-at-planning`.
 ### Why it matters
 
 A review of a change to this file reads in parts a file it cannot read whole, the failure
-`design@agent-skills@module-split-guidelines` names for a split to prevent.
+development guidance names for a split to prevent.
 
 ### What would close it
 

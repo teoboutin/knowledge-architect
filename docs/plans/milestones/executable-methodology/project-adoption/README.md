@@ -11,7 +11,7 @@ Read `milestone@plans@executable-methodology` first. Follow its “How the work 
 2. Provide preview and explicit migration. Bootstrap one short managed root AGENTS.md
    introduction describing the command, mandatory use boundary and examples. Preserve project
    prose. Move unique scoped content to code or the relevant record. Move machine information to
-   ignored `path@knowledge-architect@.knowledge-architect/local.md` under the principal checkout, with explicit reads
+   ignored `path@agent-config@local.md` under the principal checkout, with explicit reads
    when applicable.
 3. Update init, Component creation, ignore checks, installation ownership and checker phases.
    Remove old managed files only after checking ownership and local changes. Keep user-owned
@@ -145,3 +145,37 @@ placement, serialized comparisons and clock injection. Local release,
 review and intake procedures are project standards. Recheck all after
 removing the legacy material. Keep the prior reader available while
 the project's own markup changes over.
+
+### Project adoption checkpoint
+
+Did a removed instruction name carry a unique contract? Compared the tracked
+inventory, the final passing suite comparison, project additions, incoming
+citations, release history and scoped duties. The ledger in this plan dropped
+retired paths. Baseline paths and decisions in slice notes refer to the former
+agent-skills Component in the parent of “Adopt the executable workflow in this
+repository”. Current dependencies use decisions or named operations. The
+criterion `acceptance@executable-methodology@reference-loss` did not fire. This says nothing about
+unseen consumers. Keep finer headings open separately.
+
+The feature checkout's preview and application retained 38 managed files,
+each compared byte for byte with Git. Four local definitions and the original
+project instructions remain available from the parent alongside the temporary
+comparison test. The releases through 0.12.0 travel unchanged in methodology's
+changelog. Of 120 issue entries, 110 initially moved. Review caught a change
+of premise in one. Close that one under `design@methodology@late-execution-gap`.
+The other ten closures cover three repair exemptions, two admission questions,
+four saved workflow concerns including review dispatch, and a nested grounding
+instruction. The obsolete name collision and its grouping also left. Preserve
+the repair evidence under `design@methodology@review-repair-appended-or-folded`.
+Retain 101 rejected alternatives and 25 watches with their original clocks.
+
+Independent readings covered package order and active commands, transfer of
+reasons, and public session messages following the port checkpoint through
+L22955. The exchange excerpt contained no further owner instructions. Repair
+stale installer advice, mark adapted quotations, restore the historical
+probe's narrow evidence, the argument against option quotas and the bare
+commit check. The first gate run found a test of the retired source printer.
+Remove it with the printer. Recheck all gates at the next checkpoint. Remaining
+risks include aliasing on creation writes and stale assumptions only real
+sessions will expose. Final integration owns fresh checkout trials, blind
+review of the complete change and release preparation.

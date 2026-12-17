@@ -194,7 +194,6 @@ fn expand(
     })
 }
 
-// Preserve the legacy authoring boundary while the installer remains independent.
 /// Whether a line is inside a fenced block, read as CommonMark reads one.
 ///
 /// A fence opens on a line indented by at most three spaces with a run of at least three

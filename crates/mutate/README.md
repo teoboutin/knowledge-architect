@@ -3,7 +3,7 @@
 The hand mutation: apply one mutation you write, run a command against it, report whether the
 command noticed, and put the file back. It is the check that a test discriminates, performed over
 work that is not committed yet. A project's maintenance crate runs it as `cargo x mutate`, per the
-setup skill's section on a Rust project; why the tool is shaped this way is `register@mutate@design`.
+setup guidance on a Rust project; why the tool is shaped this way is `register@mutate@design`.
 
 ```sh
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> [opts] -- <command>

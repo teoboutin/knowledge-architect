@@ -5,6 +5,10 @@ kind: todo
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 The installed text asks a session to rename an entry's slug with every reference to it, to rename
 a Component, and to move entries into a new Component, each re-pointed. The references to rewrite
 follow from the entity table, and no command rewrites them: sessions do it by `git mv`, `sed` and
@@ -17,11 +21,11 @@ they should have left.
 
 The installed text that asks each task, in the source of the skills:
 
-- `path@agent-skills@content/skills/decision-recording/SKILL.md`: "renaming one means rewriting
+- path / agent-skills / content/skills/decision-recording/SKILL.md: "renaming one means rewriting
   every reference in the same change. Grep before you rename.";
-- `path@agent-skills@content/skills/component-creation/SKILL.md`, point 4 of the creation
+- path / agent-skills / content/skills/component-creation/SKILL.md, point 4 of the creation
   procedure: move the record that is now the new Component's, each entry re-pointed;
-- `path@agent-skills@content/skills/goal-setting/SKILL.md`: "When one is removed, every reference
+- path / agent-skills / content/skills/goal-setting/SKILL.md: "When one is removed, every reference
   to it dangles".
 
 `klarch --help` lists no command that renames or moves anything.
@@ -57,7 +61,7 @@ Instances, from retrospective files of this repository's sessions and of thaum's
 
 What a command may not rewrite, per the record:
 
-- `design@agent-skills@a-past-sentence-is-rewritten`: a verbatim quotation of the owner that names a
+- design / agent-skills / a-past-sentence-is-rewritten: a verbatim quotation of the owner that names a
   renamed entry is left as it is, with a reference to the current entry beside it; a record of a
   deliberation names a removed entry by its bare slug. A rewrite of those is the session's.
 - `design@model@an-entity-belongs-to-its-anchor`: moving a document moves the entities in it, so a

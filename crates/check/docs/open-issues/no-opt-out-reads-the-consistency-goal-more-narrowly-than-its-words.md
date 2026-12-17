@@ -42,7 +42,7 @@ Re-entry point: the next design discussion of a declaration that exempts documen
 Two heads derive from `goal@documentation-stays-consistent` under two readings, and the one that
 `design@check@the-regime-has-no-opt-out` takes is not named, so a later session that argues a new
 declaration from the goal can reach either answer. A decision that turns on a reading of a goal
-names the reading, per `primer@decided-section`.
+names the reading, per session guidance.
 
 ### What would close it
 

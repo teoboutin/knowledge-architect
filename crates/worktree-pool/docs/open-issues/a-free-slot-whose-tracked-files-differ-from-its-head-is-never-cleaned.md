@@ -36,7 +36,7 @@ hand on the owner's word, saving each diff first. The owner took in the task of 
   - `design@worktree-pool@take-resets-slot`: a slot whose git directory holds a mutation record, or
     whose HEAD reaches a commit no ref reaches, is skipped for other reasons, which the verb either
     keeps refusing or answers apart;
-  - `design@agent-skills@pool-deletions-are-the-owner-s`: a verb that discards a slot's changes is
+  - session guidance: a verb that discards a slot's changes is
     the owner's, named by no installed text as a session's step;
   - `principle@an-operation-in-git-s-terms-is-the-library-s`: the reset is a function of the `git`
     library.

@@ -66,8 +66,8 @@ matching even after the working files have gone.
 Rewrite `design@worktree-pool@pool-location`,
 `design@worktree-pool@feature-worktrees-under-the-common-directory`,
 `design@worktree-pool@feature-worktree-verb`, `design@worktree-pool@scratch-per-agent-of-a-take`
-and `design@worktree-pool@scratch-in-command`. Update `design@agent-skills@session-works-in-a-feature-worktree`,
-`design@agent-skills@session-moves-in-by-cd` and `design@agent-skills@cargo-configuration-outside-the-pool`
+and `design@worktree-pool@scratch-in-command`. Update the baseline design session-works-in-a-feature-worktree,
+the baseline design session-moves-in-by-cd and the baseline design cargo-configuration-outside-the-pool
 for the path change. Preserve `design@worktree-pool@no-timeout-frees-a-lease` and
 `design@worktree-pool@scratch-holds-a-workspace-of-its-own`. The project still sits above the
 working directories. Cargo can still find the parent's configuration.
@@ -94,15 +94,15 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@worktree-pool@scratch-in-command` | Change the fixed scratch root while keeping path selection in the command. | — |
 | `design@worktree-pool@feature-worktrees-under-the-common-directory` | Feature worktrees must follow the pool out of Git metadata while retaining one clone-wide root. | 4, 8, 10 |
 | `design@worktree-pool@feature-worktree-verb` | The feature command names the old path explicitly. Retain exclusive creation and the printed absolute path. | 4, 7, 8, 10, 13 |
-| `design@agent-skills@cargo-configuration-outside-the-pool` | Retain external worktrees for Cargo configuration tests. Explicit main-checkout local.md loading changes the stated absence of local instructions outside the checkout. | 2, 3, 6, 8, 9 |
-| `design@agent-skills@session-moves-in-by-cd` | The proposed pool leaves Git metadata. Replace the common-directory premise and specify explicit working directories where cd does not persist. | 1, 4, 7, 8 |
+| the baseline design cargo-configuration-outside-the-pool | Retain external worktrees for Cargo configuration tests. Explicit main-checkout local.md loading changes the stated absence of local instructions outside the checkout. | 2, 3, 6, 8, 9 |
+| the baseline design session-moves-in-by-cd | The proposed pool leaves Git metadata. Replace the common-directory premise and specify explicit working directories where cd does not persist. | 1, 4, 7, 8 |
 | `design@knowledge-architect@pool-component` | An ignored location in the main checkout replaces the common directory for working files. Revisit the stated purpose for slots and feature trees. | 5, 8, 12 |
 | `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | Moving the pool to the main checkout invalidates the stated location. Retain native spelling for absolute output. | 11, 12, 13 |
 
-1. `path@agent-skills@content/PRIMER.md`
-2. `path@agent-skills@content/skills/review/SKILL.md`
-3. `path@agent-skills@docs/design/reviews.md`
-4. `path@agent-skills@docs/design/where-a-session-works.md`
+1. the baseline path content/PRIMER.md
+2. the baseline path content/skills/review/SKILL.md
+3. the baseline path docs/design/reviews.md
+4. the baseline path docs/design/where-a-session-works.md
 5. `register@history@design`
 6. `register@mutate@rejected`
 7. `register@transcript@design`
@@ -119,7 +119,7 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 
 | Purpose | Root for new files |
 | --- | --- |
-| Feature branches | Principal checkout under `path@knowledge-architect@.knowledge-architect/worktrees/features/` |
+| Feature branches | Principal checkout under `path@agent-config@worktrees/features/` |
 | Detached slots | Same worktrees directory under `slots/` |
 | Per-agent scratch | Same worktrees directory under `scratch/` |
 | Lease and take metadata | Git common directory under `klarch/` |
@@ -170,7 +170,7 @@ worktree README and branch discovery. Keep recovery of abandoned dirty work dist
 choosing its location.
 
 Update `design@knowledge-architect@pool-component` and
-`design@agent-skills@session-works-in-a-feature-worktree`. Deliver the feature checkout
+the baseline design session-works-in-a-feature-worktree. Deliver the feature checkout
 rule before the first edit. Check the CLI branch lookup when feature path resolution fails.
 Report uncertainty where ignoring that failure would hide a session.
 

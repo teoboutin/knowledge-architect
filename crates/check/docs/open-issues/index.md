@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-36 entries
+38 entries
 
 | kind | title |
 | --- | --- |
@@ -13,24 +13,26 @@
 | deferred | [A submodule is a project of its own, or nothing, and the tool has no model for either](a-submodule-is-a-project-of-its-own.md) |
 | deferred | [The citation regime could be offered by `check` over any pinned text](citation-regime-over-any-pinned-text.md) |
 | deferred | [A project cannot reference an entry of another project](cross-project-references.md) |
+| deferred | [No mechanical check reads that a change to a declared performance path records its figures](no-mechanical-check-reads-a-declared-path-s-figures.md) |
 | deferred | [A finding carries a fix, which `check --fix` applies, and no suggestion an editor or an agent could offer beside it](no-suggestion-is-carried-beside-a-fix.md) |
 | design | [The repair of a bare id names only the live entry, where the span names an entry the work removed](a-bare-id-repair-retargets-a-span-that-names-a-removed-entry.md) |
 | design | [A generated index that conflicts at a rebase stop cannot always be regenerated](a-generated-index-at-a-rebase-stop-cannot-always-be-regenerated.md) |
 | design | [A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check](a-plain-hash-item-name-is-read-by-nothing.md) |
 | design | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
+| design | [A record of a deliberation has no admitted form for an entry another branch renamed or closed before the merge](a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed.md) |
 | design | [`commits` judges every commit of a range and orders its findings by family, where stopping at the first failing commit, its tree before its message, would put each repair in the commit that introduced its defect](commits-stops-at-the-first-failing-commit.md) |
 | design | [After `index --staged` and the commit, the working tree's generated file is stale](index-staged-leaves-the-working-tree-s-generated-file-stale.md) |
 | design | [No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer](no-checked-form-cites-a-point-inside-a-section.md) |
 | design | [No command applies the repair a finding on a commit message names](no-command-applies-the-repair-a-message-finding-names.md) |
 | design | [No head argues that a project can run the checker from its git pre-commit hook](no-head-argues-that-the-checker-runs-from-a-pre-commit-hook.md) |
 | design | [The head on the regime's opt-out reads the consistency goal more narrowly than the goal's words and the model's head](no-opt-out-reads-the-consistency-goal-more-narrowly-than-its-words.md) |
+| design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |
 | design | [The rule that an extension reads a snapshot through `check`'s batch reader names no rival it defeats](the-batch-reader-rule-for-an-extension-names-no-rival.md) |
 | design | [No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation](the-cost-of-a-relocation-is-bounded-by-no-argued-head.md) |
 | observation | [`commits` passes a message with no blank line after its subject](a-message-with-no-blank-line-after-its-subject-passes.md) |
 | observation | [A finding with no place, raised over a commit's tree by `commits`, may name no commit](a-placeless-finding-of-a-commit-s-tree-names-no-commit.md) |
 | observation | [The lints on ids may cost as much as their bound of 10%](the-lints-on-ids-may-cost-as-much-as-their-bound.md) |
 | question | [A changelog crate whose changelog no citation-free glob matches may hold a reference, and the assembled changelog copies it](a-changelog-crate-outside-the-citation-free-glob-may-cite.md) |
-| question | [A project's own saved workflow can declare the name of an installed one, and nothing reports it](a-project-workflow-can-declare-an-installed-workflow-s-name.md) |
 | question | [An extension reads its manifest table as a `toml::Value`, so `check`'s toml version is part of the public API](manifest-table-exposes-the-toml-crate.md) |
 | question | [Does the `"self"` pin hold where a project commits a copy of the checker's crate and builds from it](the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker.md) |
 | question | [Whether a branch that makes the checker stricter is rare in this repository](whether-stricter-checker-changes-are-rare-in-this-repository.md) |

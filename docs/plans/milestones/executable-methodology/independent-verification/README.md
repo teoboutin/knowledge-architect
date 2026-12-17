@@ -46,7 +46,7 @@ saw.
 
 ## What is already decided
 
-Rewrite `design@agent-skills@audit-method` for mechanical dispatch. Preserve
+Rewrite the baseline design audit-method for mechanical dispatch. Preserve
 `design@methodology@at-least-one-independent-verification`.
 
 ## Decided design
@@ -62,8 +62,8 @@ Record `thread@executable-methodology@execution-contract`. Record review and aud
 Keep the three purposes of transcript review, coverage exclusions, repair policy and recovery
 examples.
 
-Rewrite `design@agent-skills@audit-axis-runs-a-workflow` and
-`design@agent-skills@workflow-axis-corpus` for operations and authored inputs. Preserve
+Rewrite the baseline design audit-axis-runs-a-workflow and
+the baseline design workflow-axis-corpus for operations and authored inputs. Preserve
 each independent pass and compare the reported coverage with the actual selection.
 
 ## Implementation evidence

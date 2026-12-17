@@ -13,6 +13,8 @@ precondition is to be enforced in the end rather than stated.
 
 ### What
 
+The installer below has retired. Check the surviving index command and other typed callers.
+
 Measured by an adversarial reviewer with a binary linking `knowledge-architect-check` and calling `commands::*` directly, over a
 project with `[bogus-table]` and `x = 1` added to its manifest, staged:
 

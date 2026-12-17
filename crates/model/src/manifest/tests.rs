@@ -619,6 +619,6 @@ fn an_unknown_key_is_rejected_rather_than_ignored() {
 
 // The tests of the anchors and of the register list are child modules, each judged against its
 // own part of the manifest's code and each read whole in one pass, per
-// `design@agent-skills@module-split-guidelines`; a child keeps every item's reach.
+// `design@methodology@module-split-guidelines`; a child keeps every item's reach.
 mod anchors;
 mod registers;

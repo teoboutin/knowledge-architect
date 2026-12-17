@@ -11,7 +11,7 @@ their outcomes. It was not kept because each such worktree starts with no `targe
 of every review builds cold, and it saves no disk at the peak of a review, as the measurement and
 the argument of `design@worktree-pool@slot-persistence` show. A test whose result depends on the
 Cargo configuration takes such a worktree all the same, since a slot gives it a wrong result, per
-`design@agent-skills@cargo-configuration-outside-the-pool`: for that class, the cold build is the lesser cost.
+session guidance: for that class, the cold build is the lesser cost.
 
 ### A mode of `feature` that reads a harness's worktree hook `##feature-hook-mode`
 
@@ -22,7 +22,7 @@ a worktree of its own. It was measured to work, a hook placing a session's workt
 probably not use the harness's automatic worktrees, and no project is known to use the spawn mode it
 serves, and its settings
 entry is a one-time setup with no place a project gets it from,
-`issue@agent-skills@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`. The owner also reported that the owner or another target project could want that spawn mode
+`issue@methodology@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`. The owner also reported that the owner or another target project could want that spawn mode
 later: a project that comes to use it reopens this entry.
 
 ### A verb that removes a feature worktree once every commit of its branch has landed `##feature-removal-verb-with-a-patch-check`
@@ -31,7 +31,7 @@ later: a project that comes to use it reopens this entry.
 that every commit of the branch has an equivalent patch on the main branch. It was not kept because
 git refuses to remove a worktree holding uncommitted content, and the project's checks before a
 merge establish that every commit landed, so plain git after those checks loses nothing, as
-`primer@feature-worktrees` has a session do; and its check would be wrong where it matters most:
+session guidance has a session do; and its check would be wrong where it matters most:
 `git cherry` reports as not landed a commit whose patch a rebase merge changed in resolving a
 conflict, since it compares patch identifiers, measured with git 2.53.0 in a scratch repository, a
 branch's commit rebased with a conflict resolved and fast-forwarded onto the main branch, which
@@ -40,7 +40,7 @@ branch's commit rebased with a conflict resolved and fast-forwarded onto the mai
 ### One workspace file shared at the scratch root `##one-scratch-workspace-at-the-root`
 
 `live`. One `Cargo.toml` holding `[workspace]` at the shared scratch root under
-`path@knowledge-architect@.knowledge-architect/worktrees/scratch/` would keep every
+`path@agent-config@worktrees/scratch/` would keep every
 package made in a scratch directory out of the main checkout's workspace with one file written once.
 It was not kept because Cargo writes each package made under it into that file's `members`, as
 `<take id>/<agent>/<name>`, and once `prune` deletes a take directory listed there, every cargo

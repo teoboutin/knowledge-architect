@@ -17,10 +17,9 @@ beyond its list and the call that runs it: the rest is the library's, per
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
 with its own edits. It removes no gate that an ask of
 `principle@ask-by-reliance` needs: the clippy gate with warnings denied, which the
-documentation lints of a crate `design@agent-skills@documentation-lints-asked-where-the-review-relies`
-covers need, per `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`, and
+documentation lints of consumer-facing crates need, and
 `clippy::undocumented_unsafe_blocks` in a crate that denies `unsafe` code rather than forbidding it,
-per `design@agent-skills@no-security-axis`. The nearest rival, a list the library fixes, would leave no place for what is
+per setup guidance. The nearest rival, a list the library fixes, would leave no place for what is
 particular to one project, which `goal@generic-tools-and-procedures-are-shipped` keeps in that
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.
@@ -28,13 +27,12 @@ owner takes it in.
 The one gate logic a project holds beyond its list is a gate behaviour of its own that the version of
 the library its pin gives does not ship, as thaum, which pins no version of the library, keeps its
 own runner with its own merge flag: such a behaviour goes when the project moves its pin to a version that
-ships the behaviour, per `design@agent-skills@upstream-tool-loop`.
+ships the behaviour, per issues guidance.
 
 **Relies on:**
 
 - `design@knowledge-architect@gates-crate`
 - `principle@ask-by-reliance`
-- `design@agent-skills@upstream-tool-loop`
 
 ### The library offers a recommended gate list to a Rust project that uses the checker `##recommended-gate-list`
 
@@ -379,8 +377,7 @@ keep 1 for a refusal and 2 for a mistyped flag of the same run, a split no argum
 
 **Outside GitHub Actions, a gates run refuses a pipe on stdout before running anything.** The
 exit code is the run's product, and a pipe hands it to the reader at the far end: `| tail`
-exits with tail's status in a shell without `pipefail`, which
-`design@agent-skills@harness-shell-fails-on-a-pipe` sets in the `claude` harness, and in any shell a filter drops lines of a
+exits with tail's status in a shell without `pipefail`, and in any shell a filter drops lines of a
 report that is already distilled, so
 the loss is silent both ways. A terminal and a regular file pass, so `> log 2>&1` stays
 available, and the complete logs under the project's target/gates/ need no `tee`.

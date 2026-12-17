@@ -5,7 +5,7 @@ kind: design
 
 ## Summary
 
-The root `CLAUDE.md`, point 3 of `instructions@git-workflow`, resolves a rebase's conflict in a
+The project procedure in `path@agent-config@guide.md`, resolves a rebase's conflict in a
 generated file by regenerating it with `cargo klarch index`. Where the rebased commit's model is
 incomplete, `index` writes nothing, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, so the procedure
 cannot run and the conflict is resolved by hand. Where it can run, a session still regenerates and
@@ -72,6 +72,6 @@ regeneration at each stop recurs.
 ### What would close it
 
 A design discussion that picks a shape above, or keeps the refusal
-with a stated answer to the two instances, built under the development skills with a test that
+with a stated answer to the two instances, built under development guidances with a test that
 rebases a branch over a commit that renames an entry its commits cite; and point 3 of the root
 instructions brought to the outcome.

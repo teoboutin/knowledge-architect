@@ -82,25 +82,14 @@ id grammar is stricter, and stands as its own requirement.
 
 ### The installed skills, agents and primer are defined from the installed copies of the tree being judged `##installed-entities-from-the-tree`
 
-The model holds the installed copies, parsed like a walked document and walked by nothing:
-`Model::build` reads them off the disk, and `commits` hands in each commit's own blobs. Both read
-them whatever the walk rows say, so a skip over the installer's namespace leaves the two verdicts
-alike. A commit is therefore judged against the installed set it holds, so a branch that renames a
-section in an upgrade and repairs its citations passes `commits` on every commit.
-
-- **Not the binary's shipped set.** `commits` judges every commit of a range with the tip's binary,
-  per `design@check@every-commit-judged-by-the-tip-checker`, so definitions from the shipped set
-  would fail every earlier commit citing a section the tip renamed. That is why
-  `design@check@only-check-compares-installed-files` compares no installed copy under `commits`.
-- **An installed copy raises no finding of the entity table**, per
-  `design@model@section-homes-carry-slugs`. Its references are read only at the level `entries`
-  of `[walk.citation-free]`, where a glob of the project matches it, per
-  `design@check@installed-copies-read-at-the-level-entries`; under `commits`, with each commit's
-  own copies and manifest.
-- **This repository's shipped text defines nothing in its walk**: content/ writes each section slug
-  as a build placeholder, per `design@agent-skills@content-mirrors-the-install-layout`, so the
-  definitions are the installed copies', which this repository installs with each change to
-  content/.
+For an installed historical tree, `commits` hands the model the
+commit's own installed blobs even when walk rows skip their directory.
+Resolve each citation against that set. Looking up the tip's headings
+would fail earlier commits on a branch that renames a section and
+migrates its citations, per `design@check@every-commit-judged-by-the-tip-checker`.
+Read these copies for definitions and only the declared portability
+check of `design@check@installed-copies-read-at-the-level-entries`.
+A tree using the shared introduction has no installed definitions.
 
 **Relies on:**
 

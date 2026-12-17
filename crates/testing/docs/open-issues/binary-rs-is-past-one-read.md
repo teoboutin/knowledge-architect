@@ -7,9 +7,9 @@ kind: design
 
 `path@testing@tests/binary.rs` holds the tests that run the `klarch` binary as a caller runs it,
 more than a session reads whole in one pass: a Read with no range refuses it. The size signal for a
-split of `design@agent-skills@module-split-guidelines` holds, and one signal against. No work has
+split of development guidance holds, and one signal against. No work has
 yet needed the split, so it is weighed again at the design or the planning of the next work that
-changes the file's code, per `design@agent-skills@split-issue-reenters-at-planning`.
+changes the file's code, per issues guidance.
 
 ## Details
 
@@ -17,7 +17,7 @@ changes the file's code, per `design@agent-skills@split-issue-reenters-at-planni
 
 - **Size.** A Read of the file with no range returned no content, with the message "File content
   (464.4KB) exceeds maximum allowed size (256KB)", measured on the branch that wrote
-  `design@agent-skills@split-not-needed-is-an-issue`; `wc -l` gave 10979 lines then. It holds 268
+  development guidance; `wc -l` gave 10979 lines then. It holds 268
   tests, counted by `grep -c '^#\[test\]' crates/testing/tests/binary.rs` on the same branch.
 - **The signal against.** The tests share `klarch()`, the one build of the binary, and the sandbox
   helpers. These are in the support module `path@testing@tests/support/mod.rs`, which binary.rs and
@@ -92,7 +92,7 @@ next change to this file's code.
 ### Why it matters
 
 A review of a change to the tests of one command reads in parts a file it cannot read whole, which
-`design@agent-skills@module-split-guidelines` names as the failure a split prevents.
+development guidance names as the failure a split prevents.
 
 ### What would close it
 

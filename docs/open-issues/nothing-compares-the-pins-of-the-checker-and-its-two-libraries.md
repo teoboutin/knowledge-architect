@@ -5,6 +5,10 @@ kind: question
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 A target project's maintenance crate pins three crates of this workspace exactly: the checker,
 `knowledge-architect-gates` and `knowledge-architect-mutate`. The checker's version is compared with
 the manifest's pin; the two libraries' versions are compared with nothing. Whether a project whose
@@ -16,11 +20,11 @@ not established.
 
 ### What
 
-- **What states the lockstep for the project.** `skill@knowledge-architect-setup@moving-the-pin`,
+- **What states the lockstep for the project.** skill / knowledge-architect-setup / moving-the-pin,
   step 1, says that the three versions in the maintenance crate's `Cargo.toml` "move together", with
   `[project] checker-version`, and that "Nothing compares the two libraries' versions, so they are
   edited in the same change". The scaffold's manifest,
-  `path@agent-skills@snippets/xtask-cargo.toml`, pins all three at `=<version>`.
+  path / agent-skills / snippets/xtask-cargo.toml, pins all three at `=<version>`.
   `klarch init --rust` writes that file with the binary's own version in all three pins, per
   `design@create@rust-scaffold`; a session that copies the snippet from the setup skill fills in one
   value by hand.
@@ -35,14 +39,14 @@ not established.
   - `gates` and `mutate` list `clap` as their only dependency, so Cargo resolves any version of
     either beside any version of the checker: no shared type makes a mismatch fail to resolve.
   - Both versions of `gates` export, from `lib.rs`, every item the scaffold's main,
-    `path@agent-skills@snippets/xtask-main.rs`, uses: `project_root`, `rust_project`, `Checker`,
+    path / agent-skills / snippets/xtask-main.rs, uses: `project_root`, `rust_project`, `Checker`,
     `GatesArgs` and `run`, with `rust_project(checker: Checker, base: &str) -> Vec<Gate>` in both.
     0.10.0 adds `CI_VAR`.
   - Both versions run the checker as a child with the arguments `check` and `commits <range>`
     alone, so neither passes the pinned checker a flag it could refuse.
   - `rust_project`, the gate list, is byte-identical in the two versions.
   - `GatesArgs` differs only by the flag `--ci`, which 0.10.0 adds. The scaffold's CI command,
-    `path@agent-skills@snippets/ci.yml`, passes `--locked --fail-fast --merge-ready --full --ci`;
+    path / agent-skills / snippets/ci.yml, passes `--locked --fail-fast --merge-ready --full --ci`;
     `--merge-ready` replaces `--require-rebased` in the version after 0.11.0, which held the latter,
     so the command parses under that version and later alone, and is refused under 0.11.0 and
     every earlier one.

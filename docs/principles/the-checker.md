@@ -29,7 +29,7 @@ These are compiled in, and none of them describes a project:
   the starting text
   `init` and `new-component` write in each document and home: a title and a line on what it
   holds, or that it holds no entry yet, with no entry, no reference and no link, so it passes every check in any project, and no
-  goal, which is the owner's to state, per `design@agent-skills@goals-change-through-goal-setting`;
+  goal, which is the owner's to state, per goal-setting guidance;
   the shared root introduction carries the command declared by each project
   under `design@methodology@root-introduction`.
 - **Where plan documents live**: the anchor `plans` at docs/plans/ of the root and its two
@@ -68,7 +68,7 @@ These are compiled in, and none of them describes a project:
 - `gates`
 - `mutate`
 - `testing`
-- `agent-skills`
+- `methodology`
 
 ### No check and no gate reads the history before the base of the branch it judges `##no-history-beyond-the-branch`
 

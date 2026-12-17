@@ -262,7 +262,7 @@ fn refuse_another_version_built_at(
                      version the project runs"
                 )
             } else {
-                // The order of the pin move, `skill@knowledge-architect-setup@moving-the-pin`; why
+                // The order of the pin move, setup guidance; why
                 // the fetch comes before the command is
                 // `design@query@changelog-runs-cargo-locked-and-offline`.
                 let command = manifest.command();

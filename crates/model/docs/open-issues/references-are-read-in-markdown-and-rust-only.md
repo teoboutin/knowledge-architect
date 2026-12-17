@@ -22,19 +22,19 @@ language a target project holds files in, such as the JavaScript of the saved wo
 target, its HTML, or a shader language, would need a way to find its comments, and a way for the
 manifest to say which of those files are read. Nothing about the shape is decided.
 
-The installed saved workflows are JavaScript, so they are not read either. Their prompts name a
+The historical installed saved workflows were JavaScript, so they are not read either. Their prompts name a
 skill section in words, inside string literals: the agentic-workflow audit's `SECTION` constant
 names the section
-`skill@knowledge-architect-project-audit@agentic-workflow-axis`. A rename of that section
+audit guidance. A rename of that section
 leaves the prompt pointing to nothing, with no finding. The fifth pass of the agentic-workflow
 audit found one such pointer already broken, a prompt naming a point the section no longer had.
 
 - An instance, from the branch that built the record search's saved workflow, 2026-11-16, C1 of its
   workflow file: a `%%` line of a shipped workflow script under
-  `path@agent-skills@content/workflows/` held a `path` reference, which no check read; two review
-  axes found it, and it was removed. The scoped rule of `path@agent-skills@CLAUDE.md`, that such a
+  the legacy workflows directory held a `path` reference, which no check read; two review
+  axes found it, and it was removed. The scoped rule of the legacy CLAUDE.md source, that such a
   script "cites none", stood and was not followed. The same file kind leaves the claim of
-  `design@agent-skills@content-is-in-the-walk`, that the references of the comments of content/ are
+  the producer’s source coverage rule, that the references of the comments of content/ are
   checked, false for its saved workflows, whose `%%` lines the walk does not read.
 - A further instance, in this repository's port of the gates to Windows and macOS: the spec's list
   of the texts citing the decisions its work rewrote, taken from `show`, missed the comments of

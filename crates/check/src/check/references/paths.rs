@@ -122,7 +122,7 @@ pub(super) fn link(
     let dir = doc.rel.parent().unwrap_or(Path::new(""));
     if let Some(why) = refused(file_part) {
         // A link reaches a target under its file's directory alone, per
-        // `primer@where-knowledge-goes`, so the repair depends on where the refused spelling
+        // recording guidance, so the repair depends on where the refused spelling
         // lands: under that directory, the same target written plain; anywhere else, or past the
         // root, no link can name it.
         let beside = followed(dir, file_part)

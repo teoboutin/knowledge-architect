@@ -8,16 +8,17 @@ It is built for projects developed mostly by AI agents, and has two parts that w
   verifies that every reference between those records resolves, that every record has the shape
   its register declares, and that the generated listings are current. Its commands list and
   display the records a session must read before it changes something.
-- **An agent workflow**, a set of skills and subagent definitions the checker installs into a
-  project: setting up, writing goals, designing, planning, recording decisions, tracking open
-  issues, reviewing, auditing the whole project on one aspect, a retrospective, and the intake of
-  a retrospective's findings.
+- **An agent workflow** delivered through the CLI and the same operations in `klarch mcp`.
+  Start with `klarch orient` and `klarch guidance --activity session`. The main session
+  coordinates work, requests independent searches and reviews and recovers pending decisions.
+  Use `klarch setup` to preview project adoption or `klarch setup --migrate` for an existing
+  installation. Review the proposed changes before repeating with `--apply`.
 
 Why it exists, and what it aims for, is `register@goal`.
 
 ## Status
 
-The version is 0.12.0, published on crates.io. The project stays at
+The latest release here is 0.12.0. This checkout describes the next release. The project stays at
 0.x, with breaking changes allowed, until its owner asks to leave it, per
 `design@knowledge-architect@stays-at-zero-x`.
 
@@ -62,7 +63,6 @@ Windows, the documentation build and the tests, the list whose home is `design@x
 | crates/history | the library of the commands that rewrite a branch's history and answer queries over it, `knowledge-architect-history` |
 | crates/create | the library that creates a project and adds a Component to one, `knowledge-architect-create` |
 | crates/testing | what an extension's tests need, and this repository's mock projects with the tests over them, `knowledge-architect-testing` |
-| crates/agent-skills | the text the checker installs into a project |
 | crates/gates | the library that runs a project's merge gates, `cargo x gates` here |
 | crates/mutate | the library of the hand mutation, which applies one mutation, runs a command against it and restores the file, `cargo x mutate` here |
 | tools/xtask | this repository's gates, `cargo x gates`, and its other repeated tasks |

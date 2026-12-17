@@ -5,6 +5,10 @@ kind: todo
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 The conformance pass that gave this repository's design heads their lists marked, with a `**Relies on:**` list, only
 the reliances a head's body already cites, since a list item the body does not cite is a finding and
 writing the citation adds argument to the head. Its agents found thirteen reliances they were
@@ -19,15 +23,15 @@ it.
 
 Each line: the head, the head it stands on, and the sentence of its body that shows it.
 
-- `design@agent-skills@divergence-routed-by-its-authority` on
-  `design@agent-skills@design-home-is-built-intent`: its rival is defeated because it "sends the
+- design / agent-skills / divergence-routed-by-its-authority on
+  design / agent-skills / design-home-is-built-intent: its rival is defeated because it "sends the
   owner a question the record answers wherever the head stands, since a design home is built intent
   the code is checked against".
-- `design@agent-skills@divergence-routed-by-its-authority` on
-  `design@agent-skills@head-prevails-over-diverging-code`: "Where the head stands, its argument
+- design / agent-skills / divergence-routed-by-its-authority on
+  design / agent-skills / head-prevails-over-diverging-code: "Where the head stands, its argument
   undefeated, the code is the defect" restates that head's rule as the premise of the routing.
-- `design@agent-skills@only-underivable-premise-attributed` on
-  `design@agent-skills@fork-choice-in-weak-form`: "An approval changes no later move, since the weak
+- design / agent-skills / only-underivable-premise-attributed on
+  `design@methodology@fork-choice-in-weak-form`: "An approval changes no later move, since the weak
   form reopens alike whoever chose".
 - `design@model@anchor-collisions-refused` on `design@check@deepest-anchor-wins`: "the deepest
   anchor wins, so a document under a location belongs to it and not to the component holding it.
@@ -48,8 +52,8 @@ Each line: the head, the head it stands on, and the sentence of its body that sh
   `design@knowledge-architect@other-systems-on-each-pull-request`: "that read is the only one that
   ties a failure of those systems to the pull request that caused it before a release", a run that
   exists because that head runs the two systems on each pull request.
-- `design@agent-skills@session-removes-an-excluded-tripwire` on
-  `design@agent-skills@tripwire-admission-test`: "The session removes a recorded tripwire that a
+- design / agent-skills / session-removes-an-excluded-tripwire on
+  `design@methodology@tripwire-admission-test`: "The session removes a recorded tripwire that a
   condition of the standard excludes", the conditions being that head's.
 - `design@knowledge-architect@owner-confirms-the-trusted-publisher` on
   `design@knowledge-architect@publish-credential`: "The field verifies that the crate requires

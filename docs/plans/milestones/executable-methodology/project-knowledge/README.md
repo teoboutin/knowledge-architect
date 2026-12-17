@@ -85,7 +85,7 @@ through the configured manifest. Move packages only with a tested downstream bui
 
 ### Joining the workspace
 
-Use `skill@klarch-development@published-crate` for the workspace inventory. The separate
+Use the published crate checks in project development guidance for the workspace inventory. The separate
 checklist branch put these sites where a crate author reads them. Earlier audits each
 found more sites, so trace a sibling as well as running the listed checks.
 Before the first edit to `path@testing@tests/binary.rs`, split
@@ -97,7 +97,7 @@ the package inventory in `path@testing@tests/package_include.rs` and both verifi
 order in `path@knowledge-architect@.github/workflows/release.yml`. Update comments that enumerate the graph. Exercise
 packaging from the published inputs before relying on a workspace build.
 
-For `issue@agent-skills@re-exported-interface-items-are-hard-to-see-from-the-defining-crate`,
+For `issue@methodology@re-exported-interface-items-are-hard-to-see-from-the-defining-crate`,
 keep an interface map in each defining Component's README. Show every public facade and
 its path to the definition, including feature conditions. Require tracing public uses in
 both directions when adding or moving an export. Compare the map with the consuming

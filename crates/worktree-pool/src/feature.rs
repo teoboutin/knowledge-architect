@@ -582,7 +582,7 @@ mod tests {
     }
 
     /// The claim: a take run in a feature worktree leases a slot of the one pool, under
-    /// `path@knowledge-architect@.knowledge-architect/worktrees/slots/`, and `list` and `prune` neither list nor remove a feature
+    /// `path@agent-config@worktrees/slots/`, and `list` and `prune` neither list nor remove a feature
     /// worktree beside a free slot past its age. A regression guard of
     /// `design@worktree-pool@pool-location`, which `Pool::open` carries and this change leaves
     /// alone: no mutation of this change reaches it.

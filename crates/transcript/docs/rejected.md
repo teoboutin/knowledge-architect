@@ -22,4 +22,4 @@ those of every chain line, `promptId`, over every transcript of the owner's mach
 reads the owner's interrupt in a subagent file as its dispatcher's text, and every run over such a
 session asks for an unlabelled line to be reported that no release of the reader can place.
 Naming the shapes in the transcript reviewer's text instead leaves each session to apply a text
-rule by its own reading, which `design@agent-skills@transcript-extraction-is-the-checker-s` refuses.
+rule by its own reading, which planning guidance refuses.

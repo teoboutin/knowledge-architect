@@ -555,7 +555,7 @@ fn plan_directory(
 ///
 /// Phase 2, because the entries are anchors read off the tree: a later phase over a tree that
 /// breaks one would judge documents no anchor owns. The `milestone` register keeps the wording
-/// of the plans layout, whose words its findings and the planning skill share.
+/// of the plans layout, whose words its findings and planning guidance share.
 fn directory_layout(
     out: &mut Vec<ModelFinding>,
     register: &Register,
@@ -1045,7 +1045,7 @@ fn declarations(
 /// slugged heading, at any level, is deleted; one that holds one has each entry moved, since a
 /// repair the checker names loses nothing the project wrote, per
 /// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, which for `goal` is the
-/// goal-setting skill's and for `principle` the decision-recording skill's, or turned into a
+/// goals activity's and for `principle` the recording activity's, or turned into a
 /// design head. Read over the walked set, so a commit's own listing decides under `commits`.
 fn foreign_root_homes(
     out: &mut Vec<ModelFinding>,
@@ -1101,6 +1101,6 @@ fn foreign_root_homes(
 
 // The tests are a file of their own, a child module, which keeps every item's reach, so that
 // this module and its tests each read whole in one pass, per
-// `design@agent-skills@module-split-guidelines`.
+// `design@methodology@module-split-guidelines`.
 #[cfg(test)]
 mod plans_tests;

@@ -88,7 +88,7 @@ word neither of them types for it.
 where none is declared, nor the `cargo klarch` that `--rust` declares, such as a script the project
 keeps in its own tree. The rival, no flag, leaves such a project to edit
 the manifest by hand after its creation, and a command left undeclared is the default, which no
-check reports, so the messages and the installed files name a command that project does not run.
+check reports, so the messages and the root introduction name a command that project does not run.
 
 **Relies on:**
 

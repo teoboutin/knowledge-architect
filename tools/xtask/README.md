@@ -1,7 +1,6 @@
 # xtask
 
-Workflow automation for this repository. Each subcommand is one workflow: `skill` prints the
-source of one shipped text whole, `mutate` runs the published hand mutation, `path@mutate@README.md`, over this
+Workflow automation for this repository. `mutate` runs the published hand mutation, `path@mutate@README.md`, over this
 repository, `transcript-kinds` counts the line kinds of every project's Claude Code or Codex transcripts, and
 `gates` runs the project's gates
 (what CI runs) through the published gates library, `path@gates@README.md`, keeps every byte they
@@ -16,9 +15,7 @@ cargo x gates --fail-fast         # stop at the first failing gate
 cargo x gates --full              # additionally stream raw output live
 cargo x gates --locked            # pass --locked to every gate that resolves dependencies
 cargo --locked x gates --merge-ready   # before a merge: add the rebased and clean gates, imply --locked
-cargo x gates --ci                # hold CI's requirements: a test needing node fails without it
-cargo x skill <name>              # print a shipped skill, agent, saved workflow or `primer` from
-                                  # its source, fragments and snippets inlined, comments kept
+cargo x gates --ci                # hold CI's requirements: set KNOWLEDGE_ARCHITECT_CI=1
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> -- <command>
                                   # apply one mutation, run the command, restore the file
 cargo x mutate restore            # unwind a run that was killed
@@ -27,11 +24,6 @@ cargo x transcript-kinds [--codex] [--json]
                                   # harness versions and keys, the measurement before a value of
                                   # the format is classed
 ```
-
-`skill` takes the installed name, with or without the `knowledge-architect-` prefix, and reads the
-files of the checkout it runs in, so it shows an edit at once. Each inlined file sits between
-`%% >>> <dir>/<file>` and `%% <<< <dir>/<file>`, its own comments kept; slug and substitution
-placeholders are printed as written, so every line is found as written in the file to edit.
 
 The gates, in cost order:
 

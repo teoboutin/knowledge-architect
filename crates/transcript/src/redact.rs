@@ -346,7 +346,7 @@ impl Redaction {
         let user = user_name(&machine, &home);
         // The hostname as the system reports it, through the crate `gethostname`: the standard
         // library reads none, and a call to the system needs `unsafe` code, which every crate of
-        // the workspace forbids, per `design@agent-skills@no-security-axis`.
+        // the workspace forbids, per `design@methodology@no-security-axis`.
         let hostname = gethostname::gethostname().to_string_lossy().into_owned();
         let root_spellings: Vec<String> = roots
             .iter()

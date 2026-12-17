@@ -8,9 +8,9 @@ kind: design
 `path@query@src/worklist/tests.rs` holds the unit tests of every part of `worklist`: the work
 file and its notices, the selection, the verdict lines of `judge`, the reports and the outputs, and
 the title listing. A session cannot read it whole in one pass, the size signal for a split of
-`design@agent-skills@module-split-guidelines`, and no signal against a split was found. It is
+development guidance, and no signal against a split was found. It is
 weighed at the design or the planning of the next work that changes the file's code, per
-`design@agent-skills@split-issue-reenters-at-planning`.
+issues guidance.
 
 ## Details
 
@@ -35,7 +35,7 @@ development guidance.
 ### Why it matters
 
 A review of a change to the tests of one part of `worklist` reads in parts a file it cannot read
-whole, which `design@agent-skills@module-split-guidelines` names as the failure a split prevents.
+whole, which development guidance names as the failure a split prevents.
 
 ### What would close it
 

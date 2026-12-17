@@ -65,7 +65,7 @@ Use these project homes alongside recording guidance.
 | what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose interface a consumer meets the change through, per `design@knowledge-architect@entry-owning-component`, for a change of the consumer interface that `design@knowledge-architect@this-repository-s-consumer-interface` lists: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them | a released section's content never changes; its structure may, and the `Next release` section may change at any time, per `design@knowledge-architect@changelog-section-fixed-at-release` |
 | a finding read outside this project, in another project's source or documentation or in a specification, that a decision here leans on; a figure measured in another project is not this row's | `docs/grounding/<subject>.md` in the Component the decision belongs to | the source is superseded, or a better one lands |
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool | the tool is retired |
-| the analysis of a workflow file or an audit file this repository receives, or of its own retrospective project file, the outcome of each finding, and the owner's ruling on each one the owner holds, including project retrospectives | one file per received file in `path@knowledge-architect@docs/retrospective-reports/`, per `design@knowledge-architect@committed-findings-analysis`, written using intake guidance and `path@knowledge-architect@.knowledge-architect/intake.md` | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
+| the analysis of a workflow file or an audit file this repository receives, or of its own retrospective project file, the outcome of each finding, and the owner's ruling on each one the owner holds, including project retrospectives | one file per received file in `path@knowledge-architect@docs/retrospective-reports/`, per `design@knowledge-architect@committed-findings-analysis`, written using intake guidance and `path@agent-config@intake.md` | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
 
 **Never record a number that will go stale, unless staleness is the point.** A figure carries the
 claim it supports, the command that re-takes it, and the direction that would reopen the argument.
@@ -77,7 +77,7 @@ use the cold-reader standard in issues guidance.
 
 ## Verify before relying on anything
 
-Before editing Rust read development guidance and `path@knowledge-architect@.knowledge-architect/development.md`.
+Before editing Rust read development guidance and `path@agent-config@development.md`.
 When testing agent behaviour follow `design@methodology@evidence-scope`.
 Distinguish harness mechanics and observable actions from judgements about the
 quality of synthetic work.
@@ -324,7 +324,7 @@ Then follow the checkout exit in session guidance and delete the remote branch w
   `design@knowledge-architect@publish-after-merge`.
 - **A merge that adds a published crate, or removes one whose only version on crates.io is its
   placeholder, is followed by the owner's publish, or deletion, of that placeholder**, as
-  the placeholder procedure in `path@knowledge-architect@.knowledge-architect/release.md` says: tell the owner once the merge has landed.
+  the placeholder procedure in `path@agent-config@release.md` says: tell the owner once the merge has landed.
 
 ## Release status
 

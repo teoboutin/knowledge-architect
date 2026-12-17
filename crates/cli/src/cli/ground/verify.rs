@@ -182,7 +182,6 @@ impl Request {
                                 || p.starts_with(".claude/")
                                 || p.starts_with(".agents/")
                                 || p.starts_with(".knowledge-architect/")
-                                || p.starts_with("crates/agent-skills/content/")
                                 || p.starts_with("crates/methodology/src/")
                         })
                         .map(|p| (p.clone(), p.clone()))

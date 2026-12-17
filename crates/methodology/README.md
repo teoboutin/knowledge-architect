@@ -33,7 +33,7 @@ searcher receives `coverage`, `verdicts` and `report`, plus `repair` on
 
 ## Project additions
 
-The caller supplies the tracked `path@knowledge-architect@.knowledge-architect/methodology.toml`
+The caller supplies the tracked `path@agent-config@methodology.toml`
 to `Project::parse` from `path@methodology@src/project.rs`. Use the default
 project only when this source is absent. Treat a read or validation failure
 as a blocked request. This interface is internal until adoption and cutover.
@@ -78,9 +78,6 @@ search roles. The two forms are disjoint. Give each project addition
 its intended activity. A response includes ordered sections with their
 origin, followed by any active project additions.
 
-The migration comparison in `path@methodology@tests/port.rs` checks
-the installed suite against a frozen inventory under tests/baseline.
-The source list records SHA-256 and project-relative path. The other
-files group duties and decisions by destination. Reconcile changes
-before updating a digest. The check detects drift and missing names.
-It takes an independent reading to detect lost meaning.
+The Workflow entries through 0.12.0 in the changelog were originally
+published by knowledge-architect-agent-skills. They follow the methods
+here to preserve release history for projects crossing earlier versions.

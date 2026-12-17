@@ -5,6 +5,10 @@ kind: question
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 A test of logic records the mutation that showed it discriminates, quoting the mutated lines. When
 the code changes, the record goes stale and nothing says so. One reviewer found two stale records by
 a script of its own. Whether a command takes the task in is the owner's word; this entry holds the
@@ -14,10 +18,10 @@ instance until then.
 
 ### What
 
-- The development skill, in its source `path@agent-skills@content/skills/development/SKILL.md`:
+- The development skill, in its source path / agent-skills / content/skills/development/SKILL.md:
   "**A recorded check quotes** the `-` and `+` lines of the mutation, the file and the function or
   type that holds them, and the verdict". The code-shape reviewer,
-  `path@agent-skills@content/agents/code-shape-reviewer.md`, reports "for a test of logic, its
+  path / agent-skills / content/agents/code-shape-reviewer.md, reports "for a test of logic, its
   recorded mutation" where it is missing; nothing asks whether the quoted code still exists.
 - No verb of `klarch` and no `cargo x` command reads recorded mutations: `klarch --help` and
   `ls tools/xtask/src/` list none, at the intake of 2026-11-14.
@@ -45,7 +49,7 @@ the records.
 ### Why it matters
 
 A stale record states an evidence of a test that the code no longer gives, so the code-shape
-reviewer, which `design@agent-skills@code-shape-axis` and `design@agent-skills@test-economy` place
+reviewer, which design / agent-skills / code-shape-axis and design / agent-skills / test-economy place
 over a test's recorded mutation, judges a test as shown that is not, against
 `goal@the-workflow-leads-to-better-code`. The result follows from the tree with no judgement, which
 `goal@tasks-a-tool-does-better-are-the-tool-s` owes a tool once taken in.

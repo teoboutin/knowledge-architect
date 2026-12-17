@@ -63,7 +63,7 @@ admits keeps the token in backticks, per
 nothing for it, as for the other lints on ids, per `design@check@id-lints-write-no-fix`.
 
 **Beside a backticked reference to an issue entry, in the same paragraph, the token is silent.** It
-is then the first exception of `design@agent-skills@plain-text-exceptions`: text in the checker's
+is then the first exception of recording guidance: text in the checker's
 syntax that no checked form expresses, written beside the issue that records the missing form. The
 check reads the exception mechanically rather than leaving it to review, so the escape stays
 available and nothing else clears the finding. **A quotation is read by none of the lints on ids**,
@@ -88,7 +88,6 @@ which is the evasion
 
 - `principle@plain-text-is-no-repair`
 - `design@model@a-reference-is-live-in-every-prose`
-- `design@agent-skills@plain-text-exceptions`
 
 ### A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `##backticked-bare-id`
 
@@ -96,7 +95,7 @@ The scanner records every backticked span that is one word in the grammar of one
 a span wrapped across a line break at one of its hyphens joined, outside a quotation, per
 `design@check@quotation-read-by-no-id-lint`. A lint of the last phase
 reports such a span when the entity table defines its id: a register entry's id, a plan document's,
-a slice's, a skill's or an agent's name, a section slug of a skill, an agent, the primer or the
+a slice's, in historical installed snapshots a skill's or an agent's name, a section slug of a skill, an agent, the primer or the
 root CLAUDE.md, and an item's id inside its own plan, the only place an item may be cited, per
 `design@model@plan-item-scope`. An id a harvested slice's frozen files define is defined like any
 other, per `design@model@a-harvested-slice-is-frozen`. Its repair is the entry's reference, or, in a file a
@@ -118,12 +117,10 @@ listing of such spans, leaves every such pointer silent: `rejected@check@bare-id
 **The match is exact against the table.** A crate's name, an id of another project and an id whose
 entry has left are silent, so the lint reports no span that names nothing here. Every id has two
 segments or more, per `design@model@two-segment-ids`, so no ordinary word in backticks is a
-defined id; a hyphenated term that is, such as a project skill named like a command, is renamed,
-as `design@check@plain-word-lint` says. Whether a skill's name meets such a term
-rests on the names: the installed ones carry the installer's prefix, and a project's own carry its
-prefix, per `design@agent-skills@project-name-prefix`, which nothing checks yet, per
-`issue@check@tooling-for-project-skills`. The census of the design discussion found few spans that
-were no pointer, in thaum thread names backticked in a plan table against the design skill's own
+defined id. Rename a hyphenated term that collides with one, per
+`design@check@plain-word-lint`. A project skill can collide only in an
+installed snapshot, per `design@model@harness-kinds`. The census of the design discussion found few spans that
+were no pointer, in thaum thread names backticked in a plan table against design guidance's own
 rule. Re-take the false positives with `cargo klarch check` over a tree that has not
 rewritten its bare ids, such as another project's at its upgrade, counting this lint's findings: a
 finding on a span that is not meant as a pointer reopens the exact match.
@@ -136,7 +133,6 @@ write, so the writer chooses. The same holds for the plain-word lint.
 **Relies on:**
 
 - `design@model@two-segment-ids`
-- `design@agent-skills@project-name-prefix`
 
 ### A plain word that is exactly a defined id is a finding `##plain-word-lint`
 
@@ -187,11 +183,7 @@ writer may make. A quotation left open ends at its paragraph, which ends at a bl
 a fence's edge, a list item or a table row, the blocks a renderer shows apart, so it cannot silence
 the rest of a file. A pointer someone writes inside a quotation goes unchecked, which is what the
 exemption costs. The nearest rival, no exemption, would report words the writer may not change. It
-is the exception for a quotation of `design@agent-skills@plain-text-exceptions`.
-
-**Relies on:**
-
-- `design@agent-skills@plain-text-exceptions`
+is the exception for a quotation of recording guidance.
 
 ### `check --fix` writes nothing for the lints on ids `##id-lints-write-no-fix`
 
@@ -249,16 +241,12 @@ installed copy no span is resolved:**
 The anchor `plans` is reserved, though the checker constructs it, so a reference under it takes the
 row of the reserved anchors.
 
-The level admits what every installing project holds, so that an installed copy of the shipped text
-may cite the shipped skills, agents and primer: a citation between installed texts reaches its
-target in every project that installs them, and the text cites them on purpose, per
-`design@agent-skills@shipped-text-cites-no-entry`. It enforces that head in part: it admits every
-`path@*@<path>`, where that head admits only a path every conforming project holds, which no
-checker can know of another project, so that part stays the reviews' and the release's. A refused
-span is not resolved: its repair rewrites it, so a second finding would name a repair the first
-undoes. An admitted span that resolves to nothing is reported in a walked file the level matches,
-as anywhere else. In an installed copy no span is resolved, and the copy is read for this level's
-findings alone, per `design@check@installed-copies-read-at-the-level-entries`.
+The level distinguishes portable references from targets specific
+to one project. The installed kinds in this table apply only to
+historical installations per `design@model@harness-kinds`. A refused
+span needs rewriting, so resolving it would give a second finding
+whose repair the first undoes. Resolve admitted spans in walked files.
+For historical copies apply `design@check@installed-copies-read-at-the-level-entries`.
 
 **At both levels a placeholder passes**: a span holding an angle bracket is an illustration, which
 the scanner does not read as a reference. A commit message is matched by no glob.
@@ -273,10 +261,6 @@ other checks name their repair in such a file is
 holds free of citations is held so by the check, not by a reading. The nearest rival, one level that
 refuses every reference, would refuse the citations the installed copies hold on purpose, so that no
 installed copy could be declared.
-
-**Relies on:**
-
-- `design@agent-skills@shipped-text-cites-no-entry`
 
 ### A finding raised in a citation-free file names no repair that the file's level refuses `##citation-free-repairs-name-admitted-forms`
 

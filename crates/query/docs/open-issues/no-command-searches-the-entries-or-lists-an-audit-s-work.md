@@ -21,7 +21,7 @@ Whether a separate command to list them would serve any further need remains to 
 
 A search of the entries bears on the record search: the owner reported expecting such a search to
 reduce further the risk of relying on searches and reviewers, and it may replace or narrow the seed
-review's reading of every title, per `design@agent-skills@seed-review`. That is a design decision of
+review's reading of every title, per grounding guidance. That is a design decision of
 its own, which reopens that head.
 
 ### Why it matters

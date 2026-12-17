@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-`primer@verify-before-relying` has a claim that a search returns nothing, or that a hit is the only
+`design@methodology@at-least-one-independent-verification` has a claim that a search returns nothing, or that a hit is the only
 one in the tree, checked by a search that matches across a line break and across emphasis marks.
 No command of knowledge-architect runs such a search, so each session writes its own, and a plain
 `grep`, which matches within one line, passes vacuously on a wrapped phrase.
@@ -20,14 +20,14 @@ Instances:
   the spec's claim that a rewritten rule left no "never an issue" behind was first checked by a
   plain `grep`, which three reviewers showed passed vacuously, both target sentences being wrapped;
   the session then wrote a `perl -0ne` search with `\s+` between the words. At the commit the
-  session began from, `bb93531b`, the planning skill's source held the phrase as "never an" at the
+  session began from, `bb93531b`, planning guidance's source held the phrase as "never an" at the
   end of one line and "issue." at the start of the next, which a `perl -0` search over
   `git show bb93531b:crates/agent-skills/content/skills/planning/SKILL.md` finds and a `grep` does
   not.
 - C2 of the workflow file 2026-12-04-ventus-backend-protocol-slice-4-klarch-workflow, from a
   project that pins the checker at 0.11.0: a branch narrowed or reversed four design heads, and the
   reversal check's search of each head's former wording, per
-  `skill@knowledge-architect-decision-recording@reversal-check`, was written by hand; the first
+  recording guidance, was written by hand; the first
   repair searched for one head's wording and missed a stale restatement of another, in a generated
   document and in another head, which a re-review caught. The file asks the command to search the
   homes the checker reads, Markdown and the comments and string literals of Rust source, which is a

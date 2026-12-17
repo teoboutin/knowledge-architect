@@ -22,7 +22,7 @@ path = "src/bin/fake_cargo.rs"
 clap = { version = "4", features = ["derive"] }
 # The manifest's file name, so the root finder spells it in one place, the constant this library
 # re-exports; and
-# the library the setup skill's main, compiled by examples/setup_snippet.rs, is written against.
+# the library the scaffold's main, compiled by examples/setup_snippet.rs, is written against.
 knowledge-architect = { path = "../../crates/cli" }
 # The gates' runner, which this repository publishes for other projects and uses itself.
 knowledge-architect-gates = { path = "../../crates/gates" }

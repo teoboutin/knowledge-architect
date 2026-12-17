@@ -68,7 +68,7 @@ fifth, argued: `argument@history-commands@arg-73`. Arguments:
 `argument@history-commands@arg-1`, `argument@history-commands@arg-6`. Shape: built by slice 1, recorded in
 `design@knowledge-architect@history-crate` and
 design@knowledge-architect@history-and-klarch-history-names, which a later branch removed, per
-`issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`.
+`issue@check@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`.
 
 ### The commands are subcommands of `klarch`; `history` runs where no manifest is found, refused there as `init` is, and is refused like any command where one is `##history-in-klarch`
 
@@ -77,7 +77,7 @@ with no manifest. The owner proposed in transcript 1, L556 that `history` run in
 adopted knowledge-architect. The session put the conflict with `goal@serves-one-kind-of-project` in
 the reply to transcript 1, L556, with three ways out; the owner chose in transcript 1, L600 to reword the goal, which is
 the owner's act, and approved its text in transcript 1, L898. The owner ruled in transcript 1, L836 that
-`design@agent-skills@pinned-binary-runs-inside-the-project` gains a second exception, and that the
+the baseline design pinned-binary-runs-inside-the-project gains a second exception, and that the
 tool is not built for merge commits. Closed approved in the reply to transcript 1, L898. Reopened by the plan
 review on the dispatch where no manifest is found, and closed again argued. Arguments:
 `argument@history-commands@arg-7`, `argument@history-commands@arg-16`,
@@ -90,7 +90,7 @@ Reopened by the third review on the root the history crate is handed, and closed
 `argument@history-commands@arg-77`. Shape: built by slice 1, recorded in
 `design@check@installed-binary-version-check`, `design@check@a-foreign-build-is-refused`,
 `design@knowledge-architect@build-or-test-tools-outside-klarch`,
-`design@agent-skills@pinned-binary-runs-inside-the-project` and
+the baseline design pinned-binary-runs-inside-the-project and
 `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 
 ### `git` gains a raw commit-object writer, trees by `cat-file --batch` and `mktree`, ref moves by compare-and-swap, the reword, the fold and the replay, and `gc.auto=0` on writes `##git-write-side`
@@ -164,7 +164,7 @@ Defaults ruled on it:
   `goal@the-owner-decides` reserves to the owner (`thread@history-commands@old-head-kept`,
   `argument@history-commands@arg-74`). The rival: the drop by name admitted as D1's command line
   had it, a declared exception to `design@knowledge-architect@no-operation-loses-content`, which is
-  a reversal of that head's rule and goes through `skill@knowledge-architect-design` before the
+  a reversal of that head's rule and goes through design guidance before the
   plan states it. Slice 1 built it.
 
 ### Every command reports its plan by default and rewrites only with `--apply`, in concise text with no colour `##report-before-apply`
@@ -270,12 +270,12 @@ reply to transcript 1, L836. Shown `in-discussion` in the reply to transcript 1,
 at convergence, in the reply to transcript 1, L1021, with the split of `git.rs` adopted from the worktree spec
 and the rewrite of `git-is-asked-through-one-module`, `design@knowledge-architect@git-crate`,
 `design@knowledge-architect@checker-asks-git-through-the-crate` and
-`design@agent-skills@module-split-guidelines`. The worktree spec landed the split on the main
+`design@methodology@module-split-guidelines`. The worktree spec landed the split on the main
 branch first, with `design@git@git-is-asked-through-invocation` and
 `design@git@operations-in-modules-by-domain`: its harvest rewrote
 `git-is-asked-through-one-module` as the first, argued
 `design@knowledge-architect@checker-asks-git-through-the-crate` again against it and re-pointed
-`design@agent-skills@module-split-guidelines`, while the rewrite of
+`design@methodology@module-split-guidelines`, while the rewrite of
 `design@knowledge-architect@git-crate` for the history commands stays slice 1's. The rebase
 revision placed the write side in that split, argued. Arguments:
 `argument@history-commands@arg-32`, `argument@history-commands@arg-39`,
@@ -368,12 +368,12 @@ output."
 ### Why history edits were avoided `##arg-4`
 
 Transcript 1, L396, the owner, a fact only the owner holds, on the head
-`design@agent-skills@review-repair-appended-or-folded`. Threads:
+`design@methodology@review-repair-appended-or-folded`. Threads:
 `thread@history-commands@old-head-kept`. Attributed: avoiding history edits was done because agents
 kept failing them, often losing commits in the process, then having to recover from the reflog,
 which is painful to use; once worked methods and tools to do it ship, it will no longer be an issue.
 The goal round recorded the head's reopening in
-`issue@agent-skills@the-workflow-shapes-no-branch-s-work-for-review`.
+`issue@methodology@the-workflow-shapes-no-branch-s-work-for-review`.
 
 ### The commands are generic tools the goal does not constrain `##arg-5`
 
@@ -400,7 +400,7 @@ a command of `klarch` reaches every project by its pin move alone"; "Your doubt,
 subject of a documentation binary, is a cost of `--help` readability. No goal ranks it against
 reach"; "`klarch history list-large-paths` does not run in a repository that has not adopted
 knowledge-architect, triocfd included." The entry this quotation names left the record on a later branch, per
-`issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`.
+`issue@check@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`.
 
 ### What `git` gains, and two shapes for a tree `##arg-8`
 
@@ -535,7 +535,7 @@ The reply to transcript 1, L556, the session. Threads: `thread@history-commands@
 argues against the universality of `design@git@index-file-variable-kept`"; "Under (b) the head stays
 untouched, since `mktree` builds trees with no index, and `merge-tree --write-tree` reads no index
 either"; "(a′) ... only if the implementation shows that (b) costs more than one function. At that
-point it goes through `skill@knowledge-architect-decision-recording@reversal-check` on that head."
+point it goes through the reversal check in recording guidance on that head."
 
 ### The manifest key, argued `##arg-26`
 
@@ -626,7 +626,7 @@ Transcript 1, L836, the owner, on the three cases that the first round of the go
 reword raised, relayed in the reply to transcript 1, L600. Threads:
 `thread@history-commands@history-in-klarch`. Attributed: the tool is not built to serve merge
 commits; extending `transcript` to other projects would be fairly convenient too;
-`design@agent-skills@pinned-binary-runs-inside-the-project` can gain another exception.
+the baseline design pinned-binary-runs-inside-the-project can gain another exception.
 
 ### The heads the work rewrites `##arg-36`
 
@@ -686,7 +686,7 @@ every command. It costs each failing message a wait for the clean tree."
 The reply to transcript 1, L898, the session. Threads: `thread@history-commands@installed-text-names-history`.
 Key words: "the branch-work skill does not exist"; "this work changes the sentences that ask for a
 history edit today, and writes no new skill: the review skill's 'by a history edit of the branch';
-the fold in `primer@branch-commits`; this repository's root `CLAUDE.md`, `## Git` point 2".
+the fold in session guidance on commits; this repository's root `CLAUDE.md`, `## Git` point 2".
 
 ### Does the hook take in a stopped rebase? `##arg-43`
 
@@ -828,7 +828,7 @@ on git 2.40 with no other mode shipped, so a project on git 2.36 to 2.39 follows
 and cannot follow the installed fold and rebase instructions slice 2 writes, against
 `principle@installed-text-works-with-what-an-installing-project-holds`. The session's default: the
 setup skill's ask list raised to git 2.40 at slice 2, with a Migration entry, per
-`design@agent-skills@asks-stated-in-installed-text` and
+`design@methodology@instruction-admission` and
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`. A fork: raising the ask over
 keeping 2.36 with the hand procedure beside the commands, the session ranking an upgrade for
 projects on a git older than 2.40 below one procedure in the installed text, which no goal ranks.
@@ -1027,7 +1027,7 @@ domains, each read against its own reference: the raw format of a commit object 
 headers, and the trees; the compare-and-swap of `update-ref` and the reflog; and the rewrites
 composed of both, with `merge-tree` and `read-tree` at slice 2. So three new modules, `objects`,
 `refs` and `rewrite`, over one module for the write side, which would hold three references, the
-first signal of `design@agent-skills@module-split-guidelines`. Each new domain is a member that the
+first signal of `design@methodology@module-split-guidelines`. Each new domain is a member that the
 argument of `design@git@operations-in-modules-by-domain` covers, so slice 1's harvest adds it to
 the head's list directly. The module named `history` in `git` is private, as `check`'s module of
 that name is, so it takes no name from the history crate.
@@ -1080,7 +1080,7 @@ is dropped that no other ref holds. The owner's approval of D1, under which the 
 given, is an approval of the session's default and no ground. The session's default: `--drop`
 refuses such a ref, exit 1, nothing dropped, naming the ref and its commits, and deleting it stays
 an operation by hand of the owner. The rival: the drop by name admitted as a declared exception to
-the head, a reversal of its rule, which goes through `skill@knowledge-architect-design`. Put to the
+the head, a reversal of its rule, which goes through design guidance. Put to the
 owner as D4, since it changes the command line the owner approved under D1; the owner approved
 it.
 
@@ -1180,8 +1180,8 @@ The reply to transcript 1, L898, the session, on the search's verdict, and the p
 | its restatement brought to the new sentence in the same commit", the commit that rewords
 `goal@serves-one-kind-of-project`. The outcome: that
 restatement was brought to the reworded goal in the same commit, with that of
-`design@agent-skills@one-gates-command-ask`, which the search did not grade, and those of
-`design@agent-skills@maintenance-crate-ask`, `design@knowledge-architect@blocking-jobs` and
+the baseline design one-gates-command-ask, which the search did not grade, and those of
+the baseline design maintenance-crate-ask, `design@knowledge-architect@blocking-jobs` and
 `design@knowledge-architect@version-lockstep`, which the plan review found.
 
 ### The head on where a printed path is spelled gains the history crate `##arg-83`

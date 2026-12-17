@@ -39,11 +39,10 @@ anchor's registers keep their homes inside the plan itself, the sections of its 
 `deliberation.md`, or a milestone's own directory for its slices. A home is judged held by the rule phase 2 of a run judges it by, over the
 same listing, so the two agree on what a project carries. It exits 1 when a home is missing, a negative answer
 about the project, per `principle@exit-code-ladder`. What it prints is internal, per
-`design@knowledge-architect@printed-output-internal-unless-named`, the anchors and the homes the
-installed text reads included.
+`design@knowledge-architect@printed-output-internal-unless-named`, including the listed anchors and homes.
 
 It answers a question no other command answers, per `principle@one-question-one-command`: `model` prints observations, and `show` one
-register's homes. The rival, each project's root `CLAUDE.md` listing its anchors by hand, goes stale
+register's homes. The rival, a project’s root AGENTS.md listing its anchors by hand, goes stale
 when the manifest changes, and no check reports the stale list; the command is computed from what
 it describes. The primer names it, so every installing project's sessions learn its anchors from
 it. It runs no phase, as `show`, `issues` and `tripwires` run none, per
@@ -67,7 +66,7 @@ over an incomplete model, since a `free` there is the finding computed over an i
 It answers a question no other command answers, per `principle@one-question-one-command`: `show`
 takes a whole reference, and the lints compute the set only to report a span. A new design entry's
 slug is checked for a collision with the design and `rejected` entries of its Component when the
-entry is written, per `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`, and a new
+entry is written, per recording guidance, and a new
 issue's, tripwire's or plan item's id raises the same question, which `id` answers by the same
 listing; without `id` a session answers each by a loop over `show` calls per candidate, the case
 `goal@tasks-a-tool-does-better-are-the-tool-s` gives the checker. An anchor's name, a Component's,
@@ -78,18 +77,14 @@ register, has another rule. The nearest rival, a test of one named anchor's desi
 entries, answers for a design entry's slug alone, while the listing answers the same question for
 an id of every kind.
 
-`id` answers over the tree as it is, so its `free` for a section of a missing installed copy holds
-until the install writes the copy, which `check` reports meanwhile, per
-`design@knowledge-architect@phases-gate-the-report`: an id belongs to its anchor, so one minted then collides
-only inside that copy. The rival, `id` consulting the shipped set, answers from another source than
-the table `check` judges the tree by.
-
+`id` answers over the same tree and entity table as `check`, per
+`design@knowledge-architect@phases-gate-the-report`. An id belongs to its anchor.
+The executable's shared instructions never reserve an id in a project.
 
 **Relies on:**
 
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `principle@one-question-one-command`
-- `design@agent-skills@new-slug-refused-by-design-or-rejected-entry`
 
 ### `show` prints an entry whole, and prints an issue up to its `## Supplement` only under `--without-supplement` `##show-prints-whole-unless-asked-without-supplement`
 
@@ -98,17 +93,10 @@ the table `check` judges the tree by.
 entry that carries no supplement, one of another register, and one reached by its path print whole.
 Without the option, every entry prints whole, its supplement included.
 
-The rival, the cut by default with the line naming what it omits, loses because the installed text
-names `show` wherever an act reads an entry whole: `primer@checker-model` states that `show` prints
-the entry whole, and `agent@knowledge-architect-record-searcher`,
-`agent@knowledge-architect-design-record-auditor`, `agent@knowledge-architect-tripwire-auditor` and
-`agent@knowledge-architect-workflow-auditor` read an entry whole with it. A cut default would make
-every one of those reads lose the supplement, a reproduction among them, with no text changed. The
-line names the command that prints the rest, which a session runs only where it checks what it was
-given, and `primer@verify-before-relying` records that an agent tends to act on what it assumes
-without checking it. The option
-serves the acts that only judge whether an issue bears on a piece of work, and the installed text
-names it at each such act, per `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
+A default cut can hide a reproduction from someone reading the
+whole entry to act on it. A notice depends on that reader noticing the
+gap and requesting the rest. Reserve the cut for callers who need only
+to decide whether the issue bears on their work.
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
@@ -159,10 +147,9 @@ documents and their items are no part of it, a harvested slice's frozen files in
 deliberation, or design whose head the harvest writes, and they leave the tree, a spec and a
 milestone when their work lands, a harvested slice with its milestone, per
 `design@model@a-harvested-slice-is-frozen`.
-Agent-facing text is no part of it either: a decision stated by one text of it earns no head under
-entry test 2 of `skill@knowledge-architect-decision-recording@what-earns-a-head`, its reader is the session that edits that text and reads it
-whole, and the installed text cites no entry, so in an adopting project it would add nodes with no
-edges. The command relies on the checker working as intended: the edges are the references the
+Guidance is outside the graph. The activity and role select it,
+per `design@methodology@guidance-selection`. The standing decisions
+that justify that guidance participate like other entries. The command relies on the checker working as intended: the edges are the references the
 checker resolves. It serves `goal@records-reach-their-reader`, a listing computed from the tree.
 
 ### A search reads its seeds, the entries that cite a seed and those a seed cites, one hop over every citation, with their standing entries, its pull-ins, every goal and the principles in its scope `##seeded-selection`
@@ -177,7 +164,7 @@ grade, in `path@query@src/selection.rs`, and `--titles` computes the same from t
 - the attached standing entries: the `rejected` entries a selected design head or declared-register
   entry cites, and the issues and tripwires that cite one, whatever their search unit;
 - the pull-ins, the entries the session reads alone, such as those it takes from the lists of the
-  seed review, per `design@agent-skills@reviewer-additions-read-alone`, each selected alone, with no
+  seed review, per grounding guidance, each selected alone, with no
   hop from it and no entry attached through it;
 - for a declared register with a `search-whole-for` rule, per `design@model@registers-are-declared`,
   every entry of the register where the work touches a Component the rule names, each selected
@@ -187,13 +174,13 @@ grade, in `path@query@src/selection.rs`, and `--titles` computes the same from t
   principle in scope, one whose `**Constrains:**` list names `*` or a Component the work touches, a
   principle seed or a principle pulled in, graded whole by principle agents, one group per
   principles file, packed as the goal agents are. A goal seed or a principle seed is not expanded,
-  and no goal or principle is selected through a hop, per `rejected@agent-skills@goal-seeds` and
+  and no goal or principle is selected through a hop, per the decision to keep goals out of the seeds and
   `rejected@query@goals-pull-their-citers`; a principle out of scope reaches a cluster agent by its
   title line where an entry it grades cites it, and is not graded.
 
 The Components a work touches are, for each planned file, the deepest Component whose directory
 holds it and every Component enclosing that one, the root included, since a Component is bound by
-the design of every Component enclosing it, per `primer@checker-model`; at an intake, which plans no
+the design of every Component enclosing it, per session guidance; at an intake, which plans no
 file, the Components the received findings name. The selection keeps the grouping of
 `design@query@cluster-rooted-at-a-subject`, each cluster restricted to its selected entries, and
 `--out` prints the selection's size against the whole record's, in entries and words, so a seed
@@ -207,8 +194,7 @@ which sets three aside as abnormal and names no fourth, the selection of the ses
 record's words over those searches and over the 16 of thaum.
 A walk with no hop limit reaches a median 79% of all heads from a head here and 54% in thaum, so
 the selection stops after one hop. A selection by citation misses what no citation joins, which the
-seed review and the reviews answer, per `design@agent-skills@seed-review` and
-`design@agent-skills@search-reads-a-selection`. The rivals, each measured
+seed review and the reviews answer, per grounding guidance. The rivals, each measured
 over the same searches: every head of the level-two subject of each selected head,
 `rejected@query@subject-expansion`; every head of each Component holding a seed,
 `rejected@query@component-selection`; and seeds computed from the files the work touches,
@@ -317,16 +303,12 @@ together, and a standing entry joins the cluster of the heads it cites, since it
 them, and `design@query@context-entries-given-whole` carries that across search units and across the
 agents of a split one. The nearest rival of the rooting, a cluster rooted at a goal, reached 342 of the 677 entries of this repository
 at ed9dd60 and 208 of the 801 of thaum at its commit edd2cb5d, since 213 heads here cite no goal, and
-the reference rule of `design@agent-skills@a-reference-claims-a-revisit` has a head name a goal only
+the reference rule of recording guidance has a head name a goal only
 where it derives a constraint from it; rooted at a subject, the clusters reached 663 and 706.
 Followed transitively through design to design citations, a goal-rooted cluster held 466 to 480 of
 the 677 entries, since 159 heads cite one another in one cycle. The counts were taken by scripts over
 `klarch model`, which the message of the commit "[review] Repairs of the transcript review of one search of the whole record, with the scripts of its measurements" holds. The design this decision did not keep:
 `rejected@query@goal-rooted-clusters`.
-
-**Relies on:**
-
-- `design@agent-skills@a-reference-claims-a-revisit`
 
 ### An entry that an entry an agent grades cites, and that another agent grades, is given to that agent whole, read only `##context-entries-given-whole`
 
@@ -365,14 +347,10 @@ file, since one agent can grade several files of one home, each of which would r
 It serves `goal@agents-get-a-complete-workflow`: an agent's reading grows with
 the distinct entries of the record, not with how many clusters cite a goal. A title states the goal,
 and the searcher reads a goal whole before a verdict rests on it, per
-`design@agent-skills@searcher-grades-goals`. The nearest rival, every goal a cluster's entries cite
+grounding guidance. The nearest rival, every goal a cluster's entries cite
 copied into that cluster with the goals they refine: `rejected@query@goals-copied-into-every-cluster`.
 One goal agent for the whole goals home loses to a goals home that can exceed the bound, as the
 owner reported. Goals that bring in their citers: `rejected@query@goals-pull-their-citers`.
-
-**Relies on:**
-
-- `design@agent-skills@searcher-grades-goals`
 
 ### Every entry no cluster holds, goals apart, is in the remainder of its search unit `##residual-grouped-by-search-unit`
 
@@ -409,10 +387,10 @@ given, `--seed <ref>`, `--pull-in <ref>`, `--planned <path>`, `--component <name
 `--since`, per `design@query@since-marks-changed-entries`, and `--seeds-from`, per
 `design@query@seeds-from-the-plan-s-decided-section`, and prints the selection's size, per
 `design@query@seeded-selection`. Two more modes: `--titles <dir>` writes the title listing the
-seed review reads, per `design@agent-skills@seed-review`, one file whatever its size, its
+seed review reads, per grounding guidance, one file whatever its size, its
 selection computed by the function `--out` calls on the same inputs; `--left-out <dir>` prints, from the snapshot alone, the entries of the whole record
 the search's selection did not hold, per
-`design@agent-skills@verdicts-reach-the-conformance-review`.
+review guidance.
 It is a writer, so it refuses over an incomplete model, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`,
 and it refuses a directory inside the project, whose files the walk would read, a directory that
 holds anything, a seed or a pull-in that names no entry, a Component named that is none, a planned
@@ -424,8 +402,7 @@ given a verdict nowhere or twice, a reference the report's own agent was not giv
 set, an action outside its verdict's, an `against` naming no subject of `work.txt`, a quotation it
 does not find as a run of whole words of the entry's own text, or shorter than the length the code
 asks, a missing reason, an entry that is or cites a seed given `unrelated`, and a report missing its
-closing sections; a line it cannot parse stops it. The verdicts and their actions are
-`design@agent-skills@verdict-report`'s. When every report passes, it writes the files of
+closing sections; a line it cannot parse stops it. Keep the verdicts and their actions aligned with grounding guidance. When every report passes, it writes the files of
 `design@query@occasion-shaped-output`.
 
 It serves `goal@records-reach-their-reader`, from which the constraint derives that each entry the
@@ -452,7 +429,7 @@ whole. The text is `show --without-supplement`'s, computed by the same function,
 `design@query@show-prints-whole-unless-asked-without-supplement`, and the load the agents are packed
 by counts its words, per `design@query@clusters-packed-under-a-word-bound`, since that is what the
 searcher reads. What the supplement holds is what no verdict of the search needs, per
-`design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
+issues guidance.
 
 **The line lists the references the supplement holds**, because a reference there is still an
 edge of the selection, per `design@query@record-is-every-register-entry`: an issue can reach a
@@ -461,28 +438,22 @@ the `touches` its instances would earn. The rival, a cut with no line, gives the
 tell that anything was left out.
 
 **The snapshot and the verdict files keep the entry whole.** An act verdict is one the session
-reasons over, which reads the entry whole, per `design@agent-skills@session-acts-on-the-verdicts`,
+reasons over, which reads the entry whole, per grounding guidance,
 so a cut there would only send it to `show`. `--verify` checks a quotation against the whole text,
 of which the text given is a prefix, so a quotation from the cut text passes and one from the line
 fails.
 
 **Relies on:**
 
-- `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`
 - `design@query@clusters-packed-under-a-word-bound`
-- `design@agent-skills@session-acts-on-the-verdicts`
 
 ### Each line of a report skeleton names the verdicts its entry's register admits `##skeleton-names-the-admitted-verdicts`
 
 Each line of the `report.md` that `klarch worklist --out` writes names the verdicts its entry's
-register admits, per `design@agent-skills@verdict-report`, since a searcher reads the table once and
+register admits, per grounding guidance, since a searcher reads the table once and
 applies it from memory: over three searches whose skeleton named none, 13 of 45 searchers wrote a
 relation their entry's role did not admit, as the issue on that skeleton recorded until it was
 deleted; `git log --diff-filter=D --name-only -- crates/query/docs/open-issues/` lists it.
-
-**Relies on:**
-
-- `design@agent-skills@verdict-report`
 
 ### `worklist --check` judges one agent's report by the judgement of `--verify`, and writes nothing `##worklist-check-judges-one-report`
 
@@ -513,7 +484,7 @@ no code, and every entry is still graded. A failure of git stops the run with gi
 
 It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: what changed since the design
 audit's spec is read from the tree by a command. A mark, not a filter: a search of what changed alone
-would miss the entries recorded before the work, `rejected@agent-skills@delta-search-at-convergence`,
+would miss the entries recorded before the work, the case against searching only the delta,
 and `--since` draws attention where the record moved under a spec written earlier. Code is not
 marked, since the record is the registers' entries, per `design@query@record-is-every-register-entry`.
 
@@ -532,16 +503,12 @@ its harvest has written, and writes the plan document's `README.md` into `work.t
 run an audit for `--verify`.
 
 It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: the design audit's seeds are
-read from the tree by a command, per `design@agent-skills@seeds-name-decisions`, which decides that a
+read from the tree by a command, per grounding guidance, which decides that a
 seed is a decision and never a goal. The nearest rival, the session listing the seeds by hand from
 the plan document, is a script each audit writes again: the slice of the integrated tests, on
 2026-11-07, extracted its 54 seeds by `grep` from the decided sections of its milestone document and
 its spec, as the issue on that seeding recorded until it was deleted;
 `git log --diff-filter=D --name-only -- crates/agent-skills/docs/open-issues/` lists it.
-
-**Relies on:**
-
-- `design@agent-skills@seeds-name-decisions`
 
 ### `worklist --out` takes a snapshot of every entry's show text, and `worklist --verify` writes from it and reads no model `##verify-reads-the-snapshot-and-no-model`
 
@@ -574,7 +541,7 @@ When every report passes, `--verify` writes, from the snapshot of
 - at every occasion, `closing-sections.md`, per `design@query@closing-sections-file`.
 
 A session that hands one subject of the work to an agent it dispatches, as
-`design@agent-skills@session-carries-its-own-work` admits, hands it that subject's file.
+session guidance admits, hands it that subject's file.
 It serves `goal@records-reach-their-reader`, under which a recorded item is cited where it bears on
 other work, in a reference the checker checks: the lines a commit message owes per entry are written
 by the command in forms `cargo klarch commits` judges. And it serves
@@ -677,13 +644,8 @@ At every occasion, `closing-sections.md`, one of the files of
 report's text from its first closing section to its end, fenced, an agent whose sections are empty
 listed with them empty.
 
-`closing-sections.md` is read by the dispatching session itself. The record search runs as a saved
-workflow, per `design@agent-skills@search-runs-a-saved-workflow`, whose script dispatches each
-searcher by `agent()` with a schema, and `agent()` "returns the validated object" to the script,
-as the Workflow tool's authoring reference says; the script returns to the session, of each
-searcher, whether it wrote its report and, where the harness refused the write, the report's text,
-so the closing sections are otherwise read in each `report.md`,
-one file per searcher, 22 in the search of the discussion that designed the file, the reading that
+`closing-sections.md` is read by the dispatching session itself. Without the collection, the reader must inspect
+each report separately, one file per searcher, 22 in the search of the discussion that designed the file, the reading that
 left unread the closing sections of 16 of 18 reports in one search, two of whose items bore on the
 work, as the issue on those sections recorded until the commit that planned this file deleted it;
 `git log --diff-filter=D --name-only -- crates/query/docs/open-issues/` lists it; or copied by an
@@ -692,10 +654,6 @@ agent of the workflow, a copy of the same reading. The command writes them, per
 does at a lower cost or with a better result, is done by a tool once the owner has taken it in: the
 reading recurs at every search, and the owner took the task in, on the owner's word given as Q3 of
 the review before the merge of the branch that built the record search's saved workflow.
-
-**Relies on:**
-
-- `design@agent-skills@search-runs-a-saved-workflow`
 
 ### The items are packed into the fewest agents first-fit-decreasing gives, spread evenly, under the bound left once the work is counted, an item above it alone `##clusters-packed-under-a-word-bound`
 
@@ -708,7 +666,7 @@ true load is at most the sum. The bound left is the bound less the words of the
 work. An item above it goes to an agent alone, never split. `worklist` prints a notice naming each
 subject of the whole record that holds a head the selection holds and whose own entries exceed the
 bound, counted whole whatever the selection holds of it, since a search that reaches the subject
-whole packs it whole, per `design@agent-skills@subject-split-standard`; and a remainder, a goals file
+whole packs it whole, per grounding guidance; and a remainder, a goals file
 or a principles file above the bound as it is packed. The context entries and the title lines are no
 part of the subject the notice asks to split. The others are packed first-fit-decreasing,
 which fixes the number of agents, then dealt again over that many agents, each to the least-loaded
@@ -731,9 +689,9 @@ ed9dd60, as the scripts the message of the commit "[review] Repairs of the trans
 agents sit at the bound reopens the spreading. Splitting a cluster to meet a bound would cut a
 subject, which the grouping exists to keep whole. The designs this decision did not keep:
 `rejected@query@packing-to-the-bound`, `rejected@query@bound-in-entries`,
-`rejected@agent-skills@one-agent-reads-every-standing-entry`,
-`rejected@agent-skills@design-listing-cut-in-groups-of-sixty` and
-`rejected@agent-skills@subject-groups-bounded-at-sixty`.
+one reader for every standing entry,
+fixed groups of sixty entries and
+subject groups capped at sixty entries.
 
 ### The default bound is 40,000 words, so that a searcher's context stays below where the cost of its rounds ramps up `##worklist-bound-is-40000-words`
 
@@ -744,7 +702,7 @@ tokens, so the measure to weigh is cost, an agent's fixed start against the grow
 round; the bound keeps a searcher's peak below that point. 40,000 over the session's 50,000 and over
 the owner's own first figure, 30,000, which no goal ranks: the owner's ranking, to raise the bound
 by steps while the searchers are asked for fuller verdicts. Both searches of the discussion that
-chose it, real use per `design@agent-skills@synthetic-evidence-not-built`, peaked under 250,000
+chose it, real use per `design@methodology@evidence-scope`, peaked under 250,000
 tokens in every searcher at this bound. Re-take it, on the machine that ran the search, over each
 searcher's transcript file under the session's directory of the harness's transcripts,
 `subagents/agent-<id>.jsonl` for an agent the session dispatched and
@@ -767,15 +725,11 @@ package and those names, and no other.
 It serves `goal@generic-tools-and-procedures-are-shipped`, under which the reading a pin move does
 is done by a tool that serves every target project: the rule reads no name of this project, and
 reaches every crate a project publishes from one repository, which a project's maintenance crate
-depends on apart, as `design@agent-skills@xtask-pins-checker` pins the checker, the gates library
+depends on apart, as setup guidance pins the checker, the gates library
 and the mutation library. The nearest rival, the named package's dependency closure, misses the
 crates a project depends on beside it:
 `path@cli@Cargo.toml` depends on neither `knowledge-architect-gates` nor
 `knowledge-architect-mutate`.
-
-**Relies on:**
-
-- `design@agent-skills@xtask-pins-checker`
 
 ### `changelog` prints the versions above `--from` up to `--to` included, and every one above `--from` where `--to` is absent `##changelog-range-excludes-the-old-pin`
 

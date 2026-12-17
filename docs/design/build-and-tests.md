@@ -16,7 +16,7 @@ and macOS, a job for it over none, which no goal ranks: the owner's ranking. Ano
 decision, when a project served needs it.
 
 The nearest rival, the gates on Linux alone, would publish to a project developed or delivered on
-another system a crate that does not compile for that system: where it takes the shape that `skill@knowledge-architect-setup@rust-project`
+another system a crate that does not compile for that system: where it takes the shape that setup guidance
 offers, its workspace links the checker, the gates library and the hand mutation, through its
 maintenance crate. The release's run of the gates on the three systems refuses such a version.
 
@@ -80,7 +80,7 @@ one copy, in a crate that the six depend on for their tests. It has no place to 
 on a repository, so it is none of `git`'s, per
 `principle@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
 owes a Component's documents, for two short functions, against
-`skill@knowledge-architect-component-creation@component-criteria`. The cost is a copy in six packages,
+components guidance. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
 
 **Relies on:**
@@ -97,8 +97,7 @@ both. The test of `path@xtask@tests/line_endings.rs` asserts the two directions 
 and false.
 
 A file of this repository is compared, embedded or parsed as the bytes its commit holds, but for the
-generated and installed files, of `design@check@generated-text-compared-without-line-endings`, and what the
-build of `agent-skills` reads, of `design@agent-skills@one-shipped-text-from-any-checkout`. Git for
+generated files, of `design@check@generated-text-compared-without-line-endings`. Git for
 Windows checks out CRLF by default: in a clone made under `core.autocrlf=true` with that file emptied,
 tests of `model`, `testing` and `xtask` fail, by the script in the message of the commit
 "[knowledge-architect, mutate] The line endings of this repository and of the hand mutation's git, and the link helper's copies, are recorded".
@@ -124,7 +123,7 @@ diff. An upgrade is a one-line commit of that file, and the gates judge it like 
 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
-`design@agent-skills@no-security-axis`, the documentation lints, and the lint that refuses
+the review assumptions about unsafe code, the documentation lints, and the lint that refuses
 `eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
 takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
 documentation lints too, and its public items are documented as a published crate's are: the session
@@ -132,7 +131,7 @@ ranked documenting `xtask`'s public items below a second copy of every other lin
 no goal ranks. One table is what every crate shares, so a lint the table gains reaches every
 crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
 of the documentation lints, at the cost of a second copy of every other lint of the table,
-`unsafe_code`, which `design@agent-skills@no-security-axis` asks of every crate, among them, and of
+`unsafe_code`, which the review assumptions about unsafe code asks of every crate, among them, and of
 a lint the workspace's table gains later not reaching it unless that copy is edited too.
 
 The nearest rival, a table of the documentation lints in the manifest of each crate that warns on
@@ -147,11 +146,11 @@ to load the member's manifest, with "cannot override `workspace.lints` in `lints
 
 The setup asks
 the documentation lints of the crates
-`design@agent-skills@documentation-lints-asked-where-the-review-relies` covers, and recommends them on
+the documentation lint requirement covers, and recommends them on
 every other published crate; this
 repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
 as `design@knowledge-architect@doc-lints-table` says. A public item's doc comment states what a
-caller must respect, per `skill@knowledge-architect-development@comment-species`, and an internal
+caller must respect, per development guidance, and an internal
 crate's public items have callers too: the crates of this workspace that depend on it, whose
 developers read that statement as an extension's author reads it on an item of the consumer
 interface, so the lints report each undocumented public item in every crate alike.
@@ -211,7 +210,7 @@ A scratch directory a test makes, in the temporary directory or elsewhere, is a 
 whose name opens with `klarch-`, held by the test or by the value it works through, and removed when
 that value is dropped. The lint of `path@knowledge-architect@clippy.toml` refuses a call of
 `std::env::temp_dir`, so the gate stops a directory made by hand, and the sentence of
-`skill@klarch-development@gate-in-this-repository` holds what the lint does not see.
+`path@agent-config@development.md` holds what the lint does not see.
 
 The directory a guard is made in, where it is not the temporary directory, is no scratch directory: a
 test makes it when it is absent and leaves it, inside a build directory that git ignores. Four test
@@ -310,7 +309,7 @@ around those calls build the fixtures of their own file's tests. The lines that 
 prepare a git repository, join a path or write a file, and neither make nor remove the directory. The
 lines that make `CARGO_TARGET_TMPDIR` sit in one package, `testing`. So a crate with no sweep would hold a
 function of one line, which writes the prefix, for the cost of a Component with its documents that takes
-no decision, against `skill@knowledge-architect-component-creation@component-criteria`. Code that several
+no decision, against components guidance. Code that several
 packages repeat to make or to remove their directories would reopen that. The owner reported having no
 need soon, for the owner's other projects, of a published crate of ours with a prefix and cleanup on drop.
 
@@ -344,9 +343,7 @@ build compiles and what its binary prints:
   where the checkout sits, and freshness compares the current checkout's source times with the
   build's.
 - **A build script's run is a unit of its own.** A library that reads the variable recompiles over
-  the output of a build script run from the other checkout. The build script of the agent-skills
-  crate renders each content file from the checkout it runs in, so without its own line a tied
-  library includes the other checkout's text.
+  the output of a build script run from the other checkout. The former agent-skills build script rendered each content file from the checkout it runs in, so without its own line a tied library included the other checkout's text.
 - **The value follows cargo's working directory, not the manifest it builds.** Cargo finds its
   configuration from where it is started, as it finds the aliases. Started in one checkout with
   `--manifest-path` naming another, it builds the other with the first one's value; started
@@ -360,7 +357,7 @@ checks that a session followed it: thaum's rejected alternatives list three runs
 checkout's build, from two review checkouts and one probe, and thaum's own issue on the second says
 whether that reviewer set the directory is not established. The tie is the prevention, and it holds
 whatever target directory the session sets. The separate directory stays an instruction of the
-review skill, for the rebuilds it saves and for the build lock two checkouts would otherwise wait
+review guidance, for the rebuilds it saves and for the build lock two checkouts would otherwise wait
 on. `design@check@a-foreign-build-is-refused` stays the detector. The cost is a rebuild at each
 switch between checkouts that share a target directory. A single checkout pays nothing.
 
@@ -374,7 +371,7 @@ every package outside the workspace. Every crate keeps its debug assertions and 
 by the dev profile's default. The setting reaches every dev build: `cargo test`, `cargo clippy`,
 `cargo doc`, and the build of `klarch` that a test asks of the cargo running it, per
 `design@testing@nested-cargo-builds-the-binary`. The aliases build in release, `cargo x` per
-`design@agent-skills@release-maintenance-build` and `cargo klarch` for the reason the comment of
+the release build required for maintenance commands and `cargo klarch` for the reason the comment of
 `path@knowledge-architect@.cargo/config.toml` gives, so it reaches neither. CI builds under the same
 profile as a local run, with no variable of its own, per `design@xtask@ci-differs-by-flags`. The
 level of the workspace's own crates is `design@knowledge-architect@workspace-crates-at-opt-level-0`.
@@ -384,7 +381,7 @@ the build of the test binaries, then one run of the suite. With the dependencies
 is shorter than with every crate at 0: the suite runs shorter, and the build after an edit takes as
 long, since an edit inside the workspace rebuilds no dependency. The dependencies at 2 lose,
 `rejected@knowledge-architect@dependencies-at-opt-level-2`. Building the tests in release instead
-loses on `design@agent-skills@release-maintenance-build`, since `cargo test --release` writes in the
+loses on the release build required for maintenance commands, since `cargo test --release` writes in the
 directory of the running `cargo x`. The cost accepted is a longer clean build of the dependencies.
 
 The measurement is re-taken in a checkout of its own, with sccache off, `CARGO_BUILD_RUSTC_WRAPPER=`,
@@ -400,18 +397,14 @@ so that is longer than with the dependencies at 0 reopens the decision.
 A debugger stepping into a dependency meets optimised code. The comment at the table names the
 override that builds the dependencies at 0 for such a session.
 
-**Relies on:**
-
-- `design@agent-skills@release-maintenance-build`
-
 ### The workspace's own crates build at opt-level 0 in the dev profile, the CI run outweighing a shorter local iteration `##workspace-crates-at-opt-level-0`
 
 The root Cargo.toml sets no `opt-level` under `[profile.dev]`, so the workspace's crates keep the
 dev profile's 0, in every dev build that `design@knowledge-architect@dev-deps-opt-level` names. The
-level is chosen as `design@agent-skills@workspace-opt-level-measured` has every Rust project choose
+level is chosen as the optimization measurement in setup guidance has every Rust project choose
 it, by the development iteration and, since this repository uses automatic CI runs, by a run of
-its gates in CI, at the occasion `design@agent-skills@workspace-opt-recheck` gives, which for this
-repository is each release, per `skill@klarch-release@release-branch`.
+its gates in CI, at the occasion the measurement procedure gives, which for this
+repository is each release, per `path@agent-config@release.md`.
 
 The standing argument is the two measurements. The workspace at 1,
 `rejected@knowledge-architect@dev-profile-opt-level`, gives the shorter local iteration, a suite
@@ -439,4 +432,3 @@ no choice is left to rank, and the decision reopens.
 **Relies on:**
 
 - `design@knowledge-architect@dev-deps-opt-level`
-- `design@agent-skills@workspace-opt-level-measured`

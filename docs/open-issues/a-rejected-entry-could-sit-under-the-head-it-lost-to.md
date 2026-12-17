@@ -5,6 +5,10 @@ kind: design
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 The owner proposed keeping each `rejected` entry, with its slug, as a subsection of the design head
 whose nearest rival it is, in place of a `rejected` home apart from the design home. Most arguments
 for the separate home have lost their force, as the list below argues; the owner, not certain the
@@ -16,7 +20,7 @@ change is needed now, parked it. It needs work in the checker's model.
 
 Today a design not kept is an entry of the Component's `rejected` home, a heading register of its
 own, each entry cited by the heads whose argument covers it, per
-`design@check@rejected-register` and `design@agent-skills@rejected-citation-direction`. The
+`design@check@rejected-register` and `design@methodology@rejected-citation-direction`. The
 proposed shape keeps each entry as a heading under the head it lost to, with its slug, so every
 citation of `rejected@<anchor>@<id>` keeps resolving and the migration of the existing entries is a
 move of text. The arguments for the shape, from the design discussion of the branch that pruned this
@@ -47,7 +51,7 @@ spans over the files `'*.rs'`.
 The shape would change, beside those two heads: `design@check@orphan-rejected-entry`, since an entry
 under its head is reached by containment, not by a citation; `design@model@a-slug-elsewhere-defines-nothing`,
 since the entry's slug would sit at another level of another register's home; and
-`design@agent-skills@new-slug-refused-by-design-or-rejected-entry`, since the design and the
+design / agent-skills / new-slug-refused-by-design-or-rejected-entry, since the design and the
 `rejected` slugs would share one home. `issue@query@the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts`
 bears on the same reading.
 

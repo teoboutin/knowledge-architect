@@ -304,7 +304,7 @@ fn an_item_id_written_plain_is_reported_inside_its_plan_alone() {
 
 /// The claim: a reference-shaped token outside backticks is reported where its kind and its
 /// segments make a reference, and is silent beside a backticked reference to an issue entry
-/// in its paragraph, per `design@agent-skills@plain-text-exceptions`; a token of the wrong
+/// in its paragraph, per `design@methodology@plain-text-exceptions`; a token of the wrong
 /// arity, one whose id is no id, as an address is not, one whose id has one segment, and a
 /// placeholder are silent.
 /// Mutations checked: ignoring `beside_issue` reports line 3; dropping the id grammar from

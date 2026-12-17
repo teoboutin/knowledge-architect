@@ -7,10 +7,10 @@ named by its stem. Each analysis checks every finding of that file against the t
 registers, the goals and the design, proposes an action, and records its outcome: the session's decision with its ground, or the
 owner's ruling where the outcome is the owner's. The
 decision is `design@knowledge-architect@committed-findings-analysis`, and the procedure is
-`skill@knowledge-architect-retrospective-intake`, with what `skill@klarch-retrospective-intake`
+intake guidance, with what `path@agent-config@intake.md`
 adds.
 
 An analysis leaves the directory once its outcomes are carried out, as
-`skill@knowledge-architect-retrospective-intake@after-the-ruling` says. So on the main branch this directory holds only the analyses whose
+intake guidance says. So on the main branch this directory holds only the analyses whose
 outcomes are not all carried out, and `git log -- docs/retrospective-reports/` lists every analysis
 there has been.

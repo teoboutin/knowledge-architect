@@ -19,8 +19,8 @@ history edit with a dirty tree.
 
 `design@knowledge-architect@no-operation-loses-content` defines lost content as an operation after
 which uncommitted content is held by neither the working tree, git's index nor a commit, and the
-root `CLAUDE.md`, `## Git` point 2, lists `checkout -- <path>` and `restore` among the operations
-barred while uncommitted changes exist in the tree. The exceptions that point admits, the finish of
+project guide `path@agent-config@guide.md`, lists `checkout -- <path>` and `restore` among the operations
+barred while uncommitted changes exist in the tree. The exceptions the guide admits, the finish of
 a stopped rebase and `klarch history reword`, per
 `design@knowledge-architect@history-edited-only-with-a-clean-tree`, are history edits, and neither
 restores a path. Its procedure for a mutation that will need reverting stages the file first, so that the
@@ -37,7 +37,7 @@ The second case: in the slice that added `cargo-reader`, P3 of the project file
 2026-11-27-knowledge-architect-cargo-reader-slice, the session was repairing a one-line claim in the
 newest commit after a review. The repair was staged and nothing else in the tree was uncommitted, so
 `git commit --amend` would have recorded exactly the staged content and left the tree clean. The
-root `CLAUDE.md`, `## Git` point 2, lists `commit --amend` among the operations barred while
+project guide `path@agent-config@guide.md`, lists `commit --amend` among the operations barred while
 uncommitted changes exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`,
 so the session committed it with `--fixup` and folded it by an autosquash rebase on a clean tree,
 then checked the content diff and the commit count. That head's two reasons: a history edit that
@@ -78,6 +78,6 @@ The amend case costs a fixup commit and a rebase per such repair, and strains
 A design discussion on its own branch that decides the
 exception for each case, its precondition and its wording, and rewrites
 `design@knowledge-architect@no-operation-loses-content`,
-`design@knowledge-architect@history-edited-only-with-a-clean-tree` and the root `CLAUDE.md`,
-`## Git` point 2, to it; or that keeps the rule for a case with its cost stated in the head, and
+`design@knowledge-architect@history-edited-only-with-a-clean-tree` and the Git procedure in
+`path@agent-config@guide.md`, to it; or that keeps the rule for a case with its cost stated in the head, and
 deletes this entry with that reason once both cases are ruled.

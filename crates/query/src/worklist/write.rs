@@ -223,7 +223,7 @@ pub(super) fn assemble(
 /// above the bound `bound` are `above`, indices into `graph`'s groups.
 ///
 /// A subject's notice weighs the whole subject, as `whole` holds it, wherever the selection holds
-/// one of its heads, per `design@agent-skills@subject-split-standard`: a split of the
+/// one of its heads, per `design@methodology@subject-split-standard`: a split of the
 /// subject answers the bound of a search that reaches it whole, whatever this one reached, and a
 /// subject the selection reaches through an issue or a `rejected` entry alone is reached by no head
 /// of it. A cluster above the bound in the selection is that subject in part, so its notice is the

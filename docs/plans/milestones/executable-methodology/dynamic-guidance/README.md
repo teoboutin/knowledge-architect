@@ -45,8 +45,8 @@ provisional. Prefer much shorter routine answers.
 
 ## What is already decided
 
-Replace `design@agent-skills@content-mirrors-the-install-layout`. Preserve the purpose of
-`design@agent-skills@shipped-text-cites-no-entry`. Apply existing authoring rules to edits of
+Replace the baseline design content-mirrors-the-install-layout. Preserve the purpose of
+the baseline design shipped-text-cites-no-entry. Apply existing authoring rules to edits of
 the live suite.
 
 ## Decided design
@@ -80,9 +80,9 @@ Test a missing middle with both boundary markers intact. Preserve numbered units
 counts and retrieval by range. Make gaps visible and recoverable. Matching markers alone
 cannot certify receipt through an intermediary.
 
-Replace `design@agent-skills@installed-skill-takes-precedence` with the requirement to use
+Replace the baseline design installed-skill-takes-precedence with the requirement to use
 the configured project methodology and its applicable additions. External instructions
-cannot silently displace these. Reassess `design@agent-skills@shared-text-fragment` for
+cannot silently displace these. Reassess the baseline design shared-text-fragment for
 runtime assembly.
 
 At L133, four manually chosen groups of complete records fit the provisional byte allowance.
@@ -96,13 +96,13 @@ The right column names obligations the operation can enforce. It does
 not certify that a worker read or understood the material. The middle
 column supplies guidance to the named role only. Retain the source of
 each selection for inspection. Keep these migration references out of
-delivered instructions per `design@agent-skills@shipped-text-cites-no-entry`.
+delivered instructions per the baseline design shipped-text-cites-no-entry.
 
 #### Main session
 
-Shared procedure in `path@agent-skills@fragments/record-search-steps.md`.
+Shared procedure in the baseline path fragments/record-search-steps.md.
 The occasion determines the work and the durable outcome per
-`design@agent-skills@search-record-kept-per-occasion`.
+`design@methodology@search-record-kept-per-occasion`.
 
 | Activity and condition | Judgement and reason | Operation |
 | --- | --- | --- |
@@ -114,17 +114,17 @@ The occasion determines the work and the durable outcome per
 | Reports arrive | Independently check conclusions or delegate that check. Read act entries whole. Inspect light lines and reopen suspect downgrades because a brief verdict can hide a demand. | Check each report, route diagnostics to its searcher and verify complete coverage before emitting results. Keep demands independently of verdict weight. |
 | A decision or other finding remains | Apply the action for this occasion. Bring owner decisions to the owner with alternatives and consequences. Carry decisions and out-of-scope findings forward so they survive scratch cleanup. | Preserve source, authority, disposition and unresolved matters. Retain generated lines and closing sections. |
 
-Occasion inputs come from `path@agent-skills@content/skills/design/SKILL.md`,
-`path@agent-skills@content/skills/plan-execution/SKILL.md` and
-`path@agent-skills@content/skills/retrospective-intake/SKILL.md`.
+Occasion inputs come from the baseline path content/skills/design/SKILL.md,
+the baseline path content/skills/plan-execution/SKILL.md and
+the baseline path content/skills/retrospective-intake/SKILL.md.
 The grounding slice takes over dispatch,
 verification and recovery. Do not copy shell handoffs or workflow fallback
 instructions into the briefs.
 
 #### Seed reviewer
 
-Source in `path@agent-skills@content/agents/seed-reviewer.md`.
-The selection cost is explained by `design@agent-skills@reviewer-additions-read-alone`.
+Source in the baseline path content/agents/seed-reviewer.md.
+The selection cost is explained by the baseline design reviewer-additions-read-alone.
 
 | Activity and condition | Judgement and reason | Operation |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ The selection cost is explained by `design@agent-skills@reviewer-additions-read-
 
 #### Record searcher
 
-Source in `path@agent-skills@content/agents/record-searcher.md`.
+Source in the baseline path content/agents/record-searcher.md.
 Preserve the report checks of `design@query@worklist-writes-and-verifies-the-reports`.
 
 | Activity and condition | Judgement and reason | Operation |
@@ -144,7 +144,7 @@ Preserve the report checks of `design@query@worklist-writes-and-verifies-the-rep
 | Return or repair a report | Include decisions with grounds, outside findings and strained clusters. Report only work actually done. Reconsider diagnosed lines against their sources because syntax alone cannot establish relevance. | Preserve both closing sections even when empty. Correlate repairs to the original assignment. Keep incomplete, invalid or silent replies unresolved. |
 
 A report can pass after its author read only a preview, as observed in
-`issue@agent-skills@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list`.
+`issue@orchestration@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list`.
 Recovery guidance applies to the inputs as well as the final summary.
 
 ### Delivery review
@@ -167,7 +167,7 @@ between answerable doubts and decisions reserved to the owner.
 
 Review of `path@methodology@src/project.rs` found a depth check that
 counted only uncached ancestors. Test the same chain in both name orders.
-Keep the fence diagnostics of `design@agent-skills@shipped-text-line-comments`
+Keep the fence diagnostics of the baseline design shipped-text-line-comments
 without making the new reader depend on the installer.
 
 For `thread@executable-methodology@delivery-contract`, the configured

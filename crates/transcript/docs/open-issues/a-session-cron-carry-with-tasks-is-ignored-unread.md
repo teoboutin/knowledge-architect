@@ -32,7 +32,7 @@ line as a value not recognised would put it in front of a session.
 What `tasks` carries is not known. The session assumed, from its name and from `wakeup` beside
 it, which carries a wakeup's prompt, that it carries the prompts of scheduled tasks: text an
 earlier session wrote, which a session reading the transcript may need. Ignored unseen, such a
-line never reaches the retrospective, which `design@agent-skills@unrecognised-entries-reach-upstream`
+line never reaches the retrospective, which retrospective guidance
 relies on for every value the reader does not know, and
 `design@transcript@transcript-format-tolerated-and-reported` says the reader marks values ignored
 on purpose "as measured".

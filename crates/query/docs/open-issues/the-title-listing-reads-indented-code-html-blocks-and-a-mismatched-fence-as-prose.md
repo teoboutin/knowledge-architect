@@ -48,7 +48,7 @@ Not present in this repository: `grep -rn -E '^ {4,}(\*\*)?(The )?[Rr]e-entry po
 ### Why it matters
 
 The seed reviewer judges each issue the search does not select on its listed re-entry point, with
-no entry opened, per `design@agent-skills@seed-review`, so an example listed as the point can hide
+no entry opened, per grounding guidance, so an example listed as the point can hide
 the issue's real re-entry from the search. An issue about the listing or the issue format is where
 such an example would be written.
 

@@ -5,7 +5,7 @@ kind: design
 
 ## Summary
 
-The design homes, the scoped `CLAUDE.md` files and the code comments name Rust modules, types and
+The design homes, the project guide and the code comments name Rust modules, types and
 functions in plain backticks. To the checker that is plain text, so a move or a rename of the item
 leaves the name stale with a passing check, where a `path` reference to the item's file would
 dangle. No reference kind names a Rust item.
@@ -14,7 +14,7 @@ dangle. No reference kind names a Rust item.
 
 ### What
 
-`primer@checker-model` lists the reference kinds; none names a Rust item.
+Session guidance lists the reference kinds; none names a Rust item.
 `design@model@names-collected-where-declared` collects a Rust name where it is declared, for a rule
 marker, "A name is the one thing prose cannot reach"; it holds names, and no resolution of a module
 path.
@@ -49,7 +49,7 @@ through the one table, and a shape one project declares is that project's own ch
 ### Why it matters
 
 Renaming or removing an item does not give the list of what to repair, against
-`goal@records-reach-their-reader`. `primer@where-knowledge-goes` asks a pointer no
+`goal@records-reach-their-reader`. Recording guidance asks a pointer no
 checked form expresses to be written beside a reference to an issue entry that records the missing
 form; this entry is that issue, and a site naming a Rust item in prose cites it.
 

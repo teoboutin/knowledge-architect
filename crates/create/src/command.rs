@@ -1145,7 +1145,7 @@ fn refuse_ignored(root: &Path, components: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// The manifest `init` writes: the setup skill's smallest one, named, pinned, and listing the
+/// The manifest `init` writes: the minimal one, named, pinned, and listing the
 /// Components it creates, each a project-relative path with `/` separators.
 fn manifest_text(name: &str, command: Option<&str>, components: &[String]) -> String {
     let command = command

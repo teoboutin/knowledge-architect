@@ -8,7 +8,7 @@ kind: todo
 `klarch worklist --out` writes each searcher a `report.md` with one line per entry, each to be
 filled with a grade, a relation and a reason. No searcher of one search edited the lines one by
 one: each wrote a script, or rewrote the whole file from a heredoc. Filling the report is a
-mechanical task the installed workflow asks of every searcher, and no command does it.
+mechanical task the workflow asks of every searcher, and no command does it.
 
 ## Details
 

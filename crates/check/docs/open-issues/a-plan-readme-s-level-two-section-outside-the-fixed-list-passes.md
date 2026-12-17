@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-The planning skill fixes the level-two sections of a spec's and of a milestone's `README.md` by
+Planning guidance fixes the level-two sections of a spec's and of a milestone's `README.md` by
 title and order, and the five a slice's `README.md` owes, beside the plan sections it holds. The check reports an owed section that is missing or out of order,
 and only "a section Threads or Arguments in any plan's `README.md`" among the others, per
 `design@check@plan-document-sections-by-kind`. Any other extra section passes, though the skill's
@@ -15,7 +15,7 @@ list is "fixed".
 
 ### What
 
-- The rule: `skill@knowledge-architect-planning@spec-contents`, "**The sections of a spec of specs/
+- The rule: planning guidance, "**The sections of a spec of specs/
   and of a milestone document are fixed: level-two headings with these titles, in this order**".
 - The check: `in_order` in `path@check@src/check/registers.rs` walks the owed titles and searches
   each among the document's level-two headings after the last one found; a heading whose title is
@@ -31,7 +31,7 @@ list is "fixed".
 
 ### Why it matters
 
-A plan document that breaks a clear rule of the planning skill passes the check, and only a
+A plan document that breaks a clear rule of planning guidance passes the check, and only a
 reviewer who reads the list against the document finds it. The check is how a session learns of a
 breach before its review, per `goal@documentation-has-a-structure-and-a-model`.
 

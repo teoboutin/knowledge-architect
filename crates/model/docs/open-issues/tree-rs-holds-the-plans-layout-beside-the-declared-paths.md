@@ -7,11 +7,11 @@ kind: design
 
 `path@model@src/tree.rs`, phase 2, holds two parts that change apart: the plans layout's code and
 `declarations`, the check of the paths the manifest declares. That is the second signal for a split
-of `design@agent-skills@module-split-guidelines`. The signal against a split that its record names
+of development guidance. The signal against a split that its record names
 bears on `declarations` alone, so it does not outweigh the signal. The works listed below as
 instances weighed a split of the file and took none, each for the reason it states. It is
 weighed again at the design or the planning of the next work that changes the file's code, per
-`design@agent-skills@split-issue-reenters-at-planning`.
+issues guidance.
 
 ## Details
 
@@ -46,13 +46,13 @@ The instances:
 
 A review of a change to the plans layout reads `declarations` in the same file, and a change to
 either shows in one file's diff beside the other, which is the failure the second signal of
-`design@agent-skills@module-split-guidelines` names. `goal@projects-are-split-into-modular-units`
+development guidance names. `goal@projects-are-split-into-modular-units`
 asks for units with one purpose.
 
 ### What would close it
 
 The plans layout's code moved into a module of its own, planned and committed before the next work
-that changes the file's code, as development guidance requires for a split, keeping each item's reach as `design@agent-skills@split-reach-rule` says; or that work's
+that changes the file's code, keeping each item’s reach as development guidance requires for a split; or that work's
 argued decision that no split pays. A closure of
 `issue@model@the-plans-layout-is-read-in-three-units` that gathers the layout's reading into one
 unit outside this file closes this entry with it.
