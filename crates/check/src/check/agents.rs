@@ -75,7 +75,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             None,
         ));
     }
-    if !manifest.serves_claude() {
+    if !manifest.installed_suite() {
         return out;
     }
     // Under the `"self"` pin the text compared is what this build ships, which can differ from

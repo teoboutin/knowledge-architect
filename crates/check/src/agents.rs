@@ -40,7 +40,7 @@ pub(crate) fn shipped_from(
     manifest: &Manifest,
     templates: &[(&str, &str)],
 ) -> Vec<(PathBuf, String)> {
-    if !manifest.serves_claude() {
+    if !manifest.installed_suite() {
         return Vec::new();
     }
     templates

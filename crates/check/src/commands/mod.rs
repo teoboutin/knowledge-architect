@@ -176,7 +176,7 @@ pub fn install_agent_skills(manifest: &Manifest) -> Result<InstallOutcome, Strin
             manifest.command()
         ));
     }
-    if !manifest.serves_claude() {
+    if !manifest.installed_suite() {
         return Ok(InstallOutcome::NoHarness);
     }
     let shipped = crate::agents::shipped(manifest);

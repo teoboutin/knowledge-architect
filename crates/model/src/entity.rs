@@ -459,8 +459,15 @@ impl Anchor {
 pub struct Anchors {
     list: Vec<Anchor>,
     registers: Registers,
-    /// Whether the project serves the `claude` harness, which makes the harness kinds kinds.
-    harness: bool,
+    /// Historical definitions, historical silence, or actionable migration findings.
+    sections: SectionPolicy,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SectionPolicy {
+    Installed,
+    Absent,
+    Retired,
 }
 
 impl Anchors {
@@ -515,7 +522,13 @@ impl Anchors {
         Self {
             list,
             registers,
-            harness: manifest.serves_claude(),
+            sections: if manifest.shared_entry() {
+                SectionPolicy::Retired
+            } else if manifest.installed_suite() {
+                SectionPolicy::Installed
+            } else {
+                SectionPolicy::Absent
+            },
         }
     }
 
@@ -532,13 +545,13 @@ impl Anchors {
         Self {
             list,
             registers,
-            harness: false,
+            sections: SectionPolicy::Absent,
         }
     }
 
     /// Whether the harness kinds are kinds here: the project serves the `claude` harness.
     pub(crate) fn serves_harness(&self) -> bool {
-        self.harness
+        self.sections == SectionPolicy::Installed
     }
 
     /// Every anchor, in the order [`Anchors::of`] builds them.
@@ -567,7 +580,7 @@ impl Anchors {
         if word == REGISTER_KIND {
             return Some(Kind::register());
         }
-        if self.harness && HARNESS_KINDS.contains(&word) {
+        if self.serves_harness() && HARNESS_KINDS.contains(&word) {
             return Some(Kind::new(word));
         }
         self.registers.by_name(word).map(|r| Kind::new(&r.name))
@@ -584,7 +597,7 @@ impl Anchors {
         names.push(PATH_KIND);
         names.push(PLANNED_KIND);
         names.push(REGISTER_KIND);
-        if self.harness {
+        if self.serves_harness() {
             names.extend(HARNESS_KINDS);
         }
         names.join(", ")
@@ -1040,6 +1053,13 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
         return Candidate::Malformed {
             why: "the kind segment is empty",
             repair: GENERIC_REPAIR,
+        };
+    }
+    if anchors.sections == SectionPolicy::Retired && HARNESS_KINDS.contains(&head) {
+        return Candidate::Malformed {
+            why: "shared methodology is no longer a documentation entity",
+            repair:
+                "route to the relevant activity or cite a project record that makes the argument",
         };
     }
     let Some(kind) = anchors.kind(head) else {

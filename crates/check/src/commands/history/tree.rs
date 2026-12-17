@@ -537,7 +537,7 @@ pub(super) fn commit_tree(
     // ignored file, and the rules alone would pass it: whether its tree holds the file is asked of
     // the tree itself. The index and the working tree are answered through the rules.
     let local_document_committed = matches!(source, Source::Commit(_))
-        && manifest.serves_claude()
+        && manifest.installed_suite()
         && read
             .listing
             .contains(&PathBuf::from(crate::model::declared::LOCAL_AGENT_DOCUMENT));

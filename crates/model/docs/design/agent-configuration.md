@@ -2,9 +2,18 @@
 
 ## The agent configuration as entities
 
-### Under the `claude` harness, skills, agents, the primer and the root CLAUDE.md are entities of kinds that are no register `##harness-kinds`
+### Shared instructions leave the historical kinds reserved `##harness-kinds`
 
-The four harness kinds, `skill`, `agent`, `primer` and `instructions`, exist under the `claude`
+Under the shared root entry the worker selection controls dispatch only.
+It grants no ownership of project skills, agents or workflows. Treat a
+citation headed by any of the four retired kinds as a migration finding.
+Do not guess a new target even when an existing decision has the same
+slug. An activity routes work. Only a project record can supply a local
+justification. Keep the four kind names reserved so that a new register
+cannot silently capture an old citation.
+
+For historical trees using installed instructions, preserve the old
+declaration and lookup rules below. The four harness kinds, `skill`, `agent`, `primer` and `instructions`, exist under the `claude`
 harness alone, per `design@check@agents-table`. They are kinds, not registers: a register is what
 an anchor carries, and no anchor carries them and no project declares them, since the harness fixes
 where each lives. So they sit beside `path`, `planned` and `register`, the kinds already no

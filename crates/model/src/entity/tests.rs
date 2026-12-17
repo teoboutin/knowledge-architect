@@ -1827,3 +1827,51 @@ fn a_slug_naming_several_entities_names_each_form() {
     );
     assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
+
+/// Shared entry trees reject retired citations without offering a same-named
+/// surviving design. Mutation checked by bypassing retired kind recognition
+/// and by enabling the historical namespace for Claude workers.
+#[test]
+fn retired_citations() {
+    for agents in [
+        "",
+        "[]",
+        r#"["claude"]"#,
+        r#"["codex"]"#,
+        r#"["claude","codex"]"#,
+    ] {
+        let mut text=String::from("[project]\nchecker-version = \"fixture\"\nname = \"example\"\ncomponents = []\n[walk]\nskip-dirs = []\nskip-files = []\n");
+        if !agents.is_empty() {
+            text.push_str(&format!("[agents]\nharness = {agents}\n"));
+        }
+        let m = Manifest::parse_entry(Path::new("/nowhere"), &text).unwrap();
+        assert!(m.complaints().is_empty());
+        assert_eq!(m.required_documents(), ["README.md"]);
+        assert!(!m.owned(Path::new(PRIMER_PATH)));
+        let a = Anchors::declared(&m);
+        let e = table_under(
+            vec![
+                ("docs/design.md", "### Kept `##same-name`\n"),
+                (".claude/skills/same-name/SKILL.md", "# Project skill\n"),
+            ],
+            &a,
+        );
+        assert_eq!(e.len(), 1);
+        assert_eq!(
+            e.resolve(&a, &Kind::new("design"), "example", "same-name"),
+            Resolution::Resolved
+        );
+        for span in [
+            "skill@same-name",
+            "agent@same-name",
+            "skill@other@same-name",
+            "primer@same-name",
+            "instructions@same-name",
+        ] {
+            let Candidate::Malformed { repair, .. } = candidate(span, &a) else {
+                panic!("{agents} allowed {span}")
+            };
+            assert!(repair.contains("activity") && !repair.contains("same-name"));
+        }
+    }
+}

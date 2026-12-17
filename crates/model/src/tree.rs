@@ -42,7 +42,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         .extension_generated()
         .iter()
         .any(|g| g == root_document);
-    if manifest.serves_claude()
+    if manifest.installed_suite()
         && inputs.present.contains(root_document)
         && (by_row || by_extension)
     {
