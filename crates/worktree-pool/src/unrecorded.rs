@@ -32,7 +32,7 @@ fn unchanged_files(path: &Path) -> io::Result<()> {
 }
 
 /// A hook can move HEAD even when Git reports a clean working tree.
-fn expected_head(path: &Path, commit: &str) -> io::Result<()> {
+fn expected_head(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
     let head = knowledge_architect_git::commit_of(path, "HEAD")?;
     if head != commit {
         return Err(io::Error::other(format!(
@@ -40,19 +40,31 @@ fn expected_head(path: &Path, commit: &str) -> io::Result<()> {
             path.display()
         )));
     }
+    let target = knowledge_architect_git::full_ref_name(path, "HEAD")?;
+    if target.as_deref() != branch {
+        return Err(io::Error::other(format!(
+            "unexpected HEAD target {target:?} in {}, expected {branch:?}. Inspect the checkout before continuing.",
+            path.display()
+        )));
+    }
     Ok(())
 }
 
-/// Validate both the add and the detach before relying on a slot.
-pub(crate) fn check_checkout(path: &Path, commit: &str) -> io::Result<()> {
-    expected_head(path, commit)?;
+/// Verify the requested branch or detachment before relying on a checkout.
+pub(crate) fn check_checkout(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
+    expected_head(path, commit, branch)?;
     unchanged_files(path)
 }
 
 /// A failed checkout hook can leave hidden work in a newly added worktree.
-pub(crate) fn rollback_worktree(root: &Path, path: &Path, commit: &str) -> io::Result<()> {
+pub(crate) fn rollback_worktree(
+    root: &Path,
+    path: &Path,
+    commit: &str,
+    branch: Option<&str>,
+) -> io::Result<()> {
     visible_index(path)?;
-    expected_head(path, commit)?;
+    expected_head(path, commit, branch)?;
     knowledge_architect_git::remove_worktree(root, path)
 }
 

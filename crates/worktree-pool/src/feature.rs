@@ -60,6 +60,9 @@ pub(crate) struct Made {
 ///   is not ignored in the new worktree, at the commit: the worktree is removed, and the branch
 ///   while it still points at the commit it was made at.
 ///
+/// If a checkout hook changes the requested branch, commit or tracked state,
+/// retain the unexpected checkout for investigation and return an error.
+///
 /// Where its output cannot be written, it removes the worktree and its branch so, whose path its
 /// caller never received, says on stderr what is left, then ends the process with exit 2, as `take`
 /// ends its leases.
@@ -79,7 +82,12 @@ pub fn feature(root: &Path, args: &FeatureArgs) -> Result<ExitCode, String> {
 /// still at the commit the run made it at: nothing else holds either, and a later run for the same
 /// branch is then not refused by them. The text says what is left where a removal fails.
 fn undo(root: &Path, made: &Made, branch: &str) -> String {
-    if let Err(e) = crate::unrecorded::rollback_worktree(root, &made.path, &made.commit) {
+    if let Err(e) = crate::unrecorded::rollback_worktree(
+        root,
+        &made.path,
+        &made.commit,
+        Some(&format!("refs/heads/{branch}")),
+    ) {
         return format!(
             "The feature worktree {} and its branch could not be removed: {e}",
             made.path.display()
@@ -284,6 +292,8 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
         ));
     }
     let made = Made { path, commit };
+    crate::unrecorded::check_checkout(&made.path, &made.commit, Some(&full))
+        .map_err(|e| format!("Feature checkout retained for investigation: {e}"))?;
     // A commit given by `--at`, or a rule the main checkout holds uncommitted, can leave `target/`
     // unignored in the new worktree while `root` ignores it.
     match ignores(&made.path, &format!("{prefix}target/")) {

@@ -366,3 +366,41 @@ fn moved_head_survives_add() {
         );
     }
 }
+
+/// Matching object ids cannot distinguish a detached slot from a branch.
+/// Mutation omits the symbolic target comparison after detach.
+#[cfg(unix)]
+#[test]
+fn attached_slot_is_not_delivered() {
+    let repo = Repo::new("attached-slot");
+    checkout_hook(
+        &repo,
+        r#"if test "$1" = "$2"; then
+        git branch unexpected HEAD
+        git symbolic-ref HEAD refs/heads/unexpected
+    fi"#,
+    );
+    let mut warnings = Vec::new();
+    assert!(repo.take_warned(&["reader"], NOW, &mut warnings).is_err());
+    assert!(
+        warnings
+            .iter()
+            .any(|w| w.contains("unexpected HEAD target")),
+        "{warnings:?}"
+    );
+}
+
+/// A feature checkout needs the actual requested branch even if another
+/// branch points to the same commit. Mutation skips feature verification.
+#[cfg(unix)]
+#[test]
+fn switched_feature_is_not_delivered() {
+    let repo = Repo::new("switched-feature");
+    checkout_hook(
+        &repo,
+        "git branch unexpected HEAD\ngit symbolic-ref HEAD refs/heads/unexpected",
+    );
+    let why = feature_worktree(&repo.root(), &feature("topic")).unwrap_err();
+    assert!(why.contains("unexpected HEAD target"), "{why}");
+    assert!(repo.working_dir().join("features/topic/.git").is_file());
+}
