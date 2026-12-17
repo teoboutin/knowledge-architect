@@ -146,10 +146,11 @@ pub enum Command {
     /// the Components the work touches, grouped into clusters inside its search unit, a Component
     /// or a declared location, packed into agents by search unit, with one report skeleton per
     /// agent; the title listing the seed review reads; the left-out list of a search; or the
-    /// check of the filled reports. Boxed, since its arguments are the largest of every command's,
-    /// and a variant that large would make every value of `Command` as large, which clippy's
-    /// `large_enum_variant` refuses on the `x86_64-pc-windows-gnu` target, in this crate and in a
-    /// maintenance binary that holds a `Command`, as the Rust scaffold does.
+    /// check of the filled reports.
+    // Boxed, since its arguments are the largest of every command's, and a variant that large would
+    // make every value of `Command` as large, which clippy's `large_enum_variant` refuses on the
+    // `x86_64-pc-windows-gnu` target, in this crate and in a maintenance binary that holds a
+    // `Command`, as the Rust scaffold does.
     Worklist(Box<WorklistArgs>),
     /// List, show or search local Claude Code and Codex sessions for this project.
     Transcript(TranscriptArgs),
