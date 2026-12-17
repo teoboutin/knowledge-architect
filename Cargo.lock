@@ -427,7 +427,6 @@ dependencies = [
 name = "knowledge-architect-create"
 version = "0.12.0"
 dependencies = [
- "knowledge-architect-agent-skills",
  "knowledge-architect-check",
  "knowledge-architect-git",
  "knowledge-architect-methodology",

@@ -35,21 +35,19 @@ fn setup(root: &Path, apply: bool, code: i32) -> String {
 
 const PRIMER: &str = ".claude/knowledge-architect/PRIMER.md";
 
+// A released 0.12.0 workflow template, retained only as test data.
+const SEARCH: &str = ".claude/workflows/knowledge-architect-record-search.js";
+const TEMPLATE: &str = include_str!("legacy-search.txt");
+
 /// The real installation is recoverable and repeat migration changes nothing.
 /// Mutation checked by dropping the move into the recovery directory.
 #[test]
 fn preview_then_migrate() {
     let dir = project();
     let root = dir.path();
-    for &(path, template) in knowledge_architect_agent_skills::FILES {
-        fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
-        fs::write(
-            root.join(path),
-            knowledge_architect_agent_skills::render(path, template, "klarch"),
-        )
-        .unwrap();
-    }
-    let old = fs::read(root.join(PRIMER)).unwrap();
+    fs::create_dir_all(root.join(SEARCH).parent().unwrap()).unwrap();
+    let old = TEMPLATE.replace("{{command}}", "klarch").into_bytes();
+    fs::write(root.join(SEARCH), &old).unwrap();
     fs::write(root.join("AGENTS.md"), "project prose").unwrap();
     fs::write(
         root.join("CLAUDE.md"),
@@ -62,7 +60,7 @@ fn preview_then_migrate() {
     fs::write(&mine, "keep").unwrap();
     let preview = setup(root, false, 0);
     assert!(preview.contains("Preview only"));
-    assert_eq!(fs::read(root.join(PRIMER)).unwrap(), old);
+    assert_eq!(fs::read(root.join(SEARCH)).unwrap(), old);
     assert_eq!(
         fs::read_to_string(root.join("AGENTS.md")).unwrap(),
         "project prose"
@@ -74,8 +72,8 @@ fn preview_then_migrate() {
         .lines()
         .find_map(|line| line.strip_prefix("Recovery directory "))
         .unwrap();
-    assert_eq!(fs::read(root.join(backup).join(PRIMER)).unwrap(), old);
-    assert!(!root.join(PRIMER).exists());
+    assert_eq!(fs::read(root.join(backup).join(SEARCH)).unwrap(), old);
+    assert!(!root.join(SEARCH).exists());
     assert_eq!(fs::read_to_string(mine).unwrap(), "keep");
     assert_eq!(
         fs::read_to_string(root.join("CLAUDE.md")).unwrap(),
@@ -92,6 +90,30 @@ fn preview_then_migrate() {
     assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), entry);
 }
 
+/// Workflow substitution escaped quotes, backslashes and JS line separators.
+/// Mutation checked by treating a workflow like a plain Markdown template.
+#[test]
+fn legacy_escaping() {
+    let dir = project();
+    let root = dir.path();
+    let manifest = root.join("knowledge-architect.toml");
+    let text = fs::read_to_string(&manifest).unwrap();
+    fs::write(
+        manifest,
+        text.replace(
+            "[project]",
+            "[project]\ncommand = \"a'b\\\\c\\u2028\\u2029\"",
+        ),
+    )
+    .unwrap();
+    let path = root.join(SEARCH);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let bytes = TEMPLATE.replace("{{command}}", r"a\'b\\c\u2028\u2029");
+    fs::write(&path, bytes).unwrap();
+    setup(root, true, 0);
+    assert!(!path.exists());
+}
+
 /// Each uncertainty stops before the first write. Mutations checked by
 /// bypassing the digest, command bytes and redirected path guard separately.
 #[test]
@@ -99,13 +121,9 @@ fn refuse_before_writing() {
     let dir = project();
     let root = dir.path();
     let outside = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
-    let path = root.join(PRIMER);
+    let path = root.join(SEARCH);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let (_, template) = knowledge_architect_agent_skills::FILES
-        .iter()
-        .find(|(path, _)| *path == PRIMER)
-        .unwrap();
-    let installed = knowledge_architect_agent_skills::render(PRIMER, template, "klarch");
+    let installed = TEMPLATE.replace("{{command}}", "klarch");
     for edited in [
         "local edits".to_owned(),
         format!("{installed}local edits"),
@@ -243,15 +261,7 @@ fn old_and_new() {
     )
     .unwrap();
     fs::create_dir_all(root.join(PRIMER).parent().unwrap()).unwrap();
-    let (_, template) = knowledge_architect_agent_skills::FILES
-        .iter()
-        .find(|(path, _)| *path == PRIMER)
-        .unwrap();
-    fs::write(
-        root.join(PRIMER),
-        knowledge_architect_agent_skills::render(PRIMER, template, "klarch"),
-    )
-    .unwrap();
+    fs::write(root.join(PRIMER), "# Old primer\n").unwrap();
     let skill = ".claude/skills/knowledge-architect-example/SKILL.md";
     fs::create_dir_all(root.join(skill).parent().unwrap()).unwrap();
     fs::write(root.join(skill), "# Example\n\n## Old `##same-name`\n").unwrap();
@@ -260,6 +270,7 @@ fn old_and_new() {
     git(root, &["add", "."]);
     git(root, &["commit", "-qm", "Record old instructions"]);
     fs::remove_file(root.join(skill)).unwrap();
+    fs::remove_file(root.join(PRIMER)).unwrap();
     setup(root, true, 0);
     let design = "### Decision `##same-name`\n";
     fs::write(root.join("docs/design.md"), design).unwrap();
@@ -279,6 +290,7 @@ fn old_and_new() {
     )
     .unwrap();
     let additions = root.join(".knowledge-architect/methodology.toml");
+    fs::create_dir_all(additions.parent().unwrap()).unwrap();
     fs::write(&additions, "version = 1\n").unwrap();
     run(root, &["check", "--fix"], 0);
     git(root, &["add", "."]);
