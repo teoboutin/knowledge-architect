@@ -236,6 +236,16 @@ pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
 ///
 /// The reason as text, could-not-run, where git refuses the question.
 pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, String> {
+    if manifest.shared_entry() {
+        let covered = |path| {
+            crate::git::gitignore_files_cover(manifest.root(), path).map_err(|e| e.to_string())
+        };
+        return Ok(Some(
+            covered(".knowledge-architect/local.md")?
+                && covered(".knowledge-architect/state/")?
+                && !covered(".knowledge-architect/methodology.toml")?,
+        ));
+    }
     if !manifest.installed_suite() {
         return Ok(None);
     }

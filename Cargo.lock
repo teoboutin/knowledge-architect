@@ -396,6 +396,7 @@ dependencies = [
  "knowledge-architect-agent-skills",
  "knowledge-architect-cargo-reader",
  "knowledge-architect-git",
+ "knowledge-architect-methodology",
  "knowledge-architect-model",
  "serde",
  "tempfile",

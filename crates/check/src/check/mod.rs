@@ -189,6 +189,8 @@ pub struct Inputs<'a> {
     /// project's root, under the `claude` harness: false for the working tree and the index, where
     /// a tracked file is answered through the ignore rules.
     pub(crate) local_document_committed: bool,
+    /// Compare current shared entry bytes only on the working tree and index.
+    pub(crate) compare_entry: bool,
 }
 
 pub(crate) use crate::model::Judged;
@@ -273,7 +275,7 @@ pub(crate) fn run(
             .filter(|c| *c != "changelog" || manifest.changelog().is_some())
             .collect(),
         // A project that serves no harness gives the family nothing to read.
-        not_run: if manifest.installed_suite() {
+        not_run: if manifest.installed_suite() || manifest.shared_entry() {
             Vec::new()
         } else {
             vec!["agents"]

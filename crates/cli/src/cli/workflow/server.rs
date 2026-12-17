@@ -97,7 +97,7 @@ pub fn mcp(
         // replacement between discovery and the read cannot mix two pins.
         let source = std::fs::read_to_string(located.root().join(crate::MANIFEST_NAME))
             .map_err(|e| e.to_string())?;
-        let manifest = Manifest::parse(located.root(), &source)?;
+        let manifest = located.reparse(&source)?;
         cli::refuse_a_foreign_build(manifest.root(), libraries, packages)?;
         cli::refuse_another_version(&manifest, checker)?;
         let binding = Binding::read(&manifest, source)?;

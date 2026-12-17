@@ -108,6 +108,7 @@ impl Assembly {
             worktrees_ignored: self.worktrees_ignored,
             local_document_ignored: self.local_document_ignored,
             local_document_committed: self.local_document_committed,
+            compare_entry: self.compare_installed,
         }
     }
 }
@@ -208,8 +209,12 @@ fn read_tree(
     let Some(text) = declaration.get(&manifest_rel) else {
         return Err(Unloadable::ManifestAbsent);
     };
-    let mut manifest =
-        Manifest::parse(root, text).map_err(|reason| Unloadable::ManifestRefused { reason })?;
+    let mut manifest = if files.iter().any(|p| p == Path::new("AGENTS.md")) {
+        Manifest::parse_entry(root, text)
+    } else {
+        Manifest::parse(root, text)
+    }
+    .map_err(|reason| Unloadable::ManifestRefused { reason })?;
     // Configured against this commit's own manifest, so the files its extensions generate
     // are left out of its walk and read as committed, and a table it refuses is its phase 1.
     crate::extension::configure(&mut manifest, extensions);
@@ -511,6 +516,11 @@ pub(super) fn commit_tree(
                 // The same binary test `check` applies on disk: a NUL is valid UTF-8, so a blob
                 // that decoded may still be binary.
                 Some(text) => crate::model::listing::Outside::from_bytes(text.as_bytes()),
+                None if rel == Path::new(".knowledge-architect/methodology.toml") => {
+                    crate::model::listing::Outside::Unreadable(
+                        "project guidance requires UTF-8".into(),
+                    )
+                }
                 None => not_text.get(rel).cloned().unwrap_or_else(|| {
                     crate::model::listing::Outside::Unreadable(Trouble::NoBlob.texts().0)
                 }),

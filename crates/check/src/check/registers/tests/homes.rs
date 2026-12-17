@@ -427,6 +427,7 @@ fn shapes_and_generated(drop: &str, add: &[&str]) -> Vec<Finding> {
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
+        compare_entry: true,
     };
     let mut found = check(&model, &manifest, &inputs).0;
     found.extend(crate::check::generated::check(
@@ -593,6 +594,7 @@ fn options_that_are_not_utf8_are_one_finding_and_declare_no_group_read() {
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
+        compare_entry: true,
     };
     let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs).0;
     let under: Vec<&Finding> = found
