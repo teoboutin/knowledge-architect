@@ -1117,7 +1117,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@knowledge-architect@docs/open-issues/the-head-on-a-refused-argument-combination-names-no-nearest-rival.md` | 13 |
 | `path@knowledge-architect@docs/open-issues/the-platforms-run-starts-only-once-the-review-is-done.md` | 13 |
 | `path@knowledge-architect@docs/open-issues/the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal.md` | 13 |
-| `path@knowledge-architect@docs/open-issues/the-sites-a-new-published-crate-joins-are-listed-in-no-text.md` | 13 |
 | `path@knowledge-architect@docs/open-issues/the-skill-bundling-passes-are-tied-to-this-project-s-skills.md` | 5, 13 |
 | `path@knowledge-architect@docs/open-issues/the-target-ask-has-its-home-in-one-of-the-three-components-that-rely-on-it.md` | 9 |
 | `path@knowledge-architect@docs/open-issues/the-target-project-and-its-asks-are-stated-to-no-adopter.md` | 13 |
