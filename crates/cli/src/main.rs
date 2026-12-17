@@ -147,6 +147,13 @@ fn main() -> ExitCode {
         ),
         (
             library(
+                knowledge_architect_codex::CRATE_DIR,
+                knowledge_architect_codex::PACKAGE,
+            ),
+            Some(knowledge_architect_codex::component_dir()),
+        ),
+        (
+            library(
                 knowledge_architect_agent_skills::CRATE_DIR,
                 knowledge_architect_agent_skills::PACKAGE,
             ),

@@ -130,7 +130,7 @@ use and update callers together. Convert each planned path as its file appears.
 `planned@orchestration@src/review.rs`  ReviewScope, ReviewResult
 `planned@knowledge-architect@crates/exploration/src/lib.rs`       KnowledgeSelection
 `path@claude@src/lib.rs`    Claude adapter
-`planned@harnesses@codex/src/lib.rs`     Codex adapter
+`path@codex@src/lib.rs`     Codex adapter
 `path@transcript@src/lib.rs`        common evidence queries, existing crate
 `path@cli@src/cli/mod.rs`           orient, inspect, guidance, explore, ground, resume, review,
                             audit, verify, record, resolve, mcp

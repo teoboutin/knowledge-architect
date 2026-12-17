@@ -436,9 +436,10 @@ A single crate would couple callers to every provider. Splitting a
 provider by tool would scatter the knowledge needed to change one
 installation or authentication path.
 
-The `claude` Component holds `knowledge-architect-claude`. It implements
+The `claude` and `codex` Components hold `knowledge-architect-claude` and
+`knowledge-architect-codex` respectively. Both implement
 the worker contract from `agents`. Neither the common contract nor the
-project reader depends on this implementation. The adapter is internal
+project reader depends on either implementation. Both adapters are internal
 per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
 ### Methodology selects instructions independently of delivery route `##methodology-component`

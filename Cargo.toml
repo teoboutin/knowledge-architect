@@ -24,6 +24,7 @@ members = [
     "crates/methodology",
     "crates/orchestration",
     "crates/harnesses/claude",
+    "crates/harnesses/codex",
     "crates/history",
     "crates/testing",
     "crates/agent-skills",
