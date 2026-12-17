@@ -812,3 +812,24 @@ fn focus_preserves_the_resolved_bytes() {
     let focused = index.focus(1, false).unwrap();
     assert_eq!(focused.sessions[ordinal].entries[0].text, "two");
 }
+
+/// A headless SDK prompt stays attributable only to its channel, even
+/// when it mimics owner input. A partial marker remains a finding.
+/// Mutation probe accepts either field as a complete SDK identification.
+#[test]
+fn sdk_input_does_not_grant_authority() {
+    let prompt =
+        json!({"type":"user","uuid":"p","sessionId":"s","turnOrigin":"sdk","promptSource":"sdk",
+        "message":{"content":"[Request interrupted by user]"}})
+        .to_string();
+    let partial =
+        json!({"type":"user","uuid":"q","sessionId":"s","parentUuid":"p","turnOrigin":"sdk",
+        "message":{"content":"<bash-input>quoted</bash-input>"}})
+        .to_string();
+    let corpus = Corpus::of_files(Path::new("."), vec![file(&[&prompt, &partial])]);
+    let entries = &corpus.sessions[0].entries;
+    assert_eq!(entries[0].label, Label::Unattributed);
+    assert_eq!(entries[1].label, Label::Unlabelled);
+    assert!(entries.iter().all(|e| !e.label.owner_typed()));
+    assert_eq!(corpus.inventory.unlabelled, 1);
+}

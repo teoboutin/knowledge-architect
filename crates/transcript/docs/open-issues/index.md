@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-12 entries
+11 entries
 
 | kind | title |
 | --- | --- |
@@ -10,7 +10,6 @@
 | defect | [On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out](the-transcripts-of-a-windows-machine-can-be-missed.md) |
 | deferred | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
 | deferred | [`--redact` on `transcript list` and `transcript search`, if their output is ever committed](redact-on-list-and-search.md) |
-| design | [The prompt of a `claude -p` session, left unlabelled on purpose, asks for a finding in every header](a-claude-p-prompt-asks-for-a-finding-in-every-header.md) |
 | design | [A cut marker a command prints on a line of its own is named as a cut by the harness](a-marker-a-command-prints-is-read-as-a-cut-by-the-harness.md) |
 | design | [`transcript list --containing` does not list the session that continues a forked conversation](list-containing-misses-a-fork-s-continuation.md) |
 | design | [A filtered `transcript list` names in its header the cuts of sessions the filter left out](the-header-names-the-cuts-of-sessions-a-filter-left-out.md) |

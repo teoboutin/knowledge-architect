@@ -26,6 +26,8 @@ pub(crate) enum Label {
     Injected(String),
     /// A tool call or its result, with the tool's name where it is known.
     Tool(String),
+    /// An identified input channel whose caller may be a person or automation.
+    Unattributed,
     Unlabelled,
 }
 
@@ -44,6 +46,7 @@ impl Label {
             Label::Injected(kind) => format!("injected {kind}"),
             Label::Tool(name) if name.is_empty() => "tool".to_string(),
             Label::Tool(name) => format!("tool {name}"),
+            Label::Unattributed => "unattributed".to_string(),
             Label::Unlabelled => "unlabelled".to_string(),
         }
     }
@@ -61,6 +64,7 @@ impl Label {
             Label::Dispatch => "dispatch",
             Label::Injected(_) => "injected",
             Label::Tool(_) => "tool",
+            Label::Unattributed => "unattributed",
             Label::Unlabelled => "unlabelled",
         }
     }
@@ -77,6 +81,7 @@ impl Label {
                 | Label::OwnerShell
                 | Label::Agent
                 | Label::Dispatch
+                | Label::Unattributed
                 | Label::Unlabelled
         )
     }

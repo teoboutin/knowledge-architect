@@ -17,7 +17,7 @@ use crate::reader::{Entry, Label};
 use crate::redact::Redaction;
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
-pub const ROLES: [&str; 11] = [
+pub const ROLES: [&str; 12] = [
     "owner",
     "owner-answer",
     "owner-queued",
@@ -28,6 +28,7 @@ pub const ROLES: [&str; 11] = [
     "dispatch",
     "injected",
     "tool",
+    "unattributed",
     "unlabelled",
 ];
 
@@ -879,6 +880,7 @@ mod tests {
             Label::Dispatch,
             Label::Injected(String::new()),
             Label::Tool(String::new()),
+            Label::Unattributed,
             Label::Unlabelled,
         ];
         for label in &every {
@@ -893,6 +895,7 @@ mod tests {
                 | Label::Dispatch
                 | Label::Injected(_)
                 | Label::Tool(_)
+                | Label::Unattributed
                 | Label::Unlabelled => {}
             }
         }

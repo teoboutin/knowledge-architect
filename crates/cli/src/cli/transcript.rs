@@ -102,7 +102,7 @@ pub struct TranscriptSearchArgs {
     #[arg(value_name = "REGEX", value_parser = pattern)]
     pub pattern: String,
     /// Keep lines of this role, repeatable: owner, owner-answer, owner-queued, owner-command,
-    /// owner-interrupt, owner-shell, agent, dispatch, injected, tool, unlabelled; `tool` keeps the
+    /// owner-interrupt, owner-shell, agent, dispatch, injected, tool, unattributed, unlabelled; `tool` keeps the
     /// tool lines without `--tools`.
     #[arg(
         long = "role",
