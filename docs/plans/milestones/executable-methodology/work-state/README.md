@@ -119,3 +119,20 @@ serializer could hide a compatibility failure. A frozen version-one row
 now catches an incompatible serialization change. The process fixture
 covers loss of the reply on either side of a simulated launch. The worker
 adapter still owes the live probe.
+
+### Cleanup review
+
+For `thread@executable-methodology@state-contract`, can matching content
+authorize cleanup? Independent storage review compared the publication,
+reference and restore paths. A nested project could take ownership of an
+earlier project's backup. A case variant or a mismatched length could hide
+a live name. Schema 5 now records the location, both moves recheck a common
+inventory under the writer lock and a conflict asks for investigation.
+The first mutation omitting references from the inventory seed survived
+because classification still checked actual usage. Bypassing that check
+exposed the cross-project reference test.
+
+Explicit retention preserves bytes and cannot reclaim space. No operation
+discards Work. Grounding and orchestration must still present inspection,
+recovery and verification choices in context. Project adoption must add
+the state ignore rule before consumers open the store.

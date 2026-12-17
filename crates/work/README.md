@@ -41,3 +41,11 @@ does not send it to a backend.
 `ObligationId`. Use `Store::record` for sourced changes and `Work::assessment`
 to derive coverage and open concerns. The assessment describes recorded
 evidence. Read the underlying artifacts to verify their continued availability.
+
+Use `Store::review_artifacts` to inspect `ArtifactReview` and
+`ArtifactDisposition` from `path@work@src/store/cleanup.rs`. Select an
+unreferenced artifact explicitly with `Store::retain_unused` to move it
+to `retained/`. Use `Store::restore_retained` to put it back. Keep the
+whole state directory together during recovery. Investigate unexpected
+files and interrupted moves before changing either copy. These operations
+do not reclaim disk space.

@@ -209,14 +209,17 @@ fn earlier_work_can_acquire_operations() {
         .db
         .execute("UPDATE work SET snapshot=?1", [original.as_bytes()])
         .unwrap();
-    store.db.execute_batch("PRAGMA user_version=1").unwrap();
+    store
+        .db
+        .execute_batch("DROP TABLE owned; PRAGMA user_version=1")
+        .unwrap();
     drop(store);
     let store = connect(&dir);
     let version: i64 = store
         .db
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 4);
+    assert_eq!(version, 5);
     assert_eq!(store.inspect(work.id()).unwrap().as_ref(), Some(&work));
     let action = Action {
         effect: Effect::Read,

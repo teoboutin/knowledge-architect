@@ -208,5 +208,6 @@ fn inconsistent_snapshots_are_not_candidates() {
     }
 }
 
+mod cleanup;
 mod effects;
 mod records;

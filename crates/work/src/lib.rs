@@ -18,7 +18,7 @@ pub use operation::{
 };
 mod store;
 use serde::{Deserialize, Serialize};
-pub use store::Store;
+pub use store::{ArtifactDisposition, ArtifactReview, Store};
 
 /// An opaque identity allocated once per project in a clone.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]

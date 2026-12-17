@@ -160,3 +160,32 @@ Questions and pending effects have their own correlation rules. Inspect those
 alongside the assessment. Closing a finding cannot answer a question or
 establish completion. Schema 4 adds the record list and reservation revision.
 Older operations predate changes recorded in this format.
+
+## Local cleanup
+
+### Retain only by recorded location and current non-use `##reversible-retention`
+
+Schema 5 records the project and location of each newly created artifact.
+Finding matching bytes proves their content alone. Leave preexisting files
+unclaimed, including files from older schemas. A project may use another
+project's live bytes without taking ownership. A retained artifact requires
+explicit restoration by its original project.
+
+Check all project prefixes in this clone under the same writer lock used
+to publish references. Match by digest because lengths can disagree about
+a single path. Keep every input, event source and evidence reference,
+including those for retired concerns. Validate new references under that
+lock too. Otherwise a move between preparation and commit can strand them.
+
+For an explicitly selected move, create a second name without replacing
+anything, verify the bytes and keep that name before releasing the first.
+Refuse filesystems without hard links. A crash can leave two names or a
+name that disagrees with the database. Treat those, ambiguous spellings
+and unknown ownership as questions under
+`principle@judgement-at-uncertainty`. Never infer disposal authority from
+elapsed time. The store provides no purge operation. Keep Work intact until
+durable outcomes are recorded and the owner decides on irreversible removal.
+
+**Relies on:**
+
+- `principle@judgement-at-uncertainty`
