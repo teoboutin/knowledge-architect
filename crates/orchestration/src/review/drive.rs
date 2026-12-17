@@ -401,15 +401,31 @@ impl Pass {
                         .iter()
                         .find(|op| op.scope() == first)
                         .map(Operation::reserved_at);
-                    let decisions = work
+                    // A retry can leave findings in the journal that no
+                    // final report mentions. Bind their ids to the exact
+                    // originating record, even for equal records. Preserve
+                    // artifact references without reading private sources.
+                    let assessment = work.assessment()?;
+                    let mut concerns = assessment.obligations.iter().peekable();
+                    let mut history = Vec::new();
+                    for (revision, record) in work
                         .records()
-                        .filter(|(rev, r)| {
-                            cutoff.is_none_or(|end| *rev < end) && matches!(r, Record::Decide(_))
-                        })
-                        .collect::<Vec<_>>();
+                        .take_while(|(rev, _)| cutoff.is_none_or(|end| *rev < end))
+                    {
+                        let mut raised = Vec::new();
+                        while let Some(item) = concerns.next_if(|o| std::ptr::eq(o.source, record))
+                        {
+                            raised.push(&item.id);
+                        }
+                        history.push(serde_json::json!({
+                            "revision": revision,
+                            "record": record,
+                            "raised": raised,
+                        }));
+                    }
                     materials.push((
-                        "independent dispositions".into(),
-                        serde_json::to_string(&decisions).map_err(|e| e.to_string())?,
+                        "independent findings and dispositions".into(),
+                        serde_json::to_string(&history).map_err(|e| e.to_string())?,
                     ));
                 }
             }
