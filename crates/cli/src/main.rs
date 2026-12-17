@@ -112,6 +112,41 @@ fn main() -> ExitCode {
         ),
         (
             library(
+                knowledge_architect_work::CRATE_DIR,
+                knowledge_architect_work::PACKAGE,
+            ),
+            Some(knowledge_architect_work::component_dir()),
+        ),
+        (
+            library(
+                knowledge_architect_agents::CRATE_DIR,
+                knowledge_architect_agents::PACKAGE,
+            ),
+            Some(knowledge_architect_agents::component_dir()),
+        ),
+        (
+            library(
+                knowledge_architect_methodology::CRATE_DIR,
+                knowledge_architect_methodology::PACKAGE,
+            ),
+            Some(knowledge_architect_methodology::component_dir()),
+        ),
+        (
+            library(
+                knowledge_architect_orchestration::CRATE_DIR,
+                knowledge_architect_orchestration::PACKAGE,
+            ),
+            Some(knowledge_architect_orchestration::component_dir()),
+        ),
+        (
+            library(
+                knowledge_architect_claude::CRATE_DIR,
+                knowledge_architect_claude::PACKAGE,
+            ),
+            Some(knowledge_architect_claude::component_dir()),
+        ),
+        (
+            library(
                 knowledge_architect_agent_skills::CRATE_DIR,
                 knowledge_architect_agent_skills::PACKAGE,
             ),
