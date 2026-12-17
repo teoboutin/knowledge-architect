@@ -14,11 +14,10 @@ use std::path::{Component, Path, PathBuf};
 use std::io::Write as _;
 use std::process::ExitCode;
 
-use crate::check::commands::{CheckMode, Library, IMPORT_LINE};
+use crate::check::commands::{CheckMode, Library};
 use crate::check::extension::Extension;
 use crate::model::declared::{
-    Shape, AGENT_DOCUMENT, ISSUE_REGISTER, MILESTONE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER,
-    TRIPWIRE_REGISTER,
+    Shape, ISSUE_REGISTER, MILESTONE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
 };
 use crate::model::table::{Anchor, Anchors, Constructed};
 use crate::model::Manifest;
@@ -222,7 +221,7 @@ pub fn init(
         command.get_or_insert_with(|| "cargo klarch".to_string());
     }
     let manifest = manifest_text(&name, command.as_deref(), &components);
-    let parsed = Manifest::parse_entry(&root, &manifest)
+    let parsed = Manifest::parse(&root, &manifest)
         .map_err(|e| format!("the manifest `init` would write does not parse: {e}"))?;
     if let Some(what) = first_complaint(&parsed) {
         return Err(format!(
@@ -400,8 +399,10 @@ fn owed_documents(
     for anchor in anchors.all().iter().filter(|a| wanted(a)) {
         if anchor.is_component {
             for name in manifest.required_documents() {
-                let text =
-                    component_document(name, &anchor.name, anchor.path.as_os_str().is_empty());
+                let text = format!(
+                    "# {}\n\nWhat {} is for, and how to use it: not written yet.\n",
+                    anchor.name, anchor.name
+                );
                 out.push((anchor.path.join(name), text, None));
             }
         }
@@ -557,21 +558,6 @@ fn write_documents(
         });
     }
     Ok(())
-}
-
-/// The starting text of a Component's README.md or CLAUDE.md, per
-/// `principle@nothing-of-a-project-is-compiled-in`. The root's CLAUDE.md is the primer's
-/// import line, on its first line per `design@check@import-on-first-line`, then its title, and
-/// nothing else, since what every root would say alike is the primer's, per
-/// `design@agent-skills@primer-limit`.
-fn component_document(document: &str, name: &str, root: bool) -> String {
-    match (document, root) {
-        (AGENT_DOCUMENT, true) => format!("{IMPORT_LINE}\n\n# {name}\n"),
-        (AGENT_DOCUMENT, false) => format!(
-            "# {name}\n\nThe contracts and traps a developer of {name} needs: none recorded yet.\n"
-        ),
-        _ => format!("# {name}\n\nWhat {name} is for, and how to use it: not written yet.\n"),
-    }
 }
 
 /// The starting text of a register's home under `anchor`, per
@@ -850,8 +836,7 @@ fn ignore_file_text(
 ///
 /// - the project cannot be read, or the model is incomplete, as `check` would report it;
 /// - the working directory cannot be read;
-/// - `dir` is the root, lies outside it, in a `.git` directory, in the worktree pool or in the
-///   installer's namespace;
+/// - `dir` is the root, lies outside it, in a `.git` directory, or in private project storage;
 /// - the manifest cannot be read, holds no `[project] components` array, or with `dir` added does
 ///   not parse or is refused;
 /// - the destination of a document the new Component owes is a symlink, a directory where a file
@@ -873,9 +858,6 @@ pub fn new_component(
     // it: a manifest loaded from a relative root would otherwise put every DIR outside it.
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
 
-    if manifest.owned(&Path::new(&rel).join("README.md")) {
-        return Err("migrate the installed workflow before adding a Component there".into());
-    }
     let path = root.join(MANIFEST_NAME);
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let edited = with_component(&text, &rel)?;

@@ -421,9 +421,6 @@ fn shapes_and_generated(drop: &str, add: &[&str]) -> Vec<Finding> {
         tracked_and_ignored: &[],
         refused: &[],
         links: &[],
-        installed: &[],
-        shipped: &[],
-        unlisted_shipped: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
@@ -588,9 +585,6 @@ fn options_that_are_not_utf8_are_one_finding_and_declare_no_group_read() {
         tracked_and_ignored: &[],
         refused: &[],
         links: &[],
-        installed: &[],
-        shipped: &[],
-        unlisted_shipped: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
@@ -737,14 +731,14 @@ fn a_directory_wearing_a_component_document_s_name_is_reported() {
     // so every claim that should live in it is outside every check.
     let manifest = declaring("");
     let mut present = all_of("");
-    present.push("CLAUDE.md/inside.md".to_string());
+    present.push("README.md/inside.md".to_string());
     let found = tree_findings(&manifest, &present);
     assert_eq!(
         found,
         [(
-            "CLAUDE.md".to_string(),
+            "README.md".to_string(),
             TreeFinding::DocumentIsDirectory {
-                path: PathBuf::from("CLAUDE.md"),
+                path: PathBuf::from("README.md"),
             }
         )]
     );

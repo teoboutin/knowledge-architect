@@ -1,13 +1,11 @@
 **Generated — do not edit.** `cargo klarch index`
 
-39 entries
+36 entries
 
 | kind | title |
 | --- | --- |
 | defect | [A manifest held as a symbolic link passes `check` and is refused by `check --staged` and `commits`; the owner is inclined to refuse every symbolic link, early and with no row to silence it](a-linked-manifest-splits-the-readers.md) |
 | defect | [`commits` reads a parent tree it cannot assemble as no parent, in silence, so a message's reference into that tree dangles](a-parent-tree-that-cannot-be-assembled-serves-as-no-parent.md) |
-| defect | [In a project that builds the checker from its own tree, `check --staged` compares the staged installed files with unstaged shipped text](a-staged-check-compares-installed-files-with-unstaged-shipped-text.md) |
-| defect | [Under `check --staged` a finding on an installed file can name a repair that does nothing](a-staged-installed-finding-can-name-a-repair-that-does-nothing.md) |
 | defect | [An extension's generated file names one repair whatever tree the run judges, so under `check --staged` it cannot name `index --staged`](an-extension-s-generated-file-names-one-repair-whatever-tree-is-judged.md) |
 | defect | [One changelog crate's unusable `Cargo.toml` also raises the findings of a project with fewer changelog crates](an-unread-changelog-cargo-toml-also-raises-findings-for-fewer-crates.md) |
 | defect | [The tests of `check`, `cli` and `testing` read the machine's git configuration, so a machine setting can fail a correct tree](the-tests-read-the-machine-s-git-configuration.md) |
@@ -41,5 +39,4 @@
 | todo | [An extension cannot see which register, anchor or entry a document belongs to](an-extension-cannot-see-which-register-a-document-belongs-to.md) |
 | todo | [No check holds that a project's changelog crates declare one `repository`](no-check-holds-that-the-changelog-crates-share-one-repository.md) |
 | todo | [Texts that state what a relocation costs are read again once its bound is argued](texts-citing-the-relocation-goal-state-its-old-measure.md) |
-| todo | [The install's and the installed-file check's comparisons that misjudge a state, fixed on one branch](the-installer-s-comparisons-on-one-branch.md) |
 | todo | [The checker does not read the structure of a project's own skills](tooling-for-project-skills.md) |

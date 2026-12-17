@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 use super::outcome::{
     CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome,
-    IndexState, InstallOutcome, Judgement, ModelDump, Outcome,
+    IndexState, Judgement, ModelDump, Outcome,
 };
 use super::output::{out, outln};
 use crate::check::{Phase, Report};
@@ -21,7 +21,6 @@ pub fn render(outcome: &Outcome) -> ExitCode {
         Outcome::Check(outcome) => check(outcome),
         Outcome::Commits(outcome) => commits(outcome),
         Outcome::Index(outcome) => index(outcome),
-        Outcome::Install(outcome) => install(outcome),
         Outcome::Model(outcome) => model(outcome),
     }
 }
@@ -43,13 +42,9 @@ fn failed_after(wrote: bool) -> ExitCode {
 }
 
 fn check(outcome: &CheckOutcome) -> ExitCode {
-    // Each file written or removed is listed before the report, so a session sees what to commit.
+    // Each file written is listed before the report, so a session sees what to commit.
     for fixed in &outcome.fixed {
         match fixed {
-            FixedFile::Installed(rel) => outln!("fixed: wrote {} (installed)", slashed(rel)),
-            FixedFile::RemovedInstalled(rel) => {
-                outln!("fixed: removed {} (installed)", slashed(rel))
-            }
             FixedFile::Regenerated(rel) => outln!("fixed: wrote {} (regenerated)", slashed(rel)),
         }
     }
@@ -302,44 +297,6 @@ fn index(outcome: &IndexOutcome) -> ExitCode {
             slashed(rel),
             outcome.command
         );
-    }
-    ExitCode::SUCCESS
-}
-
-fn install(outcome: &InstallOutcome) -> ExitCode {
-    match outcome {
-        InstallOutcome::NoHarness => {
-            outln!("Claude Code is disabled, nothing was installed");
-        }
-        InstallOutcome::Installed {
-            written,
-            deleted,
-            primer_not_imported,
-            failure,
-        } => {
-            for rel in written {
-                outln!("wrote    {}", slashed(rel));
-            }
-            for rel in deleted {
-                outln!("deleted  {}", slashed(rel));
-            }
-            if written.is_empty() && deleted.is_empty() {
-                outln!("the installed set is already the shipped one");
-            }
-            if *primer_not_imported {
-                outln!(
-                    "the root CLAUDE.md does not import the primer on its first line: make that \
-                     line exactly `{}`, and remove it wherever else it stands",
-                    crate::agents::IMPORT_LINE
-                );
-            }
-            if let Some(message) = failure {
-                error(message);
-                // The outcome carries a failure only after a write or a deletion: a failure before
-                // any is the command's `Err`, which exits 2.
-                return ExitCode::FAILURE;
-            }
-        }
     }
     ExitCode::SUCCESS
 }

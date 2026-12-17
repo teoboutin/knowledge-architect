@@ -37,13 +37,9 @@ impl Judgement {
     }
 }
 
-/// A file `check --fix` wrote or removed, in the order it did.
+/// A file `check --fix` wrote, in the order it did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FixedFile {
-    /// A file of the installed set, written with the shipped bytes.
-    Installed(PathBuf),
-    /// A file of the installer's namespace that the shipped set no longer holds, removed.
-    RemovedInstalled(PathBuf),
     /// A generated file, written with what the tree needs.
     Regenerated(PathBuf),
 }
@@ -64,7 +60,7 @@ pub enum CheckEnd {
 /// ended.
 #[derive(Debug)]
 pub struct CheckOutcome {
-    /// Each file `--fix` wrote or removed; empty under the other modes.
+    /// Each file `--fix` wrote; empty under the other modes.
     pub fixed: Vec<FixedFile>,
     /// The judgement, or why there is none.
     pub end: CheckEnd,
@@ -207,28 +203,6 @@ impl IndexOutcome {
     }
 }
 
-/// What `install-agent-skills` did.
-#[derive(Debug, PartialEq, Eq)]
-pub enum InstallOutcome {
-    /// The project disables Claude Code, and nothing was installed.
-    NoHarness,
-    /// The installed set is the shipped one afterwards, unless `failure` holds a write or a
-    /// deletion that failed.
-    Installed {
-        /// Each file written, sorted by path.
-        written: Vec<PathBuf>,
-        /// Each file of the installer's namespace removed, sorted by path.
-        deleted: Vec<PathBuf>,
-        /// Whether the root CLAUDE.md, read as text, does not import the primer on its first line,
-        /// which the install says and does not write.
-        primer_not_imported: bool,
-        /// A write or a deletion that failed after another one was made: the message, naming the
-        /// path, or the directory of the skills for the removal of an empty directory, and the
-        /// system's reason. What was written and deleted before it is listed above.
-        failure: Option<String>,
-    },
-}
-
 /// What `model` dumped.
 #[derive(Debug)]
 pub struct ModelDump {
@@ -254,8 +228,6 @@ pub enum Outcome {
     Commits(CommitsOutcome),
     /// What `index` did.
     Index(IndexOutcome),
-    /// What `install-agent-skills` did.
-    Install(InstallOutcome),
     /// What `model` dumped.
     Model(ModelDump),
 }
@@ -275,12 +247,6 @@ impl From<CommitsOutcome> for Outcome {
 impl From<IndexOutcome> for Outcome {
     fn from(outcome: IndexOutcome) -> Self {
         Outcome::Index(outcome)
-    }
-}
-
-impl From<InstallOutcome> for Outcome {
-    fn from(outcome: InstallOutcome) -> Self {
-        Outcome::Install(outcome)
     }
 }
 

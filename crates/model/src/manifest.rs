@@ -628,13 +628,7 @@ impl Manifest {
         let path = root.join(MANIFEST_NAME);
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        // During adoption keep the installed checkout usable until root activation.
-        let shared = match root.join("AGENTS.md").symlink_metadata() {
-            Ok(_) => true,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
-            Err(e) => return Err(format!("cannot inspect root AGENTS.md: {e}")),
-        };
-        Self::parse_layout(root, &text, shared).map_err(|e| format!("{}: {e}", path.display()))
+        Self::parse(root, &text).map_err(|e| format!("{}: {e}", path.display()))
     }
 
     /// Parse a declaration from text, against a root that is not read.
@@ -649,17 +643,17 @@ impl Manifest {
     /// that refuses one. A declaration that deserialises and is then refused is no error: it is
     /// held as a complaint, which [`Manifest::complaints`] returns.
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_layout(root, text, false)
+        Self::parse_layout(root, text, true)
     }
 
-    /// Parse a tree that uses the shared root instructions. Worker selection
-    /// does not grant ownership of any harness-specific files.
+    /// Reconstruct an earlier declaration from a committed tree predating
+    /// the managed root introduction. Never infer ownership in a live tree.
     ///
     /// # Errors
     ///
     /// The same declaration errors as [`Self::parse`].
-    pub fn parse_entry(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_layout(root, text, true)
+    pub fn parse_legacy(root: &Path, text: &str) -> Result<Self, String> {
+        Self::parse_layout(root, text, false)
     }
 
     /// Reparse a changed declaration for the same tree and instruction layout.

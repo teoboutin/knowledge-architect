@@ -53,9 +53,7 @@ fn write(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).expect("a written file");
 }
 
-/// A copy of `core` that serves the default harness, with a skill holding one section, a section
-/// of the root CLAUDE.md, an ignored file, and the documents given. The installed set is not
-/// there, so the run reports it missing; the tests read the findings of their own documents.
+/// A copy of `core` with an ignored file and the documents given.
 /// The copy is removed when its guard is dropped. It sits in the target directory under a random
 /// name, so two runs over one target directory do not meet.
 fn project(tag: &str, documents: &[(&str, &str)]) -> (tempfile::TempDir, Manifest) {
@@ -70,26 +68,10 @@ fn project(tag: &str, documents: &[(&str, &str)]) -> (tempfile::TempDir, Manifes
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/projects/core"),
         dir,
     );
-    let manifest = std::fs::read_to_string(dir.join("knowledge-architect.toml")).expect("read");
-    let served = manifest
-        .split_once("[agents]")
-        .map_or(manifest.as_str(), |(head, _)| head);
-    write(dir, "knowledge-architect.toml", served);
-    write(
-        dir,
-        ".claude/skills/demo-x/SKILL.md",
-        "---\nname: demo-x\ndescription: A demo.\n---\n\n# Demo\n\n## A part `##a-part`\n\nText.\n",
-    );
-    let claude = std::fs::read_to_string(dir.join("CLAUDE.md")).expect("read");
-    write(
-        dir,
-        "CLAUDE.md",
-        &format!("{claude}\n## Some rules `##some-rules`\n\nText.\n"),
-    );
     write(
         dir,
         ".gitignore",
-        "/.knowledge-architect/worktrees/\ngen/\n",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\ngen/\n",
     );
     write(dir, "gen/out.md", "Built.\n");
     for (rel, text) in documents {
@@ -136,8 +118,7 @@ fn unresolved(rel: &str, line: u32, span: &str, cause: Cause) -> Finding {
     })
 }
 
-/// The claim: for each resolution path, a register kind, a `register` home, a harness kind with
-/// each of its three repairs, `path` under a named anchor and under `*`, and `planned`, a
+/// The claim: for each resolution path, a register kind, a `register` home, `path` under a named anchor and under `*`, and `planned`, a
 /// reference whose entry or file exists and whose suffix alone fails is told to drop the suffix,
 /// naming the form without it; and one whose rest fails too keeps the repair of what fails, the
 /// sentence on the suffix after it. The project's design entry is `one-decision`. Each finding
@@ -159,9 +140,6 @@ fn each_resolution_path_names_the_repair_of_a_suffix() {
             "design@core-mock@one-decision",
         ),
         ("register@core-mock@design:3", "register@core-mock@design"),
-        ("skill@demo-x@a-part:3", "skill@demo-x@a-part"),
-        ("skill@demo-x#top", "skill@demo-x"),
-        ("instructions@some-rules:3-4", "instructions@some-rules"),
         ("path@core-mock@README.md:3", "path@core-mock@README.md"),
         ("path@core-mock@README.md#top", "path@core-mock@README.md"),
         ("path@*@README.md:3", "path@*@README.md"),

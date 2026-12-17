@@ -19,8 +19,7 @@ an enum of kinds. `fix_then_check` in `path@check@src/commands/mod.rs` builds th
 `String` at two sites: a refusal of `apply` before any write, and a failure after some files were
 written. The tests read it with `contains`: `path@testing@tests/check_outcome/generated.rs` for a
 symbolic link, for the files that differ between the staged tree and the working tree and for both
-repairs, `path@testing@tests/check_outcome/installed.rs` for a linked skills directory under .claude, and
-`path@testing@tests/extension_api.rs` for an index path. `CheckEnd::NotJudged(String)` has the same
+repairs, and `path@testing@tests/extension_api.rs` for an index path. `CheckEnd::NotJudged(String)` has the same
 shape.
 
 ### Why it matters

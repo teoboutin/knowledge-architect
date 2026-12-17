@@ -15,7 +15,7 @@ fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
     let (repo, bin) = worklist_project(tag);
     repo.write(
         ".gitignore",
-        "/target/\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
+        "/target/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n",
     );
     repo.write(
         "docs/goals.md",
@@ -27,9 +27,6 @@ fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
         &WORKLIST_MANIFEST.replace("harness = []", &format!("harness = {harnesses:?}")),
     );
     repo.write("discussion.txt", "grounding discussion");
-    if harnesses.contains(&"claude") {
-        repo.write("widget/CLAUDE.md", "# Widget\n");
-    }
     repo.stage();
     repo.git(&["commit", "-qm", "fixture"]);
     fs::create_dir(&bin).unwrap();

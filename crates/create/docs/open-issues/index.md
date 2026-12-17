@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-8 entries
+7 entries
 
 | kind | title |
 | --- | --- |
@@ -11,4 +11,3 @@
 | design | [`init` folds a `..` that follows a symlink without the filesystem, and `cargo init` gives no single behaviour to follow](init-folds-dotdot-after-a-symlink.md) |
 | observation | [A Component in the directory the harness reads agents or skills from is accepted](a-component-in-a-harness-directory-is-accepted.md) |
 | todo | [A register home that `new-component` writes says "No entry yet." after its first entry lands, and nothing reports it](a-new-register-home-still-says-no-entry-yet-after-its-first-entry.md) |
-| todo | [`init` and `new-component` remove a file the project wrote and list it, where the root's decision on a tool's writes has them refuse](init-outside-a-worktree-deletes-an-owned-file-silently.md) |

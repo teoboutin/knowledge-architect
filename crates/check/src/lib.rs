@@ -1,5 +1,5 @@
 //! The checker of knowledge-architect, as a library: every check over a project's documents, and the
-//! logic of the commands of the binary `klarch` that run them or install the workflow, behind typed
+//! logic of the commands of the binary `klarch` that run them, behind typed
 //! functions with no argument parser in them.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
@@ -22,7 +22,7 @@
 //! | module | for |
 //! | --- | --- |
 //! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`Finding`], [`ModelFinding`] and the types a finding holds, [`Custom`], [`Source`], [`CommitId`], [`Region`], [`Position`], [`Fix`], [`Found`] and [`RenderContext`], [`MANIFEST_NAME`], [`CHECKER_VERSION`], [`component_dir`], [`CRATE_DIR`], [`PACKAGE`]; and, for this repository's crates and tests, the family enums of the findings and their bricks |
-//! | [`commands`] | the logic of `check`, `index`, `model`, `commits` and `install-agent-skills` as typed functions, gathering a run's inputs, refusing a build from another checkout or another version, and what `init` calls of the install |
+//! | [`commands`] | the logic of `check`, `index`, `model` and `commits` as typed functions, gathering a run's inputs, refusing a build from another checkout or another version |
 //! | [`extension`] | writing an extension: the two traits, what `check` hands them, and what they return |
 //! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |
 //! | [`run`] | driving a run's phases and reading what the last one reports, as the binary does |
@@ -38,7 +38,6 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 // The implementation modules. They are private: what a consumer uses is re-exported below
 // and by the role modules, so a file can move without changing a public path.
-mod agents;
 mod build_origin;
 mod check;
 mod currency;
@@ -60,7 +59,7 @@ pub mod document;
 pub mod extension;
 pub mod run;
 
-pub use check::agents::finding::{AgentsFinding, Shipper};
+pub use check::agents::finding::AgentsFinding;
 pub use check::changelog::finding::{ChangelogFinding, Preamble};
 pub use check::citation_free::{CitationFreeRepair, EntriesRefusal, LevelRefusal, LevelRepair};
 pub use check::finding::Finding;

@@ -8,6 +8,14 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: replace `install-agent-skills` with `setup --migrate`.
+  Preview first and add `--apply` after reviewing ownership. Commit the
+  managed AGENTS.md introduction and ignore rules for machine facts,
+  state and worktrees. Move project customizations to tracked guidance.
+  Replace checked citations to native agent instructions. Every worker
+  selection uses the same root entry. `check --fix` repairs only generated
+  files and never removes harness files.
+
 - New features, minor: open obligations with `record` and retain the working check
   and its findings with `verify` through the CLI or MCP.
 - New features, minor: use `guidance --activity session` and the activity names from

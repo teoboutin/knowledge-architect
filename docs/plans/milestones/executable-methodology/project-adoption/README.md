@@ -123,5 +123,25 @@ and altering one command at equal length caught the two failures separately.
 An independent inspection also prompted checks for nested repositories and
 negations, private redirects, tracked but ignored sources, ambiguous imports
 and innocent mentions of the project name. See `design@create@setup-ownership`.
-The legacy checker and installer still operate during this checkpoint. Use
-disposable migration trials until activation changes them together.
+The last pair of source formatting changes added two accepted template
+digests. A fresh trial recovered the release suite with all three command
+spellings using the standalone migration reader.
+
+### Activating the checker
+
+A pre-existing AGENTS.md in a historical project looked like adoption
+under the first filename test. The regression places unrelated instructions
+beside historical definitions, then uses the managed block in the next
+commit. Missing entries on disk and in the index always fail current
+validation. Selecting the old layout on either side failed the test.
+In a separate clone, fixture histories also exposed an implicit dependency
+on index generation before adding historical section headings.
+
+The scoped inventory covered 22 Component files and seven mock inputs.
+The mocks carried no unique rules. The project guide retains the Git
+procedure and operating rules. Source contracts now cover Cargo format
+ownership, clap refusals, restoration timestamps, test recursion, fixture
+placement, serialized comparisons and clock injection. Local release,
+review and intake procedures are project standards. Recheck all after
+removing the legacy material. Keep the prior reader available while
+the project's own markup changes over.

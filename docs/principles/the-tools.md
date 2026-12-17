@@ -141,10 +141,8 @@ judgement while keeping routine checks with the tool, per
 A command of knowledge-architect that writes into a project neither overwrites nor removes content
 the project wrote. The rule holds within the operating conditions the writing Component states,
 per `principle@code-designed-for-its-operating-conditions`. Where a write would do either, the command refuses before its first write, or
-keeps what stands and reports it. What the project wrote is every byte of its tree but four
-kinds: a file at a path this version's installed text is installed to, even where it was edited by
-hand, and a file of the generated list, both knowledge-architect's by their path, per
-`design@check@owned-namespace-check` and `principle@safe-fix-definition`; what the run
+keeps what stands and reports it. Treat each byte as the project's except for three kinds. These are
+the files on the generated list under `principle@safe-fix-definition`, what the run
 itself wrote; and the bytes an earlier run of a tool left in a directory the tool keeps for its own
 reuse across runs, apart from the project's working copy, which the tool's next run resets,
 outside the copy of the project the tool put there.
@@ -156,14 +154,15 @@ What the rule admits today:
   `design@create@init-asks-no-confirmation`;
 - `new-component` keeps every byte of the manifest it does not change, per
   `design@create@component-manifest-edit`;
-- `check --fix`, `index` and `install-agent-skills` write only files of those two kinds, per
-  `principle@safe-fix-definition`, `design@check@index-takes-no-dry-run` and
-  `design@check@owned-namespace-check`;
+- `check --fix` and `index` write generated content under
+  `principle@safe-fix-definition` and `design@check@index-takes-no-dry-run`.
+  Adoption preserves project prose and retains verified legacy bytes under
+  `design@create@setup-ownership`;
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
   `design@mutate@restore-by-comparison`;
 - a detached slot in `worktree-pool` is such a directory wherever it is registered, per
-  `design@worktree-pool@pool-location`. `take` deletes in a slot only bytes of the fourth kind.
-  `prune` removes only a free slot, its copy of the project and bytes of the fourth kind.
+  `design@worktree-pool@pool-location`. `take` deletes in a slot only bytes of the third kind.
+  `prune` removes only a free slot, its copy of the project and bytes of the third kind.
   Both skip a slot that may hold what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
   `design@worktree-pool@take-deletes-unignored-untracked-files`,
   `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
@@ -185,21 +184,18 @@ commit holds a project's uncommitted content: `init --vcs none` runs where no re
 and the hand mutation runs over uncommitted work, so a line printed after the write recovers
 nothing.
 
-The fourth kind holds because such a directory holds no work of the project: what the tool put
+The third kind holds because such a directory holds no work of the project: what the tool put
 there is a copy of the project that a commit or the working copy holds, and what an earlier run
 left beside that copy is that run's own output, since the project's work is done in its working
-copy. The cost of the fourth kind: the rule gains an exception, and a file written into such a
+copy. The cost of the third kind: the rule gains an exception, and a file written into such a
 directory by mistake is lost at the tool's next run. A tool that keeps such a directory states, in
 a head of its own, what keeps the project's work out of it, its rival and its cost, as
 `design@worktree-pool@take-deletes-unignored-untracked-files` does for a slot.
 
-One case is not settled: a file of the installer's namespace that the version does not ship.
-`design@check@owned-namespace-check` gives it to the install, which removes it, whoever wrote it,
-and so does `check --fix`, per `design@check@fix-scope`, on which `init` and `new-component` end.
-By the rule above such a file is what the project wrote, since this version installs nothing at its
-path, so removing it is a loss the rule has a run refuse before it writes.
-`issue@create@init-outside-a-worktree-deletes-an-owned-file-silently` records the conflict and the
-work that reconciles the two.
+A harness path or prefix cannot show who wrote the bytes it contains.
+If evidence is insufficient, keep them and ask for investigation. The main
+session may delegate that investigation. Only the owner can authorize
+irreversible loss.
 
 **Constrains:**
 
@@ -207,7 +203,7 @@ work that reconciles the two.
 
 **Relies on:**
 
-- `design@check@owned-namespace-check`
+- `design@create@setup-ownership`
 - `principle@safe-fix-definition`
 
 ### A project-relative path that a tool prints is spelled with `/` on every system `##printed-paths-with-slashes`

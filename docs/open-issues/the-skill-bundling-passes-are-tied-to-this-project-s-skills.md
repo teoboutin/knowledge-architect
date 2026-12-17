@@ -33,16 +33,14 @@ The parts that would form a reusable utility, and where each sits now:
 - the mapping from the source layout to the install layout, `install_path` in
   `path@agent-skills@build.rs`, per `design@agent-skills@content-mirrors-the-install-layout`;
 - the generated lists `FILES` and `SNIPPETS` of `path@agent-skills@src/lib.rs`;
-- the install and the deletion of unshipped owned files, in `path@check@src/agents.rs`
-  (`install_into`, `owned_on_disk`), the fixes of the installed copies the check attaches, in
-  `path@check@src/check/agents.rs`, and their write, in `path@check@src/commands/apply.rs`, which
-  the owned-namespace check of `design@check@owned-namespace-check` uses.
+- the historical installer and namespace comparison. Any future bundling
+  feature needs an ownership model for project edits.
 
 What ties them to this project now:
 
 - the installer's prefix, in three constants: `PREFIX` of `path@agent-skills@build.rs`,
   `OWNED_PREFIX` of `path@model@src/manifest.rs` and `PREFIX` of `path@xtask@src/skill.rs`; and the
-  paths `PRIMER` and `IMPORT_LINE` of `path@check@src/agents.rs`; all are this project's values;
+  paths `PRIMER` and `IMPORT_LINE` of the historical installer; all are this project's values;
 - the rows of `SUBSTITUTIONS` are this project's own literals;
 - the build script and `path@xtask@src/skill.rs` include `path@agent-skills@src/render.rs` with
   `#[path]`, the second per `design@knowledge-architect@internals-included-not-exported`, and its
@@ -112,8 +110,7 @@ built, so these are leads for this work's own design session:
 - A lead the owner reported, at the slice that moved the installed-file check to the last phase,
   for a later session to discuss:
   the model, and perhaps the checks, of the content and the structure of an agent skill may belong in a small crate of
-  their own, which both `model` and `bundle` depend on. The three tests of `path@model@src/shipped_set.rs` and the family
-  `agents` of `path@check@src/check/agents.rs` stay where they are until then. The argument for that discussion: the
+  their own, which both `model` and `bundle` depend on. The original proposal covered the shipped-set tests and the agent check. The argument for that discussion: the
   comparison of the installed files bears on a consumer at a version bump alone, and the owner reported that it is nearly
   never unmet in practice, so it has no need to run early.
 - The level `entries` of `[walk.citation-free]` reads an installed copy for its references, per

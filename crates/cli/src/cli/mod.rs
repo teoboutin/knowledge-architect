@@ -128,9 +128,6 @@ pub enum Command {
     /// Judge every commit of a range, its message and its tree, each message against its own
     /// commit's tree.
     Commits(CommitsArgs),
-    /// Write the agent files this version ships into the project, and remove the ones it no
-    /// longer ships.
-    InstallAgentSkills,
     /// Preview the managed root introduction and ignore rules.
     Setup {
         /// Make the proposed changes.
@@ -152,7 +149,7 @@ pub enum Command {
     /// check of the filled reports. Boxed, since its arguments are the largest of every command's,
     /// and a variant that large would make every value of `Command` as large, which clippy's
     /// `large_enum_variant` refuses on the `x86_64-pc-windows-gnu` target, in this crate and in a
-    /// maintenance binary that holds a `Command`, as the setup skill's snippet does.
+    /// maintenance binary that holds a `Command`, as the Rust scaffold does.
     Worklist(Box<WorklistArgs>),
     /// List, show or search local Claude Code and Codex sessions for this project.
     Transcript(TranscriptArgs),
@@ -465,7 +462,7 @@ pub struct InitArgs {
     #[arg(long = "component", value_name = "DIR")]
     pub components: Vec<std::path::PathBuf>,
     /// Also write the maintenance crate of a Rust project, `xtask`, with its virtual workspace,
-    /// its cargo aliases and `/target` in `.gitignore`, as the setup skill shows them. Refused
+    /// its cargo aliases and `/target` in `.gitignore`, as the setup guidance describes. Refused
     /// where a `Cargo.toml` lies at or above PATH, a file it writes already exists, or a Component
     /// lies at or under `target`.
     #[arg(long)]
@@ -492,8 +489,7 @@ pub enum Vcs {
 /// The arguments of `check`.
 #[derive(Args)]
 pub struct CheckArgs {
-    /// Apply the safe fixes the checker admits before checking: write the generated files and the
-    /// installed agent files whose bytes the tree and this version determine, and list each.
+    /// Rewrite stale generated files from the checked tree and list each.
     #[arg(long)]
     pub fix: bool,
     /// Judge the tree git's index would commit, instead of the working tree: HEAD's tree with
@@ -693,9 +689,6 @@ pub fn run(
         .map(|o| commands::render(&o.into())),
         Command::Setup { apply, migrate } => {
             knowledge_architect_create::setup(manifest, apply, migrate)
-        }
-        Command::InstallAgentSkills => {
-            commands::install_agent_skills(manifest).map(|o| commands::render(&o.into()))
         }
         Command::NewComponent(args) => {
             knowledge_architect_create::new_component(manifest, &args.dir, checker, extensions)

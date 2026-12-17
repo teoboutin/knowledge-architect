@@ -23,7 +23,7 @@ pub mod output;
 mod outcome;
 pub use outcome::{
     CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome,
-    IndexState, InstallOutcome, Judgement, ModelDump, Outcome,
+    IndexState, Judgement, ModelDump, Outcome,
 };
 
 pub(crate) mod apply;
@@ -41,10 +41,6 @@ pub use history::{commits, generated_files_of_commit, NotGenerated};
 
 mod gathered;
 pub use gathered::Gathered;
-
-// What `create` takes of the install: `init` refuses a destination in `shipped`, writes `IMPORT_LINE`
-// into a root CLAUDE.md it creates, and outside a worktree installs with `install_into`.
-pub use crate::agents::{install_into, shipped, Installed, IMPORT_LINE};
 
 // A binary's `main` refuses a build made from another checkout before any command, per
 // `design@check@a-foreign-build-is-refused`.
@@ -149,55 +145,6 @@ pub fn index(
         IndexMode::Working => index_working(manifest, checker, extensions),
         IndexMode::Staged => history::index_staged(manifest, checker, extensions),
     }
-}
-
-/// Write the shipped agent files into the project, per `design@check@installed-files-committed` and
-/// `design@check@owned-namespace-check`.
-///
-/// The outcome says what was written and deleted, by which the installed set becomes the shipped
-/// one, or that the project disables Claude Code and nothing is installed. It edits nothing outside the installer's namespace: a primer import line missing from
-/// its first line is said, not written, because the root CLAUDE.md belongs to the project.
-/// A write or a deletion the filesystem refuses after another one was made is the outcome's
-/// `failure`, beside what was written and deleted before it, which stays in place, per
-/// `design@check@fix-exit-code-after-a-write`.
-///
-/// # Errors
-///
-/// Returns a could-not-run message, with no file written or deleted: when the manifest holds
-/// refused declarations; when an owned path is a symbolic link, which is refused rather than
-/// followed; when the filesystem refuses a read of the namespace, or the first write or deletion,
-/// naming the path; and when the removal of the namespace's empty directories fails, naming
-/// the directory of the skills, the directories removed before it holding no file.
-pub fn install_agent_skills(manifest: &Manifest) -> Result<InstallOutcome, String> {
-    if !manifest.complaints().is_empty() {
-        return Err(format!(
-            "the manifest holds declarations this tool refused: `{} check` reports them. \
-             Nothing was installed.",
-            manifest.command()
-        ));
-    }
-    if !manifest.installed_suite() {
-        return Ok(InstallOutcome::NoHarness);
-    }
-    let shipped = crate::agents::shipped(manifest);
-    let mut done = crate::agents::Installed::default();
-    let failure = match crate::agents::install_into(manifest.root(), &shipped, &mut done) {
-        Ok(()) => None,
-        Err(e) if done.written.is_empty() && done.deleted.is_empty() => return Err(e),
-        Err(e) => Some(e),
-    };
-    let primer = std::path::Path::new(crate::agents::PRIMER);
-    // A root CLAUDE.md that is missing or cannot be read as text is the check's to report, with
-    // its own cause: the import line is said only of a file whose first line is read.
-    let primer_not_imported = shipped.iter().any(|(p, _)| p == primer)
-        && std::fs::read_to_string(manifest.root().join(crate::model::declared::AGENT_DOCUMENT))
-            .is_ok_and(|claude| !crate::agents::imports_primer(&claude));
-    Ok(InstallOutcome::Installed {
-        written: done.written,
-        deleted: done.deleted,
-        primer_not_imported,
-        failure,
-    })
 }
 
 /// What a run gathers from the working tree, once the first three phases have found the model
@@ -517,10 +464,7 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 /// `design@check@check-fix-flag`, `principle@safe-fix-definition` and
 /// `design@check@fixes-after-a-full-check`.
 ///
-/// **A fix is safe when its bytes are determined by the tree and the pinned version, and it
-/// writes or removes only files of the installer's namespace or of the generated list.** Two pass that test: the install
-/// of the agent files, and the generated files. Every other finding's repair is a choice, or
-/// touches git or a hand-written file, and stays the reader's.
+/// Only writes of generated files matching the exact computed bytes are safe.
 ///
 /// **No check writes; the fixes are those the findings of one full check carry, and `apply`
 /// writes them.** The order: a manifest that holds refused declarations writes nothing, and the
@@ -530,10 +474,10 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 /// tree, and of a destination that cannot be written safely; `apply`, which refuses the whole set
 /// before its first write; then the full check again, whose report and exit code are the run's.
 ///
-/// Each file written or removed is in the outcome, in order, which the renderer lists before the
+/// Each file written is in the outcome, in order, which the renderer lists before the
 /// report, so a session sees what to commit. A refusal comes before the first write and exits 2,
 /// which promises a caller that the tree is as they left it; a write that fails after another
-/// exits 1, as `index` and `install-agent-skills` do. `worklist --out` makes no such promise, per
+/// exits 1, as `index` does. `worklist --out` makes no such promise, per
 /// `path@cli@README.md`.
 fn fix_then_check(
     manifest: &Manifest,
@@ -637,20 +581,7 @@ fn fix_then_check(
             working_tree(manifest),
         )));
     }
-    let inputs = gathered.inputs();
-    // **A file git does not list is never removed**: the unshipped files are those of the
-    // namespace in git's listing, which the survey read, never a walk of the filesystem, which
-    // would remove an ignored file in the namespace, such as an editor's swap file.
-    let listed = apply::Listed {
-        installed: inputs.shipped.to_vec(),
-        unshipped: inputs
-            .installed
-            .iter()
-            .filter(|(rel, _)| !inputs.shipped.iter().any(|(s, _)| s == rel))
-            .map(|(rel, _)| rel.clone())
-            .collect(),
-        generated,
-    };
+    let listed = apply::Listed { generated };
     let applied = match apply::apply(
         manifest.root(),
         &fixes,
@@ -734,7 +665,6 @@ fn index_working(
         .collect();
     let listed = apply::Listed {
         generated: generated.clone(),
-        ..apply::Listed::default()
     };
     let applied = apply::apply(
         manifest.root(),
@@ -788,8 +718,7 @@ fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) 
 /// Refuse every destination that cannot be written safely, before any is written.
 ///
 /// The error is the statement, naming the path, and the repair. It says nothing of what was
-/// written: the caller knows that, and `check --fix` may already have installed files when it
-/// calls this.
+/// written. The caller tracks any earlier writes.
 ///
 /// Every destination is checked before any is written, so a run that wrote one index cannot then
 /// fail on the next and exit 2 having changed the tree, per `principle@exit-code-ladder`.

@@ -27,9 +27,6 @@ knowledge-architect-git = { path = "../git", version = "=0.12.0" }
 knowledge-architect-cargo-reader = { path = "../cargo-reader", version = "=0.12.0" }
 
 [dev-dependencies]
-# The shipped text the tests of `shipped_set` hold to the entity table. By path alone, which cargo
-# strips when it packages the crate, so `model` depends on nothing of `agent-skills` for a consumer.
-knowledge-architect-agent-skills = { path = "../agent-skills" }
 # The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`: for tests
 # alone, per `design@knowledge-architect@tempfile-for-tests-alone`, since `testing` builds this crate.
 tempfile = "3"

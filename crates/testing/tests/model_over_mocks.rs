@@ -46,7 +46,7 @@ fn the_walk_obeys_the_project_that_declares_it() {
     assert_eq!(
         names,
         vec![
-            "CLAUDE.md".to_string(),
+            "AGENTS.md".to_string(),
             "README.md".to_string(),
             "code/lib.rs".to_string(),
             "docs/design.md".to_string(),

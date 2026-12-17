@@ -37,7 +37,7 @@ fn anchors() -> Anchors {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
-    Anchors::declared(&Manifest::parse(Path::new("/nowhere"), text).expect("a declaration"))
+    Anchors::declared(&Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration"))
 }
 
 fn table(docs: Vec<(&str, &str)>) -> Entities {
@@ -59,7 +59,7 @@ fn plan_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)
     let text =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
+    let manifest = Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration");
     let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     let anchors = Anchors::of(&manifest, &paths);
     let e = table_under(docs, &anchors);
@@ -1395,8 +1395,9 @@ fn a_harness_kind_takes_its_arities_and_no_other() {
     let none =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let quiet =
-        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), none).expect("a declaration"));
+    let quiet = Anchors::declared(
+        &Manifest::parse_legacy(Path::new("/nowhere"), none).expect("a declaration"),
+    );
     for span in [
         "skill@x",
         "agent@y@part",
@@ -1511,8 +1512,9 @@ fn under_no_harness_a_section_home_is_an_ordinary_document() {
     let none =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let quiet =
-        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), none).expect("a declaration"));
+    let quiet = Anchors::declared(
+        &Manifest::parse_legacy(Path::new("/nowhere"), none).expect("a declaration"),
+    );
     let e = table_under(
         vec![
             ("CLAUDE.md", "# P\n\n## Git `##git-workflow`\n"),
@@ -1844,7 +1846,7 @@ fn retired_citations() {
         if !agents.is_empty() {
             text.push_str(&format!("[agents]\nharness = {agents}\n"));
         }
-        let m = Manifest::parse_entry(Path::new("/nowhere"), &text).unwrap();
+        let m = Manifest::parse(Path::new("/nowhere"), &text).unwrap();
         assert!(m.complaints().is_empty());
         assert_eq!(m.required_documents(), ["README.md"]);
         assert!(!m.owned(Path::new(PRIMER_PATH)));

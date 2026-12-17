@@ -140,11 +140,9 @@ touched one side alone are the reason the boundary is there.
 
 `knowledge-architect-check`, in crates/check, reports each breach of the rules it holds for every
 project and of those a project declares, and keeps what it generates current. It holds every check
-of the last phase, the logic of the commands that run the checker or install the workflow behind a
-typed API, and what an extension is written against, per
-`design@check@an-extension-plugs-in-through-phased-hooks`. Why the install sits here is
-`design@knowledge-architect@install-beside-the-installed-file-check`. It depends on `model`, `git`,
-`cargo-reader` and `agent-skills` by path and by exact version, per `design@knowledge-architect@version-lockstep`;
+of the last phase, the typed commands that run them and the extension hooks
+of `design@check@an-extension-plugs-in-through-phased-hooks`. It depends
+on `model`, `git`, `cargo-reader` and `methodology` by path and by exact version, per `design@knowledge-architect@version-lockstep`;
 `create` and `testing` depend on it, and `cli` re-exports what a consumer needs of it, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`. It serves
 `goal@documentation-stays-consistent`, under which conformance is established
@@ -159,45 +157,19 @@ depends on `create`. The checks in one crate with the model put every check
 into the build of a tool over the record, such as `query`, which depends on nothing of the checks,
 per `design@knowledge-architect@model-crate` and `design@query@query-depends-on-no-check`.
 
-Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, judging a project's documents
-against the rules, pays because every command that judges a tree runs one library, and the
-install is the side domain that writes what that judgement compares. Its interface, the typed
-commands and what an extension is written against, changes on its own when a rule or a hook of
-an extension changes, and stays as it is when the parse of a form changes and the rule does not,
-which the model absorbs. Its own tests are the unit tests beside each check, beside the mock
-projects' tests in `testing`, which pays because a rule changed is judged at its own check, apart
-from the run over a whole project that the mock projects judge. It takes the decisions of one
-domain, the rules a document is held to, in `register@check@design`, which pays because a rule is
-read beside the other rules it must not contradict, apart from how a form is parsed. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it depends on `model`, `git`,
-`cargo-reader` and `agent-skills`, `create`, `testing` and `cli` depend on it, and no cycle forms; the
-many-dependencies signal does not prevail, since each edge is one the checks need wherever they
-sit: they judge what the model reads, ask git through its crate and compare the installed text, the
-commands it holds refuse a foreign build by a package name read through the crate that reads Cargo,
-and
-`create`, `testing` and `cli` each run them; a split of the
-checks from the commands that run them would have every new command cross the new boundary, and a
-split of the install would add a crate that depends on `model` and `agent-skills` for a side domain.
+The checks share one domain and one judgement over a tree. A new rule or
+hook can change without altering parsing. Test each rule in isolation and
+exercise the full judgement over projects in testing. Splitting each check
+from its command would put a boundary across every change of verdict.
+The dependency on methodology lets setup and checking share the entry
+comparison under `design@methodology@root-introduction`. Migration stays
+in create because it needs a separate judgement of ownership.
 
 **Relies on:**
 
 - `design@knowledge-architect@create-crate`
 - `design@knowledge-architect@model-crate`
 - `design@query@query-depends-on-no-check`
-
-### The install of the workflow sits in `check`, beside the check of the installed files `##install-beside-the-installed-file-check`
-
-The logic of `install-agent-skills` sits in `check` because it writes exactly the files the last
-phase compares with what the build ships, line endings apart, per
-`design@check@installed-files-compared-by-bytes`. Both take that set from one function,
-`shipped(manifest)` in `path@check@src/agents.rs`, so the files written and the files compared
-cannot differ. The rival, the install inside `agent-skills`, makes
-that crate depend on `model` for the manifest, while `model` dev-depends on it, a cycle that
-`design@agent-skills@shared-test-component` avoids even among dev-dependencies.
-
-**Relies on:**
-
-- `design@check@installed-files-compared-by-bytes`
-- `design@agent-skills@shared-test-component`
 
 ### Git is wrapped by a crate of its own rather than by a module of the checker `##git-crate`
 
