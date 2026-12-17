@@ -1,0 +1,60 @@
+//! Stored Codex sessions. Keep storage discovery common to the inventory
+//! and the query reader so both survey the same files.
+use serde_json::Value;
+use std::io::{BufRead, BufReader};
+use std::path::{Path, PathBuf};
+
+pub(crate) fn home() -> Option<PathBuf> {
+    std::env::var_os("CODEX_HOME")
+        .filter(|p| !p.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| std::env::home_dir().map(|p| p.join(".codex")))
+}
+
+/// Skip links and unrelated files. A missing store is distinct from a
+/// failed walk. Report errors without echoing paths or file contents.
+pub(crate) fn files(home: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut paths = Vec::new();
+    for store in ["sessions", "archived_sessions"] {
+        let root = home.join(store);
+        match std::fs::symlink_metadata(&root) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Ok(meta) if meta.is_dir() => {}
+            _ => return Err(format!("cannot open Codex {store}")),
+        }
+        let mut pending = vec![root];
+        while let Some(dir) = pending.pop() {
+            let failure = |_: std::io::Error| format!("cannot enumerate Codex {store}");
+            for entry in std::fs::read_dir(dir).map_err(failure)? {
+                let entry = entry.map_err(failure)?;
+                let kind = entry.file_type().map_err(failure)?;
+                if kind.is_dir() {
+                    pending.push(entry.path());
+                } else if kind.is_file()
+                    && entry
+                        .file_name()
+                        .to_str()
+                        .is_some_and(|s| s.starts_with("rollout-") && s.ends_with(".jsonl"))
+                {
+                    paths.push(entry.path());
+                }
+            }
+        }
+    }
+    paths.sort();
+    Ok(paths)
+}
+
+/// A malformed record retains its physical coordinate. Never include a
+/// parser diagnostic containing session data in a reader error.
+pub(crate) fn records(
+    path: &Path,
+) -> Result<impl Iterator<Item = Result<Option<Value>, String>>, String> {
+    let file = std::fs::File::open(path).map_err(|_| "cannot open Codex history")?;
+    Ok(BufReader::new(file).split(b'\n').map(|line| {
+        let bytes = line.map_err(|_| "cannot read Codex history".to_string())?;
+        Ok(serde_json::from_slice::<Value>(&bytes)
+            .ok()
+            .filter(Value::is_object))
+    }))
+}

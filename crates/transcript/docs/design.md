@@ -50,6 +50,23 @@ The reader knows one harness's layout and fields, Claude Code's.
 `milestone@plans@executable-methodology` schedules shared queries and a second reader under
 `goal@supported-agent-harnesses`.
 
+### Read local Codex events for action evidence and child discovery `##codex-history-source`
+
+The comparison in `path@transcript@docs/grounding/codex-history.md` found the
+app-server projection useful for checking the conversation. Even with
+all source kinds selected the listing missed children, and the item
+projection did not preserve the request ids of the outer tool calls.
+Use stored events as the source for the Codex adapter. Use the API
+as a control during investigation. Combining both streams would count
+some events twice. Reconsider the direct reader when the interface
+recovers these relationships and outcomes.
+
+Keep file identity from the opening metadata. In a child history the
+next line can be the parent's metadata followed by inherited events.
+Do not attribute that prefix to the child. Keep unknown records and
+partial writes visible as gaps. Exclude private reasoning and never
+emit raw metadata or parse diagnostics containing user content.
+
 ### Resolve and display from one captured file `##session-snapshot`
 
 Resolve handles over the project, then compute the selected file's

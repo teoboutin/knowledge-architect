@@ -58,9 +58,12 @@ enum Command {
         #[command(subcommand)]
         command: knowledge_architect_mutate::MutateCommand,
     },
-    /// Count the line kinds of every project's Claude Code transcripts, with their harness versions
+    /// Count the line kinds of every project's transcripts, with their harness versions
     /// and keys.
     TranscriptKinds {
+        /// Survey local Codex sessions instead of Claude Code.
+        #[arg(long)]
+        codex: bool,
         /// One JSON object per line, the header first.
         #[arg(long)]
         json: bool,
@@ -72,7 +75,7 @@ fn main() -> ExitCode {
         Command::Gates(args) => gates::run(&args),
         Command::Skill { name } => skill::run(&name),
         Command::Mutate { command } => mutate::run(&command),
-        Command::TranscriptKinds { json } => transcript_kinds::run(json),
+        Command::TranscriptKinds { json, codex } => transcript_kinds::run(json, codex),
     }
 }
 

@@ -107,3 +107,11 @@ Record `thread@executable-methodology@transcript-access` and
 `thread@executable-methodology@transcript-completeness` in the transcript design. Record the
 chosen reader, rejected alternatives and evidence gaps. Keep the distinction between
 observed behaviour and a documented guarantee in the grounding document.
+
+### Source investigation
+
+The probes for `thread@executable-methodology@transcript-access` and
+`thread@executable-methodology@transcript-completeness` are recorded in
+`path@transcript@docs/grounding/codex-history.md`. The two paginated
+views agreed for the measured thread. Neither established complete call
+identity. Use `design@transcript@codex-history-source` for the reader.
