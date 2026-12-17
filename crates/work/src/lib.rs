@@ -7,6 +7,10 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod artifact;
 pub use artifact::Artifact;
+mod evidence;
+pub use evidence::{
+    Assessment, Disposition, Evidence, Obligation, ObligationId, Record, Resolution, Verification,
+};
 mod operation;
 pub use operation::{
     Action, Answer, Attempt, Authority, Dispatch, Effect, Event, Observation, Operation,
@@ -48,6 +52,8 @@ pub struct Work {
     contexts: Vec<Context>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     operations: Vec<Operation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    records: Vec<evidence::Entry>,
 }
 
 impl Work {

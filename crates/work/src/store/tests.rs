@@ -209,3 +209,4 @@ fn inconsistent_snapshots_are_not_candidates() {
 }
 
 mod effects;
+mod records;

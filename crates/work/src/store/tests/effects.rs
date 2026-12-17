@@ -216,7 +216,7 @@ fn earlier_work_can_acquire_operations() {
         .db
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 3);
+    assert_eq!(version, 4);
     assert_eq!(store.inspect(work.id()).unwrap().as_ref(), Some(&work));
     let action = Action {
         effect: Effect::Read,

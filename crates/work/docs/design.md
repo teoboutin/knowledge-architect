@@ -127,3 +127,36 @@ to the caller. It launches nothing. If the worker has stopped, preserve the
 question until answered and keep the worker stopped after the answer. Losing a
 worker cannot decide an open design question. Schema 3 adds these events and
 statuses. Operations without questions keep their schema 2 encoding.
+
+## Evidence and concerns
+
+### Verify a report against its inputs `##verification-coverage`
+
+Receiving bytes establishes delivery. A verifier records the exact attempt,
+report, basis for its assessment, coverage and findings. Keep the request
+itself among the dependencies. Additional inputs identify both the subject
+and the version examined. Callers must encode that identity into the input
+when identical bytes in different subjects could change independently.
+
+Record the reservation revision because input can change while an action
+waits to be claimed. A changed request blocks its queued dispatch. Reject
+verification when a declared dependency changed after reservation. A change
+after verification invalidates just the affected coverage and creates an
+obligation to check it again. Keep the verification and original findings.
+Treating all earlier evidence as obsolete would repeat unrelated work.
+Preserving all of it as current would silently credit a different input.
+
+### Keep the history of a concern `##concern-history`
+
+A finding, changed coverage or explicit concern gives a reason and a source.
+Assign an ordinal within its Work in order of creation. Replay the records
+to derive current obligations and their history. One resolution can address
+several of them. Refuse the whole update if any identity or disposition
+conflicts. Preserve the reason for retirement and the source of each
+reopening. Deleting the earlier concern would make an agent's decision to
+drop it indistinguishable from an oversight.
+
+Questions and pending effects have their own correlation rules. Inspect those
+alongside the assessment. Closing a finding cannot answer a question or
+establish completion. Schema 4 adds the record list and reservation revision.
+Older operations predate changes recorded in this format.

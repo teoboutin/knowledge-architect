@@ -165,6 +165,8 @@ struct Receipt {
 pub struct Operation {
     id: OperationId,
     scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reserved_at: Option<i64>,
     pending: Vec<Pending>,
     receipts: Vec<Receipt>,
     cancelled: bool,
@@ -174,6 +176,11 @@ impl Operation {
     /// The unique request.
     pub fn id(&self) -> &OperationId {
         &self.id
+    }
+
+    /// Earlier schemas predate input changes and have no reservation revision.
+    pub(crate) fn reserved_at(&self) -> i64 {
+        self.reserved_at.unwrap_or(0)
     }
 
     /// The scope given at reservation.
@@ -199,9 +206,9 @@ impl Operation {
             let Observation::Question(question) = &event.observation else {
                 return None;
             };
-            (!self
-                .events()
-                .any(|e| matches!(&e.observation,Observation::Answer(a) if a.question==event.id)))
+            (!self.events().any(
+                |e| matches!(&e.observation, Observation::Answer(a) if a.question == event.id),
+            ))
             .then_some((event, question))
         })
     }
@@ -311,9 +318,12 @@ impl Work {
             if !operations.insert(&op.id.0) || op.pending.is_empty() || op.scope.trim().is_empty() {
                 return Err("invalid operation identity or scope".into());
             }
+            if op.reserved_at() < 0 || op.reserved_at() > self.revision {
+                return Err("invalid reservation revision".into());
+            }
             let mut states = BTreeMap::new();
             for (index, p) in op.pending.iter().enumerate() {
-                let mut last_revision = 0;
+                let mut last_revision = op.reserved_at();
                 for (i, t) in p.attempts.iter().enumerate() {
                     if t.project != self.project
                         || t.work != self.id
@@ -393,6 +403,7 @@ impl Work {
         next.operations.push(Operation {
             id,
             scope,
+            reserved_at: Some(self.revision.checked_add(1).ok_or("revision exhausted")?),
             pending,
             receipts: Vec::new(),
             cancelled: false,
@@ -407,6 +418,12 @@ impl Work {
             return Err("operation cancelled".into());
         }
         let p = op.pending.get(index).ok_or("unknown action")?;
+        if self.records().any(|(at, r)| {
+            at > op.reserved_at()
+                && matches!(r, crate::Record::Change { input, .. } if *input == p.action.input)
+        }) {
+            return Err("request changed after reservation".into());
+        }
         match op.status(p) {
             Status::Queued | Status::Absent => (),
             Status::Uncertain | Status::Failed(_) if p.action.effect == Effect::Read => (),
