@@ -9,11 +9,9 @@ harness delivers to a session as an instruction from the project's agent configu
 installed or the project's own, and the machine-local instruction file where the main worktree's
 root holds it. `agent@knowledge-architect-workflow-auditor@the-corpus` defines it, and the axis's
 section and the saved workflow point there. The definition names no provider's directory, so it
-holds for a second harness, per `issue@check@configuration-for-several-agent-providers`, a ground
-that `issue@agent-skills@heads-argued-from-another-harness` questions. Its member the machine-local
-instruction file is the `claude` harness's own file, argued on the ask of
-`goal@serves-one-kind-of-project` that every target project's agents run under the `claude`
-harness: the corpus is what that harness delivers.
+can follow the delivered text across harnesses. Today it includes Claude’s local instruction
+file. `milestone@plans@executable-methodology` schedules the shared location and the review of this
+argument under `issue@agent-skills@heads-argued-from-another-harness`.
 The registers are records, not
 instructions: an auditor reads the issues listing so that a finding already recorded is marked with
 its reference rather than reported again. An auditor may run read-only commands to check what the
@@ -22,7 +20,7 @@ corpus claims about the checker or the harness.
 The corpus is the root `CLAUDE.md` and the content of the agent configuration directory, which the
 machine-local instruction file joins on the argument below. The scoped `CLAUDE.md` files next to
 the code are excluded: what they hold reads more like developer documentation than instructions to
-follow. `issue@check@a-home-for-developer-contracts-outside-agent-configuration` points the same
+follow. `milestone@plans@executable-methodology` points the same
 way. The cost is that no audit reads a scoped `CLAUDE.md`: the need test of
 `design@agent-skills@statement-names-an-act` reaches one through its writer and the review axis on agent-facing
 text only. Every auditor

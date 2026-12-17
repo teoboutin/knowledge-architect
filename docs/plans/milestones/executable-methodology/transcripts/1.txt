@@ -1,0 +1,1564 @@
+L1 user
+hey, this is a project I develop to provide methodologies and documentation framework for developing Rust projects with heavy agentic assistance.
+however, it is significantly tailored toward usage with Claude Code.
+You'll find the basic info in CLAUDE.md and under .claude/ for the methodologies we ship.
+Start from consulting that to understand how this project function. The skills to use and instructions to follow are in these files and directories, not yet detected by your harness.
+
+I would like to extend it to support more harnesses. We'll start with codex, since that's what we're using right now.
+
+I've got a few shapes in mind:
+1. rename all CLAUDE.md at any scope to AGENTS.md, because as far as I know every major harness now supports loading AGENTS.md, claude code was the last resistant and recently added it. This is one thing made generic at no cost at all.
+2. For skills and subagent definitions, I'd make the install directory alwways in .agents, and require symlinks for harnesses that do not scan such a directory (like claude code). .claude/skills would point to .agents/skills (relative) and same for the agents subdir. One more thing made generic.
+3. for claude code workflows, I lean to installing them only in the .claude/ directory since only claude code harness can run them afaik, though I know of some plugins to imitate it on other harnesses. The install that are specific to a given harness can be controlled by the harness key of the knowledge-architect.toml manifest.
+4. for the primer, we'll have to check for each harness whether the `@file.md` mention in AGENTS.md trigger the load of file.md for each harness to support. I believe this is quite standard, but needs some verification
+
+L5 assistant
+I think the direction is good. I'd make the workflow **harness-independent at its source**, with harness-specific installation where the mechanics actually differ.
+
+There are a few more differences between Claude Code and Codex than the directory layout suggests, though.
+
+## 1. AGENTS.md as the common instruction file
+
+Claude Code [now supports AGENTS.md](https://code.claude.com/docs/en/memory), including scoped files and `@path` imports. There is one important caveat.
+
+By default, the presence of a `CLAUDE.md`, `.claude/CLAUDE.md` **or `CLAUDE.local.md`** in the working directory or its ancestors disables AGENTS.md discovery.
+
+That affects this very repository. Your machine-local `CLAUDE.local.md` would prevent Claude Code from loading the renamed root instructions. Claude offers a setting to load both, but ignores that setting in project configuration.
+
+Codex also has different scope mechanics. I tested the installed Codex CLI 0.177.4 using `codex debug prompt-input` in a temporary repository.
+
+| Session started in | Instructions loaded |
+|---|---|
+| Repository root | Root AGENTS.md |
+| Component directory | Root and Component AGENTS.md |
+
+Claude additionally discovers scoped instructions when reading files beneath them. We should account for that difference explicitly.
+
+I'd still adopt AGENTS.md everywhere.
+
+## 2. Shared skills and subagents
+
+Skills are straightforward. [Codex discovers `.agents/skills`](https://learn.chatgpt.com/docs/build-skills) natively.
+
+Subagents need more work. [Codex custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents) are TOML files, whereas Claude agents are Markdown files with YAML front matter. Their tool permissions and model selections also differ.
+
+I'd explore this layout:
+
+```text
+AGENTS.md
+.agents/
+    knowledge-architect/
+        PRIMER.md
+    skills/
+    agents/
+.claude/
+    skills -> ../.agents/skills
+    agents -> ../.agents/agents
+    workflows/
+.codex/
+    agents/
+        knowledge-architect-goal-reviewer.toml
+        ...
+```
+
+The Codex TOML files would be generated from the same agent definitions. We should avoid maintaining two copies of each agent's methodology.
+
+There is also a portability question for symlinks on Windows, which the project already supports.
+
+## 3. Harness-specific workflows
+
+Agreed on controlling installation through the existing manifest.
+
+```toml
+[agents]
+harness = ["claude", "codex"]
+```
+
+The project already anticipated this extension in [the checker design](crates/check/docs/design/agent-configuration.md) and [the deferred issue](crates/check/docs/open-issues/configuration-for-several-agent-providers.md).
+
+There is one dependency worth addressing before making installation conditional. The design skill's fallback for an unavailable Workflow tool instructs the agent to read the saved workflow's JavaScript source to construct its dispatch briefs.
+
+A Codex-only installation that omits that file would therefore break even the fallback.
+
+I'd separate the methodology required to perform an activity from its Claude-specific orchestration.
+
+## 4. Primer loading
+
+This is the most significant difference I found.
+
+I created an AGENTS.md containing an `@primer.md` import and inspected the actual model-visible prompt with Codex's debugging command.
+
+| Harness | Expands `@primer.md` |
+|---|---|
+| Claude Code | Yes, documented |
+| Codex | **No, verified locally** |
+
+Codex also has a [default combined instruction limit of 32 KiB](https://learn.chatgpt.com/docs/agent-configuration/agents-md). This repository's root instructions alone occupy almost that entire allowance. The primer exceeds it independently.
+
+Inlining the primer would therefore introduce another problem.
+
+My initial preference is a short, explicit instruction at the beginning of AGENTS.md requiring the agent to read the primer before acting. We need to weigh that against the existing checker's guarantee that the harness delivers the primer automatically.
+
+## The scope decision
+
+The repository has already identified the fundamental question in [goal@serves-one-kind-of-project](docs/goals/adoption.md):
+
+> knowledge-architect asks more of a target project than these conditions. Among what it asks, the project is a git repository, uses both the workflow and the checker, and its agents run under the `claude` harness.
+
+It also explicitly excludes building a checker mode for another harness.
+
+Your request reopens that goal. The goal-setting skill reserves its scope to you.
+
+**Q1. Do you intend Codex to become a fully supported harness, on equal footing with Claude Code, with a project able to use either independently or both together?**
+
+That would extend beyond installation to the complete workflow, including subagent dispatch, record searches, audits, retrospectives and transcript reading.
+
+My recommendation is yes, with each harness allowed its own execution mechanisms and the same methodological obligations.
+
+I haven't modified the repository yet. This crosses several Components and changes a recorded goal, so I'm treating it as a design discussion under the project's own methodology.
+
+## Discussion delta
+
+| Thread | State | Position | Note |
+|---|---|---|---|
+| #supported-harnesses | in-discussion | Claude and Codex independently or together | Q1 |
+| #common-instructions | in-discussion | AGENTS.md at every scope | Local instructions and scope discovery differ |
+| #shared-skills | in-discussion | `.agents/skills` with relative symlinks | Verify portability |
+| #shared-agents | in-discussion | Shared definitions with generated Codex TOML | Formats differ |
+| #harness-workflows | in-discussion | Conditional installation | Preserve fallback methodology |
+| #primer-loading | in-discussion | Explicit read instruction | Codex import and size constraints |
+
+L6 user
+About the primer load: if not for that limit of the harness, I'd have considered "inlining" the primer into AGENTS.md.
+I would have used this method for that: a project stores their root AGENTS.md in another file, maybe inside a .knowledge-architect directory. The actual AGENTS.md in the project is generated by the skill installation by concatenating it with the primer. TBH this method might be useable if we prune the primer a little bit in the future, or focus on making shorter, more condensed sentences.
+Also this method can have other use cases beyond that, for instance I had thought  that the "skill extensions" that target project can define that must be loaded at the same time as ours could become file stored the sane way, that the installer concatenates at the end of the knowledge-architect skills. This saves on two aspects: less skill descriptions injected in context, and less actions to take to load the skill (a single one to load).
+Just saying that to feed the brainstorming of design solutions.
+The explicit read instruction might be better. It is just a small waste of an action IMO.
+I don't get why harnesses enforce these kind of restrictions on size of instructions. Though tbh I think our primer is already carrying a bit too much. Maybe some better separation of responsibilities among when an agent needs a specific kind of instruction would help there. In particular it has to be considered that claude code launching subagents also reloads the root claude.md and primer, which is often a waste.
+A good part of the primer might only be needed when the agent is about to "perform changes in the project", and not before that. subagents rarely do that, we mostly use reviewers and searchers.
+
+Overall compacting wordings in our installed texts without losing clarity and important informations is probably something that I should consider seriously for the long term. I think a lot of repetitions and useless details are often written in our skill suite.
+
+Q1: here's how I'd formulate the goal: the project tries to serve multiple harnesses in target project. Which one is left open by the goal. A design decision records the list of those which have already been taken in, and we try to maintain the workflow functionnal for all these harnesses from that point onward. adding one would only happen if I start a session myself asking to add it, in any case.
+Reason is that it feels weird to scope to one harness as part of a goal. And I don't want to reformulate the goal each time I expand.
+And a project has to be able to use any combination of supported harnesses.
+
+L9 assistant
+I agree with keeping the list of supported harnesses in a design decision. There's a useful distinction between the project's commitment to supporting multiple harnesses and the set of harnesses it currently supports.
+
+## Goal changes
+
+The existing [adoption goal](docs/goals/adoption.md) explicitly excludes what you're asking for. I've had two rounds of goal review run over the proposed changes. The second found no remaining conflict within the draft.
+
+All three changes below come from your statements.
+
+### `serves-one-kind-of-project` — amend
+
+Replace:
+
+> project is a git repository, uses both the workflow and the checker, and its agents run under the `claude` harness.
+
+With:
+
+> project is a git repository, uses both the workflow and the checker, and its agents run under harnesses knowledge-architect supports.
+
+And remove the concluding example in that paragraph:
+
+> not a mode of the checker for another harness.
+
+Everything else stays unchanged. This preserves the existing treatment of unsupported uses, including checker-only adoption.
+
+### `supported-agent-harnesses` — new
+
+> ## A target project can use any combination of supported agent harnesses
+>
+> knowledge-architect supports several agent harnesses. A target project can use the workflow under any one of them alone or under any combination of them in the same project.
+> knowledge-architect keeps the workflow working under each harness it takes in.
+
+This requires Claude alone, Codex alone and both together, once Codex is supported. Adding a third harness would extend that obligation to every combination. It permits different implementation mechanisms for each harness.
+
+The existing `agents-get-a-complete-workflow` goal supplies what that workflow must cover.
+
+### `the-owner-decides` — amend
+
+Add to the [existing paragraph on decisions reserved to the owner](docs/goals/owner.md):
+
+> Work to add support for an agent harness starts only when knowledge-architect's owner starts a session asking to add it.
+
+This permits agents to maintain existing support and propose new harnesses. An adopter's request alone cannot initiate support for another harness.
+
+**G1. Do you approve these three goal changes as drafted?** You can approve them together or identify any you want reworded by their slug. The goal-setting skill requires your ruling before I write them.
+
+## The primer and instruction economy
+
+I think your observation about subagents points toward a more productive direction than shortening sentences alone.
+
+Interestingly, the project already has a design decision that comes very close to what you're proposing, [design@agent-skills@primer-limit](crates/agent-skills/docs/design/project-configuration.md):
+
+> it holds what every session needs and no installed skill delivers at the moment it is needed.
+
+And there is an [open issue about redundant installed text](crates/agent-skills/docs/open-issues/installed-text-restates-statements-another-text-of-the-same-work-states.md) explicitly covering rules that belong in activity-specific skills.
+
+The question I'd reopen is **what constitutes every session**.
+
+Consider separating the instructions by when they become necessary.
+
+| Instructions | When needed |
+|---|---|
+| Authority of goals, decisions and owner statements | Every session |
+| Verification of claims, interpretation of the record | Every session doing substantive work |
+| Selection of applicable skills | Sessions choosing their own activities |
+| Where knowledge goes, reference-writing rules | Before writing durable content |
+| Feature worktrees, commit ordering, staged checks | Before changing the project |
+| Review procedures | During review |
+| Project-specific development conventions | During development |
+
+A record searcher needs considerably less than a session implementing a milestone.
+
+There is also a relevant Claude Code capability I found while investigating this. Its [subagent definitions now support `omitClaudeMd: true`](https://code.claude.com/docs/en/sub-agents), which skips user, project and local instructions in the subagent's initial context.
+
+That gives us another possible shape. A reviewer or searcher could receive only the common instructions it actually needs, through its definition or dispatch brief. We'd have to establish what each agent depends on before adopting that mechanism.
+
+### Generating AGENTS.md
+
+Your concatenation proposal remains interesting even with the current Codex limit.
+
+I'd distinguish the **source of the instructions** from **how much of those instructions must be loaded at startup**. For instance:
+
+```text
+.knowledge-architect/
+    instructions.md
+    extensions/
+        development.md
+        retrospective-intake.md
+
+.agents/
+    knowledge-architect/
+        PRIMER.md
+        CHANGE.md
+    skills/
+        knowledge-architect-development/
+            SKILL.md
+
+AGENTS.md
+```
+
+The installer could generate AGENTS.md from a small common introduction and the project's instructions. The rest of the primer would be loaded explicitly, at the relevant moments.
+
+The important consequence is that the installer would become responsible for assembling documents from both shipped and project-owned sources. The checker already compares installed text against rendered content, so there is an existing foundation for that.
+
+The trade-off is that editing project instructions would require regenerating their installed copy. We'd also need to preserve the identity of project-owned content for references, diagnostics and the design record.
+
+### Composing skill extensions
+
+I'm particularly interested in this application of concatenation.
+
+This repository's `klarch-development` is a good candidate. Its description explicitly requires loading it together with `knowledge-architect-development`. Both are intended to reach the same reader at the same moment.
+
+An installer could assemble:
+
+```text
+shipped development skill
+        +
+project development extension
+        ↓
+installed development skill
+```
+
+That would eliminate the second discovery description, the second load and the possibility of loading the base skill while overlooking its extension.
+
+There is a counterexample in this repository too. `klarch-retrospective-intake` extends the installed skill **and expands the circumstances in which it applies**, because this repository receives findings from other projects. Blindly appending its body would lose that additional trigger.
+
+That suggests a distinction worth exploring:
+
+- **Extensions** add instructions at an existing activity's trigger.
+- **Independent project skills** introduce triggers of their own.
+
+A project might need to extend both the description and the body of an installed skill.
+
+This would reopen two [existing design decisions](crates/agent-skills/docs/design/project-configuration.md), `overlay-by-separate-skills` and `no-routing-table`. The former's argument relies partly on installed files being overwritten on installation. Your proposal preserves the project-owned source independently, which changes that argument substantially.
+
+## How I'd organize the work
+
+I'd keep three related design efforts distinguishable.
+
+1. **Harness support.** Common instruction files, installation layout, manifest semantics, agent rendering, workflow execution and transcript support.
+2. **Instruction delivery.** What needs to reach every session, what can be loaded on demand, and how project extensions compose with installed instructions.
+3. **Instruction economy.** A wider examination of repetition, unnecessary detail and wording throughout the installed suite.
+
+The first needs an answer to primer delivery. It needn't wait for the entire third effort. An explicit read instruction remains a viable starting point while we investigate the second.
+
+No repository files have been changed yet.
+
+## Discussion delta
+
+| Thread | State | Position | Note |
+|---|---|---|---|
+| #supported-harnesses | presumed-settled | Open membership, maintained support, arbitrary combinations | G1 awaits wording approval |
+| #primer-loading | in-discussion | Explicit read remains viable | Separate startup content from activity-specific content |
+| #generated-instructions | new | Assemble project and shipped instructions at installation | Size and source ownership matter |
+| #skill-composition | new | Assemble extensions with installed skills | Preserve additional triggers |
+| #subagent-instructions | new | Deliver instructions according to the agent's responsibilities | Claude offers `omitClaudeMd` |
+| #instruction-economy | new | Review duplication and unnecessary detail across the suite | Existing issue covers part of it |
+
+L10 user
+agreed on your goal proposals.
+
+on the concatenation idea: a skill extension udner .knowledge-architect/ could also  declare  in some way (maybe a manifest toml) things like trigger conditions to append to the trigger description of the skill. That would solve everything at once. Might end up reading a bit weird though.
+
+I agree there are three subject that are interconnected right there, harness support, then instruction delivery and economy. The last one being the largest overall.
+I agree the explicit read instruction can serve as a decent temporary measure.
+
+L14 assistant
+The three approved goals are committed and pushed on `supported-harnesses`. I've also promoted the existing deferred harness issue to a `todo` covering Codex support.
+
+Both commits pass `cargo klarch check` and the commit checks. Main remains unchanged.
+
+## Skill composition
+
+Your suggestion about declaring additional triggers makes the concatenation idea considerably more attractive.
+
+I'd consider putting the metadata directly in the extension's Markdown front matter, keeping it beside the instructions it describes.
+
+For example, `.knowledge-architect/extensions/retrospective-intake.md`:
+
+```markdown
+---
+extends: knowledge-architect-retrospective-intake
+additional-triggers:
+  - The owner supplies a workflow findings file from another project.
+  - The session implements a ruling from a previous intake.
+---
+
+# Retrospective intake in this repository
+
+...
+```
+
+The installer could generate a description with an explicit grammatical boundary:
+
+> MUST use when the owner hands this session one or more of the project's own retrospective files to act on. Also use when the owner supplies a workflow findings file from another project, or when the session implements a ruling from a previous intake.
+
+That avoids requiring extensions to understand where a clause fits into an existing sentence.
+
+It also gives us three useful properties:
+
+- The extension remains independently editable and reviewable.
+- The installer can verify that the extended skill exists.
+- The checker can reproduce the expected installed content deterministically.
+
+One remaining consideration is that appending triggers increases the description length. We'd want to examine harness limits and any description truncation before settling the format.
+
+## Direction for the design
+
+I'd proceed with harness support first, using the explicit primer read instruction as the interim delivery mechanism. That keeps the larger instruction-delivery redesign from becoming a prerequisite for Codex adoption.
+
+The remaining design work for harness support includes:
+
+- Instruction discovery and local overrides.
+- Installation layout and symlink portability.
+- Shared agent definitions and harness-specific rendering.
+- Workflow execution without Claude's Workflow tool.
+- Transcript access.
+- Migration of existing adopting projects.
+
+The installation layout should leave room for future composition without requiring us to design the entire extension mechanism now.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #supported-harnesses | approved | Open membership, maintained support and arbitrary combinations |
+| #primer-loading | approved | Explicit read instruction as an interim measure |
+| #skill-composition | in-discussion | Extensions can contribute both triggers and instructions |
+| #generated-instructions | in-discussion | Separate project-owned sources from generated instructions |
+| #instruction-economy | in-discussion | Broader effort following instruction delivery |
+
+The goal changes are implemented. The harness implementation and the longer-term instruction redesign remain open.
+
+L15 user
+agreed on your direction.
+One more thing to propose: for now I was using CLAUDE.local.md as the destination of local, machine specific info. But TBH there is not much of a need to keep such info in a file that the harness loads at startup for such info. We could use a generic file that no harness would recognise somewhere else, (outside target so cargo does not clean it) that the primer and the agent config skill would point at, asking for an explicit read too.
+This would make it work for all harnesses without much trouble.
+
+transcript discovery/extraction will likely be the hardest one to port everywhere tbh. It adds the most dependency on what other harness do. For claude it was already quite troublesome that they are adding new metadata to their transcript at least once a week, often more.
+
+L17 assistant
+I like the generic local file proposal. It also resolves the biggest obstacle to adopting AGENTS.md for Claude Code, since `CLAUDE.local.md` currently suppresses its default discovery.
+
+## Machine-local instructions
+
+I'd propose this layout:
+
+```text
+.knowledge-architect/
+    local.md                 # ignored by git
+    extensions/              # committed, if we adopt composition
+```
+
+The primer would instruct the agent to read the optional local file. The agent-configuration skill would govern what belongs there.
+
+I'd preserve three properties of the current design:
+
+- Only machine-specific facts and the actions that follow from them belong there.
+- The checker requires Git to ignore the file and rejects commits containing it.
+- One file serves every worktree of a clone.
+
+That last point matters. The feature worktree I'm currently using doesn't contain your `CLAUDE.local.md`, as expected. An explicit read needs to resolve the main worktree's root, irrespective of where the session starts.
+
+There is also an opportunity to combine the primer and local-file reads into one action. The root AGENTS.md could instruct the agent to read both files together, with the local file optional.
+
+I'd keep the local file outside `.agents/` because the project owns its meaning, and future harnesses may attach their own meaning to that directory.
+
+## Transcripts
+
+I investigated an alternative to reading Codex's internal JSONL format. **Codex exposes a structured interface to its session history through its [app-server protocol](https://learn.chatgpt.com/docs/app-server).**
+
+I've verified that the installed Codex CLI exposes the relevant protocol definitions using:
+
+```sh
+codex app-server generate-json-schema --out <directory>
+```
+
+| Operation | Protocol method |
+|---|---|
+| Discover sessions | `thread/list` |
+| Read session metadata | `thread/read` |
+| Enumerate turns | `thread/turns/list` |
+| Retrieve individual messages and actions | `thread/items/list` |
+
+The schema includes working directories, Git metadata, parent thread identifiers, user messages, agent messages, tool calls and subagent activity.
+
+That's promising. Codex could take responsibility for interpreting its own evolving storage format.
+
+There are caveats. The interface is experimental, the working-directory filter matches exact paths, and its default session listing only includes interactive sources. I haven't established yet whether it preserves everything our transcript reader requires.
+
+### What I'd investigate first
+
+The existing transcript crate already contains considerable domain knowledge. I'd separate what the workflow needs from how Claude happens to represent it.
+
+| Workflow requirement | Harness-specific responsibility |
+|---|---|
+| Find sessions belonging to a project | Discover storage and associate working directories |
+| Find sessions of a branch | Interpret branch and worktree metadata |
+| Recover the owner's exact words | Identify genuine user input |
+| Recover agent responses | Distinguish responses from injected context |
+| Associate subagent reports | Reconstruct dispatch relationships |
+| Cite a passage reproducibly | Provide stable message identifiers |
+| Redact a transcript | Extract the text and metadata subject to redaction |
+
+The last column is where I'd concentrate the harness-specific implementation.
+
+I'd also preserve the existing decision [transcript-format-tolerated-and-reported](crates/transcript/docs/design.md). A new field should generally be harmless. A new kind of message whose omission might change the interpretation of a session deserves visibility.
+
+One particularly important distinction is between **being able to display a conversation** and **being able to use it as evidence of what the owner decided**. Our planning and review methodologies require the latter. That is a considerably stronger requirement than most transcript viewers have.
+
+I would evaluate the app-server interface against those requirements before committing to a direct Codex transcript parser. Your experience maintaining Claude's reader makes that investigation worthwhile.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #machine-local-instructions | in-discussion | Generic ignored `.knowledge-architect/local.md`, shared across worktrees |
+| #common-instructions | in-discussion | Removing CLAUDE.local.md resolves Claude's discovery conflict in this checkout |
+| #transcript-access | in-discussion | Evaluate harness-provided history interfaces before depending on storage formats |
+| #transcript-model | new | Separate workflow evidence requirements from harness-specific extraction |
+
+No further repository changes this round. The approved goals remain on `supported-harnesses`.
+
+L18 user
+yes we'll need to refactor the transcript crate to a shape that fits a generic notion and output shape of "transcripts" while pluging in various "backends" for each harness.
+Good thing that codex is moving toward proposing such an api, even if experimental. Recently I also noticed that claude code sessions also had a "read transcript" mcp tool or something like that. Did not took the time to explore it though. Not sure if you can drive yourself a claude session to investigate (I have claude code installed and logged here).
+Actually I believe the transcript reviewer is probably the single best idea I got in this project. It is miraculous in term of the ability to make sure an agent has 1. not forgotten to fix or record anything of value, 2. not overstated my words or invented any fact and 3. not taken any action that I should have been informed of, which are all three extremely important so that a project that is developed fully by agent does not "crumble" due to all sort of documentation and knowledge debt.
+providers have probably started realising the usefulness of this method too. accessing the trancsript can also help long session recover after compaction, though our workflow does not (yet) hint at doing that.
+
+L21 assistant
+I think the transcript reviewer deserves to be treated as a first-class architectural constraint when adding harnesses. It provides something quite different from an ordinary code review.
+
+A code review can find defects in what an agent produced. A transcript review can find **defects in what the agent failed to produce**, including omissions that leave no evidence in the resulting diff.
+
+Your three purposes also give us a good basis for judging transcript backends:
+
+| Purpose | Evidence the backend must preserve |
+|---|---|
+| Detect forgotten work or knowledge | Findings, unresolved questions, decisions, reports and their chronology |
+| Detect misrepresentation | Verbatim owner messages, their context and their distinction from injected content |
+| Detect unreported actions | Tool calls, their arguments, outcomes and the agent's subsequent reporting |
+
+A backend that loses one of those categories could make a review appear successful while preventing it from detecting an entire class of findings.
+
+## What I found about Claude Code
+
+I successfully launched a disposable session using your installed, authenticated Claude Code 2.1.347, outside the project. It returned normally. I inspected the tool inventory without reading any existing conversations.
+
+I couldn't reproduce the transcript tool in that CLI session. However, your recollection appears well founded.
+
+- **Claude Desktop** has a reported `mcp__session_info__read_transcript` tool, alongside session discovery and transcript search. I found it in a [third-party inventory of its built-in MCP servers](https://github.com/patrickjaja/claude-desktop-extra/blob/master/baseline/CLAUDE_BUILT_IN_MCP.md). I haven't verified its availability outside Desktop.
+- **Claude Agent SDK** officially exposes [`list_sessions`, `get_session_messages` and `get_session_info`](https://code.claude.com/docs/en/agent-sdk/python). These operate on local session data without requiring a running agent. The message interface includes identifiers and information associating subagent messages with their dispatchers.
+
+That second discovery is particularly interesting. Both Anthropic and OpenAI now offer interfaces for accessing session histories, although their suitability for our purposes remains to be established.
+
+I'd still retain the existing Claude transcript reader while evaluating these alternatives. We already have extensive knowledge encoded in it, and an SDK dependency would introduce a runtime requirement for a Rust tool.
+
+## A possible transcript architecture
+
+I'd design the abstraction around the evidence the workflow consumes.
+
+```text
+Claude JSONL ────────┐
+                     │
+Claude SDK ──────────┤
+                     ├── Transcript model
+Codex app-server ────┤        │
+                     │        ├── Discovery and filtering
+Other backends ──────┘        ├── Search
+                              ├── Extraction
+                              ├── Redaction
+                              └── Rendering and citations
+```
+
+The possibility of multiple backends for one harness is deliberate. It would let us compare two implementations against the same real sessions, and migrate incrementally if an official API proves preferable.
+
+I'd distinguish the following concepts in the common model:
+
+- **Session** — identity, harness, project association, branch, worktree and parent session.
+- **Event** — an ordered occurrence with an identity and its original source location.
+- **Provenance** — who or what produced the event.
+- **Content** — message, action, result, notification, compaction or other occurrence.
+- **Completeness** — whether the source was truncated, unavailable or could not be interpreted.
+
+Provenance is especially important. A message represented as `user` by a provider's API can carry content that the owner never wrote. The existing Claude reader already demonstrates why that distinction matters.
+
+I'd also make **known omissions visible in the output**. A reviewer needs to distinguish finding no evidence of an action from being unable to establish whether the action occurred.
+
+## Recovery after compaction
+
+I see considerable potential here too.
+
+The transcript reader could provide a recovery mechanism without requiring the project to maintain another summary format.
+
+For example, after compaction, an agent could retrieve:
+
+- The owner's original request and subsequent amendments.
+- Outstanding questions and the exact answers to them.
+- Decisions made before compaction.
+- Findings that have yet to receive a durable outcome.
+- The most recent instructions governing its current activity.
+
+There is an interesting connection to the transcript reviewer. Both activities need to reconstruct what a session established. Recovery needs it while the work is still underway, whereas review needs it to establish what survived the work.
+
+I'd keep recovery as a separate design subject for now, while ensuring the transcript abstraction can accommodate it. In particular, we should investigate whether each harness makes the ongoing session's pre-compaction history available to the session itself.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #transcript-model | approved | Common transcript model and output with pluggable backends |
+| #transcript-access | in-discussion | Evaluate official interfaces against the evidence the workflow requires |
+| #transcript-completeness | new | Make missing and uninterpretable evidence visible |
+| #compaction-recovery | new | Investigate reuse of transcript extraction for ongoing sessions |
+
+I would give transcript support its own substantial part of the harness milestone. The installation changes make the workflow discoverable on another harness. Transcript support preserves one of the mechanisms that makes the workflow dependable.
+
+L22 user
+agreed on all points with you here. I think the reasons for which I value the transcript reviewer have never been recorded in the project actually. We must not forget to do that.
+For compaction recovery, I've never seen the exact output, but from what I saw claude code compaction usually preserves most of my previous messages verbatim. It does not preserves the messages the agent has shown me though I believe. This  is inferred from the behaviors of compacted sessions I observed there.
+But I think the idea of compaction recovery can be parked for later, it is a bit outside the main scope here.
+
+L25 assistant
+Recorded and pushed in commit `1d6e14e8` on `supported-harnesses`. All documentation and commit checks pass.
+
+The [transcript reviewer design](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/agent-skills/docs/design/reviews.md) already captured part of your rationale. I've extended it to explain all three purposes and why omissions and invented facts can accumulate across generations of agent work.
+
+**I also discovered a gap in the current reviewer.** It extracts transcripts with `--full` but without `--tools`. Consequently, it cannot systematically detect actions an agent took without reporting them. I've recorded this limitation in the harness support issue for the transcript redesign. The reviewer itself remains unchanged.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #transcript-model | approved | Common model with harness-specific backends |
+| #transcript-access | approved | Evaluate official interfaces against evidence requirements |
+| #transcript-completeness | approved | Expose missing evidence and preserve provenance |
+| #compaction-recovery | parked | Reopen when designing recovery or when a real session loses the context of a ruling |
+
+The [compaction recovery issue](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/agent-skills/docs/open-issues/recovering-context-after-compaction.md) preserves your observation explicitly as an inference from session behaviour, with the actual compaction output unverified. It places no additional obligation on the harness milestone.
+
+L29 user
+I think that claude code outside the auto mode would have the same restriction tbh.
+But I agree this location is poorly chosen. It was partially chosen because it avoided requiring a specific gitignored path. And also because with that location, taking a review worktree slot in a feature worktree always resolves to the shared pool. But even then it would be possible to resolve the root of principal checkout and take a slot in a gitignored directory there, even if it was not inside .git.
+Most harness are likely to forbid it too by default when approvals are not set to a sufficient level of trust tbh.
+
+There's two things that are usually assumed when designing this project, maybe they need a record too if not already (first one should be at least afaik):
+1. the main agentic session working under our workflow is frontier tier. It is able to follow complex instructions, for long tasks, with few lapses, and in particular nearly no lapse at all when the instructions are simple (such as read this file before doing that). It can dispatch lower tier agents, but will verify their work itself at some point.
+2. since this workflow focuses on projects where work is heavily done by agents, we consider that thee project owners "trust" these agents to work by themselves without completely wrong tool calls. Or at least they run these agents under conditions where they do not need to approve every single little thing.
+
+L32 assistant
+Both assumptions are now recorded in [the workflow's design home](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/agent-skills/docs/design/dispatching.md), committed and pushed in `45aea5b9`. All documentation and commit checks pass.
+
+## 1. Frontier-tier main session
+
+The existing `design@agent-skills@frontier-tier-only` explicitly covered design discussions. Other decisions already relied on it more broadly.
+
+The new `design@agent-skills@main-session-model` establishes that assumption for the workflow as a whole, including the expectation that simple instructions are followed reliably.
+
+This matters for our earlier discussion of instruction economy. We can reasonably rely on an instruction to read another file without repeating it everywhere.
+
+There is one distinction worth settling. The current `design@agent-skills@at-least-one-independent-verification` explicitly permits another dispatched agent to verify a conclusion on behalf of the main session.
+
+**Q2. When you say the main session verifies lower-tier agents' work itself, do you intend to require personal verification even when another frontier-tier agent has independently verified it?**
+
+I've preserved the existing rule pending that distinction.
+
+## 2. Trust and autonomy
+
+The existing `goal@agents-work-without-drift` establishes autonomy as a priority. I found no explicit general assumption about tool permissions.
+
+The new `design@agent-skills@routine-tool-permissions` records that assumption, leaving owners free to achieve it through automatic approval, configured permissions or other mechanisms. It preserves all decisions reserved to the owner.
+
+## 3. Worktree location
+
+Interestingly, the original design explicitly considered `.klarch/worktrees/` and rejected it because of the additional ignore rule and checker requirement. It also chose the current location partly to **avoid permission prompts**.
+
+We now have concrete evidence that the latter argument fails under Codex. Its [documented sandbox behaviour](https://learn.chatgpt.com/docs/agent-approvals-security) protects `.git` even inside writable roots.
+
+I'd reconsider this layout:
+
+```text
+.knowledge-architect/
+    local.md
+    worktrees/
+        features/
+        slots/
+        scratch/
+
+.git/
+    klarch/
+        slots/       # lease metadata
+        takes/       # allocation metadata
+```
+
+The working files would be accessible through ordinary workspace permissions. Git operations and pool metadata would retain their separate permission requirements.
+
+Resolving the principal checkout from any linked worktree preserves the shared pool, as you suggested. We'd still need to account for existing worktrees, Cargo configuration inheritance and transcript discovery.
+
+I've recorded the [worktree location issue](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/worktree-pool/docs/open-issues/worktrees-under-protected-git-directory.md) for the harness design. The location itself remains unchanged.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #main-session-model | approved | Frontier-tier main session |
+| #routine-tool-permissions | approved | Routine work proceeds without constant intervention |
+| #delegated-verification | in-discussion | Q2 |
+| #worktree-location | in-discussion | Reconsider an ignored directory in the principal checkout |
+
+L33 user
+q2 no I did not mean to change those rules, I was just not precise enough in my words here.
+The change of worktree location makes sense. In particular since we're already changing our requirements of gitignored paths, and in any case this is a relatively cheap cost IMO.
+
+What's left for us to discuss for this work ?
+
+L34 assistant
+Q2 settled. The existing independent verification rule stands.
+
+I think we've settled most of the architectural direction. What remains is primarily the **contract between knowledge-architect and each supported harness**.
+
+## Where we stand
+
+| Thread | State | Position |
+|---|---|---|
+| #supported-harnesses | approved | Open membership, any combination, maintained support |
+| #common-instructions | presumed-settled | AGENTS.md at every scope |
+| #shared-skills | presumed-settled | `.agents/skills` with relative symlinks where needed |
+| #shared-agents | in-discussion | Common source, harness-specific rendering |
+| #harness-workflows | in-discussion | Conditional installation with equivalent fallback procedures |
+| #primer-loading | approved | Explicit read as an interim mechanism |
+| #machine-local-instructions | presumed-settled | `.knowledge-architect/local.md` |
+| #worktree-location | approved | Ignored directory in the principal checkout, shared across worktrees |
+| #transcript-model | approved | Common model with pluggable backends |
+| #transcript-access | approved | Evaluate official interfaces against evidence requirements |
+| #transcript-completeness | approved | Preserve provenance and expose missing evidence |
+| #main-session-model | approved | Frontier-tier main session |
+| #routine-tool-permissions | approved | Routine work requires little supervision |
+| #delegated-verification | approved | Existing independent verification rule stands |
+| #compaction-recovery | parked | Separate future work |
+| #generated-instructions | in-discussion | Subsequent instruction-delivery work |
+| #skill-composition | in-discussion | Subsequent instruction-delivery work |
+| #subagent-instructions | in-discussion | Subsequent instruction-delivery work |
+| #instruction-economy | in-discussion | Separate, broader effort |
+
+## What remains to discuss for harness support
+
+### 1. Harness-specific vocabulary and capabilities
+
+This is probably the largest remaining design question outside transcripts.
+
+Our installed texts refer to Claude Code concepts throughout. For example:
+
+- The Skill tool.
+- Dispatching an agent by its type.
+- The Read, Write, Bash, Grep and Glob tools.
+- Saved workflows and their execution.
+- Model names and reasoning capabilities.
+- Context isolation and background execution.
+
+We need to establish how the same methodology reaches agents with different capabilities.
+
+My preference is to write instructions in terms of **the operation the agent must perform** wherever possible, and render harness-specific instructions only where the mechanism genuinely matters.
+
+For instance, an instruction to read a file in full needs no harness-specific wording. An instruction to dispatch twelve isolated reviewers with particular tool permissions might.
+
+This also raises a question about mixed installations. A shared skill cannot contain two different rendered versions at the same path. We need to decide how it accesses harness-specific instructions.
+
+### 2. Agent definitions and dispatch
+
+We haven't yet investigated sufficiently whether Codex's subagent capabilities cover everything the workflow relies on.
+
+In particular:
+
+- Nested dispatch.
+- Concurrent agent limits.
+- Model selection.
+- Tool restrictions.
+- Isolated working directories.
+- Returning large reports through scratch files.
+- Fresh context versus inherited context.
+
+These are mostly factual questions for me to investigate. The design discussion follows where a capability has no equivalent.
+
+### 3. Installation and migration
+
+We should settle the intended final layout, including who creates and maintains symlinks, what happens on platforms where they are unavailable, and how existing adopting projects migrate.
+
+I currently favour keeping `claude` as the implicit manifest default for compatibility and making additional harnesses explicit.
+
+```toml
+[agents]
+harness = ["claude", "codex"]
+```
+
+The empty list would retain its existing checker-only meaning.
+
+### 4. Transcript backend selection
+
+The existing transcript command deliberately works independently of the manifest's declared harnesses.
+
+I'd preserve that property. A project might have historical sessions from a harness it no longer uses.
+
+My starting proposal is automatic discovery across supported backends, with an optional harness filter and unambiguous session handles. The detailed transcript model deserves its own design discussion within the milestone.
+
+### 5. What constitutes support
+
+This is the principal remaining question of intent.
+
+Suppose Claude Code can run a particular audit through a saved workflow, while Codex needs the main session to orchestrate the same agents manually. Both produce the required findings, but Codex consumes more context, takes longer and requires more intervention from the main agent.
+
+**Q3. Is methodological equivalence sufficient for supporting a harness, even where its efficiency differs substantially?**
+
+My recommendation is yes. Every supported harness must allow the complete methodology to be carried out, including its verification and review obligations. Harness-specific optimisations can follow independently.
+
+## How I'd structure the work
+
+I think this is clearly a milestone under our planning methodology. A tentative decomposition is:
+
+| Slice | Subject |
+|---|---|
+| 1 | Harness-independent instruction files, primer loading and machine-local information |
+| 2 | Shared worktree location |
+| 3 | Manifest, installation layout, shared skills and agent rendering |
+| 4 | Harness-independent methodology and dispatch mechanisms |
+| 5 | Common transcript model, retaining Claude behaviour |
+| 6 | Codex transcript backend |
+| 7 | Adoption, migration and verification of all harness combinations |
+
+The ordering needs checking against the implementation dependencies and the project's per-commit validation rules.
+
+I'd leave instruction composition and economy outside this milestone, except where a concrete harness limitation forces us to address part of them.
+
+**We don't need to settle every implementation detail in this discussion.** Once we've answered Q3 and investigated the remaining capability differences, I expect we'll have enough to conduct the formal record search, identify any overlooked constraints, and converge on the milestone's scope.
+
+L35 user
+Is nested dispatch ssomething our workflow relies on right now ?
+TBH for anything related to "restrictions", my usual take here is that frontier models need no such things, and most lower tier but recent models neither, they'll do what asked to do without overreaching, unless instructions given are really nudging them at taking dispropotionate actions. But this is not really supposed to happen in our workflow. IMO you either have full trust in agents and let them be, and have zero trust and use a strong sandbox or keep watch at all times. There is no in between that makes sense to me.
+
+whats left open in the final layout ?
+
+Q3 yes. I doubt there is much of a better way. The other reading would only be applicable by reducing the efficiency of harnesses such as claude that can make use of its dynamic workflows to match every  other harness. This would be absurd. My take is that support is a methodological floor of what our basic skill suite provides that any supported harness must be able to apply with its own tools, and that harnesses that have specific tools that are usable to improve the efficiency can make use of it when applicable.
+Also, we must state a bunch of baseline features we expect of any harness that we might support. Maybe it is not really needed because the list is closed and extended only on my request. But I think we can expect any harness we support to have at least the ability to trigger skills, and to dispatch independent subagents (and calling read/bash/... tools, but that is the most basic piece of a harness).
+The term "fresh" is used throughout our workflow for subagents, but actually this is kind of a tautology afaik. I'd flag it as one of the useless information that can be pruned for economy later.
+
+L37 assistant
+## Nested dispatch
+
+**The workflow accommodates it, but I haven't found an activity that fundamentally requires it.**
+
+There is an explicit decision about it in [the dispatching design](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/agent-skills/docs/design/dispatching.md). A previous session measured that Claude Code allowed a general-purpose subagent to dispatch another agent, which also received the primer.
+
+Three skills explicitly accommodate this situation:
+
+- Design
+- Plan execution
+- Retrospective intake
+
+Their record-search procedure specifies that an agent lacking the Workflow tool dispatches the individual searchers itself.
+
+However, none of our 19 installed agent definitions explicitly grants the Agent tool. The ordinary review and audit procedures already have the main session or a saved workflow coordinating the individual agents.
+
+I'd therefore exclude nested dispatch from the baseline requirements. A harness supporting a single level of dispatch can carry out the methodology by keeping orchestration in the main session.
+
+## Restrictions and trust
+
+Your position is already reflected in an interesting existing decision, `design@agent-skills@agents-write-in-scratch`:
+
+> Every installed agent holds `Write`, and its body, never its tool list, keeps it from editing the project tree
+
+Its argument explicitly recognises that every agent with Bash can write files anyway.
+
+I'd generalise this approach across harnesses. We specify the agent's responsibilities, what it may change and where it writes its results. We don't depend on the harness enforcing a particular subset of tools.
+
+The owner's choice of sandboxing and permission policies remains independent of the methodology.
+
+## Is “fresh” redundant?
+
+Here I'd push back slightly. In both harnesses, dispatching an agent does not necessarily mean starting with an empty conversation history.
+
+- Claude Code supports [forking the current conversation](https://code.claude.com/docs/en/sub-agents).
+- The Codex dispatch interface available to me in this session defaults to inheriting the conversation. I explicitly selected `fork_turns="none"` when dispatching the two goal reviewers earlier.
+
+The distinction matters particularly for reviewers. A reviewer inheriting the author's deliberations has already been exposed to the arguments that persuaded the author.
+
+I'd preserve **independence from the dispatcher's conversation history** as a requirement. We could certainly reduce repeated explanations of it by defining the default once.
+
+There is also a separate meaning of fresh when performing a re-check after repairs. A newly dispatched reviewer has no memory of its own previous verdict.
+
+## Baseline harness capabilities
+
+I agree that defining these is useful despite the closed membership. They provide criteria for evaluating future additions and give us a boundary against which to design generic instructions.
+
+I'd propose the following initial set.
+
+| Capability | Required |
+|---|---|
+| Load project instructions | Yes |
+| Discover and invoke skills | Yes |
+| Read, search and edit files | Yes |
+| Execute shell commands | Yes |
+| Dispatch independent subagents | Yes |
+| Give subagents specific instructions | Yes |
+| Receive subagent results | Yes |
+| Access sufficient session history for transcript review | Yes |
+| Named custom agent definitions | Optional, if equivalent dispatch is possible |
+| Nested dispatch | Optional |
+| Dynamic workflows | Optional |
+| Per-agent tool restrictions | Optional |
+| Per-agent model selection | Optional |
+| Automatic Markdown imports | Optional |
+| Native worktree management | Optional |
+
+The transcript requirement is the one I'd add to your list. Your earlier explanation of the transcript reviewer's purpose makes it difficult to justify calling a harness fully supported without it.
+
+The other important decision from Q3 is that the **common methodological floor imposes no ceiling on harness-specific optimisation**. I'd record that as a design decision alongside the supported harness list.
+
+## What's left open in the layout?
+
+Here is the concrete layout I'd currently propose for a project supporting both harnesses.
+
+```text
+AGENTS.md
+knowledge-architect.toml
+
+.knowledge-architect/
+    local.md                       # ignored
+    worktrees/                     # ignored
+        features/
+        slots/
+        scratch/
+
+.agents/
+    knowledge-architect/
+        PRIMER.md
+    skills/
+        knowledge-architect-design/
+            SKILL.md
+        ...
+        my-project-development/
+            SKILL.md
+    agents/
+        knowledge-architect-goal-reviewer.md
+        ...
+
+.claude/
+    settings.json
+    skills -> ../.agents/skills
+    agents -> ../.agents/agents
+    workflows/
+        knowledge-architect-record-search.js
+        ...
+
+.codex/
+    agents/
+        knowledge-architect-goal-reviewer.toml
+        ...
+
+crates/
+    example/
+        AGENTS.md
+```
+
+Four questions remain.
+
+### 1. Where the primer lives
+
+I'm increasingly inclined to put it in `.knowledge-architect/PRIMER.md` alongside `local.md`.
+
+That gives the directory a coherent purpose, holding knowledge-architect's own files, while `.agents/` contains files that harnesses discover conventionally.
+
+### 2. What the canonical agent format is
+
+Your original proposal works directly for Claude's Markdown definitions. Codex requires a rendering step.
+
+We could retain Markdown with YAML front matter as our canonical installed format and generate the TOML counterparts from it. That also allows project-defined agents to participate in the same mechanism.
+
+The alternative is to produce both formats independently from an internal representation. I'd favour the former if we can keep its metadata sufficiently generic.
+
+### 3. Who creates symlinks
+
+I'd make `install-agent-skills` responsible for creating them, and `check` responsible for verifying them.
+
+The installer must preserve existing project-owned content, refuse destructive collisions and handle systems where symlink creation is unavailable. The latter needs investigation, particularly on Windows.
+
+### 4. Where shared workflow instructions live
+
+The JavaScript workflows belong in `.claude/workflows/`. Their dispatch procedures must remain accessible to Codex.
+
+I'd investigate extracting the common instructions from the scripts into shared files, leaving the Claude-specific orchestration in JavaScript. We need to avoid maintaining two implementations of the methodology in prose.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #methodological-equivalence | approved | Common methodological floor, harness-specific optimisations permitted |
+| #baseline-capabilities | in-discussion | Explicit capability requirements |
+| #nested-dispatch | presumed-settled | Optional, main session can orchestrate |
+| #tool-restrictions | presumed-settled | No dependency on per-agent tool restrictions |
+| #independent-context | in-discussion | Preserve reviewer independence, consolidate repeated instructions |
+| #primer-location | new | `.knowledge-architect/PRIMER.md` |
+| #shared-agents | in-discussion | Canonical Markdown with generated harness-specific formats |
+| #symlink-management | new | Installer creates, checker verifies |
+| #harness-workflows | in-discussion | Shared methodology with harness-specific orchestration |
+
+I think the layout is close to settled. The part that warrants the most further investigation is how to share agent definitions and workflow procedures without duplicating their content or imposing Claude-specific concepts on every future harness.
+
+L38 user
+nothing to contest. Putting the primer under our new .knowledge-architect looks right, to give a coherent purpose as you state. It is not a standard part of .agents indeed.
+
+One thing to bring to the discussion: I ahd been thinking about creating an "agent-skills-model" crate for a while.
+It would basically be responsible for implementing a rust side model of the structure of a .agents directory, of a skill and of subagent definitions (mostly following the official https://agents.md/ standard, even if most harnesses more or less deviate a little from it), being able to scan one or write a model stored in its memory.
+It would have become used in both the usual model of the project documentation to scan a project's own skills and agents for example, and also as a dependency of our agent-skills crate which bundles the skills we install.
+If done this way, it would allow to implement a commom internal representation of what these file holds, and to "render" them according to multiple formats.
+
+I also wanted to bring the %% comment format we use in our skills before assembly, as well as the fragment logic to assemble such files, in this crate.
+It would also bundle the extension logic we discussed earlier.
+The most major gain here would be that a target projects own skills and extensions can then make use of fragments and of comments themselves (and even their sources for the root CLAUDE.md instructions), which are very convenient features to maintain the agent skills properly.
+Another useful feature of the extension logic we discussed earlier (that is not covered at all by current product): a project could extend a subagent definition that we install. This can be very useful to add to the brief instructions about supplementary checks to perform, locations to explore, and such.
+
+I'm bring a lot more to the table here. Its just that this all seem to synergise well with everything we discussed for now, and I had those ideas in mind for a while tbh. Implementing it at once might be quite complex though.
+
+L40 assistant
+I think this substantially improves the architecture we've been discussing. In particular, it gives us a reason to reconsider the distinction between **where agent instructions are authored and where they are installed**.
+
+There's already a remarkably close [open issue about extracting the skill bundling passes](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/docs/open-issues/the-skill-bundling-passes-are-tied-to-this-project-s-skills.md), third in the roadmap. Your proposal supplies much of the design that issue left open.
+
+One small clarification on the standards. [AGENTS.md](https://agents.md/) specifies project instructions, while the [Agent Skills specification](https://agentskills.io/specification) defines skill directories, front matter and skill content. Subagent definitions remain harness-specific. That last distinction strengthens the case for our own representation.
+
+## 1. The new Component
+
+`agent-skills-model` looks justified under our Component creation criteria. It has a distinct domain, its own design decisions, and several independent consumers.
+
+I'd propose this division of responsibilities:
+
+| Crate | Responsibility |
+|---|---|
+| `agent-skills-model` | Representation, parsing, composition, assembly and rendering of agent configuration |
+| `agent-skills` | The methodology and instructions knowledge-architect ships, built using that representation |
+| `model` | Integrating agent configuration into the project's documentation model and reference system |
+| `check` | Validating the configuration against project requirements and managing installation |
+| `xtask` | Repository-specific maintenance operations, including the source view |
+
+The dependency direction would be:
+
+```text
+                    check
+                   /     \
+               model    agent-skills
+                   \     /
+               agent-skills-model
+```
+
+The new crate would have no dependency on the project's documentation model or its shipped methodology.
+
+That independence is particularly valuable if another Rust project wants to bundle its own skills alongside a binary without adopting knowledge-architect's entire documentation framework.
+
+## 2. A common representation
+
+I would distinguish three forms of the same configuration.
+
+| Form | Contains |
+|---|---|
+| Source | Comments, fragment references, extensions, substitutions, authoring metadata |
+| Assembled | Complete instructions and structured metadata, independent of the destination harness |
+| Installed | Files rendered according to the conventions of selected harnesses |
+
+Conceptually:
+
+```text
+knowledge-architect sources       Project sources
+             │                         │
+             └────────────┬────────────┘
+                          │
+                      Assembly
+                          │
+                 Agent configuration
+                    /           \
+              Claude Code       Codex
+```
+
+The crate could expose operations resembling the following, with the precise API left for implementation design:
+
+```rust
+let shipped = Bundle::embedded(...);
+let project = Sources::read(project_root)?;
+
+let configuration = shipped.compose(project)?;
+
+let files = configuration.render(&harnesses)?;
+```
+
+I'd also want the inverse operation you mentioned:
+
+```rust
+let installed = Configuration::scan(project_root)?;
+```
+
+There is an important asymmetry here. Scanning an installed configuration can recover its instructions and metadata. It cannot reconstruct stripped comments or the original fragment boundaries. The source remains authoritative for those.
+
+## 3. This changes the layout I'd recommend
+
+With this capability, `.knowledge-architect/` becomes considerably more useful.
+
+```text
+.knowledge-architect/
+    local.md                           # ignored
+    PRIMER.md                          # installed
+
+    instructions/
+        root.md
+        ...
+
+    skills/
+        my-project-release/
+            SKILL.md
+
+    agents/
+        my-project-schema-reviewer.md
+
+    extensions/
+        skills/
+            knowledge-architect-development.md
+        agents/
+            knowledge-architect-transcript-reviewer.md
+
+    fragments/
+        database-conventions.md
+        release-checks.md
+
+    worktrees/                         # ignored
+        features/
+        slots/
+        scratch/
+
+AGENTS.md                              # potentially generated
+
+.agents/
+    skills/                            # assembled
+    agents/                            # assembled
+
+.claude/
+    skills -> ../.agents/skills
+    agents -> ../.agents/agents
+    workflows/
+
+.codex/
+    agents/                            # rendered TOML
+```
+
+The installer could manage all assembled files. The checker could reproduce them from their sources and report discrepancies using the same mechanism it already uses for shipped files.
+
+This would give adopting projects access to features that currently belong exclusively to knowledge-architect's own development process.
+
+## 4. Extending subagents
+
+I find this particularly compelling.
+
+Consider a project with an additional source of information that its transcript reviewer should consult.
+
+```markdown
+---
+extends: knowledge-architect-transcript-reviewer
+---
+
+## Additional evidence
+
+%% The deployment service retains decisions that are not
+%% represented by modifications to the repository.
+
+For each deployment discussed in the session, check the
+deployment record for the corresponding environment.
+
+{{fragment:deployment-records.md}}
+```
+
+The result would be a single agent definition containing the generic review methodology and the project's additions, rendered for every supported harness.
+
+That has advantages over dispatching a separate project-specific reviewer:
+
+- The additional checks benefit from the context the reviewer already acquired.
+- The generic procedure remains maintained upstream.
+- The project only maintains its own additions.
+- The extension applies automatically wherever the agent is dispatched.
+
+It also addresses a limitation of the current review configuration. A project can add a review axis, but sometimes it only needs to refine an existing axis.
+
+I'd initially keep **additive extensions** separate from the ability to replace or remove instructions. The latter is already the subject of [the issue about patching installed skills](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/agent-skills/docs/open-issues/patching-an-installed-skill.md), and introduces additional questions about compatibility with upstream methodology changes.
+
+## 5. The difficulty I would anticipate
+
+The most consequential complication is probably the interaction with the checker.
+
+Today, an installed skill belongs either to the shipped set or to the project. With composition, a single installed document can contain:
+
+- Text maintained upstream.
+- Project-owned additions.
+- Shared fragments.
+- References originating from different sources.
+- Comments and design citations that exist only in the source.
+
+We will need to decide which representation is checked for which property.
+
+For example, consider a broken reference inside a project-owned fragment included by four agents. Ideally, the checker reports one finding at the fragment's source, with the affected agents identified where useful. Reporting four findings against generated files would send an agent to repair the wrong files.
+
+This argues for retaining the origin of assembled text in memory during assembly. It would also help `cargo x skill` and any equivalent source-view command we provide to adopters.
+
+Another concern is **project-owned files that already live under `.agents/`**. I would hesitate to require every adopter to migrate every existing skill to our authoring format before supporting Codex. Ordinary skills with no assembly requirements should remain inexpensive to maintain.
+
+## 6. How I'd divide the implementation
+
+I would bring the new crate into the harness milestone, but introduce its capabilities progressively.
+
+| Stage | Work |
+|---|---|
+| 1 | Extract the existing assembly passes and define the common representation. Preserve current installed output. |
+| 2 | Introduce harness-specific scanning and rendering, using the new crate for Claude and Codex. |
+| 3 | Support project-owned sources, comments and fragments. |
+| 4 | Compose project extensions with shipped skills and agents. |
+| 5 | Extend assembly to root and scoped instruction files. |
+| 6 | Revisit instruction delivery and economy using the capabilities now available. |
+
+The transcript refactoring and worktree relocation can proceed independently of most of these stages.
+
+The important benefit of starting with extraction is that we already have a substantial corpus of real inputs and expected outputs. We can test the new crate against the entire currently installed suite before introducing any intentional change to its rendering.
+
+## Two questions of scope
+
+**Q4. Do you want `agent-skills-model` to be a reusable public Rust library from the outset?**
+
+The existing bundling issue anticipates a library other projects can invoke from their own `build.rs`. I'd favour designing for that use now, including independent versioning considerations and documentation of its public interface. It would constrain what we expose.
+
+**Q5. Should ordinary, unassembled project skills remain supported directly under `.agents/skills/`?**
+
+My preference is yes. A project would move a skill into `.knowledge-architect/skills/` when it wants assembly features. The installer would reject collisions between authored and generated files. The alternative, making the entire `.agents/` tree generated, gives a simpler ownership model and a more uniform authoring experience.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #primer-location | approved | `.knowledge-architect/PRIMER.md` |
+| #agent-skills-model | new | Independent crate for agent configuration |
+| #public-bundling-library | in-discussion | Q4 |
+| #source-and-installation | in-discussion | Separate authoring and installed representations |
+| #project-owned-skills | in-discussion | Q5 |
+| #shared-agents | in-discussion | Common representation rendered per harness |
+| #skill-composition | in-discussion | Assemble extensions with upstream skills |
+| #agent-composition | new | Extend installed subagent definitions |
+| #source-provenance | new | Preserve source locations through assembly |
+| #generated-instructions | in-discussion | Apply the same authoring facilities to project instructions |
+
+My recommendation is to **design these capabilities together and implement them in independently useful stages**. The common representation is likely to save us from implementing harness-specific logic now that we would have to dismantle when introducing composition later.
+
+L41 user
+yes I got something wrong about this agents.md link I gave you. I had the idea that it was also covering skill format and subagent definitions, but it seems I was wrong. Must have misremembered something.
+
+I agree with your proposals for the representation, the crate deps, the .knowledge-architect and instructions layout, and for the conclusion on extending subagents.
+I think your proposal for checker interaction is also right.
+
+For the concern about migration: right now I'm the only consumer of knowledge-architect, in other personal projects of mine. And none of them makes use of the .agents directory. So don't worry for migration. Also, tbh, this would be far lower in term of migration than what has been asked during past releases. Under 0.x we are moving a lot of stuff in how documentation is recorded in the project, costly migration for consumers are common here for now. I think this is slowly settling though. I think this debut of multi harness support will be the last truly large change tbh.
+
+Q4 yes, I see no reason not to design for such an use case. It might need for us to add a related goal in the project tbh, or we can just design with that in mind before it gets official.
+Q5 well there is little reason to refuse one tbh. As long as it does not use the knowledge-architect prefix namespace, which I'm not very worried about. maybe under the migration lack of constraint above, refusing such a skill is defensible from the get go: A new target project has no reason not too use that shape IMO. and not using it would mean that they need to migrate as soon as a change that would require adding a comment in the skill source is done. So I'd consider requiring all content to be assembled. It costs nothing to someone not writing any comments, and saves effort and prevents loss of knowledge for anyone else. It also enforces that everything that needs to be authored sits at the same place.
+
+L43 assistant
+I think your argument for requiring assembly is stronger than my initial argument for supporting both forms.
+
+Supporting both would introduce a distinction between project-owned skills that participate in assembly and project-owned skills that don't. We'd have to maintain that distinction throughout discovery, checking, installation, reference resolution and the instructions agents follow when editing skills.
+
+Requiring assembly removes that distinction. A skill using none of the assembly features is simply a source file whose rendered content is identical to its source.
+
+## Q4 — The public library and its goal
+
+I've checked the existing goals. I think we already have sufficient grounds for this under `goal@generic-tools-and-procedures-are-shipped`:
+
+> knowledge-architect ships the generic part of one once knowledge-architect's owner takes it in, so that it serves each target project that carries out its activity, or is meant to.
+
+That is exactly the goal grounding the public library interfaces of `gates` and `mutate`.
+
+The [existing bundling issue](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/docs/open-issues/the-skill-bundling-passes-are-tied-to-this-project-s-skills.md) even anticipates extending the consumer interface once you take the bundler in.
+
+I'd therefore proceed under the existing goal, with these consequences:
+
+- `knowledge-architect-agent-skills-model` provides a documented public Rust API.
+- Another project can use it from its own `build.rs`.
+- Its public API receives compatibility and changelog coverage.
+- It follows the existing workspace-wide versioning policy.
+- Its implementation is independent of knowledge-architect's own methodology.
+
+An external project that adopts only this library can use it too. The distinction is that we currently owe support to target projects. If you eventually want to actively serve a broader audience of skill authors independently of whether they develop agent-driven Rust projects, that would warrant revisiting the goals.
+
+## Q5 — Require assembly
+
+I'd adopt the following rule:
+
+**Every project-owned skill, agent definition and instruction file managed by knowledge-architect has its authoritative source under `.knowledge-architect/`. The files consumed by harnesses are generated.**
+
+That gives us:
+
+```text
+.knowledge-architect/
+    local.md
+    PRIMER.md
+
+    instructions/
+        root.md
+        crates/
+            example.md
+
+    skills/
+        my-project-release/
+            SKILL.md
+            scripts/
+            references/
+
+    agents/
+        my-project-reviewer.md
+
+    extensions/
+        skills/
+            knowledge-architect-development.md
+        agents/
+            knowledge-architect-transcript-reviewer.md
+
+    fragments/
+        release-checks.md
+
+    worktrees/
+        features/
+        slots/
+        scratch/
+
+.agents/
+    skills/                         # generated
+    agents/                         # generated
+
+AGENTS.md                           # generated
+crates/example/AGENTS.md            # generated
+```
+
+The exact naming of scoped instruction sources remains to be decided.
+
+I'd also preserve the ability of the public library to scan an ordinary `.agents/` directory. That's useful independently of the stricter conventions the knowledge-architect checker enforces on adopting projects.
+
+### One consequence worth settling
+
+The installer currently determines ownership through the `knowledge-architect-` prefix. It deletes obsolete files inside that namespace.
+
+If we generate all skills, the installer also needs to remove obsolete project-owned generated files. For example, deleting the source of `my-project-release` should remove its installed copy.
+
+There is an existing principle, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, which requires us to define precisely which files we own before performing such operations.
+
+My proposed ownership policy is:
+
+| Location | Ownership |
+|---|---|
+| `.knowledge-architect/skills/` | Project |
+| `.knowledge-architect/agents/` | Project |
+| `.knowledge-architect/instructions/` | Project |
+| `.knowledge-architect/extensions/` | Project |
+| `.knowledge-architect/fragments/` | Project |
+| `.agents/skills/` | Generated in its entirety |
+| `.agents/agents/` | Generated in its entirety |
+| `.agents/` outside those directories | Outside our ownership |
+| `.codex/agents/` | Generated agent definitions |
+| `.claude/workflows/` | Installed namespace only |
+| Root and Component `AGENTS.md` | Generated |
+
+The initial adoption procedure must preserve pre-existing authored files. Once the project adopts this layout, the generated destinations can be treated like the generated indexes we already manage.
+
+This also gives us a convenient answer to an existing problem with the `%%` comments. Project-specific skills currently cannot carry non-installed design citations in the same way ours do. Under this arrangement, every author has access to the same facilities.
+
+## One architectural question the new crate raises
+
+The old bundling issue contains an interesting proposal I hadn't seen before this discussion. It actually anticipates **two crates**:
+
+- A reusable `bundle` crate responsible for assembly and installation.
+- A smaller model crate shared by `model` and `bundle`.
+
+Our current proposal combines those two into `agent-skills-model`.
+
+I'd favour starting with one crate, with internally separated modules along these lines:
+
+```text
+agent-skills-model/
+    src/
+        lib.rs
+        model.rs
+        source.rs
+        scan.rs
+        assembly/
+            comments.rs
+            fragments.rs
+            extensions.rs
+            substitutions.rs
+        render/
+            skills.rs
+            claude.rs
+            codex.rs
+        bundle.rs
+```
+
+The common purpose is to represent agent configuration and transform it between its authored, assembled and installed forms.
+
+Whether filesystem installation itself belongs in this crate deserves further consideration. A reusable library consumer should be able to obtain a collection of rendered files without inheriting knowledge-architect's specific ownership, Git and repair policies.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #agent-skills-model | presumed-settled | Independent crate serving the documentation model and shipped skills |
+| #public-bundling-library | presumed-settled | Public API under the existing generic-tools goal |
+| #source-and-installation | presumed-settled | Authored, assembled and installed representations |
+| #project-owned-skills | presumed-settled | All project-owned skills go through assembly |
+| #skill-composition | presumed-settled | Additive extensions including trigger metadata |
+| #agent-composition | presumed-settled | Project-specific additions to installed subagents |
+| #source-provenance | presumed-settled | Diagnostics reach the authoritative source |
+| #generated-instructions | presumed-settled | Assemble root and scoped instruction files |
+| #generated-ownership | new | Whole generated skill and agent directories |
+| #bundler-boundary | new | One crate initially, with installation policy remaining separate |
+
+I've used `presumed-settled` here because the design skill requires the formal record search before closing threads. Your approvals already stand, and won't need repeating unless that search uncovers a material conflict.
+
+We're approaching a coherent architecture. The original harness-support proposal and the bundling proposal now share enough machinery that I'd treat them as one milestone, with instruction economy remaining a subsequent effort.
+
+L44 user
+knowledge-architect-agent-skills-model is a bit different from the use cases of mutate and gates though.
+In my mind the shape was that for now, it would only be used inside our own klarch binary, and that the assembly we do is something that the klarch binary does by combining a proejct's local sources with our bundled ones.
+None of that requires a target project using knowledge-architect-agent-skills-model from a build.rs, or that knowledge-architect-agent-skills-model is public consumer interface.
+
+agreed on the ownership policy proposal.
+
+I agree on one crate to have both the bundling and model logic.
+
+L45 assistant
+You're right about the distinction. I conflated two separate use cases.
+
+1. **A project authors its own agent configuration.** `klarch` assembles it from the project's sources and knowledge-architect's bundled content, installs it and verifies it.
+2. **A project distributes its own agent configuration alongside a binary it publishes.** Its build script uses a reusable library to bundle that configuration.
+
+Only the first is required for our current work. The second is the additional capability anticipated by the existing bundling issue.
+
+## Revised crate boundary
+
+I'd retain the dependency structure we discussed:
+
+```text
+                    check
+                   /     \
+               model    agent-skills
+                   \     /
+               agent-skills-model
+```
+
+With the following commitments for `agent-skills-model`:
+
+- One crate covering representation, scanning, assembly, bundling and rendering.
+- Independent of knowledge-architect's shipped methodology.
+- Designed so that another consumer could eventually use it.
+- Internal library API, outside the consumer interface.
+- Published alongside the other internal crates, under the existing versioning policy.
+
+The **authoring format**, however, becomes part of our consumer interface. Projects will depend on the syntax and semantics of fragments, comments, extension declarations, source locations and assembly behaviour. Those need the usual compatibility and changelog coverage, irrespective of the Rust API's status.
+
+That distinction also resolves the goal question. No new goal is needed for this work.
+
+I'd keep the existing bundling issue open after the extraction, narrowing it to the outstanding capability of distributing a project's own bundled agent configuration through its own binary.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #agent-skills-model | presumed-settled | One internal crate covering model and bundling logic |
+| #public-bundling-library | parked | Reopen when a project needs to distribute its own bundled skills through a binary |
+| #bundler-boundary | presumed-settled | Common representation and transformations in the new crate |
+| #generated-ownership | presumed-settled | Ownership policy as proposed |
+| #authoring-interface | new | Source formats and assembly semantics enter the consumer interface |
+
+This also reduces the scope of the milestone considerably. We can develop the internal representation against its actual consumers without committing prematurely to a public Rust API.
+
+L46 user
+agreed on this revised boundary and reading of the goals. It changes nothing we implement, only the official consumer interface.
+
+L49 assistant
+Agreed. The implementation remains reusable by design. Only the commitment to maintain a public Rust API is deferred.
+
+I've incorporated that distinction into the working design draft.
+
+The initial code-split assessment also supports creating `agent-skills-model` as an independent crate, given its separate consumers and dependency requirements.
+
+One additional constraint surfaced during grounding. The [existing model design](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/model/docs/design/agent-configuration.md) requires historical commits to resolve references against their own installed instructions. The new model should therefore accept files supplied from Git blobs as well as files read from disk. Otherwise, upgrading a bundled skill could invalidate historical references.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #agent-skills-model | presumed-settled | Reusable implementation with an internal Rust API |
+| #public-bundling-library | parked | Public API commitment deferred until external use is taken in |
+| #authoring-interface | presumed-settled | Authoring formats and assembly behaviour are consumer-facing |
+| #historical-agent-configuration | new | Preserve historical reference resolution against each commit's installed configuration |
+
+I see no remaining question of intent on the crate boundary. The formal record search is still outstanding.
+
+L50 user
+agreed on historical-agent-configuration, this might be tricky to achieve.
+
+L52 assistant
+Fortunately, the existing implementation already provides a good foundation for this.
+
+`klarch commits` reads installed files directly from each commit's Git blobs and passes them to `Model::set_installed`. It never needs to reconstruct the historical bundle.
+
+There's even an existing regression test covering exactly the section-renaming scenario we discussed, in [commits_trees.rs](https://github.com/teoboutin/knowledge-architect/blob/supported-harnesses/crates/testing/tests/check_outcome/commits_trees.rs#L1080).
+
+The new architecture should preserve this separation:
+
+| Operation | Source of truth |
+|---|---|
+| Installation | Bundled content and project-authored sources |
+| Checking installation currency | Reassembled expected output |
+| Resolving references in the working tree | Installed files |
+| Resolving references in historical commits | Installed files from that commit's blobs |
+
+This gives us another argument for committing generated agent configuration. We retain the exact instructions available to agents at each point in history, independently of our ability to reproduce them with a newer assembler.
+
+The tricky parts will be handling multiple renderings of the same entity, avoiding duplicate definitions from authored and generated files, and preserving source locations for diagnostics.
+
+I've added these cases to the working design draft, including regression tests to extend.
+
+## Discussion delta
+
+| Thread | State | Position |
+|---|---|---|
+| #historical-agent-configuration | presumed-settled | Preserve snapshot-based resolution using committed installed files |
+
+No further ruling needed on this point. It also means we shouldn't need to introduce versioned historical assemblers or retrieve older versions of knowledge-architect.
+
+L56 user
+is something left to discuss then ? Otherwise proceed with the normal workflow, if you have it in mind. For writing the milestone documents
+
+L58 user
+there's no need to get the exact usual format for the transcript, as long as you can get something that holds the useful content
+
+L59 user
+can you resume the task ?
+
+L60 user
+proceed as far as you can by yourself, waits for my word only once the plan is fully ready
+
+L61 user
+honestly, looking at the scoped CLAUDE.md, I'm wondering if they truly carry anything of value that a comment in the code would not carry just as well. They might be wholly unecessary.
+
+L62 user
+usually such rules are already recorded as design head, and the record search is meant to cover finding it. In principle every piece of work goes through grounding and design skill, and they if small it takes the bounded path
+
+L63 assistant
+The [milestone plan](.git/klarch/features/plan-supported-harnesses/docs/plans/milestones/supported-harnesses/README.md) is ready for your checkpoint. All eight slice specifications are written.
+
+**I recommend dropping scoped instruction files altogether.** Grounding and record search already precede the choice between bounded and full work. The migration should preserve unique information, move local traps into code comments, and eliminate redundant pointers to design heads.
+
+## Implementation sequence
+
+| Slice | Work |
+|---|---|
+| 1 | Extract the shared configuration model and bundling crate |
+| 2 | Assemble project-owned instructions, skills, fragments and extensions |
+| 3 | Resolve installed configuration from each historical snapshot |
+| 4 | Relocate shared worktrees and scratch outside Git metadata |
+| 5 | Introduce common transcript evidence and backend boundaries |
+| 6 | Add Codex transcript discovery and extraction |
+| 7 | Deliver equivalent workflows through both harnesses |
+| 8 | Activate installation, migrate this repository and verify all combinations |
+
+## Design checkpoint
+
+The [deliberation](.git/klarch/features/plan-supported-harnesses/docs/plans/milestones/supported-harnesses/deliberation.md) records all 36 discussion threads and their arguments.
+
+| State | Decisions |
+|---|---|
+| Approved | Open-ended harness membership, methodological equivalence, explicit primer loading, neutral primer location |
+| Approved | Common transcript model, backend evaluation, evidence completeness |
+| Approved | Frontier-tier main session, routine autonomy, independent verification, shared worktree relocation |
+| Presumed settled | Root AGENTS.md, shared skill tree, native agent renderings, optional harness workflows |
+| Presumed settled | Generated instructions, skill and agent composition, source provenance, machine-local instructions |
+| Presumed settled | Baseline capabilities, single-level orchestration, role restrictions, independent reviewer contexts |
+| Presumed settled | Internal configuration crate, shared bundling logic, mandatory assembly, generated ownership, authoring interface |
+| Presumed settled | Installer-managed links, separation of source and installation, historical configuration |
+| Parked | Public bundling API, compaction recovery, broad instruction economy, specialised subagent startup instructions |
+
+### Proposed defaults
+
+| | Proposal |
+|---|---|
+| **D1** | Remove required scoped instruction files. Preserve unique knowledge in its appropriate existing home. |
+| **D2** | Default to relative Claude directory symlinks. Allow project-wide checked copies through `claude-links = false`. |
+| **D3** | Adopt the proposed `.knowledge-architect/` authoring layout and YAML `additional-triggers` metadata. |
+| **D4** | Preserve implicit Claude selection, explicit combinations and empty selection. Discover transcript history independently of installation selection. |
+
+### Binding criteria
+
+- Every supported combination fulfils the same methodological obligations.
+- Findings lead authors back to authoritative sources.
+- Installation preserves authored content.
+- Historical references and transcript evidence survive harness changes.
+
+The premortem and corresponding regression tests are included in the plan.
+
+## Verification
+
+- All 20 record-search reports passed verification.
+- 649 relevant records are accounted for.
+- Supplementary verdict reviews completed and their findings were incorporated.
+- Both working-tree and staged `klarch check` passed, including 13,033 references.
+- `git diff --cached --check` passed.
+
+The documents are staged on `plan-supported-harnesses`, based on `supported-harnesses`. I have held the plan commit for your checkpoint so its transcript can include your ruling, as the planning skill requires. Formal plan reviews follow that commit. No implementation has started.
+
+**I propose convergence on the complete plan, including D1–D4.** One approval covers the batch. Contest anything you would like changed.
+
+L64 user
+agreed on the 4 defaults and the current plan. send review

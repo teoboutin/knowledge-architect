@@ -17,6 +17,14 @@ An answer such as an agreement can survive without the proposal it answers. The 
 may then infer the proposal from its later work and mistake that work for what the owner
 agreed to.
 
+Investigate whether each supported harness lets a running session read its own earlier
+turns after compaction. Try the common transcript reader before introducing a second
+summary format. Recover the original request and amendments, open questions with the
+proposals and exact answers they refer to, decisions, findings still awaiting outcomes
+and the latest instructions governing the current activity. Distinguish an injected
+summary or a quoted earlier turn from a new instruction. Where the exchange cannot be
+recovered, make the gap explicit before relying on the inferred ruling.
+
 ### Why it matters
 
 A session that cannot recover the exchange may act on a ruling wider than the owner gave.

@@ -51,7 +51,21 @@ What ties them to this project now:
   breaks both includes;
 - the install lives in `check`, and its public API is the command's entry, `commands::install_agent_skills`, and what `create` calls of it, `shipped`, `install_into`, `Installed` and `IMPORT_LINE`.
 
-The owner has not designed the split. What it must decide includes: whether a consuming project
+`milestone@plans@executable-methodology` schedules dynamic guidance and project additions.
+Revisit public API support when another project needs to distribute its own bundle
+through its own binary. A project that invokes klarch to combine its sources with the
+pinned bundle depends on the authoring syntax, diagnostics and assembly behaviour.
+It needs no Rust build script or supported Rust API. Publishing the internal crate as a
+dependency does not by itself commit the project to that interface.
+
+Consider exposing the shared representation, scanning, assembly and renderers as a
+library that accepts an in-memory source tree and returns files with source locations.
+A consumer could reuse comments, fragments, extensions and multiple output formats while
+supplying its own content. Keep the option of using these passes without the checker's
+Git, ownership and repair policies. Evaluate a separate crate only if the distribution
+use case needs a different dependency or compatibility boundary.
+
+This issue retains the separate question of distribution by another binary. What it must decide includes: whether a consuming project
 calls the passes from its own `build.rs`, and how the prefix, the layout and the substitutions
 become parameters. Which crate holds the passes and the install, and that the checker keeps its
 check of the installed copies, are leads of the Component split, below.
