@@ -37,9 +37,8 @@ installs the workflow. Which harness's transcripts it reads is
 ### The transcript command reads Claude Code's transcripts, and no other harness's `##transcript-reads-claude-code-alone`
 
 The reader knows one harness's layout and fields, Claude Code's.
-`goal@serves-one-kind-of-project` asks every target project's agents to run
-under `claude`, and a second harness waits for a change of that ask, per
-`issue@check@configuration-for-several-agent-providers`.
+`milestone@plans@executable-methodology` schedules shared queries and a second reader under
+`goal@supported-agent-harnesses`.
 
 ### The lists a session reads from a project's transcripts, for the workflow's procedures and for a survey of past sessions, are verbs of `transcript`, computed from the transcripts `##transcript-query-verbs`
 

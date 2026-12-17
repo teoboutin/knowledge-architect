@@ -217,9 +217,8 @@ of the search is the session's in either case.
 
 The standing argument:
 
-- **Each case is a state of the `claude` harness**, which `goal@serves-one-kind-of-project` asks
-  every target project's agents to run under, and none is another harness, for which the goal asks
-  nothing built. A general-purpose subagent holds no `Workflow` tool, measured once in Claude Code
+- **Each current case is a state of the `claude` harness**. `milestone@plans@executable-methodology`
+  schedules the path without a saved workflow for Codex. A general-purpose subagent holds no `Workflow` tool, measured once in Claude Code
   2.1.321, so a search run inside an agent dispatches by hand; the probe that takes it again is one
   general-purpose agent asked to list its tools. Whether a run needs a permission rule is
   `issue@agent-skills@whether-a-saved-workflow-run-needs-a-permission-rule`. A session to which

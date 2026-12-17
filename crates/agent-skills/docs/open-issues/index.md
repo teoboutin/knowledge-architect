@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-120 entries
+122 entries
 
 | kind | title |
 | --- | --- |
@@ -44,6 +44,7 @@
 | design | [Drawing out the owner's intent lets argued design into a goal's wording](goal-setting-draws-design-into-the-goals.md) |
 | design | [Decisions argued from a second agent harness, which the scope goal now asks against](heads-argued-from-another-harness.md) |
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
+| design | [Which instructions can be shorter or delivered later without losing a rule?](instruction-economy-across-the-installed-suite.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
 | design | [No design head argues that an installed instruction prevails over one the configuration adds, nor that the installed text may rely on the harness's own mechanisms](no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness.md) |
 | design | [No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles](no-head-argues-where-the-rule-against-unneeded-structure-applies.md) |
@@ -54,6 +55,7 @@
 | design | [A session may need the transcript to recover what it told the owner before compaction](recovering-context-after-compaction.md) |
 | design | [A reversal's repair misses texts that restate or depend on the old decision, in several sessions](reversal-repairs-miss-texts-in-several-sessions.md) |
 | design | [Review briefs recur against the review skill's invariants](review-briefs-recur-against-the-review-invariants.md) |
+| design | [Which parts of the primer does a dispatched agent need at startup?](startup-instructions-by-role.md) |
 | design | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | design | [The design skill states its record search inside the loop's step 1, apart from the moment the search runs](the-design-skill-states-its-record-search-inside-its-grounding-step.md) |
 | design | [A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading](the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md) |

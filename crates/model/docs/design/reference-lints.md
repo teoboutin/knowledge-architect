@@ -118,7 +118,7 @@ section belongs to a skill or to an agent.
   no anchor may wear a kind's name, per `design@model@kind-names-refused-as-anchors`.
 - **`instructions` names the document's role**, not one harness's file name, so a move of the root
   instructions to another file name changes no reference, per
-  `issue@check@configuration-for-several-agent-providers`.
+  `milestone@plans@executable-methodology`.
 
 The nearest rival, an anchor the tool constructs for the agent configuration with three segments
 everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@every-target-project-can-adopt-it`:
