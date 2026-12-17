@@ -32,7 +32,7 @@ the rebuilds counted; on macOS, a loop of parallel `cargo klarch` calls.
 ### Why it matters
 
 The first costs a release build at each change of spelling; the second can fail a command that a session runs
-in parallel with another, which the installed workflow's dispatches do.
+in parallel with another.
 
 ### What would close it
 

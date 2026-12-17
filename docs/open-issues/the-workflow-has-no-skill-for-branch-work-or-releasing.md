@@ -1,7 +1,7 @@
 ---
 kind: todo
 ---
-# The installed set has no skill for work on a branch under a linear history, or for releasing
+# Check shared guidance for branch work under linear history and for releases
 
 ## Summary
 

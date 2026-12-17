@@ -5,11 +5,7 @@ kind: todo
 
 ## Summary
 
-This observation concerns the former installed suite. Recheck it against current guidance
-and its implementation. Historical identifiers below, including in quotations,
-use slashes between their parts.
-
-This repository releases its crates by a procedure of its own, skill / klarch-release with the
+This repository releases its crates by a procedure of its own, `path@agent-config@release.md` with the
 release workflow, and ships none of it. The owner reported intending to ship the generic parts of
 that procedure later, built on the changelog model, the bump check and `cargo-reader`, which the
 milestone on per-crate changelogs built. Nothing schedules that work yet.
@@ -32,7 +28,7 @@ What exists that such a procedure builds on:
   `design@check@changelog-bump-check`;
 - `cargo-reader`, which reads a `Cargo.toml` and the output of `cargo metadata`, per
   `design@knowledge-architect@cargo-reader-crate`;
-- this repository's own procedure, skill / klarch-release: the choice of the version, the changelog
+- this repository's own procedure, `path@agent-config@release.md`: the choice of the version, the changelog
   section, the checks of the shipped text, the package lists, the dry run, the review and the merge,
   the owner's word to publish, the tag and the publish, and a failed publish; and the release
   workflow, `path@knowledge-architect@.github/workflows/release.yml`.
@@ -40,9 +36,8 @@ What exists that such a procedure builds on:
 Which of these parts are generic, and what stays this repository's own, such as the checks of the
 shipped text, is not decided. Two bounds are known:
 
-- the changelog steps of such a procedure read the consumer interface each project records, per
-  design / agent-skills / consumer-interface-recorded-in-heads, to tell a change an intended consumer
-  meets from one none meets;
+- the changelog steps of such a procedure read the consumer interface each project records
+  to identify changes that affect intended consumers;
 - the versioning and publishing policy stays with each project, and the shipped procedure carries
   generic steps alone, per
   `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`.
@@ -60,5 +55,5 @@ drifting in this repository.
 ### What would close it
 
 A design discussion of the release procedure a consuming
-project gets, whose plan document says what of skill / klarch-release it generalises, and the work
+project gets, whose plan document says what of `path@agent-config@release.md` it generalises, and the work
 it plans built; or the owner's word that the procedure is not taken in.

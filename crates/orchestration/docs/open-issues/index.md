@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-11 entries
+12 entries
 
 | kind | title |
 | --- | --- |
@@ -9,6 +9,7 @@
 | design | [A record search misses what bears on a part of the work added after it ran](a-record-search-misses-what-is-added-after-it.md) |
 | design | [Who takes over when a worker discovers the need for another search?](a-record-search-owed-inside-an-agent-is-dispatched-by-hand.md) |
 | design | [Which review brief defects remain possible with generated assignments?](review-briefs-recur-against-the-review-invariants.md) |
+| design | [A full branch patch can exceed the context available to each reviewer](review-input-can-exceed-a-workers-context.md) |
 | observation | [Can an agent hand back a worktree while its descendants still use it?](a-dispatched-agent-can-hand-back-while-its-own-agents-run.md) |
 | todo | [Do transcript reviewers see all independent reports and dispositions?](a-review-run-by-a-workflow-keeps-no-report-in-the-transcript.md) |
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |

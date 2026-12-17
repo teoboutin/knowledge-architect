@@ -31,8 +31,8 @@
 | todo | [The documents do not yet render as one linked site](the-documents-do-not-render-as-a-site.md) |
 | todo | [The order in which the release publishes the crates is spelled by hand in the release workflow](the-publish-order-is-spelled-by-hand.md) |
 | todo | [The ranking of a lost capability above a migration's cost is to be drafted as a goal](the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal.md) |
-| todo | [The passes that build and bundle installable agent text are tied to this project's own skills, so no other project can reuse them](the-skill-bundling-passes-are-tied-to-this-project-s-skills.md) |
+| todo | [A project cannot reuse our bundling passes to ship its own skills through its binary](the-skill-bundling-passes-are-tied-to-this-project-s-skills.md) |
 | todo | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
 | todo | [The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches](the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes.md) |
-| todo | [The installed set has no skill for work on a branch under a linear history, or for releasing](the-workflow-has-no-skill-for-branch-work-or-releasing.md) |
+| todo | [Check shared guidance for branch work under linear history and for releases](the-workflow-has-no-skill-for-branch-work-or-releasing.md) |
 | todo | [This repository's own skills, agents and commands are not checked for a generic part to ship](this-repository-s-own-tools-are-not-checked-for-a-generic-part.md) |

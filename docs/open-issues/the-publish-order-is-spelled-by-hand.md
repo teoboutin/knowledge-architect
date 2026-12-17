@@ -14,15 +14,20 @@ someone notices.
 
 ### What
 
-The three sites:
+The workflow repeats the order in these places.
 
 - `path@knowledge-architect@.github/workflows/release.yml`, the `publish` job's step `publish`: a
-  shell `for` loop over the package name of every published crate, fourteen names, each crate before
+  shell `for` loop over the package name of every published crate, each crate before
   the crates that depend on it and `knowledge-architect` last, which publishes each crate and,
   inside the same loop, skips a version crates.io already holds;
 - the comment above that loop, which states which crates go first and which go before which;
 - the same file, the `verify` job's step "the tag is the version of every published crate": a
-  second `for` loop over the same fourteen names, in the same order.
+  second `for` loop over the same package names in the same order.
+
+The test `release_publishes_only_after_the_gates_on_the_three_systems` in
+`path@xtask@tests/workflows.rs` repeats both loops in the expected workflow.
+It detects an edit to either loop alone. Updating all copies together can still
+leave them inconsistent with the workspace dependency graph.
 
 `design@knowledge-architect@partial-publish-rerun` states the rule, each crate before the crates that
 depend on it, and points to the loop for the order, so it is no site.
@@ -32,11 +37,9 @@ repository: the release of 0.9.0, 2026-11-01, where the release skill's package 
 agent-skills' fragments directory and its dry-run step named two expected warnings where three
 appeared; the slice that created the `git` Component, 2026-11-02, where the procedure counted the
 crates; and the last two slices of the Component split, 2026-11-06 and 2026-11-07, where the list of
-what a new crate owes missed the release skill's paragraph on a failed publish. The release
-skill's own lists can be derived with no code: the exact pins by the grep its step 1 gives, and the
-published set as the changelog checks read it, every Component whose `Cargo.toml` Cargo would
-publish, per `design@model@changelog-crates-are-listed-or-published`. The workflow's two loops
-need a source the workflow runs, which is code, so they are this entry's.
+what a new crate owes missed the release skill's paragraph on a failed publish. The published set can be derived
+as the changelog checks read it, per `design@model@changelog-crates-are-listed-or-published`.
+The release workflow still needs a source of dependency order it can run.
 
 A further instance: the standing answer on work done by script or by hand of the retrospective
 workflow file 2026-12-01-knowledge-architect-release-0-11-0-klarch-workflow, whose session
@@ -45,7 +48,7 @@ compared the release workflow's hand-spelled list with `cargo metadata`, by scri
 
 Measured at the intake of 2026-11-07, with `cargo metadata --no-deps`: every normal dependency of
 each crate of the loops comes before it in their order, and every workspace package but `xtask` is
-in them, so no list is false today.
+in them. That measurement applies only to the workspace at intake.
 
 Constraints on a fix: `design@knowledge-architect@partial-publish-rerun` publishes each crate before
 the crates that depend on it and skips a version crates.io holds;
