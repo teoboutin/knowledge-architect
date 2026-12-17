@@ -707,6 +707,10 @@ command's or a command's such as `/compact`; a recognised top-level SDK prompt
 (`claude -p`) is `unattributed` even if it quotes such text. Other unplaced prompts
 are `dispatch` in a subagent file and `unlabelled` elsewhere.
 
+With `--json`, tool rows in `show` and `search` carry `tool_id` and
+`direction` (`call` or `result`). A result's `is_error` is null when
+the transcript gives no flag. A call alone leaves the outcome unknown.
+
 **The format is the harness's own, which it documents as internal and liable to change between
 versions.** The command never fails on what it does not know: its header names, before the rows,
 every line type and every value it does not recognise, with its count and its first file and line,

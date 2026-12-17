@@ -4,6 +4,13 @@
 #[path = "reader/claude.rs"]
 pub(crate) mod claude;
 
+/// Only a result can carry evidence of the outcome.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ToolEvent {
+    Call,
+    Result { is_error: Option<bool> },
+}
+
 /// The role the command gives a kept line, per `design@transcript@transcript-labels-in-code`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Label {
@@ -25,7 +32,7 @@ pub(crate) enum Label {
     /// `fork-context`.
     Injected(String),
     /// A tool call or its result, with the tool's name where it is known.
-    Tool(String),
+    Tool(String, ToolEvent),
     /// An identified input channel whose caller may be a person or automation.
     Unattributed,
     Unlabelled,
@@ -44,8 +51,8 @@ impl Label {
             Label::Agent => "agent".to_string(),
             Label::Dispatch => "dispatch".to_string(),
             Label::Injected(kind) => format!("injected {kind}"),
-            Label::Tool(name) if name.is_empty() => "tool".to_string(),
-            Label::Tool(name) => format!("tool {name}"),
+            Label::Tool(name, _) if name.is_empty() => "tool".to_string(),
+            Label::Tool(name, _) => format!("tool {name}"),
             Label::Unattributed => "unattributed".to_string(),
             Label::Unlabelled => "unlabelled".to_string(),
         }
@@ -63,7 +70,7 @@ impl Label {
             Label::Agent => "agent",
             Label::Dispatch => "dispatch",
             Label::Injected(_) => "injected",
-            Label::Tool(_) => "tool",
+            Label::Tool(..) => "tool",
             Label::Unattributed => "unattributed",
             Label::Unlabelled => "unlabelled",
         }

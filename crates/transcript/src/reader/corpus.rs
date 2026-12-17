@@ -261,7 +261,7 @@ impl Corpus {
                     // would read as a call the fork made.
                     if let Some(id) = meta_str("toolUseId") {
                         entries.retain(|e| {
-                            !(matches!(e.label, Label::Tool(_))
+                            !(matches!(e.label, Label::Tool(..))
                                 && e.tool_use_id.as_deref() == Some(id.as_str()))
                         });
                     }
@@ -286,7 +286,9 @@ impl Corpus {
                     continue;
                 }
                 for entry in &session.entries {
-                    if let (Label::Tool(_), Some(id)) = (&entry.label, &entry.tool_use_id) {
+                    if let (Label::Tool(_, ToolEvent::Call), Some(id)) =
+                        (&entry.label, &entry.tool_use_id)
+                    {
                         call_owner.insert(id.clone(), s);
                     }
                 }
@@ -316,7 +318,7 @@ impl Corpus {
                     match target {
                         Some(s) => {
                             for entry in &agent.entries {
-                                if let (Label::Tool(_), Some(id)) =
+                                if let (Label::Tool(_, ToolEvent::Call), Some(id)) =
                                     (&entry.label, &entry.tool_use_id)
                                 {
                                     call_owner.insert(id.clone(), s);
