@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-89 entries
+93 entries
 
 | kind | title |
 | --- | --- |
@@ -71,6 +71,7 @@
 | todo | [How does an audit find implicit duties to apply a whole standard?](a-pointer-that-applies-a-whole-standard-without-asking-to-read-it-whole-was-not-searched.md) |
 | todo | [A retrospective's version line names no harness and no version of it, which a finding on the harness's behaviour needs](a-retrospective-s-version-line-names-no-harness.md) |
 | todo | [Which gates must pass before dispatching reviewers?](a-review-is-sent-with-no-gate-required-to-pass.md) |
+| todo | [A session that its harness misinforms about the machine has no reason to open the local notes](a-session-misinformed-about-its-machine-is-not-sent-to-the-local-notes.md) |
 | todo | [A target project whose goal is judged in use collects no feedback from that use](a-target-project-collects-no-feedback-from-use.md) |
 | todo | [Which workflow rules still lack an argument?](agent-skills-heads-owing-an-argument-on-one-branch.md) |
 | todo | [A design-record audit could prune by the record gate before it reads wording](an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md) |
@@ -85,8 +86,11 @@
 | todo | [How should a session survey prior art?](no-installed-procedure-runs-a-survey-of-prior-art.md) |
 | todo | [When do projects need changes that additive guidance cannot express?](patching-an-installed-skill.md) |
 | todo | [The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate](reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md) |
+| todo | [Review guidance shows the scope of a checkpoint and none of a merge](review-guidance-shows-no-merge-scope.md) |
+| todo | [Watches and triggers that a merge review reported as stale or fired await a judgement](stale-watches-and-triggers-a-merge-review-found-await-judgement.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |
+| todo | [Design guidance describes the premortem without naming it, and other activities use the name](the-design-guidance-does-not-name-the-premortem-others-rely-on.md) |
 | todo | [The shape and the life of a retrospective intake's analysis, fixed on one branch](the-intake-analysis-s-sections-on-one-branch.md) |
 | todo | [The design skill's duty to bring back a material finding has no design head](the-material-finding-duty-has-no-head.md) |
 | todo | [The setup asks no question on the actions a project reserves to its owner, so a project states none until a session stops short](the-setup-asks-no-action-the-project-reserves-to-its-owner.md) |
