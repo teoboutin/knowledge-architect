@@ -27,7 +27,9 @@ impl Artifact {
         self.length
     }
 
-    pub(crate) fn of(bytes: &[u8]) -> Self {
+    /// Compute the address and byte count without publishing the content.
+    /// This does not imply the bytes exist in a store.
+    pub fn of(bytes: &[u8]) -> Self {
         const HEX: &[u8] = b"0123456789abcdef";
         let digest = Sha256::digest(bytes)
             .iter()

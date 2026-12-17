@@ -1,0 +1,511 @@
+//! Exercise real Git scopes, worker scratch and journal replay. The
+//! scripted client knows only the materials for its own assignment.
+use super::*;
+use crate::{ground::tests::repository, Execution};
+use knowledge_architect_agents::{Backend, Event, Target, WorkerRequest, WorkerResponse};
+use knowledge_architect_methodology::review::{Change, Moment};
+use knowledge_architect_work::{Answer, Authority, Store, Work};
+use std::{path::Path, sync::atomic::AtomicBool};
+
+fn commit(root: &Path, text: &str) {
+    std::fs::write(root.join("plan.md"), text).unwrap();
+    knowledge_architect_git::git(root)
+        .args(["add", "plan.md"])
+        .output()
+        .unwrap();
+    knowledge_architect_git::git(root)
+        .args([
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=.git/no-hooks",
+            "commit",
+            "-qm",
+            "message-marker",
+        ])
+        .output()
+        .unwrap();
+}
+
+fn transcript() -> Vec<(String, String)> {
+    vec![("discussion".into(), "transcript-marker".into())]
+}
+
+fn review(root: &Path, assembled: bool) -> ReviewScope {
+    let base = knowledge_architect_git::commit_of(root, "HEAD").unwrap();
+    commit(root, "patch-marker");
+    ReviewScope {
+        snapshot: snapshot::capture(root, Some(&base)).unwrap(),
+        task: "Review the proposal".into(),
+        standards: vec!["plan.md".into()],
+        subject: Subject::Review {
+            basis: Basis {
+                moment: if assembled {
+                    Moment::Merge
+                } else {
+                    Moment::Checkpoint
+                },
+                changes: if assembled {
+                    [Change::TranscriptAssembly].into()
+                } else {
+                    Default::default()
+                },
+                rationale: "Only a plan".into(),
+                boundaries: vec![],
+                additional: Default::default(),
+            },
+            grounding: vec![("proposal".into(), "grounding-marker".into())],
+            sessions: if assembled {
+                transcript()
+                    .into_iter()
+                    .map(|(n, v)| (n, Artifact::of(v.as_bytes())))
+                    .collect()
+            } else {
+                vec![]
+            },
+        },
+    }
+}
+
+fn begin(store: &Store, work: &Work, scope: &ReviewScope) -> Work {
+    Pass::begin(store, work, "fixture".into(), scope.clone()).unwrap()
+}
+
+fn answer(store: &Store, work: &Work) -> Work {
+    let mut pending = work.operations().iter().flat_map(|op| op.questions());
+    let (event, q) = pending.next().expect("pending judgement");
+    assert_eq!(q.required, Authority::Main);
+    assert!(pending.next().is_none());
+    store
+        .resume(
+            work,
+            event.attempt.clone(),
+            format!("answer-{}", work.revision()),
+            Answer {
+                question: event.id.clone(),
+                respondent: "main".into(),
+                authority: Authority::Main,
+                decision: "main-direction".into(),
+                source: store.put(b"checked").unwrap(),
+            },
+        )
+        .unwrap()
+        .0
+}
+
+#[derive(Default)]
+struct Workers {
+    calls: Vec<(String, String, String)>,
+    first_partial: bool,
+    gap: bool,
+}
+
+impl Backend for Workers {
+    fn target(&self, _: &str) -> Target {
+        Target {
+            harness: "fixture".into(),
+            model: None,
+        }
+    }
+    fn run(
+        &mut self,
+        req: &WorkerRequest,
+        _: &AtomicBool,
+        emit: &mut dyn FnMut(Event) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let mut files = vec![];
+        for i in 1.. {
+            let path = req.directory.join(format!("material-{i}.md"));
+            if !path.exists() {
+                break;
+            }
+            files.push(std::fs::read_to_string(path).unwrap());
+        }
+        let scope = &files[0];
+        let key = scope
+            .lines()
+            .next()
+            .unwrap()
+            .strip_prefix("Assignment key: ")
+            .unwrap();
+        let coverage = scope
+            .split_once("Subjects:\n")
+            .unwrap()
+            .1
+            .lines()
+            .map(|s| format!("- {s}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.calls
+            .push((req.role.clone(), req.attempt.clone(), files.join("\n")));
+        let reply = if self.first_partial && self.calls.len() == 1 {
+            WorkerResponse::Partial("partial-marker".into())
+        } else {
+            let gaps = if self.gap {
+                "- missing evidence"
+            } else {
+                "none"
+            };
+            let finding = if self.gap {
+                "- file | missing record | item"
+            } else {
+                "none"
+            };
+            WorkerResponse::Report(format!(
+                "{key}\n## Coverage\n{coverage}\n## Checks\npeer-marker {}\n## Outside\nchecked callers\n## Findings\n{finding}\n## Gaps\n{gaps}\n## End review",
+                req.role
+            ))
+        };
+        emit(Event::Started("local".into()))?;
+        emit(Event::Reply(reply))?;
+        emit(Event::Exited(Some(0)))
+    }
+}
+
+fn advance(
+    root: &Path,
+    store: &Store,
+    work: Work,
+    scope: &ReviewScope,
+    workers: &mut Workers,
+) -> ReviewResult {
+    let extra = match &scope.subject {
+        Subject::Review { sessions, .. } if !sessions.is_empty() => transcript(),
+        _ => vec![],
+    };
+    Pass::load(store, &work)
+        .unwrap()
+        .advance(
+            &mut Execution {
+                root,
+                store,
+                backend: workers,
+                cancel: &AtomicBool::new(false),
+            },
+            work,
+            &extra,
+            || Ok(scope.clone()),
+        )
+        .unwrap()
+}
+
+/// No worker gets a different transcript from the one selected at
+/// reservation. Mutation accepts an empty transcript list.
+#[test]
+fn changed_transcript() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, true);
+    let work = begin(&store, &work, &scope);
+    let pass = Pass::load(&store, &work).unwrap();
+    let mut workers = Workers::default();
+    let mut execution = Execution {
+        root,
+        store: &store,
+        backend: &mut workers,
+        cancel: &AtomicBool::new(false),
+    };
+    for extra in [vec![], vec![("discussion".into(), "different".into())]] {
+        assert!(pass
+            .advance(&mut execution, work.clone(), &extra, || Ok(scope.clone()))
+            .is_err());
+    }
+    assert!(workers.calls.is_empty());
+}
+
+/// Assembly and closing read transcript evidence on opposite sides of
+/// committed judgements. Cold and peer briefs cannot see privileged inputs.
+/// Mutation gives every worker the patch and commit messages.
+#[test]
+fn isolated_rounds() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, true);
+    let work = begin(&store, &work, &scope);
+    let mut workers = Workers::default();
+    let first = advance(root, &store, work, &scope, &mut workers);
+    assert!(!first.complete);
+    assert_eq!(workers.calls.len(), 1);
+    assert_eq!(workers.calls[0].0, "transcript-first");
+    assert!(workers.calls[0].2.contains("transcript-marker"));
+    let paused = advance(root, &store, first.work.clone(), &scope, &mut workers);
+    assert_eq!(paused.work, first.work);
+    assert_eq!(workers.calls.len(), 1);
+    let middle = advance(
+        root,
+        &store,
+        answer(&store, &first.work),
+        &scope,
+        &mut workers,
+    );
+    assert!(!middle.complete);
+    let peers = &workers.calls[1..];
+    assert!(peers.iter().any(|(name, _, _)| name == "cold-implementer"));
+    assert!(peers
+        .iter()
+        .any(|(name, _, _)| name == "design-conformance"));
+    for (name, _, data) in peers {
+        assert!(
+            !data.contains("peer-marker") && !data.contains("transcript-marker"),
+            "{name}"
+        );
+        assert_eq!(
+            data.contains("grounding-marker"),
+            name == "design-conformance"
+        );
+        assert_eq!(data.contains("message-marker"), name != "cold-implementer");
+        assert_eq!(data.contains("patch-marker"), name != "cold-implementer");
+    }
+    let closing = advance(
+        root,
+        &store,
+        answer(&store, &middle.work),
+        &scope,
+        &mut workers,
+    );
+    assert!(!closing.complete);
+    let (name, _, data) = workers.calls.last().unwrap();
+    assert_eq!(name, "transcript-last");
+    assert!(data.contains("transcript-marker") && data.contains("peer-marker cold-implementer"));
+    let done = advance(
+        root,
+        &store,
+        answer(&store, &closing.work),
+        &scope,
+        &mut workers,
+    );
+    assert!(done.complete);
+    assert_eq!(
+        workers
+            .calls
+            .iter()
+            .map(|c| c.0.clone())
+            .collect::<Vec<_>>(),
+        scope.assignments().unwrap()
+    );
+}
+
+/// A partial answer awaits a ruling and a separate worker attempt.
+/// A later edit invalidates even a pass with every required report.
+/// Mutations hand off the respondent instead of the decision and
+/// compare only the task text when rechecking the scope.
+#[test]
+fn partial_then_changed() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, false);
+    let mut workers = Workers {
+        first_partial: true,
+        ..Default::default()
+    };
+    let pending = advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    assert!(!pending.complete);
+    assert!(pending.work.assessment().unwrap().evidence.is_empty());
+    let retry = advance(
+        root,
+        &store,
+        answer(&store, &pending.work),
+        &scope,
+        &mut workers,
+    );
+    assert_eq!(workers.calls.len(), 2);
+    assert_ne!(workers.calls[0].1, workers.calls[1].1);
+    assert!(workers.calls[1].2.contains("partial-marker"));
+    assert!(workers.calls[1].2.contains("main-direction"));
+    let done = advance(
+        root,
+        &store,
+        answer(&store, &retry.work),
+        &scope,
+        &mut workers,
+    );
+    assert!(done.complete);
+    let pass = Pass::load(&store, &done.work).unwrap();
+    commit(root, "repaired");
+    let mut changed = scope.clone();
+    changed.snapshot =
+        snapshot::capture(root, Some(&scope.snapshot.range.as_ref().unwrap().base)).unwrap();
+    assert!(pass.recheck(&store, &done.work, &changed).is_err());
+    let stale = store.inspect(done.work.id()).unwrap().unwrap();
+    assert!(pass.recheck(&store, &stale, &scope).is_err());
+    let history = stale.assessment().unwrap();
+    assert_eq!(history.evidence.len(), 1);
+    assert!(history.evidence[0].invalidated_by.is_some());
+}
+
+/// An audit covers an unchanged inventory and cannot consume a review
+/// range. Mutation lets a review reuse completed audit Work once
+/// all questions have answers.
+#[test]
+fn unchanged_audit() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let mut scope = review(root, false);
+    let change = scope.clone();
+    scope.subject = Subject::Audit {
+        axis: AuditAxis::Tripwire,
+        local: vec![],
+        inventory: vec![("watch".into(), "plan.md".into())],
+        exclusions: Default::default(),
+        history: vec![],
+    };
+    assert!(scope.assignments().is_err());
+    scope.snapshot = snapshot::capture(root, None).unwrap();
+    let mut workers = Workers::default();
+    let pending = advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    assert_eq!(workers.calls.len(), scope.assignments().unwrap().len());
+    assert!(!pending.complete);
+    let done = advance(
+        root,
+        &store,
+        answer(&store, &pending.work),
+        &scope,
+        &mut workers,
+    );
+    assert!(done.complete);
+    assert!(Pass::begin(&store, &done.work, "fixture".into(), change.clone()).is_err());
+    scope.subject = change.subject;
+    assert!(scope.assignments().is_err());
+}
+
+/// A gap is a judgement point. No verification receipt exists until
+/// a further assessment actually covers the subject. Mutation accepts
+/// a report with one outstanding gap.
+#[test]
+fn gap_needs_evidence() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, false);
+    let mut workers = Workers {
+        gap: true,
+        ..Default::default()
+    };
+    let gap = advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    assert!(!gap.complete);
+    assert!(gap.work.assessment().unwrap().evidence.is_empty());
+    workers.gap = false;
+    let retry = advance(
+        root,
+        &store,
+        answer(&store, &gap.work),
+        &scope,
+        &mut workers,
+    );
+    assert_eq!(workers.calls.len(), 2);
+    assert!(!retry.complete);
+    assert_eq!(retry.work.assessment().unwrap().evidence.len(), 1);
+}
+
+/// Identical partial reports still need separate rulings. Keep the
+/// concern through retry. Mutation always reuses the first ruling.
+#[test]
+fn repeated_gap() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, false);
+    let mut workers = Workers {
+        gap: true,
+        ..Default::default()
+    };
+    let gap = advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    let again = advance(
+        root,
+        &store,
+        answer(&store, &gap.work),
+        &scope,
+        &mut workers,
+    );
+    assert_eq!(workers.calls.len(), 2);
+    assert_eq!(again.work.assessment().unwrap().obligations.len(), 1);
+    assert_eq!(
+        again
+            .work
+            .operations()
+            .iter()
+            .flat_map(|op| op.questions())
+            .count(),
+        1
+    );
+}
+
+/// Two identical coverage rows cannot hide a missing subject. A report
+/// with an unrelated key cannot count. Mutation checks only for too few
+/// rows before comparing the sets of subjects.
+#[test]
+fn exact_coverage() {
+    let step = Step {
+        id: "review".into(),
+        brief: "check".into(),
+        access: Some(Access::Change),
+        subjects: vec!["first".into(), "second".into()],
+        requires: vec![],
+    };
+    let raw = "key\n## Coverage\n- first\n- second\n## Checks\nread\n## Outside\nchecked\n## Findings\nnone\n## Gaps\nnone\n## End review";
+    assert!(report::check(&step, "key", raw).is_ok());
+    assert!(report::check(&step, "foreign", raw).is_err());
+    for text in [
+        raw.replace("second", "first"),
+        raw.replace("- second\n", ""),
+        raw.replace("- second", "- second\n- second"),
+        format!("{raw}\n{raw}"),
+    ] {
+        assert!(report::check(&step, "key", &text).is_err());
+    }
+}
+
+/// A removed watch goes to a separate reader with both the ruling and
+/// the committed change. Mutation omits deletions from the assignment.
+#[test]
+fn application_evidence() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let mut scope = review(root, false);
+    scope.subject = Subject::Application {
+        axis: AuditAxis::Tripwire,
+        changed: vec![],
+        deleted: vec!["old-watch".into()],
+        history: vec![("ruling".into(), "decision-marker".into())],
+    };
+    let mut workers = Workers::default();
+    let result = advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    assert!(!result.complete);
+    assert_eq!(workers.calls.len(), 1);
+    let inputs = &workers.calls[0].2;
+    assert!(inputs.contains("Subjects:\nold-watch"));
+    assert!(inputs.contains("decision-marker"));
+    assert!(inputs.contains("diff --git"));
+}

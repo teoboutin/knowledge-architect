@@ -1,5 +1,8 @@
 //! Project orientation and the first recoverable activity.
+mod verify;
 mod workers;
+pub use verify::VerificationArgs;
+mod resolve;
 use super::{subject_id, workflow::Page, Manifest};
 use clap::Args;
 use knowledge_architect_git as git;
@@ -9,6 +12,7 @@ use knowledge_architect_methodology::{
 use knowledge_architect_orchestration as engine;
 use knowledge_architect_query::SearchRequest;
 use knowledge_architect_work::{Answer, Authority, Context, Observation, Store, Work, WorkId};
+pub use resolve::ResolveArgs;
 use serde::{Deserialize, Serialize};
 use std::{
     path::{Path, PathBuf},
@@ -358,6 +362,32 @@ impl ResumeArgs {
             _ => Err("give the question, decision and respondent together".into()),
         }
     }
+    fn answer(&self, store: &Store, mut work: Work) -> Result<Work, String> {
+        if let (Some(q), Some(decision), Some(respondent)) =
+            (&self.question, &self.decision, &self.respondent)
+        {
+            let ticket = work
+                .operations()
+                .iter()
+                .flat_map(|op| op.events())
+                .find(|e| e.id == *q && matches!(e.observation, Observation::Question(_)))
+                .ok_or("unknown question for this Work")?
+                .attempt
+                .clone();
+            let answer = Answer {
+                question: q.clone(),
+                decision: decision.clone(),
+                respondent: respondent.clone(),
+                authority: Authority::Main,
+                source: store.put(json(self)?.as_bytes())?,
+            };
+            work = store
+                .resume(&work, ticket, format!("answer-{q}"), answer)?
+                .0;
+        }
+        Ok(work)
+    }
+
     fn revised(&self, original: &GroundArgs) -> Result<GroundArgs, String> {
         let mut next = original.clone();
         for seed in &self.drop_seeds {
@@ -380,6 +410,10 @@ impl ResumeArgs {
         let existing = Store::existing(root)?.ok_or("no Work recorded")?;
         let mut work = find(&existing, &self.id)?;
         *loaded = Some(work.id().clone());
+        if engine::review::Pass::applies(&work) {
+            drop(existing);
+            return verify::resume(&self, manifest, checker, work);
+        }
         let selection = engine::Selection::load(&existing, &work)?;
         let saved: Saved =
             serde_json::from_str(&selection.parameters).map_err(|e| e.to_string())?;
@@ -416,28 +450,7 @@ impl ResumeArgs {
         } else {
             None
         };
-        if let (Some(q), Some(decision), Some(respondent)) =
-            (&self.question, &self.decision, &self.respondent)
-        {
-            let ticket = work
-                .operations()
-                .iter()
-                .flat_map(|op| op.events())
-                .find(|e| e.id == *q && matches!(e.observation, Observation::Question(_)))
-                .ok_or("unknown question for this Work")?
-                .attempt
-                .clone();
-            let answer = Answer {
-                question: q.clone(),
-                decision: decision.clone(),
-                respondent: respondent.clone(),
-                authority: Authority::Main,
-                source: store.put(json(&self)?.as_bytes())?,
-            };
-            work = store
-                .resume(&work, ticket, format!("answer-{q}"), answer)?
-                .0;
-        }
+        work = self.answer(&store, work)?;
         setup.advance(
             (root, workers),
             &store,

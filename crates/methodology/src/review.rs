@@ -213,7 +213,7 @@ impl Basis {
             }
             add(&format!("additional-{name}"), Access::Change, brief);
         }
-        if merge || (transcripts && !has(TranscriptAssembly)) {
+        if transcripts {
             jobs.push(Axis {
                 name: "transcript-last".into(),
                 round: Round::Last,
@@ -255,6 +255,14 @@ fn assembled_merge() {
     );
     assert_eq!(jobs[0].round, Round::First);
     assert_eq!(jobs[5].access, Access::Cold);
+    let planning = Basis {
+        moment: Moment::Planning,
+        ..basis
+    };
+    assert_eq!(
+        planning.axes(true).unwrap().last().unwrap().round,
+        Round::Last
+    );
     assert_eq!(jobs.last().unwrap().round, Round::Last);
 }
 

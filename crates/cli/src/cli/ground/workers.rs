@@ -50,6 +50,29 @@ impl<'a> Workers<'a> {
         let (Some(worker), Some(reviewer)) = (&args.worker, &args.seed_worker) else {
             return Err("this search predates pinned worker choices. Inspect the existing evidence before starting a new search".into());
         };
+        Self::clients(manifest, worker, &args.model, reviewer, &args.seed_model)
+    }
+
+    pub(super) fn single(
+        manifest: &'a Manifest,
+        provider: &str,
+        model: &Option<String>,
+        starting: bool,
+    ) -> Result<Self, String> {
+        let clients = Self::clients(manifest, provider, model, provider, model)?;
+        if starting {
+            clients.enabled("verification", manifest)?;
+        }
+        Ok(clients)
+    }
+
+    fn clients(
+        manifest: &'a Manifest,
+        worker: &str,
+        model: &Option<String>,
+        reviewer: &str,
+        seed_model: &Option<String>,
+    ) -> Result<Self, String> {
         let client = |harness: &str, model: &Option<String>| -> Result<Box<dyn Backend>, String> {
             if model
                 .as_ref()
@@ -73,8 +96,8 @@ impl<'a> Workers<'a> {
         };
         Ok(Self {
             manifest,
-            seed: client(reviewer, &args.seed_model)?,
-            search: client(worker, &args.model)?,
+            seed: client(reviewer, seed_model)?,
+            search: client(worker, model)?,
         })
     }
 }

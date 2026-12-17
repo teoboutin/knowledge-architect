@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: preview and run independent `review` and `audit` passes, then
+  `resolve` findings and resume from the CLI or MCP.
 - Migration, minor: a project binary offering MCP hands `Command::Mcp` to `cli::mcp`
   with its build inventory and extensions before locating the project. Keep extension
   output off stdout and resolve configuration anew on each request.

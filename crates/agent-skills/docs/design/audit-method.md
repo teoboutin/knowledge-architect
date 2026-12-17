@@ -255,7 +255,20 @@ that several repairs made to one paragraph, six times, three in each, by their r
 file records. A workflow would make those merges against a tree that may have moved since the run
 read it. Two applications are the evidence, so the decision is held loosely.
 
-### An audit axis's steps live in a saved workflow of its own, their one home for any harness, and its section of the skill keeps what the session needs to verify the run's report `##audit-axis-runs-a-workflow`
+### One operation owns the steps of one audit axis `##audit-axis-runs-a-workflow`
+
+Use the independent assignments and explicit judgements of
+`design@orchestration@audit-scope` in the executable workflow. A single
+Rust plan supplies order, coverage obligations and evidence dependencies
+to both interfaces. This meets `goal@supported-agent-harnesses` even
+where the harness has no workflow runner. One shared operation also
+lets the session recover from an interruption without trusting a
+reconstructed list of completed steps. The session still verifies
+each outcome and brings the owner the decisions owed.
+
+The installed suite remains the comparison baseline during
+`milestone@plans@executable-methodology`. The following dispatch rules
+apply to that suite until cutover.
 
 An axis's saved workflow holds its dispatch, the prompts of its steps and their order, and covers
 that axis alone. It ships in the installer's namespace, and the harness runs it by the name its
@@ -291,18 +304,6 @@ that owns the moment". That the checker reads markdown and no JavaScript bears o
 the script cites none. A file per axis stays available for reading guidance that is not a step.
 The rival of one workflow auditing every axis at once lost: it audits all axes of the project at
 once and produces a single report, which is too large a scope.
-
-`goal@supported-agent-harnesses` requires a way to audit without the Workflow tool.
-`milestone@plans@executable-methodology` schedules that path under
-`issue@agent-skills@heads-argued-from-another-harness`.
-A saved workflow is a mechanism of Claude Code alone: it
-is particular to no target project, which `goal@every-target-project-can-adopt-it`
-excludes, and it is no instruction from outside what knowledge-architect provides and what the
-project adds, which `goal@agents-get-a-complete-workflow` excludes. The owner reported, a
-judgement of expected use, that the owner personally uses only Claude Code and does not really
-expect anyone else to start using the workflow, beyond the owner's own use in more projects than
-thaum. The cost of shipping them: each saved workflow is listed in every session of
-every project that installs the workflow, one that never audits included.
 
 The designs this decision did not keep: `rejected@agent-skills@manual-fallback-file-per-axis` and
 `rejected@agent-skills@workflow-script-inline-in-skill`.

@@ -1,7 +1,8 @@
 //! Rebuild inspection from the journal, including concerns absent from a
 //! subject file. A source lookup never treats a digest as a file name.
+use crate::review::{Pass, Subject, PASS};
 use knowledge_architect_methodology::Document;
-use knowledge_architect_work::{Artifact, Observation, Record, Status, Store, Work};
+use knowledge_architect_work::{Artifact, Assessment, Observation, Record, Status, Store, Work};
 use serde::Serialize;
 use std::collections::BTreeSet;
 
@@ -112,10 +113,25 @@ pub fn inspect(
             ));
         }
     }
+    let pass = Pass::applies(work);
+    let verification = if pass {
+        Some(verification_status(
+            store,
+            work,
+            &assessment,
+            &mut units,
+            open,
+            pending,
+        )?)
+    } else {
+        None
+    };
     for evidence in assessment.evidence {
         let v = evidence.verification;
         let status = if let Some(change) = evidence.invalidated_by {
             format!("Stale after {}", json(change)?)
+        } else if pass {
+            "Historical scoped coverage".into()
         } else {
             "Checked".into()
         };
@@ -130,7 +146,9 @@ pub fn inspect(
         .operations()
         .iter()
         .any(|op| op.scope() == "ground/selection/v1");
-    let status = if !projections.is_empty() {
+    let status = if let Some(summary) = verification.as_deref() {
+        summary
+    } else if !projections.is_empty() {
         "Partition checks complete for saved inputs. Read closing sections via the verification source and judge implications."
     } else if grounding {
         "Grounding incomplete. Inspect questions and launch evidence before resuming."
@@ -250,6 +268,133 @@ pub fn inspect(
     })
 }
 
+// Inspection replays only the saved scope. A worker can have reported just
+// before publication stopped, so count checks against the parent graph.
+fn verification_status(
+    store: &Store,
+    work: &Work,
+    assessment: &Assessment<'_>,
+    units: &mut Vec<String>,
+    open: usize,
+    pending: usize,
+) -> Result<String, String> {
+    let Some(op) = work
+        .operations()
+        .iter()
+        .find(|op| op.scope() == PASS && !op.cancelled())
+    else {
+        return Ok(
+            "Cancelled verification. Inspect historical evidence before starting a new pass."
+                .into(),
+        );
+    };
+    let input = &op
+        .actions()
+        .next()
+        .ok_or("missing verification actions")?
+        .0
+        .input;
+    let stale = work
+        .records()
+        .any(|(_, r)| matches!(r, Record::Change { input: changed, .. } if changed == input))
+        || assessment
+            .evidence
+            .iter()
+            .any(|e| e.request == input && e.invalidated_by.is_some());
+    let mut summary = if stale {
+        "Stale verification scope. Inspect prior evidence and repeat against new inputs."
+    } else {
+        "Historical scope only. Current validity has not been checked."
+    }
+    .to_owned();
+    if open > 0 {
+        summary.push_str(" Inspect findings and resolve open concerns with evidence.");
+    }
+    let pass = match Pass::load(store, work) {
+        Ok(pass) => pass,
+        Err(reason) => {
+            units.push(format!(
+                "Unavailable verification graph {}\n{reason}",
+                input.digest()
+            ));
+            summary.push_str(
+                " Incomplete verification. Inspect the saved scope before starting a new pass.",
+            );
+            return Ok(summary);
+        }
+    };
+    let scope = pass.scope();
+    let subject = match &scope.subject {
+        Subject::Application {
+            axis,
+            changed,
+            deleted,
+            ..
+        } => format!(
+            "{axis:?} application check of {} changes and {} removals",
+            changed.len(),
+            deleted.len()
+        ),
+        Subject::Audit {
+            axis,
+            inventory,
+            exclusions,
+            ..
+        } => format!(
+            "{axis:?} audit of {} entries, exclusions {}",
+            inventory.len(),
+            json(exclusions)?
+        ),
+        Subject::Review { .. } => format!(
+            "Change review from {}",
+            scope
+                .snapshot
+                .range
+                .as_ref()
+                .ok_or("missing baseline")?
+                .base
+        ),
+    };
+    units.push(format!(
+        "{subject} at {}\nScope {}",
+        scope.snapshot.head,
+        input.digest()
+    ));
+    let mut missing = 0;
+    for ((_, ticket, status), (id, worker)) in op.actions().zip(pass.steps()) {
+        let recorded = matches!(status, Status::Reported(_))
+            && (!worker
+                || assessment.evidence.iter().any(|e| {
+                    Some(&e.verification.attempt) == ticket
+                        && e.verification.coverage == format!("{} {id}", input.digest())
+                }));
+        if !recorded {
+            missing += 1;
+            let role = if worker { "check" } else { "judgement" };
+            units.push(format!("Incomplete {role} {id} ({})", json(status)?));
+        }
+    }
+    if missing > 0 {
+        summary.push_str(&format!(
+            " Incomplete verification ({missing} missing checks or judgements)."
+        ));
+    } else {
+        summary.push_str(" All required checks and judgements recorded for the saved scope.");
+    }
+    if !stale {
+        if pending > 0 {
+            summary.push_str(" Inspect unanswered questions and resume with the required rulings.");
+        } else if missing > 0 {
+            summary.push_str(" Inspect launch receipts before using resume.");
+        } else {
+            summary.push_str(
+                " Inspect coverage and use resume to recheck inputs before relying on it.",
+            );
+        }
+    }
+    Ok(summary)
+}
+
 fn origin(record: &Record) -> &Artifact {
     match record {
         Record::Verify(v) => &v.source,
@@ -260,3 +405,93 @@ fn origin(record: &Record) -> &Artifact {
 
 #[cfg(test)]
 mod tests;
+
+/// Interrupted publication must remain visible even after every report
+/// arrived. Mutation probe counts a report without a verification record.
+#[test]
+fn historical_pass() {
+    use crate::ground::tests::{deliver, repository};
+    use crate::review::{audit::AuditAxis, snapshot::Snapshot, ReviewScope};
+    use knowledge_architect_work::Verification;
+    let (_dir, store, work) = repository();
+    let scope = ReviewScope {
+        snapshot: Snapshot {
+            head: "pinned".into(),
+            range: None,
+            files: vec!["rules.md".into()],
+        },
+        standards: vec!["rules.md".into()],
+        task: "inspect".into(),
+        subject: Subject::Audit {
+            local: vec![],
+            axis: AuditAxis::Tripwire,
+            inventory: vec![
+                ("item".into(), "watch.md".into()),
+                ("excluded".into(), "other.md".into()),
+            ],
+            exclusions: [("excluded".into(), "previously judged".into())].into(),
+            history: vec![],
+        },
+    };
+    let mut work = Pass::begin(&store, &work, String::new(), scope).unwrap();
+    let op = work.operations()[0].id().clone();
+    let pass = Pass::load(&store, &work).unwrap();
+    let mut last = None;
+    for (index, (id, worker)) in pass.steps().enumerate() {
+        work = deliver(&store, &work, &op, index, "evidence");
+        if worker {
+            let (action, ticket, _) = work.operations()[0].actions().nth(index).unwrap();
+            let report = store.put(b"evidence").unwrap();
+            let record = Record::Verify(Verification {
+                attempt: ticket.unwrap().clone(),
+                source: report.clone(),
+                report,
+                coverage: format!("{} {id}", action.input.digest()),
+                dependencies: vec![],
+                findings: vec![],
+            });
+            if let Some(previous) = last.replace(record) {
+                work = store.record(&work, previous).unwrap();
+            }
+        }
+    }
+    let view = inspect(&store, &work, None, None).unwrap();
+    assert!(view.summary.contains("Incomplete verification (1 missing"));
+    assert!(view
+        .units
+        .iter()
+        .any(|u| u.contains("previously judged") && u.contains("pinned")));
+    let work = store.record(&work, last.unwrap()).unwrap();
+    let view = inspect(&store, &work, None, None).unwrap();
+    assert!(view
+        .summary
+        .contains("All required checks and judgements recorded for the saved scope"));
+    assert!(view
+        .summary
+        .contains("Current validity has not been checked"));
+    assert!(view
+        .units
+        .iter()
+        .any(|u| u.contains("Historical scoped coverage")));
+    let input = work.operations()[0]
+        .actions()
+        .next()
+        .unwrap()
+        .0
+        .input
+        .clone();
+    let changed = store
+        .record(
+            &work,
+            Record::Change {
+                input,
+                reason: "moved".into(),
+                source: store.put(b"moved").unwrap(),
+            },
+        )
+        .unwrap();
+    let view = inspect(&store, &changed, None, None).unwrap();
+    assert!(view.summary.contains("Stale verification scope"));
+    assert!(view.summary.contains("resolve open concerns"));
+    assert!(!view.summary.contains("use resume"));
+}

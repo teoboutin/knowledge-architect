@@ -56,6 +56,7 @@ use knowledge_architect_model as model;
 use model::{Manifest, Model};
 
 mod anchors;
+mod audit;
 mod changelog;
 mod graph;
 mod id;
@@ -66,6 +67,7 @@ mod show;
 mod worklist;
 
 pub use anchors::anchors;
+pub use audit::audit_inventory;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};
 pub use id::id;
 pub use rows::{issues, tripwires, IssuesFilter, TripwiresFilter};

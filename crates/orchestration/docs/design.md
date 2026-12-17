@@ -192,3 +192,51 @@ tripwires. An application check alone gives no new full-corpus assessment.
 **Relies on:**
 
 - `design@agent-skills@audit-method`
+
+### Preserve the difference between a report and a judgement `##verification-pass`
+
+Apply the separate coverage requirements of
+`design@orchestration@review-scope` and `design@orchestration@audit-scope`.
+A pass records one read per required assessment or main ruling. Rebuild
+the assignments from the saved evidence before continuing. Compare the
+commit, baseline, standards, selected subjects and supplied evidence
+before launch and publication. Losing the ability to reproduce a scope
+invalidates its coverage. Keep the original reports and every concern.
+Check a repair in a new pass. Reusing an apparently unaffected report
+would require knowing that the repair changed none of its premises,
+including those the reader found outside the assignment.
+
+Give each dispatch a separate recoverable launch under
+`design@orchestration@worker-invocation`. Before another allocation look
+for leases bearing its name. An interrupted take may have no process
+receipt. Report all matches and leave the checkouts and scratch for
+investigation. A matching name proves neither ownership of every file
+nor termination of a process. Main checks the work, consults other
+agents where useful and asks the owner before irreversible decisions.
+Replaying an interrupted read is safe using its existing attempt.
+The launch still needs independent evidence before repetition.
+
+Require the scope and assignment key, exact coverage, inward checks,
+outside investigation, findings and explicit gaps. Retry a formatting
+failure once with the report and diagnostic. A partial reply, question
+or missing evidence needs a main ruling before a new worker. Bound the
+whole assignment to three attempts. Keep findings in a parsed report
+with gaps even when the next reader finds none. Two identical replies
+owe two distinct rulings. The question and original report stay available
+for checking malformed replies and omissions.
+
+At each judgement read the reports and decide every finding on evidence,
+grouping by repair where appropriate. A decision needs explicit subjects,
+respondent, grounds and a source. Reopening retains earlier dispositions.
+An answered question cannot settle another obligation. Closing readers
+receive the prior reports and dispositions alongside the selected
+transcripts. Treat a captured endpoint as a coverage limit. Inspect
+later actions and sessions before claiming the whole exchange was read.
+No count of structurally complete reports establishes that a reader
+looked far enough or that the owner authorized an action.
+
+**Relies on:**
+
+- `design@orchestration@worker-invocation`
+- `design@orchestration@review-scope`
+- `design@orchestration@audit-scope`

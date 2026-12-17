@@ -43,3 +43,12 @@ backend returns normally. Read the report, question or failure source for
 the process identity, session, cache observations, reply and exit status
 where available. Replay checks the attempt and delivery again before
 returning report text for verification, per `design@agents@worker-response`.
+
+## Independent verification
+
+Build a `ReviewScope` from the pinned snapshot and one `Subject` in
+`path@orchestration@src/review.rs`. Preview its assignments before
+calling `Pass::begin`. Reopen the saved pass with `Pass::load`. Give
+`Pass::advance` a fresh capture function and the exact scratch inputs.
+Read the returned Work, questions and warnings. Resolve the findings
+and recheck after repairs per `design@orchestration@verification-pass`.

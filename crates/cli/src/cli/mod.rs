@@ -30,7 +30,9 @@ mod generated_files;
 mod ground;
 mod stdio;
 mod workflow;
-pub use ground::{GroundArgs, GuidanceArgs, InspectArgs, OrientArgs, ResumeArgs};
+pub use ground::{
+    GroundArgs, GuidanceArgs, InspectArgs, OrientArgs, ResolveArgs, ResumeArgs, VerificationArgs,
+};
 pub use workflow::mcp;
 use workflow::Request;
 mod history;
@@ -78,6 +80,12 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
+    /// Review a committed change using the scope file.
+    Review(VerificationArgs),
+    /// Audit an existing surface independently of a change.
+    Audit(VerificationArgs),
+    /// Record a main-session disposition for one or more concerns.
+    Resolve(ResolveArgs),
     /// Serve workflow tools to an MCP client over stdin and stdout.
     Mcp,
     /// Read grounding guidance before starting a search.
@@ -584,6 +592,8 @@ pub fn run(
         Command::Mcp => {
             return Err("the binary must hand mcp to cli::mcp with its build inventory".into())
         }
+        Command::Review(a) | Command::Audit(a) => a.validate()?,
+        Command::Resolve(a) => a.validate()?,
         Command::Guidance(a) => a.validate()?,
         Command::Orient(a) => a.validate()?,
         Command::Inspect(a) => a.validate()?,
@@ -615,6 +625,9 @@ pub fn run(
     let manifest = &configured;
     match command {
         Command::Mcp => unreachable!("checked above"),
+        Command::Review(a) => Request::Review(a).cli(manifest, checker),
+        Command::Audit(a) => Request::Audit(a).cli(manifest, checker),
+        Command::Resolve(a) => Request::Resolve(a).cli(manifest, checker),
         Command::Orient(a) => Request::Orient(a).cli(manifest, checker),
         Command::Guidance(a) => Request::Guidance(a).cli(manifest, checker),
         Command::Inspect(a) => Request::Inspect(a).cli(manifest, checker),

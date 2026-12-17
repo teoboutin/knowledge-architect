@@ -118,6 +118,31 @@ tripwire guards a decision: a `rejected` entry records a design not kept, which 
 a tripwire that names one names the candidate its response would reopen, not what it guards. The
 rival, counting it like a declared register's entry, would list a design not kept as guarded.
 
+### Start a record audit from a complete inventory `##audit-inventory`
+
+An assignment list can silently lose a decision if a malformed heading never entered the entity
+table. So `audit_inventory` in `path@query@src/audit.rs` requires a complete working tree model
+through phase 3, as a writer does per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
+It runs no checks. It returns each subject's reference and
+checkout-relative reading location before the caller applies any exclusions.
+
+The design-record pass follows component declaration order and reads design, principles and
+rejected entries wherever each register has a home. Within a register the first README link to
+each file sets its place, then entries follow line order. An unlinked file still contributes its
+entries after the linked files in path order. Using the links alone would hide just the entries
+a reader might miss.
+
+The tripwire pass uses the same rows and anchor then id order as `klarch tripwires`,
+including the rule in `design@query@tripwire-guards-no-rejected-entry`. A worker
+needs both the tripwire and the decisions it guards to judge whether it still serves them. The
+inventory supplies the guarded references with locations and marks missing or unresolved guards
+explicitly. Dropping such rows would hide candidates for retirement.
+
+**Relies on:**
+
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `design@query@tripwire-guards-no-rejected-entry`
+
 ## The record search
 
 ### The record `klarch worklist` selects from is every entry of every register but the plan registers, and its edges are the references written inside an entry `##record-is-every-register-entry`

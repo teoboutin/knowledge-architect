@@ -196,6 +196,26 @@ fn size_of(dir: &Path) -> u64 {
         .sum()
 }
 
+/// Find all active pool leases for an exact worker name, including a
+/// checkout allocated before the worker could report its process id.
+/// A match alone supplies no authority to release or reuse the slot.
+///
+/// # Errors
+///
+/// The registry or a lease cannot be read.
+pub fn worker_leases(root: &Path, worker: &str) -> Result<Vec<(String, u32)>, String> {
+    let pool = Pool::open(root)?;
+    let mut found = Vec::new();
+    for slot in pool.slots()? {
+        if let Some(Lease::Pool(holder)) = pool.lease(slot)? {
+            if holder.agent == worker {
+                found.push((holder.take, slot));
+            }
+        }
+    }
+    Ok(found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
