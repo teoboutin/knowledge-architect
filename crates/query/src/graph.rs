@@ -29,6 +29,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::Arc;
 
 use crate::model::declared::{
     Registers, Shape, GOAL_REGISTER, ISSUE_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER,
@@ -86,7 +87,7 @@ impl Role {
 /// One entry of the record.
 #[derive(Clone, Debug)]
 pub(crate) struct Entry {
-    pub key: EntryKey,
+    pub kind: Kind,
     pub role: Role,
     pub record: Record,
     /// The text a searcher is given of the entry: its body, an issue's up to its supplement with
@@ -101,11 +102,38 @@ pub(crate) struct Entry {
     pub constrains: Vec<String>,
 }
 
+/// The same borrowed key for a definition and a reference. A record supplies its
+/// own anchor and id so an index cannot carry a second, conflicting copy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Key<'a> {
+    pub kind: &'a Kind,
+    pub anchor: &'a str,
+    pub id: &'a str,
+}
+
+impl<'a> From<&'a EntryKey> for Key<'a> {
+    fn from((kind, anchor, id): &'a EntryKey) -> Self {
+        Self { kind, anchor, id }
+    }
+}
+
+impl Key<'_> {
+    pub(crate) fn reference(self) -> String {
+        table::spelled(self.kind.name(), self.anchor, self.id)
+    }
+}
+
 impl Entry {
-    /// The entry's reference, as `spelled` renders it.
+    pub(crate) fn key(&self) -> Key<'_> {
+        Key {
+            kind: &self.kind,
+            anchor: &self.record.anchor,
+            id: &self.record.id,
+        }
+    }
+
     pub(crate) fn reference(&self) -> String {
-        let (kind, anchor, id) = &self.key;
-        crate::model::table::spelled(kind.name(), anchor, id)
+        self.key().reference()
     }
 
     /// The words of the entry's title line, the heading's statement without its slug.
@@ -163,12 +191,12 @@ pub(crate) struct Group {
 /// record's, so an index names one entry in both.
 #[derive(Clone, Debug)]
 pub(crate) struct Graph {
-    pub entries: Vec<Entry>,
+    pub entries: Arc<[Entry]>,
     pub groups: Vec<Group>,
     /// For each entry, by index, the entries of the record it cites.
-    pub cites: BTreeMap<usize, BTreeSet<usize>>,
+    pub cites: Arc<BTreeMap<usize, BTreeSet<usize>>>,
     /// For each entry, by index, the entries of the record that cite it.
-    pub cited_by: BTreeMap<usize, BTreeSet<usize>>,
+    pub cited_by: Arc<BTreeMap<usize, BTreeSet<usize>>>,
     /// The entries no group grades that an agent is given whole where an entry it grades cites
     /// them, as a context entry is: the heads cited by an issue or a tripwire a selection attached.
     /// Empty for the whole record, where every entry is graded.
@@ -178,7 +206,7 @@ pub(crate) struct Graph {
     /// For each search unit, by name, the goals whose title lines an agent holding it is given:
     /// the root's, since the root alone carries the register `goal`, in the order they are
     /// written. Every unit holds the same list, kept per unit so `title_lines` reads it by unit.
-    pub titles: BTreeMap<String, Vec<usize>>,
+    pub titles: Arc<BTreeMap<String, Vec<usize>>>,
 }
 
 impl Graph {
@@ -340,7 +368,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
                 Vec::new()
             };
             entries.push(Entry {
-                key: (kind.clone(), record.anchor.clone(), record.id.clone()),
+                kind: kind.clone(),
                 role,
                 record,
                 given,
@@ -350,14 +378,16 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
             });
         }
     }
-    let index: BTreeMap<EntryKey, usize> = entries
+    let index: BTreeMap<Key<'_>, usize> = entries
         .iter()
         .enumerate()
-        .map(|(i, e)| (e.key.clone(), i))
+        .map(|(i, e)| (e.key(), i))
         .collect();
     let edges: Vec<(usize, usize)> = table::edges(model, anchors, entities, &kinds)
         .into_iter()
-        .filter_map(|(from, to)| Some((*index.get(&from)?, *index.get(&to)?)))
+        .filter_map(|(from, to)| {
+            Some((*index.get(&Key::from(&from))?, *index.get(&Key::from(&to))?))
+        })
         .collect();
     let mut cites: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
     let mut cited_by: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
@@ -507,13 +537,13 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
         .flat_map(|g| g.entries.iter().copied())
         .collect();
     Graph {
-        entries,
+        entries: entries.into(),
         groups,
-        cites,
-        cited_by,
+        cites: Arc::new(cites),
+        cited_by: Arc::new(cited_by),
         given_whole: BTreeSet::new(),
         held,
-        titles,
+        titles: Arc::new(titles),
     }
 }
 
@@ -580,13 +610,13 @@ fn unit_key(
     anchors: &Anchors,
     by_path: &BTreeMap<&Path, &Document>,
 ) -> ((String, String, String), String) {
-    let (kind, anchor, _) = &entry.key;
+    let Key { kind, anchor, .. } = entry.key();
     let register = anchors.registers().by_name(kind.name());
     let home = anchors.by_name(anchor).and_then(|a| anchors.home(a, kind));
     let site = &entry.record.site;
     let whole = |path: &Path| {
         let text = slashed(path);
-        ((anchor.clone(), text.clone(), String::new()), text)
+        ((anchor.to_owned(), text.clone(), String::new()), text)
     };
     match register.map(|r| (r.shape, r.level)) {
         Some((Shape::File, _)) => {
@@ -612,7 +642,7 @@ fn unit_key(
                     } else {
                         format!("{file} :: {text}")
                     };
-                    ((anchor.clone(), file, format!("{at:010}")), name)
+                    ((anchor.to_owned(), file, format!("{at:010}")), name)
                 }
             }
         }

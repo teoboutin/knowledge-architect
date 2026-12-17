@@ -112,6 +112,35 @@ Reconstructing a prototype index from existing observations took about 18 ms. Re
 Revisit persistent caching only if measured reuse warrants handling invalidation across
 edits and worktree changes. The prototype timing excludes observation collection.
 
+### Interface inventory before moving packages
+
+- `path@model@src/lib.rs` exports Manifest, Model, Document and finding types at the
+  root. Its public modules are declared, document, listing, table, resolve, generated,
+  foundation, changelog and extension. The table facade joins the anchors and entities
+  from `path@model@src/entity.rs` with records, edges and inbound sites from
+  `path@model@src/records.rs`. The loader lives in `path@model@src/model.rs`.
+- Check, create, query and CLI depend directly on model. Follow the extension paths
+  through `path@check@src/lib.rs`, `path@check@src/document.rs` and
+  `path@check@src/extension.rs` to `path@cli@src/lib.rs`. Compile
+  `path@cli@tests/public_paths.rs` and exercise `path@testing@tests/extension_api.rs`.
+  Testing reexports the run interface through check and uses model directly in tests.
+  `path@testing@tests/public_paths.rs` checks that Phase and Stop retain type identity.
+- `path@query@src/lib.rs` exports component_dir, anchors, changelog, id, issues, tripwires, show,
+  worklist and the associated requests, filters, range and mode. Graph and selection
+  stay internal. Only CLI depends directly on query. Follow its imports in
+  `path@cli@src/cli/mod.rs` and the compiled package names and directories of both
+  libraries in `path@cli@src/main.rs`.
+- Neither `path@model@Cargo.toml` nor `path@query@Cargo.toml` defines Cargo features.
+  Both pin git and cargo-reader. Query also pins model. Model uses agent-skills only
+  for tests through a path dependency. Both release loops in
+  `path@knowledge-architect@.github/workflows/release.yml` place model before check
+  and query, and query before CLI.
+- The generated facade exposes file_register_indexes and generated_paths from
+  `path@model@src/index.rs`. Check uses them for live and historical trees in
+  `path@check@src/check/generated.rs` and `path@check@src/commands/history/tree.rs`.
+  Both Components have a generated open-issues index. Regenerate affected listings
+  with `cargo klarch index` when moving entries.
+
 ### Investigation during construction
 
 What distinguishes two revisions of the same selected entry in a working tree?
