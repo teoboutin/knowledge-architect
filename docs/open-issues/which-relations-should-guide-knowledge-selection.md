@@ -43,3 +43,12 @@ That report contained 405 distinct goals, principles and decisions marked as con
 to respect. This is overlap with one investigation. It cannot measure recall or establish
 whether each suggestion applied. Try recovering earlier judgements with their original
 scope and checking what changed before repeating the entire search.
+
+In the same exercise, the earlier plan cited 102 records in 155 places. Delivering repeated
+copies would have taken about 344 KB. Deduplicating while retaining identifiers and
+locations took 231.8 KB in 18 responses with a 14,800-byte content allowance. One reliance
+step raised this to 158 records, 338.7 KB and 25 responses. An ordinary citation step
+instead reached 315 records, 686.4 KB and 51 responses. The investigator compared 115
+extracted records and one further assembly record with the existing show command and
+reported matching text. Keep multiple reasons for including a record while delivering
+its text once per selection.
