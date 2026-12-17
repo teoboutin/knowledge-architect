@@ -31,3 +31,9 @@ Check warnings even when a report arrived. Inspect suspended operations
 and their source material before continuing. For uncertain launches
 match the pool's worker name to the operation id and check the recorded
 process identity before releasing any slot.
+
+`path@orchestration@src/ground/drive.rs` defines `Selection`,
+`Grounding` and `Progress`. Save an initial selection once per search,
+rebuild it on continuation and use the recorded ruling for revisions.
+`path@orchestration@src/inspect.rs` returns bounded-delivery documents
+from `candidates` and `inspect`. Inspect the overview for source digests.

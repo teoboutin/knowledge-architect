@@ -63,3 +63,34 @@ exchange or before launch when preparation fails. Leave the scratch
 files for the existing pool retention policy. Report release problems
 alongside the result so cleanup cannot turn a delivered answer into a
 second paid request.
+
+### Separate selection and collection from launches `##grounding-recovery`
+
+Reserve a Read to collect independent seed review against the saved
+selection. Keep its three sections as the source for a main-session
+question. Check the original proposal again before applying an answer.
+A reasoned ruling may revise selection while retaining the original work
+and revision. Reserve one Read per resulting partition for the report
+set of `design@orchestration@search-input`.
+
+Give each invocation its own Launch under
+`design@orchestration@worker-invocation`. Within one search, role,
+partition and round locate its operation on restart. A Read can be
+repeated after interruption because it only collects a delivered report.
+It cannot authorize a duplicate worker. Keep the failed report and give
+the assigned role the same evidence, prior response and verifier
+diagnostics for one automatic repair. This is a new process. After a
+second rejection ask the main session for direction before another
+attempt. A worker question also suspends the activity. Continue with
+its reply and the attributed decision in the next invocation.
+
+Inspect concerns and questions independently of presentation. A subject
+view requires current checks for every partition against one projection.
+Keep the original materials available by digest within the selected Work.
+A changed selection invalidates derived evidence even if the caller
+later restores the old files.
+
+**Relies on:**
+
+- `design@orchestration@search-input`
+- `design@orchestration@worker-invocation`

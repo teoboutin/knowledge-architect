@@ -30,15 +30,15 @@ fn prepared() -> PreparedSearch {
     }
 }
 
-fn state() -> SearchState {
+pub(crate) fn state() -> SearchState {
     SearchState::freeze("head".into(), prepared()).unwrap()
 }
 
-fn report(which: &str, demands: &str) -> String {
+pub(crate) fn report(which: &str, demands: &str) -> String {
     format!("- {which} | verdict: constrains | against: - | action: none | owner-question: | quote: {QUOTE} | reason: check {which}\n\n## Decided\n\n## Met outside the task\n\n## Demands\n{demands}\n## End demands\n")
 }
 
-fn repository() -> (TempDir, Store, Work) {
+pub(crate) fn repository() -> (TempDir, Store, Work) {
     let temp = TempDir::with_prefix("klarch-ground-").unwrap();
     let root = temp.path();
     std::fs::write(
@@ -80,7 +80,13 @@ fn repository() -> (TempDir, Store, Work) {
     (temp, store, work)
 }
 
-fn deliver(store: &Store, work: &Work, id: &OperationId, index: usize, raw: &str) -> Work {
+pub(crate) fn deliver(
+    store: &Store,
+    work: &Work,
+    id: &OperationId,
+    index: usize,
+    raw: &str,
+) -> Work {
     let (claimed, dispatch) = store.claim(work, id, index).unwrap();
     let report = store.put(raw.as_bytes()).unwrap();
     store
@@ -297,4 +303,146 @@ fn recover_invocations() {
     }
     .run(&failed.work, id, "test".into(), &job)
     .is_err());
+}
+
+/// Seed review must finish before any partition can start. Losing slot
+/// access after a malformed report leaves its repair queued. A repeated
+/// ruling after restart cannot launch another search. Changed work
+/// invalidates every verification in this selection.
+/// Mutation probe skips rechecking the original proposal.
+#[test]
+fn resume_with_repair() {
+    use crate::{Execution, Grounding, Selection};
+    use knowledge_architect_agents::{Backend, Event as Fact, WorkerRequest, WorkerResponse};
+    use knowledge_architect_methodology::{Project, Purpose};
+    use knowledge_architect_work::{Answer, Authority};
+    use std::{path::PathBuf, sync::atomic::AtomicBool};
+    struct Workers {
+        gitignore: PathBuf,
+        calls: usize,
+    }
+    impl Backend for Workers {
+        fn run(
+            &mut self,
+            req: &WorkerRequest,
+            _: &AtomicBool,
+            emit: &mut dyn FnMut(Fact) -> Result<(), String>,
+        ) -> Result<(), String> {
+            let material = |i| {
+                std::fs::read_to_string(req.directory.join(format!("material-{i}.md"))).unwrap()
+            };
+            assert_eq!(material(1), "source text");
+            self.calls += 1;
+            let response = match self.calls {
+                1 => {
+                    assert_eq!(material(3), "titles");
+                    "## Seed doubts\nnone\n## Omissions\ncheck first\n## Outside findings\nnone"
+                        .into()
+                }
+                2 => {
+                    assert_eq!(material(4), "first");
+                    std::fs::write(&self.gitignore, "/.knowledge-architect/state/\n").unwrap();
+                    report("first", "- first | none").replace("three", "absent")
+                }
+                3 => {
+                    assert!(material(6).contains("absent"));
+                    assert!(material(7).contains("quotation"), "{}", material(7));
+                    report("first", "- first | keep the caveat")
+                }
+                4 => report("second", "- second | none"),
+                _ => panic!("duplicate invocation"),
+            };
+            emit(Fact::Started("process".into()))?;
+            emit(Fact::Reply(WorkerResponse::Report(response)))?;
+            emit(Fact::Exited(Some(0)))
+        }
+    }
+
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let commit = knowledge_architect_git::rev_parse(root, "HEAD").unwrap();
+    let activity = Grounding {
+        project: &Project::default(),
+        purpose: Purpose::Design,
+        commit: &commit,
+    };
+    let mut workers = Workers {
+        gitignore: root.join(".gitignore"),
+        calls: 0,
+    };
+    let rules = std::fs::read(&workers.gitignore).unwrap();
+    let work = Selection::begin(&store, &work, "args".into(), state()).unwrap();
+    let pending = activity
+        .advance(
+            &mut Execution {
+                root,
+                store: &store,
+                backend: &mut workers,
+                cancel: &AtomicBool::new(false),
+            },
+            work,
+            &state(),
+            None,
+        )
+        .unwrap();
+    assert_eq!(workers.calls, 1);
+    let work = pending.work;
+    let (event, _) = work.operations()[0].questions().next().unwrap();
+    let answer = Answer {
+        question: event.id.clone(),
+        respondent: "main".into(),
+        authority: Authority::Main,
+        decision: "first already covered".into(),
+        source: store.put(b"checked listing").unwrap(),
+    };
+    drop(store);
+    let store = Store::open(root).unwrap();
+    let resume = || {
+        store
+            .resume(
+                &work,
+                event.attempt.clone(),
+                "answer".into(),
+                answer.clone(),
+            )
+            .unwrap()
+            .0
+    };
+    let mut run = |current, proposal: &SearchState| {
+        activity.advance(
+            &mut Execution {
+                root,
+                store: &store,
+                backend: &mut workers,
+                cancel: &AtomicBool::new(false),
+            },
+            current,
+            proposal,
+            None,
+        )
+    };
+    let mut changed = prepared();
+    changed.work[0].1.push('!');
+    let different = SearchState::freeze("head".into(), changed).unwrap();
+    assert!(run(work.clone(), &different).is_err());
+    assert!(run(resume(), &state()).is_err());
+    std::fs::write(root.join(".gitignore"), rules).unwrap();
+    let finished = run(resume(), &state()).unwrap();
+    assert!(finished.complete.is_some());
+    assert_eq!(finished.work.assessment().unwrap().obligations.len(), 1);
+    assert_eq!(run(resume(), &state()).unwrap().work, finished.work);
+    let mut changed = prepared();
+    changed.work[0].1.push('!');
+    assert!(run(
+        resume(),
+        &SearchState::freeze("head".into(), changed).unwrap()
+    )
+    .is_err());
+    assert!(resume()
+        .assessment()
+        .unwrap()
+        .evidence
+        .iter()
+        .all(|e| e.invalidated_by.is_some()));
+    assert_eq!(workers.calls, 4);
 }
