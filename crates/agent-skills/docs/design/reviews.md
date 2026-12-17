@@ -492,7 +492,8 @@ drifts; every other review axis with a fixed standard has an agent of its own.
 ### A transcript reviewer checks that what a work's sessions established has a durable outcome, and that no ruling of the owner is recorded reversed, relaxed, turned from its direction or falsely attributed, nor an argument or an approval attributed in a head, a rejected entry, a tripwire or an issue entry `##transcript-reviewer-agent`
 
 The installed agent `agent@knowledge-architect-transcript-reviewer` reads the transcripts of the
-sessions that produced a piece of work, named as a commit range, and checks two things. First, that
+sessions that produced a piece of work, named as a commit range, and checks
+durability, attribution and possible missing disclosures. First, that
 each decision of the owner, each argument that decided something, each finding of a reviewer and
 each thing met outside the task has a durable outcome: recorded in its home, acted on by a repair or
 an issue, or judged to need nothing with the reason written where the owner reads it. What lives
@@ -526,7 +527,13 @@ telling the owner something the owner was due to hear. The resulting tree alone 
 everything the agent did nor what it reported. Checking for such an omission takes evidence
 of the action and of what the owner was shown. The two checks above cover the outcomes of
 findings and the fidelity of rulings. They do not establish that every fact was verified or
-that every action due to be reported reached the owner.
+that every action due to be reported reached the owner. Where a consequential
+action is in question, compare the recorded request and outcome with the
+agent's report. An agent message alone cannot prove delivery. Keep action
+evidence in scratch. A tool result can contain private material and the
+measured Codex session produced over 17 MB of JSON with tools enabled.
+Use the relevant range and record uncertainty where the comparison cannot
+establish an answer.
 
 It is an agent, not a line in a skill, because its standard is fixed. Its extraction is the
 checker's, per `design@agent-skills@transcript-extraction-is-the-checker-s`. It serves
@@ -607,7 +614,10 @@ the owner typed. No installed text finds a transcript by a session identifier. A
 process keeps the earlier identifier in its paths while the harness writes a new file, as
 `design@transcript@transcript-session-split` measures, so a session that derives its transcript from the
 identifier it sees reads the session before the clear. The same reason holds at the three texts,
-which is why it has this home. The listing is computed from the transcripts, per
+which is why it has this home. Retain the listed harness prefix because
+two histories can share the same short id. A fork continuation may hold
+the work without the opening words. Follow the link and verify its own
+opening separately. The listing is computed from the transcripts, per
 `design@transcript@transcript-query-verbs`.
 
 **Relies on:**
