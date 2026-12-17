@@ -171,3 +171,24 @@ Record `thread@executable-methodology@transcript-model` in the transcript design
 common query contract from Claude storage rules. Update the crate purpose, inventory and
 redaction references where the extracts move. Preserve the rationale for transcript review
 under `design@agent-skills@transcript-reviewer-agent`.
+
+### Claude characterization before classification changes
+
+Keep the shared labels and entries in `path@transcript@src/reader.rs`.
+Discovery, decoding and the chain rules now live in
+`path@transcript@src/reader/claude.rs`. Session and child relationships
+live in `path@transcript@src/reader/corpus.rs`. The inventory tool compiles
+the same files through the reader module.
+
+Does this move change existing evidence? Captured exit status, standard
+output and error from the original binary on the ten fixture directories.
+For each, run list, JSON list, branch, containing and all-projects filters,
+owner search, full tool search in JSON and branch search. For each listed
+handle add plain show, full JSON with tools and children, lines 2 through
+7 and redacted show with tools and children. All 220 comparisons matched
+after the move, including 37 negative results. The 39 binary cases and
+10 redaction cases also passed after the move-only test split. The
+maintenance inventory over 4,862 files matched byte for byte. It reported
+31 top-level user lines with no field placing them, versions 2.1.337 and
+2.1.347, each carrying promptSource and turnOrigin. Presence alone
+does not identify the values or establish who sent the prompt.

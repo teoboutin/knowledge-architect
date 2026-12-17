@@ -17,7 +17,7 @@ the header names a cut that does not exist, with a path a reader may try to open
 - `design@transcript@cut-text-reported` reads the marker "only in a line its fields already place",
   and argues that "the line break before it keeps out an agent's quotation of the marker, which sits
   inside a sentence"; it excludes "The output of a command the owner ran", and no other command
-  output. The pattern is the static `CUT_MARKER` of `path@transcript@src/reader.rs`, at main
+  output. The pattern is the static `CUT_MARKER` of `path@transcript@src/reader/claude.rs`, at main
   `v0.11.0-412-g5c7aed39`: `\n\.\.\. \(truncated (\d+) chars(?:, full result in ([^)\n]+))?\)`.
 - Measured on the owner's machine on 2026-12-01, by the session of the branch
   `what-becomes-an-ask`, built from main at `v0.10.0-529-gfb2cadfb`:

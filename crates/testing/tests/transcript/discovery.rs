@@ -356,7 +356,7 @@ fn transcript_a_cwd_through_a_symlink_is_the_project_s() {
 /// The claim: the walk reads a `.jsonl` file of a project's directory and passes over what is none:
 /// a file beside the project directories, a file of another extension, a directory named like a
 /// transcript, and a file under `subagents/` whose name does not open with `agent-`. Mutations
-/// checked in `path@transcript@src/reader.rs`: in `top_level_files`, the `continue` over a
+/// checked in `path@transcript@src/reader/claude.rs`: in `top_level_files`, the `continue` over a
 /// non-directory removed, `path.is_file() &&` removed, and the test of the `jsonl` extension
 /// removed; in `collect_agent_files`, `.is_some_and(|n| n.starts_with("agent-"))` made
 /// `.is_some()`; each caught.
@@ -394,7 +394,7 @@ fn transcript_the_walk_passes_over_what_is_no_transcript() {
 
 /// The claim: a subagent file whose `sessionId` no session of its parent file carries is attached
 /// to that file's last session, per `design@transcript@subagent-file-attached-to-its-dispatcher`.
-/// Mutation checked in `attach_subagents` of `path@transcript@src/reader.rs`: the fallback to the
+/// Mutation checked in `attach_subagents` of `path@transcript@src/reader/corpus.rs`: the fallback to the
 /// file's last session, `last.or_else(..)`, removed; caught.
 #[test]
 fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
@@ -429,7 +429,7 @@ fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
 /// The claim: an empty `CLAUDE_CONFIG_DIR` reads as unset, so the transcripts are those under
 /// `.claude` of `HOME`, and an empty `HOME` as unset too, so with both empty no directory is
 /// looked for and the refusal names both. Mutations checked in `transcript_dir` of
-/// `path@transcript@src/reader.rs`: `Some(dir) if !dir.is_empty() =>` made `Some(dir) =>`, and
+/// `path@transcript@src/reader/claude.rs`: `Some(dir) if !dir.is_empty() =>` made `Some(dir) =>`, and
 /// `Some(home) if !home.is_empty() =>` made `Some(home) =>`; each caught.
 #[test]
 fn transcript_an_empty_config_dir_or_home_reads_as_unset() {

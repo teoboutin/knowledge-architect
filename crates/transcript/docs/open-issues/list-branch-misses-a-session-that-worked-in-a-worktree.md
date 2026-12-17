@@ -19,7 +19,7 @@ review can miss the session that did the work.
 `design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch`, and
 `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
 feature worktree". The reader collects that field in
-`path@transcript@src/reader.rs`, in `Corpus::cut`, which cuts a top-level file into sessions and
+`path@transcript@src/reader/corpus.rs`, in `Corpus::cut`, which cuts a top-level file into sessions and
 keeps each distinct `gitBranch` value of a session's chain lines as its branches, and each distinct
 `cwd` value. The filter, `session_kept` in `path@transcript@src/command.rs`, keeps a session when
 any of those branches equals the one asked for, or any of those `cwd` values lies in the branch's

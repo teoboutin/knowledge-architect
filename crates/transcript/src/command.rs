@@ -12,7 +12,8 @@ use serde_json::{json, Value};
 
 use crate::inventory::Inventory;
 use crate::output::outln;
-use crate::reader::{project_files, transcript_dir, Corpus, Entry, Label, Session};
+use crate::reader::claude::{project_files, transcript_dir, Corpus, Session};
+use crate::reader::{Entry, Label};
 use crate::redact::Redaction;
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.

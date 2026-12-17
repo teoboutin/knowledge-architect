@@ -11,7 +11,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::Value;
 
-use crate::reader::{carries_interrupt_id, str_field, Corpus, Entry, File, Label, Raw, Session};
+use crate::reader::claude::{carries_interrupt_id, str_field, Corpus, File, Raw, Session};
+use crate::reader::{Entry, Label};
 
 /// One row of `cargo x transcript-kinds`: the lines of one kind in one place.
 #[derive(Default)]
