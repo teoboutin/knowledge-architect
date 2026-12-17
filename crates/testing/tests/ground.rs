@@ -547,3 +547,63 @@ fn audit_without_change() {
     assert!(!repo.path(".knowledge-architect/state").exists());
     assert!(!repo.path(".knowledge-architect/worktrees").exists());
 }
+
+/// Only an explicit choice can include private material in a workflow
+/// audit from a linked checkout. Preview never prints its bytes. Mutations
+/// checked by looking in the linked tree and by bypassing disclosure.
+#[test]
+fn shared_local_audit() {
+    use serde_json::json;
+    let (repo, bin) = fixture("local-audit", &["codex"]);
+    let local = ".knowledge-architect/local.md";
+    repo.write(".gitignore","/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n");
+    repo.write("AGENTS.md", "Project instructions");
+    repo.stage();
+    repo.git(&["commit", "-qm", "entry"]);
+    let linked = repo.outside("linked");
+    repo.git(&[
+        "worktree",
+        "add",
+        "--detach",
+        linked.to_str().unwrap(),
+        "HEAD",
+    ]);
+    let scope = repo.outside("workflow.json");
+    let preview = |extra: serde_json::Value| {
+        let mut request =
+            json!({"task":"Audit","standards":["docs/goals.md"],"axis":"agentic-workflow"});
+        request
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        fs::write(&scope, request.to_string()).unwrap();
+        let (out, err, code) = run_with_env(
+            &linked,
+            &[
+                "audit",
+                "--scope",
+                scope.to_str().unwrap(),
+                "--preview",
+                "--json",
+            ],
+            &[("PATH", &bin)],
+        );
+        let result = format!("{out}{err}");
+        assert!(!result.contains("machine-marker"));
+        (code, result)
+    };
+    let (code, text) = preview(json!({}));
+    assert_eq!(code, 0, "{text}");
+    repo.write(local, "machine-marker");
+    let (code, text) = preview(json!({}));
+    assert_ne!(code, 0, "{text}");
+    assert!(text.contains("include_local"), "{text}");
+    for extra in [
+        json!({"exclusions":{(local):"Private"}}),
+        json!({"include_local":true}),
+    ] {
+        let (code, text) = preview(extra);
+        assert_eq!(code, 0, "{text}");
+    }
+    assert!(!repo.path(".knowledge-architect/state").exists());
+}

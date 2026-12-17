@@ -23,7 +23,7 @@ At the first of these events in a session, offer a retrospective once in one lin
 Keep main clean. Before editing use the project's feature worktree command from the root and work in the resulting checkout throughout, including command working directories and dispatch. Check for an existing feature checkout before creating another. Read the root principles and applicable enclosing and owning Component decisions, rejected designs, issues, watches and source references. Use show on affected references for entries and incoming links. Ground unsettled work. Check generated indexes, the staged tree, every branch commit against the checker at the tip, project gates, changelogs and independent reviews. Merge only as the project permits. Update main by fast-forward, verify integration and account for untracked, ignored and machine-local work before removing any checkout or branch.
 
 Address outside findings affecting the result now. Route each by where the fix belongs.
-- For machine-local instructions follow configuration and repair privately in place. Keep their contents out of issues and commits.
+- When machine details matter, read .knowledge-architect/local.md if present in the principal checkout listed first by git worktree list. Follow configuration and repair privately in place. Keep their contents out of issues and commits.
 - Keep defects of the supplied methodology or checker for the private retrospective workflow report. Share it upstream only with explicit owner authorization.
 - For project work give a self-evident correction changing no behaviour, decision or test result its own commit. Otherwise record an issue when impact and closure are clear, or say what was dropped and why.
 
