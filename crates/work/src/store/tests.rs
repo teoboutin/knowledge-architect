@@ -211,3 +211,45 @@ fn inconsistent_snapshots_are_not_candidates() {
 mod cleanup;
 mod effects;
 mod records;
+
+/// Inspecting candidates cannot create a database, register a nested
+/// project or initialize a missing database beside a journal. The connection
+/// refuses writes and an older schema stays unchanged.
+/// Mutations caught by opening the discovery connection for writing
+/// and skipping the read-only guard before artifact publication.
+#[test]
+fn discovery_preserves_state() {
+    let dir = fixture();
+    repository(&dir);
+    let root = dir.path();
+    let state = root.join(RULE.trim_matches('/'));
+    assert!(Store::existing(root).unwrap().is_none());
+    assert!(!root.join(".knowledge-architect").exists());
+    std::fs::create_dir_all(&state).unwrap();
+    assert!(Store::existing(root).unwrap().is_none());
+    assert!(!state.join("work.sqlite").exists());
+    let journal = state.join("work.sqlite-journal");
+    std::fs::write(&journal, b"recover").unwrap();
+    assert!(Store::existing(root).is_err());
+    assert_eq!(std::fs::read(&journal).unwrap(), b"recover");
+    std::fs::remove_file(journal).unwrap();
+    let store = Store::open(root).unwrap();
+    let work = store.create("one".into(), context("a")).unwrap();
+    let nested = root.join("nested");
+    std::fs::create_dir(&nested).unwrap();
+    assert!(Store::existing(&nested).unwrap().is_none());
+    let count: i64 = store
+        .db
+        .query_row("SELECT COUNT(*) FROM projects", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(count, 1);
+    let view = Store::existing(root).unwrap().unwrap();
+    assert_eq!(view.candidates().unwrap(), [work]);
+    assert!(view.create("two".into(), context("b")).is_err());
+    assert!(view.put(b"scratch").is_err());
+    assert!(!state.join("artifacts").exists());
+    drop(view);
+    store.db.execute_batch("PRAGMA user_version=4").unwrap();
+    assert!(Store::existing(root).is_err());
+    assert_eq!(format_version(&store.db).unwrap().1, 4);
+}
