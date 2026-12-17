@@ -279,7 +279,7 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
         })
         .collect();
     sessions.sort_by(|a, b| a.first_timestamp.cmp(&b.first_timestamp));
-    header(&corpus.inventory, args.json, &mut None);
+    header(&corpus.inventory, &sessions, args.json, &mut None);
     for s in &sessions {
         let owner = s.entries.iter().filter(|e| e.label.owner_typed()).count();
         let first = s
@@ -359,7 +359,7 @@ fn show_in(
         Err(message) => {
             // The header first, as every run prints it, so what the reading did not know is
             // reported beside the refusal.
-            header(&index.inventory, args.json, r);
+            header(&index.inventory, &[], args.json, r);
             if args.json {
                 emit_value(r, json!({ "result": "no-session", "message": message }));
             } else {
@@ -394,7 +394,7 @@ fn show_in(
                         format!("no line {handle} keeps is at L{line} or after it")
                     }
                 };
-                no_line(&corpus.inventory, &message, args.json, r);
+                no_line(&corpus.inventory, session, &message, args.json, r);
                 return Ok(ExitCode::from(1));
             }
         }
@@ -413,12 +413,12 @@ fn show_in(
                          printed is at L{line} or before it"
                     ),
                 };
-                no_line(&corpus.inventory, &message, args.json, r);
+                no_line(&corpus.inventory, session, &message, args.json, r);
                 return Ok(ExitCode::from(1));
             }
         }
     }
-    header(&corpus.inventory, args.json, r);
+    header(&corpus.inventory, &[session], args.json, r);
     let mut printed = 0;
     if !args.json {
         let title = format!(
@@ -481,13 +481,14 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
     check_date(&args.since)?;
     let pattern = parse_pattern(&args.pattern)?;
     let corpus = read_project(root, dir, args.all_projects, args.subagents)?;
-    header(&corpus.inventory, args.json, &mut None);
-    let mut hits = 0;
-    for s in corpus
+    let sessions: Vec<_> = corpus
         .sessions
         .iter()
         .filter(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since))
-    {
+        .collect();
+    header(&corpus.inventory, &sessions, args.json, &mut None);
+    let mut hits = 0;
+    for s in sessions {
         let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
         if args.subagents {
             for agent in &s.subagents {
@@ -556,8 +557,14 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
 /// text it looked for between plain quotes, never with `{:?}`, which writes each backslash of a
 /// Windows path `\\` before the redaction of the print site reads it, so that no row would match
 /// it, per `design@transcript@redaction-at-the-print-sites`.
-fn no_line(inventory: &Inventory, message: &str, json: bool, r: &mut Option<Redaction>) {
-    header(inventory, json, r);
+fn no_line(
+    inventory: &Inventory,
+    session: &Session,
+    message: &str,
+    json: bool,
+    r: &mut Option<Redaction>,
+) {
+    header(inventory, &[session], json, r);
     if json {
         emit_value(r, json!({ "result": "no-line", "message": message }));
     } else {
@@ -605,8 +612,12 @@ fn counts(r: &mut Option<Redaction>, json: bool) {
 /// request to report what the header does not recognise, which stays its last line, per
 /// `design@transcript@unknown-redaction-key-skipped-and-named` and
 /// `design@agent-skills@unrecognised-entries-reach-upstream`.
-fn header(inventory: &Inventory, json: bool, r: &mut Option<Redaction>) {
-    let mut lines = inventory.header_lines();
+fn header(inventory: &Inventory, sessions: &[&Session], json: bool, r: &mut Option<Redaction>) {
+    let cuts = sessions
+        .iter()
+        .flat_map(|s| s.events())
+        .flat_map(|e| &e.cuts);
+    let mut lines = inventory.header_lines(cuts);
     if let Some(redaction) = r {
         let at = lines.len() - usize::from(inventory.has_gap());
         lines.splice(at..at, redaction.notes());
@@ -937,6 +948,7 @@ mod tests {
     fn kept(line: usize, label: Label, text: &str) -> Entry {
         Entry {
             line,
+            cuts: Vec::new(),
             label,
             timestamp: String::new(),
             text: text.to_string(),

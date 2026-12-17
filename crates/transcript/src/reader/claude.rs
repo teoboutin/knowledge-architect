@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use crate::inventory::{Cut, Inventory, KNOWN_ORIGIN_KINDS};
+use crate::inventory::{Cut, CutEvidence, Inventory, KNOWN_ORIGIN_KINDS};
 
 /// The top-level types of a chain line: they carry `uuid`, `parentUuid`, `sessionId` and the rest.
 const CHAIN_TYPES: &[&str] = &["user", "assistant", "attachment", "system"];
@@ -282,6 +282,72 @@ static CUT_MARKER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(
         .expect("the pattern parses")
 });
 
+/// A preview can itself quote markers. Only inspect the outer wrapper.
+/// The saved file may be gone. Never follow its path here.
+static PREVIEW: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(concat!(
+        r"^<persisted-output>\r?\nOutput too large \(([0-9]+(?:\.[0-9]+)?[KMG]?B)\)\. ",
+        r"Full output saved to: ([^\r\n]+)\r?\n\r?\nPreview \(first 2KB\):\r?\n"
+    ))
+    .expect("the pattern parses")
+});
+
+fn note_cuts(e: &mut Entry, name: &str, session: Option<&str>) {
+    let reliable = match &e.label {
+        Label::Tool(tool, ToolEvent::Result { .. }) => {
+            if e.text.starts_with("<persisted-output>") {
+                let evidence = PREVIEW
+                    .captures(&e.text)
+                    .and_then(|m| {
+                        let id = session.filter(|s| !s.is_empty())?;
+                        let path = m[2].replace('\\', "/");
+                        let mut parts = path.rsplit('/');
+                        if parts.next()?.is_empty()
+                            || parts.next()? != "tool-results"
+                            || parts.next()? != id
+                        {
+                            return None;
+                        }
+                        Some(CutEvidence::Persisted {
+                            size: m[1].to_owned(),
+                            path: m[2].to_owned(),
+                        })
+                    })
+                    .unwrap_or(CutEvidence::Uncertain);
+                e.cuts.push(Cut {
+                    at: format!("{name}:{}", e.line),
+                    evidence,
+                });
+                return;
+            }
+            matches!(tool.as_str(), "Agent" | "Task" | "Workflow")
+        }
+        Label::Injected(kind) if kind == "shell-output" || kind == "command-output" => return,
+        Label::Injected(kind) => kind == "task-notification",
+        _ => return,
+    };
+    for found in CUT_MARKER.captures_iter(&e.text) {
+        let tail = e.text[found.get(0).expect("a full match").end()..].trim();
+        // Claude can add diagnostics and usage after the result.
+        let ends_result = tail.is_empty()
+            || (matches!(&e.label, Label::Injected(_))
+                && tail.starts_with("</result>")
+                && tail.ends_with("</task-notification>"));
+        let evidence = if reliable && ends_result {
+            CutEvidence::Marker {
+                chars: found[1].to_string(),
+                whole_in: found.get(2).map(|m| m.as_str().to_string()),
+            }
+        } else {
+            CutEvidence::Uncertain
+        };
+        e.cuts.push(Cut {
+            at: format!("{name}:{}", e.line),
+            evidence,
+        });
+    }
+}
+
 /// The text a command's tags are read in: a `local_command` line's `content`, or a `user` line's
 /// message text.
 fn line_text(value: &Value) -> String {
@@ -368,6 +434,7 @@ fn fork_context(agent: &File, parent: &File) -> Option<Entry> {
         .to_string();
     Some(Entry {
         line: index + 1,
+        cuts: Vec::new(),
         label: Label::Injected("fork-context".to_string()),
         timestamp,
         text: format!("a fork: it inherits its parent's context up to {up_to}{length}"),
@@ -446,6 +513,7 @@ impl Labelling<'_> {
             let timestamp = str_field(value, "timestamp").unwrap_or("").to_string();
             let entry = |label: Label, text: String, tool_use_id: Option<String>| Entry {
                 line,
+                cuts: Vec::new(),
                 label,
                 timestamp: timestamp.clone(),
                 text,
@@ -602,25 +670,16 @@ impl Labelling<'_> {
                 }
             }
         }
-        for e in &entries {
-            // A line its fields label injected or tool, per `design@transcript@cut-text-reported`:
-            // the output of a command the owner ran, a shell command's or one a command tag names,
-            // holds what the owner's command printed, a cut marker among it included, and no cut of
-            // the harness.
-            let placed_by_fields = match &e.label {
-                Label::Tool(..) => true,
-                Label::Injected(kind) => kind != "shell-output" && kind != "command-output",
-                _ => false,
-            };
-            if !placed_by_fields {
-                continue;
-            }
-            for found in CUT_MARKER.captures_iter(&e.text) {
-                self.inventory.cuts.push(Cut {
-                    at: format!("{}:{}", self.name, e.line),
-                    chars: found[1].to_string(),
-                    whole_in: found.get(2).map(|m| m.as_str().to_string()),
-                });
+        for e in &mut entries {
+            if matches!(
+                e.label,
+                Label::Tool(_, ToolEvent::Result { .. }) | Label::Injected(_)
+            ) {
+                let session = self
+                    .file
+                    .json(e.line - 1)
+                    .and_then(|v| str_field(v, "sessionId"));
+                note_cuts(e, self.name, session);
             }
         }
         entries

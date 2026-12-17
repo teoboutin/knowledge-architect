@@ -133,15 +133,9 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
   message can lead to divergent outcomes. Show the related handles in both directions
   where the derivation is known. Merging would hide which branch received a later
   instruction. Keep the split and let the reader choose the continuation.
-- `issue@transcript@a-marker-a-command-prints-is-read-as-a-cut-by-the-harness`.
-  Arbitrary command output can quote the marker. Require evidence in the harness's
-  own truncation field or wrapper before asserting loss. Report ambiguous evidence
-  as uncertain.
-- `issue@transcript@the-header-names-the-cuts-of-sessions-a-filter-left-out`.
-  A warning about an excluded session cannot explain a gap in the selected material.
-  Compute cut notices after selection. Retain independent warnings about failures
-  that prevented selection itself. Rewrite `design@transcript@cut-text-reported`.
-
+- `design@transcript@cut-text-reported` now distinguishes possible quotations
+  from harness omissions. Session filters also select the notices. Warnings
+  about failures that could prevent selection still cover the input.
 
 ### Evidence belongs to the event
 

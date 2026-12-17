@@ -26,7 +26,12 @@ pub fn run(json: bool) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    for (object, text) in corpus.inventory.header_lines() {
+    let events = corpus
+        .sessions
+        .iter()
+        .flat_map(|s| s.events())
+        .chain(corpus.unattached.iter().flat_map(|a| &a.entries));
+    for (object, text) in corpus.inventory.header_lines(events.flat_map(|e| &e.cuts)) {
         say(&format!(
             "{}\n",
             if json { object.to_string() } else { text }

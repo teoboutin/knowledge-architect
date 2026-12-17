@@ -273,9 +273,35 @@ fn transcript_a_text_the_harness_cut_is_named_in_the_header() {
         "{stdout}"
     );
     assert!(
-        stdout.contains(r#""whole_in":"/cache/tasks/w2.output""#),
+        stdout.contains(r#""header":"possible-cut""#) && !stdout.contains("/cache/tasks/w2.output"),
         "{stdout}"
     );
+}
+
+/// A filter removes cut notices even when the input still had to be
+/// surveyed. Mutation probe supplies every session to the list header.
+#[test]
+fn filtered_cuts() {
+    for (tag, args) in [
+        (
+            "filtered-list",
+            &["list", "--containing", "a second id"][..],
+        ),
+        (
+            "filtered-search",
+            &["search", ".", "--branch", "excluded"][..],
+        ),
+        (
+            "filtered-show",
+            &["show", "9a9a9a9a-0000-0000-0000-000000000021"][..],
+        ),
+    ] {
+        let (out, _, code) = transcript("gaps", tag, args);
+        assert!(
+            code < 2 && out.contains("# files read") && !out.contains("# cut by the harness"),
+            "{out}"
+        );
+    }
 }
 
 /// The claim: a matching line prints from the start of the text's line where the match starts,

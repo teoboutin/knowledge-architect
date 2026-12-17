@@ -31,6 +31,15 @@ pub(crate) struct Session {
     pub(crate) compactions: usize,
 }
 
+impl Session {
+    /// Source order within each file, with attached children after the parent.
+    pub(crate) fn events(&self) -> impl Iterator<Item = &Entry> {
+        self.entries
+            .iter()
+            .chain(self.subagents.iter().flat_map(|a| &a.entries))
+    }
+}
+
 /// Every session of a set of top-level files, with the inventory of what was read.
 pub(crate) struct Corpus {
     pub(crate) dir: PathBuf,

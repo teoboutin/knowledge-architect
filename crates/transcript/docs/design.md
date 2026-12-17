@@ -315,27 +315,34 @@ the message of "[core] The line-type command of the transcript format head reads
 too" measured on the owner's machine on 2026-10-31. The inventory is the maintenance tool's, per
 `design@xtask@a-local-task-is-the-maintenance-tool-s`.
 
-### A text the harness cut before writing it is named in every header, with the file the harness names as holding it whole, which the reader does not read `##cut-text-reported`
+### Report omissions in the selected sessions and leave the saved files unopened `##cut-text-reported`
 
-The harness cuts a long result of a subagent or a workflow before writing it into the transcript,
-and writes at the cut, on a line of its own, `... (truncated <N> chars)`, with
-`, full result in <path>` before the parenthesis closes. Every verb's header prints one line per
-such marker in a kept line its fields label injected or tool: its file and line, the count of
-characters left out, and the path, or that it names none; under the opt-in of
-`design@transcript@paths-outside-the-project`, `show --redact` writes that path
-`<outside the project>`, as every path outside the project, a cost the opt-in takes: a reader of
-that output learns of the cut and not where the text is whole. The transcript reviewer, which runs
-no `--redact`, still reads the path. The cut is no gap of the command, so it raises no request to
-report one. The marker is read only in a line its fields already place, and
-chooses no label, per `design@transcript@transcript-labels-in-code`; the line break before it keeps
-out an agent's quotation of the marker, which sits inside a sentence. Measured over every transcript
-of the owner's machine, on 2026-11-11, the markers sit in lines of Claude Code 2.1.316 and 2.1.321,
-each carries the path, in a task notification or a tool result: the header of
-`klarch transcript list --all-projects` lists them, and the script that took their versions is in the
-message of "[transcript] The reader names a cut text, refuses or reports the inputs it read as
-answers, starts `show` at a line number, and counts its line kinds for the maintenance tool". The
-output of a command the owner ran, a shell command's or one a command tag names, holds what the
-owner's command printed, so a marker in it is none of the harness's cuts.
+Every verb names cuts by file and line for the sessions selected by handle,
+branch, date and owner text. Include their children when read. Keep these
+notices when the query hides tools, bounds a display or matches only a few
+lines. A notice in an unrelated session led reviewers to investigate the
+wrong file. Attach each notice to its source event. Keep reader failures
+across the files surveyed since a failure can prevent selection itself.
+A cut alone raises no request to report a reader gap.
+
+Claude writes `... (truncated <N> chars)` on a new line, sometimes with
+`, full result in <path>` inside the parentheses. Report the count and
+any pointer at the end of an agent or workflow result or task notification.
+Usage and diagnostics may follow the closing result tag. A command that displayed test fixtures once caused the header to name
+their fictitious paths. Mark ambiguous matches as possible cuts without
+promoting quoted paths to evidence. Ignore command inputs and the output
+tags of owner shell commands. These rules never choose the message label,
+per `design@transcript@transcript-labels-in-code`.
+
+A Claude tool result beginning with `<persisted-output>`, a size, a
+“Full output saved to” path in that session's tool-results directory
+and a “Preview (first 2KB)” heading carries only a preview. Report
+the original size and pointer even if the closing tag is missing. In
+a scan of top-level files on the development machine all 118 such
+results had these fields (116 Bash, two Grep). Report incomplete
+opening evidence as uncertain. Never parse a second marker inside
+a preview. Apply the same redaction to pointers as to message text,
+including `design@transcript@paths-outside-the-project`.
 
 It serves the transcript reviewer, which reads a cut report as whole where nothing says it is cut,
 against `design@transcript@transcript-format-tolerated-and-reported`, which has every run report
