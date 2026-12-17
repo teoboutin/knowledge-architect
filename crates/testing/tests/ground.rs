@@ -736,3 +736,49 @@ text = """%% suppressed marker
     assert!(!delivered.contains("suppressed marker"));
     assert!(!delivered.contains("Ground and define the claims"));
 }
+
+/// A blocked worker allocation leaves resumable Work even when the
+/// caller used plain text. Mutation drops the pointer on dispatch error.
+#[test]
+fn blocked_review_identifies_work() {
+    let (repo, bin) = fixture("blocked-review", &["codex"]);
+    repo.git(&["branch", "fixture-base"]);
+    repo.write("README.md", "Edited\n");
+    repo.stage();
+    repo.git(&["commit", "-qm", "documentation"]);
+    install(&bin, "codex");
+    let scope = repo.outside("review.json");
+    fs::write(
+        &scope,
+        serde_json::json!({
+            "task":"Check consistency","standards":["docs/goals.md"],"baseline":"fixture-base",
+            "basis":{"moment":"checkpoint","changes":[],"rationale":"README only"}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    fs::write(repo.path(".git/klarch"), "occupied").unwrap();
+    let run = |args: &[&str]| run_with_env(&repo.dir, args, &[("PATH", &bin)]);
+    let (out, err, code) = run(&["review", "--scope", scope.to_str().unwrap()]);
+    assert_ne!(code, 0, "{out}{err}");
+    let (orientation, _, _) = run(&["orient"]);
+    let id = orientation
+        .split_once("Work \"")
+        .unwrap()
+        .1
+        .split('"')
+        .next()
+        .unwrap();
+    assert!(err.contains(&format!("inspect \"{id}\"")), "{err}");
+    let (state, _, code) = run(&["inspect", id]);
+    assert_eq!(code, 0);
+    assert!(
+        state.contains("consistency") && state.contains("Queued"),
+        "{state}"
+    );
+    assert!(!bin.join("launches").exists());
+    assert_eq!(
+        fs::read_to_string(repo.path(".git/klarch")).unwrap(),
+        "occupied"
+    );
+}

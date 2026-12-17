@@ -633,6 +633,15 @@ Code for both roles. With one enabled both use that provider. The reviewer
 follows `--worker` unless overridden. Choose models independently through
 `--seed-model` and `--model`. Each defaults to that client's model. Ensure
 the selected clients are on PATH and signed in for the intended use.
+Every operation that launches a worker needs permission to create Git
+worktrees, including writes to the common Git directory for registrations,
+reservations and leases. A writable project directory alone can be
+insufficient. For example, a Codex workspace-write trial allowed Work
+creation but blocked the pool metadata. Use an execution environment
+authorized for these writes. After a blockage inspect the reported Work
+or find it through `orient`. Check for a queued or uncertain launch before
+continuing the same operation.
+
 A failed `claude auth status` or `codex login status` blocks that launch.
 Restore access and resume the same Work. A disabled or missing worker
 never causes automatic substitution. History remains readable separately.
