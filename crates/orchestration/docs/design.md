@@ -109,3 +109,27 @@ launch had no effects. A replacement search requires a new request.
 - `design@orchestration@search-input`
 - `design@orchestration@worker-invocation`
 - `design@agents@worker-response`
+
+### Account for what a light verdict requires `##answering-light-demands`
+
+On a previous branch an agent compared 144 distinct light verdicts with
+the diff and messages and judged 17 unanswered, 94 answered and 33 free
+of demands. Repeated readings and one assurance covering every light
+line had let omissions through. In another search even reading about
+230 light lines whole left two demands unanswered. These observations
+led to `design@orchestration@search-demands`. A separate cost-parts file
+would preserve a list but another pass would still have to connect it
+to the affected work and repairs.
+
+Keep each substantive requirement with its originating reference and
+report in the Work ledger. A disposition names the concerns it answers,
+its reason and its source under `design@work@concern-history`. Open items
+survive views that omit the line entirely. A shared repair can settle
+several items. The main agent still judges coverage, including whether
+a searcher missed a demand in the first place. Review against the work
+can catch those omissions.
+
+**Relies on:**
+
+- `design@orchestration@search-demands`
+- `design@work@concern-history`

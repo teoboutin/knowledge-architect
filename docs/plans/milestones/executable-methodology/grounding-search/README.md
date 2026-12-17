@@ -114,7 +114,8 @@ remain necessary before closing the light-verdict issue.
 | Unknown launch or uncertain termination | Preserve evidence and investigate |
 | Worker question or incomplete response | Return the source for main-session judgement |
 | First rejected report | Reserve a repair with original evidence and diagnostics |
-| Further rejection | Await explicit direction |
+| Second rejection | Await direction before a final repair |
+| Third rejection | Stop with the diagnostics |
 | Complete seed review | Request a justified ruling on selection |
 | Selection settled | Collect each partition in assignment order |
 | Complete checked set | Publish coverage, files and obligations |
@@ -127,3 +128,53 @@ launch. A mutation bypassing initial proposal validation survived a
 test that changed the discussion after publication because the later
 partition check caught it too. Changing the discussion during seed
 review isolated the earlier guard and caught the mutation.
+
+### Checkpoint evidence
+
+The first live CLI search used a separate clone of this project and
+this slice as the work. The initial selection used the orchestration
+Component and `design@orchestration@grounding-recovery`. Claude Code
+read the 37,280-word listing. The main session retained the seed for
+the recovery investigation and added five pull-ins for demands, repair,
+authority, coverage and closing files. The broader workflow rewrite is
+still reserved for the port. The resulting 42 entries went to three
+workers. One report failed quotation checks on punctuation and word
+order. Its repair passed. Direct worklist preparation matched the
+assignments, work, snapshot, entries and templates. Direct verification
+of the same reports without the demand appendix matched the subject
+file, generated lines and closing sections byte for byte. Replaying the
+ruling returned identical output at the same revision.
+
+The live run produced 70 concerns. These may overlap. The run exercises
+delivery and recovery, without establishing the quality of judgements
+or settling those concerns for implementation. The closing sections
+flagged the repair ceiling, a seed outside one worker's own partition
+and the breadth of a single subject. The ceiling now applies. Workers
+only grade their own assigned identities. Use multiple subjects where
+the work needs separate conclusions. The CLI remains serial for now.
+
+Independent blind code review and conformance review covered the CLI,
+orchestration, saved inputs and ledger. Both caught a page digest changed
+by transient output, missing main-role guidance and a reconstruction
+failure that left old coverage looking current. The binary fixture now
+continues a large conditional addition through inspection and empties
+a required file after publication. Review also led to preserving worker
+event streams, counting an unanswered continuation, matching the
+partitioner's treatment of duplicate paths and blocking failed launches
+with investigation instructions. The live comparison preceded those
+repairs. The deterministic tests cover the revised interfaces.
+
+Independent transcript review covered the visible owner and assistant
+exchange in Codex session 01a27ad6-b575-76d1-a4c6-9d7154ca0a42 from
+line 5521, opening “lets start on implementing it on the same branch
+then”, through line 12416. It compared the implementation range and
+working tree, finding no missing durable outcome or owner misattribution.
+The extraction excluded tool events and injected reports. The independent
+code and conformance findings after that boundary are recorded above.
+
+The answer to the light-demand issue is
+`design@orchestration@answering-light-demands`. The legacy installed
+workflow still uses its existing instructions and cannot show ledger
+coverage. Keep that route until workflow port and cutover. Check its
+replacement against the search and review inventory there. General
+disposition commands and additional worker providers remain later work.
