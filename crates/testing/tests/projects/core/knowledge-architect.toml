@@ -14,7 +14,7 @@ components = []
 skip-dirs = []
 skip-files = []
 
-# This mock installs nothing. The shipped set changes with every version of the skills, and a
-# fixture that held its installed copy would change with them.
+# No independent workers are needed here.
+# The shared entry still applies.
 [agents]
 harness = []

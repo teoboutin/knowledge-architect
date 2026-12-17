@@ -1857,7 +1857,7 @@ mod tests {
         let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
                     components = [\"crates/one\"]\n\n[walk]\nskip-dirs = []\nskip-files = []\n\
                     exclude = []\n";
-        Manifest::parse(Path::new("/nowhere"), text).expect("a declaration")
+        Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration")
     }
 
     /// Resolves a `path` reference over a listing and the ignore answers given.

@@ -41,9 +41,6 @@ The facts a design starts from:
   commit and runs the checker, a test, a mutation or a built program, and to no other.
 - `design@agent-skills@step-is-no-commit` gives the number of commits to "the implementing
   session", which is ambiguous under a partition among agents.
-- A staged check compares the installed files with the shipped text of the working tree, per
-  `issue@check@a-staged-check-compares-installed-files-with-unstaged-shipped-text`, which an agent
-  committing part of a shared tree meets.
 - A partition by file sends back every item whose fix crosses it: in the branch that repaired the
   checker's finding texts, three waves of implementers in worktrees each held a disjoint set of
   files, and five items needed a file another agent owned; each came back with its evidence and was

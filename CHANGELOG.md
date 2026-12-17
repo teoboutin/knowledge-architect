@@ -6,6 +6,13 @@
 
 #### knowledge-architect
 
+- major: replace `install-agent-skills` with `setup --migrate`.
+  Preview first and add `--apply` after reviewing ownership. Commit the
+  managed AGENTS.md introduction and ignore rules for machine facts,
+  state and worktrees. Move project customizations to tracked guidance.
+  Replace checked citations to native agent instructions. Every worker
+  selection uses the same root entry. `check --fix` repairs only generated
+  files and never removes harness files.
 - minor: a project binary offering MCP hands `Command::Mcp` to `cli::mcp`
   with its build inventory and extensions before locating the project. Keep extension
   output off stdout and resolve configuration anew on each request.

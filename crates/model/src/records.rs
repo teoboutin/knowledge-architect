@@ -835,7 +835,9 @@ mod tests {
              sections = [\"Reading\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              ";
-        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), text).expect("a declaration"))
+        Anchors::declared(
+            &Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration"),
+        )
     }
 
     fn rows(docs: Vec<(&str, &str)>, kind: &str) -> Vec<Record> {

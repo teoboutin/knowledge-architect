@@ -7,7 +7,7 @@
 use std::path::Path;
 
 use knowledge_architect_check::commands::{
-    self, CheckMode, CheckOutcome, CommitsOutcome, IndexMode, IndexOutcome, InstallOutcome,
+    self, CheckMode, CheckOutcome, CommitsOutcome, IndexMode, IndexOutcome,
 };
 use knowledge_architect_check::extension::configure;
 use knowledge_architect_check::Manifest;
@@ -43,9 +43,4 @@ pub fn commits_over(
 /// `index` in `mode` over the project found from `dir`, or its could-not-run message.
 pub fn index(dir: &Path, mode: IndexMode) -> Result<IndexOutcome, String> {
     commands::index(&manifest(dir), mode, &[], &mut [])
-}
-
-/// `install-agent-skills` over the project found from `dir`, or its could-not-run message.
-pub fn install(dir: &Path) -> Result<InstallOutcome, String> {
-    commands::install_agent_skills(&manifest(dir))
 }

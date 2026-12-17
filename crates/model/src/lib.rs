@@ -80,8 +80,6 @@ mod walk;
 // read `crate::git::...`.
 use knowledge_architect_git as git;
 
-#[cfg(test)]
-mod shipped_set;
 pub use entity::{
     EntityFinding, EntryRefusal, HarnessKind, HeadingHome, Misplacement, SectionFile,
 };

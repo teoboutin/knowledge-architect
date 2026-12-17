@@ -245,30 +245,6 @@ impl Sandbox {
     pub fn run(&self, args: &[&str]) -> (String, String, i32) {
         run_in(&self.dir, args)
     }
-
-    /// Make the copy serve the `claude` harness, as a project that adopted the workflow does: the
-    /// manifest declares the harness, the root CLAUDE.md imports the shipped primer, and
-    /// `.gitignore` ignores the machine-local instruction file, as the check requires. Then stage
-    /// it. The mocks declare `harness = []`, because the shipped set changes with every
-    /// version of the skills; a test about the installed set declares the harness in its own copy.
-    pub fn serve_claude(&self) {
-        let path = self.path("knowledge-architect.toml");
-        let manifest = std::fs::read_to_string(&path).expect("the manifest");
-        assert_eq!(manifest.matches("harness = []").count(), 1, "{manifest}");
-        std::fs::write(
-            &path,
-            manifest.replace("harness = []", "harness = [\"claude\"]"),
-        )
-        .expect("the manifest is rewritten");
-        let claude = std::fs::read_to_string(self.path("CLAUDE.md")).expect("the root CLAUDE.md");
-        self.write(
-            "CLAUDE.md",
-            &format!("@.claude/knowledge-architect/PRIMER.md\n\n{claude}"),
-        );
-        let ignore = std::fs::read_to_string(self.path(".gitignore")).unwrap_or_default();
-        self.write(".gitignore", &format!("{ignore}CLAUDE.local.md\n"));
-        self.stage();
-    }
 }
 
 /// Copy a mock project, with its manifest pinned to this binary's version.
@@ -325,17 +301,6 @@ pub fn pinned(text: &str) -> String {
         joined.push('\n');
     }
     joined
-}
-
-/// A copy of `minimal` serving the `claude` harness, its shipped set installed and staged: a tree
-/// the check passes.
-pub fn harnessed(tag: &str) -> Sandbox {
-    let sandbox = Sandbox::new(tag, "minimal");
-    sandbox.serve_claude();
-    let (out, err, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{err}");
-    sandbox.stage();
-    sandbox
 }
 
 /// The `core` mock with a Component `part` that carries every home it owes, and `extra` written

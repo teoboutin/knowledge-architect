@@ -1,8 +1,4 @@
-//! Whether a file of a project is current, where this tool would write one: an installed file and a
-//! generated one alike, per `design@check@generated-text-compared-without-line-endings`.
-//!
-//! A module of its own: the installed text, the generated files and the commands that write either ask
-//! the one question, and none of them owns it.
+//! Compare generated text per `design@check@generated-text-compared-without-line-endings`.
 
 use std::path::Path;
 
@@ -15,10 +11,9 @@ pub(crate) fn lf(text: &str) -> String {
 /// Whether a file that holds `on_disk` is current, where this version would write `expected`: the
 /// two differ by their line endings at most, which a checkout under `core.autocrlf` converts.
 ///
-/// **It is the one comparison of currency**, of an installed file and of a generated one, so what
+/// **It is the one comparison of currency**, of generated files, so what
 /// `check` calls current is what `check --fix` neither writes nor refuses over, and what
-/// `index --staged` does not name. What asks to write, `index`, the entries `index --staged` stages
-/// and the install, compares bytes.
+/// `index --staged` does not name. What asks to write, `index`, including the entries `index --staged` stages, compares bytes.
 pub(crate) fn current(on_disk: &str, expected: &str) -> bool {
     lf(on_disk) == lf(expected)
 }

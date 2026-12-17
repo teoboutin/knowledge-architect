@@ -888,7 +888,7 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@check@docs/open-issues/a-project-workflow-can-declare-an-installed-workflow-s-name.md` | 11 |
 | `path@check@docs/open-issues/a-quotation-beside-a-reference-is-not-checked-against-its-entry.md` | 13 |
 | `path@check@docs/open-issues/a-refusal-of-check-fix-is-text.md` | 1, 10 |
-| `path@check@docs/open-issues/a-staged-check-compares-installed-files-with-unstaged-shipped-text.md` | 5, 13 |
+| Baseline check — docs/open-issues/a-staged-check-compares-installed-files-with-unstaged-shipped-text.md | 5, 13 |
 | `path@check@docs/open-issues/commits-stops-at-the-first-failing-commit.md` | 13 |
 | `path@check@docs/open-issues/cross-project-references.md` | 13 |
 | `path@check@docs/open-issues/index-staged-leaves-the-working-tree-s-generated-file-stale.md` | 13 |
@@ -905,7 +905,7 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@check@docs/open-issues/whether-stricter-checker-changes-are-rare-in-this-repository.md` | 13 |
 | `register@check@rejected` | 13 |
 | `register@check@tripwire` | 13 |
-| `path@check@src/agents.rs` | 11, 13 |
+| Baseline check — src/agents.rs | 11, 13 |
 | `path@check@src/check/agents.rs` | 13 |
 | `path@check@src/check/agents/finding.rs` | 5, 13 |
 | `path@check@src/check/citation_free.rs` | 13 |
@@ -937,7 +937,7 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@create@docs/open-issues/a-new-register-home-still-says-no-entry-yet-after-its-first-entry.md` | 5, 13 |
 | `path@create@docs/open-issues/init-bundles-three-decisions.md` | 13 |
 | `path@create@docs/open-issues/init-folds-dotdot-after-a-symlink.md` | 13 |
-| `path@create@docs/open-issues/init-outside-a-worktree-deletes-an-owned-file-silently.md` | 5, 13 |
+| Baseline create — docs/open-issues/init-outside-a-worktree-deletes-an-owned-file-silently.md | 5, 13 |
 | `path@create@src/command.rs` | 13 |
 | `path@create@src/lib.rs` | 1 |
 | `register@gates@design` | 9 |
@@ -998,7 +998,7 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@model@src/records.rs` | 13 |
 | `path@model@src/resolver.rs` | 5, 13 |
 | `path@model@src/scan/tests.rs` | 13 |
-| `path@model@src/shipped_set.rs` | 13 |
+| Baseline model — src/shipped_set.rs | 13 |
 | `path@model@src/source/mod.rs` | 10 |
 | `path@model@src/survey.rs` | 13 |
 | `path@model@src/tree.rs` | 11, 13 |
@@ -1046,8 +1046,8 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@testing@tests/binary.rs` | 5, 10, 13 |
 | `path@testing@tests/check_outcome/commits_messages.rs` | 13 |
 | `path@testing@tests/check_outcome/commits_trees.rs` | 5, 13 |
-| `path@testing@tests/check_outcome/installed.rs` | 5, 13 |
-| `path@testing@tests/installed_copy_citing_an_entry_is_a_finding.rs` | 5, 13 |
+| Baseline testing — tests/check_outcome/installed.rs | 5, 13 |
+| Baseline testing — tests/installed_copy_citing_an_entry_is_a_finding.rs | 5, 13 |
 | `path@testing@tests/local_instruction_file.rs` | 13 |
 | `path@testing@tests/model_over_mocks.rs` | 13 |
 | `path@testing@tests/suffixed_references.rs` | 13 |

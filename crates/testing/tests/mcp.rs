@@ -149,7 +149,7 @@ fn obligations_and_checks() {
     let repo = project("core");
     repo.write(
         ".gitignore",
-        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\n",
     );
     repo.stage();
     repo.git(&["commit", "-qm", "fixture"]);

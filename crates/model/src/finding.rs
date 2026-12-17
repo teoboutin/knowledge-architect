@@ -345,7 +345,7 @@ pub enum Fix {
         /// The whole text the file holds afterwards.
         text: String,
     },
-    /// Remove the file at `path`.
+    /// Request removal. The checker refuses every removal, including extension requests.
     Remove {
         /// The project-relative path removed.
         path: PathBuf,

@@ -14,7 +14,7 @@ fn committed(tag: &str) -> Sandbox {
     let sandbox = Sandbox::seeded(
         tag,
         "minimal",
-        &[(".gitignore", "/.knowledge-architect/worktrees/\n/target/\n")],
+        &[(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\n/target/\n")],
     );
     sandbox.git(&["commit", "-q", "-m", "fixture"]);
     sandbox

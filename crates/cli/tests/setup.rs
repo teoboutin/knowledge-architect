@@ -352,3 +352,27 @@ fn shared_checks() {
     fs::write(ignore, rules).unwrap();
     assert!(run(root, &["check"], 1).contains("overly broad"));
 }
+
+/// Removing the root entry cannot confer ownership of legacy files.
+/// Mutation checked by selecting the historical layout on disk and in
+/// the index independently when AGENTS.md is absent.
+#[test]
+fn missing_entry_never_reactivates_installation() {
+    let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
+    run(dir.path(), &["init", "example"], 0);
+    let root = &dir.path().join("example");
+    fs::remove_file(root.join("AGENTS.md")).unwrap();
+    fs::write(root.join("CLAUDE.md"), "# Local directions\n").unwrap();
+    let local = root.join(".claude/agents/knowledge-architect-mine.md");
+    fs::create_dir_all(local.parent().unwrap()).unwrap();
+    fs::write(&local, "Preserve my work.\n").unwrap();
+    git(root, &["add", "."]);
+    for flag in ["--fix", "--staged"] {
+        let report = run(root, &["check", flag], 1);
+        assert!(report.contains("ambiguous root introduction"), "{report}");
+        assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
+        assert!(!root.join(PRIMER).exists());
+    }
+    run(root, &["install-agent-skills"], 2);
+    assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
+}

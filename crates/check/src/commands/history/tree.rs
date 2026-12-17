@@ -62,11 +62,8 @@ pub(super) struct Assembly {
     /// The phase the tree's run stopped in, where it stopped before the last: its entity
     /// table is then incomplete, and a message judged against it is judged against nothing.
     pub(super) stopped: Option<check::Phase>,
-    /// Whether the installed files are compared against `shipped`: under `check --staged`,
-    /// never under `commits`.
-    pub(super) compare_installed: bool,
-    /// The agent files the running binary ships; empty where nothing is compared.
-    pub(super) shipped: Vec<(PathBuf, String)>,
+    /// Only the index compares against the current introduction.
+    pub(super) compare_entry: bool,
     /// The whole report of a judged tree, or of its stop, for a caller that prints it as `check`
     /// does; `None` for a tree assembled for its references alone.
     pub(super) report: Option<check::Report>,
@@ -93,22 +90,10 @@ impl Assembly {
             tracked_and_ignored: &self.tracked_and_ignored,
             refused: &self.survey.refused,
             links: &self.survey.links,
-            // A commit's installed files are not compared: the running binary ships its own
-            // version's text, and an older commit's installed set would fail against it with no
-            // repair a commit in history can take. `check` on the working tree enforces them,
-            // per `design@check@only-check-compares-installed-files`, and so does `check --staged`, whose
-            // snapshot is the next commit, judged as a clean checkout of it would be.
-            installed: if self.compare_installed {
-                &self.survey.installed
-            } else {
-                &[]
-            },
-            shipped: &self.shipped,
-            unlisted_shipped: &[],
             worktrees_ignored: self.worktrees_ignored,
             local_document_ignored: self.local_document_ignored,
             local_document_committed: self.local_document_committed,
-            compare_entry: self.compare_installed,
+            compare_entry: self.compare_entry,
         }
     }
 }
@@ -217,17 +202,14 @@ fn read_tree(
     let Some(text) = declaration.get(&manifest_rel) else {
         return Err(Unloadable::ManifestAbsent);
     };
-    let shared = if source == Source::Index {
-        has_entry
-    } else {
-        declaration
+    let shared = source == Source::Index
+        || declaration
             .get(&entry)
-            .is_some_and(|doc| doc.lines().next() == Some("<!-- knowledge-architect:begin -->"))
-    };
+            .is_some_and(|doc| doc.lines().next() == Some("<!-- knowledge-architect:begin -->"));
     let mut manifest = if shared {
-        Manifest::parse_entry(root, text)
-    } else {
         Manifest::parse(root, text)
+    } else {
+        Manifest::parse_legacy(root, text)
     }
     .map_err(|reason| Unloadable::ManifestRefused { reason })?;
     // Configured against this commit's own manifest, so the files its extensions generate
@@ -253,17 +235,11 @@ fn read_tree(
             wanted.push(rel.clone());
         }
     }
-    // The installed copies define the installed entities whatever the walk rows say, as
-    // `Model::build` reads them off the disk, so a skip over the installer's namespace leaves
-    // `check` and `commits` judging one tree alike. The index's snapshot compares every
-    // installed file's bytes, as `check` does on disk, so it reads every one, skipped or not.
+    // Historical installed definitions apply even under a walk exclusion.
     wanted.extend(
         files
             .iter()
-            .filter(|rel| {
-                manifest.owned(rel)
-                    && (source == Source::Index || rel.extension().is_some_and(|e| e == "md"))
-            })
+            .filter(|rel| manifest.owned(rel) && rel.extension().is_some_and(|e| e == "md"))
             .cloned(),
     );
     // So do the frozen files, as `Model::build` reads them whatever the walk rows say.
@@ -327,7 +303,7 @@ pub(super) enum Depth {
 /// `design@check@extension-leaves-out-checks-not-about-the-tree`.
 ///
 /// **The index's snapshot is judged as `check` would judge a clean checkout of it**: its
-/// installed files are compared against the running binary's shipped set, and the files git
+/// root instructions use the current template and the files Git
 /// both tracks and ignores are reported, since the index is what that question is about.
 pub(super) fn commit_tree(
     root: &Path,
@@ -379,8 +355,7 @@ pub(super) fn commit_tree(
             local_document_committed: false,
             trouble: trouble.into_iter().map(Finding::from).collect(),
             stopped: Some(check::Phase::Resolution),
-            compare_installed: false,
-            shipped: Vec::new(),
+            compare_entry: false,
             report,
             snapshot: None,
         });
@@ -478,8 +453,7 @@ pub(super) fn commit_tree(
     }
     let mut model = Model::from_documents_under(docs, checker);
     model.set_changelog_crates(changelog_crates);
-    // The commit's own installed copies define its installed entities, so a commit is judged
-    // against the set it holds rather than the one the running binary ships.
+    // The historical snapshot supplies its own installed definitions.
     model.set_installed(
         installed
             .iter()
@@ -575,11 +549,6 @@ pub(super) fn commit_tree(
     } else {
         Vec::new()
     };
-    let shipped = if staged {
-        crate::agents::shipped(&manifest)
-    } else {
-        Vec::new()
-    };
 
     let mut assembly = Assembly {
         manifest,
@@ -597,8 +566,7 @@ pub(super) fn commit_tree(
         local_document_committed,
         trouble: Vec::new(),
         stopped: None,
-        compare_installed: staged,
-        shipped,
+        compare_entry: staged,
         report: None,
         snapshot: None,
     };
@@ -797,9 +765,8 @@ pub(in crate::commands) fn index_staged(
     }
     outcome
         .files
-        .extend(applied.done.into_iter().filter_map(|done| match done {
-            crate::commands::FixedFile::Regenerated(rel) => Some((rel, IndexState::Staged)),
-            _ => None,
+        .extend(applied.done.into_iter().map(|done| match done {
+            crate::commands::FixedFile::Regenerated(rel) => (rel, IndexState::Staged),
         }));
     // **A working copy out of date for the working tree is named.** No working-tree file is
     // written, per `design@check@index-staged-write`, so after an entry removed with `git rm` the

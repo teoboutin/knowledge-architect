@@ -178,12 +178,12 @@ use std::path::PathBuf;
 // Every fixture spells its reference inline: the checker reads no string literal of its
 // own source, per `design@check@checker-source-literals-are-data`.
 
-/// A manifest declaring one component beside the root, against a root nothing reads.
+/// A historical manifest declaring one component beside the root, against a root nothing reads.
 fn manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              ";
-    Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
+    Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
 /// The findings and counts over documents, against a listing.
@@ -278,9 +278,6 @@ fn found_under(
         tracked_and_ignored: &[],
         refused: &[],
         links: &[],
-        installed: &[],
-        shipped: &[],
-        unlisted_shipped: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
@@ -335,10 +332,10 @@ fn head() -> &'static str {
     "### The decision `##a-decision`\n"
 }
 
-/// A manifest with the root and one Component beside it.
+/// A historical manifest with the root and one Component beside it.
 fn root_and_part_manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
              components = [\"parts/a-part\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
+    Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }

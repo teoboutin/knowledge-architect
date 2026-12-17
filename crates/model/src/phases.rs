@@ -467,7 +467,7 @@ mod phase_tests {
                 "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
                  {agents}\n[walk]\n{rows}\n"
             );
-            Manifest::parse(std::path::Path::new("/nowhere"), &text).expect("a declaration")
+            Manifest::parse_legacy(std::path::Path::new("/nowhere"), &text).expect("a declaration")
         };
         let outside_the_walk = |f: &ModelFinding| {
             matches!(

@@ -204,7 +204,7 @@ pub fn slice_document(title: &str) -> String {
 /// `unloadable` writes a `[project]` key the grammar does not know, so the manifest does not
 /// load and the commit fails the range.
 pub fn tiny_project(history: &History, unloadable: bool) {
-    let rule = "/.knowledge-architect/worktrees/\n";
+    let rule = "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\n";
     history.write(".gitignore", rule);
     if history.dir != history.repo.path() {
         std::fs::write(history.repo.path().join(".gitignore"), rule).expect("the host's pool rule");
@@ -222,10 +222,7 @@ pub fn tiny_project(history: &History, unloadable: bool) {
         "README.md",
         "# tiny\n\nA project a test builds so a commit has a tree with nothing wrong in it.\n",
     );
-    history.write(
-        "CLAUDE.md",
-        "# tiny\n\nNothing here holds of any code: this project has none.\n",
-    );
+    history.write("AGENTS.md", include_str!("../projects/core/AGENTS.md"));
     history.write(
         "docs/design.md",
         "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
@@ -390,9 +387,10 @@ pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.
 /// no wording or headings with the historical one.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
-    if history.dir.join("AGENTS.md").exists() {
-        history.remove("AGENTS.md");
-    }
+    // Generate the unchanged indexes before adding legacy-only section definitions.
+    let (out, err, code) = history.run(&["index"]);
+    assert_eq!(code, 0, "{out}{err}");
+    history.remove("AGENTS.md");
     history.write(
         ".gitignore",
         "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",

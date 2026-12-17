@@ -89,7 +89,7 @@ fn declaring_full(
              exclude = {exclude}\n\n\
              [ext]\nfiles = {ext_files}\n"
         );
-    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
+    Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
 /// The claim: the plans anchor's name is reserved, and the two plan registers are the
@@ -850,7 +850,7 @@ fn citation_free_over(
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n[walk.citation-free]\n{table}\n"
     );
-    let manifest = Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration");
+    let manifest = Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration");
     let mut present = all_of("");
     present.extend(
         walked

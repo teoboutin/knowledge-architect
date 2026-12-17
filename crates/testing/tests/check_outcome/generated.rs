@@ -210,6 +210,10 @@ fn a_symlink_at_a_generated_path_names_the_declared_command() {
             "name = \"dirhome\"\ncommand = \"probe klarch\"\n",
         ),
     );
+    sandbox.write(
+        "AGENTS.md",
+        &include_str!("../projects/core/AGENTS.md").replace("klarch", "probe klarch"),
+    );
     commit_all(&sandbox, "the base");
     let index = sandbox.path(ISSUE_INDEX);
     std::fs::remove_file(&index).expect("the index removed");
@@ -313,6 +317,10 @@ fn the_stale_index_action_names_the_declared_command() {
             "name = \"minimal\"\n",
             "name = \"minimal\"\ncommand = \"probe klarch\"\n",
         ),
+    );
+    sandbox.write(
+        "AGENTS.md",
+        &include_str!("../projects/core/AGENTS.md").replace("klarch", "probe klarch"),
     );
     sandbox.stage();
     let (found, context) = findings(&sandbox.dir, CheckMode::Working);
@@ -1506,4 +1514,38 @@ fn index_lists_no_file_after_the_one_it_failed_to_write() {
     let outcome = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
     assert!(outcome.failure.is_some(), "{outcome:?}");
     assert_eq!(outcome.files, []);
+}
+
+/// The claim: when a second generated file refuses a write, check --fix
+/// reports the first write, names the failure and exits 1. Returning 2
+/// would promise an untouched tree. Mutation checked by making failed_after
+/// return 2 even after a successful write.
+#[cfg(unix)]
+#[test]
+fn check_fix_exits_one_when_a_write_fails_after_a_write() {
+    use std::os::unix::fs::PermissionsExt;
+    let sandbox = Sandbox::new("fix-partway", "dirhome");
+    let all = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
+    let first = &all.files[0].0;
+    let second = &all.files[1].0;
+    let failing = sandbox.dir.join(second);
+    std::fs::write(&failing, "stale\n").unwrap();
+    std::fs::set_permissions(&failing, std::fs::Permissions::from_mode(0o444)).unwrap();
+    if std::fs::write(&failing, "stale\n").is_ok() {
+        // Privileged users can write through the permission mask.
+        return;
+    }
+    let written = sandbox.dir.join(first);
+    std::fs::write(&written, "stale\n").unwrap();
+    sandbox.stage();
+    let outcome = runner::check(&sandbox.dir, CheckMode::Fix).unwrap();
+    assert_eq!(outcome.fixed, [FixedFile::Regenerated(first.clone())]);
+    assert!(
+        matches!(outcome.end, CheckEnd::Refused(message) if message.contains(&second.to_string_lossy()[..]))
+    );
+
+    std::fs::write(&written, "stale\n").unwrap();
+    let (out, err, code) = sandbox.run(&["check", "--fix"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(err.contains(&second.to_string_lossy()[..]), "{err}");
 }

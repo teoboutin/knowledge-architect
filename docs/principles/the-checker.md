@@ -30,9 +30,8 @@ These are compiled in, and none of them describes a project:
   `init` and `new-component` write in each document and home: a title and a line on what it
   holds, or that it holds no entry yet, with no entry, no reference and no link, so it passes every check in any project, and no
   goal, which is the owner's to state, per `design@agent-skills@goals-change-through-goal-setting`;
-  the root CLAUDE.md is the primer's import line, on its first line per
-  `design@check@import-on-first-line`, then its title, since what every root would say alike is the
-  primer's, per `design@agent-skills@primer-limit`.
+  the shared root introduction carries the command declared by each project
+  under `design@methodology@root-introduction`.
 - **Where plan documents live**: the anchor `plans` at docs/plans/ of the root and its two
   plan types, per `design@model@plans-dir-fixed`, with the layout of a plan document's directory
   and its one frozen location, a milestone's harvested/, which leaves the walk by construction,
@@ -42,14 +41,11 @@ These are compiled in, and none of them describes a project:
   read as data, per `design@check@checker-directories-are-compiled-in`.
 - **Each crate's own directory and package name**, so that a binary built from another checkout
   is refused, per `design@check@a-foreign-build-is-refused`.
-- **The agent harnesses it knows, and the installer's namespace in a project's agent
-  configuration**, per `design@check@agents-table` and `design@check@owned-namespace-check`: what
-  this tool writes, not what a project holds; and what a harness writes that the tool reads, the
-  layout of Claude Code's transcripts and the values its reader knows, per
-  `design@transcript@transcript-format-tolerated-and-reported`, which describe the harness, not a
-  project. The files `init --rust` writes are of the same kind:
-  the setup skill's snippets, per `design@agent-skills@rust-templates-one-home`, with the version
-  and the checkout variable derived from the project's name filled in.
+- **The supported harnesses and their formats** under `design@check@agents-table`.
+  These include transcript layouts and historical instruction paths used
+  to resolve references in older commits. The Rust scaffold is likewise
+  project-independent and fills the version and project-specific names
+  at creation.
 - **The grammar of a crate's changelog and the classes of its entries**, per
   `design@model@changelog-entry-categories`. The classes are patch, minor and major, Cargo's
   semver, which `goal@serves-one-kind-of-project` fixes, so the rival, classes declared in the
@@ -139,14 +135,15 @@ carried out safely is the project's rule for that operation, not the finding's t
 - `check`
 - `model`
 
-### A fix is safe when its bytes are determined by the tree and the pinned version, and it writes or removes only files of the installer's namespace or of the generated list `##safe-fix-definition`
+### A safe fix writes only a generated file with the exact bytes computed for this tree `##safe-fix-definition`
 
-This is the test every fix must pass before `--fix` applies it. The files of the installer's
-namespace are knowledge-architect's by their path, per `design@check@owned-namespace-check`, and
-how a fix counts them is `design@check@a-fix-counts-the-installer-s-namespace-whole`. A fix that
-makes a choice, or touches git or a hand-written file, would rewrite what a writer meant, so its
-repair stays the reader's. The test is what keeps `--fix` safe to run after every edit, which serves
-`goal@agents-work-without-drift`.
+Automatic repair serves `goal@agents-work-without-drift` when the declared
+generator and judged inputs determine every byte. Reject the entire set
+before applying any fix that changes another path, requests deletion or
+disagrees with the generator. Names alone cannot distinguish supplied
+material from a local edit. Even restoring an exact introduction can
+displace project prose. Use a separate preview and explicit adoption for
+that operation, per `design@create@setup-ownership`.
 
 **Constrains:**
 
@@ -154,7 +151,7 @@ repair stays the reader's. The test is what keeps `--fix` safe to run after ever
 
 **Relies on:**
 
-- `design@check@owned-namespace-check`
+- `design@create@setup-ownership`
 
 ### A generated file's content is a function of the walked tree `##generated-files-are-pure`
 

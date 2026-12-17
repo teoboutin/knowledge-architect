@@ -99,7 +99,7 @@ fn with_agents(extra: &str) -> Manifest {
         "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
          [walk]\nskip-dirs = []\nskip-files = []\n"
     );
-    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
+    Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
 /// The claim: an assembled changelog in the installer's namespace is a complaint where the

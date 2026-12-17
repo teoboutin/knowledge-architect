@@ -360,7 +360,7 @@ fn a_message_citing_an_ignored_target_no_document_cites_passes() {
     tiny_project(&history, false);
     // No file is written under `build/`: an ignored target is exempt whether or not it exists,
     // and a file on disk would not tell the two trees' listings from the ignore answer.
-    history.write(".gitignore", "/.knowledge-architect/worktrees/\nbuild/\n");
+    history.write(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nbuild/\n");
     let base = history.commit("The project is created\n");
     history.commit("A subject line\n\nIt reads `path@tiny@build/out.txt`.\n");
     let outcome = commits_since(&history, &base);
@@ -378,7 +378,7 @@ fn a_message_citing_an_ignored_target_no_document_cites_passes() {
 fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     let history = History::new("commit-message-ignored-rename");
     tiny_project(&history, false);
-    history.write(".gitignore", "/.knowledge-architect/worktrees/\nbuild/\n");
+    history.write(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nbuild/\n");
     let base = history.commit("The project is created\n");
     let rename = || {
         for rel in ["knowledge-architect.toml", "docs/tripwires.md"] {
@@ -867,7 +867,6 @@ fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently(
     // A second component, which the parent tree does not know as an anchor at all.
     for (rel, text) in [
         ("other/README.md", "# other\n\nA second component.\n"),
-        ("other/CLAUDE.md", "# other\n\nNothing holds of it.\n"),
         (
             "other/docs/design.md",
             "# other — design\n\n### It records one decision `##other-anchor`\n\nIt exists.\n",

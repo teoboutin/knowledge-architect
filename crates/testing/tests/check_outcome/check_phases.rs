@@ -290,7 +290,7 @@ fn a_tracked_document_an_ignore_line_covers_is_walked_and_reported() {
 
     // The recipe: one root gitignore line holding the document's bare filename. The document
     // is already tracked, so `git add -A` leaves it tracked.
-    sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\nb.md\n");
+    sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nb.md\n");
     sandbox.stage();
     let after = judge(&sandbox.dir, Working);
     // The contradiction is a phase-2 fact, so the run stops there and the dangling reference
@@ -584,7 +584,7 @@ fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
         &[
             (
                 ".gitignore",
-                "/.knowledge-architect/worktrees/\nbuild-output/\n",
+                "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nbuild-output/\n",
             ),
             ("notes/a.md", pointer),
         ],
@@ -931,7 +931,7 @@ fn check_staged_reports_a_tracked_file_the_ignore_rules_cover() {
     sandbox.stage();
     sandbox.write(
         ".gitignore",
-        "/.knowledge-architect/worktrees/\nnotes.txt\n",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nnotes.txt\n",
     );
     sandbox.git(&["add", ".gitignore"]);
     let expected = vec![tree(TreeFinding::TrackedAndIgnored, "notes.txt")];

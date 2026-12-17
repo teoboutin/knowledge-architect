@@ -13,8 +13,8 @@ use std::path::Path;
 use std::process::Command;
 use support::fixtures::*;
 use support::{
-    a_tool_citing, core_with_a_part, harnessed, klarch, project, refused_with_an_untouched_tree,
-    run_in, run_with_env, worklist_issue, worklist_project, Sandbox,
+    a_tool_citing, core_with_a_part, klarch, project, refused_with_an_untouched_tree, run_in,
+    run_with_env, worklist_issue, worklist_project, Sandbox,
 };
 
 /// Stdout, stderr and the exit code of one run in one mock project.
@@ -40,7 +40,7 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
     let (code, out) = check(&mock.dir);
     assert_eq!(code, 0, "{out}");
     assert!(
-        out.contains("checked: generated, registers, lists, references\n"),
+        out.contains("checked: agents, generated, registers, lists, references\n"),
         "{out}"
     );
     assert!(out.ends_with("PASSED: no findings\n"), "{out}");
@@ -905,7 +905,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         assert!(
             // The profile of the clean is the binary's, which is this test's.
             stderr.contains(&format!(
-                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-create -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-work -p knowledge-architect-agents -p knowledge-architect-methodology -p knowledge-architect-orchestration -p knowledge-architect-claude -p knowledge-architect-codex -p knowledge-architect-agent-skills`",
+                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-create -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-work -p knowledge-architect-agents -p knowledge-architect-methodology -p knowledge-architect-orchestration -p knowledge-architect-claude -p knowledge-architect-codex`",
                 if cfg!(debug_assertions) {
                     ""
                 } else {
@@ -1494,50 +1494,6 @@ fn commits_takes_no_fix() {
     assert_eq!(code, 2, "{err}");
 }
 
-/// The claim: when a write fails after another file was written, `check --fix` exits 1, since 2
-/// would promise an untouched tree, and names the failure on stderr. The write fails because a
-/// file stands where the last shipped file's directory goes. Mutations checked: exiting 2 whatever
-/// was written, or dropping the error, each fail it. What the run wrote, and how it ends, are the
-/// test of the same name in
-/// `path@testing@tests/check_outcome/installed.rs`.
-#[test]
-fn check_fix_exits_one_when_a_write_fails_after_a_write() {
-    let sandbox = Sandbox::new("fix-partway", "minimal");
-    sandbox.serve_claude();
-    let (last, _) = knowledge_architect_agent_skills::FILES
-        .last()
-        .expect("this version ships a file");
-    let parent = Path::new(last)
-        .parent()
-        .and_then(Path::to_str)
-        .expect("the last shipped file sits in a directory");
-    sandbox.write(parent, "a file where a directory goes\n");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(err.contains(parent), "{err}");
-}
-
-/// The claim: when a write fails after another file was written, `install-agent-skills` exits 1,
-/// since 2 would promise an untouched tree, lists what it wrote, and names the failure on stderr,
-/// per `design@check@fix-exit-code-after-a-write`. The write fails because a directory stands at
-/// the last shipped file's path, after the files before it in the shipped order. Mutation checked:
-/// exiting 2 whatever was written fails it. What the run returns is the test of the same name in
-/// `path@testing@tests/check_outcome/installed.rs`.
-#[test]
-fn install_lists_what_it_wrote_when_a_write_fails_after_a_write() {
-    let sandbox = Sandbox::new("install-partway", "minimal");
-    sandbox.serve_claude();
-    let (last, _) = knowledge_architect_agent_skills::FILES
-        .last()
-        .expect("this version ships a file");
-    std::fs::create_dir_all(sandbox.path(last)).expect("a directory in the file's place");
-    let (out, err, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("wrote "), "{out}");
-    assert!(err.contains(last), "{err}");
-}
-
 /// The claim: a `--fix` run that refuses a symlinked destination, with nothing written, exits 2 and
 /// names the symlink. Mutation checked: exiting 1 whatever was written fails the code. That nothing
 /// is written through the link is the test of the same name in
@@ -1713,19 +1669,19 @@ fn a_manifest_without_the_key_refuses_every_command() {
     }
 }
 
-/// The claim: the install over a project pinning another version refuses, and writes nothing.
+/// The claim: setup over a project pinning another version refuses, and writes nothing.
 #[test]
-fn the_install_refuses_another_version_and_writes_nothing() {
+fn setup_refuses_another_version_and_writes_nothing() {
     let sandbox = Sandbox::new("pin-install", "minimal");
-    sandbox.serve_claude();
     pin_copy_to(&sandbox, "0.0.1");
-    let (out, err, code) = sandbox.run(&["install-agent-skills"]);
+    let before = tree_bytes(&sandbox.dir);
+    let (out, err, code) = sandbox.run(&["setup", "--apply"]);
     assert_eq!(code, 2, "{out}{err}");
     assert!(
         err.contains("newer than the 0.0.1 the manifest pins"),
         "{err}"
     );
-    assert!(!sandbox.path(".claude").exists(), "nothing was installed");
+    assert_eq!(before, tree_bytes(&sandbox.dir));
 }
 
 /// The claim: the foreign-build refusal comes before the pin's, so over a second checkout whose
@@ -1745,66 +1701,6 @@ fn a_foreign_build_is_refused_before_its_pin_is_read() {
     assert_eq!(code, 2, "{out}{stderr}");
     assert!(stderr.contains("built from another checkout"), "{stderr}");
     assert!(!stderr.contains("the manifest pins"), "{stderr}");
-}
-
-/// The claim: `show` prints a skill whole and a section of it, and lists what cites each.
-/// Mutation checked: the harness arm of `show` removed makes both resolve to nothing.
-#[test]
-fn show_prints_a_skill_and_one_of_its_sections() {
-    let sandbox = harnessed("show-skill");
-    sandbox.write(
-        "README.md",
-        &format!(
-            "{}\nSee `skill@knowledge-architect-review@review-axes`.\n",
-            std::fs::read_to_string(sandbox.path("README.md")).expect("the README")
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["show", "skill@knowledge-architect-review"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("name: knowledge-architect-review"), "{out}");
-    let (out, err, code) = sandbox.run(&["show", "skill@knowledge-architect-review@review-axes"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("`##review-axes`"), "{out}");
-    assert!(!out.contains("## 2."), "a section stops at the next: {out}");
-    assert!(out.contains("README.md:"), "{out}");
-}
-
-/// The claim: `show` prints a section of the primer, not the whole primer, and lists the
-/// references to that section only, not to a slug of the same id under another owner. Mutation
-/// checked: printing whole every entity with no owner prints the primer's next section; listing
-/// inbound references by kind and id alone lists the other skill's citation.
-#[test]
-fn show_prints_one_primer_section_and_its_own_references() {
-    let sandbox = harnessed("show-primer");
-    sandbox.write(
-        ".claude/skills/tiny-a/SKILL.md",
-        "---\nname: tiny-a\n---\n# A\n\n## Room to judge `##room-to-judge`\n",
-    );
-    sandbox.write(
-        ".claude/skills/tiny-b/SKILL.md",
-        "---\nname: tiny-b\n---\n# B\n\n## Room to judge `##room-to-judge`\n",
-    );
-    sandbox.write(
-        "README.md",
-        &format!(
-            "{}\nSee `primer@room-to-judge` and `skill@tiny-a@room-to-judge`.\n\n\
-             And `skill@tiny-b@room-to-judge`.\n",
-            std::fs::read_to_string(sandbox.path("README.md")).expect("the README")
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["show", "primer@room-to-judge"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("`##room-to-judge`"), "{out}");
-    assert!(
-        !out.contains("`##intent-and-claims`"),
-        "a section stops at the next: {out}"
-    );
-    let (out, err, code) = sandbox.run(&["show", "skill@tiny-a@room-to-judge"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let cited: Vec<&str> = out.lines().filter(|l| l.contains("README.md:")).collect();
-    assert_eq!(cited.len(), 1, "{out}");
 }
 
 /// The claim: a commit made through `Sandbox::git` carries the sandbox's identity, not the
@@ -2182,29 +2078,6 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     );
 }
 
-/// The claim: a run of `check --fix` with an installed file to repair that refuses for a partial
-/// commit's mismatch exits 2, naming the mismatch, per `design@check@fix-refusal-mixed-state`.
-/// Mutation checked: the installed fixes applied before the refusal write the primer and exit 1.
-/// That the refusal comes before every write is the test of the same name in
-/// `path@testing@tests/check_outcome/installed.rs`.
-#[test]
-fn fix_refuses_before_the_installed_repairs_with_exit_two() {
-    let sandbox = Sandbox::new("fix-differs-installed", "dirhome");
-    sandbox.serve_claude();
-    let (out, stderr, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    commit_all(&sandbox, "the base, installed");
-    let primer = ".claude/knowledge-architect/PRIMER.md";
-    let edited = "A primer the version does not ship.\n";
-    sandbox.write(primer, edited);
-    sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
-    sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
-    sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    let (out, stderr, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(stderr.contains("would differ"), "{stderr}");
-}
-
 /// The claim: `--fix` with `--staged` is refused with exit 2 before anything is read: run where no
 /// project is, it is clap that answers.
 #[test]
@@ -2479,25 +2352,6 @@ fn id_names_the_repair_of_an_argument_given_as_a_reference() {
     );
 }
 
-/// `id` prints a harness kind's entity in the form `show` takes, with no anchor for a skill and
-/// with its owner for a section. Mutation checked: in `id`, the empty-anchor branch made never to
-/// match, which prints `skill@@<name>`; caught.
-#[test]
-fn id_prints_a_skill_and_a_section_in_their_reference_forms() {
-    let sandbox = harnessed("id-harness");
-    let (stdout, stderr, code) = sandbox.run(&["id", "knowledge-architect-review", "review-axes"]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("  skill@knowledge-architect-review\n"),
-        "{stdout}"
-    );
-    assert!(
-        stdout.contains("skill@knowledge-architect-review@review-axes"),
-        "{stdout}"
-    );
-    assert!(!stdout.contains("@@"), "{stdout}");
-}
-
 /// The claim: `klarch` lists the checker's library among those it links, so a copy of it at another
 /// path than the binary's is refused, and the refusal names its package.
 #[test]
@@ -2577,25 +2431,6 @@ fn tripwires_filter_on_their_terms() {
     let sandbox = Sandbox::new("tripwires-terms", "dirhome");
     let (out, stderr, code) = sandbox.run(&["tripwires", "no-row-holds-this-text"]);
     assert_eq!(code, 1, "{out}{stderr}");
-}
-
-/// The claim: `klarch` lists the crate of installed text among those it links.
-#[test]
-fn a_copy_of_the_installed_text_s_crate_is_refused() {
-    let sandbox = Sandbox::seeded(
-        "foreign-skills",
-        "minimal",
-        &[(
-            "crates/agent-skills/Cargo.toml",
-            "[package]\nname = \"knowledge-architect-agent-skills\"\n",
-        )],
-    );
-    let (out, stderr, code) = sandbox.run(&["issues"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(
-        stderr.contains("its `knowledge-architect-agent-skills` was compiled"),
-        "{stderr}"
-    );
 }
 
 // --- the register `goal` is the root's alone, and is cited with no anchor ----------------------
@@ -2758,29 +2593,6 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
         stderr.contains("error: cannot read the working directory: "),
         "{stderr}"
     );
-}
-
-/// The claim: `install-agent-skills` over a manifest holding a declaration the tool refused
-/// exits 2, saying on stderr that the manifest holds refused declarations and that nothing was
-/// installed. Mutation checked: in `install_agent_skills` of `path@check@src/commands/mod.rs`,
-/// `if !manifest.complaints().is_empty() {` made `if false {`, which installs the shipped set;
-/// caught. That nothing is installed is the test of the same name in
-/// `path@testing@tests/check_outcome/installed.rs`.
-#[test]
-fn install_agent_skills_refuses_a_manifest_holding_a_refused_declaration() {
-    let sandbox = Sandbox::new("install-refused", "core");
-    sandbox.serve_claude();
-    let path = sandbox.path("knowledge-architect.toml");
-    let manifest = std::fs::read_to_string(&path).expect("the manifest");
-    std::fs::write(&path, format!("{manifest}\n[rules]\nkept = true\n")).expect("a table added");
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["install-agent-skills"]);
-    assert_eq!(code, 2, "{out}{err}");
-    assert!(
-        err.contains("the manifest holds declarations this tool refused"),
-        "{err}"
-    );
-    assert!(err.contains("Nothing was installed"), "{err}");
 }
 
 /// The claim: a file at the path of a home's other shape is no home: a file beside a file

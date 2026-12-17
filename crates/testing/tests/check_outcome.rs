@@ -1,5 +1,4 @@
-//! The tests of the checker's commands, `check` in its three modes, `commits`, `index` and
-//! `install-agent-skills`, over the library: each runs a command as the binary's dispatch does,
+//! The tests of the checker's commands, `check` in its three modes, `commits` and `index`, over the library: each runs a command as the binary's dispatch does,
 //! with no extension registered, and asserts on the outcome it returns, the findings' variants and
 //! sources, the files written and the fixes, per
 //! `design@knowledge-architect@cause-text-by-fragment-unless-absence`. What the binary
@@ -20,10 +19,10 @@ mod check_phases;
 mod commits_messages;
 #[path = "check_outcome/commits_trees.rs"]
 mod commits_trees;
+#[path = "check_outcome/entry.rs"]
+mod entry;
 #[path = "check_outcome/generated.rs"]
 mod generated;
-#[path = "check_outcome/installed.rs"]
-mod installed;
 
 use knowledge_architect_check::commands::{CheckMode, CheckOutcome};
 use knowledge_architect_check::Finding;
@@ -40,7 +39,7 @@ fn findings_of(outcome: CheckOutcome) -> Vec<Finding> {
 
 /// The claim: no family of the checker yields `Custom`, the variant an extension raises, in
 /// either of its places, `Finding::Custom` and the `Custom` of `ModelFinding`: over a copy of each
-/// mock project, over a copy serving the `claude` harness whose installed file differs, and over a
+/// mock project, over a copy whose root introduction differs, and over a
 /// range of `commits` whose message names nothing, every finding's `Finding::custom` is `None`. Each
 /// family is asserted present where a run must carry it, so the claim is not made over empty runs:
 /// `planted` holds a defect of every family of the last phase but `agents`, `unsound` stops at
@@ -57,11 +56,8 @@ fn no_family_of_the_checker_yields_custom() {
         runs.push((name.to_string(), findings_of(outcome)));
     }
 
-    let served = support::harnessed("no-custom-served");
-    let (rel, _) = knowledge_architect_agent_skills::FILES
-        .first()
-        .expect("this version ships a file");
-    served.write(rel, "an edit\n");
+    let served = support::Sandbox::new("no-custom-served", "minimal");
+    served.write("AGENTS.md", "an edit\n");
     served.stage();
     let outcome = runner::check(&served.dir, CheckMode::Working).expect("the served copy runs");
     runs.push(("served".to_string(), findings_of(outcome)));

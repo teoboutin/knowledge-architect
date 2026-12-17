@@ -707,12 +707,23 @@ fn new_component_keeps_every_comment_of_the_manifest() {
 /// `init --component` lists the Component once and passes too. Mutation checked: in
 /// `carried_by_component` of `path@model@src/manifest/registers.rs`, `Scope::Root => is_root,` made
 /// `Scope::Root => true,`, which writes a goals home in the new Component; caught.
+/// Retain existing prose and local harness files. Mutation replaces the
+/// kept-file report with a write of the scaffold over the original.
 #[test]
 fn a_component_added_either_way_passes_the_check() {
     let scratch = Scratch::new("ac3-component");
     assert_eq!(klarch(scratch.dir(), &["init", "p"]).2, 0);
+    let readme = scratch.path("p/crates/check/README.md");
+    let local = scratch.path("p/.claude/agents/knowledge-architect-mine.md");
+    for path in [&readme, &local] {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "Keep this prose.\n").unwrap();
+    }
     let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "crates/check"]);
     assert_eq!(code, 0, "{out}{err}");
+    for path in [&readme, &local] {
+        assert_eq!(std::fs::read_to_string(path).unwrap(), "Keep this prose.\n");
+    }
     // The root alone carries the goals home, so `new-component` writes the Component's other
     // homes and none of the register `goal`, and the tree it leaves passes.
     assert!(scratch.path("p/crates/check/docs/design.md").is_file());
@@ -727,7 +738,7 @@ fn a_component_added_either_way_passes_the_check() {
     for project in ["p", "q"] {
         let root = scratch.path(project);
         assert!(root.join("AGENTS.md").is_file());
-        assert!(!root.join(".claude").exists());
+        assert!(!root.join(".claude/knowledge-architect").exists());
         assert!(!root.join("CLAUDE.md").exists());
     }
     for component in ["p/crates/check", "q/svc"] {

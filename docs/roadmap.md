@@ -14,7 +14,7 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 
 - `issue@git@the-git-library-s-failure-contracts-on-one-branch`
 - `issue@mutate@the-mutation-run-s-false-verdicts-on-one-branch`
-- `issue@check@the-installer-s-comparisons-on-one-branch`
+- `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
 - `issue@query@show-s-answers-on-one-branch`
@@ -38,6 +38,5 @@ document; the procedure that edits it is `skill@knowledge-architect-planning@spe
 - `issue@check@the-tests-read-the-machine-s-git-configuration`
 - `issue@create@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
 - `issue@create@init-bundles-three-decisions`
-- `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@xtask@the-merge-predicate-has-no-command`

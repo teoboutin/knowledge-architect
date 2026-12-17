@@ -462,11 +462,8 @@ mod planted {
     /// A finding names its family, as the variant of `Finding` that wraps it, so the row a
     /// finding sits in is checked: `every_check_has_a_row_and_the_run_is_their_sum` asserts that
     /// each finding of a row is of that row's family, that the run raises each finding of the
-    /// table once and nothing else, and that each check `CHECKS` reads has a row but `agents`. The
-    /// project declares `harness = []`, as every mock but `unsound` does, so `agents` judges no
-    /// installed set here and finds nothing; its defects are built by its unit tests and by the
-    /// binary tests in a copy that serves the harness, since a mock that served it would hold every
-    /// file of the shipped set, which changes with every version of the skills.
+    /// table once and nothing else, and that each check `CHECKS` reads has a row but `agents`.
+    /// A defective root introduction is exercised independently over a copy.
     ///
     /// The definition-site findings are not here: whether a home EXISTS is phase 2, and a slug
     /// or an entry id where none may sit is phase 3, and both are `unsound`'s.
@@ -1174,9 +1171,7 @@ mod planted {
         // Read off `CHECKS` rather than off the table, so a check added to the library with no
         // planted defect fails here instead of being absent from both.
         for name in CHECKS {
-            // Every mock but `unsound` declares no harness, so `agents` finds nothing here: its
-            // defects are built by its unit tests and by the binary tests in a copy, since a binary
-            // run over a mock that served the harness would list every file of the shipped set.
+            // Root introduction defects are tested in a separate copy.
             if name == "agents" {
                 continue;
             }

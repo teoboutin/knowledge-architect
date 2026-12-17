@@ -63,10 +63,9 @@ Use the command the project declares, here `cargo klarch`. The interface names b
 
 ## What the work is
 
-Today `path@agent-skills@content/` supplies the primer, skills, agent definitions and Claude
-workflows. In `path@check@src/agents.rs`, shipped and install_into render and install the
-bundle. The check function in `path@check@src/check/agents.rs` compares installed files.
-SectionHome::of in `path@model@src/entity.rs` recognizes the root instructions by path.
+In the baseline, the agent-skills package supplies the primer, skills,
+agent definitions and Claude workflows. The checker renders and installs
+the bundle. Historical definitions remain in `path@model@src/entity/sections.rs`.
 Follow run in `path@cli@src/cli/mod.rs`, write in `path@query@src/worklist/write.rs`,
 verify in `path@query@src/worklist/judge.rs` and Corpus in `path@transcript@src/reader.rs`
 for dispatch, partition, verification and Claude evidence. The main agent carries

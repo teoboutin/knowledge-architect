@@ -170,15 +170,6 @@ pub struct Inputs<'a> {
     pub refused: &'a [PathBuf],
     /// The listing's symlink and gitlink entries no walk row keeps, each of which is a finding.
     pub links: &'a [crate::git::Entry],
-    /// The files of the installer's namespace, with what reading each gave, per
-    /// `design@check@installed-files-compared-by-bytes`.
-    pub installed: &'a [(PathBuf, crate::model::listing::Outside)],
-    /// What the installed set must be: every shipped file at its install path, rendered with
-    /// the project's command. Empty when the project serves no agent harness.
-    pub shipped: &'a [(PathBuf, String)],
-    /// Each shipped file git does not list, with what the working tree holds at its path: read
-    /// from disk for the working tree, and empty for a snapshot, which holds no unlisted file.
-    pub(crate) unlisted_shipped: &'a [(PathBuf, crate::model::listing::Outside)],
     /// The project carries an effective anchored rule for its worktree directory.
     pub(crate) worktrees_ignored: bool,
     /// Whether the `.gitignore` files cover the machine-local instruction file at the project's
