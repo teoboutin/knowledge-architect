@@ -23,7 +23,7 @@ brackets before its end, as a repair text's illustration does: such a span is no
 candidate, per `design@model@at-span-candidate-rule`, so it cites no rule:
 
 ```sh
-find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool,history}/src -name '*.rs' | sort | perl -e '
+find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool,history,work,agents,methodology,orchestration,harnesses/claude}/src -name '*.rs' | sort | perl -e '
 my @files = map { chomp; $_ } <STDIN>; my %test;
 for my $f (@files) { open my $h, "<", $f; local $/; my $t = <$h>; (my $d = $f) =~ s{(?:/(?:mod|lib|main))?\.rs$}{};
   while ($t =~ /#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g) { $test{"$d/$1.rs"} = 1 } }
@@ -48,7 +48,9 @@ The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
 The walk reads every string literal under these directories as data, per
 `design@check@checker-source-literals-are-data`, so only these directories can be exempt from reading
 literals as prose. A binary's source spans several Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query`,
-`transcript`, `worktree-pool` and `history`, and the Component of each extension the binary registers. Each library exports
+`transcript`, `worktree-pool` and `history`, the libraries for executable methodology,
+`work`, `agents`, `methodology`, `orchestration` and `claude`, and the Component of each
+extension the binary registers. Each library exports
 the directory of the Component it belongs to, evaluated at build time, and the binary hands the
 list of its libraries' directories to the walk. Each is one crate whose directory is its
 Component, so each library exports its own `CARGO_MANIFEST_DIR`, and `klarch` sits inside `cli`'s. An extension whose library crate sits below its Component's directory exports

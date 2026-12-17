@@ -85,6 +85,11 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
         "crates/transcript",
         "crates/worktree-pool",
         "crates/history",
+        "crates/work",
+        "crates/agents",
+        "crates/methodology",
+        "crates/orchestration",
+        "crates/harnesses/claude",
     ];
     let counts = dirs.map(|dir| count(&format!("{dir}/")));
     assert!(counts.iter().all(|n| *n > 0), "{counts:?}");
@@ -899,7 +904,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         assert!(
             // The profile of the clean is the binary's, which is this test's.
             stderr.contains(&format!(
-                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-create -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-agent-skills`",
+                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-create -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-work -p knowledge-architect-agents -p knowledge-architect-methodology -p knowledge-architect-orchestration -p knowledge-architect-claude -p knowledge-architect-agent-skills`",
                 if cfg!(debug_assertions) {
                     ""
                 } else {
@@ -961,12 +966,23 @@ fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused(
 /// Mutation checks, in `main`'s list `linked`: the crate directory of the row of `history` made
 /// `knowledge_architect_worktree_pool::CRATE_DIR`, and those of `cargo-reader` and `worktree-pool`
 /// each made `knowledge_architect_model::CRATE_DIR`, are each caught.
+/// The test also catches replacing `knowledge_architect_claude::CRATE_DIR` with
+/// `knowledge_architect_orchestration::CRATE_DIR` for the nested harness crate.
 #[test]
 fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused() {
-    for name in ["cargo-reader", "worktree-pool", "history"] {
+    for (directory, name) in [
+        ("cargo-reader", "cargo-reader"),
+        ("worktree-pool", "worktree-pool"),
+        ("history", "history"),
+        ("work", "work"),
+        ("agents", "agents"),
+        ("methodology", "methodology"),
+        ("orchestration", "orchestration"),
+        ("harnesses/claude", "claude"),
+    ] {
         let package = format!("knowledge-architect-{name}");
         let manifest = format!("[package]\nname = \"{package}\"\n");
-        let path = format!("crates/{name}/Cargo.toml");
+        let path = format!("crates/{directory}/Cargo.toml");
         let sandbox = Sandbox::seeded(
             &format!("foreign-{name}"),
             "minimal",
