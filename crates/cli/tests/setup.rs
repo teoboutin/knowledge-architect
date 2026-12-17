@@ -247,13 +247,14 @@ fn git(root: &Path, args: &[&str]) {
 /// A staged entry and tracked additions use index bytes. Historical citations
 /// resolve against old installed definitions and stale current ones receive
 /// no automatic fix. Mutations checked by selecting only installed trees
-/// and by skipping entry and project source checks.
+/// and by skipping entry and project source checks. Treating unrelated
+/// AGENTS.md prose as evidence of adoption breaks the historical commit.
 #[test]
 fn old_and_new() {
     let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     run(dir.path(), &["init", "example"], 0);
     let root = &dir.path().join("example");
-    fs::remove_file(root.join("AGENTS.md")).unwrap();
+    fs::write(root.join("AGENTS.md"), "# Existing project instructions\n").unwrap();
     fs::write(root.join("CLAUDE.md"), format!("@{PRIMER}\n")).unwrap();
     fs::write(
         root.join(".gitignore"),
