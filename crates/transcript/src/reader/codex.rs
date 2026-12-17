@@ -1,60 +1,402 @@
-//! Stored Codex sessions. Keep storage discovery common to the inventory
-//! and the query reader so both survey the same files.
-use serde_json::Value;
-use std::io::{BufRead, BufReader};
-use std::path::{Path, PathBuf};
+//! Codex history. Completed user items and local action records supply
+//! different evidence. See `design@transcript@codex-history-source`.
+#[path = "codex/store.rs"]
+pub(crate) mod store;
 
-pub(crate) fn home() -> Option<PathBuf> {
-    std::env::var_os("CODEX_HOME")
-        .filter(|p| !p.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|p| p.join(".codex")))
+use super::{Entry, Label, Session, ToolEvent};
+use crate::inventory::Inventory;
+use serde_json::Value;
+use std::collections::{BTreeMap, HashSet};
+use std::path::Path;
+
+pub(crate) struct Thread {
+    pub(crate) session: Session,
+    pub(crate) parent: Option<String>,
+    pub(crate) inventory: Inventory,
 }
 
-/// Skip links and unrelated files. A missing store is distinct from a
-/// failed walk. Report errors without echoing paths or file contents.
-pub(crate) fn files(home: &Path) -> Result<Vec<PathBuf>, String> {
-    let mut paths = Vec::new();
-    for store in ["sessions", "archived_sessions"] {
-        let root = home.join(store);
-        match std::fs::symlink_metadata(&root) {
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
-            Ok(meta) if meta.is_dir() => {}
-            _ => return Err(format!("cannot open Codex {store}")),
+fn field<'a>(v: &'a Value, k: &str) -> Option<&'a str> {
+    v[k].as_str().filter(|s| !s.is_empty())
+}
+
+fn content(value: &Value) -> Option<String> {
+    if let Some(text) = value.as_str() {
+        return Some(text.to_owned());
+    }
+    let mut result = String::new();
+    for piece in value.as_array()? {
+        if field(piece, "type") == Some("encrypted_content") {
+            continue;
         }
-        let mut pending = vec![root];
-        while let Some(dir) = pending.pop() {
-            let failure = |_: std::io::Error| format!("cannot enumerate Codex {store}");
-            for entry in std::fs::read_dir(dir).map_err(failure)? {
-                let entry = entry.map_err(failure)?;
-                let kind = entry.file_type().map_err(failure)?;
-                if kind.is_dir() {
-                    pending.push(entry.path());
-                } else if kind.is_file()
-                    && entry
-                        .file_name()
-                        .to_str()
-                        .is_some_and(|s| s.starts_with("rollout-") && s.ends_with(".jsonl"))
-                {
-                    paths.push(entry.path());
+        result.push_str(piece["text"].as_str()?);
+    }
+    Some(result)
+}
+
+/// Keep string values raw until the shared redaction step.
+fn fields(item: &Value, keys: &[&str]) -> String {
+    keys.iter()
+        .filter_map(|k| {
+            let v = item.get(k)?;
+            let text = match v {
+                Value::String(s) => s.clone(),
+                Value::Array(values) => values
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                Value::Bool(_) | Value::Number(_) => v.to_string(),
+                _ => return None,
+            };
+            Some(format!("{k} {text}"))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+struct Decoder {
+    thread: Thread,
+    interactive: bool,
+    child: bool,
+    started: bool,
+    completed: HashSet<String>,
+    pending: BTreeMap<String, (String, usize)>,
+    previous: Option<u64>,
+}
+
+impl Decoder {
+    fn gap(&mut self, line: usize, reason: &str) {
+        self.thread.inventory.note_unknown(
+            "Codex",
+            reason,
+            format!("{}:{line}", self.thread.session.file),
+        );
+    }
+
+    fn observe(&mut self, line: usize, v: &Value) {
+        if let Some(n) = v["ordinal"].as_u64() {
+            if let Some(prev) = self.previous {
+                if n <= prev {
+                    self.gap(line, "repeated or reversed ordinal");
+                    return;
                 }
+                if n != prev + 1 {
+                    self.gap(line, "missing ordinal");
+                }
+            }
+            self.previous = Some(n);
+        }
+        let p = &v["payload"];
+        let timestamp = field(v, "timestamp").unwrap_or_default();
+        if !timestamp.is_empty() {
+            self.thread.session.last_timestamp = timestamp.to_string();
+        }
+        let outer = field(v, "type").unwrap_or("");
+        let kind = field(p, "type").unwrap_or("");
+        if outer == "event_msg"
+            && field(p, "thread_id").is_some_and(|id| id != self.thread.session.session_id)
+        {
+            self.gap(line, "foreign thread event");
+            return;
+        }
+        if outer == "event_msg" && kind == "task_started" {
+            self.started = true;
+            return;
+        }
+        // A fork can contain the parent's entire input, including
+        // earlier actions. It is not evidence that the child ran them.
+        if !self.started && self.child {
+            return;
+        }
+        let decoded = match outer {
+            "event_msg" if kind == "item_completed" => self.item(line, &p["item"]),
+            "event_msg" if kind == "turn_aborted" => Some((
+                Label::Injected("turn-aborted".into()),
+                field(p, "reason").unwrap_or("turn aborted").into(),
+                None,
+            )),
+            "event_msg"
+                if matches!(
+                    kind,
+                    "task_complete" | "token_count" | "thread_settings_applied"
+                ) =>
+            {
+                None
+            }
+            "response_item" => self.response(line, kind, p),
+            "turn_context" => {
+                if let Some(cwd) = field(p, "cwd") {
+                    if !self.thread.session.cwds.iter().any(|c| c == cwd) {
+                        self.thread.session.cwds.push(cwd.to_owned());
+                    }
+                }
+                None
+            }
+            "world_state"
+            | "token_usage_record"
+            | "inter_agent_communication_metadata"
+            | "compacted" => None,
+            _ => {
+                self.gap(line, "unclassified record");
+                None
+            }
+        };
+        if let Some((label, text, tool_use_id)) = decoded {
+            self.thread.session.entries.push(Entry {
+                line,
+                event_id: field(&p["item"], "id")
+                    .or_else(|| field(p, "id"))
+                    .map(str::to_string),
+                label,
+                text,
+                tool_use_id,
+                timestamp: timestamp.to_owned(),
+                cuts: Vec::new(),
+            });
+        }
+    }
+
+    fn item(&mut self, line: usize, item: &Value) -> Option<(Label, String, Option<String>)> {
+        let kind = field(item, "type").unwrap_or("");
+        if kind == "Reasoning" {
+            return None;
+        }
+        if let Some(id) = field(item, "id") {
+            if !self.completed.insert(id.to_string()) {
+                self.gap(line, "repeated item");
+                return None;
+            }
+        }
+        let label = match kind {
+            "UserMessage" if self.interactive => Label::Owner,
+            "UserMessage" if self.child => Label::Dispatch,
+            "UserMessage" => Label::Unattributed,
+            "AgentMessage" => Label::Agent,
+            "ContextCompaction" => {
+                self.thread.session.compactions += 1;
+                return Some((
+                    Label::Injected("compact-boundary".into()),
+                    "context compacted".into(),
+                    None,
+                ));
+            }
+            // The outer tool may execute multiple commands. Preserve
+            // each recorded command outcome with its own native id.
+            "CommandExecution" => {
+                let error = item["exit_code"].as_i64().map(|n| n != 0);
+                let body = fields(
+                    item,
+                    &["command", "cwd", "status", "exit_code", "aggregated_output"],
+                );
+                return Some((
+                    Label::Tool("command".into(), ToolEvent::Result { is_error: error }),
+                    body,
+                    field(item, "id").map(str::to_string),
+                ));
+            }
+            "SubAgentActivity" => {
+                return Some((
+                    Label::Injected("child-activity".into()),
+                    fields(item, &["kind", "agent_thread_id", "agent_path"]),
+                    None,
+                ))
+            }
+            "CollabAgentToolCall" | "Extension" | "McpToolCall" => {
+                let name = field(item, "tool")
+                    .or_else(|| field(item, "kind"))
+                    .unwrap_or(kind);
+                let body = fields(
+                    item,
+                    &[
+                        "server",
+                        "tool",
+                        "kind",
+                        "query",
+                        "status",
+                        "receiver_thread_ids",
+                    ],
+                );
+                let error = match field(item, "status") {
+                    Some("failed") => Some(true),
+                    Some("completed") => Some(false),
+                    _ => None,
+                };
+                return Some((
+                    Label::Tool(name.into(), ToolEvent::Result { is_error: error }),
+                    body,
+                    field(item, "id").map(str::to_string),
+                ));
+            }
+            _ => {
+                self.gap(line, "unclassified item");
+                return None;
+            }
+        };
+        let Some(text) = content(&item["content"]) else {
+            self.gap(line, "unsupported message content");
+            return None;
+        };
+        Some((label, text, None))
+    }
+
+    fn response(
+        &mut self,
+        line: usize,
+        kind: &str,
+        p: &Value,
+    ) -> Option<(Label, String, Option<String>)> {
+        match kind {
+            "function_call" | "custom_tool_call" => {
+                let name = field(p, "name").unwrap_or("unknown").to_string();
+                let id = field(p, "call_id").map(str::to_string);
+                if let Some(id) = &id {
+                    if self
+                        .pending
+                        .insert(id.clone(), (name.clone(), line))
+                        .is_some()
+                    {
+                        self.gap(line, "repeated call");
+                    }
+                } else {
+                    self.gap(line, "call without id");
+                }
+                let args = field(p, "arguments")
+                    .or_else(|| field(p, "input"))
+                    .unwrap_or("");
+                Some((
+                    Label::Tool(name.clone(), ToolEvent::Call),
+                    format!("{name} {args}"),
+                    id,
+                ))
+            }
+            "function_call_output" | "custom_tool_call_output" => {
+                let id = field(p, "call_id").map(str::to_string);
+                let name = match id.as_ref().and_then(|k| self.pending.remove(k)) {
+                    Some((name, _)) => name,
+                    None => {
+                        self.gap(line, "result without call");
+                        String::new()
+                    }
+                };
+                let text = content(&p["output"]).unwrap_or_else(|| {
+                    self.gap(line, "unsupported result content");
+                    String::new()
+                });
+                Some((
+                    Label::Tool(
+                        name,
+                        ToolEvent::Result {
+                            is_error: p["is_error"].as_bool(),
+                        },
+                    ),
+                    text,
+                    id,
+                ))
+            }
+            "agent_message" => {
+                let label = if self.child {
+                    Label::Dispatch
+                } else {
+                    Label::Injected("peer".into())
+                };
+                let Some(text) = content(&p["content"]) else {
+                    self.gap(line, "unsupported agent message");
+                    return None;
+                };
+                Some((label, text, None))
+            }
+            // Completed items supply the conversation. The same role
+            // also carries environment context and inherited messages.
+            "message" | "reasoning" | "configuration_update" | "additional_tools" => None,
+            _ => {
+                self.gap(line, "unclassified response");
+                None
             }
         }
     }
-    paths.sort();
-    Ok(paths)
 }
 
-/// A malformed record retains its physical coordinate. Never include a
-/// parser diagnostic containing session data in a reader error.
-pub(crate) fn records(
+pub(crate) fn read(
     path: &Path,
-) -> Result<impl Iterator<Item = Result<Option<Value>, String>>, String> {
-    let file = std::fs::File::open(path).map_err(|_| "cannot open Codex history")?;
-    Ok(BufReader::new(file).split(b'\n').map(|line| {
-        let bytes = line.map_err(|_| "cannot read Codex history".to_string())?;
-        Ok(serde_json::from_slice::<Value>(&bytes)
-            .ok()
-            .filter(Value::is_object))
-    }))
+    home: &Path,
+    keep: impl FnOnce(&str) -> bool,
+) -> Result<Option<Thread>, String> {
+    let mut records = store::records(path)?;
+    let first = records
+        .next()
+        .transpose()?
+        .flatten()
+        .ok_or("missing Codex metadata")?;
+    if field(&first, "type") != Some("session_meta") {
+        return Err("missing Codex metadata".into());
+    }
+    let meta = &first["payload"];
+    let cwd = field(meta, "cwd").ok_or("missing Codex directory")?;
+    if !keep(cwd) {
+        return Ok(None);
+    }
+    let id = field(meta, "id").ok_or("missing Codex id")?;
+    let parent = field(meta, "parent_thread_id").map(str::to_string);
+    let interactive = parent.is_none() && matches!(field(meta, "source"), Some("cli" | "vscode"));
+    let first_timestamp = field(meta, "timestamp")
+        .or_else(|| field(&first, "timestamp"))
+        .unwrap_or("")
+        .to_string();
+    let session = Session {
+        session_id: id.to_string(),
+        handle: format!("codex:{id}"),
+        file: path
+            .strip_prefix(home)
+            .unwrap_or(path)
+            .display()
+            .to_string(),
+        first_timestamp: first_timestamp.clone(),
+        last_timestamp: first_timestamp,
+        branches: field(&meta["git"], "branch")
+            .map(str::to_string)
+            .into_iter()
+            .collect(),
+        cwds: vec![cwd.to_string()],
+        ..Default::default()
+    };
+    let mut inventory = Inventory {
+        files: 1,
+        ..Default::default()
+    };
+    if let Some(version) = field(meta, "cli_version") {
+        inventory.versions.insert(version.to_owned());
+    }
+    if parent.is_none() && meta["source"].get("subagent").is_some() {
+        inventory.note_unknown("Codex", "child without parent", session.file.clone());
+    }
+    let mut decoder = Decoder {
+        thread: Thread {
+            session,
+            parent,
+            inventory,
+        },
+        interactive,
+        child: meta["parent_thread_id"].is_string() || meta["source"].get("subagent").is_some(),
+        started: false,
+        completed: HashSet::new(),
+        pending: BTreeMap::new(),
+        previous: first["ordinal"].as_u64(),
+    };
+    for (i, record) in records.enumerate() {
+        match record? {
+            Some(v) => decoder.observe(i + 2, &v),
+            None => decoder.thread.inventory.malformed.push(format!(
+                "{}:{}",
+                decoder.thread.session.file,
+                i + 2
+            )),
+        }
+    }
+    for (_, (_, line)) in std::mem::take(&mut decoder.pending) {
+        decoder.gap(line, "call without recorded result");
+    }
+    if decoder.child && !decoder.started {
+        decoder.gap(1, "child without task boundary");
+    }
+    Ok(Some(decoder.thread))
 }

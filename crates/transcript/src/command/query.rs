@@ -2,38 +2,32 @@
 //! Rendering and redaction happen after selection.
 use super::*;
 
-/// The roots whose sessions are the project's: its own, and, from a linked worktree, the same path
-/// in the main checkout, where the sessions of the work under review ran, per
-/// `design@transcript@transcript-directory-resolution`; `None` for every project.
-fn root_filter(root: &Path, all_projects: bool) -> Option<Vec<std::path::PathBuf>> {
-    if all_projects {
-        return None;
+/// Include live verified checkouts. An old registration alone can point
+/// to an unrelated project now occupying the same path.
+pub(super) fn project_roots(root: &Path) -> Result<Vec<PathBuf>, String> {
+    let repo = knowledge_architect_git::registered_worktrees(root)
+        .map_err(|_| "cannot verify project worktrees")?;
+    let common =
+        knowledge_architect_git::common_dir(root).map_err(|_| "cannot locate Git directory")?;
+    let mut roots = vec![root.to_path_buf(), repo.principal];
+    for registration in repo.linked {
+        if !registration.prunable && registration.verify(&common).is_ok() {
+            roots.push(registration.path);
+        }
     }
-    let mut roots = vec![root.to_path_buf()];
-    roots.extend(knowledge_architect_git::main_worktree_path(root));
-    Some(roots)
-}
-
-/// The corpus of the project's files, or of every project's, with each file left out for want of a
-/// `cwd` counted in its header.
-pub(super) fn read_project(
-    root: &Path,
-    dir: &Path,
-    all_projects: bool,
-    subagents: bool,
-) -> Result<Corpus, String> {
-    read_index(root, dir, all_projects, subagents).map(|(corpus, _)| corpus)
+    roots.sort();
+    roots.dedup();
+    Ok(roots)
 }
 
 type Omitted = Vec<(PathBuf, usize)>;
 
 pub(super) fn read_index(
-    root: &Path,
     dir: &Path,
-    all_projects: bool,
+    roots: Option<&[PathBuf]>,
     subagents: bool,
 ) -> Result<(Corpus, Omitted), String> {
-    let found = project_files(dir, root_filter(root, all_projects).as_deref())?;
+    let found = project_files(dir, roots)?;
     let mut corpus = Corpus::read(dir, &found.files, subagents)?;
     note_no_cwd(&mut corpus, &found.no_cwd);
     Ok((corpus, found.no_cwd))
@@ -65,16 +59,15 @@ pub(super) fn session_kept(
         .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
 }
 
-/// Whether a `cwd` lies in `worktree` or below it, component by component, compared as written and,
-/// failing that, resolved: the harness writes the shell's spelling, git the resolved one, as `/var`
-/// and `/private/var` differ on macOS, or a checkout reached through a symbolic link. The file
-/// system is read here, and only where the spellings differ: a pure comparison would need every
-/// `cwd` of every session resolved before the filter, by the same reads, most of them for a `cwd`
-/// the comparison as written settles.
+/// Compare resolved components. A lexical prefix alone can cross a
+/// symlink. Retain the suffix of a deleted checkout and reject traversal.
 pub(super) fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
     let cwd = Path::new(cwd);
-    if cwd.starts_with(worktree) {
-        return true;
+    if cwd
+        .components()
+        .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
+        return false;
     }
     match (resolved(cwd), resolved(worktree)) {
         (Some(c), Some(w)) => c.starts_with(w),
@@ -131,8 +124,21 @@ pub(super) fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> 
     if let Some(i) = sessions.iter().position(|s| s.handle == arg) {
         return Ok(i);
     }
+    let (provider, prefix) = arg
+        .split_once(':')
+        .map_or((None, arg), |(p, k)| (Some(p), k));
     let candidates: Vec<usize> = (0..sessions.len())
-        .filter(|&i| sessions[i].session_id.starts_with(arg))
+        .filter(|&i| {
+            let session = &sessions[i];
+            let harness = if session.handle.starts_with("codex:") {
+                "codex"
+            } else {
+                "claude"
+            };
+            provider.is_none_or(|p| p == harness)
+                && !prefix.is_empty()
+                && session.session_id.starts_with(prefix)
+        })
         .collect();
     match candidates.as_slice() {
         [one] => Ok(*one),

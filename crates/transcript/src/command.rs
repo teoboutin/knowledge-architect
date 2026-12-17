@@ -1,4 +1,4 @@
-//! `transcript`: the sessions of Claude Code's transcripts, listed, shown and searched.
+//! `transcript`: Claude Code and Codex sessions, listed, shown and searched.
 //!
 //! The reader is `crate::reader`; this module picks the files a
 //! verb reads, and prints. Its output, the JSON of `--json` included, is internal, per
@@ -12,9 +12,11 @@ use serde_json::{json, Value};
 
 use crate::inventory::Inventory;
 use crate::output::outln;
-use crate::reader::claude::{project_files, transcript_dir, Corpus, Session};
-use crate::reader::{Entry, Label, ToolEvent};
+use crate::reader::claude::{project_files, transcript_dir, Corpus};
+use crate::reader::{Entry, Label, Session, ToolEvent};
+mod history;
 use crate::redact::Redaction;
+use history::History;
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
 pub const ROLES: [&str; 12] = [
@@ -166,16 +168,14 @@ const HEAD_LINES: usize = 5;
 const LIST_EXCERPT: usize = 80;
 const SEARCH_EXCERPT: usize = 200;
 
-/// Run one verb of `transcript`: exit 1 when it finds no session or no line, `Err` with no transcript
-/// directory, over a file it cannot read, or on a role, a regular expression or a date it refuses.
+/// Run one verb. A negative query returns exit 1. An incomplete
+/// inventory reports gaps alongside the available results.
 ///
 /// # Errors
 ///
-/// An `Err`, the command could not run, where:
+/// The command returns an error when
 ///
-/// - neither `CLAUDE_CONFIG_DIR` nor `HOME` is set, or the `projects` directory under the
-///   harness's configuration directory is no directory or cannot be read;
-/// - a transcript file or directory it reads cannot be read;
+/// - no history store can be read or the project scope cannot be verified,
 /// - under [`TranscriptVerb::Search`], a role is not one of [`ROLES`], or the pattern is refused,
 ///   as [`check_pattern`] refuses it;
 /// - under [`TranscriptVerb::List`] or [`TranscriptVerb::Search`], `since` is refused, as
@@ -190,9 +190,9 @@ const SEARCH_EXCERPT: usize = 200;
 /// run prints why and returns exit 1.
 pub fn transcript(root: &Path, verb: &TranscriptVerb) -> Result<ExitCode, String> {
     match verb {
-        TranscriptVerb::List(a) => list(root, &transcript_dir()?, a),
+        TranscriptVerb::List(a) => list(root, a),
         TranscriptVerb::Show(a) => show(root, a),
-        TranscriptVerb::Search(a) => search(root, &transcript_dir()?, a),
+        TranscriptVerb::Search(a) => search(root, a),
     }
 }
 
@@ -263,9 +263,10 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
     }
 }
 
-fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String> {
+fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     check_date(&args.since)?;
-    let corpus = read_project(root, dir, args.all_projects, true)?;
+    let mut corpus = History::read(root, args.all_projects, true, false)?;
+    corpus.note_branch_gaps(&args.branch);
     let mut sessions: Vec<&Session> = corpus
         .sessions
         .iter()
@@ -292,7 +293,7 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
             let mut row = json!({
                 "session": s.handle,
                 "session_id": s.session_id,
-                "file": corpus.name(&corpus.files[s.file].path),
+                "file": s.file,
                 "started": s.first_timestamp,
                 "ended": s.last_timestamp,
                 "branches": s.branches,
@@ -342,29 +343,23 @@ fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
     // from a linked worktree, the main checkout's, whatever `--all-projects` says, per
     // `design@transcript@home-paths-from-tilde`.
     let mut redaction = if args.redact {
-        let mut roots = vec![root.to_path_buf()];
-        roots.extend(knowledge_architect_git::main_worktree_path(root));
+        let roots = project_roots(root)?;
         Some(Redaction::from_env(&roots)?)
     } else {
         None
     };
-    let result = transcript_dir().and_then(|dir| show_in(root, &dir, args, &mut redaction));
+    let result = show_in(root, args, &mut redaction);
     result.map_err(|message| match redaction.as_mut() {
         Some(r) => r.text(&message),
         None => message,
     })
 }
 
-fn show_in(
-    root: &Path,
-    dir: &Path,
-    args: &ShowOptions,
-    r: &mut Option<Redaction>,
-) -> Result<ExitCode, String> {
+fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result<ExitCode, String> {
     // Resolution reads the files the handle may name, and a refusal of it prints their header; the
     // header of a session shown counts only the session's own file, and its subagent files under
     // `--subagents`, beside the files left out of the project.
-    let (index, omitted) = read_index(root, dir, args.all_projects, false)?;
+    let index = History::read(root, args.all_projects, args.subagents, true)?;
     let chosen = match resolve(&index.sessions, &args.session) {
         Ok(s) => s,
         Err(message) => {
@@ -381,13 +376,8 @@ fn show_in(
         }
     };
     let handle = index.sessions[chosen].handle.clone();
-    let ordinal = index.sessions[chosen].ordinal;
-    let mut corpus = index.focus(chosen, args.subagents)?;
-    note_no_cwd(&mut corpus, &omitted);
-    let session = corpus
-        .sessions
-        .get(ordinal)
-        .ok_or("missing selected session in captured input")?;
+    let (selected, inventory) = index.focus(chosen, args.subagents)?;
+    let session = &selected;
     let mut entries: Vec<&Entry> = session
         .entries
         .iter()
@@ -405,7 +395,7 @@ fn show_in(
                         format!("no line {handle} keeps is at L{line} or after it")
                     }
                 };
-                no_line(&corpus.inventory, session, &message, args.json, r);
+                no_line(&inventory, session, &message, args.json, r);
                 return Ok(ExitCode::from(1));
             }
         }
@@ -424,18 +414,15 @@ fn show_in(
                          printed is at L{line} or before it"
                     ),
                 };
-                no_line(&corpus.inventory, session, &message, args.json, r);
+                no_line(&inventory, session, &message, args.json, r);
                 return Ok(ExitCode::from(1));
             }
         }
     }
-    header(&corpus.inventory, &[session], args.json, r);
+    header(&inventory, &[session], args.json, r);
     let mut printed = 0;
     if !args.json {
-        let title = format!(
-            "# session {handle}: {}",
-            corpus.name(&corpus.files[session.file].path)
-        );
+        let title = format!("# session {handle}: {}", session.file);
         emit(r, &title);
     }
     for e in &entries {
@@ -444,7 +431,7 @@ fn show_in(
     }
     if args.subagents {
         for agent in &session.subagents {
-            let tag = format!("{handle}/{}", short(&agent.agent_id));
+            let tag = format!("{handle}/{}", agent.agent_id);
             if args.json {
                 emit_value(
                     r,
@@ -452,15 +439,13 @@ fn show_in(
                         "subagent": tag,
                         "agent_type": agent.agent_type,
                         "description": agent.description,
-                        "file": corpus.name(&agent.file.path),
+                        "file": agent.file,
                     }),
                 );
             } else {
                 let title = format!(
                     "# subagent {tag}: {} — {} ({})",
-                    agent.agent_type,
-                    agent.description,
-                    corpus.name(&agent.file.path)
+                    agent.agent_type, agent.description, agent.file
                 );
                 emit(r, &title);
             }
@@ -482,7 +467,7 @@ fn show_in(
     })
 }
 
-fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
+fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     if let Some(role) = args.roles.iter().find(|r| !ROLES.contains(&r.as_str())) {
         return Err(format!(
             "no line carries the role {role}: one of {}",
@@ -491,7 +476,8 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
     }
     check_date(&args.since)?;
     let pattern = parse_pattern(&args.pattern)?;
-    let corpus = read_project(root, dir, args.all_projects, args.subagents)?;
+    let mut corpus = History::read(root, args.all_projects, args.subagents, false)?;
+    corpus.note_branch_gaps(&args.branch);
     let sessions: Vec<_> = corpus
         .sessions
         .iter()
@@ -503,10 +489,7 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
         let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
         if args.subagents {
             for agent in &s.subagents {
-                units.push((
-                    format!("{}/{}", s.handle, short(&agent.agent_id)),
-                    &agent.entries,
-                ));
+                units.push((format!("{}/{}", s.handle, agent.agent_id), &agent.entries));
             }
         }
         for (tag, entries) in units {
@@ -647,6 +630,9 @@ fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
         "session":tag, "line":e.line, "label":e.label.display(),
         "timestamp":e.timestamp, "text":text,
     });
+    if let Some(id) = &e.event_id {
+        row["event_id"] = json!(id);
+    }
     if let Label::Tool(_, event) = e.label {
         row["tool_id"] = json!(e.tool_use_id);
         match event {
@@ -772,12 +758,7 @@ mod tests {
             roles: vec!["owmer".to_string()],
             ..Default::default()
         };
-        let err = super::search(
-            std::path::Path::new("/nowhere"),
-            std::path::Path::new("/nowhere"),
-            &options,
-        )
-        .expect_err("refused");
+        let err = super::search(std::path::Path::new("/nowhere"), &options).expect_err("refused");
         assert!(err.contains("owmer"), "{err}");
     }
 
@@ -856,7 +837,6 @@ mod tests {
         let since = Some("2026-02-30".to_string());
         let err = list(
             nowhere,
-            nowhere,
             &ListOptions {
                 since: since.clone(),
                 ..Default::default()
@@ -865,7 +845,6 @@ mod tests {
         .expect_err("refused");
         assert!(err.starts_with("--since: "), "{err}");
         let err = search(
-            nowhere,
             nowhere,
             &SearchOptions {
                 pattern: ".".to_string(),
@@ -959,6 +938,7 @@ mod tests {
     fn kept(line: usize, label: Label, text: &str) -> Entry {
         Entry {
             line,
+            event_id: None,
             cuts: Vec::new(),
             label,
             timestamp: String::new(),

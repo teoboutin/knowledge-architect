@@ -126,8 +126,7 @@ pub enum Command {
     /// `large_enum_variant` refuses on the `x86_64-pc-windows-gnu` target, in this crate and in a
     /// maintenance binary that holds a `Command`, as the setup skill's snippet does.
     Worklist(Box<WorklistArgs>),
-    /// The sessions of Claude Code's transcripts that ran in this project: listed, one shown, or
-    /// searched, each line labelled by its fields, and every line not recognised reported.
+    /// List, show or search local Claude Code and Codex sessions for this project.
     Transcript(TranscriptArgs),
     /// The worktrees a clone shares across checkouts: a pool of permanent detached
     /// worktrees, one slot leased per agent of a batch, at one commit, with a scratch directory, a

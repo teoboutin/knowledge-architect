@@ -104,10 +104,47 @@ impl Label {
 pub(crate) struct Entry {
     /// The line's number in its file, from 1.
     pub(crate) line: usize,
+    pub(crate) event_id: Option<String>,
     pub(crate) cuts: Vec<crate::inventory::Cut>,
     pub(crate) label: Label,
     pub(crate) timestamp: String,
     pub(crate) text: String,
     /// For a tool call, its id; for a tool result, the id of the call it answers.
     pub(crate) tool_use_id: Option<String>,
+}
+
+#[path = "reader/codex.rs"]
+pub(crate) mod codex;
+
+/// A query session owns the evidence, independent of provider storage.
+#[derive(Default)]
+pub(crate) struct Session {
+    pub(crate) session_id: String,
+    pub(crate) handle: String,
+    pub(crate) file: String,
+    pub(crate) forked_from: Option<String>,
+    pub(crate) continued_by: Option<String>,
+    pub(crate) entries: Vec<Entry>,
+    pub(crate) subagents: Vec<Child>,
+    pub(crate) branches: Vec<String>,
+    pub(crate) cwds: Vec<String>,
+    pub(crate) first_timestamp: String,
+    pub(crate) last_timestamp: String,
+    pub(crate) compactions: usize,
+}
+
+pub(crate) struct Child {
+    pub(crate) file: String,
+    pub(crate) agent_id: String,
+    pub(crate) agent_type: String,
+    pub(crate) description: String,
+    pub(crate) entries: Vec<Entry>,
+}
+
+impl Session {
+    pub(crate) fn events(&self) -> impl Iterator<Item = &Entry> {
+        self.entries
+            .iter()
+            .chain(self.subagents.iter().flat_map(|a| &a.entries))
+    }
 }

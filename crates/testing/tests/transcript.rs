@@ -36,6 +36,8 @@ fn in_transcripts(rel: &str) -> String {
 
 #[path = "transcript/classification.rs"]
 mod classification;
+#[path = "transcript/codex.rs"]
+mod codex;
 #[path = "transcript/discovery.rs"]
 mod discovery;
 #[path = "transcript/output.rs"]
