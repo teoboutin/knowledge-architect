@@ -1007,22 +1007,19 @@ fn a_project_vendored_under_its_repository_is_judged_from_its_own_paths() {
 }
 
 /// The claim: `commits` reports a commit's tree whose row keeps the root CLAUDE.md out under the
-/// `claude` harness, as `check` does, in phase 2. Mutation checked: removing the finding from
+/// historical `claude` harness in phase 2. Mutation checked: removing the finding from
 /// `tree::check` passes the range.
 #[test]
 fn commits_reports_a_tree_whose_row_keeps_the_root_claude_md_out() {
     let history = History::new("commit-row-claude");
-    tiny_project(&history, false);
+    tiny_project_serving_claude(&history);
     let base = history.commit("The project is created\n");
     let manifest = std::fs::read_to_string(history.dir.join("knowledge-architect.toml"))
         .expect("the manifest");
     history.write(
         "knowledge-architect.toml",
-        &manifest
-            .replace("harness = []", "harness = [\"claude\"]")
-            .replace("skip-files = []", "skip-files = [\"CLAUDE.md\"]"),
+        &manifest.replace("skip-files = []", "skip-files = [\"CLAUDE.md\"]"),
     );
-    history.write("CLAUDE.md", "# A project\n");
     let sha = history.commit("A row keeps the root document out\n");
     let outcome = judged(&history, &base);
     assert_eq!(
@@ -1074,6 +1071,29 @@ fn commits_compares_no_historical_pin() {
         ]
     );
     assert_eq!(outcome.findings, vec![]);
+}
+
+/// The claim: historical definitions survive a walk row skipping their directory.
+/// Mutation checked: `read_tree`
+/// fetching no installed blob a walk row skips makes `commits` report the primer's section missing.
+#[test]
+fn a_skipped_installed_namespace_still_defines_in_history() {
+    let history = History::new("skipped-installed");
+    tiny_project_serving_claude(&history);
+    history.write(
+        "knowledge-architect.toml",
+        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
+         [walk]\nskip-dirs = [\".claude/knowledge-architect\"]\nskip-files = []\nexclude = []\n\n\
+         [agents]\nharness = [\"claude\"]\n",
+    );
+    let base = history.commit("The project is created\n");
+    history.write(
+        "docs/rejected.md",
+        "# tiny — rejected designs\n\nNothing has lost yet; see `primer@room-to-judge`.\n",
+    );
+    history.commit("Cite a section of the primer\n");
+    let range = runner::commits(&history.dir, &format!("{base}..HEAD")).expect("commits runs");
+    assert!(!range.failed(), "{:?}", range.findings);
 }
 
 /// The claim, per `design@model@installed-entities-from-the-tree`: commit 1 cites a

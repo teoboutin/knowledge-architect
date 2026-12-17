@@ -385,11 +385,14 @@ pub fn stale_index(tag: &str) -> Sandbox {
 /// A note citing what no entry defines, so a tree has a finding of the reference check.
 pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.\n";
 
-/// `tiny_project` serving the `claude` harness: the manifest declares it, the root CLAUDE.md
-/// imports the primer, `.gitignore` ignores the machine-local instruction file, and the shipped
-/// set is installed.
+/// A historical Claude installation. Freeze only the definitions these histories cite.
+/// In particular the review heading must be present even if today's guidance shares
+/// no wording or headings with the historical one.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
+    if history.dir.join("AGENTS.md").exists() {
+        history.remove("AGENTS.md");
+    }
     history.write(
         ".gitignore",
         "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
@@ -405,8 +408,15 @@ pub fn tiny_project_serving_claude(history: &History) {
         "@.claude/knowledge-architect/PRIMER.md\n\n# tiny\n\n\
          Nothing here holds of any code: this project has none.\n",
     );
-    let (out, err, code) = history.run(&["install-agent-skills"]);
-    assert_eq!(code, 0, "{out}{err}");
+    history.write(
+        ".claude/knowledge-architect/PRIMER.md",
+        "# Primer\n\n## Room to judge `##room-to-judge`\n\nUse judgement.\n",
+    );
+    history.write(
+        ".claude/skills/knowledge-architect-review/SKILL.md",
+        "---\nname: knowledge-architect-review\ndescription: Review changes\n---\n\n\
+         # Review\n\n## Review axes `##review-axes`\n\nReview the whole change.\n",
+    );
 }
 
 /// Commit what the sandbox holds, with the identity `Sandbox::git_command` gives.

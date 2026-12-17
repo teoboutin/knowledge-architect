@@ -825,6 +825,7 @@ fn an_unslugged_heading_of_a_project_skill_is_reported_with_its_repair() {
 fn a_skipped_installed_namespace_defines_alike_under_check_and_commits() {
     let history = History::new("skipped-installed");
     tiny_project_serving_claude(&history);
+    runner::install(&history.dir).expect("install the full suite for the live comparison");
     history.write(
         "knowledge-architect.toml",
         "[project]\nname = \"tiny\"\ncomponents = []\n\n\
