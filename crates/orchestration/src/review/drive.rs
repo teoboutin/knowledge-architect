@@ -260,8 +260,15 @@ impl Pass {
                         } else {
                             &[]
                         };
-                        let Some(observation) =
-                            collect(execution, &mut result, index, step, &key, assignment, extra)?
+                        let Some(observation) = collect(
+                            execution,
+                            &mut result,
+                            (index, step),
+                            &key,
+                            assignment,
+                            extra,
+                            |work| check(work, current()),
+                        )?
                         else {
                             return Ok(result);
                         };
@@ -364,24 +371,41 @@ impl Pass {
             ),
         )];
         match &scope.subject {
-            Subject::Review { grounding, .. } => {
+            Subject::Review {
+                grounding,
+                specifications,
+                ..
+            } => {
                 let range = scope
                     .snapshot
                     .range
                     .as_ref()
                     .ok_or("missing review range")?;
 
-                if step.access != Some(Access::Cold) {
+                if !matches!(step.access, Some(Access::Cold | Access::Specification)) {
                     materials.push(("commit messages".into(), range.messages.clone()));
                     materials.push(("patch".into(), range.diff.clone()));
+                }
+                if matches!(step.access, Some(Access::Specification | Access::Grounding)) {
+                    materials.extend(specifications.clone());
                 }
                 if step.access == Some(Access::Grounding) {
                     materials.extend(grounding.clone())
                 }
                 if step.access == Some(Access::Transcript) {
+                    // Freeze each transcript step separately. A ruling made
+                    // during repair must not change its earlier launch input.
+                    let first = worker_scope(step, 0);
+                    let cutoff = work
+                        .operations()
+                        .iter()
+                        .find(|op| op.scope() == first)
+                        .map(Operation::reserved_at);
                     let decisions = work
                         .records()
-                        .filter(|(_, r)| matches!(r, Record::Decide(_)))
+                        .filter(|(rev, r)| {
+                            cutoff.is_none_or(|end| *rev < end) && matches!(r, Record::Decide(_))
+                        })
                         .collect::<Vec<_>>();
                     materials.push((
                         "independent dispositions".into(),
@@ -439,19 +463,26 @@ impl Pass {
     }
 }
 
+fn worker_scope(step: &Step, round: usize) -> String {
+    format!("verification/worker/v1/{}/{round}", step.id)
+}
+
 fn collect(
     execution: &mut Execution<'_>,
     result: &mut ReviewResult,
-    index: usize,
-    step: &Step,
+    (index, step): (usize, &Step),
     key: &str,
     mut job: Assignment,
     extra: &[(String, String)],
+    mut recheck: impl FnMut(&Work) -> Result<(), String>,
 ) -> Result<Option<Observation>, String> {
     let store = execution.store;
     let mut directions = 0;
     for round in 0..3 {
-        let scope = format!("verification/worker/v1/{}/{round}", step.id);
+        if round > 0 {
+            recheck(&result.work)?;
+        }
+        let scope = worker_scope(step, round);
         let id = match result
             .work
             .operations()

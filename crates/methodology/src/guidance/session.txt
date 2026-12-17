@@ -16,7 +16,15 @@ Check primary sources and actual results before relying on a claim or writing it
 
 Use a frontier main session for complex reasoning. Dispatch independent, non-forked readers with exact scope and original inputs where independence is owed. Give each a checkout or scratch area appropriate to its work. Keep responsibility for verifying returned conclusions, rechecking claims and accounting for incomplete, nested or interrupted work. Inspect actual process and lease evidence before another attempt. The main session takes questions to the owner.
 
+## Offer a retrospective
+At the first of these events in a session, offer a retrospective once in one line. The events are a merge of a branch you worked on, a plan document leaving or the owner saying the session is ending. Defer the offer until the current task ends. Use retrospective only if the owner accepts.
+
 ## Changes and exit
 Keep main clean. Before editing use the project's feature worktree command from the root and work in the resulting checkout throughout, including command working directories and dispatch. Check for an existing feature checkout before creating another. Read the root principles and applicable enclosing and owning Component decisions, rejected designs, issues, watches and source references. Use show on affected references for entries and incoming links. Ground unsettled work. Check generated indexes, the staged tree, every branch commit against the checker at the tip, project gates, changelogs and independent reviews. Merge only as the project permits. Update main by fast-forward, verify integration and account for untracked, ignored and machine-local work before removing any checkout or branch.
 
-Address outside findings affecting the result now. Give a self-evident correction changing no behaviour, decision or test result its own commit. Otherwise record an issue when impact and closure are clear, or say what was dropped and why. Route defects of the supplied methodology upstream. End a turn that decided something the owner could have decided with Decided, one line per choice with grounds, including delegated decisions. For a contested goal reading name the rival it defeats. Follow with Met outside the task when applicable, accounting for each finding and its route.
+Address outside findings affecting the result now. Route each by where the fix belongs.
+- For machine-local instructions follow configuration and repair privately in place. Keep their contents out of issues and commits.
+- Keep defects of the supplied methodology or checker for the private retrospective workflow report. Share it upstream only with explicit owner authorization.
+- For project work give a self-evident correction changing no behaviour, decision or test result its own commit. Otherwise record an issue when impact and closure are clear, or say what was dropped and why.
+
+End a turn that decided something the owner could have decided with Decided, one line per choice with grounds, including delegated decisions. For a contested goal reading name the rival it defeats. Follow with Met outside the task when applicable, accounting for each finding and its route.

@@ -21,6 +21,8 @@ pub struct Snapshot {
 #[derive(Serialize, Deserialize, Clone, Debug, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Range {
+    /// Resolved baseline tip, which can move without changing the merge base.
+    pub baseline: String,
     /// Full commit id of the merge base.
     pub base: String,
     /// Each commit id and message length in bytes followed by its exact text.
@@ -129,6 +131,7 @@ fn review(root: &Path, baseline: &ObjectId, head: &ObjectId) -> io::Result<Range
         .map_err(|_| io::Error::other("non-UTF-8 text in review patch"))?;
     let changed = paths(git::changed_paths(root, base, head)?)?;
     Ok(Range {
+        baseline: baseline.as_str().into(),
         base: base.as_str().into(),
         messages,
         diff,

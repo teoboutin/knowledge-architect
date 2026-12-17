@@ -249,3 +249,39 @@ text = "project-marker"
     req.role = Role::Searcher;
     assert!(req.assemble(&project).is_err());
 }
+
+fn main_guidance(activity: Activity) -> String {
+    let mut req = request(Role::Main);
+    req.activity = activity;
+    req.purpose = None;
+    req.observed.clear();
+    req.assemble(&Project::default())
+        .unwrap()
+        .document
+        .units
+        .join("\n")
+}
+
+/// The writer gets the quotation exception and its limits at issue creation.
+/// Mutation removes the request condition from the issue instructions.
+#[test]
+fn issue_quotation_requires_owner_request() {
+    let issues = main_guidance(Activity::Issues);
+    assert!(issues.contains("Attribute owner statements in your own words"));
+    assert!(issues.contains("Quote the owner verbatim only at their request"));
+    assert!(issues.contains("Mark the quotation in Details as requested by the owner"));
+    assert!(issues.contains("for later discussion, never as grounds for a ruling"));
+}
+
+/// The first occasion is discoverable before selecting retrospective.
+/// Mutation drops plan departure from the session instructions.
+#[test]
+fn session_routes_retrospective() {
+    let session = main_guidance(Activity::Session);
+    assert!(session.contains("offer a retrospective once"));
+    assert!(session.contains("merge of a branch you worked on"));
+    assert!(session.contains("a plan document leaving"));
+    assert!(session.contains("the owner saying the session is ending"));
+    assert!(session.contains("Defer the offer until the current task ends"));
+    assert!(session.contains("Use retrospective only if the owner accepts"));
+}

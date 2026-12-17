@@ -235,6 +235,17 @@ later actions and sessions before claiming the whole exchange was read.
 No count of structurally complete reports establishes that a reader
 looked far enough or that the owner authorized an action.
 
+Freeze the resolved baseline tip as well as the merge base. A branch
+can move independently without changing the patch at all. Give the
+reader deriving cases from an external standard its own original files.
+Including all grounding would disclose the proposed solution.
+
+Freeze the prior dispositions for a transcript step at its first
+reservation. Otherwise resolving a gap's accompanying finding changes
+the inputs of the very attempt that raised it. Preserve newer rulings
+in the journal and include them in the next independent transcript step.
+Check scope again before every repair, even an automatic format retry.
+
 **Relies on:**
 
 - `design@orchestration@worker-invocation`

@@ -14,7 +14,7 @@ Source under crates/agent-skills, content/skills/<name>/SKILL.md, fragments/<nam
 ## issue-tracking to issues
 - outstanding-across-registers, read-before-diagnosing, issue-entry, cold-reader-standard, reviews-and-entries. Preserve all-anchor listings, full evidence before diagnosis, issue shape and flexible details with defect checklist, declared kinds, plan departure questions and open review findings. Search projection omits fix detail only. No replacement by transient Work.
 - trigger-test, tripwire-entry with trigger-test, tripwire-admission and tripwire-standard. Preserve useful occasions before enforcement, evidence and noise tests, later misses versus caught slips, headless guards, bounded and standing watches.
-- owner-attribution, movement-instruction with attribution and tripwire-lifecycle. Keep checked-reference repairs, migration before closure, owner exceptions, staged index, response on firing and full horizon handling. Shared standing review and retrospective intake consume evidence.
+- owner-attribution, movement-instruction with attribution and tripwire-lifecycle. Keep verbatim owner words only by request, marked in Details for later discussion and never as grounds. Keep checked-reference repairs, migration before closure, owner exceptions, staged index, response on firing and full horizon handling. Shared standing review and retrospective intake consume evidence.
 
 ## what-earns-a-record
 - record-gate, commit-carries-a-reason-the-files-cannot-tell, gated-again-before-an-update, evidence-that-cost-work-cannot-be-derived-again. Keep developer burden and one-command recovery distinction. Retain costly evidence and commit rationale.

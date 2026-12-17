@@ -6,7 +6,7 @@ Give each outstanding review finding or other open problem a durable entry in th
 
 YAML frontmatter between `---` lines holds only `kind: defect` or another declared kind. Give a one-line plain level-one title, then level-two Summary and Details, in order. Within Details use level-three What, Why it matters and What would close it, replacing the last with Trigger for deferred. State the claim, consequence and concrete retirement condition. Cite the strained `design@<anchor>@<id>` and directly threatened `goal@<id>` where real. Cite the issue in comments at dependent tests, guards, workarounds and stubs.
 
-Extra level-three sections may follow. Move reproduction and fix detail to a final level-two Supplement. Keep everything needed to judge relevance, closure and triggers, including re-entry points and verbatim owner words, in Details. Attribute only what the owner actually said, retaining scope and hedges.
+Extra level-three sections may follow. Move reproduction and fix detail to a final level-two Supplement. Keep everything needed to judge relevance, closure and triggers, including re-entry points, in Details. Attribute owner statements in your own words, preserving scope and hedges. Quote the owner verbatim only at their request. Mark the quotation in Details as requested by the owner. Use it for later discussion, never as grounds for a ruling.
 
 The manifest's `[registers.issue] kinds` can replace the closed defaults. Use the closest declared fit and explain it. Changes require review.
 - defect carries the full reproduction checklist.

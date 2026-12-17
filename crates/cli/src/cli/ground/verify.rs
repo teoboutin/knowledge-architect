@@ -42,6 +42,8 @@ struct Review {
     #[serde(default)]
     grounding: Vec<PathBuf>,
     #[serde(default)]
+    specifications: Vec<PathBuf>,
+    #[serde(default)]
     sessions: Vec<ReviewSource>,
 }
 
@@ -213,6 +215,7 @@ impl Request {
                 baseline,
                 basis,
                 grounding,
+                specifications,
                 mut sessions,
             } = serde_json::from_str(&data).map_err(|e| e.to_string())?;
             let snapshot = snapshot::capture(root, Some(&baseline))?;
@@ -238,6 +241,7 @@ impl Request {
                 subject: Subject::Review {
                     basis,
                     grounding: attachments(base, &grounding)?,
+                    specifications: attachments(base, &specifications)?,
                     sessions,
                 },
             }

@@ -69,7 +69,7 @@ facilities.
 ## Comparison in progress
 
 The source inventory in `path@methodology@tests/port.rs` and its fixtures
-covers 107 files including 395 design heads. Keep it until independent
+covers 108 files including 395 design heads. Keep it until independent
 comparison. Changes to an input require accounting for the delta. Its
 presence proves neither adequate guidance nor compliance by a reader.
 
@@ -84,3 +84,29 @@ issues and exception arguments when retiring that baseline. Recheck
 project-specific instructions and the scaffold's MCP entry point at
 adoption. Worker probes requiring writes remain missing evidence until
 the main session runs them and a reader assesses the result.
+
+## Independent checkpoint
+
+The blind code review of the verification and activity changes found
+four defects. A moving baseline could leave the merge base unchanged.
+A disposition made during transcript repair could change replay inputs.
+A cold reader lacked the external standard. A malformed reply could
+launch a paid retry after scope changed. Each now has a reproducer
+and a mutation catching reintroduction. A saved range without its
+original baseline tip needs a fresh pass.
+
+The independent workflow comparison found a missing local changelog
+reviewer in the inventory, a lost restriction on quoting the owner
+in issues and an offer of retrospective discoverable only after choosing
+that activity. Repaired all three, including delivery tests. The
+comparison sampled duties. A passing inventory alone would have missed
+both behavioural losses. Repeat the check against activated guidance
+during adoption. Neither the old nor the new delivery yet stands alone
+as proof of complete coverage.
+
+The transcript reader continued the Codex public exchange from line
+15679 through the update at line 18417. All fourteen messages were
+agent updates. The reader found no unaccounted promise or attribution
+against the mixed, interface, verification and port checkpoints. This
+extract included no tool outcomes and could not independently verify
+actions. Keep final transcript coverage open through integration.
