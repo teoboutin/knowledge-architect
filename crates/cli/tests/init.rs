@@ -1513,3 +1513,40 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
 }
+
+/// Updating either project input leaves its other hard-linked name untouched.
+/// Mutation in setup::apply_edit replacing persist with an in-place write caught.
+#[test]
+fn edits_do_not_follow_other_names() {
+    let scratch = Scratch::new("other-names");
+    scratch.write("p/.gitignore", "existing\n");
+    let other = scratch.path("original");
+    std::fs::hard_link(scratch.path("p/.gitignore"), &other).unwrap();
+    let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(std::fs::read_to_string(other).unwrap(), "existing\n");
+
+    let manifest = scratch.path("p/knowledge-architect.toml");
+    let before = std::fs::read(&manifest).unwrap();
+    let alias = scratch.path("manifest-copy");
+    std::fs::hard_link(&manifest, &alias).unwrap();
+    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "engine"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(std::fs::read(alias).unwrap(), before);
+    assert_ne!(std::fs::read(manifest).unwrap(), before);
+}
+
+/// Preflight stops before creating a manifest or writing inside a nested checkout.
+/// Mutation removing the ancestor directory check in refuse_unwritable caught.
+#[test]
+fn init_respects_nested_checkouts() {
+    let scratch = Scratch::new("nested");
+    let nested = scratch.path("p/docs");
+    std::fs::create_dir_all(&nested).unwrap();
+    git(&nested, &["init", "-q"]);
+    let before = listing(scratch.dir());
+    let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--vcs", "git"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("nested repository"), "{err}");
+    assert_eq!(listing(scratch.dir()), before);
+}

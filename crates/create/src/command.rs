@@ -443,26 +443,16 @@ fn owed_documents(
 /// stands, so the run refuses before its first write, as `index` refuses a symlinked destination,
 /// per `design@check@index-takes-no-dry-run`.
 fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
-    for at in path
-        .ancestors()
-        .take_while(|a| a.starts_with(root) && *a != root)
-    {
-        let Ok(meta) = std::fs::symlink_metadata(at) else {
-            continue;
-        };
-        let refusal = if meta.file_type().is_symlink() {
-            Some("is a symlink")
-        } else if at == path && meta.is_dir() {
-            Some("is a directory where a file is due")
-        } else if at == path && !meta.is_file() {
-            Some("is not a regular file")
-        } else if at != path && !meta.is_dir() {
-            Some("is a file where a directory is due")
-        } else {
-            None
-        };
-        if let Some(why) = refusal {
-            return Err(format!("{} {why}: nothing was written", at.display()));
+    let mut at = root.to_path_buf();
+    for part in path.strip_prefix(root).map_err(|e| e.to_string())? {
+        at.push(part);
+        if at != path {
+            crate::setup::directory(&at)?;
+        } else if crate::setup::metadata(&at)?.is_some_and(|meta| !meta.is_file()) {
+            return Err(format!(
+                "{} is not a regular file: nothing was written",
+                at.display()
+            ));
         }
     }
     Ok(())
@@ -502,7 +492,7 @@ fn refuse_present_indexes(
         if matches!(
             register.shape,
             Shape::File | Shape::Directory | Shape::Plan(_)
-        ) && std::fs::symlink_metadata(root.join(&home.index)).is_ok()
+        ) && crate::setup::metadata(&root.join(&home.index))?.is_some()
         {
             return Err(format!(
                 "{} exists, and the index generated there would replace it: move it aside. \
@@ -737,7 +727,6 @@ fn write_ignore_rules(
     in_repository: bool,
     log: &mut Vec<String>,
 ) -> Result<(), String> {
-    let path = root.join(".gitignore");
     let covered = if in_repository {
         let answers: Result<Vec<bool>, String> = rules
             .iter()
@@ -761,8 +750,7 @@ fn write_ignore_rules(
     };
     match ignore_file_text(existing.as_deref(), rules, covered.as_deref()) {
         Some(text) => {
-            std::fs::write(&path, text)
-                .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
+            crate::setup::update(root, ".gitignore", existing, text)?;
             log.push("wrote    .gitignore".to_string());
         }
         None if existing.is_some() => log.push("kept     .gitignore".to_string()),
@@ -862,6 +850,7 @@ pub fn new_component(
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
 
     let path = root.join(MANIFEST_NAME);
+    refuse_unwritable(root, &path)?;
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let edited = with_component(&text, &rel)?;
     let parsed = manifest
@@ -876,7 +865,7 @@ pub fn new_component(
     let documents = owed_documents(&parsed, root, wanted)?;
     refuse_present_indexes(&parsed, root, wanted)?;
 
-    std::fs::write(&path, &edited).map_err(|e| format!("cannot write {MANIFEST_NAME}: {e}"))?;
+    crate::setup::update(root, MANIFEST_NAME, Some(text), edited)?;
     // Printed once the documents are written, as `init` prints its own.
     let mut log = vec![format!(
         "wrote    {MANIFEST_NAME}, its components gaining `{rel}`"
