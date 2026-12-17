@@ -21,6 +21,7 @@ The repository is a virtual workspace with Components:
 | `worktree-pool` | crates/worktree-pool | package `knowledge-architect-worktree-pool`: the library that manages the clone's shared worktrees, with permanent detached slots leased to agents and feature worktrees for sessions |
 | `work` | crates/work | package `knowledge-architect-work` stores clone-local Work, obligations, evidence and pending operations |
 | `agents` | crates/agents | package `knowledge-architect-agents` defines independent worker requests and outcomes |
+| `methodology` | crates/methodology | package `knowledge-architect-methodology` selects and delivers guidance |
 | `harnesses` | crates/harnesses | shared decisions about adapting harnesses |
 | `claude` | crates/harnesses/claude | package `knowledge-architect-claude` runs local Claude Code workers |
 | `history` | crates/history | package `knowledge-architect-history`: the library of the commands that rewrite a branch's history and answer queries over it, behind a typed API |

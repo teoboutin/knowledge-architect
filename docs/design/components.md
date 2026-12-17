@@ -436,6 +436,17 @@ the worker contract from `agents`. Neither the common contract nor the
 project reader depends on this implementation. The adapter is internal
 per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
+### Methodology selects instructions independently of delivery route `##methodology-component`
+
+The `methodology` Component and `knowledge-architect-methodology` crate
+assemble guidance from explicit inputs. The caller supplies observed
+facts, project sources and delivery limits. Keeping selection and bounded
+delivery together gives workers and interactive sessions the same handling
+of additions and omissions. Putting either in a provider or a command
+would require other callers to reproduce its decisions. This library
+is internal per `design@knowledge-architect@this-repository-s-consumer-interface`.
+The existing skill installer serves the live suite during the transition.
+
 ### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
