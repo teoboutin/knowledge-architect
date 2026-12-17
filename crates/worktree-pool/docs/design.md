@@ -618,7 +618,7 @@ instructions pointing to the wrong directory without a check reporting it.
 - `design@worktree-pool@feature-worktrees-under-the-common-directory`
 - `principle@exit-code-ladder`
 
-### A run of `klarch worktree feature` that it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##a-failed-feature-run-leaves-nothing-of-its-own`
+### A failed feature command removes only its own unchanged checkout and branch `##a-failed-feature-run-leaves-nothing-of-its-own`
 
 Where git refuses the `git worktree add -b` of `design@worktree-pool@feature-worktree-verb`, the run
 removes the worktree's directory it created, still empty. If checkout finishes with an unexpected branch, commit, hidden entry or
@@ -630,7 +630,7 @@ come after git made the worktree and the branch: git failing after its checkout,
 `path@worktree-pool@src/feature.rs`; a `target/` no rule ignores in the new
 worktree, at its commit, which an `--at` commit or a rule held uncommitted in the worktree it runs
 in leaves unignored, and which git cannot tell before the checkout exists; and a stdout that cannot
-be written. On each it removes the worktree, and the branch while it still points at the commit it
+be written. On each it attempts to remove the worktree and the branch while it still points at the commit it
 made it at, since a branch moved since then holds commits the run did not write, per
 `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
 removal left. Keep a worktree with hidden index entries or a changed HEAD and its branch for inspection
