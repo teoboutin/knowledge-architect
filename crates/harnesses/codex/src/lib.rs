@@ -55,6 +55,20 @@ fn command(backend: &Codex, request: &WorkerRequest) -> Command {
 }
 
 impl Backend for Codex {
+    fn target(&self, _: &str) -> knowledge_architect_agents::Target {
+        knowledge_architect_agents::Target {
+            harness: "codex".into(),
+            model: self.model.clone(),
+        }
+    }
+
+    fn preflight(&self, _: &str) -> Result<(), String> {
+        knowledge_architect_agents::process::readiness(
+            Command::new(&self.executable).args(["login", "status"]),
+            "codex",
+        )
+    }
+
     fn run(
         &mut self,
         request: &WorkerRequest,

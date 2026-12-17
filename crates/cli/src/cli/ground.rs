@@ -1,4 +1,5 @@
 //! Project orientation and the first recoverable activity.
+mod workers;
 use super::{output, subject_id, Manifest};
 use clap::Args;
 use knowledge_architect_git as git;
@@ -14,6 +15,7 @@ use std::{
     process::ExitCode,
     sync::atomic::AtomicBool,
 };
+use workers::Workers;
 
 /// List candidate Work without creating any.
 #[derive(Args)]
@@ -39,10 +41,22 @@ pub struct InspectArgs {
     pub cursor: Option<String>,
 }
 
-/// Start a search using independent Claude Code workers.
+/// Start a search using independent workers.
 #[derive(Args, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GroundArgs {
+    /// Search provider. Defaults to Claude when enabled, otherwise Codex.
+    #[arg(long,value_parser=["claude","codex"])]
+    pub worker: Option<String>,
+    /// Seed reviewer provider. Defaults to the search provider.
+    #[arg(long,value_parser=["claude","codex"])]
+    pub seed_worker: Option<String>,
+    /// Model requested from the search provider.
+    #[arg(long)]
+    pub model: Option<String>,
+    /// Model requested from the seed reviewer provider.
+    #[arg(long)]
+    pub seed_model: Option<String>,
     /// Why the record is being searched.
     #[arg(long,value_parser=["design","audit","intake"])]
     pub purpose: String,
@@ -148,7 +162,7 @@ impl OrientArgs {
         let mut doc = engine::candidates(&works)?;
         doc.units
             .insert(0, format!("Project checkout {}", root.display()));
-        doc.units.insert(0,"Use ground for a new search with the original work. It launches Claude Code workers. Inspect a Work id before resuming it. Use inspect --source with a question's digest to read it. Give the main session's reasoned ruling through resume. Escalate irreversible decisions to the owner.".into());
+        doc.units.insert(0,"Use ground for a new search with the original work. It launches enabled workers. Choose --worker and --seed-worker with ground. Inspect a Work id before resuming it. Use inspect --source with a question's digest to read it. Give the main session's reasoned ruling through resume. Escalate irreversible decisions to the owner.".into());
         render(doc, self.cursor.as_deref())
     }
 }
@@ -227,6 +241,7 @@ impl GroundArgs {
         {
             *path = std::path::absolute(&*path).map_err(|e| e.to_string())?;
         }
+        let workers = Workers::resolve(&mut self, manifest)?;
         let setup = Setup::load(root, self.validate()?)?;
         let state = self.prepare(manifest, checker, &setup.revision)?;
         let store = Store::open(root)?;
@@ -244,7 +259,7 @@ impl GroundArgs {
             methodology: setup.source.clone(),
         })?;
         let work = engine::Selection::begin(&store, &work, parameters, &state)?;
-        setup.advance(root, &store, work, &state, None, || {
+        setup.advance((root, workers), &store, work, &state, None, || {
             Err("unreviewed selection cannot publish".into())
         })
     }
@@ -299,6 +314,7 @@ impl ResumeArgs {
             .prepare(manifest, checker, &setup.revision)
             .map_err(&withdraw)?;
         selection.recheck(&store, &work, &original)?;
+        let workers = Workers::saved(&args, manifest)?;
         let prior = engine::Selection::ruling(&work)
             .map(|a| {
                 serde_json::from_slice::<ResumeArgs>(&store.read(&a.source)?)
@@ -339,10 +355,17 @@ impl ResumeArgs {
                 .resume(&work, ticket, format!("answer-{q}"), answer)?
                 .0;
         }
-        setup.advance(root, &store, work, &original, revised.as_ref(), || {
-            let latest = Setup::load(root, current.validate()?)?;
-            current.prepare(manifest, checker, &latest.revision)
-        })
+        setup.advance(
+            (root, workers),
+            &store,
+            work,
+            &original,
+            revised.as_ref(),
+            || {
+                let latest = Setup::load(root, current.validate()?)?;
+                current.prepare(manifest, checker, &latest.revision)
+            },
+        )
     }
 }
 
@@ -442,7 +465,7 @@ impl Setup {
 
     fn advance(
         &self,
-        root: &Path,
+        (root, mut workers): (&Path, Workers<'_>),
         store: &Store,
         work: Work,
         original: &engine::SearchState,
@@ -453,9 +476,7 @@ impl Setup {
         let mut execution = engine::Execution {
             root,
             store,
-            backend: &mut knowledge_architect_claude::Claude {
-                executable: "claude".into(),
-            },
+            backend: &mut workers,
             cancel: &AtomicBool::new(false),
         };
         let activity = engine::Grounding {

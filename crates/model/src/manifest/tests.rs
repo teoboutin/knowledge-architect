@@ -241,6 +241,39 @@ fn the_agent_document_is_required_only_under_the_claude_harness() {
     assert!(!none.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
 }
 
+/// A worker is enabled by membership. Only Claude is implicit, and only
+/// its selection carries the legacy documents and installed namespace.
+/// Mutation probe makes an absent table enable Codex.
+#[test]
+fn worker_selection_is_independent_of_claude_files() {
+    assert!(!with_agents("").serves_codex());
+    for (list, claude, codex) in [
+        ("[]", false, false),
+        (r#"["claude"]"#, true, false),
+        (r#"["codex"]"#, false, true),
+        (r#"["claude", "codex"]"#, true, true),
+        (r#"["codex", "claude"]"#, true, true),
+    ] {
+        let m = with_agents(&format!("[agents]\nharness = {list}\n"));
+        assert!(kinds(&m).is_empty(), "{list}");
+        assert_eq!(
+            (m.serves_claude(), m.serves_codex()),
+            (claude, codex),
+            "{list}"
+        );
+        assert_eq!(
+            m.required_documents().contains(&AGENT_DOCUMENT),
+            claude,
+            "{list}"
+        );
+        assert_eq!(
+            m.owned(Path::new(".claude/agents/knowledge-architect-a.md")),
+            claude,
+            "{list}"
+        );
+    }
+}
+
 /// The claim: a harness the tool does not know is a phase-1 complaint naming it, and leaves
 /// the list. Mutation: keeping an unknown value loses the complaint.
 #[test]

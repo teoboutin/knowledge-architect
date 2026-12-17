@@ -226,8 +226,31 @@ impl WorkerSession {
     }
 }
 
+/// Provider and requested model pinned before allocating a worker.
+/// An absent model records use of the provider default.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Target {
+    /// Provider namespace for session identities.
+    pub harness: String,
+    /// Explicit choice, if any.
+    pub model: Option<String>,
+}
+
 /// Execute a request and deliver observations as they become available.
 pub trait Backend {
+    /// Identify the selected implementation without consulting credentials.
+    fn target(&self, role: &str) -> Target;
+
+    /// Check readiness only for a new launch. Replaying a receipt is offline.
+    ///
+    /// # Errors
+    ///
+    /// The selected worker cannot run under the current installation.
+    fn preflight(&self, _role: &str) -> Result<(), String> {
+        Ok(())
+    }
+
     /// The sink can persist identity before waiting for a reply. Stop on sink
     /// failure and preserve uncertainty about any effects already authorized.
     ///
@@ -246,6 +269,13 @@ pub trait Backend {
 pub struct Scripted(pub Vec<Event>);
 
 impl Backend for Scripted {
+    fn target(&self, _: &str) -> Target {
+        Target {
+            harness: "scripted".into(),
+            model: None,
+        }
+    }
+
     fn run(
         &mut self,
         request: &WorkerRequest,

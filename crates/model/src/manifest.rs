@@ -70,7 +70,7 @@ pub const LOCAL_AGENT_DOCUMENT: &str = "CLAUDE.local.md";
 pub(crate) const DEFAULT_COMMAND: &str = "klarch";
 
 /// The agent harnesses a manifest may declare, per `design@check@agents-table`.
-pub(crate) const HARNESSES: [&str; 1] = ["claude"];
+pub(crate) const HARNESSES: [&str; 2] = ["claude", "codex"];
 
 /// The prefix that owns a namespace in a project's agent configuration, per
 /// `design@check@owned-namespace-check`. Every skill directory, agent file and saved workflow file
@@ -765,6 +765,15 @@ impl Manifest {
             None => true,
             Some(agents) => agents.harness.iter().any(|h| h == "claude"),
         }
+    }
+
+    /// Whether the project explicitly enables Codex workers, per
+    /// `design@check@agents-table`. Local history is independent of this choice.
+    pub fn serves_codex(&self) -> bool {
+        self.declared
+            .agents
+            .as_ref()
+            .is_some_and(|agents| agents.harness.iter().any(|h| h == "codex"))
     }
 
     /// The documents every component is required to carry: `COMPONENT_DOCUMENTS`, without

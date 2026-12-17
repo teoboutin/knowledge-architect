@@ -78,7 +78,7 @@ pub enum Command {
     Orient(OrientArgs),
     /// Inspect evidence, obligations and pending questions.
     Inspect(InspectArgs),
-    /// Start a search with independent Claude Code workers.
+    /// Start a search with independent workers.
     Ground(GroundArgs),
     /// Resume a search with Claude Code, optionally answering a question.
     Resume(ResumeArgs),

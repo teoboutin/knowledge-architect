@@ -1,7 +1,7 @@
 //! A single paid invocation. Identical operation ids reconcile the prior run.
 //! No backend call takes place inside a Work transaction.
 use knowledge_architect_agents::{
-    Backend, Event as Fact, WorkerRequest, WorkerResponse, WorkerSession,
+    Backend, Event as Fact, Target, WorkerRequest, WorkerResponse, WorkerSession,
 };
 use knowledge_architect_work::{
     Action, Artifact, Attempt, Authority, Effect, Event, Observation, OperationId, Question,
@@ -53,13 +53,14 @@ pub struct Run {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Delivery {
+    target: Target,
     attempt: Attempt,
     events: Vec<Fact>,
 }
 
 impl Delivery {
-    fn report(self, attempt: &Attempt) -> Result<String, String> {
-        if &self.attempt != attempt {
+    fn report(self, attempt: &Attempt, target: &Target) -> Result<String, String> {
+        if &self.attempt != attempt || &self.target != target {
             return Err("worker report belongs to a different attempt".into());
         }
         let key = serde_json::to_string(attempt).map_err(|e| e.to_string())?;
@@ -88,9 +89,10 @@ impl Execution<'_> {
         scope: String,
         job: &Assignment,
     ) -> Result<Run, String> {
+        let target = self.backend.target(&job.name);
         let input = self
             .store
-            .put(&serde_json::to_vec(job).map_err(|e| e.to_string())?)?;
+            .put(&serde_json::to_vec(&(&target, job)).map_err(|e| e.to_string())?)?;
         let work = self.store.reserve(
             work,
             id.clone(),
@@ -111,7 +113,7 @@ impl Execution<'_> {
                 Status::Reported(a) if !op.cancelled() => {
                     let delivery: Delivery =
                         serde_json::from_slice(&self.store.read(a)?).map_err(|e| e.to_string())?;
-                    Some(delivery.report(ticket.ok_or("missing launch attempt")?)?)
+                    Some(delivery.report(ticket.ok_or("missing launch attempt")?, &target)?)
                 }
                 _ => None,
             };
@@ -121,6 +123,7 @@ impl Execution<'_> {
                 warnings: vec![],
             });
         }
+        self.backend.preflight(&job.name)?;
         // A crash between allocation and Started must still leave a searchable
         // correlation in the pool listing.
         let key = serde_json::to_value(&id).map_err(|e| e.to_string())?;
@@ -133,7 +136,7 @@ impl Execution<'_> {
         let mut warnings = outcome.warnings;
         let taken = outcome.result.map_err(|e| format!("{e} {warnings:?}"))?;
         let mut safe = true;
-        let result = self.invoke(&work, &id, job, &input, &taken, &mut safe);
+        let result = self.invoke(&work, &id, job, (&input, target), &taken, &mut safe);
         let location = format!(
             "take {} slot {} scratch {}",
             taken.take,
@@ -160,7 +163,7 @@ impl Execution<'_> {
         work: &Work,
         id: &OperationId,
         job: &Assignment,
-        input: &Artifact,
+        (input, target): (&Artifact, Target),
         taken: &Taken,
         safe: &mut bool,
     ) -> Result<(Work, Option<String>), String> {
@@ -196,7 +199,10 @@ impl Execution<'_> {
         *safe = false;
         self.backend.run(&request, self.cancel, &mut |event| {
             if let Fact::Started(identity) = &event {
-                let identity = format!("take={} slot={} {identity}", taken.take, slot.slot);
+                let identity = format!(
+                    "{} take={} slot={} {identity}",
+                    target.harness, taken.take, slot.slot
+                );
                 current = observe(
                     self.store,
                     &current,
@@ -208,6 +214,7 @@ impl Execution<'_> {
             session.observe(&key, event)
         })?;
         let delivery = Delivery {
+            target,
             attempt: ticket.clone(),
             events: session.events().to_vec(),
         };
@@ -277,4 +284,50 @@ fn observe(
             },
         )
         .map(|(w, _)| w)
+}
+
+/// Matching provider session strings confer no authority on a report.
+/// Catches dropping the target comparison from delivery replay.
+#[test]
+fn same_native_session() {
+    use knowledge_architect_agents::Scripted;
+    let (dir, store, work) = crate::ground::tests::repository();
+    let events = vec![
+        Fact::Started("local".into()),
+        Fact::Session("identical".into()),
+        Fact::Reply(WorkerResponse::Report("report".into())),
+        Fact::Exited(Some(0)),
+    ];
+    let job = Assignment {
+        name: "review".into(),
+        commit: knowledge_architect_git::rev_parse(dir.path(), "HEAD").unwrap(),
+        instructions: "read".into(),
+        contract: "report".into(),
+        materials: vec![("matter".into(), "data".into())],
+    };
+    let result = Execution {
+        root: dir.path(),
+        store: &store,
+        backend: &mut Scripted(events.clone()),
+        cancel: &AtomicBool::new(false),
+    }
+    .run(&work, store.operation_id().unwrap(), "check".into(), &job)
+    .unwrap();
+    let (_, ticket, _) = result.work.operations()[0].actions().next().unwrap();
+    let attempt = ticket.unwrap();
+    let target = |name: &str| Target {
+        harness: name.into(),
+        model: None,
+    };
+    for harness in ["claude", "codex"] {
+        let delivery = Delivery {
+            attempt: attempt.clone(),
+            target: target(harness),
+            events: events.clone(),
+        };
+        assert_eq!(
+            delivery.report(attempt, &target("claude")).is_ok(),
+            harness == "claude"
+        );
+    }
 }

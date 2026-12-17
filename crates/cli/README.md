@@ -39,7 +39,7 @@ knowledge-architect serves one kind of project, a target project, which holds al
   knowledge-architect's own repository.
 
 It asks more of a target project than these conditions: among what it asks, the project is a git
-repository, and its agents run under the `claude` harness. Nothing is guaranteed outside these
+repository, and its agents run under supported harnesses. The installed skills still require Claude Code. Nothing is guaranteed outside these
 conditions, or where an ask is not followed.
 
 ```sh
@@ -259,6 +259,8 @@ wait for it. The decisions are `design@check@installed-files-committed` and `des
 ```toml
 [agents]
 harness = ["claude"]   # the default when the table is absent
+# harness = ["codex"]  # Codex workers only, no Claude files required
+# harness = ["claude", "codex"]  # either client or both
 # harness = []         # no harness files installed or checked, no CLAUDE.md required
 ```
 
@@ -427,7 +429,7 @@ The output is internal, per `design@knowledge-architect@printed-output-internal-
 
 ## `orient`, `ground`, `inspect` and `resume`
 
-The first executable activity uses Claude Code workers. Run it from
+Grounding uses independently launched Claude Code or Codex workers. Run it from
 a Git checkout with a commit, the worktree pool's ignore rules and
 `/.knowledge-architect/state/` ignored in the principal checkout.
 Use `orient` to find previous Work without initializing storage.
@@ -444,6 +446,16 @@ klarch inspect WORK --source DIGEST
 klarch resume WORK --question QUESTION --respondent SESSION --decision "Retain the seed because the proposal changes it"
 klarch inspect WORK --subject whole-work
 ```
+
+Use `--worker codex --seed-worker claude` on `ground` for a Claude Code seed
+review followed by Codex search. With both enabled the default is Claude
+Code for both roles. With one enabled both use that provider. The reviewer
+follows `--worker` unless overridden. Choose models independently through
+`--seed-model` and `--model`. Each defaults to that client's model. Ensure
+the selected clients are on PATH and signed in for the intended use.
+A failed `claude auth status` or `codex login status` blocks that launch.
+Restore access and resume the same Work. A disabled or missing worker
+never causes automatic substitution. History remains readable separately.
 
 Use the Work id and question id from the overview. Read the source
 of a pending question before answering. A selection ruling can include

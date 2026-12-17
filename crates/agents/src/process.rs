@@ -128,3 +128,31 @@ pub fn execute(
     }
     emit(Event::Exited(status.code()))
 }
+
+/// Check a local client's sign-in status without retaining account details.
+///
+/// # Errors
+///
+/// The command failed, timed out or reported an unavailable account.
+pub fn readiness(command: &mut Command, harness: &str) -> Result<(), String> {
+    let mut evidence = Vec::new();
+    execute(
+        command,
+        "",
+        "status",
+        Duration::from_secs(20),
+        &AtomicBool::new(false),
+        &mut |event| {
+            evidence.push(event);
+            Ok(())
+        },
+        |_| Ok(Vec::new()),
+    )?;
+    if matches!(&evidence[..], [Event::Started(_), Event::Exited(Some(0))]) {
+        Ok(())
+    } else {
+        Err(format!(
+            "cannot use {harness}, check the installed client and its sign-in status"
+        ))
+    }
+}
