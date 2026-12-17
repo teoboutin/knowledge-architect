@@ -778,18 +778,26 @@ fn persisted_preview() {
 
 /// Matching and redaction cover separate linked roots, command
 /// outcomes and damaged input. Mutation probe limits redaction roots
-/// to the current checkout.
+/// to the current checkout. Dropping verified temporary-directory aliases
+/// exposes the alternate path even when Git recorded the canonical one.
 #[test]
 fn codex_linked_redaction() {
     let r = Redacting::new("codex-linked");
     r.sandbox.git(&["commit", "-q", "-m", "fixture"]);
-    let linked = r.sandbox.outside("separate-linked-checkout");
+    let physical = r.sandbox.outside("physical");
+    std::fs::create_dir(&physical).unwrap();
+    let linked = physical.join("separate-linked-checkout");
     r.sandbox
         .git(&["worktree", "add", "--detach", linked.to_str().unwrap()]);
+    // Git records the resolved path, but the client can record the path
+    // under the original TMPDIR (as on macOS under /var/folders).
+    let alias = r.sandbox.outside("temporary-alias");
+    link_dir(&physical, &alias);
+    let alternate = alias.join("separate-linked-checkout");
     let history=r#"{"type":"session_meta","payload":{"id":"codex-example","source":"cli","cwd":"@linked@"}}
 {"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","id":"one","content":[{"type":"text","text":"start private-marker"}]}}}
-{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"cmd","cwd":"@linked@","command":["list","{{home}}/data"],"exit_code":1,"aggregated_output":"private-marker"}}}
-{"private-marker":"@linked@""#.replace("@linked@",&json_text(&spelled(&linked)));
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"cmd","cwd":"@linked@","command":["list","{{home}}/data","@alternate@"],"exit_code":1,"aggregated_output":"private-marker"}}}
+{"private-marker":"@linked@""#.replace("@linked@",&json_text(&spelled(&linked))).replace("@alternate@", &json_text(&spelled(&alternate)));
     r.write("sessions/rollout-sample.jsonl", &history);
     r.redact_toml("terms = ['private-marker']");
     for json in [true, false] {
@@ -809,6 +817,7 @@ fn codex_linked_redaction() {
             &r.sandbox.dir,
             &args,
             &[
+                ("TMPDIR", &alias),
                 ("CODEX_HOME", &r.config),
                 ("CLAUDE_CONFIG_DIR", &r.config),
                 ("HOME", &r.home),

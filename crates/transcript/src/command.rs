@@ -91,7 +91,10 @@ pub struct ShowOptions {
     pub json: bool,
     /// Replace the machine's private data in every string printed, the header, the session's and
     /// the subagents' lines and a refusal's message included: the project's roots,
-    /// its own and from a linked worktree the main checkout's, with `<project>`; under the opt-in
+    /// including the main checkout and verified live linked worktrees, with `<project>`.
+    /// This covers aliases under an absolute `TMPDIR`, the Windows temporary directory
+    /// and Unix `/var` and `/tmp` when resolved to a known root, even with `--all-projects`.
+    /// Under the opt-in
     /// `paths-outside-project` of `redact.toml`, every other path of two components or more with
     /// `<outside the project>`; the home directory with `~`; another user's home with `<home>`;
     /// the user name as a whole path segment with `<user>`; each e-mail address with `<email>`;
@@ -341,8 +344,8 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
 
 fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
     // Read before anything is printed, so a refusal of `--redact` follows no output, per
-    // `design@transcript@redaction-refuses-before-printing`. The project's roots are its own and,
-    // from a linked worktree, the main checkout's, whatever `--all-projects` says, per
+    // `design@transcript@redaction-refuses-before-printing`. Include verified checkouts
+    // whatever `--all-projects` says, per
     // `design@transcript@home-paths-from-tilde`.
     let mut redaction = if args.redact {
         let roots = project_roots(root)?;

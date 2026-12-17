@@ -633,7 +633,6 @@ mod tests {
     /// below it, as git spells it. Mutation checked, in `worktree_prefix`: `"--show-prefix"` made
     /// `"--show-cdup"`, which answers the way up; caught.
     #[test]
-    /// Lossy decoding of a non-UTF-8 prefix was caught on Unix.
     fn a_worktree_prefix_is_the_path_from_the_top() {
         let scratch = scratch_repository("worktree-prefix");
         let repo = scratch.path();
@@ -646,7 +645,11 @@ mod tests {
         let outside = tempfile::TempDir::with_prefix("klarch-git-prefix-nonrepo-")
             .expect("a scratch directory");
         assert!(worktree_prefix(outside.path()).is_err());
-        #[cfg(unix)]
+        // The macOS runner refuses the name itself with EILSEQ, under
+        // `design@knowledge-architect@platform-skips`. On Linux the case
+        // catches lossy decoding. Byte support is still outstanding in
+        // `issue@git@the-worktree-prefix-is-decoded`.
+        #[cfg(target_os = "linux")]
         {
             use std::os::unix::ffi::OsStrExt;
             let name = std::ffi::OsStr::from_bytes(b"p\xff");

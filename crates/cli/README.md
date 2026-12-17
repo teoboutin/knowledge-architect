@@ -949,7 +949,7 @@ order, so that no row rewrites what an earlier one wrote, per
 
 | # | what | written |
 | --- | --- | --- |
-| 1 | the project's root, and from a linked worktree the main checkout's, as written and with its symbolic links resolved, and in the encoded form the harness names a project's directory by, each character that is no ASCII letter or digit written `-` | `<project>` |
+| 1 | the project root, main checkout and verified live linked worktrees, even with `--all-projects`, as written, resolved and encoded (each character outside ASCII letters and digits becomes `-`) | `<project>` |
 | 2 | under `paths-outside-project = true` alone: every path of at least two components, opening at `/`, `~/` or a drive at the start of a token or after a quote, a backtick or an opening bracket, still there after the plain form of row 1; it applies before the encoded form of row 1, so a path into the transcript directory is written whole | `<outside the project>` |
 | 3 | the home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is unset or empty, as written, resolved and encoded | `~` |
 | 4 | another user's home, `/home/<x>/`, `/Users/<x>/`, `C:\Users\<x>\` | `<home>/`, `<home>\` |
@@ -957,6 +957,10 @@ order, so that no row rewrites what an earlier one wrote, per
 | 6 | an e-mail address, its letters and digits those of any script, unless its run of characters with no whitespace holds a second `@`, as a reference `path@<anchor>@<file>` does | `<email>` |
 | 7 | each term of `redact.toml`, literal, case-insensitive | `<redacted>` |
 | 8 | the hostname, its full name and its first label, a whole word, case-sensitive | `<host>` |
+
+Row 1 includes checkout aliases below an absolute `TMPDIR`, the Windows
+temporary directory or Unix `/var` and `/tmp` when their resolved paths
+contain the checkout. Other spellings may need explicit redaction terms.
 
 A root or a home, and another user's home, match only where a path segment starts and ends: the
 character before must not continue a segment, an ASCII letter or digit, `-`, `_` or `.`, so

@@ -195,6 +195,43 @@ fn spellings(written: &Path, canonical: Option<&Path>) -> Vec<String> {
     out
 }
 
+/// Git can report a checkout under the resolved temporary directory,
+/// while a client uses the original prefix. Only reverse known directory
+/// mappings. Never follow a path supplied by the transcript for redaction.
+fn checkout_spellings(roots: &[PathBuf]) -> Vec<String> {
+    let prefixes = std::env::var_os("TMPDIR").map(PathBuf::from).into_iter();
+    // Windows uses its own temporary directory selection. Its spelling
+    // can differ from both Git's and the final path returned by Windows.
+    #[cfg(windows)]
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "Read the Windows temporary path for redaction. No scratch directory is created."
+    )]
+    let prefixes = prefixes.chain([std::env::temp_dir()]);
+    #[cfg(unix)]
+    let prefixes = prefixes.chain([PathBuf::from("/var"), PathBuf::from("/tmp")]);
+    let aliases: Vec<_> = prefixes
+        .filter(|p| p.is_absolute())
+        .filter_map(|path| {
+            let resolved = path.canonicalize().ok()?;
+            (resolved != path && resolved.parent().is_some()).then_some((path, resolved))
+        })
+        .collect();
+    let mut names = Vec::new();
+    for root in roots {
+        let canonical = root.canonicalize().ok();
+        names.extend(spellings(root, canonical.as_deref()));
+        if let Some(full) = canonical {
+            for (written, resolved) in &aliases {
+                if let Ok(suffix) = full.strip_prefix(resolved) {
+                    names.extend(spellings(&written.join(suffix), None));
+                }
+            }
+        }
+    }
+    names
+}
+
 /// The harness's encoded form of a path, the name it gives a project's directory: each character
 /// that is no ASCII letter or digit written `-`, per `design@transcript@home-paths-from-tilde`.
 fn encoded(path: &str) -> String {
@@ -348,10 +385,7 @@ impl Redaction {
         // library reads none, and a call to the system needs `unsafe` code, which every crate of
         // the workspace forbids, per `design@methodology@no-security-axis`.
         let hostname = gethostname::gethostname().to_string_lossy().into_owned();
-        let root_spellings: Vec<String> = roots
-            .iter()
-            .flat_map(|r| spellings(r, r.canonicalize().ok().as_deref()))
-            .collect();
+        let root_spellings = checkout_spellings(roots);
         let home_spellings = spellings(&home, home.canonicalize().ok().as_deref());
         Ok(Redaction::new(
             &root_spellings,
