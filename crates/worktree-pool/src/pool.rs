@@ -8,7 +8,7 @@
 
 use crate::agent::AgentEntry;
 use crate::lease::{Holder, Lease};
-use knowledge_architect_git::{common_dir, worktree_lock_holder};
+use knowledge_architect_git::{common_dir, registered_worktrees, worktree_lock_holder};
 use serde_json::{json, Value};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -49,9 +49,20 @@ impl Pool {
             )
         })?;
         let dir = common.join("klarch");
+        let working = WorkingPaths::legacy(&dir);
+        for path in [&dir, &working.slots, &working.features, &working.scratch] {
+            plain_directory(path)?;
+        }
+        for records in [dir.join("slots"), dir.join("takes")] {
+            if plain_directory(&records)? {
+                for name in read_names(&records)? {
+                    unredirected(&records.join(name))?;
+                }
+            }
+        }
         Ok(Pool {
             root: root.to_path_buf(),
-            working: WorkingPaths::legacy(&dir),
+            working,
             dir,
         })
     }
@@ -86,15 +97,48 @@ impl Pool {
         self.scratch_root().join(take)
     }
 
-    /// The numbers of the slots, ascending: each directory of `worktrees/` named by a number from 1
-    /// that holds git's `.git` file. A directory without it is no slot yet, such as one a
-    /// concurrent `take` has just created and not yet added.
+    /// Visit only registered detached slots. A concurrent creator can hold a
+    /// directory before Git registers it. Its number stays occupied on disk.
     pub(crate) fn slots(&self) -> Result<Vec<u32>, String> {
-        let mut slots: Vec<u32> = read_names(&self.worktrees())?
-            .iter()
-            .filter_map(|name| name.parse::<u32>().ok())
-            .filter(|n| *n > 0 && self.slot_path(*n).join(".git").exists())
-            .collect();
+        let mut slots = Vec::new();
+        // A take can finish between opening the pool and reading its take record.
+        // Discover registrations after that read before deciding to delete scratch.
+        let registry =
+            registered_worktrees(&self.root).map_err(|e| format!("cannot list worktrees: {e}"))?;
+        for row in &registry.linked {
+            if row.path.parent() != Some(self.working.slots.as_path()) {
+                continue;
+            }
+            let Some(n) = row
+                .path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .and_then(|s| s.parse::<u32>().ok())
+            else {
+                continue;
+            };
+            if n == 0 || row.path != self.slot_path(n) {
+                return Err(format!("ambiguous slot number at {}", row.path.display()));
+            }
+            if !plain_directory(&row.path)? {
+                if row.locked {
+                    return Err(format!(
+                        "locked slot {n} is missing at {}",
+                        row.path.display()
+                    ));
+                }
+                continue;
+            }
+            if row.branch.is_some() || row.prunable {
+                return Err(format!(
+                    "{} is not a live detached slot",
+                    row.path.display()
+                ));
+            }
+            row.verify(self.dir.parent().expect("metadata has a parent"))
+                .map_err(|e| format!("cannot verify slot {n} at {}: {e}", row.path.display()))?;
+            slots.push(n);
+        }
         slots.sort_unstable();
         Ok(slots)
     }
@@ -102,6 +146,9 @@ impl Pool {
     /// The ids of every take the pool holds a scratch directory or a record of, ascending.
     pub(crate) fn takes(&self) -> Result<Vec<String>, String> {
         let mut takes = read_names(&self.scratch_root())?;
+        for take in &takes {
+            plain_directory(&self.scratch_of(take))?;
+        }
         takes.extend(read_names(&self.dir.join("takes"))?);
         takes.sort();
         takes.dedup();
@@ -133,6 +180,7 @@ impl Pool {
 
     /// The record of take `take`; `None` where the file is missing or cannot be read as one.
     pub(crate) fn take_record(&self, take: &str) -> Option<TakeRecord> {
+        crate::parse_take_id(take).ok()?;
         TakeRecord::from_json(&read_json(&self.take_path(take))?)
     }
 
@@ -147,15 +195,51 @@ impl Pool {
     /// Whether any slot's lease is held by take `take`. A slot whose lease cannot be read counts
     /// as held, so that a caller that deletes on the answer deletes nothing it cannot judge.
     pub(crate) fn take_holds_a_lease(&self, take: &str) -> Result<bool, String> {
-        for n in self.slots()? {
+        Ok(self.slots_hold_lease(&self.slots()?, take))
+    }
+
+    fn slots_hold_lease(&self, slots: &[u32], take: &str) -> bool {
+        for &n in slots {
             match self.lease(n) {
-                Ok(Some(Lease::Pool(holder))) if holder.take == take => return Ok(true),
+                Ok(Some(Lease::Pool(holder))) if holder.take == take => return true,
                 Ok(_) => {}
-                Err(_) => return Ok(true),
+                Err(_) => return true,
             }
         }
-        Ok(false)
+        false
     }
+}
+
+/// A missing directory can be created. Never follow a redirected working root.
+fn plain_directory(path: &Path) -> Result<bool, String> {
+    match unredirected(path)? {
+        None => Ok(false),
+        Some(meta) if meta.is_dir() => Ok(true),
+        Some(_) => Err(format!("{} must be a plain directory", path.display())),
+    }
+}
+
+fn unredirected(path: &Path) -> Result<Option<std::fs::Metadata>, String> {
+    let metadata = match path.symlink_metadata() {
+        Ok(metadata) => metadata,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("cannot inspect {}: {e}", path.display())),
+    };
+    #[cfg(windows)]
+    let redirected = {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+        metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+    };
+    #[cfg(not(windows))]
+    let redirected = metadata.is_symlink();
+    if redirected {
+        return Err(format!(
+            "{} must not be a symlink or reparse point",
+            path.display()
+        ));
+    }
+    Ok(Some(metadata))
 }
 
 /// The names of the entries of `dir`, none where it does not exist.
@@ -176,6 +260,9 @@ fn read_names(dir: &Path) -> Result<Vec<String>, String> {
 }
 
 fn read_json(path: &Path) -> Option<Value> {
+    if !unredirected(path).ok()??.is_file() {
+        return None;
+    }
     serde_json::from_slice(&std::fs::read(path).ok()?).ok()
 }
 
@@ -184,6 +271,7 @@ fn write_json(path: &Path, value: &Value) -> Result<(), String> {
         std::fs::create_dir_all(parent)
             .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
     }
+    unredirected(path)?;
     std::fs::write(path, format!("{value:#}\n"))
         .map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
@@ -340,10 +428,23 @@ mod tests {
         assert!(taken.slots[0].scratch.is_dir());
     }
 
+    /// A prune that opened the pool before a new take must see the lease
+    /// before it removes the take's scratch. The fixture failed with the registry
+    /// cached at open. Mutation caught by passing no slots to `slots_hold_lease`.
+    #[test]
+    fn a_later_take_keeps_its_scratch() {
+        use crate::test_support::{Repo, NOW};
+        let repo = Repo::new("fresh-registry");
+        let pool = Pool::open(&repo.root()).unwrap();
+        let taken = repo.take(&["a"], NOW).unwrap();
+        assert!(pool.take_record(&taken.take).is_some());
+        assert!(pool.take_holds_a_lease(&taken.take).unwrap());
+    }
+
     /// The claim: a slot whose lease cannot be read counts as held by any take, so `prune`, which
     /// deletes a take directory on the answer, deletes none it cannot judge. The lease is made
-    /// unreadable as a directory where its file goes. Mutation checked, in `take_holds_a_lease`:
-    /// `Err(_) => return Ok(true),` made `Err(_) => {}`; caught.
+    /// unreadable as a directory where its file goes. Mutation checked, in `slots_hold_lease`:
+    /// `Err(_) => return true,` made `Err(_) => {}`; caught.
     #[test]
     fn a_lease_that_cannot_be_read_counts_as_held() {
         let repo = crate::test_support::Repo::new("unreadable-lease");
@@ -351,23 +452,106 @@ mod tests {
         repo.release_all(&taken);
         let lock =
             knowledge_architect_git::git_path(&taken.slots[0].path, "locked").expect("a path");
-        std::fs::create_dir(&lock).expect("a directory where the lock goes");
         let pool = Pool::open(&repo.root()).expect("the pool");
-        assert!(pool
-            .take_holds_a_lease("19700101-000000")
-            .expect("an answer"));
+        let slots = pool.slots().unwrap();
+        std::fs::create_dir(&lock).expect("a directory where the lock goes");
+        assert!(pool.slots_hold_lease(&slots, "19700101-000000"));
+        assert_ne!(pool.take_holds_a_lease("19700101-000000").ok(), Some(false));
+    }
+
+    /// Mutation caught in `Pool::slots` by ignoring `row.branch.is_some()`.
+    /// A checkout on a branch must never be treated as a reusable detached slot.
+    #[test]
+    fn branch_in_slot_directory_is_left_alone() {
+        use crate::test_support::{Repo, NOW};
+        let repo = Repo::new("occupied-slot");
+        let pool = Pool::open(&repo.root()).unwrap();
+        let slot = pool.slot_path(1);
+        knowledge_architect_git::add_branch_worktree(&repo.root(), &slot, "live", &repo.head())
+            .unwrap();
+        let note = slot.join("notes");
+        std::fs::write(&note, "kept").unwrap();
+        let error = repo.take(&["a"], NOW).unwrap_err();
+        assert!(error.contains("detached slot"), "{error}");
+        assert_eq!(std::fs::read_to_string(note).unwrap(), "kept");
+        assert!(!pool.scratch_root().exists());
+    }
+
+    /// Mutation caught by dropping the plain directory check in `Pool::open`.
+    /// The pool must refuse a redirected scratch root before allocating a take.
+    #[cfg(unix)]
+    #[test]
+    fn redirected_scratch_is_not_used() {
+        use crate::test_support::{dir_names, Repo, NOW};
+        let repo = Repo::new("redirected-scratch");
+        let pool = Pool::open(&repo.root()).unwrap();
+        let outside = tempfile::TempDir::with_prefix("klarch-unrelated-").unwrap();
+        let scratch = pool.scratch_root();
+        std::fs::create_dir_all(scratch.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(outside.path(), &scratch).unwrap();
+        let error = repo.take(&["a"], NOW).unwrap_err();
+        assert!(error.contains("symlink"), "{error}");
+        assert!(dir_names(outside.path()).is_empty());
+    }
+
+    /// Mutation caught by removing the record check in `Pool::open`.
+    /// A redirected state file cannot turn a release into a write outside the pool.
+    #[cfg(unix)]
+    #[test]
+    fn redirected_slot_state_blocks_release_before_unlocking() {
+        use crate::release::{release_leases, ReleaseArgs};
+        use crate::test_support::{holder, Repo, NOW};
+        let repo = Repo::new("redirected-state");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        let state = repo.pool_dir().join("slots/1");
+        let other = repo.root().join("unrelated");
+        std::fs::rename(&state, &other).unwrap();
+        let before = std::fs::read(&other).unwrap();
+        std::os::unix::fs::symlink(&other, &state).unwrap();
+        let args = ReleaseArgs::Take {
+            take: taken.take,
+            slots: Vec::new(),
+        };
+        assert!(release_leases(&repo.root(), &args, NOW + 1).is_err());
+        assert_eq!(std::fs::read(&other).unwrap(), before);
+        assert!(holder(&taken.slots[0].path).is_some());
+    }
+
+    /// Mutation caught by seeding `Pool::slots` with every numbered directory.
+    /// An independent repository at a numbered path is outside the clone's registry.
+    /// Its directory still occupies the number for exclusive creation.
+    #[test]
+    fn unregistered_directory_is_reserved_and_untouched() {
+        use crate::test_support::{slot_numbers, Repo, NOW};
+        let repo = Repo::new("unregistered-slot");
+        let pool = Pool::open(&repo.root()).unwrap();
+        let occupied = pool.slot_path(1);
+        std::fs::create_dir_all(&occupied).unwrap();
+        knowledge_architect_git::init_repository(&occupied).unwrap();
+        let note = occupied.join("notes");
+        std::fs::write(&note, "kept").unwrap();
+        let taken = repo.take(&["a"], NOW).unwrap();
+        assert_eq!(slot_numbers(&taken), [2]);
+        assert_eq!(Pool::open(&repo.root()).unwrap().slots().unwrap(), [2]);
+        assert_eq!(std::fs::read_to_string(note).unwrap(), "kept");
     }
 
     /// The claim: a numbered directory of `worktrees/` that holds no `.git`, such as one a racing
-    /// take created and has not yet added, is no slot. Mutation checked, in `Pool::slots`:
-    /// `.filter(|n| *n > 0 && self.slot_path(*n).join(".git").exists())` made
-    /// `.filter(|n| *n > 0)`; caught.
+    /// take created and has not yet added, is no slot. A registry scan excludes it
+    /// together with the occupied directory of the preceding test. The same mutation
+    /// of `Pool::slots` was caught here too.
     #[test]
     fn a_directory_without_git_s_file_is_no_slot() {
         let repo = crate::test_support::Repo::new("no-slot-yet");
         repo.take(&["a"], crate::test_support::NOW).expect("a take");
         let pool = Pool::open(&repo.root()).expect("the pool");
         std::fs::create_dir(pool.slot_path(7)).expect("an empty numbered directory");
-        assert_eq!(pool.slots().expect("the slots"), vec![1]);
+        assert_eq!(
+            Pool::open(&repo.root())
+                .unwrap()
+                .slots()
+                .expect("the slots"),
+            vec![1]
+        );
     }
 }

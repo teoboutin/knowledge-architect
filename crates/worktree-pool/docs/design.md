@@ -100,6 +100,17 @@ peak number of agents leased at once. A new slot's directory is created exclusiv
 `git worktree add` fills it, since git accepts an existing empty directory, so two takes that pick
 one number at once never add two worktrees at one path: the loser moves to the next number.
 
+Only a registered detached worktree at the exact numbered path can be reused.
+A directory can belong to another project, and the marker file can point to
+another slot of the same clone. Verify the common directory and the return
+link from Git's administrative directory. Refuse redirected roots and state files
+before writing. An unregistered directory still occupies its number.
+
+A pool handle can outlive a take made in another checkout. Read the registry
+again when checking leases after reading the take record. Otherwise a prune
+of age zero can see the new record, miss the lease and delete active scratch.
+The listing can share the lease observations it prints across all its rows.
+
 The nearest rival names slots by axis, such as `adversarial-1`: two sessions then compete for one
 name, and every name ever used keeps a warm `target/` of its own.
 

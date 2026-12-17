@@ -67,6 +67,7 @@ asks git through it today, and it holds the operations the linked worktrees know
   `rev-parse` reads `--end-of-options` from 2.30.
 - **`git` 2.31 or newer** for the common directory, a path in a worktree's git directory and a
   worktree's lock: `rev-parse` reads `--path-format` from 2.31.
+- **`git` 2.36 or newer** for `registered_worktrees`, which reads `worktree list --porcelain -z`.
 - **`git` 2.40 or newer** for the merge replay, `merge_tree`, `replay` and `fold`: every step runs
   `merge-tree --write-tree --merge-base`, whose `--merge-base` is new in 2.40. Each asks the version
   first, and refuses an older git naming the floor.
