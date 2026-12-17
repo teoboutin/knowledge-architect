@@ -113,11 +113,17 @@ pub(crate) fn listing(
     now: u64,
 ) -> Result<(PathBuf, Vec<SlotRow>, Vec<TakeRow>), String> {
     let pool = Pool::open(root)?;
+    let names = pool.takes()?;
+    let mut active = std::collections::BTreeSet::new();
     let mut slots = Vec::new();
     for n in pool.slots()? {
         let path = pool.slot_path(n);
         let lease = pool.lease(n)?.map(|lease| match lease {
-            Lease::Pool(h) => (h.shown(), Some(now.saturating_sub(h.time))),
+            Lease::Pool(h) => {
+                let shown = h.shown();
+                active.insert(h.take);
+                (shown, Some(now.saturating_sub(h.time)))
+            }
             Lease::Other(text) => (format!("another tool: {}", text.trim()), None),
         });
         let state = pool.state(n);
@@ -132,12 +138,12 @@ pub(crate) fn listing(
         });
     }
     let mut takes = Vec::new();
-    for take in pool.takes()? {
+    for take in names {
         takes.push(TakeRow {
             age: pool
                 .take_record(&take)
                 .map(|r| now.saturating_sub(r.last_use())),
-            leased: pool.take_holds_a_lease(&take)?,
+            leased: active.contains(&take),
             scratch: pool.scratch_of(&take),
             take,
         });
@@ -313,6 +319,7 @@ mod tests {
         assert!(value["takes"][1]["age_seconds"].is_null());
     }
 
+    /// Mutation caught by setting the `leased` field to false.
     /// The claim: `list` shows each slot with its lease's holder and age, its last take and kind,
     /// and the size of its `target/`, and each take with whether it holds a lease, and, once
     /// released, its age from the end of its last lease. Mutation checked, in `listing`:

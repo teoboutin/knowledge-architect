@@ -30,7 +30,7 @@
 //! but [`inside_work_tree`] and [`init_repository`] needs that directory inside a git worktree,
 //! whose `.git` sits at or above it; [`blobs`] and [`blob_bytes`] need `git` 2.38 or newer, and
 //! [`commit_of`] and [`paths_changed_since`] 2.30 or newer, and [`common_dir`], [`git_path`] and
-//! the lock functions 2.31 or newer, and [`merge_tree`], [`replay`] and [`fold`] 2.40 or newer,
+//! the lock functions 2.31 or newer, [`registered_worktrees`] 2.36 or newer, and [`merge_tree`], [`replay`] and [`fold`] 2.40 or newer,
 //! which they check, per [`MERGE_TREE_FLOOR`].
 //! Whatever the caller's environment names, every invocation runs with the per-user ignore file
 //! pointed at the null device and without the variables that would point git at another

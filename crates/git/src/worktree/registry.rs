@@ -29,6 +29,39 @@ pub struct Registration {
     pub prunable: bool,
 }
 
+impl Registration {
+    /// Verify the live link in both directions. A stale record can name a directory
+    /// that now contains another worktree's `.git` file.
+    ///
+    /// # Errors
+    ///
+    /// The path is not a linked worktree of the given common directory, its
+    /// administrative link points elsewhere or Git cannot answer.
+    pub fn verify(&self, common: &Path) -> io::Result<()> {
+        let marker = self.path.join(".git");
+        if !marker.symlink_metadata()?.is_file()
+            || common_dir(&self.path)?.canonicalize()? != common.canonicalize()?
+        {
+            return Err(invalid("unexpected repository at a registered path"));
+        }
+        let admin = super::rev_parse_path(&self.path, &["--git-dir"])?;
+        let bytes = std::fs::read(admin.join("gitdir"))?;
+        let path = bytes.strip_suffix(b"\n").unwrap_or(&bytes);
+        #[cfg(windows)]
+        let path = path.strip_suffix(b"\r").unwrap_or(path);
+        if admin.join(registry_path(path)?).canonicalize()? != marker.canonicalize()? {
+            return Err(invalid("the registration points back to another worktree"));
+        }
+        Ok(())
+    }
+}
+
+fn registry_path(bytes: &[u8]) -> io::Result<PathBuf> {
+    #[cfg(not(unix))]
+    std::str::from_utf8(bytes).map_err(|_| invalid("unrepresentable path"))?;
+    Ok(as_path(bytes))
+}
+
 /// The same registry from the principal checkout or any linked worktree.
 ///
 /// # Errors
@@ -91,9 +124,7 @@ fn registration<'a>(
     let path = first
         .strip_prefix(b"worktree ")
         .ok_or_else(|| invalid("missing path"))?;
-    #[cfg(not(unix))]
-    std::str::from_utf8(path).map_err(|_| invalid("unrepresentable path"))?;
-    let path = as_path(path);
+    let path = registry_path(path)?;
     if !path.is_absolute() {
         return Err(invalid("relative path"));
     }
@@ -186,6 +217,30 @@ mod tests {
         assert!(find("missing").prunable);
     }
 
+    /// Mutation caught in `verify` by removing the administrative backlink comparison.
+    /// Two linked checkouts of the same repository cannot exchange registrations.
+    #[test]
+    fn redirected_link_is_refused() {
+        let repo = isolated_repository("redirected");
+        let root = repo.path();
+        let head = commit_all(root, "first");
+        let first = root.join("first");
+        let second = root.join("second");
+        for path in [&first, &second] {
+            add_detached_worktree(root, path, head.as_str()).unwrap();
+        }
+        let registry = registered_worktrees(root).unwrap();
+        let link = registry
+            .linked
+            .iter()
+            .find(|r| r.path.ends_with("first"))
+            .unwrap();
+        let common = common_dir(root).unwrap();
+        link.verify(&common).unwrap();
+        std::fs::copy(second.join(".git"), first.join(".git")).unwrap();
+        assert!(link.verify(&common).is_err());
+    }
+
     /// Metadata and a different clone both fail the principal checkout check.
     /// Mutation caught in `verify_principal` by dropping the common directory comparison.
     #[test]
@@ -197,7 +252,7 @@ mod tests {
     }
 
     /// Unix paths keep even bytes that UTF-8 cannot express.
-    /// Mutation caught in `registration` by decoding the path with `String::from_utf8_lossy`.
+    /// Mutation caught before extracting `registry_path` by decoding the path with `String::from_utf8_lossy`.
     #[cfg(unix)]
     #[test]
     fn registry_preserves_path_bytes() {

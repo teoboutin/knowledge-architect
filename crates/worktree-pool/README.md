@@ -29,7 +29,7 @@ meets no refusal.
 
 ## What it needs
 
-- **`git` 2.31 or newer** on the path, which the worktree operations of `knowledge-architect-git` need.
+- **`git` 2.36 or newer** on the path for NUL-terminated worktree listings. The checker already requires 2.38.
 - **A project inside a git worktree**: the pool lies under the clone's common directory, `<common>/klarch/`, from the main
   worktree or a linked one alike, so a take run in a feature worktree leases a slot of the same pool. The slots are
   `<common>/klarch/worktrees/<n>`, and the feature worktrees `<common>/klarch/features/<name>`.

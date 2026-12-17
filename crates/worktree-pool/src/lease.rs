@@ -41,7 +41,7 @@ impl Holder {
         let agent = lines.next()?.strip_prefix("agent ")?;
         let time = lines.next()?.strip_prefix("time ")?.parse().ok()?;
         Some(Holder {
-            take: take.to_string(),
+            take: crate::parse_take_id(take).ok()?,
             agent: agent.to_string(),
             time,
         })
@@ -64,7 +64,8 @@ mod tests {
 
     /// The claim: a lease's text reads back as the holder that wrote it, and a lock another tool
     /// wrote reads as no holder of the pool. Mutation checked, in `Holder::parse`:
-    /// `strip_prefix("agent ")` made `strip_prefix("agent")`; caught.
+    /// `strip_prefix("agent ")` made `strip_prefix("agent")`. Accepting the raw take
+    /// without `parse_take_id` also failed on a path outside the pool.
     #[test]
     fn a_holder_reads_back_from_its_text() {
         let holder = Holder {
@@ -74,5 +75,9 @@ mod tests {
         };
         assert_eq!(Holder::parse(&holder.text()), Some(holder));
         assert_eq!(Holder::parse("locked by hand\n"), None);
+        assert_eq!(
+            Holder::parse("klarch worktree take ../outside\nagent a\ntime 1\n"),
+            None
+        );
     }
 }

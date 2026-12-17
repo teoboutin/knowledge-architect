@@ -148,6 +148,20 @@ using it. If Git gives no verifiable principal checkout, refuse allocation. Keep
 the complete linked registry for occupancy checks. A lock seen in the listing
 cannot grant a lease.
 
+### Early review of slot identity
+
+Two independent code readers examined the registry and the pool through
+the first slot guards. Both found that keeping the registry from pool open
+could lose a later lease during pruning. One also identified a stale prunable
+row after a deleted slot was recreated within a take. Both fixtures failed on
+the cached registry and passed with fresh discovery. The review also exposed
+redirected metadata and an unchecked take id in lock text. Tests cover both.
+
+The NUL-terminated listing requires Git 2.36, as the Git 2.36 release notes
+record. The standalone pool README promised 2.31. The project's checker already
+requires 2.38. The early read caught this before changing placement. Check again
+at activation for registry freshness, path aliases and old lease exclusion.
+
 ## Harvest
 
 Record `thread@executable-methodology@worktree-location` under the pool and feature location

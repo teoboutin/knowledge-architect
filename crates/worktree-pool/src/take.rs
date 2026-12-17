@@ -1035,9 +1035,9 @@ mod tests {
         let repo = Repo::new("finish-fails");
         let first = repo.take(&["a"], NOW).expect("a take");
         repo.release_all(&first);
-        let states = repo.pool_dir().join("slots");
-        std::fs::remove_dir_all(&states).expect("the states removed");
-        std::fs::write(&states, "a file where the directory of the states goes\n").expect("a file");
+        let state = repo.pool_dir().join("slots/1");
+        std::fs::remove_file(&state).expect("the state removed");
+        std::fs::create_dir(&state).expect("a directory where the slot state goes");
         let why = repo
             .take(&["b"], NOW + 10)
             .expect_err("the state cannot be written");
@@ -1087,8 +1087,8 @@ mod tests {
         let first = repo.take(&["a"], NOW).expect("a take");
         repo.release_all(&first);
         std::fs::remove_dir_all(&first.slots[0].path).expect("deleted by hand");
-        let second = repo.take(&["b"], NOW + 10).expect("a take");
-        assert_eq!(slot_numbers(&second), vec![1]);
+        let second = repo.take(&["b", "c"], NOW + 10).expect("a take");
+        assert_eq!(slot_numbers(&second), vec![1, 2]);
         assert!(second.slots[0].path.join("README.md").is_file());
     }
 
