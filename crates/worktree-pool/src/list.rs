@@ -1,8 +1,9 @@
 //! `list`: each slot with its lease, its last take, kind and use, and the size of its `target/`;
 //! each take directory with its age. It writes nothing.
 
+use crate::lease::Lease;
 use crate::output::outln;
-use crate::pool::{Lease, Pool};
+use crate::pool::Pool;
 use crate::time::{age, now, utc_time};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};

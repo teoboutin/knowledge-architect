@@ -4,8 +4,9 @@
 //! Every named slot is judged before the first lease is removed, so a refusal writes nothing, per
 //! `design@worktree-pool@release-names-its-take`.
 
+use crate::lease::Lease;
 use crate::output::outln;
-use crate::pool::{Lease, Pool};
+use crate::pool::Pool;
 use crate::time::{now, parse_take_id};
 use knowledge_architect_git::unlock_worktree;
 use std::process::ExitCode;

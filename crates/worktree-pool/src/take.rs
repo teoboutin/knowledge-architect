@@ -23,10 +23,10 @@
 //! `design@worktree-pool@scratch-holds-a-workspace-of-its-own` and
 //! `design@worktree-pool@build-jobs-bound`.
 
+use crate::agent::{check_entry, AgentEntry};
+use crate::lease::{Holder, Lease, STALE_LEASE_SECONDS};
 use crate::output::{exit_on, try_write};
-use crate::pool::{
-    check_entry, AgentEntry, Holder, Lease, Pool, SlotState, TakeRecord, STALE_LEASE_SECONDS,
-};
+use crate::pool::{Pool, SlotState, TakeRecord};
 use crate::target_rule::{require_target_ignored, target_refusal};
 use crate::time::{now, take_id_base};
 use crate::unrecorded::unrecorded_work;
@@ -1317,7 +1317,7 @@ mod tests {
     fn entries(texts: &[&str]) -> Vec<AgentEntry> {
         texts
             .iter()
-            .map(|t| crate::pool::parse_agent(t).expect("an entry"))
+            .map(|t| crate::agent::parse_agent(t).expect("an entry"))
             .collect()
     }
 

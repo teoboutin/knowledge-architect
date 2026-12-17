@@ -6,7 +6,8 @@
 //! holds no hook, so a machine's global signing or hooks reach no test, per
 //! `issue@check@the-tests-read-the-machine-s-git-configuration`.
 
-use crate::pool::{parse_agent, Holder};
+use crate::agent::parse_agent;
+use crate::lease::Holder;
 use crate::take::{take_slots, TakeArgs, Taken};
 use knowledge_architect_git::{commit_of, git, git_path, unlock_worktree, worktree_lock_holder};
 use std::path::{Path, PathBuf};

@@ -69,7 +69,9 @@
 // cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod agent;
 mod feature;
+mod lease;
 mod list;
 mod output;
 mod pool;
@@ -82,9 +84,9 @@ mod test_support;
 mod time;
 mod unrecorded;
 
+pub use agent::{parse_agent, AgentEntry};
 pub use feature::{feature, feature_path, FeatureArgs};
 pub use list::{list, ListArgs};
-pub use pool::{parse_agent, AgentEntry};
 pub use prune::{prune, PruneArgs};
 pub use release::{release, ReleaseArgs};
 pub use take::{take, TakeArgs};
