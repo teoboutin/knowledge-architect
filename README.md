@@ -55,6 +55,7 @@ Windows, the documentation build and the tests, the list whose home is `design@x
 | crates/work | the library for clone-local Work, evidence and pending operations, `knowledge-architect-work` |
 | crates/agents | shared worker contracts and scripted execution, `knowledge-architect-agents` |
 | crates/methodology | guidance selection, project additions and bounded delivery, `knowledge-architect-methodology` |
+| crates/orchestration | activity coordination and evidence, `knowledge-architect-orchestration` |
 | crates/harnesses | shared adapter decisions, without a crate |
 | crates/harnesses/claude | local Claude Code worker adapter, `knowledge-architect-claude` |
 | crates/history | the library of the commands that rewrite a branch's history and answer queries over it, `knowledge-architect-history` |

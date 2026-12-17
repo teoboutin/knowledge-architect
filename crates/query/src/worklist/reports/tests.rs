@@ -169,3 +169,16 @@ fn preparation_keeps_original_sources() {
     );
     assert_eq!(fs::read_dir(root).unwrap().count(), 1);
 }
+
+/// The assignment cannot silently stop treating a recorded seed as one.
+/// Mutation caught by trusting the assignment mark alone.
+#[test]
+fn seed_status_is_bound_to_selection() {
+    assert!(SearchSnapshot::parse(&ASSIGNED.replace(" seed", ""), WORK, &shown()).is_err());
+    assert!(SearchSnapshot::parse(
+        ASSIGNED,
+        WORK,
+        &shown().replace("seed design@a@one", "seed design@a@two")
+    )
+    .is_err());
+}

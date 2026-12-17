@@ -1,0 +1,213 @@
+//! Exercise coverage and replay using a disposable clone and the real Work journal.
+use super::*;
+use knowledge_architect_git::git;
+use knowledge_architect_work::{Context, Event, Observation};
+use tempfile::TempDir;
+
+const QUOTE: &str = "one two three four five six seven eight";
+
+fn prepared() -> PreparedSearch {
+    let mut files = vec![
+        (
+            "agents.txt".into(),
+            "agent-1 unit first\nagent-2 unit second\n".into(),
+        ),
+        ("work.txt".into(), "subject whole-work\n".into()),
+    ];
+    let mut shown = String::from("selected first\nselected second\n\n");
+    for (agent, name) in [("agent-1", "first"), ("agent-2", "second")] {
+        shown.push_str(&format!("=== {name}\n\n```text\n{name}  docs/file.md:1\n\n{QUOTE}\n```\n\n```text\nno references\n```\n\n"));
+        files.push((format!("{agent}/entries.md").into(), name.to_string()));
+        files.push((format!("{agent}/report.md").into(), format!("- {name}")));
+    }
+    files.push(("shown.md".into(), shown));
+    PreparedSearch {
+        titles: "titles".into(),
+        agents: 2,
+        files,
+        work: vec![("draft".into(), "source text".into())],
+        summary: Vec::new(),
+    }
+}
+
+fn state() -> SearchState {
+    SearchState::freeze("head".into(), prepared()).unwrap()
+}
+
+fn report(which: &str, demands: &str) -> String {
+    format!("- {which} | verdict: constrains | against: - | action: none | owner-question: | quote: {QUOTE} | reason: check {which}\n\n## Decided\n\n## Met outside the task\n\n## Demands\n{demands}\n## End demands\n")
+}
+
+fn repository() -> (TempDir, Store, Work) {
+    let temp = TempDir::with_prefix("klarch-ground-").unwrap();
+    let root = temp.path();
+    std::fs::write(root.join(".gitignore"), "/.knowledge-architect/state/\n").unwrap();
+    for args in [
+        &["init", "-q"][..],
+        &["add", ".gitignore"],
+        &[
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=.git/no-hooks",
+            "commit",
+            "-qm",
+            "fixture",
+        ],
+    ] {
+        git(root).args(args).output().unwrap();
+    }
+    let store = Store::open(root).unwrap();
+    let work = store
+        .create(
+            "ground".into(),
+            Context {
+                checkout: "here".into(),
+                session: None,
+                reference: None,
+                commit: "head".into(),
+            },
+        )
+        .unwrap();
+    (temp, store, work)
+}
+
+fn deliver(store: &Store, work: &Work, id: &OperationId, index: usize, raw: &str) -> Work {
+    let (claimed, dispatch) = store.claim(work, id, index).unwrap();
+    let report = store.put(raw.as_bytes()).unwrap();
+    store
+        .observe(
+            &claimed,
+            Event {
+                id: format!("report-{index}"),
+                attempt: dispatch.attempt,
+                observation: Observation::Report(report),
+            },
+        )
+        .unwrap()
+        .0
+}
+
+/// A malformed quote must be repaired. Unassessed, truncated and
+/// misattributed demands never establish coverage.
+/// Mutation caught by ignoring unexpected demand identities.
+#[test]
+fn repair_and_coverage() {
+    let s = state();
+    let one = report("first", "- first | none");
+    let two = report("second", "- second | cite the decision");
+    assert!(s
+        .check("agent-1", &one.replace("three", "missing"))
+        .is_err());
+    assert!(s.check("agent-1", &one).is_ok());
+    for bad in [
+        "",
+        "- second | wrong",
+        "- first | none\n- first | conflict",
+        "- first | none\n- second | foreign",
+        "- first | x\n- first | x",
+    ] {
+        assert!(s.check("agent-1", &report("first", bad)).is_err());
+    }
+    assert!(s
+        .check("agent-2", &two.replace("## End demands", ""))
+        .is_err());
+    let a = ("agent-1", one.as_str());
+    let b = ("agent-2", two.as_str());
+    assert!(s.verify(&[a]).is_err());
+    assert!(s.verify(&[a, b, b]).is_err());
+    assert!(s.verify(&[b, a]).is_ok());
+}
+
+/// No output file includes this light demand. Work still exposes it
+/// independently on restart and repeat publication never duplicates it.
+/// Mutation caught by dropping explicit demands from verification findings.
+#[test]
+fn demands_survive_summary_and_restart() {
+    let (dir, store, work) = repository();
+    let id = store.operation_id().unwrap();
+    let search = state();
+    let reserved = search.reserve(&store, &work, id.clone()).unwrap();
+    let first = deliver(
+        &store,
+        &reserved,
+        &id,
+        0,
+        &report("first", "- first | document the assumption"),
+    );
+    assert!(search.publish(&store, &first, &id).is_err());
+    assert!(first.assessment().unwrap().evidence.is_empty());
+    let complete = deliver(&store, &first, &id, 1, &report("second", "- second | none"));
+    let (saved, summary) = search.publish(&store, &complete, &id).unwrap();
+    assert!(summary
+        .checked
+        .files
+        .iter()
+        .all(|(_, text)| !text.contains("document the assumption")));
+    drop(store);
+    let reopened = Store::open(dir.path()).unwrap();
+    let current = reopened.inspect(work.id()).unwrap().unwrap();
+    assert_eq!(current, saved);
+    let assessment = current.assessment().unwrap();
+    assert_eq!(assessment.evidence.len(), 2);
+    assert_eq!(assessment.obligations.len(), 1);
+    assert!(assessment.obligations[0].open());
+    assert!(assessment.obligations[0]
+        .reason
+        .contains("document the assumption"));
+    let input = assessment.evidence[0].request;
+    let loaded = SearchState::load(&reopened, input).unwrap();
+    assert_eq!(loaded.publish(&reopened, &current, &id).unwrap().0, saved);
+    let changed = reopened
+        .record(
+            &current,
+            Record::Change {
+                input: input.clone(),
+                reason: "new source".into(),
+                source: reopened.put(b"updated").unwrap(),
+            },
+        )
+        .unwrap();
+    assert!(loaded.publish(&reopened, &changed, &id).is_err());
+    assert!(loaded.publish(&reopened, &current, &id).is_err());
+}
+
+/// A missing assignment template, duplicate input or absent discussion
+/// cannot be treated as a prepared search.
+/// Mutation caught by accepting an empty evidence list.
+#[test]
+fn incomplete_preparation_fails() {
+    let mut p = prepared();
+    p.work.clear();
+    assert!(SearchState::freeze("head".into(), p).is_err());
+    let mut p = prepared();
+    p.files.push(p.files[0].clone());
+    assert!(SearchState::freeze("head".into(), p).is_err());
+    let mut p = prepared();
+    p.files.remove(2);
+    assert!(SearchState::freeze("head".into(), p).is_err());
+}
+
+/// Removing one assessment from a longer section cannot hide its demand.
+/// A second marker with different whitespace cannot replace the first.
+/// Mutation caught by accepting a subset of required assessments.
+#[test]
+fn account_for_each_graded_identity() {
+    let mut inputs = prepared();
+    inputs.agents = 1;
+    inputs.files.retain(|(p, _)| !p.starts_with("agent-2"));
+    inputs.files[0].1 = inputs.files[0].1.replace("agent-2", "agent-1");
+    let s = SearchState::freeze("head".into(), inputs).unwrap();
+    let first = report("first", "- first | none");
+    let second = report("second", "- second | check");
+    let both = format!("{}\n{}", first.lines().next().unwrap(), second);
+    assert!(s.check("agent-1", &both).is_err());
+    let full = both.replace("- second | check", "- first | none\n- second | check");
+    assert!(s.check("agent-1", &full).is_ok());
+    let duplicate = full.replace("## Demands", "## Demands  \n- first | hidden\n## Demands");
+    assert!(s.check("agent-1", &duplicate).is_err());
+}

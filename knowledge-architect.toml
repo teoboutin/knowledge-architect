@@ -46,6 +46,7 @@ components = [
     "crates/harnesses",
     "crates/harnesses/claude",
     "crates/methodology",
+    "crates/orchestration",
 ]
 
 # This repository's own agent configuration carries an issue register, for defects of the
