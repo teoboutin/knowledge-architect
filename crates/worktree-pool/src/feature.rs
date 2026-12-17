@@ -12,8 +12,7 @@ use crate::output::{exit_on, try_write};
 use crate::pool::Pool;
 use crate::target_rule::{require_target_ignored, target_refusal};
 use knowledge_architect_git::{
-    add_branch_worktree, commit_of, delete_ref, ignores, is_branch_name, list_refs,
-    remove_worktree, ObjectId,
+    add_branch_worktree, commit_of, delete_ref, ignores, is_branch_name, list_refs, ObjectId,
 };
 use std::io::{self, Write as _};
 use std::path::{Path, PathBuf};
@@ -80,7 +79,7 @@ pub fn feature(root: &Path, args: &FeatureArgs) -> Result<ExitCode, String> {
 /// still at the commit the run made it at: nothing else holds either, and a later run for the same
 /// branch is then not refused by them. The text says what is left where a removal fails.
 fn undo(root: &Path, made: &Made, branch: &str) -> String {
-    if let Err(e) = remove_worktree(root, &made.path) {
+    if let Err(e) = crate::unrecorded::rollback_worktree(root, &made.path, &made.commit) {
         return format!(
             "The feature worktree {} and its branch could not be removed: {e}",
             made.path.display()

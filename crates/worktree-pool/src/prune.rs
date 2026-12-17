@@ -39,7 +39,7 @@ pub(crate) struct Pruned {
 /// and its last release; a take directory's age counts from the end of its take's last lease.
 ///
 /// It never removes a leased slot, nor a take directory whose take holds a lease. It skips, and
-/// prints, a free slot whose tracked files differ from its HEAD, whose git directory holds a
+/// prints, a free slot whose index hides entries, whose tracked files differ from HEAD, whose git directory holds a
 /// mutation record of `cargo x mutate`, that holds a commit no ref reaches past the commit its
 /// last take detached it at, that git refuses to remove without `--force`, such as one
 /// holding an untracked file no ignore rule covers, or that holds no slot state; it keeps a take

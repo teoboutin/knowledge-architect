@@ -211,14 +211,23 @@ show.
 
 A take checks its arguments and `GIT_INDEX_FILE`, resolves `--at` to one commit with `commit_of`,
 and asks the ignore question of `design@worktree-pool@clean-under-the-pin` in the worktree it runs
-in, each before any write. Then, for each slot it leases, in this order: where the slot's tracked
+in, each before any write. Then, for each slot it leases, in this order: where the slot's index hides entries, its tracked
 files differ from its HEAD, its git directory holds a mutation record, or its HEAD reaches a commit
 that no ref of the repository reaches and that the commit its last take detached it at does not
 reach, the take removes its lease, skips the slot, reports it on stderr, and takes or
 makes another; otherwise it detaches the slot at the commit, asks the ignore question again in the
 slot, and cleans it, per `design@worktree-pool@take-deletes-unignored-untracked-files`. A slot the
 take makes, detached at the take's commit, holds nothing of an earlier lease, so the take resets it
-without judging what it holds.
+without looking for earlier work. Verify the requested commit, tracked edits and hidden
+entries after adding a slot and after detaching any slot, before cleaning.
+A checkout hook can leave its own commit behind or change the files a worker
+would read even in a new slot.
+
+Git status and ordinary worktree removal can overlook changes to entries marked
+`assume-unchanged` or `skip-worktree`. Leave those entries and flags intact
+for investigation. Apply the same guard when a failed add leaves a new
+worktree to remove, since the failing hook itself can have hidden an edit
+or moved HEAD to an unrecorded commit. Keep a changed HEAD too.
 
 A mutation record is the path `git rev-parse --git-path knowledge-architect-mutate` names in the
 slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and
@@ -503,7 +512,7 @@ through the `git` library, each free slot whose last use, the later of the two t
 is older, by `git worktree remove` without `--force`, then `git worktree prune`; and each take
 directory with its record whose take ended its last lease that long ago, aged by the take's record,
 not the directory's modification time. It never removes a leased slot, nor a take directory whose
-take still holds a lease. It skips a free slot whose tracked files differ from its HEAD, whose git
+take still holds a lease. It skips a free slot whose index hides entries, whose tracked files differ from its HEAD, whose git
 directory holds a mutation record, or that holds a commit no ref reaches past its last take's
 commit, as a take does, per
 `design@worktree-pool@take-resets-slot`, and reports it, exiting 1, so `git worktree remove`
@@ -620,7 +629,8 @@ in leaves unignored, and which git cannot tell before the checkout exists; and a
 be written. On each it removes the worktree, and the branch while it still points at the commit it
 made it at, since a branch moved since then holds commits the run did not write, per
 `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
-removal left. The rival, keeping what git made and
+removal left. Keep a worktree with hidden index entries or a changed HEAD and its branch for inspection
+under the same rule as `design@worktree-pool@take-resets-slot`. The rival, keeping what git made and
 naming it in the error, loses: the next run under the same name is refused by the branch and the
 path it left, and a session would then need `git worktree remove` and `git branch -D`, which would require establishing that the branch has no work to lose.
 
