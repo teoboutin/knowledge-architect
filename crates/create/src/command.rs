@@ -99,7 +99,7 @@ pub fn check_name(name: &str) -> Result<(), String> {
 
 /// What the first complaint of a manifest a command would write states, as a run over the working
 /// tree prints it, or `None` where the manifest draws no complaint.
-fn first_complaint(manifest: &Manifest) -> Option<String> {
+pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
     let context = RenderContext {
         command: manifest.command().to_string(),
         judged: Judged::WorkingTree,

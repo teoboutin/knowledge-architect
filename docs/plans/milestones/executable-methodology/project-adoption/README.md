@@ -106,3 +106,22 @@ Repeating the trial with the actual template from
 `path@methodology@src/introduction.txt` and the marker in the following project
 prose gave the same two exact replies. The shared comparison is
 `design@methodology@root-introduction`.
+
+### Ownership trial
+
+The release and development installations differed at nine of 38 shipped
+paths. Rebuilt the 0.12.0 templates from its tag and exercised migration in
+three disposable Git roots with CRLF files, the default command, the Cargo
+alias and a command containing a quote and a backslash. All 38 recovered
+files matched their original bytes for each command and the next apply was
+inert. The fingerprint table records literal lengths before substitutions
+and SHA-256 over each original template from the build's rendered directory.
+
+A short edited file alone failed to distinguish a bypass of the digest
+comparison because it already failed at a substitution. Appending local text
+and altering one command at equal length caught the two failures separately.
+An independent inspection also prompted checks for nested repositories and
+negations, private redirects, tracked but ignored sources, ambiguous imports
+and innocent mentions of the project name. See `design@create@setup-ownership`.
+The legacy checker and installer still operate during this checkpoint. Use
+disposable migration trials until activation changes them together.

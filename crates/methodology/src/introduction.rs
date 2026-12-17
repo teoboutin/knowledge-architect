@@ -26,7 +26,9 @@ pub fn introduction(command: &str, existing: &str) -> Result<Introduction, Strin
     if rest
         .unwrap_or(existing)
         .to_ascii_lowercase()
-        .contains(MARKER)
+        .split("<!--")
+        .skip(1)
+        .any(|comment| comment.trim_start().starts_with(MARKER))
     {
         return Err("inspect AGENTS.md for an edited, displaced or duplicate knowledge-architect block and reconcile it before setup".into());
     }
@@ -56,7 +58,12 @@ mod tests {
     /// Mutation checked by replacing `prefix + existing` with `prefix`.
     #[test]
     fn preserves_prose() {
-        for prose in ["", "# Local\n\nΔ", "# Local\r\n\r\nΔ\r\n"] {
+        for prose in [
+            "",
+            "# knowledge-architect: Usage",
+            "# Local\n\nΔ",
+            "# Local\r\n\r\nΔ\r\n",
+        ] {
             let Introduction::Prepend(text) = introduction("cargo ka", prose).unwrap() else {
                 panic!()
             };

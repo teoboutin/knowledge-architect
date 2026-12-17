@@ -272,3 +272,36 @@ The design this decision did not keep: `rejected@create@init-extension-hook`.
 **Relies on:**
 
 - `design@model@an-extension-claims-its-manifest-tables`
+
+### Preview adoption and retain verified legacy files for recovery `##setup-ownership`
+
+A name in an old installer namespace is insufficient evidence of ownership.
+The project may have adapted an instruction or added a sibling file. For
+`setup --migrate`, examine only known paths, independently of the current
+worker set. Reconstruct the template digest from installed bytes with LF
+endings. For each substitution, hash the recorded number of literal bytes,
+require the exact rendered command, then hash the original placeholder.
+Hash the entire remainder. This distinguishes literal mentions of the
+command even when the command also occurs in the text. Match against the
+frozen SHA-256 digests of the 0.12.0 and final development templates. Those
+are migration evidence only. Historical lookup still reads the tree itself.
+
+Move matching files intact into a fresh recovery directory under ignored
+state. Leave all other paths alone. Inspect changed files and unfamiliar
+installs in the main session. Only the owner can decide to discard unique
+work. Replace an exact primer import with a pointer to AGENTS.md so that
+project instructions remain usable under Claude. Preserve the rest of the
+file. Follow `design@methodology@root-introduction` for the shared entry.
+
+For a migration at the principal checkout root, move the ignored machine
+file there only if its destination is free. A linked checkout cannot decide
+what to do with another checkout's machine information. Refuse indexed
+private destinations, nested Git repositories along the paths being
+changed, redirected paths and nested ignore negations before writing.
+Confirm effective coverage before moving private bytes.
+
+Preview and apply each compute the proposed edits from the current tree.
+Require exclusive use during apply. Recheck originals and replace ordinary
+text through temporary files. Setup makes no transaction across files.
+An interrupted apply can leave earlier edits and a partial recovery
+directory. Inspect both before repeating it.

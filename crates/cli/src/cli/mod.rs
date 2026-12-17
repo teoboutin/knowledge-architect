@@ -131,6 +131,15 @@ pub enum Command {
     /// Write the agent files this version ships into the project, and remove the ones it no
     /// longer ships.
     InstallAgentSkills,
+    /// Preview the managed root introduction and ignore rules.
+    Setup {
+        /// Make the proposed changes.
+        #[arg(long)]
+        apply: bool,
+        /// Also retire verified legacy files and move principal machine information.
+        #[arg(long)]
+        migrate: bool,
+    },
     /// Create a knowledge-architect project: its manifest, the installed agent files, and the
     /// documents and homes the check requires. It overwrites no hand-written file outside the
     /// installer's namespace, which every install rewrites.
@@ -685,6 +694,9 @@ pub fn run(
             extensions,
         )
         .map(|o| commands::render(&o.into())),
+        Command::Setup { apply, migrate } => {
+            knowledge_architect_create::setup(manifest, apply, migrate)
+        }
         Command::InstallAgentSkills => {
             commands::install_agent_skills(manifest).map(|o| commands::render(&o.into()))
         }

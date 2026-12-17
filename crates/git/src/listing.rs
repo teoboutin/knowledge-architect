@@ -42,6 +42,23 @@ pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
 /// [`Invocation::output`] says, and an `Err` of kind `InvalidData` where its answer is not the one
 /// record its documentation describes.
 pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
+    covered_by_a_gitignore_file(&ignore_record(root, path)?)
+}
+
+/// Whether a negation in the named nested ignore file decides this path.
+/// Appending a positive rule to a parent cannot override such a decision.
+///
+/// # Errors
+///
+/// Returns Git's error or a malformed response as in [`gitignore_files_cover`].
+pub fn nested_negation(root: &Path, path: &str, nested: &str) -> io::Result<bool> {
+    let record = ignore_record(root, path)?;
+    let (source, pattern) = ignore_fields(&record)?;
+    Ok(pattern.starts_with(b"!")
+        && (source == nested.as_bytes() || source.ends_with(format!("/{nested}").as_bytes())))
+}
+
+fn ignore_record(root: &Path, path: &str) -> io::Result<Vec<u8>> {
     let mut input = path.as_bytes().to_vec();
     input.push(0);
     // `--verbose` names the source and the pattern of the rule that decides, which is the
@@ -58,7 +75,7 @@ pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
         .stdin(input)
         .accept(1)
         .output()?;
-    covered_by_a_gitignore_file(&out)
+    Ok(out)
 }
 
 /// Whether the local `.gitignore` contains the exact anchored directory rule
@@ -97,6 +114,18 @@ pub fn anchored_ignore_rule(root: &Path, rule: &str) -> io::Result<bool> {
 /// `<source> NUL <linenum> NUL <pattern> NUL <pathname> NUL`, names a `.gitignore` file as the
 /// source of a pattern that is not a negation.
 fn covered_by_a_gitignore_file(record: &[u8]) -> io::Result<bool> {
+    let (source, pattern) = ignore_fields(record)?;
+    // git names the exclude file relative to the repository's root, or by an absolute path from a
+    // linked worktree, and a `.gitignore` file by its path from the root: the name after the last
+    // separator tells them apart.
+    let name = source
+        .rsplit(|b| *b == b'/' || *b == b'\\')
+        .next()
+        .unwrap_or(source);
+    Ok(name == b".gitignore" && !pattern.starts_with(b"!"))
+}
+
+fn ignore_fields(record: &[u8]) -> io::Result<(&[u8], &[u8])> {
     let fields: Vec<&[u8]> = record.split(|b| *b == 0).collect();
     let [source, _line, pattern, _path, []] = fields.as_slice() else {
         return Err(io::Error::new(
@@ -107,14 +136,7 @@ fn covered_by_a_gitignore_file(record: &[u8]) -> io::Result<bool> {
             ),
         ));
     };
-    // git names the exclude file relative to the repository's root, or by an absolute path from a
-    // linked worktree, and a `.gitignore` file by its path from the root: the name after the last
-    // separator tells them apart.
-    let name = source
-        .rsplit(|b| *b == b'/' || *b == b'\\')
-        .next()
-        .unwrap_or(source);
-    Ok(name == b".gitignore" && !pattern.starts_with(b"!"))
+    Ok((source, pattern))
 }
 
 /// What an entry of a listing is, by the mode git records for it.

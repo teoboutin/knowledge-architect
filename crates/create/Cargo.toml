@@ -12,6 +12,9 @@ keywords.workspace = true
 include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
 
 [dependencies]
+tempfile = "3"
+sha2 = "0.11"
+knowledge-architect-methodology = { path = "../methodology", version = "=0.12.0" }
 # Edits a hand-written manifest keeping its comments and layout, which `toml` drops when it
 # writes a value back: `new-component` appends to `[project] components` with it.
 toml_edit = "0.25"

@@ -1071,3 +1071,23 @@ with no changelog entry, per `design@knowledge-architect@printed-output-internal
 **An item is public only through the facade**: `path@cli@src/lib.rs`, the module `cli` and the re-exports of
 the checker's library, per `design@knowledge-architect@api-facade`. Read `register@cli@design` before changing how the
 command line works.
+
+## Project adoption
+
+Run the project's pinned command with `setup` to preview a managed introduction
+in AGENTS.md and selective ignore rules. Use `setup --apply` to write. An empty
+worker selection still uses the same entry point.
+
+To leave the installed workflow, preview `setup --migrate` in an exclusive
+checkout. Inspect the files listed and repeat with `--apply`. The command
+preserves project prose, replaces an exact opening primer import in CLAUDE.md
+with `@AGENTS.md` and moves verified copies to the printed recovery directory.
+It recognises the 0.12.0 and final development suites with the declared command.
+For a different version or edited files, compare with the original release,
+preserve project additions and move the old files aside yourself before retrying.
+Inspect other harness configuration and scoped instructions separately.
+
+At the principal checkout root migration also moves ignored CLAUDE.local.md
+to .knowledge-architect/local.md. A linked checkout leaves this step to the
+principal checkout. Never stage machine data or recovery files. Inspect the
+diff, stage the intended changes, verify discovery and repeat the preview.
