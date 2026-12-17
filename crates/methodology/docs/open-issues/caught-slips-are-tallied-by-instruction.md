@@ -5,27 +5,26 @@ kind: deferred
 
 ## Summary
 
-Use the project intake procedure and `design@knowledge-architect@received-caught-slips-tallied` for new rows. Group by instruction and delivery. A new delivery needs its own recurrence evidence.
-
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
-
-A slip caught before the merge is no finding of a retrospective: the retrospective names each such
-slip in one line of its answer on caught slips, which names the instruction alone, per
-decision “caught-slips-named-by-instruction”. This entry holds the rows of the installed
-instructions, one per line of a received workflow file, and of this repository's own instructions,
-one per line of its own project file, until an instruction's rows show it recurs; the intake then
-moves them to an issue on that instruction's delivery.
+A corrected slip gets one line naming the instruction and who caught it.
+Keep those lines out of numbered findings. Group the rows by instruction
+and delivery under `design@methodology@caught-slips-named-by-instruction`.
 
 ## Details
 
 ### What
 
-The rows reach this repository in the answers of received workflow files and of its own project
-file. How a row arrives and how it leaves is skill “klarch-retrospective-intake / received-analysis”,
-read whole before writing one: an instruction whose rows come from two files or more, each no older
-than the last change of where that instruction is delivered, recurs, and its rows move to an issue
-of kind `design` on its delivery.
+Follow `path@agent-config@intake.md` and
+`design@knowledge-architect@received-caught-slips-tallied`. Count distinct
+received workflow files since the last change of delivery. Count project
+reports separately. At two files move the rows to a design issue about
+that instruction's delivery. Where an issue already collects the act or
+its delivery, add the row there directly.
+
+The move to activity guidance reworded the question to ask who caught
+the slip. The intake still counts files, regardless of how many people
+or checks noticed the same lapse. The rows below precede the change of
+delivery. Keep them as historical evidence. For original wording see the
+same filename in the former agent-skills register before migration.
 
 The rows, one bullet per instruction, its rows as bullets under it:
 
@@ -162,7 +161,7 @@ Until an instruction recurs, its rows here are the only record of its caught sli
 retrospective no longer reports as findings. The recurrence of a lapse at one point of delivery is
 the evidence the lapse rule reads to move an instruction's delivery, and the evidence
 `goal@the-workflow-improves-through-real-use` asks to reach this repository, so that what real use
-shows wrong in the workflow changes it. decision “caught-slips-named-by-instruction”
+shows wrong in the workflow changes it. `design@methodology@caught-slips-named-by-instruction`
 watches the delivery of those instructions through these rows.
 
 ### Trigger
