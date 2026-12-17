@@ -82,8 +82,8 @@ pub use history::{
 };
 pub use invocation::{git, Invocation};
 pub use listing::{
-    entries, gitignore_files_cover, ignore_query, ignored, ignores, tracked_and_ignored, Entry,
-    EntryKind,
+    anchored_ignore_rule, entries, gitignore_files_cover, ignore_query, ignored, ignores,
+    tracked_and_ignored, Entry, EntryKind,
 };
 pub use objects::{
     make_tree, read_commit_object, read_tree_entries, write_blob, write_commit_object, write_tree,

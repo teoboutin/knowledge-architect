@@ -61,6 +61,38 @@ pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
     covered_by_a_gitignore_file(&out)
 }
 
+/// Whether the local `.gitignore` contains the exact anchored directory rule
+/// and the ignore files still cover its path. A broader ancestor rule alone
+/// cannot stand in for a rule the project needs to carry into a fresh clone.
+///
+/// # Errors
+///
+/// An invalid rule, a file that cannot be read, or a failure of
+/// [`gitignore_files_cover`]. A missing file or a redirected file cannot supply
+/// the rule.
+pub fn anchored_ignore_rule(root: &Path, rule: &str) -> io::Result<bool> {
+    let path = rule
+        .strip_prefix('/')
+        .filter(|p| p.ends_with('/') && p.len() > 1)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "expected /directory/"))?;
+    let file = root.join(".gitignore");
+    match file.symlink_metadata() {
+        Ok(meta) if !meta.is_file() => return Ok(false),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(e),
+        Ok(_) => {}
+    }
+    let bytes = std::fs::read(file)?;
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&bytes);
+    let present = bytes
+        .split(|b| *b == b'\n')
+        .any(|line| line.strip_suffix(b"\r").unwrap_or(line) == rule.as_bytes());
+    if !present {
+        return Ok(false);
+    }
+    gitignore_files_cover(root, path)
+}
+
 /// Whether one record of `git check-ignore -z --verbose --non-matching`,
 /// `<source> NUL <linenum> NUL <pattern> NUL <pathname> NUL`, names a `.gitignore` file as the
 /// source of a pattern that is not a negation.
@@ -252,6 +284,25 @@ pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
 mod tests {
     use super::*;
     use crate::invocation::tests::{scratch_repository, write};
+
+    /// The project carries its own rule, even inside another repository.
+    /// A later negation can still uncover the directory.
+    /// Mutations caught in `anchored_ignore_rule` by ignoring `!present` and by
+    /// replacing the Git coverage query with `Ok(true)`.
+    #[test]
+    fn anchored_ignore_needs_both_local_text_and_coverage() {
+        let scratch = scratch_repository("anchored");
+        let root = scratch.path();
+        let inner = root.join("inner");
+        let covers = || anchored_ignore_rule(&inner, "/cache/").unwrap();
+        write(root, ".gitignore", "cache/\n");
+        write(root, "inner/.gitignore", "cache/\n");
+        assert!(!covers());
+        write(root, "inner/.gitignore", "/cache/\n!/cache/\n");
+        assert!(!covers());
+        write(root, "inner/.gitignore", "/cache/\r\n");
+        assert!(covers());
+    }
 
     #[test]
     fn a_directory_claim_is_asked_with_the_trailing_slash_and_a_file_claim_without() {
