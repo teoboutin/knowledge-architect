@@ -57,7 +57,8 @@ fn bounds() {
 
 /// A pinned range survives later messages, unrelated failures and
 /// provider id collisions. Open calls stay visible in scratch only.
-/// Mutation probes remove the serialization exclusion and tool gap.
+/// Mutation probes remove the serialization exclusion and tool gap,
+/// or keep the changing whole-file count of unanswered calls.
 #[test]
 fn captured() {
     const FIXTURE: &str = "KLARCH_REVIEW_FIXTURE";
@@ -140,5 +141,6 @@ fn captured() {
     let after = again[0].as_ref().unwrap();
     assert_eq!(after.tools, first.tools);
     assert_eq!(after.messages, first.messages);
+    assert_eq!(after.gaps, first.gaps);
     assert!(again[1].is_err());
 }

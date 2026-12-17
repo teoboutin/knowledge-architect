@@ -272,6 +272,11 @@ impl History {
             let inventory = results.entry(i).or_default();
             if i >= count {
                 merge(inventory, &self.codex[i - count]);
+                // Review pairs calls within its pinned lines. The whole-file
+                // count changes during the call running this very review.
+                inventory
+                    .unknown
+                    .remove(&("Codex".into(), codex::PENDING_CALL.into()));
             }
             merge(inventory, &self.discovery);
         }
