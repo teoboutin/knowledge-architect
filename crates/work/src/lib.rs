@@ -9,7 +9,8 @@ mod artifact;
 pub use artifact::Artifact;
 mod operation;
 pub use operation::{
-    Action, Attempt, Dispatch, Effect, Event, Observation, Operation, OperationId, Status,
+    Action, Answer, Attempt, Authority, Dispatch, Effect, Event, Observation, Operation,
+    OperationId, Question, Status,
 };
 mod store;
 use serde::{Deserialize, Serialize};

@@ -16,7 +16,7 @@ const SCHEMA: &str = "
         snapshot BLOB NOT NULL
     );
     PRAGMA application_id = 1263296850;
-    PRAGMA user_version = 2;
+    PRAGMA user_version = 3;
 ";
 
 /// A connection scoped to one project in a clone. Its database lives outside
@@ -300,7 +300,42 @@ impl Store {
     ///
     /// An identity conflicts, evidence is unavailable or the snapshot is stale.
     pub fn observe(&self, work: &Work, event: Event) -> Result<(Work, Status), String> {
+        if matches!(event.observation, Observation::Answer(_)) {
+            return Err("only the main session can supply an answer through resume".into());
+        }
+        self.deliver(work, event)
+    }
+
+    /// Record the main session's attributed answer without starting an effect.
+    ///
+    /// # Errors
+    ///
+    /// The attempt, question, authority, evidence or revision does not match.
+    pub fn resume(
+        &self,
+        work: &Work,
+        attempt: crate::Attempt,
+        id: String,
+        answer: crate::Answer,
+    ) -> Result<(Work, Status), String> {
+        self.deliver(
+            work,
+            Event {
+                id,
+                attempt,
+                observation: Observation::Answer(answer),
+            },
+        )
+    }
+
+    fn deliver(&self, work: &Work, event: Event) -> Result<(Work, Status), String> {
         match &event.observation {
+            Observation::Question(question) => {
+                self.read(&question.source)?;
+            }
+            Observation::Answer(answer) => {
+                self.read(&answer.source)?;
+            }
             Observation::Started(_) => (),
             Observation::NotStarted(a)
             | Observation::Report(a)
@@ -424,11 +459,11 @@ fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
     let version: i64 = tx
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(message)?;
-    if (app, version) == (1263296850, 1) {
+    if app == 1263296850 && matches!(version, 1 | 2) {
         // Empty operation lists preserve the exact bytes of revision-one snapshots.
-        return tx.execute_batch("PRAGMA user_version = 2").map_err(message);
+        return tx.execute_batch("PRAGMA user_version = 3").map_err(message);
     }
-    if (app, version) == (1263296850, 2) {
+    if (app, version) == (1263296850, 3) {
         return Ok(());
     }
     if (app, version) == (0, 0) {

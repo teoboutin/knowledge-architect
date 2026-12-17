@@ -111,3 +111,19 @@ identities, retry eligibility and the outcome of each receipt before acting.
 Recheck the artifact proving nonexecution before retrying. Missing proof
 requires reconciliation. This detects inconsistent data and assumes a trusted
 local writer.
+
+### A question suspends one action `##question-authority`
+
+Keep the question text, alternatives, source and required authority on its
+attempt. An observation can raise a question. Only an explicit resume supplies
+an answer, naming the same question, the respondent, authority, decision and
+source. A main-session judgement cannot settle an owner question. The record
+retains an attribution for later review. It cannot authenticate the owner or
+infer approval from silence.
+
+Other actions can continue. A suspended action cannot report completion until
+its question is answered. Resume records the answer and returns the continuation
+to the caller. It launches nothing. If the worker has stopped, preserve the
+question until answered and keep the worker stopped after the answer. Losing a
+worker cannot decide an open design question. Schema 3 adds these events and
+statuses. Operations without questions keep their schema 2 encoding.
