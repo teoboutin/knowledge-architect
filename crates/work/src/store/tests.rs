@@ -207,3 +207,5 @@ fn inconsistent_snapshots_are_not_candidates() {
         assert!(store.inspect(work.id()).is_err());
     }
 }
+
+mod effects;
