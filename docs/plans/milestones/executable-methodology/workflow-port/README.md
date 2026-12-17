@@ -65,3 +65,22 @@ Record `thread@executable-methodology@references-contract`. Move surviving ratio
 domain Components. Decide the recorded-step and code-change failure issues under the new test.
 Retire obsolete startup visibility and workflow permission questions when removing those
 facilities.
+
+## Comparison in progress
+
+The source inventory in `path@methodology@tests/port.rs` and its fixtures
+covers 107 files including 395 design heads. Keep it until independent
+comparison. Changes to an input require accounting for the delta. Its
+presence proves neither adequate guidance nor compliance by a reader.
+
+Do decided steps and failures caused by following a code-change
+instruction require separate admission exceptions? Compared the
+release-step disagreement, module reach example, admission fragment,
+review and intake instructions. Apply
+`design@methodology@instruction-admission` and
+`design@methodology@evidence-scope` across the executable versions.
+The installed baseline still uses the former rule. Reconcile the two
+issues and exception arguments when retiring that baseline. Recheck
+project-specific instructions and the scaffold's MCP entry point at
+adoption. Worker probes requiring writes remain missing evidence until
+the main session runs them and a reader assesses the result.

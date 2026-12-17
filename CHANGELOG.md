@@ -41,6 +41,8 @@
 
 #### knowledge-architect
 
+- minor: use `guidance --activity session` and the activity names from
+  `orient` for task-specific instructions with project additions.
 - minor: preview and run independent `review` and `audit` passes, then
   `resolve` findings and resume from the CLI or MCP.
 - minor: use `orient`, `guidance`, `ground`, `inspect` and `resume` directly or through `mcp` for recoverable searches with Claude Code, Codex or both.

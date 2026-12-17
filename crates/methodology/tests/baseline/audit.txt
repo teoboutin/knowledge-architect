@@ -1,0 +1,187 @@
+# Project audit port
+
+Baseline the independent verification checkpoint. Paths relative to crates/agent-skills.
+A = content/skills/project-audit/SKILL.md. Other skills use the same path pattern.
+Bare role names mean content/agents/<name>.md, workflows content/workflows/<name>.js,
+fragments fragments/<name>.md. Design ids below are design@agent-skills slugs in
+docs/design/<file>.md. Installed copies are generated, with no second policy. This is a
+destination inventory. Gaps against slice 11 are below.
+
+## Entry and pass
+
+From audit-method. Preserve these in project audit guidance and Work.
+
+- A description, audit-terms, when-an-audit-runs, content/PRIMER.md routes and vocabulary,
+  setup existing-documentation and moving-the-pin, design bounded path. audit-is-an-activity,
+  audit-triggers, owed-audit-waits-for-the-owner-s-schedule, audit-repairs-the-whole-record.
+  Owner names one whole axis, or adoption ends the document move with design-record. Separate
+  branch unless owner combines. On pin change collect each axis named by crossed Migration
+  entries, including rare tightened rules. Compatible changes and default component criteria
+  alone do not trigger. Mechanical migration unless waiting breaks gates or instructions.
+  One root todo per owed axis, closed by audit. For empty corpus instead record proof in pin
+  commit. Ask at merge with issue and no default. Start from merged main on owner schedule.
+  No periodic run. Retain title recognition for old changelogs. Diff review, whole goal set,
+  slice/spec fit and retrospective have distinct triggers, corpora and authority.
+- A audit-method, audit-method, audit-axis-runs-a-workflow, one-run-pass, audit-agent-per-axis.
+  Merge common procedure into one saved pass per axis with separate application check where
+  required. Retire installed role wrappers and saved JS invocation. Retain distinct axis rules
+  in delivered briefs to prevent divergent verdicts. If measuring, owner sees figures and
+  interpretation before dispatch. Ordinary rule checks and convergence counts need no such step.
+- All three workflow preflights, setup, report, and all roles' brief, draft and return sections.
+  Replace ad hoc scratch trees, reportText on refused write, manual fallback when undiscoverable
+  and JS restart flags with pinned checkout, isolated paid worker launches, scratch, Work sources,
+  inspect and resume. refused-report-returned-as-text, run-counts-computed-by-the-workflow.
+  Pin standards, corpus, issue and guard listings, prior report history including deleted reports,
+  previous commit and kept rulings. Read-only workers reproduce quotes and commands. Check each
+  assigned id, original and sample separately, missing returns, duplicates, checks and all counts
+  mechanically. Preserve partial outputs. Inspect uncertain launches and take receipts even on
+  failure. Reclaim only attributable slots when safe. Ask main on ambiguity and owner before
+  irreversible loss. Changed inputs invalidate dependent checks. Resume from intact evidence,
+  repeat affected verification after corrected readings. Never infer completion from worker exit.
+- verifier-in-the-run, session-verifies-the-report. Fresh adversary per drafter reads source,
+  prior rulings in context, issues whole, previous passes and original evidence. Distinguish
+  verified, refuted and plausible. Cross-check interacting edits, stale citations and outcomes.
+  Main reads entire report, all owner items, disputed, plausible, prior ruling and firing flags
+  against drafts, every calibration against samples, all checks and workflow proposals, samples
+  of refutations and conforming or kept/reworded drafts. Rejecting calibration requires correction
+  and verification again. Unsettled dual readings go to owner. Main decides firing and confirms
+  every edit independently. One matching report per worker cannot establish this judgement.
+- A finding-outcomes and all three roles' outcome-table share finding-outcomes fragment.
+  audit-outcomes, recorded-finding-waits-only-on-a-reason, confirmed-finding-never-left-to-judgement.
+  Preserve exactly one route per finding. Nothing for conforming, owner-kept or justified wait
+  only. A matching issue waits only for owner deferral, another untriggered occasion/re-entry,
+  or an unrepaired item filed by this audit. Otherwise repair and close together, keeping issue
+  until ruling. Apply axis-authorized changes. Owner decides unranked, unnamed or ambiguous
+  cases and goal conflicts via goal-setting. Route outside findings per primer met-outside-the-task.
+  File issues for deferred or oversized approved work. Send bundled defects upstream. Even two
+  acceptable readings require resolution if confirmed. Preserve evidence and authority separately
+  from generic resolved/retired/reopened status.
+- A record-of-an-audit, content/PRIMER.md where-knowledge-goes, labelled-items, branch-commits.
+  committed-audit-report, apply-stays-with-the-session. Keep checked, shareable
+  docs/audit-reports/<YYYY-MM-DD>-<axis>-pass-<n>.md because clone-local Work cannot carry
+  history across clones. Group F<n> items with exact grounds, Default and Outcome. One owner
+  message gives full path and line per item. Copy chat rulings verbatim. Commit ruled report
+  before edits. Main applies or delegates disjoint files and reads whole diff before commit.
+  Maintain citations per commit, bare slugs for absent entries, branch subjects in place of
+  unstable SHAs. Delete report after last outcome on same branch, naming path in commit.
+  Last application commit or report-only commit records scope, dispatch, calibration, outcomes,
+  report path, measures, old/new and old-owner counts, and departures from defaults. Review
+  before merge names deleted reports and commits containing them.
+- audit-passes-repeat-while-the-count-falls, convergence-count-scope. Recheck full corpus with
+  fresh agents, kept list and previous commit. Count confirmed violations left outside justified
+  waits and kept rulings, including misses and new defects. Verifiers classify record axes.
+  Workflow dedup uses git blame -w -C, ancestry and normalized defect words across prior corpus,
+  taking newer side. Moves, reflow, rename alone stay old. Only old counts test convergence.
+  Flat or rising goes to owner with counts before repeating. Owner stops. Dispose remaining
+  findings, filing undecided items at stop. No extra pass then.
+
+## Record axes
+
+From audit-record-axes. Merge A design-record-axis and tripwire-axis, design-record-audit
+and tripwire-audit workflows and respective auditor modes into assignments plus guidance.
+
+- design-record-axis-dispatch, calibration-in-the-run. Preserve ordered inventories, whole
+  small Components packed, large ones split alone, limits 60 design and 30 tripwire, shared
+  sample about five across components. Draft once per entry including sample, calibrate after
+  all groups, verify own group against calibration. Revisit all affected verdicts on mistaken
+  rule. Design challenges every change and samples conformity, tripwire every draft and repeats
+  counts. Expose disagreements and chosen readings. Recheck may reuse disputed sample.
+- design-record-auditor, design-record-axis, design-record-axis-judges-the-component.
+  Every component head and rejected entry plus root principles. Read whole entries, citing
+  issues and guards, recover owner attribution from original history and deleted plans.
+  Exclude code truth and restatements. Merge fragments function-and-contract, head-entry-tests,
+  new-member-routing, head-ground, reading-a-ground, attribution, head-shape, decision-partition,
+  head-writing, subject-split, principle-standard, owning-component, losing-alternatives,
+  three-homes into recording standards delivered here. Show partition and eligibility per group,
+  placement and principle precedence, record tests and edit risks. created-heads-checked-in-the-run
+  checks each new split, merge, rename, move or retitle alone before ruling.
+  Main handles settled wording, citations, provenance, splits and principle placement preserving
+  owner meaning, eligible removals and rejected repairs. Owner handles changed rankings or reports,
+  reserved removals, intent as goal and wrong Component. Code mismatch becomes defect, oversized
+  approved move/split or unsupported departure from standing principle becomes design issue.
+  Only repair issues and watches made stale or close issues satisfied by this change.
+- scoped-auditor-on-touched-heads goes to planning and plan-execution via plan-splits-and-heads
+  fragment. Reuse drafter on affected heads at planning and again before work including harvest,
+  with bounded groups, shared sample if split and independent created-head checks. Record gaps.
+  This limited judgement cannot establish project coverage.
+- tripwire-auditor, tripwire-audit-axis. Read every watch, guarded entries and siblings whole,
+  follow attribution with history. Merge attribution, tripwire-admission, tripwire-standard,
+  tripwire-lifecycle and shallow-history fragments into issue guidance and worker rules. Judge
+  exits first. In priority order propose fired (main checks and executes response), decision gone,
+  horizon passed, removed, converted to check or todo, absorbed, reworded, kept. Name all applicable.
+  Count from horizon-writing commit. Report unavailable history/tags and recovery command without
+  fetching shared refs. Test independent detection, evidence location, genuine failure, bound basis
+  and slips. Supply countable horizon for kept entries, short on doubt. Session handles definite
+  removals grouped by condition with evidence, owner rules on doubtful visibility as group with
+  exceptions. Repair citations and revisit linked doubt-based rejection on expiry.
+- application-judged-by-diff, application-judge-reads-tripwires, application-judge-in-workflow.
+  Separate committed application judgement by group, excluding pure reference repoints. Read all
+  changed entries against rules, edit failure modes and rulings, each affected issue and watch
+  clause against its new referent and each deleted watch against replacement required. Repair
+  confirmed misses and fold before full recheck. Draft checks miss actual application defects.
+
+## Instruction axis
+
+From audit-workflow-axis. Merge A agentic-workflow-axis and repair-shape, workflow-auditor
+and agentic-workflow-audit into dispatch, repair guidance and upstream intake.
+
+- workflow-axis-corpus, workflow-axis-lenses, workflow-auditor-agent. Every reader needs whole
+  delivered corpus for interactions. Root instructions, primer, installed and project additions,
+  principal checkout local file if present. Exclude scoped instructions, registers, checker code
+  and owner behaviour. Transfer to actual delivered guidance including conditional results.
+  No calibration. L1 contradictions, L2 activity handoffs across four groups including additions,
+  L3 ambiguity, L4 gaps, L5 restatements, L6 local against installed, L7 checker claims,
+  L8 verdict consistency, L9 need, L10 subject, L11 arrangement. Report missed groups.
+- workflow-axis-finding-standard, tripwires-read-by-the-audit. Require confirmable reading with
+  quotations, act, trigger, affected moment, conflicting verdict or missing necessary input.
+  Leave genuine judgement room. Consult issues, read relevant watches whole and flag firing evidence
+  for main. Adapt admission-need-test, admission-record-check, skill-self-sufficient fragments
+  to task responses. Predictions alone establish no defect. Keep predicted gaps as issue or
+  upstream lead. Replace blanket real-use restriction per slice 12 evidence distinction.
+- root-cause-repair, one-session-cost-weighed-before-removal, change-names-its-nearest-rival,
+  repair-proposals-audited, repairs-read-against-the-record. Preserve admission-repair-shape.
+  Dedup preserving dissent, two independent clusterings then merge, one repair per cause with
+  finding ids and alternatives. Consolidate duplicate homes, remove unnecessary structure, repair
+  drift, narrow one-off rules, test dependent statements together, move misplaced instructions,
+  regroup at point of use before adding. Weigh other occasions and purpose before narrowing,
+  name nearest rival and decisive ground. Independent L1/L3 and goals, heads and rejected check
+  per proposal. Cross-check proposals together. Main corrects or returns failures.
+- instruction-count-reported-to-the-owner, audit-net-growth. Count added/removed instructions
+  by acts at moments, excluding clarification. Report positive net everywhere. Only audit holds
+  entire pass for owner on positive net before application. Record before/after corpus words too.
+  Apply own text cause directly only when all edits settled, e.g. factual corrections, proven gaps,
+  pointers or equivalent rewordings. Owner gets whole cause for disputed standard, altered intent,
+  unsettled contradiction, broken routing changing acts, uncertain deletion, new activity,
+  cross-text move or design-prescribed location.
+- installed-text-finding-sent-upstream-per-audit from audit-method. Never patch installed copy.
+  At stop send all upstream items including predictions in one retrospective workflow file per
+  audit, W<n>, scope and commit instead of session, no standing answers. Preserve retrospective
+  two-files and what-becomes-of-files, retrospective-intake and .claude/skills/klarch-retrospective-intake
+  handling including old filenames and resolution at upstream. No dedicated local audit extension.
+  Machine-local findings stay private, applied in place or referred to owner even for deferrals.
+  Never commit contents or file issues. Shared record carries only read status and repair count.
+
+## Shared dependencies and implementation gaps
+
+Retain owner-and-intent ruled-items-labelled, intent-through-goals-not-overrule and
+derived-decision-proceeds-on-default subject to audit holds. Preserve project-configuration
+committed-text-names-the-local-file and one-home-for-head-rules, reviews reviewer-reports-the-partition,
+design-skill-and-heads one-decision-per-head and existing-heads-on-touch, what-earns-a-record
+record-gate, principle-standard and subject-split-standard, premortem-and-tripwires
+session-removes-an-excluded-tripwire, slip-is-no-firing, tripwire-horizon and
+uncounted-horizon-reported-not-fetched. Keep goal-set-review-in-goal-setting separate.
+Replace slot-users and workflow-scratch-root delivery with common execution and recovery.
+Retire saved-workflow-name-is-its-file-stem and startup visibility workaround at cutover.
+
+- query/src/audit.rs and cli/src/cli/ground/verify.rs freeze inventories. Justified exclusions
+  narrow a pass. Never infer full project completion from that scope. Broad path matching can
+  include tooling or miss rendered instructions. Reconcile delivered corpus and local privacy.
+- orchestration/src/review/audit.rs preserves graph defaults. Optional counts and sample overrides
+  lost. Grouped repair/check work needs per-cause and per-proposal accounting. Application dispatch
+  accepts changed and deleted lists. Verify these against the entire diff to catch omissions.
+- review/drive.rs and report.rs plus inspect/resolve preserve evidence and pauses. Generic findings,
+  provided history and main answers do not ensure prior reports, kept list, owner authority,
+  calibration correction, complete verdicts, typed outcomes, publication, counts or convergence.
+  Keep these obligations explicit through inspect, resume and next pass. Test missing obligations
+  despite complete assignment ids. Recheck guidance after tool cutover. Slice/spec Audit guidance
+  alone does not trigger a project pass.

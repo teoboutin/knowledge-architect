@@ -31,7 +31,7 @@ fn request(role: Role) -> GuidanceRequest {
     GuidanceRequest {
         activity: Activity::Ground,
         role,
-        purpose: Purpose::Design,
+        purpose: Some(Purpose::Design),
         revision: "head".into(),
         observed: BTreeSet::from([Condition::DecisionPending, Condition::InputChanged]),
         topics: BTreeSet::new(),
@@ -193,4 +193,59 @@ fn ambiguous_comment_fails() {
     assert!(
         Project::parse(&SOURCE.replace("%% maintained here", "~~~\nsample\n~~~\n%% after")).is_ok()
     );
+}
+
+/// Every advertised activity delivers its own criteria and only matching
+/// project additions. Mutation sends the planning text to bounded work.
+#[test]
+fn activity_scope() {
+    let source = r#"
+version = 1
+[[addition]]
+id = "pending"
+activity = "bounded"
+role = "main"
+when = ["decision-pending"]
+text = "project-marker"
+"#;
+    let project = Project::parse(source).unwrap();
+    assert!(Project::parse(&source.replace("main", "searcher")).is_err());
+    let mut req = request(Role::Main);
+    req.purpose = None;
+    let mut documents = BTreeSet::new();
+    for &activity in Activity::MAIN {
+        req.activity = activity;
+        let answer = req.assemble(&project).unwrap();
+        let body = answer.document.units.join("\n");
+        assert!(body.contains("project-marker") == (activity == Activity::Bounded));
+        assert!(answer.document.units.len() >= 2);
+        let text = body
+            .lines()
+            .filter(|s| !s.contains(" / ") && !s.contains("project-marker"))
+            .collect::<String>();
+        assert!(documents.insert(text), "{activity:?}");
+        if activity == Activity::Bounded {
+            assert!(body.contains("reopening design"));
+        }
+    }
+    assert_eq!(documents.len(), 16);
+    req.activity = Activity::Bounded;
+    req.observed.clear();
+    assert!(!req
+        .assemble(&project)
+        .unwrap()
+        .document
+        .units
+        .join("")
+        .contains("project-marker"));
+    req.topics.insert("project/pending".into());
+    assert!(req
+        .assemble(&project)
+        .unwrap()
+        .document
+        .units
+        .join("")
+        .contains("project-marker"));
+    req.role = Role::Searcher;
+    assert!(req.assemble(&project).is_err());
 }

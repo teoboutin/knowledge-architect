@@ -1,0 +1,48 @@
+## When to review
+
+Review the whole branch before every merge to main, including documentation, release and repair branches. Review a committed plan before implementation and again when its decided shape changes. One merge review covers a standalone plan. Review an instruction once its delivery works. Review coherent, tested code at checkpoints where a late defect would force dependent work to be undone. Checkpoints do not replace the final branch review. Include harvest while the live plan is still readable. Check promised work, search outcomes and applicable gates yourself.
+
+## Define the scope
+
+Use MCP or the pinned klarch CLI at the clean, committed repository root. Write a private UTF-8 JSON scope file outside tracked content. Checkpoint example
+{"task":"Review the parser change.","standards":["README.md"],"baseline":"main","basis":{"moment":"checkpoint","changes":["code"],"boundaries":["Quoted input across lines"],"rationale":"Internal parser only. No external specification or public change."}}
+
+Use a full commit id or unambiguous ref, main for a merge. Check the actual merge base, tip, diff and every message. Include evidence from temporary files and intermediate commits the net diff hides. Run a separate comparison for a different required range. Give tracked checkout-relative standards and a neutral task. Reviewers establish facts independently. Keep at least one blind to proposed answers. Never prime peers with findings, implementation claims or conversation. For informed readers supply top-level grounding as file paths relative to the scope file with the work, applicable spec, rulings and original search evidence including excluded entries. Keep private data out of shared inputs. If an axis needs absent evidence, report the gap and arrange a safe comparison before claiming coverage.
+
+Use planning, checkpoint or merge for basis.moment. Explain exclusions and gaps in rationale. Include every applicable change in basis.changes, however small. Consistency applies throughout.
+- specification for work governed by an earlier spec, relocation for moved or forked content, durable-statement for added lasting knowledge, agent-text for changed instructions including local ones. Keep local before and after copies for a private comparison.
+- goals for edits or removals, decision for a choice, reversal or harvest even if unrecorded, tripwire for a new watch.
+- plan for written or revised plans, transcript-assembly when assembled from conversation. Check implementability, code claims and design conformance. Include grounding for a commit carrying search results.
+- code-claims for statements about implementation, interface for consumer changes, code for implementation changes, external-specification when changing how an external standard is implemented. At code checkpoints give distinct adversarial boundaries, operating conditions and reasons for gaps. Leave attack choices to workers. Cover shape, claims and consumer documentation at merge.
+- Include project duties in basis.additional as a map of axis slugs to standards. Always check standing tripwires and deferred triggers at merge.
+
+## Account for the conversation
+
+Include sessions whenever available, required for merge and transcript assembly. Find every contributor with transcript list, checking branch evidence, opening words, continuations and forks. Confirm boundaries with transcript search and show. Use exact listed handles, never guessed identifiers. An example session list is [{"handle":"codex:SESSION-ID","opening":"First words of the owner message"}]. Use from_line and through_line for precise bounds. For an agent start identify the preceding owner message and the actual start line. Report missing evidence. Inspect excerpts before sharing. Redaction is incomplete. Attachments, reports and scratch can persist.
+
+Review an assembled plan against the discussion alone first. Settle every item and commit repairs before independent peers. Review the conversation alone last after earlier reports, dispositions and repairs. The closing reader sees pinned excerpts. Check later exchanges, rulings and consequential tool results outside them before landing. Repeat with fresh evidence when needed. Never treat a copied transcript as the durable outcome.
+
+## Run and recover
+
+Run review --scope target/review.json --preview or call review with scope and preview true. Check all assignments and omissions before omitting preview to dispatch paid workers. Keep scope, attachments and checkout stable. Read every page. For Work use inspect ID and inspect ID --source DIGEST for originals. Recover truncated pages at cursor and continue at next. After a lost reply use orient then inspect. Never redispatch to retrieve output.
+
+Read reports before answering. For missing checks, interrupted attempts or invalid output, preserve prior concerns, investigate the cause and require independent completion. A ruling cannot replace coverage. Check receipts, retained leases and live changes before retry. Keep project edits out of worker slots. Test Cargo configuration outside main checkout ancestry. Investigate uncertain files without deleting them. Forced release, pruning and irreversible loss require the owner's word.
+
+## Obtain missing execution evidence
+The current workers read only. For tests or mutations they cannot run, get their proposed probe and expected discriminating result. Check the proposal, then run a safe, reversible probe in an isolated checkout with the project's runner. Capture the baseline, build, exact command, result and restoration. Supply these facts in the answer to the gap for independent assessment. Where evidence remains unavailable keep the obligation open.
+
+## Decide and repair
+
+Verify each claim independently against the tree, messages, measurement or conversation before acting or rejecting it. Account for each part of compound findings, outside notes, pre-existing defects, promised repairs and unnumbered observations. Repair before merge, open a durable issue with re-entry, or explain why nothing is needed. Give checkable pre-existing fixes their own commit. Record missing durable outcomes directly unless they require reopening design. Reopen an unargued decision before recording it.
+
+For adversarial failures verify that an exclusion still fits intended use before relying on it. Reverse a mistaken exclusion. Outside intended use, repair with one check at the existing site or document the exclusion. Inside intended use, repair single-site faults and open a design issue with a re-entry point for multi-site work.
+
+Decide what the evidence settles and report your grounds. Put disputed owner intent, misstated rulings, changed scope and genuine choices to the owner in chat with alternatives and consequences. Label distinct questions separately. Keep plan defaults visibly pending and present goal edits separately. Do not equate approval of an agent default with the owner's original intent. Owner-dependent work cannot land until ruled.
+
+Inspect the numbered concerns. Use resolve ID --concern 0 --disposition resolved --reason TEXT --respondent SESSION --evidence FILE with retained UTF-8 evidence. Group only shared outcomes. Use retired for an obsolete concern and reopened to revisit one. Attribution grants no authority. Answer the matching question with resume ID --question QUESTION --respondent SESSION --decision TEXT. MCP uses id, concerns as an array, disposition, reason, respondent and evidence for resolve, and id, question, respondent and decision for resume. Inspect again until no required response, coverage gap or disposition remains.
+
+## Close the branch
+
+Append repair commits unless project rules require folding. Fix mistaken surviving messages themselves. Amend only the newest commit with a clean tree and verify its tree is unchanged, otherwise use message-only history rewording. After edits commit repairs and start a fresh pass on current inputs. Preserve earlier evidence. A head addition, removal, split or reversal always needs decision-record and other applicable checks, even after closing transcript review. Recheck gates and criteria. Only review repairs and scheduled plan retirement follow final review. Reopen for new work.
+
+Keep each round in a surviving file-changing commit message, or the squash message or pull request when squashing. With no surviving commit report to the owner. Name reviewed subjects, axes, severity, every outcome with grounds, omissions and reasons, repairs including folds and earlier rounds by commit subject. Check claims before writing. Tool success alone never authorizes merge.

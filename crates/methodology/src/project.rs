@@ -66,6 +66,12 @@ impl Project {
         let mut names = BTreeSet::new();
         for entry in &mut addition {
             name(&entry.id)?;
+            if entry.activity != Activity::Ground && entry.role != Role::Main {
+                return Err(format!(
+                    "addition {} targets a search role outside grounding",
+                    entry.id
+                ));
+            }
             if !names.insert(&entry.id) {
                 return Err(format!("duplicate addition {}", entry.id));
             }

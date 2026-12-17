@@ -191,6 +191,15 @@ impl ReviewScope {
             }
             _ => return Err("change review requires a range and corpus audit excludes one".into()),
         }
+        if let Subject::Audit { axis, .. } | Subject::Application { axis, .. } = &self.subject {
+            let standard = axis.standard();
+            for step in &mut steps {
+                if step.access.is_some() {
+                    step.brief.push_str("\n\n");
+                    step.brief.push_str(&standard);
+                }
+            }
+        }
         let mut seen = BTreeSet::new();
         for step in &steps {
             if step.requires.iter().any(|id| !seen.contains(id)) || !seen.insert(step.id.clone()) {

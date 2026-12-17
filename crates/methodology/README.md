@@ -69,3 +69,18 @@ Close fences within each source. Indented comments and comments within
 fences are errors. Fragment references can nest. Validation bounds expansion to 64 nested
 levels and 1 MiB across fragment definitions and additions, counting a
 line ending for each line. Keep machine-local content out of this source.
+
+## Main activities
+
+Use `Activity::MAIN` for direct activity names. Assemble with role
+`main` and no search purpose. Choose `ground` with a purpose for
+search roles. The two forms are disjoint. Give each project addition
+its intended activity. A response includes ordered sections with their
+origin, followed by any active project additions.
+
+The migration comparison in `path@methodology@tests/port.rs` checks
+the installed suite against a frozen inventory under tests/baseline.
+The source list records SHA-256 and project-relative path. The other
+files group duties and decisions by destination. Reconcile changes
+before updating a digest. The check detects drift and missing names.
+It takes an independent reading to detect lost meaning.

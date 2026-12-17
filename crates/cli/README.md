@@ -456,7 +456,7 @@ through filters that can discard instructions.
 | Command and tool name | Required MCP fields | Optional MCP fields |
 | --- | --- | --- |
 | `orient` | none | cursor |
-| `guidance` | purpose | cursor |
+| `guidance` | activity or purpose | observed, topics, cursor |
 | `inspect` | id | subject or source, cursor |
 | `ground` | purpose, work | seeds, pull_ins, planned, components, subjects, bound, since, seeds_from, worker, seed_worker, model, seed_model |
 | `review`, `audit` | scope | preview, cursor, worker, model |
@@ -467,8 +467,14 @@ Omit absent inputs. Fields are strings except for boolean `preview`, array of no
 `bound` and arrays of strings `work`, `seeds`, `pull_ins`, `planned`,
 `components`, `subjects`, `drop_seeds` and `add_seeds`. For a search supply at least
 one work file. Paths are relative to the launching directory or absolute.
-Use purpose `design`, `audit` or `intake`. Guidance gives main-session
-grounding instructions. For an answer give question, respondent and
+For search guidance use purpose `design`, `audit` or `intake`. For other
+guidance use an activity from `orient`, starting with
+`guidance --activity session`. Choose `design` for deciding scope,
+`bounded` for a small settled change, or `review` to prepare a review.
+For relevant conditions repeat `--observed` with `input-changed`,
+`decision-pending` or `report-rejected`. Request a project addition
+explicitly with `--topic project/NAME`. Both MCP fields `observed` and
+`topics` are arrays of strings. Keep the query when following a cursor. For an answer give question, respondent and
 decision together. Only a selection ruling can revise seeds. Example
 tool arguments for a new search are
 `{"purpose":"design","work":["proposal.md"],"worker":"codex"}`.
