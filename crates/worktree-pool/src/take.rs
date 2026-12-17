@@ -637,6 +637,19 @@ mod tests {
     use crate::test_support::*;
     use knowledge_architect_git::git;
 
+    /// If Git refuses both attempts before checkout, the next take can still
+    /// claim the lowest number. Mutation caught in `new_slot` by removing the
+    /// call to `std::fs::remove_dir` on the empty reservation.
+    #[test]
+    fn refused_add_releases_the_empty_reservation() {
+        let repo = Repo::new("refused-slot");
+        let pool = Pool::open(&repo.root()).unwrap();
+        let error = new_slot(&pool, "absent-revision", &take_id_base(NOW), NOW).unwrap_err();
+        assert!(error.contains("cannot add a slot"), "{error}");
+        assert!(!pool.slot_path(1).try_exists().unwrap());
+        assert_eq!(slot_numbers(&repo.take(&["reader"], NOW).unwrap()), [1]);
+    }
+
     /// The claim: a package that `cargo new` makes in an agent's scratch directory joins the
     /// workspace the take wrote there, and leaves the main checkout's manifest unchanged, where the
     /// main checkout is a workspace whose directory holds the pool. Mutation checked, in
