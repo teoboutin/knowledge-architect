@@ -89,6 +89,31 @@ struct Capture {
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))
 }
+const LOCAL: &str = ".knowledge-architect/local.md";
+
+fn machine_file(principal: &Path) -> Result<Option<PathBuf>, String> {
+    let dir = principal.join(".knowledge-architect");
+    let path = principal.join(LOCAL);
+    for (p, is_dir) in [(&dir, true), (&path, false)] {
+        match p.symlink_metadata() {
+            Ok(m) if plain(&m) && if is_dir { m.is_dir() } else { m.is_file() } => (),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            _ => return Err(format!("expected plain path for {LOCAL}")),
+        }
+    }
+    if !matches!(dir.join(".git").symlink_metadata(),Err(e) if e.kind()==std::io::ErrorKind::NotFound)
+        || git::indexed_under(principal, Path::new(LOCAL))
+            .map_err(|e| e.to_string())?
+            .is_some()
+        || !git::gitignore_files_cover(principal, LOCAL).map_err(|e| e.to_string())?
+    {
+        return Err(format!(
+            "protect {LOCAL} in the principal checkout before a workflow audit"
+        ));
+    }
+    Ok(Some(path))
+}
+
 fn attachments(base: &Path, paths: &[PathBuf]) -> Result<Vec<(String, String)>, String> {
     paths
         .iter()
@@ -165,19 +190,18 @@ impl Request {
                     let principal = git::registered_worktrees(root)
                         .map_err(|e| e.to_string())?
                         .principal;
-                    let local = "CLAUDE.local.md";
-                    let path = principal.join(local);
-                    if path.try_exists().map_err(|e| e.to_string())? {
-                        entries.push((local.into(), "principal checkout, scratch only".into()));
-                        if !exclusions.contains_key(local) {
+                    if snapshot.files.iter().any(|p| p.eq_ignore_ascii_case(LOCAL)) {
+                        return Err(
+                            "remove tracked machine information before a workflow audit".into()
+                        );
+                    }
+                    if let Some(path) = machine_file(&principal)? {
+                        entries.push((LOCAL.into(), "principal checkout, scratch only".into()));
+                        if !exclusions.contains_key(LOCAL) {
                             if !include_local {
-                                return Err("review local instructions before sending them to workflow workers. Set include_local or explain the exclusion for CLAUDE.local.md".into());
+                                return Err(format!("review local instructions before sending them to workflow workers. Set include_local or explain the exclusion for {LOCAL}"));
                             }
-                            let meta = path.symlink_metadata().map_err(|e| e.to_string())?;
-                            if !meta.is_file() || !plain(&meta) {
-                                return Err("local instructions require a regular file".into());
-                            }
-                            scratch.push((local.into(), read(&path)?));
+                            scratch.push((LOCAL.into(), read(&path)?));
                         }
                     }
                     entries

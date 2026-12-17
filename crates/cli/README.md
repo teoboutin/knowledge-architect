@@ -589,7 +589,8 @@ An audit instead takes `task`, `standards` and an `axis` of `design-record`,
 `tripwire` or `agentic-workflow`. Optional `exclusions` maps subject ids to
 reasons. Use `history` for paths relative to the scope file containing past
 reports and rulings. For workflow audits add other tracked instruction
-paths in `corpus`. Where the principal checkout has CLAUDE.local.md,
+paths in `corpus`. Where the principal checkout has ignored
+.knowledge-architect/local.md,
 review its contents before choosing `include_local: true` or excluding
 that path with grounds. For a separate record or watch repair check
 supply `history` and an `application` object with a `baseline` and arrays
