@@ -4,6 +4,9 @@ Internal guidance assembly and delivery for knowledge-architect.
 
 ## Interface map
 
+`path@methodology@src/lib.rs` exports `CRATE_DIR` and `PACKAGE` for the
+binary's build origin check and `component_dir` for its source walk.
+
 `path@methodology@src/delivery.rs` defines `Document`, `DeliveryBudget`,
 `Cursor` and `Delivery`. Publish the exact result of `Document::bytes`
 before offering a page through a transport. Its SHA-256 is the artifact

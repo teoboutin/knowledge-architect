@@ -1,6 +1,7 @@
 //! The worktrees a clone shares, a pool of permanent detached
 //! worktrees and the feature worktrees, as a library: the logic of the command `klarch worktree`,
-//! behind one typed function per verb with no argument parser in it.
+//! behind typed functions with no argument parser. Use [`lease()`] and [`release_take`]
+//! for callers that manage leases without writing command output.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
@@ -88,8 +89,8 @@ pub use agent::{parse_agent, AgentEntry};
 pub use feature::{feature, feature_path, feature_paths, FeatureArgs};
 pub use list::{list, ListArgs};
 pub use prune::{prune, PruneArgs};
-pub use release::{release, ReleaseArgs};
-pub use take::{take, TakeArgs};
+pub use release::{release, release_take, ReleaseArgs};
+pub use take::{lease, take, LeaseOutcome, Leased, TakeArgs, Taken};
 pub use time::parse_take_id;
 
 /// The name of the recovery record of `cargo x mutate` in a worktree's git directory, which
@@ -140,5 +141,61 @@ mod tests {
             "{} asks no `{asked}`",
             harness.display()
         );
+    }
+}
+
+#[cfg(test)]
+mod orchestration {
+    use crate::test_support::{holder, Repo, BOTH_RULES, WORKTREES_ONLY};
+    use crate::{lease, parse_agent, release_take};
+
+    /// Releasing one slot cannot end its sibling's lease or another take's.
+    /// The caller can still read its scratch after an idempotent release.
+    /// Mutation caught by replacing the requested slots with an empty list.
+    #[test]
+    fn release_is_scoped_to_the_take_and_slots() {
+        let repo = Repo::new("typed");
+        let root = repo.root();
+        let other = repo.take(&["other"], 1).unwrap();
+        let entries = ["first", "second"].map(|name| parse_agent(name).unwrap());
+        let taken = lease(&root, entries.to_vec(), Some(repo.head()))
+            .result
+            .unwrap();
+        let first = &taken.slots[0];
+        let second = &taken.slots[1];
+        assert_eq!(taken.commit, repo.head());
+        assert_eq!(first.entry, entries[0]);
+        assert!(release_take(&root, &taken.take, &[first.slot, other.slots[0].slot]).is_err());
+        assert!(holder(&first.path).is_some());
+        assert_eq!(
+            release_take(&root, &taken.take, &[first.slot]).unwrap(),
+            [first.slot]
+        );
+        assert!(holder(&second.path).is_some());
+        assert_eq!(
+            release_take(&root, &taken.take, &[]).unwrap(),
+            [second.slot]
+        );
+        assert!(release_take(&root, &taken.take, &[]).unwrap().is_empty());
+        assert!(first.scratch.join("Cargo.toml").is_file());
+        assert!(holder(&other.slots[0].path).is_some());
+    }
+
+    /// The old holder remains visible when the requested commit cannot
+    /// be leased. Mutation caught by dropping warnings on a failed take.
+    #[test]
+    fn failure_retains_prior_warnings() {
+        let repo = Repo::with_files("typed-failure", &[(".gitignore", WORKTREES_ONLY)]);
+        let invalid = repo.head();
+        repo.commit_files(&[(".gitignore", BOTH_RULES)], "ignore target");
+        let old = repo.take(&["prior"], 1).unwrap();
+        let outcome = lease(
+            &repo.root(),
+            vec![parse_agent("new").unwrap()],
+            Some(invalid),
+        );
+        assert!(outcome.result.is_err());
+        assert!(outcome.warnings.iter().any(|w| w.contains("prior")));
+        assert!(holder(&old.slots[0].path).is_some());
     }
 }

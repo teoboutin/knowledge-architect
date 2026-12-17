@@ -10,3 +10,6 @@ verification. Other responses need judgement or follow-up.
 Use `Scripted` to exercise callers with the same observations, including
 `Usage` when available. All these types live in `path@agents@src/lib.rs`.
 This library is internal to knowledge-architect.
+
+`path@agents@src/lib.rs` exports `CRATE_DIR` and `PACKAGE` for the
+binary's build origin check and `component_dir` for its source walk.

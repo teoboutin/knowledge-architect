@@ -58,21 +58,62 @@ pub struct TakeArgs {
 
 /// One agent's slot, as a take leased it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Leased {
-    pub(crate) entry: AgentEntry,
-    pub(crate) slot: u32,
-    pub(crate) path: PathBuf,
-    pub(crate) target: PathBuf,
-    pub(crate) scratch: PathBuf,
-    pub(crate) jobs: usize,
+pub struct Leased {
+    /// Agent and preference supplied by the caller.
+    pub entry: AgentEntry,
+    /// Number identifying the slot within the shared pool.
+    pub slot: u32,
+    /// Absolute checkout path.
+    pub path: PathBuf,
+    /// Build output directory for this slot.
+    pub target: PathBuf,
+    /// This agent's own scratch directory for the take.
+    pub scratch: PathBuf,
+    /// Suggested parallel build jobs.
+    pub jobs: usize,
 }
 
-/// What a take did.
+/// One successful allocation.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Taken {
-    pub(crate) take: String,
-    pub(crate) commit: String,
-    pub(crate) slots: Vec<Leased>,
+pub struct Taken {
+    /// Identity required by [`crate::release_take`].
+    pub take: String,
+    /// Resolved revision shared by the slots.
+    pub commit: String,
+    /// One lease per agent in request order.
+    pub slots: Vec<Leased>,
+}
+
+/// The allocation result and any warnings preceding success or failure.
+#[derive(Debug)]
+#[must_use]
+pub struct LeaseOutcome {
+    /// Old holders and skipped slots that may require investigation.
+    pub warnings: Vec<String>,
+    /// Leases to account for, or the reason the allocation failed.
+    pub result: Result<Taken, String>,
+}
+
+/// Run the same allocation as [`take`] without printing. Record the take
+/// identity before dispatch. Release by that identity only when the workers
+/// have finished. A missing reply does not authorize reclaiming a lease.
+pub fn lease(root: &Path, agents: Vec<AgentEntry>, at: Option<String>) -> LeaseOutcome {
+    allocate(
+        root,
+        &TakeArgs {
+            agents,
+            at,
+            json: false,
+        },
+        now(),
+    )
+}
+
+fn allocate(root: &Path, args: &TakeArgs, now: u64) -> LeaseOutcome {
+    let parallelism = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut warnings = Vec::new();
+    let result = take_slots(root, args, now, parallelism, &mut warnings);
+    LeaseOutcome { warnings, result }
 }
 
 /// Lease one slot per agent of `args`, at one commit, and print the take id, then, in the order the
@@ -122,10 +163,11 @@ pub(crate) struct Taken {
 /// the take the same way, then the process with exit 2, since the caller never receives the take
 /// id.
 pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
-    let parallelism = std::thread::available_parallelism().map_or(1, usize::from);
-    let mut warnings = Vec::new();
     let now = now();
-    let taken = take_slots(root, args, now, parallelism, &mut warnings);
+    let LeaseOutcome {
+        warnings,
+        result: taken,
+    } = allocate(root, args, now);
     for warning in &warnings {
         let _ = writeln!(std::io::stderr(), "warning: {warning}");
     }
