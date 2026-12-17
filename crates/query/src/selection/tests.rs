@@ -472,6 +472,8 @@ fn a_principle_pulled_in_is_graded_and_one_neither_pulled_in_nor_seeded_is_not()
 /// `graded.entry(i).or_default().through = [seed].into();` loses the first cause. In
 /// `scope_reason`, `Some(ScopeReason::WholeRegister)` made `Some(ScopeReason::Principle)`
 /// keeps the right entries with a wrong explanation.
+/// In `Entry::key` of `path@query@src/graph.rs`, replacing the anchor with `""`
+/// loses the scoped definitions.
 #[test]
 fn shared_causes_survive_dropping_one_seed() {
     const A: &str = "design@outer@head-a";
@@ -563,7 +565,7 @@ fn rows_distinguish_context_and_omissions() {
     let result = selected(&g, &["design@a-project@head-q"], &[], &[]);
     let rows: Vec<_> = result.rows("a-project", &g.entries).collect();
     assert_eq!(rows.len(), g.entries.len());
-    for ((revision, _), entry) in rows.iter().zip(&g.entries) {
+    for ((revision, _), entry) in rows.iter().zip(g.entries.iter()) {
         assert_eq!(revision.identity.reference(), entry.reference());
         assert_eq!(revision.record, &entry.record);
     }
@@ -572,4 +574,20 @@ fn rows_distinguish_context_and_omissions() {
         Coverage::WholeContext
     );
     assert_eq!(rows[at(&g, "design@a-project@head-u")].1, Coverage::Omitted);
+}
+
+/// Restricting the groups must leave the entire immutable corpus shared.
+/// Mutation caught in `restrict` of `path@query@src/selection.rs` by replacing
+/// `graph.entries.clone()` with `graph.entries.to_vec().into()`.
+#[test]
+fn restriction_shares_the_record_and_its_indexes() {
+    use std::sync::Arc;
+    let full = wide();
+    let scope = selected(&full, &["design@a-project@head-q"], &[], &[]);
+    let part = restrict(&full, &scope);
+    assert_ne!(part.held, full.held);
+    assert!(Arc::ptr_eq(&full.entries, &part.entries));
+    assert!(Arc::ptr_eq(&full.cites, &part.cites));
+    assert!(Arc::ptr_eq(&full.cited_by, &part.cited_by));
+    assert!(Arc::ptr_eq(&full.titles, &part.titles));
 }

@@ -29,8 +29,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::graph::{remainder_group, Entry, Graph, Group, GroupKind, Role};
-use crate::model::table::{EntryKey, Record};
+use crate::graph::{remainder_group, Entry, Graph, Group, GroupKind, Key, Role};
+use crate::model::table::Record;
 
 /// What a search asks of the selection: indices into the graph's entries, and Components and
 /// registers by name.
@@ -77,13 +77,12 @@ pub(crate) struct Selection {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Identity<'a> {
     pub project: &'a str,
-    pub key: &'a EntryKey,
+    pub key: Key<'a>,
 }
 
 impl Identity<'_> {
     pub(crate) fn reference(self) -> String {
-        let (kind, anchor, id) = self.key;
-        crate::model::table::spelled(kind.name(), anchor, id)
+        self.key.reference()
     }
 }
 
@@ -120,7 +119,7 @@ impl Selection {
         entries.iter().enumerate().map(move |(i, entry)| {
             let identity = Identity {
                 project,
-                key: &entry.key,
+                key: entry.key(),
             };
             (
                 Revision {
@@ -170,7 +169,7 @@ fn scope_reason(entry: &crate::graph::Entry, asked: &Asked) -> Option<ScopeReaso
         }
         _ if asked
             .whole_for
-            .get(entry.key.0.name())
+            .get(entry.kind.name())
             .is_some_and(|named| named.iter().any(applies)) =>
         {
             Some(ScopeReason::WholeRegister)

@@ -40,6 +40,7 @@ impl Project {
         body: &str,
         references: &[Name<'_>],
     ) {
+        assert!(crate::entity::is_entry_id(id), "invalid heading id {id}");
         let carrier = self.anchors.by_name(anchor).unwrap();
         let register = self.anchors.registers().by_name(kind).unwrap();
         let home = self.anchors.home(carrier, &Kind::new(kind)).unwrap();
@@ -145,4 +146,37 @@ fn duplicate_keeps_both_sites() {
     assert_eq!(rows.len(), 1);
     assert!(rows[0].body.contains("First"));
     assert!(!rows[0].body.contains("Second"));
+}
+
+/// Both citations are searchable. Only the marked premise is an explicit reliance.
+/// Mutation caught in `lists_in` of `path@model@src/records.rs` by accepting
+/// `**Examples:**` alongside the requested label.
+#[test]
+fn an_example_is_not_a_premise() {
+    use crate::records::{edges, labelled_lists, RELIES_ON_LABEL};
+
+    let mut project = Project::new(Path::new("/nowhere"), "a-project", &["left"], "");
+    project.entry(
+        ("design", "left", "a-decision"),
+        "Uses `design@left@a-premise`.\n\n**Examples:**\n\n- `design@left@an-example`\n\n\
+         **Relies on:**\n\n- `design@left@a-premise`",
+        &[],
+    );
+    project.entry(("design", "left", "an-example"), "Example", &[]);
+    project.entry(("design", "left", "a-premise"), "Premise", &[]);
+    let (model, anchors, entities) = project.observe();
+    assert!(entities.definition_findings().is_empty());
+    let design = Kind::new("design");
+    let links = edges(&model, &anchors, &entities, std::slice::from_ref(&design));
+    let targets: Vec<_> = links.iter().map(|(_, (_, _, id))| id.as_str()).collect();
+    assert_eq!(targets, ["a-premise", "an-example"]);
+    let rows = records(&model, &anchors, &entities, &design);
+    let decision = rows.iter().find(|r| r.id == "a-decision").unwrap();
+    let lists = labelled_lists(&model, &decision.site, RELIES_ON_LABEL);
+    let premises: Vec<_> = lists
+        .iter()
+        .flat_map(|list| &list.items)
+        .map(|item| item.backticked())
+        .collect();
+    assert_eq!(premises, [Some("design@left@a-premise")]);
 }

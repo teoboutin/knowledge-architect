@@ -106,9 +106,9 @@ pub(super) fn snapshot(
 ) -> String {
     let index = crate::model::table::Inbound::build(model, anchors);
     let mut out = searched_text(searched);
-    for entry in &graph.entries {
+    for entry in graph.entries.iter() {
         let reference = entry.reference();
-        let (kind, anchor, id) = &entry.key;
+        let crate::graph::Key { kind, anchor, id } = entry.key();
         let own = crate::show::record_text(&reference, &entry.record);
         let inbound =
             crate::show::inbound_text(&crate::show::cited_at(&index, anchors, kind, anchor, id));
