@@ -111,6 +111,31 @@ current is `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 - `history`
 - `agent-skills`
 
+### A tool exposes uncertainty for judgement before acting on it `##judgement-at-uncertainty`
+
+Use a tool for what it can establish mechanically. When the next action
+depends on a judgement it cannot make, preserve the affected work. Give
+the main session the question, the facts already established and what
+remains uncertain. The main agent can investigate, delegate a focused
+inquiry or bring the decision to the owner. Recheck facts that may have
+changed before acting on an answer.
+
+For example, the age of a directory cannot establish that its contents
+are disposable. An agent can trace which run created it and whether a
+report survives elsewhere. The same distinction applies when a worker's
+reply is missing or two pieces of evidence disagree. An investigation
+can settle a fact without granting authority to take an irreversible
+action. The owner decides every such action per `goal@the-owner-decides`.
+
+Guessing can lose work. Refusing without giving the evidence makes the
+next session repeat the investigation. A specific question leaves room for
+judgement while keeping routine checks with the tool, per
+`goal@tasks-a-tool-does-better-are-the-tool-s`.
+
+**Constrains:**
+
+- `*`
+
 ### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
 
 A command of knowledge-architect that writes into a project neither overwrites nor removes content
