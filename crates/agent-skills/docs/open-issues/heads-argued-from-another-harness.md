@@ -1,15 +1,13 @@
 ---
 kind: design
 ---
-# Decisions argued from a second agent harness, which the scope goal now asks against
+# Which decisions argued from another harness survive shared delivery?
 
 ## Summary
 
-`goal@serves-one-kind-of-project` asks every target project's agents to run
-under the `claude` harness, excludes a mode of the checker for another harness, and guarantees
-knowledge-architect's working only as far as a project follows what knowledge-architect asks. Several decisions
-defeated a rival, or keep a rejected design, on the ground that another harness would lack
-something. That ground stands on no goal.
+The former Claude-only ask made the grounds below doubtful. Under
+`goal@supported-agent-harnesses` other harnesses matter again. Revisit the individual
+arguments when replacing the delivery mechanisms in `milestone@plans@executable-methodology`.
 
 ## Details
 
@@ -24,7 +22,7 @@ The instances, found by the review before the merge of the branch that narrowed 
   sections lost on another harness lacking the hook;
 - `design@agent-skills@workflow-axis-corpus`: its definition names the agent configuration
   directory by no provider's path, so it "holds for a second harness", one of its reasons; its
-  member the machine-local instruction file is argued on the `claude` ask already;
+  member the machine-local instruction file is argued on the shared workflow already;
 - `rejected@check@session-start-hook-primer`, kept because "another
   context or harness might not follow it", whose other reason, that a hook needs the installer to
   edit the user's settings file, the Claude Code documentation on hooks
@@ -38,13 +36,13 @@ made `claude` an ask re-pointed their references without arguing them again.
 
 ### Why it matters
 
-Each defeat or retention now rests on a case no goal covers. A head whose rival stands undefeated
+Each defeat or retention needs checking against the new scope. A head whose rival stands undefeated
 may be wrong, and a `rejected` entry whose recording test is gone is kept for nothing. The first two
 heads bind every session that edits the audit's saved workflows or the shipped fragments.
 
 ### What would close it
 
-Each instance argued again under `skill@knowledge-architect-design` on the `claude` ask: the head
+Each instance argued again under `skill@knowledge-architect-design` on the shared workflow: the head
 kept on a ground that still holds, or reversed; each `rejected` entry kept on a recording test of
 `skill@knowledge-architect-decision-recording`, or its removal put to the owner.
 

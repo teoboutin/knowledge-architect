@@ -60,6 +60,29 @@ outcomes at one conceptual level. Render projects outcomes to text, JSON or anot
 may write them. Decisions belong in Logic. Keep adapters at the edges. These are
 responsibilities within domains, independent of crate count.
 
+### First cut through the existing code
+
+Start with `path@model@src/model.rs` and the existing Model construction paths. Follow
+the configured loader to the record graph in `path@query@src/graph.rs`. Characterise
+`path@query@src/selection.rs` before extracting anything. Its Asked and Selection types
+already separate the selection from the worklist's printing and file creation.
+
+Use a seed A cited by B and citing C. Add a second seed D citing C. Include a stand-alone
+pull-in E citing F. Absent another rule, C must retain both causes, E cannot bring in F,
+and dropping A removes B while retaining C. Add one attached issue, a scoped principle,
+a goal and a register selected by Component. Compare the graded set, per-seed causes,
+always-in-scope entries and context-only entries separately. Retain
+`design@query@seeded-selection`. Exclusions explain omitted scope and cannot suppress a
+required entry.
+
+Use the existing checked spelling plus project scope as the logical key. Resolve it to
+graph-local indices only within one snapshot. Keep the revision and source coordinates
+beside the key so a changed record does not inherit a prior judgement by name alone.
+Start the builder with project and Component identity, register declaration, named entry
+body and references. Derive indexes and back-links from those inputs. Exercise the small
+graph directly before comparing the real loader with the builder. Keep extensions supplied
+through the configured manifest. Move packages only with a tested downstream build.
+
 ## Harvest
 
 Record `thread@executable-methodology@structure-contract`. Update model and query design, builder

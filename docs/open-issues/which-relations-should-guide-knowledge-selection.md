@@ -33,3 +33,13 @@ and the burden of maintaining the relation. Decide when a scoped judgement can b
 and what invalidates it. Explore whether generated registers and manifest rules requiring
 verbatim quotations at particular destinations could cover cases like Thaum before
 expanding the public Rust extension surface.
+
+### Starting example
+
+On the earlier plan at 0b9eb782, an independent Claude investigation suggested fourteen
+records. Direct citations across the slices reached one, a further reliance step reached
+six, a further ordinary citation step reached ten and the saved search reached thirteen.
+That report contained 405 distinct goals, principles and decisions marked as constraints
+to respect. This is overlap with one investigation. It cannot measure recall or establish
+whether each suggestion applied. Try recovering earlier judgements with their original
+scope and checking what changed before repeating the entire search.

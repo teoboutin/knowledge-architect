@@ -117,7 +117,7 @@ section belongs to a skill or to an agent.
 - **The kind is read first**, so a word that is both a kind and an anchor would read as the kind;
   no anchor may wear a kind's name, per `design@model@kind-names-refused-as-anchors`.
 - **`instructions` names the document's role**, not one harness's file name, so a move of the root
-  instructions to another file name changes no reference, per
+  instructions to another file name alone changes no reference. Revisit the kind at
   `milestone@plans@executable-methodology`.
 
 The nearest rival, an anchor the tool constructs for the agent configuration with three segments
