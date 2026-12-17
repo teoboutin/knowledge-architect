@@ -399,6 +399,7 @@ dependencies = [
  "serde",
  "tempfile",
  "toml",
+ "winapi-util",
 ]
 
 [[package]]

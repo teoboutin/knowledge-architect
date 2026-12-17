@@ -1422,3 +1422,39 @@ fn apply_refuses_a_path_through_a_symbolic_link() {
         (std::process::ExitCode::from(2), false)
     );
 }
+
+/// Listing a destination cannot transfer ownership of project guidance
+/// or private data. Mutation removes the reserved-path comparison.
+#[test]
+fn generated_writes_preserve_project_inputs() {
+    for path in [
+        "AGENTS.md",
+        "Agents.MD",
+        ".gitignore",
+        "knowledge-architect.toml",
+        ".knowledge-architect/local.md",
+        ".knowledge-architect/methodology.toml",
+        ".knowledge-architect/STATE/file",
+        ".knowledge-architect/worktrees/session",
+    ] {
+        let result = fix_with("reserved", plain(path), write(path), |root| {
+            if path.starts_with(".knowledge-architect/") {
+                std::fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
+            }
+        });
+        assert_eq!(result, (std::process::ExitCode::from(2), false), "{path}");
+    }
+}
+
+/// A hard link would overwrite another file even though every ancestor
+/// is a plain directory. Mutation bypasses the link-count refusal.
+#[cfg(any(unix, windows))]
+#[test]
+fn generated_writes_preserve_other_names() {
+    let result = fix_with("alias", plain("listed.md"), write("listed.md"), |root| {
+        let outside = root.parent().unwrap().join("outside/owned.txt");
+        std::fs::write(&outside, "Keep my data.").unwrap();
+        std::fs::hard_link(outside, root.join("listed.md")).unwrap();
+    });
+    assert_eq!(result, (std::process::ExitCode::from(2), false));
+}

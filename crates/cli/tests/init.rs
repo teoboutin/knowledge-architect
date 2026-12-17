@@ -870,13 +870,15 @@ fn rust_refuses_a_component_its_ignore_rule_would_ignore() {
 
 /// A Component inside the pool would disappear from the walk. Both creation paths
 /// refuse it before writing. A sibling with a longer name remains available.
-/// Mutation caught by replacing the pool prefix test with `false`.
+/// Mutations caught by replacing the pool prefix test with `false` and
+/// by making the private directory comparisons case sensitive.
 #[test]
 fn the_ignored_pool_cannot_hold_a_component() {
     let scratch = Scratch::new("ignored-pool");
     for dir in [
         ".knowledge-architect/worktrees",
         ".knowledge-architect/worktrees/service",
+        ".KNOWLEDGE-ARCHITECT/Worktrees/service",
     ] {
         let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", dir]);
         assert_eq!(code, 2, "{out}{err}");
@@ -907,6 +909,14 @@ fn the_ignored_pool_cannot_hold_a_component() {
         err.contains("lies at or under `.knowledge-architect/worktrees`"),
         "{err}"
     );
+    for path in [
+        ".GiT/service",
+        ".Knowledge-Architect/State/service",
+        ".knowledge-architect/LOCAL.md/service",
+    ] {
+        let (out, err, code) = klarch(&scratch.path("p"), &["new-component", path]);
+        assert_eq!(code, 2, "{out}{err}");
+    }
     assert_eq!(std::fs::read(manifest).unwrap(), before);
     assert!(!scratch.path("p/.knowledge-architect/worktrees").exists());
 }
