@@ -58,6 +58,12 @@ operation identity in the pool name so an allocation interrupted before
 a process receipt can be found again. Write original evidence into new
 numbered files in the take's scratch directory. The supplied labels
 are data. A checkout at the pinned commit supplies supplementary context.
+Restrict the brief to those inputs and the reference checkout even when
+a tracked file names another path. A reader in a disposable trial reported
+listing the parent directory and another searched an external executable
+named in the manifest. Restricting available tools to reads still permits
+unintended disclosure. Keep access control with the host and require
+isolation where the consequences demand it.
 Claim the launch after preparation. Keep the take and slot with the
 process identity on the first observation.
 
@@ -211,7 +217,15 @@ Replaying an interrupted read is safe using its existing attempt.
 The launch still needs independent evidence before repetition.
 
 Require the scope and assignment key, exact coverage, inward checks,
-outside investigation, findings and explicit gaps. Retry a formatting
+outside investigation, findings and explicit gaps. A missing required check
+or evidence that could change the verdict suspends the assignment. Keep
+other limits visible in the outside report. In a documentation trial both
+worker adapters returned the absence of a runtime trial as missing coverage
+of textual consistency. A new read with the same access cannot demonstrate
+runtime behaviour. The main session still examines these limits and can
+require a separate check when the change makes an operational claim.
+
+Retry a formatting
 failure once with the report and diagnostic. A partial reply, question
 or missing evidence needs a main ruling before a new worker. Bound the
 whole assignment to three attempts. Keep findings in a parsed report

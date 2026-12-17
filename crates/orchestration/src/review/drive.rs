@@ -457,7 +457,7 @@ impl Pass {
         }
         Ok(Assignment{
             name:step.id.clone(),commit:scope.snapshot.head.clone(),materials,
-            instructions:format!("{} Read the standards and relevant files at the reference checkout. Establish the facts yourself. Reproduce claims and give locations. Look both for violations of delivered requirements and for missed dependencies outside the selection. Report every concern separately. Indicate gaps instead of certifying unobserved evidence. No edits. Omit private details.",step.brief),
+            instructions:format!("{} Read the standards and relevant files at the reference checkout. Establish the facts yourself. Reproduce claims relevant to your assignment and give locations. Look both for violations of delivered requirements and for missed dependencies outside the selection. Report every concern separately. Do not certify unobserved evidence. Report unverified requirements under Gaps and other limitations under Outside. No edits. Omit private details.",step.brief),
             contract:report::CONTRACT.into(),
         })
     }
