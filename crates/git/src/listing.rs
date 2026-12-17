@@ -216,6 +216,22 @@ pub fn indexed_paths(root: &Path) -> io::Result<Vec<PathBuf>> {
     git(root).args(["ls-files", "-z", "--cached"]).paths()
 }
 
+/// The first indexed path occupying a reserved directory, including aliases
+/// differing only by ASCII case. A different host may fold the spelling.
+///
+/// # Errors
+///
+/// Returns Git's error when the index cannot be listed.
+pub fn indexed_under(root: &Path, directory: &Path) -> io::Result<Option<PathBuf>> {
+    Ok(indexed_paths(root)?.into_iter().find(|p| {
+        let mut path = p.components();
+        directory.components().all(|part| {
+            path.next()
+                .is_some_and(|p| p.as_os_str().eq_ignore_ascii_case(part.as_os_str()))
+        })
+    }))
+}
+
 /// The files git both tracks and ignores.
 ///
 /// The two states contradict each other silently: `--cached` lists such a file whatever the
@@ -407,6 +423,7 @@ mod tests {
     /// where `ignores` answers not ignored. Mutation: `--no-index` dropped; caught here.
     /// Listing other paths instead of cached ones in `indexed_paths` was caught here too.
     #[test]
+    /// Case-sensitive comparison in `indexed_under` was caught here.
     fn a_tracked_path_is_answered_by_the_rules() {
         let scratch = scratch_repository("gitignore-tracked");
         let repo = scratch.path();
@@ -416,6 +433,11 @@ mod tests {
             .args(["add", "-f", "CLAUDE.local.md"])
             .output()
             .expect("staged");
+        assert_eq!(
+            indexed_under(repo, Path::new("claude.local.md")).unwrap(),
+            Some(PathBuf::from("CLAUDE.local.md"))
+        );
+        assert!(indexed_under(repo, Path::new("CLAUDE")).unwrap().is_none());
         assert!(!ignores(repo, "CLAUDE.local.md").expect("an answer"));
         assert!(gitignore_files_cover(repo, "CLAUDE.local.md").expect("an answer"));
         assert_eq!(

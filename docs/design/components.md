@@ -392,6 +392,25 @@ user-level file reopens where the location lives, then a decision of the root.
 - `design@knowledge-architect@one-program-for-the-tools`
 - `design@transcript@home-paths-from-tilde`
 
+### Work owns the local record across operations `##work-component`
+
+The `work` Component and its crate `knowledge-architect-work` preserve a purpose
+across sessions. They own identity, concurrency, recovery, evidence and its
+retention. A checkout can serve many purposes and disappear before one ends.
+The pool manages checkout leases and has no way to decide when evidence about a
+purpose is obsolete. A project walk reads versioned knowledge. Requiring SQLite
+and a writable checkout to read that knowledge would couple every check to a
+session's private state.
+
+Work depends on `git` for the shared root. It has no dependency on a command,
+agent provider or activity. Its own tests exercise two connections, migration
+failure, independent identities and corrupted evidence. The alternative of
+embedding persistence in each activity would require the same interruption
+and identity rules in every activity. Here a change to the journal format
+can leave callers alone and a new activity can reuse it without introducing a
+cycle. Its library is internal per
+`design@knowledge-architect@this-repository-s-consumer-interface`.
+
 ### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
