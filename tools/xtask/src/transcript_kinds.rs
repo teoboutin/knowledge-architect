@@ -9,7 +9,7 @@
 //! per `design@knowledge-architect@internals-included-not-exported`.
 
 use crate::kinds::line_kinds;
-use crate::reader::{project_files, transcript_dir, Corpus};
+use crate::reader::claude::{project_files, transcript_dir, Corpus};
 use knowledge_architect_gates::process::{complain, say};
 use std::process::ExitCode;
 

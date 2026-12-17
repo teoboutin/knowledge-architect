@@ -11,7 +11,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Value};
 
-use crate::reader::{origin_kind, parent_last_uuid, str_field, File, Raw, FORK_CONTEXT_TYPE};
+use crate::reader::claude::{
+    origin_kind, parent_last_uuid, str_field, File, Raw, FORK_CONTEXT_TYPE,
+};
 
 /// The metadata types the harness writes beside the chain, ignored on purpose: none carries a
 /// message.

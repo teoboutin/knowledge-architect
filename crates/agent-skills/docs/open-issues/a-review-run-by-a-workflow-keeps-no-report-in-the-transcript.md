@@ -67,7 +67,7 @@ Its proposal: an agent that dispatches a checking auditor includes the auditor's
 own report; one instruction added. Its nearest rival, the transcript reviewer reading the subagents'
 transcripts, it judged unavailable, while `transcript show --subagents` prints each subagent file
 attached to the session, and the reader places an agent dispatched from another subagent's file
-among the session's subagents, per its comment in `path@transcript@src/reader.rs`; no run over that
+among the session's subagents, per its comment in `path@transcript@src/reader/corpus.rs`; no run over that
 session shows it. The transcript reviewer's extraction, as its agent states it, passes `--full` and
 no `--subagents`.
 

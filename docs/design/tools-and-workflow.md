@@ -9,7 +9,7 @@ repair it suggests, is spelled as `principle@printed-paths-with-slashes` has it 
 function `slashed`. `git` spells the paths it prints by a function of its own, per
 `design@git@paths-to-git-with-slashes`. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
-`path@transcript@src/reader.rs` gives them, and under `show --redact` their private part is written
+`path@transcript@src/reader/corpus.rs` gives them, and under `show --redact` their private part is written
 as a placeholder, per `design@transcript@home-paths-from-tilde`. Those of `worktree-pool` are no
 project's either: they are absolute, under git's common directory, and printed as the system writes
 them, as `principle@printed-paths-with-slashes` has an absolute path printed. The paths of the

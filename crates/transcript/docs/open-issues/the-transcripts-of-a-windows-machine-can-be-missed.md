@@ -14,7 +14,7 @@ code, and the second observed on a Windows runner.
 
 ### What
 
-- `transcript_dir` of `path@transcript@src/reader.rs` reads `CLAUDE_CONFIG_DIR`, then `HOME`, and
+- `transcript_dir` of `path@transcript@src/reader/claude.rs` reads `CLAUDE_CONFIG_DIR`, then `HOME`, and
   otherwise answers "neither CLAUDE_CONFIG_DIR nor HOME is set". Windows gives a process `USERPROFILE`;
   Git Bash sets `HOME` besides, and PowerShell does not set it as an environment variable (assumption,
   not run).

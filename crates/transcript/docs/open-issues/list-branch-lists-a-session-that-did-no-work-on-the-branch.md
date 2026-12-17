@@ -18,7 +18,7 @@ had to read such a session to rule it out. The fix changes what
 - `design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch`, and `search --branch` alike,
   computes the sessions that worked on a branch from the `gitBranch` field every chain line carries,
   or from a `cwd` inside the branch's feature worktree". The reader keeps each distinct
-  value of that field as a session's branches, in `Corpus::cut` of `path@transcript@src/reader.rs`.
+  value of that field as a session's branches, in `Corpus::cut` of `path@transcript@src/reader/corpus.rs`.
 - Reproduction, at the intake of 2026-11-14 on the owner's machine:
   `cargo klarch transcript list --branch planned-splits` lists `80036d81` (2026-11-13 14:17 to
   21:05, branches `main, plan-directories, plan-directories-new, planned-splits`) beside `3e0588d2`,
