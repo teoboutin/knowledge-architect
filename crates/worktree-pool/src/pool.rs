@@ -105,10 +105,11 @@ impl Pool {
     }
 
     pub(crate) fn require_untracked(&self) -> Result<(), String> {
-        if let Some(path) = knowledge_architect_git::indexed_paths(&self.principal)
-            .map_err(|e| format!("cannot check tracked files: {e}"))?
-            .into_iter()
-            .find(|p| p.starts_with(".knowledge-architect/worktrees"))
+        if let Some(path) = knowledge_architect_git::indexed_under(
+            &self.principal,
+            Path::new(".knowledge-architect/worktrees"),
+        )
+        .map_err(|e| format!("cannot check tracked files: {e}"))?
         {
             return Err(format!(
                 "the pool contains a tracked file: {}",

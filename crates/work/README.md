@@ -1,0 +1,25 @@
+# knowledge-architect-work
+
+A Work identifies a purpose across sessions, branches and linked checkouts.
+A session can contribute to several purposes. Inspect candidates and select
+by identity. Never infer identity from a branch alone.
+
+## Local files
+
+The principal checkout must ignore `/.knowledge-architect/state/` with that
+exact line in its root `.gitignore`. Each project in the clone has its own
+identity in `work.sqlite`. Immutable artifacts live in `artifacts/` by SHA-256.
+Keep both together. The files are local, unencrypted and absent from a new clone.
+Keep credentials out of requests and artifacts.
+
+If the schema is incompatible, retain the directory and use a compatible
+binary. If local state is lost, consult the Git record, session evidence
+and surviving resources before starting new work. A lost operation cannot
+be presumed never to have run. Record decisions and unresolved matters in
+the repository while their evidence is available.
+
+## Interface map
+
+The crate root defines `Work`, `ProjectId`, `WorkId` and `Context`, and exposes
+`Store` from `path@work@src/store.rs` and `Artifact` from `path@work@src/artifact.rs`.
+No consumer facade re-exports them. Adopting projects use the CLI package.

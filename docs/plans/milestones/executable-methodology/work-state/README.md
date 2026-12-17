@@ -90,3 +90,20 @@ a resource can be reclaimed. Keep cleanup explicit at first.
 Record `thread@executable-methodology@state-contract`. Define state schema policy, interruption table,
 cleanup and evidence invalidation in Work and orchestration. Document local loss and the route
 back from Git.
+
+### Storage investigation
+
+Can the workspace build bundled SQLite and isolate its state from other
+projects? The cross-Clippy gate already stubs C compilation for type checks
+on a non-native target. The package check built the Git library and Work
+from their packaged inputs. Neither the checker nor CLI needs to depend
+on the state store to read a project. Check native builds in integration CI.
+
+Review of the first store found that lossy decoding of a Git prefix
+could alias two projects, hard links can give a database two journal paths,
+and opening an empty SQLite database can remove a surviving journal.
+The Git prefix query, index listing, SQLite open path and snapshot decoder
+now guard those cases. A directory symlink test initially passed with the
+metadata guard disabled because Git had already refused the path. A separate
+fixture at the database file caught that mutation. Keep the fixture when
+the open path changes.

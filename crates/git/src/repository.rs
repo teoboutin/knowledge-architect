@@ -395,12 +395,12 @@ fn resolved_lines(printed: &str) -> Option<(ObjectId, Option<String>)> {
 ///
 /// # Errors
 ///
-/// `dir` in no worktree, or any other failure of `git rev-parse`: an `Err` carrying git's reason,
+/// A non-UTF-8 prefix, `dir` in no worktree, or any other failure of `git rev-parse`: an `Err` carrying git's reason,
 /// as [`Invocation::output`] says.
 pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
     let out = git(dir).args(["rev-parse", "--show-prefix"]).output()?;
-    let text = String::from_utf8_lossy(&out);
-    Ok(text.strip_suffix('\n').unwrap_or(&text).to_string())
+    let bytes = out.strip_suffix(b"\n").unwrap_or(&out);
+    String::from_utf8(bytes.to_vec()).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
 /// Where `root` sits in the repository's main working tree, when `root` lies in a linked worktree:
@@ -633,6 +633,7 @@ mod tests {
     /// below it, as git spells it. Mutation checked, in `worktree_prefix`: `"--show-prefix"` made
     /// `"--show-cdup"`, which answers the way up; caught.
     #[test]
+    /// Lossy decoding of a non-UTF-8 prefix was caught on Unix.
     fn a_worktree_prefix_is_the_path_from_the_top() {
         let scratch = scratch_repository("worktree-prefix");
         let repo = scratch.path();
@@ -645,6 +646,13 @@ mod tests {
         let outside = tempfile::TempDir::with_prefix("klarch-git-prefix-nonrepo-")
             .expect("a scratch directory");
         assert!(worktree_prefix(outside.path()).is_err());
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let name = std::ffi::OsStr::from_bytes(b"p\xff");
+            std::fs::create_dir(repo.join(name)).unwrap();
+            assert!(worktree_prefix(&repo.join(name)).is_err());
+        }
     }
 
     /// The claim: in the main working tree there is no other checkout to point at, so the answer
