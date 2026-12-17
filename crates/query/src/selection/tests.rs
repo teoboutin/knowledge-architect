@@ -96,8 +96,8 @@ fn set(g: &Graph, references: &[&str]) -> BTreeSet<usize> {
     references.iter().map(|r| at(g, r)).collect()
 }
 
-fn names(g: &Graph, set: &BTreeSet<usize>) -> Vec<String> {
-    let mut out: Vec<String> = set.iter().map(|&i| g.entries[i].reference()).collect();
+fn names(g: &Graph, set: impl Iterator<Item = usize>) -> Vec<String> {
+    let mut out: Vec<String> = set.map(|i| g.entries[i].reference()).collect();
     out.sort();
     out
 }
@@ -126,7 +126,7 @@ pub(crate) fn selected(
 /// The entries selected beside the goals and the principle `everywhere`, which every selection
 /// holds.
 fn beyond_the_constant(g: &Graph, selection: &Selection) -> Vec<String> {
-    names(g, &selection.graded)
+    names(g, selection.graded.keys().copied())
         .into_iter()
         .filter(|r| r != "goal@a-goal" && r != "principle@every-component")
         .collect()
@@ -180,7 +180,7 @@ fn a_pull_in_is_selected_without_its_neighbours() {
 fn a_principle_is_graded_in_scope_or_as_a_seed_and_given_by_its_title_otherwise() {
     let g = project();
     let principles = |s: &Selection| -> Vec<String> {
-        names(&g, &s.graded)
+        names(&g, s.graded.keys().copied())
             .into_iter()
             .filter(|r| r.starts_with("principle@"))
             .collect()
@@ -228,7 +228,7 @@ fn an_attached_entry_of_another_unit_is_graded_in_its_remainder_beside_the_head_
     let g = project();
     let selection = selected(&g, &["design@a-project@head-b"], &[], &[]);
     assert_eq!(
-        names(&g, &selection.given_whole),
+        names(&g, selection.given_whole.iter().copied()),
         ["design@a-project@head-d"]
     );
     let r = restrict(&g, &selection);
@@ -417,7 +417,7 @@ fn an_attached_issue_s_head_is_given_whole_and_anything_else_cited_by_its_title(
     let g = wide();
     let selection = selected(&g, &["design@a-project@head-q"], &[], &[]);
     assert_eq!(
-        names(&g, &selection.given_whole),
+        names(&g, selection.given_whole.iter().copied()),
         ["design@a-project@head-s"]
     );
     let r = restrict(&g, &selection);
@@ -450,12 +450,12 @@ fn an_attached_issue_s_head_is_given_whole_and_anything_else_cited_by_its_title(
 /// The claim: a principle out of scope is graded where the seed review pulls it in, since a pull-in
 /// is read whole and a principle agent is the one reader of a principle whole; and it is not graded
 /// where it is neither pulled in nor a seed. Mutation checked: in `select`,
-/// `graded.extend(asked.pull_ins);` made
-/// `graded.extend(asked.pull_ins.iter().filter(|&&i| role(i) != Role::Principle));`; caught.
+/// `for &i in asked.pull_ins {` made
+/// `for &i in asked.pull_ins.iter().filter(|&&i| role(i) != Role::Principle) {`; caught.
 #[test]
 fn a_principle_pulled_in_is_graded_and_one_neither_pulled_in_nor_seeded_is_not() {
     let g = project();
-    let graded = |s: &Selection| s.graded.contains(&at(&g, "principle@of-other"));
+    let graded = |s: &Selection| s.graded.contains_key(&at(&g, "principle@of-other"));
     assert!(graded(&selected(&g, &[], &["principle@of-other"], &[])));
     assert!(!graded(&selected(
         &g,
@@ -463,4 +463,66 @@ fn a_principle_pulled_in_is_graded_and_one_neither_pulled_in_nor_seeded_is_not()
         &["design@a-project@head-d"],
         &[]
     )));
+}
+
+/// A and D both select C. Dropping A removes its incoming neighbour B, keeps C
+/// through D and keeps the issue attached to C. Its other head is context only.
+/// The pull-in E does not bring F with it. Mutations caught in `path@query@src/selection.rs`:
+/// in `select`, `graded.entry(i).or_default().through.insert(seed);` made
+/// `graded.entry(i).or_default().through = [seed].into();` loses the first cause. In
+/// `scope_reason`, `Some(ScopeReason::WholeRegister)` made `Some(ScopeReason::Principle)`
+/// keeps the right entries with a wrong explanation.
+#[test]
+fn shared_causes_survive_dropping_one_seed() {
+    const A: &str = "design@outer@head-a";
+    const B: &str = "design@outer@head-b";
+    const C: &str = "design@inner@head-c";
+    const D: &str = "design@inner@head-d";
+    const E: &str = "design@other@head-e";
+    const CONTEXT: &str = "design@outer@head-c";
+    const ISSUE: &str = "issue@outer@on-c";
+    let g = graph_over(&[
+        ("parts/outer/docs/design.md", format!(
+            "# Design\n\n## Chain\n\n### A `##head-a`\n\nSee `{C}`.\n\n\
+             ### B `##head-b`\n\nSee `{A}`.\n\n### Context `##head-c`\n\nx\n"
+        )),
+        ("parts/outer/inner/docs/design.md", format!(
+            "# Design\n\n## Chain\n\n### C `##head-c`\n\nx\n\n### D `##head-d`\n\nSee `{C}`.\n"
+        )),
+        ("other/docs/design.md", "# Design\n\n## Apart\n\n### E `##head-e`\n\nSee `design@other@head-f`.\n\n### F `##head-f`\n\nx\n".into()),
+        ("parts/outer/docs/open-issues/on-c.md", issue(&format!("`{C}` and `{CONTEXT}`"))),
+        ("docs/goals.md", "# Goals\n\n## A goal `##a-goal`\n\nx\n".into()),
+        ("docs/principles.md", PRINCIPLES.into()),
+        ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n".into()),
+    ]);
+    let both = selected(&g, &[A, D], &[E], &["inner"]);
+    let scope = [
+        "goal@a-goal",
+        "principle@every-component",
+        "principle@of-inner",
+        "rule@notes@a-rule",
+    ];
+    for (r, reason) in scope.iter().zip([
+        ScopeReason::Goal,
+        ScopeReason::Principle,
+        ScopeReason::Principle,
+        ScopeReason::WholeRegister,
+    ]) {
+        assert_eq!(both.graded[&at(&g, r)].in_scope, Some(reason));
+    }
+    assert!(both.graded[&at(&g, E)].pulled_in);
+    for r in [C, ISSUE] {
+        assert_eq!(both.graded[&at(&g, r)].through, set(&g, &[A, D]));
+    }
+    let remaining = selected(&g, &[D], &[E], &["inner"]);
+    let expected = |heads: &[&str]| &set(&g, heads) | &set(&g, &scope);
+    assert_eq!(
+        both.graded.keys().copied().collect::<BTreeSet<_>>(),
+        expected(&[A, B, C, D, E, ISSUE])
+    );
+    assert_eq!(
+        remaining.graded.keys().copied().collect::<BTreeSet<_>>(),
+        expected(&[C, D, E, ISSUE])
+    );
+    assert_eq!(remaining.given_whole, set(&g, &[CONTEXT]));
 }
