@@ -71,6 +71,7 @@ mod listing;
 mod objects;
 mod refs;
 mod repository;
+mod review;
 mod rewrite;
 mod snapshot;
 mod worktree;
@@ -98,6 +99,7 @@ pub use repository::{
     main_worktree_path, resolve_revision, rev_parse, top_level, untracked_entries, version,
     worktree_clean, worktree_prefix, GitVersion, Resolved,
 };
+pub use review::{binary_patch, merge_bases, tracked_files};
 pub use rewrite::{
     check_message, fold, merge_tree, replay, reword, reword_object_refusal, reword_refusals, Fold,
     MergeTreeError, Merged, MessageError, Replay, ReplayError, RewordError, Rewritten, Step,

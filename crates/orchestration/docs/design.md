@@ -145,3 +145,50 @@ can catch those omissions.
 
 - `design@orchestration@search-demands`
 - `design@work@concern-history`
+
+## Independent verification
+
+### Review the whole committed change `##review-scope`
+
+Capture a review from a clean project at the Git checkout root. Reject
+hidden index entries, replacement refs, shallow review history, ambiguous
+or abbreviated baselines and an empty commit range. Require exactly one
+best common ancestor. Picking one of several would silently decide which
+edits a reviewer must see. Recheck both endpoints after gathering the
+commit ids and messages, complete net patch and tracked paths. Include
+deletions, binary patches and both sides of moves. A gitlink identifies
+only a pointer, with no claim about the other repository's content.
+Reject paths that cannot survive the evidence format.
+
+Use the observations of `design@methodology@review-axes` for the
+responsibilities. Every assignment needs the pinned head and the scope
+it judges. Keep cold readers away from discussion, prior findings and
+the answer the author intended. Supply the actual standard and task,
+without a narrative claiming what the tree contains. Transcript readers
+need the public exchange to check lost work, fidelity of facts and rulings,
+and actions the owner was due to hear about. A conversation start must be
+confirmed independently of a provider session id.
+
+**Relies on:**
+
+- `design@methodology@review-axes`
+
+### Audit an existing surface independently of a diff `##audit-scope`
+
+Select one full axis on a committed tree. Inventory the corpus, then
+identify exclusions individually with reasons. An audit needs no branch
+changes. A review of the same head cannot stand in for one. Keep the
+record groupings, shared calibration, independent verifiers and cross-check
+of `design@agent-skills@audit-method`. The workflow audit instead applies
+complementary lenses to the complete corpus. Preserve adversarial checks,
+independent clustering and review of repairs. Keep the prerequisites of
+each assignment explicit so a missing, blocked or superseded assessment
+cannot disappear into a summary.
+
+A pass ends at main-session judgement. A worker cannot settle its own
+findings. Review the committed application separately, including removed
+tripwires. An application check alone gives no new full-corpus assessment.
+
+**Relies on:**
+
+- `design@agent-skills@audit-method`

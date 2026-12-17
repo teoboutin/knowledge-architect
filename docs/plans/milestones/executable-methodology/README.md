@@ -127,7 +127,7 @@ use and update callers together. Convert each planned path as its file appears.
 `path@agents@src/lib.rs`            WorkerRequest, WorkerSession, WorkerResponse, Backend
 `path@orchestration@src/lib.rs`     Action, Event, Transition, Operation
 `path@orchestration@src/ground.rs`  SearchState, SearchEvent
-`planned@orchestration@src/review.rs`  ReviewScope, ReviewResult
+`path@orchestration@src/review.rs`  ReviewScope, ReviewResult
 `planned@knowledge-architect@crates/exploration/src/lib.rs`       KnowledgeSelection
 `path@claude@src/lib.rs`    Claude adapter
 `path@codex@src/lib.rs`     Codex adapter

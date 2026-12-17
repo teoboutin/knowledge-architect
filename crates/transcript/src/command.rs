@@ -15,8 +15,10 @@ use crate::output::outln;
 use crate::reader::claude::{project_files, transcript_dir, Corpus};
 use crate::reader::{Entry, Label, Session, ToolEvent};
 mod history;
+mod review;
 use crate::redact::Redaction;
 use history::History;
+pub use review::{review_evidence, ReviewEvidence, ReviewSource};
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
 pub const ROLES: [&str; 12] = [

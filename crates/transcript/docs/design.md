@@ -9,8 +9,8 @@ How transcript is built, and why.
 `klarch transcript` reads the transcripts the agent harness writes on disk, for the transcript
 reviewer, the assembly of a plan document and any survey of past sessions. It is a variant of
 `cli`'s command enum, so every binary that flattens it offers the command, per
-`design@cli@the-commands-are-a-library-module`. Its function takes the project's root, and is this
-crate's public interface, per `design@knowledge-architect@transcript-crate`.
+`design@cli@the-commands-are-a-library-module`. Its function takes the project's root, and shares its readers
+with the nonprinting review operation, per `design@knowledge-architect@transcript-crate`.
 
 Keep harness-specific discovery, chain construction and attribution
 behind the reader. Each session supplies ordered entries with source
@@ -434,6 +434,38 @@ characters replaced by `-`", truncated at 200 characters with an undocumented ha
 `CLAUDE_CODE_PROJECT_DIR_NAME`, on the same page of its documentation: the nearest rival, recomputing
 that name from the root, reproduces an internal rule and misses a worktree's sessions, which sit in
 another directory.
+
+### Confirm each review range before extracting it `##review-evidence`
+
+Review begins with an explicit list of contributing sessions, including any
+relevant continuations. Capture both providers once under
+`design@transcript@session-snapshot`. Use the complete listed handle from
+`design@transcript@one-handle-per-session`. The command's prefix lookup
+can identify a different session after the original disappears. Confirm
+opening words against an owner-typed message. A quoted or automated prompt
+cannot supply the anchor.
+
+An explicit start names a kept line and requires the opening to match
+the latest typed owner message at or before it. Otherwise require a
+unique opening in the range. Require an exact final line when supplied.
+A new message can repeat the opening after extraction, so limit the
+search for the marker to the pinned end. Each request can fail on its own.
+Never treat an unavailable session as an empty successful extraction.
+
+Preserve labels, source lines and full available text. Signal cuts,
+reader limitations and unmatched tool events. Keep file and discovery
+notices distinct from the rows used to compare a pinned range, since
+later writes can change the notices. Separate tool events from the
+serialized messages for `design@agent-skills@transcript-reviewer-agent`.
+A result can contain credentials. Apply configured redaction to text and
+keep the actions in scratch even after redaction. Matching a call with a
+result supplies evidence for judgement, never proof of disclosure.
+
+**Relies on:**
+
+- `design@transcript@session-snapshot`
+- `design@transcript@one-handle-per-session`
+- `design@agent-skills@transcript-reviewer-agent`
 
 ## The redaction
 

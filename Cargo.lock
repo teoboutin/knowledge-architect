@@ -539,6 +539,7 @@ dependencies = [
  "gethostname",
  "knowledge-architect-git",
  "regex",
+ "serde",
  "serde_json",
  "tempfile",
  "toml",
