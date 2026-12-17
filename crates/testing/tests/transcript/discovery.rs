@@ -1,0 +1,464 @@
+use super::*;
+
+/// A session opens where the `sessionId` changes and at a root that is no compaction; a compaction
+/// and a resumed process stay inside their session.
+#[test]
+fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
+    let (stdout, stderr, code) = transcript("split", "split-list", &["list"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 3, "{stdout}");
+    assert!(
+        rows[0].starts_with("aaaaaaaa ") && rows[0].contains("compactions 1"),
+        "{stdout}"
+    );
+    assert!(rows[1].starts_with("bbbbbbbb "), "{stdout}");
+    assert!(
+        rows[2].starts_with("bbbbbbbb#2 ") && rows[2].contains("feature"),
+        "{stdout}"
+    );
+
+    let (stdout, _, code) = transcript("split", "split-show", &["show", "aaaaaaaa"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(stdout.contains("first question"), "{stdout}");
+    assert!(stdout.contains("injected compact-boundary"), "{stdout}");
+    assert!(stdout.contains("injected compact-summary"), "{stdout}");
+    assert!(stdout.contains("after the resume"), "{stdout}");
+    assert!(!stdout.contains("another id"), "{stdout}");
+
+    let (stdout, _, code) = transcript("split", "split-branch", &["list", "--branch", "feature"]);
+    assert_eq!(code, 0, "{stdout}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 1, "{stdout}");
+    assert!(rows[0].starts_with("bbbbbbbb#2 "), "{stdout}");
+}
+
+/// The claim: `list --branch` and `search --branch` keep a session that moved into the branch's
+/// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness
+/// can write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
+/// whose directory name extends this one's, per
+/// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+/// A removed path from either layout still identifies a candidate. Failed discovery
+/// returns an error before a partial list or search result can reach the caller.
+/// Mutation caught by requiring both a branch label and a matching worktree.
+#[test]
+fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktree() {
+    let (sandbox, config) = transcript_case("worktree", "worktree-branch");
+    let run = |args: &[&str]| {
+        let mut all = vec!["transcript"];
+        all.extend_from_slice(args);
+        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
+    };
+
+    let assert_matches = || {
+        let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
+        assert_eq!(code, 0, "{stdout}{stderr}");
+        let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+        assert_eq!(rows.len(), 1, "{stdout}");
+        assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
+
+        let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
+        assert_eq!(code, 0, "{stdout}{stderr}");
+        assert!(stdout.contains("the work of feat/x"), "{stdout}");
+        assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
+    };
+    assert_matches();
+
+    // Replay the same sessions after the path switch, without creating either directory.
+    let project = config.join("projects/-proj");
+    for file in std::fs::read_dir(project).unwrap() {
+        let path = file.unwrap().path();
+        let body = std::fs::read_to_string(&path).unwrap();
+        assert!(body.contains("/.git/klarch/features/"));
+        std::fs::write(
+            path,
+            body.replace(
+                "/.git/klarch/features/",
+                "/.knowledge-architect/worktrees/features/",
+            ),
+        )
+        .unwrap();
+    }
+    assert_matches();
+
+    // The harness can write HEAD as the branch even though no feature can be named HEAD.
+    let (stdout, stderr, code) = run(&["list", "--branch", "HEAD"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert_eq!(stdout.lines().filter(|l| !l.starts_with('#')).count(), 2);
+
+    let index = sandbox.path(".git/index");
+    for args in [
+        &["transcript", "list", "--branch", "feat/x"][..],
+        &["transcript", "search", "--branch", "feat/x", "the work of"][..],
+    ] {
+        let (stdout, stderr, code) = run_with_env(
+            &sandbox.dir,
+            args,
+            &[("CLAUDE_CONFIG_DIR", &config), ("GIT_INDEX_FILE", &index)],
+        );
+        assert_eq!(code, 2, "{stdout}{stderr}");
+        assert!(stderr.contains("GIT_INDEX_FILE"), "{stderr}");
+        assert!(stdout.is_empty(), "{stdout}");
+    }
+}
+
+/// A cleared session is listed apart, found by its first owner message, and its `/clear` is the
+/// owner's command, per `design@transcript@transcript-session-split`.
+#[test]
+fn transcript_a_cleared_session_is_listed_apart_and_found_by_its_first_owner_message() {
+    let (stdout, _, code) = transcript("cleared", "cleared-list", &["list"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert_eq!(
+        stdout.lines().filter(|l| !l.starts_with('#')).count(),
+        2,
+        "{stdout}"
+    );
+
+    let (stdout, _, code) = transcript(
+        "cleared",
+        "cleared-containing",
+        &["list", "--containing", "where is my transcript, after"],
+    );
+    assert_eq!(code, 0, "{stdout}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 1, "{stdout}");
+    assert!(rows[0].starts_with("dddddddd "), "{stdout}");
+
+    let (stdout, _, code) = transcript("cleared", "cleared-show", &["show", "dddddddd"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(stdout.contains("owner-command"), "{stdout}");
+    assert!(stdout.contains("\n/clear\n"), "{stdout}");
+    assert!(!stdout.contains("<command-name>"), "{stdout}");
+    assert!(stdout.contains("injected meta"), "{stdout}");
+}
+
+/// A project's sessions are its by the `cwd` of their first line, a worktree under the root
+/// included; a log with no field is placed by no text, so its lines are unlabelled and reported.
+#[test]
+fn transcript_a_project_s_sessions_are_found_by_their_cwd() {
+    let (stdout, _, code) = transcript("places", "places-list", &["list"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(
+        stdout.contains("ffffffff "),
+        "a worktree under the root:\n{stdout}"
+    );
+    assert!(stdout.contains("88888888 "), "{stdout}");
+    assert!(!stdout.contains("99999999 "), "another project:\n{stdout}");
+
+    let (stdout, _, _) = transcript("places", "places-all", &["list", "--all-projects"]);
+    assert!(stdout.contains("99999999 "), "{stdout}");
+
+    let (stdout, _, code) = transcript("places", "places-show", &["show", "88888888"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(
+        stdout.contains("unlabelled 2026-01-04 12:00]\nan owner's words"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("unlabelled 2026-01-04 12:00]\n<task-notification>"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("# unlabelled lines: 2"), "{stdout}");
+    assert!(!stdout.contains("no line carries a field"), "{stdout}");
+}
+
+/// One `sessionId` in two files gives two handles; `list` is oldest first; `--since` keeps a session
+/// that ends on the date; subagents go to the session whose call dispatched them, or to the last.
+#[test]
+fn transcript_handles_order_and_placement_hold_across_files() {
+    let (stdout, _, code) = transcript("twofiles", "two-list", &["list"]);
+    assert_eq!(code, 0, "{stdout}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    let handles: Vec<&str> = rows.iter().map(|r| r.split(' ').next().unwrap()).collect();
+    assert_eq!(
+        handles,
+        [
+            "b2000000#2",
+            "a1000000",
+            "a1000000#2",
+            "b2000000",
+            "c3000000"
+        ],
+        "{stdout}"
+    );
+    assert!(
+        rows[0].ends_with(
+            "b in its own file, with a first message long enough to be cut at eighty characte…"
+        ),
+        "{stdout}"
+    );
+    // Agent x by its call, and agent z by the call agent x made.
+    assert!(rows[1].contains("subagents 2"), "{stdout}");
+    assert!(rows[2].contains("subagents 1"), "{stdout}");
+    assert!(rows[3].contains("zeta, alpha"), "{stdout}");
+    assert!(rows[3].contains("owner 1"), "{stdout}");
+
+    let (stdout, _, code) = transcript("twofiles", "two-show2", &["show", "b2000000#2"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(stdout.contains("b in its own file"), "{stdout}");
+
+    let (stdout, _, _) = transcript("twofiles", "two-sub", &["show", "a1000000", "--subagents"]);
+    assert!(stdout.contains("brief of agent x"), "{stdout}");
+    assert!(!stdout.contains("brief of agent y"), "{stdout}");
+    let (stdout, _, _) = transcript(
+        "twofiles",
+        "two-sub2",
+        &["show", "a1000000#2", "--subagents"],
+    );
+    assert!(stdout.contains("brief of agent y"), "{stdout}");
+
+    let (stdout, _, code) = transcript("twofiles", "two-since", &["list", "--since", "2026-03-04"]);
+    assert_eq!(code, 0, "{stdout}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 2, "{stdout}");
+    assert!(rows[0].starts_with("b2000000 "), "{stdout}");
+
+    // `--containing` reads what the owner typed, not the agent's lines.
+    let code = transcript(
+        "twofiles",
+        "two-cont",
+        &["list", "--containing", "an agent line only"],
+    )
+    .2;
+    assert_eq!(code, 1);
+    // A session with no kept line prints nothing, a negative answer.
+    assert_eq!(
+        transcript("twofiles", "two-empty", &["show", "c3000000"]).2,
+        1
+    );
+}
+
+/// From a linked worktree of the project, as every reviewer runs, the project's sessions are those
+/// that ran in the main checkout, at the same path.
+#[test]
+fn transcript_a_linked_worktree_reads_the_sessions_of_its_main_checkout() {
+    let sandbox = Sandbox::new("transcript-worktree", "core");
+    sandbox.git(&["commit", "-q", "-m", "the mock"]);
+    let worktree = sandbox.path("linked");
+    sandbox.git(&["worktree", "add", "-q", "--detach", "linked"]);
+    let config = sandbox.outside("config");
+    copy_rendered(
+        &transcript_dir().join("tests/transcripts/places"),
+        &config,
+        &harness_root(&sandbox),
+    );
+    let (stdout, stderr, code) = run_with_env(
+        &worktree,
+        &["transcript", "list"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(
+        stdout.contains("88888888 "),
+        "a session of the main checkout:\n{stdout}"
+    );
+    assert!(!stdout.contains("99999999 "), "another project:\n{stdout}");
+}
+
+/// The claim: from a subdirectory, the sessions are those of the project, not of the working directory:
+/// `cli::run` hands `transcript` the project's root, per `design@transcript@transcript-directory-resolution`.
+/// Mutation checked: `Path::new(".")` handed in for `manifest.root()`.
+#[test]
+fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
+    let sandbox = Sandbox::new("transcript-subdirectory", "core");
+    let sub = sandbox.path("sub");
+    std::fs::create_dir(&sub).expect("a subdirectory");
+    let config = sandbox.outside("config");
+    copy_rendered(
+        &transcript_dir().join("tests/transcripts/places"),
+        &config,
+        &harness_root(&sandbox),
+    );
+    let (stdout, stderr, code) = run_with_env(
+        &sub,
+        &["transcript", "list"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(
+        stdout.contains("88888888 "),
+        "the project's session:\n{stdout}"
+    );
+}
+
+/// The claim: a file whose first chain line holds no `cwd` is left out of a run over one project,
+/// and the header names it as a gap; a run over every project reads it.
+#[test]
+fn transcript_a_file_with_no_cwd_is_reported_where_it_is_left_out() {
+    let (stdout, _, code) = transcript("gaps", "gaps-nocwd", &["list"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(
+        stdout.contains(&format!(
+            "# unrecognised first chain line \"no cwd\": 1, first at {}:2\n",
+            in_transcripts("-proj/7b7b7b7b-0000-0000-0000-000000000022.jsonl")
+        )),
+        "{stdout}"
+    );
+    assert!(stdout.contains("is a gap of this command"), "{stdout}");
+    assert!(!stdout.contains("7b7b7b7b "), "{stdout}");
+    let (stdout, _, _) = transcript("gaps", "gaps-nocwd-all", &["list", "--all-projects"]);
+    assert!(stdout.contains("7b7b7b7b "), "{stdout}");
+    assert!(!stdout.contains("no cwd"), "{stdout}");
+}
+
+/// The claim: two `sessionId`s sharing their first 8 characters give two handles, each of which
+/// `show` resolves; a session it cannot name is refused after the header.
+#[test]
+fn transcript_two_session_ids_sharing_a_prefix_give_two_handles() {
+    let (stdout, _, code) = transcript("gaps", "gaps-twohandles", &["list"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(stdout.contains("\n9a9a9a9a  "), "{stdout}");
+    assert!(stdout.contains("\n9a9a9a9a#2  "), "{stdout}");
+    let (stdout, _, code) = transcript("gaps", "gaps-secondhandle", &["show", "9a9a9a9a#2"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(
+        stdout.contains("a second id with the same first characters"),
+        "{stdout}"
+    );
+    let (stdout, _, code) = transcript("gaps", "gaps-unknown", &["show", "zzzzzzzz"]);
+    assert_eq!(code, 1, "{stdout}");
+    assert!(stdout.starts_with("# files read: 2;"), "{stdout}");
+    assert!(
+        stdout.contains("no session is named \"zzzzzzzz\""),
+        "{stdout}"
+    );
+}
+
+/// The claim: a file whose `cwd` reaches the project's root through a symbolic link is the
+/// project's, since both sides are canonicalised before they are compared.
+#[test]
+fn transcript_a_cwd_through_a_symlink_is_the_project_s() {
+    let sandbox = project("core");
+    let root = sandbox.dir.canonicalize().expect("the copy exists");
+    let config = sandbox.outside("config");
+    let projects = config.join("projects/-linked");
+    std::fs::create_dir_all(&projects).expect("a transcript directory");
+    let link = config.join("link");
+    link_dir(&root, &link);
+    let line = format!(
+        r#"{{"type":"user","uuid":"l1","parentUuid":null,"sessionId":"5e5e5e5e-0000-0000-0000-000000000030","timestamp":"2026-02-01T10:00:00.000Z","cwd":"{}","version":"2.1.316","message":{{"role":"user","content":"through the link"}},"origin":{{"kind":"human"}}}}"#,
+        json_path(&link)
+    );
+    std::fs::write(
+        projects.join("5e5e5e5e-0000-0000-0000-000000000030.jsonl"),
+        line + "\n",
+    )
+    .expect("a transcript");
+    let (stdout, stderr, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "list"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("5e5e5e5e "), "{stdout}");
+}
+
+/// The claim: the walk reads a `.jsonl` file of a project's directory and passes over what is none:
+/// a file beside the project directories, a file of another extension, a directory named like a
+/// transcript, and a file under `subagents/` whose name does not open with `agent-`. Mutations
+/// checked in `path@transcript@src/reader.rs`: in `top_level_files`, the `continue` over a
+/// non-directory removed, `path.is_file() &&` removed, and the test of the `jsonl` extension
+/// removed; in `collect_agent_files`, `.is_some_and(|n| n.starts_with("agent-"))` made
+/// `.is_some()`; each caught.
+#[test]
+fn transcript_the_walk_passes_over_what_is_no_transcript() {
+    let id = "a7a7a7a7-0000-0000-0000-000000000041";
+    let session = transcript_line("w1", id, "the walked session");
+    let (sandbox, config) = transcript_config(
+        "walk",
+        &[
+            (&format!("projects/-p/{id}.jsonl"), &session),
+            (
+                &format!("projects/-p/{id}/subagents/journal.jsonl"),
+                &transcript_line("w2", id, "no agent's file"),
+            ),
+            ("projects/stray", "a file beside the project directories\n"),
+            ("projects/-p/notes.txt", "not a transcript\n"),
+            ("projects/-p/dir.jsonl/inside.jsonl", &session),
+        ],
+    );
+    let (stdout, stderr, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "list", "--all-projects"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.starts_with("# files read: 1;"), "{stdout}");
+    assert!(!stdout.contains("not JSON"), "{stdout}");
+    let row = stdout
+        .lines()
+        .find(|l| l.starts_with("a7a7a7a7 "))
+        .expect("the session's row");
+    assert!(row.contains("subagents 0"), "{row}");
+}
+
+/// The claim: a subagent file whose `sessionId` no session of its parent file carries is attached
+/// to that file's last session, per `design@transcript@subagent-file-attached-to-its-dispatcher`.
+/// Mutation checked in `attach_subagents` of `path@transcript@src/reader.rs`: the fallback to the
+/// file's last session, `last.or_else(..)`, removed; caught.
+#[test]
+fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
+    let id = "f1f1f1f1-0000-0000-0000-000000000040";
+    let (sandbox, config) = transcript_config(
+        "stray-agent",
+        &[
+            (
+                &format!("projects/-p/{id}.jsonl"),
+                &transcript_line("t1", id, "the dispatching session"),
+            ),
+            (
+                &format!("projects/-p/{id}/subagents/agent-0000000a.jsonl"),
+                &transcript_line(
+                    "a1",
+                    "e0e0e0e0-0000-0000-0000-000000000042",
+                    "the brief of the stray agent",
+                ),
+            ),
+        ],
+    );
+    let (stdout, stderr, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "show", "f1f1f1f1", "--subagents"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("# subagent f1f1f1f1/0000000a"), "{stdout}");
+    assert!(stdout.contains("the brief of the stray agent"), "{stdout}");
+}
+
+/// The claim: an empty `CLAUDE_CONFIG_DIR` reads as unset, so the transcripts are those under
+/// `.claude` of `HOME`, and an empty `HOME` as unset too, so with both empty no directory is
+/// looked for and the refusal names both. Mutations checked in `transcript_dir` of
+/// `path@transcript@src/reader.rs`: `Some(dir) if !dir.is_empty() =>` made `Some(dir) =>`, and
+/// `Some(home) if !home.is_empty() =>` made `Some(home) =>`; each caught.
+#[test]
+fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
+    let id = "b8b8b8b8-0000-0000-0000-000000000043";
+    let (sandbox, home) = transcript_config(
+        "home",
+        &[(
+            &format!(".claude/projects/-p/{id}.jsonl"),
+            &transcript_line("h1", id, "a session under HOME"),
+        )],
+    );
+    let (stdout, stderr, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "list"],
+        &[("CLAUDE_CONFIG_DIR", Path::new("")), ("HOME", &home)],
+    );
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("b8b8b8b8 "), "{stdout}");
+    let (stdout, stderr, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "list"],
+        &[
+            ("CLAUDE_CONFIG_DIR", Path::new("")),
+            ("HOME", Path::new("")),
+        ],
+    );
+    assert_eq!(code, 2, "{stdout}{stderr}");
+    assert!(
+        stderr.contains("neither CLAUDE_CONFIG_DIR nor HOME is set"),
+        "{stderr}"
+    );
+}
