@@ -74,6 +74,6 @@ strains `design@knowledge-architect@ci-trigger-shape`, whose premise the instanc
 
 ### What would close it
 
-A decision under `skill@knowledge-architect-design` on when a branch's pull request opens, or when
+A decision under design guidance on when a branch's pull request opens, or when
 the platforms run is read, written in `design@knowledge-architect@ci-trigger-shape`, in the heads
 it reaches and in `## Git` points 4 and 5; or a ruling that the order stays, with the reason.

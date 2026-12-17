@@ -29,7 +29,7 @@ eleven, and the batch ran again. It proposes a batch mode: a file of mutations, 
 replacement, build probe and test, printing one verdict line per mutation.
 
 Why the head reopens without the owner: its choice is a fork's choice, which reopens on a fact that
-ranks the shapes, per `skill@knowledge-architect-decision-recording@head-shape`, and the head names
+ranks the shapes, per the design entry requirements in recording guidance, and the head names
 the fact it waits for. The first real use was thaum's sweep; this loop is a second, a list of 36
 mutations each written and named by its caller, in a second project, this repository.
 
@@ -44,7 +44,7 @@ command.
 The rival: no change, the loop kept a session's own. One session met it; about thirty runs in
 another session of the same batch are reported with no loop named.
 
-Re-entry point: the design discussion under `skill@knowledge-architect-design` the reopening opens,
+Re-entry point: the design discussion the reopening opens,
 going to the owner where it ends at a fork again.
 
 ### Why it matters

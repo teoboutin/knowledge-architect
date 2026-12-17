@@ -60,7 +60,7 @@ The shapes the files propose, each with what it changes:
   catches.
 
 Re-entry point: the next rebase that stops on a generated file whose `index` refuses, or the owner's
-word, for a design discussion under `skill@knowledge-architect-design`.
+word, for a design discussion.
 
 ### Why it matters
 
@@ -71,7 +71,7 @@ regeneration at each stop recurs.
 
 ### What would close it
 
-A discussion under `skill@knowledge-architect-design` that picks a shape above, or keeps the refusal
+A design discussion that picks a shape above, or keeps the refusal
 with a stated answer to the two instances, built under the development skills with a test that
 rebases a branch over a commit that renames an entry its commits cite; and point 3 of the root
 instructions brought to the outcome.

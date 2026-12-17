@@ -64,7 +64,7 @@ re-exports of it, `Entry` and `EntryKind`, being interface at `cli`'s path. Stat
 as which code of the project asks git through the crate, and statement 2 and the part of the third
 on the workflow stay as they are.
 
-A discussion under `skill@knowledge-architect-design` argues each statement against its nearest
+A design discussion argues each statement against its nearest
 rival: for statement 1, a crate that serves the checker's library alone; for statement 2, a wrapper
 of git in each tool that needs one; and, for the part of the third on the workflow, a library whose
 interface names what the workflow generates. Each statement that stands on a fact enters `design@knowledge-architect@git-crate`

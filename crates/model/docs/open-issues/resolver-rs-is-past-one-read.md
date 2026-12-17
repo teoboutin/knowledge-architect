@@ -50,7 +50,7 @@ A review of a change to the file reads in parts a file it cannot read whole, whi
 ### What would close it
 
 A split of the module planned and committed before the next work that changes its code, as
-`skill@knowledge-architect-planning@cutting-steps-and-slices` says of a split; or that work's argued
+development guidance requires for a split; or that work's argued
 decision that no split pays, weighing the size signal against the signals against a split.
 
 ### Suspected mechanism

@@ -43,11 +43,11 @@ it. It bears on `design@check@every-commit-judged-by-the-tip-checker` and
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that weighs the argument above against
+A design discussion that weighs the argument above against
 each of the two heads: against the first, that a range not ending at the checkout, such as a
 pre-push hook's or an audit of old history, would otherwise leave a failure unreported; against the
 second, its ranking of family first. It ends with each head kept or reversed, the shape that loses
-recorded as the recording tests of `skill@knowledge-architect-decision-recording` say.
+recorded according to the tests in recording guidance.
 
 ### Re-entry point
 

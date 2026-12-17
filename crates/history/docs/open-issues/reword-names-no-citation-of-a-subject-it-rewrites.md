@@ -58,4 +58,4 @@ The plan of `history reword`, and that of `history squash-scattered` where a fol
 replaces a subject, with and without `--apply`, names each message of the range and each
 file of HEAD's tree that quotes a subject it rewrites, with a test through the binary for each command over a branch
 whose later message quotes a replaced subject; its printed line designed under
-`skill@knowledge-architect-design`.
+design guidance.

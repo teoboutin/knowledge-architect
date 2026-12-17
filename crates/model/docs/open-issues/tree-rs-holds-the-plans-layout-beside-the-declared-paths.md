@@ -52,8 +52,7 @@ asks for units with one purpose.
 ### What would close it
 
 The plans layout's code moved into a module of its own, planned and committed before the next work
-that changes the file's code, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says
-of a split, keeping each item's reach as `design@agent-skills@split-reach-rule` says; or that work's
+that changes the file's code, as development guidance requires for a split, keeping each item's reach as `design@agent-skills@split-reach-rule` says; or that work's
 argued decision that no split pays. A closure of
 `issue@model@the-plans-layout-is-read-in-three-units` that gathers the layout's reading into one
 unit outside this file closes this entry with it.

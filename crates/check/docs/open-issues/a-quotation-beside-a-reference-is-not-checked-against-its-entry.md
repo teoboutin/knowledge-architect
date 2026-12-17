@@ -39,7 +39,7 @@ The suspected shape: a lint that, for a quotation in a paragraph holding one ref
 the quoted words are a run of the cited entry's text, leaving
 `design@check@quotation-read-by-no-id-lint` standing for the lints on ids.
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design` once the census below
+Re-entry point: a design discussion once the census below
 is taken, or on the owner's word.
 
 ### Why it matters

@@ -34,5 +34,5 @@ search. A grep misses an entry whose words differ from the search's.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` for the search, then a command
+A design discussion for the search, then a command
 over the model with a test over a mock project.

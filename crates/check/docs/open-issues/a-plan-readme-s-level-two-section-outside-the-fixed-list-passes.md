@@ -40,5 +40,5 @@ breach before its review, per `goal@documentation-has-a-structure-and-a-model`.
 The check reports each level-two heading of a plan's `README.md` whose title no list of its kind
 names, its repair naming the list; with a test over a mock project whose milestone `README.md` holds
 an extra section. The finding adds a member to `design@check@plan-document-sections-by-kind`, so it
-goes through `skill@knowledge-architect-design` first, and makes the check stricter, which owes a
+goes through design guidance first, and makes the check stricter, which owes a
 changelog entry of the `check` crate.

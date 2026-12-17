@@ -97,7 +97,7 @@ A review of a change to the tests of one command reads in parts a file it cannot
 ### What would close it
 
 A split of the file by command, planned and committed before a piece of work that adds tests of a
-command to it, as `skill@knowledge-architect-planning@cutting-steps-and-slices` says of a split,
+command to it, as development guidance requires for a split,
 with the shared build and helpers in one support module; or that work's argued decision that no
 split pays.
 

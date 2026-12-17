@@ -68,7 +68,7 @@ asks of a pointer no checked form expresses.
 
 ### What would close it
 
-The re-entry point: a discussion under `skill@knowledge-architect-design`, since exempting a
+The re-entry point: a design discussion, since exempting a
 quotation adds an exception to `design@model@a-slug-elsewhere-defines-nothing`. It either extends the
 quotation's exemption to the misplaced-slug finding, rewriting that head, with a test over a mock
 project holding the two lines above, or keeps the head and states why.

@@ -41,4 +41,4 @@ again.
 A count, over this repository's merged pull requests, of those whose changes to the checker could
 make a tree that passed before fail, read from their changelog entries of the class minor or major
 in `check` and `model`, or from their diffs; then the premise kept, scoped to the case it holds, or
-the decision reopened under `skill@knowledge-architect-design`.
+the decision reopened under design guidance.

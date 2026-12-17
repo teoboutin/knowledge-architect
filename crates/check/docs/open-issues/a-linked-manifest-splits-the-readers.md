@@ -58,7 +58,7 @@ delivered on Windows; and a consequence to weigh, that the refusal becomes somet
 project is asked to do.
 
 - **What it reverses**: the half of `design@model@links-are-no-documents` that keeps a symlink as a
-  declared silence, a `skip-files` row. That reversal goes through `skill@knowledge-architect-design`
+  declared silence, a `skip-files` row. That reversal goes through design guidance
   when the work is done. A gitlink is outside the proposed fix: its `exclude` row stays.
 - **The cost to weigh there**: a project that keeps AGENTS.md or CLAUDE.md as a link to the other
   must replace it with a file to adopt the checker, against `goal@adoption-is-easy`.
@@ -88,7 +88,7 @@ recorded with the generated files of the wrong tree.
 ### What would close it
 
 On a later branch: the reversal of the declared-silence half of
-`design@model@links-are-no-documents` under `skill@knowledge-architect-design`, weighing the cost
+`design@model@links-are-no-documents` under design guidance, weighing the cost
 above; the refusal of every symbolic link built before or at the walk, the manifest's included,
 under `check`, `check --staged`, `check --fix` and `commits` alike; a test over a copy of `dirhome`
 with a linked manifest, and one with a link a `skip-files` row names, asserting that every reader

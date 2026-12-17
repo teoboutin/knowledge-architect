@@ -27,5 +27,5 @@ A design head that states what a relocation costs binds sessions as a presumptio
 
 Each of those texts, the two heads above included, read against the bound as
 `issue@check@the-cost-of-a-relocation-is-bounded-by-no-argued-head` leaves it, and rewritten where it states a
-measure or an exception the argued bound removes, under `skill@knowledge-architect-decision-recording` for a design
+measure or an exception the argued bound removes, under recording guidance for a design
 head.

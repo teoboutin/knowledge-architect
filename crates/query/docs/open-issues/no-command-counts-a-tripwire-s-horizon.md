@@ -59,7 +59,7 @@ Instances:
   of the release of 0.11.0, 2026-12-01: the session counted a tripwire's horizon in release tags
   with `git blame` of its line and `git tag --contains`.
 
-The shapes, per `skill@knowledge-architect-issue-tracking@tripwire-entry`: commits on the main
+The shapes, per the tripwire standard in guidance for issues: commits on the main
 branch that change a named path or the guarded head's text, release tags, audit reports of an axis,
 plan documents deleted at their landing, a relocation, a commit whose added lines are exactly the
 lines it removes, counting as none; a horizon in free words stays the reviewer's to count.

@@ -29,7 +29,7 @@ The facade head's title limits it to "the crates of the checker's tools", and it
 public surface read in one file, with no item public that no consumer reaches, would serve any
 library in the consumer interface. Whether `gates` and `mutate`, generic tools under
 `goal@generic-tools-and-procedures-are-shipped`, are members of the rule is a widening of the head
-that its words do not admit, so it goes to `skill@knowledge-architect-design`. A design-record auditor of slice 2 met it and dropped it as outside its axis;
+that its words do not admit, so it goes to design guidance. A design-record auditor of slice 2 met it and dropped it as outside its axis;
 the transcript review of the slice found the item with no outcome.
 
 ### Why it matters
@@ -41,6 +41,6 @@ unnamed, so a reader cannot tell whether they were weighed.
 
 ### What would close it
 
-A decision under `skill@knowledge-architect-design`: the facade head widened to every library of
+A decision under design guidance: the facade head widened to every library of
 the consumer interface, with the lint and a facade built in `gates` and `mutate`; or the two crates
 argued out of its rule in the head, with the reason.

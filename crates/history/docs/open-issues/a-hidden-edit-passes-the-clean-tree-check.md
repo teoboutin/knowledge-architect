@@ -42,5 +42,5 @@ agent to run the printed undo, a recovery the plan was meant to make needless, u
 
 The two bits read before the replay by `hidden_index_entries`, each marked path refused in the plan as
 a dirty path is, with a test that marks a file the rewrite changes and asserts the plan's exit 1;
-or a decision under `skill@knowledge-architect-design` that keeps the outcome, recorded in the
+or a decision under design guidance that keeps the outcome, recorded in the
 head on the merge replay.

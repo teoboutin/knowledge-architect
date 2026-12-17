@@ -48,7 +48,7 @@ state from the tree.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that lists the files the model
+A design discussion that lists the files the model
 requires and decides where a row naming one is refused; the refusal built, with a test over a mock
 project for each kind of file; the case of `tree` folded into it. A stricter check, so a
 Migration entry names what a project that keeps such a file out must change.

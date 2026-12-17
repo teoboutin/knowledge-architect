@@ -8,7 +8,7 @@ kind: design
 `design@git@a-rewrite-names-each-commit-whose-signature-it-dropped` states that each rewrite of
 `git` answers the old commits whose signature it dropped, and that the history crate prints them,
 but names no rival the rule defeats and no fact that defeats it. Its standing argument is therefore
-incomplete, per `skill@knowledge-architect-decision-recording@head-shape`.
+incomplete, per the design entry requirements in recording guidance.
 
 ## Details
 
@@ -16,8 +16,7 @@ incomplete, per `skill@knowledge-architect-decision-recording@head-shape`.
 
 The head was split out of `design@git@a-rewritten-commit-drops-its-signature` by step 2 of
 the slice #replay-and-gather of `milestone@plans@history-commands`, a relocation that adds no argument, as
-`skill@knowledge-architect-planning@cutting-steps-and-slices` requires of the conforming of a
-touched head. Before the split the head's argument covered the drop alone. The milestone's record,
+the planning instructions at the time required for a touched head. Before the split the head's argument covered the drop alone. The milestone's record,
 #arg-51 of `milestone@plans@history-commands`, holds the ruling that asked for the report and no argument for
 it. The design-record auditor of that slice's design audit drafted one: a drop with no word leaves
 the caller no sign of which commits lost a signature, since the new object carries no header that
@@ -38,5 +37,5 @@ its sentence moved beside the code it governs.
 
 ### Re-entry point
 
-The next pass of the design-record axis of `skill@knowledge-architect-project-audit` over `git`,
+The next pass of the design-record axis of a project audit over `git`,
 or the next design work that changes what a rewrite reports.

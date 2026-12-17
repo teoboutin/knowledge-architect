@@ -3,8 +3,7 @@
 The spec of the second slice of `milestone@plans@history-commands`. Read the milestone's
 `README.md` first: its names, its rules of "How the work is done" and its decided design bind this
 slice. Its threads and their arguments are in the milestone's
-`deliberation.md`, since the milestone document cites them, per
-`skill@knowledge-architect-planning@spec-contents`.
+`deliberation.md`, since the milestone document cites them as required by planning guidance.
 
 ## Builds
 
@@ -27,14 +26,14 @@ In this order, each step a commit or more of its own:
    apart, the refusal of a checker at another version and the runs, against the signals against a
    split.
 2. **The heads the slice touches, brought to the rules on design heads**, per
-   `skill@knowledge-architect-planning@cutting-steps-and-slices`, before the step that writes into
+   planning guidance on step boundaries, before the step that writes into
    each, every edit a relocation, a retitle or a correction a source answers, adding no argument:
    - the head of `model` on the one list of the generated files, now `design@check@one-list-of-generated-files`,
      retitled to the rule, every writer and the
      `generated` check taking the generated files from one list, and moved to
      `register@check@design`, subject "Generated files and fixes", since every reader of the list is
-     `check`'s and `model`'s `file_register_indexes` is one part it composes, per point 4 of
-     `skill@knowledge-architect-decision-recording@owning-component`;
+     `check`'s and `model`'s `file_register_indexes` is one part it composes, per the rule for choosing the owning Component in
+     recording guidance;
    - `design@git@git-floor-for-commit-trees` corrected to git 2.38, the version whose release notes,
      `RelNotes/2.38.0.adoc` lines 48 and 49, say that `cat-file --batch` learned NUL-terminated
      input, the source cited in the head; every text that states the library's floor or the
@@ -59,8 +58,8 @@ In this order, each step a commit or more of its own:
    `design@check@an-extension-reads-a-snapshot` and the one split out of
    `design@git@a-rewritten-commit-drops-its-signature`, is written with the argument its text
    holds, and an issue of kind `design` records the argument it lacks. Each head a split, a move or
-   a retitle creates is judged alone by `agent@knowledge-architect-design-record-auditor`, briefed
-   to check, before the step's commit.
+   a retitle creates is judged alone by an independent design-record auditor briefed
+   to check it, before the step's commit.
 3. **`merge_tree`, `replay` and `fold` in `git`'s module of the rewrites, `update_worktree` in its
    module of the worktree operations, and `version` and `worktree_clean` in its module of the
    questions about a repository**, each by its domain, per `design@git@operations-in-modules-by-domain`
@@ -108,8 +107,8 @@ In this order, each step a commit or more of its own:
      `squash-scattered`, with `--fixups`, per `thread@history-commands@fold-shape`, their command
      lines as "The command lines" below states them.
 7. **The installed text for the fold and the rebase**, per
-   `thread@history-commands@installed-text-names-history`: `primer@branch-commits` in
-   `path@agent-skills@content/PRIMER.md`, and this root's `instructions@git-workflow` point 2, its
+   `thread@history-commands@installed-text-names-history`: the primer's branch commit rule in
+   `path@agent-skills@content/PRIMER.md`, and point 2 of this project's Git instructions, its
    fold procedure, and point 3, whose rebase onto a moved main names the command and whose procedure
    for a conflict in a generated file stays for a hand rebase; the project-audit skill's two
    sentences that fold the repairs into the pass's commit, and the design skill's sentence that
@@ -128,7 +127,7 @@ In this order, each step a commit or more of its own:
    floor of each function that needs more than git itself, each state 2.38 for the checker and the
    2.40 of the merge replay in the same step, as does every other text a search of "2.36" over the
    tree but the plans directory returns. Each is written under
-   `skill@knowledge-architect-agent-configuration`, the installed source edited as
+   configuration guidance, the installed source edited as
    `path@agent-skills@CLAUDE.md` says under "Editing an installed skill or agent"; then
    `cargo klarch install-agent-skills`.
 8. **The harvest**, per the row below.
@@ -261,12 +260,12 @@ in the reference, never copied; a mock project whose commits each regenerate an 
   Each of the two files is past one Read, the size signal slice 2's step 1 weighs, with the
   measurement of each. A Read with no range takes the measurement again. Slice 2 splits
   the part of the two files the hook writes into, as its step 1 says.
-- **The history tasks today**: this repository's root `CLAUDE.md`, `instructions@git-workflow`
+- **The history tasks today**: this repository's root `CLAUDE.md`, Git instructions
   point 2, runs the reword by `cargo klarch history reword`, admitted while uncommitted changes
   exist, and the fold by `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`,
   with hand checks, and bars every other history operation while uncommitted changes exist. The
   installed text asks for a history edit in these sentences of `path@agent-skills@content/`:
-  - the primer, `primer@branch-commits`: a repair folded "by a history edit with no uncommitted
+  - the primer's rule for branch commits: a repair folded "by a history edit with no uncommitted
     work in the tree";
   - the project-audit skill, `path@agent-skills@content/skills/project-audit/SKILL.md`, twice: the
     session "folds the repairs into the pass's commit, with no uncommitted work in the tree";
@@ -480,13 +479,13 @@ From `thread@history-commands@gather-placement-and-message`, D7. Conditions:
 
 From `thread@history-commands@installed-text-names-history`. Conditions:
 
-- Slice 2 changes, for the fold and the rebase: `primer@branch-commits`, "by a history edit with no
+- Slice 2 changes, for the fold and the rebase: the primer's branch commit rule, "by a history edit with no
   uncommitted work in the tree"; the project-audit skill's two sentences that fold the repairs into
   the pass's commit, and the design skill's sentence that rebases a work's branch onto a plan
   document's, each judged there; this root's point 2 fold procedure, and the rebase of point 3,
   whose procedure for a conflict in a generated file stays for a hand rebase; and the setup skill's
   ask of git, raised to 2.40, with its Migration entry.
-- No new skill; each text is written under `skill@knowledge-architect-agent-configuration` when it
+- No new skill; each text is written under configuration guidance when it
   lands, edited in its source as `path@agent-skills@CLAUDE.md` says under "Editing an installed
   skill or agent", and the installed text names the command as `{{command}} history <subcommand>`.
 - The changed sentences, over a new branch-work skill. Defeating fact: that skill does not exist
@@ -530,7 +529,7 @@ milestone's `README.md`, since its premortem cites them.
 
 ## Harvest
 
-At the slice's landing, under `skill@knowledge-architect-decision-recording`:
+At landing, apply recording guidance to the following decisions.
 
 | what | thread | home | mapping |
 | --- | --- | --- | --- |

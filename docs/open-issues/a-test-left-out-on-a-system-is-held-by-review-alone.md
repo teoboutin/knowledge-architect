@@ -40,7 +40,7 @@ shipped, which `design@knowledge-architect@platform-skips` exists to prevent and
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that reopens
+A design discussion that reopens
 `design@knowledge-architect@platform-skips` on the response the tripwire named: a check, such as a
 gate or a test, that lists each mark leaving a test out on a system with the kind it claims, in
 place of the review alone; or an argument that the review suffices, recorded in the head.

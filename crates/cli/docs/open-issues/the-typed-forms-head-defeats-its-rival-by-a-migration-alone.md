@@ -42,6 +42,6 @@ that cost on an argument `design@knowledge-architect@capability-cost-before-migr
 
 ### What would close it
 
-The question taken to `skill@knowledge-architect-design`, on the head: either the head gains a
+The question taken to design guidance, on the head: either the head gains a
 ground that names a use a consumer would lose with the rival, or the head is reversed, the rival
 built, and the change's Migration entry written in `path@cli@CHANGELOG.md`.

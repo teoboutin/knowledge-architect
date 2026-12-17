@@ -69,7 +69,7 @@ Any change keeps `design@check@fix-refusal-mixed-state`, both repairs the refusa
 correct, and takes the generated files from the one list of
 `design@check@one-list-of-generated-files`.
 
-Re-entry point: a design discussion under `skill@knowledge-architect-design` when a change next
+Re-entry point: a design discussion when a change next
 changes what `index --staged` writes, or earlier on the owner's word.
 
 ### Why it matters
@@ -81,6 +81,6 @@ session, found in one instance, against `goal@documentation-stays-consistent`.
 ### What would close it
 
 The discussion picks a shape, rewriting `design@check@index-staged-write` for shapes 2 or 3, built
-under `skill@klarch-development` with a test over a mock project in which a staged deletion leaves
+under this project's development guidance with a test over a mock project in which a staged deletion leaves
 the working-tree index current after the commit; or it rules that the next `check` is the repair,
 and this entry is deleted with that reason.

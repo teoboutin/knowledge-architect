@@ -55,6 +55,6 @@ form; this entry is that issue, and a site naming a Rust item in prose cites it.
 
 ### What would close it
 
-The re-entry point: a discussion under `skill@knowledge-architect-design` that gives a reference kind
+The re-entry point: a design discussion that gives a reference kind
 naming an item by its anchor and its path, resolved against the Rust parse `model` holds, or rules
 that none is worth its cost; then the sites converted, or left beside this entry.

@@ -55,7 +55,7 @@ operation that loses the slot's change unless the operator saves it first.
 
 ### What would close it
 
-A design argued under `skill@knowledge-architect-design` for an owner-reserved verb of
+A design discussion to settle the case for an owner-reserved verb of
 `klarch worktree` that keeps each slot's tracked change and resets the slot, then the verb built
-under `skill@knowledge-architect-development`; or the owner's word that the task is no longer taken
+under development guidance; or the owner's word that the task is no longer taken
 in, which deletes this entry.
