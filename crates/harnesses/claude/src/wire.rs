@@ -11,10 +11,29 @@ pub(super) fn decode(bytes: &[u8], id: &str) -> Result<Vec<Event>, String> {
     {
         let row: Value = serde_json::from_slice(line).map_err(|_| "invalid Claude JSON stream")?;
         let kind = row["type"].as_str().ok_or("missing Claude event type")?;
-        if result.is_some() || row["session_id"] != id {
-            return Err("foreign session or data after Claude result".into());
+        if row["session_id"] != id {
+            return Err("row of a foreign Claude session".into());
         }
-        if kind == "system" && row["subtype"] == "init" {
+        let init = kind == "system" && row["subtype"] == "init";
+        if result.is_some() {
+            // A late notice is a `system` row of the session other than an init. The result
+            // alone carries the reply and its success, and the supervisor reads the exit apart,
+            // so a notice changes nothing delivered, and refusing it discards finished work. It
+            // is dropped unreported, like the metadata before the result.
+            //
+            // Claude Code 2.1.347 wrote a `task_summary` row here when the worker had called a
+            // tool and inherited `CLAUDE_CODE_ENVIRONMENT_KIND=bridge`, as under Remote Control.
+            // Accepting that subtype alone would tie the rule to a name the provider can change.
+            // Removing that undocumented variable would leave the next notice refused.
+            //
+            // Every other type stays refused. A second result, a conversation row or an init
+            // contradicts the reply, and an unknown type does not say that it is none of them.
+            if kind != "system" || init {
+                return Err("data after Claude result".into());
+            }
+            continue;
+        }
+        if init {
             if initialized {
                 return Err("duplicate Claude init".into());
             }
