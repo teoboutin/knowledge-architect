@@ -625,7 +625,7 @@ fn made_then_failed(pool: &Pool, path: &Path, commit: &str, e: &io::Error) -> Op
     if !path.join(".git").exists() {
         return None;
     }
-    let left = match crate::unrecorded::rollback_worktree(&pool.root, path, commit) {
+    let left = match crate::unrecorded::rollback_worktree(&pool.root, path, commit, None) {
         Ok(()) => "The worktree git made there was removed.".to_string(),
         Err(r) => format!("The worktree git made there could not be removed: {r}"),
     };
@@ -665,14 +665,14 @@ fn reset_slot(
         if let Some(why) = unrecorded_work(pool, n) {
             return skip(why);
         }
-    } else if let Err(e) = crate::unrecorded::check_checkout(&path, commit) {
+    } else if let Err(e) = crate::unrecorded::check_checkout(&path, commit, None) {
         return skip(e.to_string());
     }
     if let Err(e) = detach_at(&path, commit) {
         return skip(format!("git cannot detach it at {commit}: {e}"));
     }
     // A hook can change files or the index on checkout, even in a new slot.
-    if let Err(e) = crate::unrecorded::check_checkout(&path, commit) {
+    if let Err(e) = crate::unrecorded::check_checkout(&path, commit, None) {
         return skip(e.to_string());
     }
     // Asked from the slot's top, where the directory of a project in a subdirectory may not exist

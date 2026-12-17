@@ -221,7 +221,9 @@ take makes, detached at the take's commit, holds nothing of an earlier lease, so
 without looking for earlier work. Verify the requested commit, tracked edits and hidden
 entries after adding a slot and after detaching any slot, before cleaning.
 A checkout hook can leave its own commit behind or change the files a worker
-would read even in a new slot.
+would read even in a new slot. Check the symbolic target too. Attaching
+a slot to a branch at the same commit would leave it outside the detached
+pool's inventory and could send later commits to the wrong branch.
 
 Git status and ordinary worktree removal can overlook changes to entries marked
 `assume-unchanged` or `skip-worktree`. Leave those entries and flags intact
@@ -619,7 +621,9 @@ instructions pointing to the wrong directory without a check reporting it.
 ### A run of `klarch worktree feature` that it cannot complete leaves no worktree and no branch of its own, but a branch that has moved `##a-failed-feature-run-leaves-nothing-of-its-own`
 
 Where git refuses the `git worktree add -b` of `design@worktree-pool@feature-worktree-verb`, the run
-removes the worktree's directory it created, still empty. Three failures
+removes the worktree's directory it created, still empty. If checkout finishes with an unexpected branch, commit, hidden entry or
+tracked change, keep the checkout for investigation. Verify the symbolic
+target even when both branches reach the requested commit. Three other failures
 come after git made the worktree and the branch: git failing after its checkout, as a failing
 `post-checkout` hook makes it, measured with git 2.53.0 and taken again by the test
 `a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch` of
