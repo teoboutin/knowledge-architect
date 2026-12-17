@@ -2,7 +2,7 @@
 
 Apply even to a Rust edit inside another task. Read the owning Component's
 design, issues and tripwires. Follow the diagnostic listings, Git procedure and
-mechanical checks in `path@knowledge-architect@.knowledge-architect/guide.md`. A green Rust gate alone
+mechanical checks in `path@agent-config@guide.md`. A green Rust gate alone
 cannot validate CI, instructions or agent configuration.
 
 When a checker change could reject earlier commits, prepare the tree first.

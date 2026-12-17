@@ -36,7 +36,7 @@ and once the branch is merged nothing that the work leaves will ever hold them. 
 - `--older-than` never selects it, whatever its age;
 - `--drop` names it and the run is refused, exit 1.
 
-Neither `instructions@git-workflow` nor the installed review skill names `backups`, so a session
+Neither `path@agent-config@guide.md` nor the installed review guidance names `backups`, so a session
 that follows them never runs it; each reword the procedure asks for adds one backup ref.
 
 Not established: how many backup refs a clone gathers over a year of work, and whether their number
@@ -62,6 +62,6 @@ One of:
   every commit of which past the merge base has its change on the main branch, read by `git
   patch-id` or `git cherry`, and with which evidence in its plan; or that it may not, recorded as a
   design not kept in `register@history@rejected`;
-- or a procedure, in the installed text or in this repository's `instructions@git-workflow`, that
+- or a procedure, in the installed text or in this repository's `path@agent-config@guide.md`, that
   says who removes such backup refs and when, decided under
   configuration guidance.

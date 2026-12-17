@@ -6,7 +6,7 @@
 
 The walked set is git's listing from the manifest's directory, `git ls-files --cached --others
 --exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
-generated files, per `design@model@every-declared-path-is-checkable`, the installed agent files and
+generated files, per `design@model@every-declared-path-is-checkable`, historical installed agent files and
 the frozen files of a harvested slice removed by construction, the last per
 `design@model@a-harvested-slice-is-frozen`. Of what remains, the walk keeps the files whose suffix
 the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the tool refuses, per
@@ -30,7 +30,7 @@ read a snapshot instead, from git objects alone, per `design@check@staged-tree-s
 
 ### Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `##every-declared-path-is-checkable`
 
-No generated path is declared by a `[walk]` row: `target` and `path@agent-config@worktrees/` are
+No generated path is declared by a `[walk]` row: `target` and /.knowledge-architect/worktrees/ are
 covered by the ignore rules, which the walk of `design@model@git-supplies-the-walk` reads, so no row
 names them. A path reference whose target the ignore rules cover is exempt from assertion the same
 way, per `design@model@ignored-targets-are-not-asserted`.
@@ -77,14 +77,13 @@ where the manifest sits rather than on the tree.
 
 - `design@model@git-supplies-the-walk`
 
-### A glob of `[walk.citation-free]` at the level `all` is matched against the walked files, and one at the level `entries` against those and the installed copies `##citation-free-globs`
+### A glob of `[walk.citation-free]` at the level `all` is matched against the walked files, and one at the level `entries` also against historical installed copies `##citation-free-globs`
 
 The table holds two lists of globs, `all` and `entries`; what a file at each level may hold, and
 the findings on what it holds, are `design@check@citation-free-paths`, the rules a glob is
 written in are `design@model@citation-free-glob-dialect`, and the spellings a glob refuses are
 `design@model@citation-free-glob-spelling`. A glob of `all` is matched against the
-files the walk reads, and against no installed copy: the shipped text cites the shipped skills,
-agents and primer on purpose, per `design@agent-skills@shipped-text-cites-no-entry`, so a copy at
+files the walk reads. In historical trees guidances can cite one another, so a copy at
 that level would hold findings that no edit of the project's own text removes. A glob of `entries`
 is matched against the walked files and against the installed markdown copies git lists, which the
 walk leaves out, per `design@check@installed-files-outside-the-walk`, since the level `entries`
@@ -96,7 +95,6 @@ neither set, so no glob matches it: its findings are its sources'. The resolved 
 
 **Relies on:**
 
-- `design@agent-skills@shipped-text-cites-no-entry`
 - `design@check@installed-copies-read-at-the-level-entries`
 
 ### A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `##citation-free-glob-matches-nothing`
@@ -112,11 +110,8 @@ Each finding is phase 2's, since `Manifest::parse` reads no file, and the tree's
 the walked paths and the installed copies.
 
 A copy is matched whether or not the checker can read it, since a glob that names a copy is no glob
-that matches nothing: a finding at the glob would send the writer to delete a correct glob. Under
-`check` and `check --staged`, the comparison of its bytes,
-`design@check@installed-files-compared-by-bytes`, reports a copy the checker cannot read, with the
-repair that reaches it; `commits` compares no installed file, per
-`design@check@only-check-compares-installed-files`, so under it such a copy is reported by nothing.
+that matches nothing: a finding at the glob would send the writer to delete a correct glob. Historical copies get no comparison with current templates, per
+`design@check@only-check-compares-installed-files`.
 The rival, a glob that matches nothing passing in silence, is the dead row that
 `design@model@every-declared-path-is-checkable` refuses for every declared path.
 

@@ -2,18 +2,13 @@
 
 ## 3. Versions and releases
 
-### Every crate carries one version, and so does the installed text `##version-lockstep`
+### Every crate carries one version, including the guidance `##version-lockstep`
 
-`[workspace.package] version` is the version of every crate. The skills a checker installs are the
-skills of that exact version, and `check` pins the agent-skills crate at it exactly. A project
-therefore never runs a checker whose installed skills describe another version's commands, since a
-binary of another version than its manifest pins refuses to run, per
-`design@check@installed-binary-version-check`, which
-is what lets a project pin one version and move when it chooses, per
-`goal@every-target-project-can-adopt-it`. The gates library and the mutation library are in
-the same lockstep: the setup skill that recommends the first and asks the second, which runs the
-hand mutation, is the same version's, so a project pins
-one version for all of it.
+`[workspace.package] version` is the version of every crate. The executable carries its
+own guidance and checks the manifest pin, per `design@check@installed-binary-version-check`.
+This lets each project choose when to adopt changed commands and their instructions
+together under `goal@every-target-project-can-adopt-it`. The gates and mutation libraries
+follow the same version so the setup instructions can name one pin for all three.
 
 **No project knowledge-architect builds for depends on a crate of this workspace without pinning
 the checker.** knowledge-architect asks every target project to use the checker, per
@@ -23,11 +18,10 @@ reported no target project, known or planned, that depends on a
 crate published today without the checker. One package of a project, such as a tool of its own, may
 still depend on one crate alone, as `design@knowledge-architect@changelog-per-published-crate` says.
 A target project's maintenance crate pins the checker, the gates library and the mutation library
-together, per `design@agent-skills@xtask-pins-checker`, and moves them in one change, per
-`skill@knowledge-architect-setup@moving-the-pin`, so a version with identical code costs it no step
+together and moves them in one change under setup guidance, so a version with identical code costs it no step
 beyond the edit of a number it makes anyway. **A change of the scope goal under which
-knowledge-architect serves consumers of a crate who need not pin the checker, as the planned agent
-bundler crate may, reopens this head**: the owner reported that crate as having consumers apart from
+knowledge-architect serves consumers of a crate who need not pin the checker, as a separate agent
+bundler might, reopens this head**: the owner reported that crate as having consumers apart from
 the usual target project, often the same projects but not necessarily. For such consumers, a
 version with identical code is one they see with nothing in it for them. The scope goal's
 admission of a use outside a target project leaves this head standing: that use is of the `klarch`
@@ -45,7 +39,7 @@ The costs accepted:
   not change, which is contrary to good practice toward a shared registry: a registry where every
   publisher did so would hold mostly versions with nothing new. This cost grows as the crates
   stabilize; `grep -n '^## ' crates/*/CHANGELOG.md` takes it again over every version.
-  `skill@klarch-release` shows, at each release, the crates with no section for the version being
+  `path@agent-config@release.md` shows, at each release, the crates with no section for the version being
   released; growth of that list is the evidence that reopens this head.
 
 The nearest rival keeps the lockstep for every crate but the gates library and the mutation library,
@@ -67,7 +61,6 @@ patch, `rejected@knowledge-architect@sparse-version-line`.
 **Relies on:**
 
 - `design@check@installed-binary-version-check`
-- `design@agent-skills@xtask-pins-checker`
 
 ### A version's bump is the class of what it changes in a consuming project `##versioning-policy`
 
@@ -75,7 +68,7 @@ The table classes what the consumer interface does in a consuming project, as
 `design@knowledge-architect@this-repository-s-consumer-interface` lists it: the checks the checker
 runs over its tree, its commands, with the printed forms
 `design@knowledge-architect@printed-output-internal-unless-named` names, its manifest, the library
-API of the crates of the consumer interface and the installed skills. A check, a command or an
+API of the crates of the consumer interface and the delivered instructions. A check, a command or an
 addition in the table is one of those. A change internal to this repository, such as a test, a gate
 or a subcommand of tools/xtask, is outside the table, and so is a change to an internal crate's API
 that no consumer meets, and a file a crate ships for reading alone, such as its changelog: each is
@@ -84,7 +77,7 @@ paragraph says.
 
 | bump | when |
 | --- | --- |
-| patch | skill changes; a check becomes looser; code changes that change no check and no command |
+| patch | guidance changes; a check becomes looser; code changes that change no check and no command |
 | minor | a check becomes stricter, or a check is added, even when a project must change its content to pass it; additions that change nothing existing; command and manifest changes that only add |
 | major | a command change that breaks existing usage; a change to the documents and homes a project must carry; a manifest that was valid and stops being accepted; a breaking change to the library API of the consumer interface |
 
@@ -98,8 +91,7 @@ The bullets below refine the table.
 - **A looser check is a patch.** A check that reports less fails no tree that passed, so it gives
   rise to no failure in a project that moves to the version. The one consumer it can fail is a
   test that pins findings of `check`'s own checks, which the section "Testing an extension" of
-  `testing`'s crate documentation advises against. Every project pins the checker exactly, per
-  `design@agent-skills@exact-pin`, so that consumer meets the change only at an explicit pin move,
+  `testing`'s crate documentation advises against. Every project pins the checker exactly at setup, so that consumer meets the change only at an explicit pin move,
   and the Migration entry of `design@knowledge-architect@changelog-entries` names the change for
   it.
 - **The library API is a surface of its own**: the library at `knowledge_architect::…`, an
@@ -111,33 +103,27 @@ The bullets below refine the table.
   a key is major, unless the old spelling stays accepted with a deprecation finding.
 - **Size does not make a major.** A major that sometimes means "breaking" and sometimes means
   "large" stops being read as "breaking".
-- **A patch can bring a finding**, per `design@knowledge-architect@skill-change-is-a-patch`.
+- **A patch can change instructions**, per `design@knowledge-architect@skill-change-is-a-patch`.
 - Which change gets an entry in a crate's changelog, and with which category and which class, is
   `design@knowledge-architect@changelog-entries`, and in which crate,
   `design@knowledge-architect@entry-owning-component`.
 
 Which number of the version each class moves under 0.x is
 `design@knowledge-architect@zero-x-minor-takes-the-second-number`. A release that changes only
-skill text publishes every published crate with identical code. A project can therefore tell from
+guidance publishes every published crate with identical code. A project can therefore tell from
 the version alone whether moving to it may make a check stricter, refuse its layout or its
 manifest, or break its extension's build. The Migration entries of every version crossed, a
 patch's included, say what else it must change, per `goal@every-target-project-can-adopt-it`.
 
 **Relies on:**
 
-- `design@agent-skills@exact-pin`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 
-### A skill change is a patch, though it can bring a finding `##skill-change-is-a-patch`
+### A guidance change alone is a patch `##skill-change-is-a-patch`
 
-A skill change is a patch, and after it a project's installed files differ from the new text until
-it runs the install. A project meets this only when it moves its pin, since every project pins the
-checker exactly, per `design@agent-skills@exact-pin`. A skill change as a patch
-over a minor, which no goal ranks: the owner's ranking.
-
-**Relies on:**
-
-- `design@agent-skills@exact-pin`
+The owner ranked a wording change as a patch even when consumers had to refresh installed
+copies. The exact pin still gives consumers control of when they meet it. A new check or
+change to a command takes its own class under `design@knowledge-architect@versioning-policy`.
 
 ### Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `##zero-x-minor-takes-the-second-number`
 
@@ -150,8 +136,7 @@ version number, 0.MINOR; the class still keeps a library break out of a patch.
 
 The nearest rival gives a minor change the third number, which the Cargo book admits: releases
 under "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor release", as the
-grounding file quotes it. Every project pins the checker exactly, per
-`design@agent-skills@exact-pin`, so under either numbering a version of the checker reaches a
+grounding file quotes it. Every project pins the checker exactly at setup, so under either numbering a version of the checker reaches a
 project only when the project chooses to move its pin. Each numbering gives two classes one
 number: this one a minor and a major change, as above, and the rival a patch and a minor change.
 The second number over the third: the session ranked a minor change told apart from a patch above
@@ -162,7 +147,6 @@ Whether to take the book's reading is `issue@knowledge-architect@a-minor-change-
 **Relies on:**
 
 - `design@knowledge-architect@versioning-policy`
-- `design@agent-skills@exact-pin`
 
 ### The changelog records what a consumer must plan for: one entry per change of the consumer interface that passes a test `##changelog-entries`
 
@@ -173,28 +157,20 @@ consumer meets tells a consumer nothing to plan for; and it exists when the chan
 three tests, and its category names that test:
 
 - **Migration**: one entry per thing a consumer must change in its own files, saying what.
-  Running the install of the agent skills again is never an entry; a change the consumer must make
-  to its own files because of the new skills is one. An entry that adds a required document or
+  A required edit to a project’s own files is one. An entry that adds a required document or
   home says it holds for every project the consumer's tests build, mock projects included: a
   consumer whose extension tests the checker over its own fixture projects otherwise meets the
   change as failing tests. A check made looser is an entry, a patch, naming the check that
   reports less: a consumer whose tests pin findings of `check`'s own checks must change them.
-  An entry for a change of the rules a project's recorded content must meet names the section that
-  brings that content to them by its title, verbatim: an audit axis's section of
-  `skill@knowledge-architect-project-audit`, or the review of the whole goal set,
-  `skill@knowledge-architect-goal-setting@whole-set-review`, except a change under which every
-  record that met the old rules still meets the new ones, and a change to the default criteria of a
-  Component, per `design@agent-skills@audit-triggers`. It cites none, since a changelog holds
-  no reference, per `design@knowledge-architect@changelogs-hold-no-citation`, and the move of the pin
-  lists each entry that names such a section and opens an issue that holds the audit until the
-  owner schedules it. Why the title is verbatim, and why
-  neither a category nor a field of its own carries the trigger, is
-  `design@agent-skills@audit-triggers`.
+  When a new rule can invalidate existing records, name the affected audit axis or
+  whole-set goal review in the migration entry. This lets a project schedule the review
+  when moving its pin. Default Component criteria apply prospectively. Write the name
+  in words per `design@knowledge-architect@changelogs-hold-no-citation`.
   A change to where a consumer finds the entries it must act on is an entry, in the changelogs
   that `design@knowledge-architect@entry-owning-component` names for it.
 - **New features**: something a consumer can start using, in one line; the documentation carries
   the detail.
-- **Workflow**: a change to the installed skills that a person watching agent sessions would
+- **Workflow**: a change to the delivered instructions that a person watching agent sessions would
   observe: a new or removed action, file, commit, pull-request shape, or question put to the owner.
   A rewording or a clarification is not one. The crate whose changelog takes it is
   `design@knowledge-architect@entry-owning-component`'s.
@@ -209,7 +185,7 @@ patch**: every minor or major change passes the migration or the new-feature tes
 release's bump is the highest class among its entries, a patch at least, and a review of the
 release can tell a missing entry from a change that owes none. An entry describes the release's net
 effect: a change reversed before the release has none, and a change to something added since the
-last release, a skill, a section, a check or a command, edits the entry that announces that addition
+last release, an activity, a section, a check or a command, edits the entry that announces that addition
 and writes none of its own.
 
 **Relies on:**
@@ -237,11 +213,10 @@ crates is an entry in each of them, since a reader of one crate's package by han
 crate's changelog alone, per `design@knowledge-architect@changelog-per-published-crate`, and the pin
 move reads the changelogs of the crates in the project's graph alone, per
 `design@query@changelog-selects-by-repository`. A change to where a consumer finds the entries it
-must act on is met through the changelog or changelogs that the consumer's installed text reads,
-since a consumer whose installed text predates the change reads those alone, so its entry is written
-there. A change of the installed text goes to `agent-skills`, though that crate's library is
-internal, per `design@agent-skills@installed-text-is-the-crate-s-consumer-interface`: the installed
-skills are the text the crate agent-skills ships, so `[changelog.category-components]` in
+must act on is met through the changelog or changelogs that the consumer's shared guidance reads,
+since a consumer whose shared guidance predates the change reads those alone, so its entry is written
+there. Changes of delivered guidance go to `methodology`, whose library is internal
+but whose guidance agents act on. Thus `[changelog.category-components]` in
 knowledge-architect.toml admits the Workflow category in that crate's changelog alone.
 
 The nearest rival places an entry in the crate whose code the change lands in. It is simpler for
@@ -282,7 +257,7 @@ shaped as a reference, per `design@knowledge-architect@changelogs-hold-no-citati
 
 A finding of the bump check, `design@check@changelog-bump-check`, on a released section has no
 repair this head admits, since a version and the classes of its entries are content: it is a
-question on this head or on that check, for `skill@knowledge-architect-design`.
+question on this head or on that check, for design guidance.
 
 **Relies on:**
 
@@ -310,11 +285,7 @@ content is fixed at its release, per
 is never replaced, so a citation in it of an entry later renamed or removed stays stale there, and
 the repository's copy follows the rename only by a rewrite of the span, which that head admits as
 structure. A span written in words asks for no such rewrite, since no check resolves it. So no text
-of a changelog owes a reference, per `design@agent-skills@a-reference-claims-a-revisit`. The rival
-level `entries`, under which a changelog could cite the installed text as the installed copies do,
-loses on both facts: its citations resolve nowhere a consumer reads them, and the installed text
-changes from release to release, so each rename of what a released section cites fails the check
-until that released section is rewritten, while the published copies keep the stale span. Every
+of a changelog owes a reference. Every
 check reading the changelog and resolving its spans is
 `rejected@knowledge-architect@changelog-read-by-every-check`.
 
@@ -327,7 +298,6 @@ changelogs; the release's review reads each entry, per
 
 - `design@check@citation-free-paths`
 - `design@knowledge-architect@changelog-section-fixed-at-release`
-- `design@agent-skills@a-reference-claims-a-revisit`
 - `design@model@assembled-file-not-overwritten`
 
 ### The branch that makes a change writes its changelog entries `##the-branch-writes-its-changelog-entries`
@@ -352,7 +322,7 @@ range, and no other axis reads an entry's claims about the checker's behaviour.
 
 ### A project moving its pin reads the changelogs of its dependencies in the sources cargo fetched, through `klarch changelog` `##changelog-the-pin-reads`
 
-The pin move, `skill@knowledge-architect-setup@moving-the-pin`, fetches the new version, then runs
+The pin move, setup guidance, fetches the new version, then runs
 `cargo klarch changelog knowledge-architect --from <old pin>`, which reads the CHANGELOG.md of every
 crate of the checker's project the consumer depends on, in the registry sources cargo unpacked, and
 prints their entries for the versions crossed in the assembled layout, each version's Migration
@@ -423,7 +393,7 @@ review and CI have judged exactly what it publishes. The cost: main states the n
 merge until the publish, and a declined approval or a failed publish leaves that statement false
 until a repair lands. A new crate's placeholder holds none of the project's code, and its moment is
 `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`. The procedure is
-`skill@klarch-release`.
+`path@agent-config@release.md`.
 
 **Relies on:**
 
@@ -442,7 +412,7 @@ that is published: the rebase merge of `design@knowledge-architect@rebase-merge-
 SHAs, so no pull request's run checked the commit main holds. A test of
 `path@xtask@tests/workflows.rs` compares the workflow whole.
 
-The nearest rival, a step of `skill@klarch-release` that looks for a successful run on the three
+The nearest rival, a step of `path@agent-config@release.md` that looks for a successful run on the three
 systems before the tag, can be skipped, and finds no run on main's commit unless it starts one, or
 a run of `design@knowledge-architect@weekly-cache-fill-on-main` happened to start at that commit. The
 cost is one run on the three systems per release before the approval, longer while no macOS runner
@@ -467,7 +437,7 @@ credential that publishes; the approval is recorded by GitHub against the run of
 
 The approval is a separate act with its own record, not a barrier against an agent: an agent whose
 `gh` holds the owner's token with the `repo` scope can approve a pending deployment through the API.
-That the approval is the owner's alone is an instruction of `skill@klarch-release`.
+That the approval is the owner's alone is an instruction of `path@agent-config@release.md`.
 
 **Relies on:**
 
@@ -475,7 +445,7 @@ That the approval is the owner's alone is an instruction of `skill@klarch-releas
 
 ### A release's tag is created, pushed and deleted on origin by the owner, or by the session where the owner asks it to, and each push read back on origin by the session `##owner-pushes-the-release-tag`
 
-At the tag of a release, `skill@klarch-release` has the session run `git pull --ff-only` in the main
+At the tag of a release, `path@agent-config@release.md` has the session run `git pull --ff-only` in the main
 checkout, which holds main, since git refuses to check out main in a feature worktree while the main
 checkout holds it, and the comparison of main's tree with the reviewed head's, per
 `design@knowledge-architect@publish-after-merge`, and has the owner run the creation of the
@@ -496,7 +466,7 @@ It stands on a behaviour of the harness: **its auto mode refused the tag push to
 the release of 0.10.0, by the retrospective report of that release, which the message of the commit
 "[agent-config] The release's tag push and its deletion are the owner's, its changelog axis is
 split at judgement, and its dry-run warnings are counted by name" carries out. It was seen once and
-is not reproduced here. The push refused was one the skill gave the session as its own step, and
+is not reproduced here. The push refused was one the release procedure gave the session as its own step, and
 that report does not say that the owner had asked for it. In the release of 0.11.0 the owner asked
 the session to create and push the tag, and the push ran with no refusal, by the retrospective
 report of that release, which the analysis the commit "[intake] The analyses of seventy-nine
@@ -511,7 +481,7 @@ refuses alone is not established, and the two stay together, with the owner or w
 owner asks. The deletion pushes the same ref, and its refusal is assumed from the push's, not seen.
 
 The read-back follows every push, the session's own included, so the step after the push reads
-one fact, what origin lists, whoever ran the push, and the skill states one procedure where it would
+one fact, what origin lists, whoever ran the push, and the release procedure states one procedure where it would
 otherwise state two. After the session's own push the read costs one command, and confirms what the
 push's exit code already says.
 
@@ -533,7 +503,7 @@ ranks.
 
 ### A new crate's trusted publisher is confirmed by the owner, and checked by the session against the crate's `trustpub_only` `##owner-confirms-the-trusted-publisher`
 
-At the tag of a release, `skill@klarch-release` has the owner confirm the trusted publisher of each
+At the tag of a release, `path@agent-config@release.md` has the owner confirm the trusted publisher of each
 crate the release adds, and has the session check that confirmation, before the tag, against the
 crate's `trustpub_only` field at `https://crates.io/api/v1/crates/<crate>`, which must be `true`.
 The field verifies that the crate requires trusted publishing, so that a publish with no configured
@@ -576,7 +546,7 @@ release workflow.
 For a crate that crates.io does not hold yet, the owner publishes by hand, after the merge of the
 branch that adds the crate, per `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`,
 with an API token, a version 0.0.0 whose library is empty and whose README names the crate's
-directory in this repository, made from the template `skill@klarch-release` states, in a directory
+directory in this repository, made from the template `path@agent-config@release.md` states, in a directory
 outside every repository. The owner then gives the crate its trusted publisher and turns on
 "Require trusted publishing for all new versions", per `design@knowledge-architect@publish-credential`,
 and the release workflow publishes the crate's real version with every other crate's, in one run the
@@ -596,13 +566,13 @@ The argument:
   `rejected@knowledge-architect@first-versions-by-hand-before-the-tag` records.
 - **A placeholder pins nothing**, so it can go before the tag; once crates.io holds the name, the
   workflow publishes the real version like any other. What it publishes is the template the reviewed
-  skill states.
+  release procedure states.
 - **The rate limit on new crates is met before the tag.** crates.io limits how many new crates one
   account publishes in a short time with an API token, per
   `path@knowledge-architect@docs/grounding/crates-io-publishing.md`. A placeholder it refuses waits
   for the time the refusal names, while no version of the release is published yet.
 - **The lockstep of versions holds.** The reason of `design@knowledge-architect@version-lockstep` is
-  that a checker's installed skills are those of its own version; the placeholder holds no checker,
+  that a checker's delivered instructions are those of its own version; the placeholder holds no checker,
   and every real version is the workspace's.
 
 The rival, the real first versions published by hand between runs of the release workflow, each once

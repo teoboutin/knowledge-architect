@@ -40,7 +40,7 @@ Do not pick another provider when a client, model or account is unavailable.
 The seed reviewer looks for omissions before the partition assignments
 narrow attention. The searcher reads the selected evidence against the
 proposal. Both responsibilities persist even for one partition, under
-`design@agent-skills@dispatch-fixed-only-on-a-step-property`. The client
+review guidance. The client
 needs a permitted local sign-in and independent execution with readable
 assignment files and a distinguishable final response. Nested dispatch
 is unnecessary. Keep the main session responsible for rulings and for
@@ -58,4 +58,3 @@ today's defaults.
 **Relies on:**
 
 - `design@check@agents-table`
-- `design@agent-skills@dispatch-fixed-only-on-a-step-property`

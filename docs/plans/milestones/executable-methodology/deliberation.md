@@ -592,280 +592,17 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 
 | File | Slices |
 | --- | --- |
-| `path@agent-config@agents/klarch-changelog-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-adversarial-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-agent-text-reviewer.md` | 5, 11, 13 |
-| `path@agent-config@agents/knowledge-architect-code-claims-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-code-shape-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-code-split-scout.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-cold-implementer-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-decision-record-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-design-conformance-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-design-record-auditor.md` | 5, 11, 13 |
-| `path@agent-config@agents/knowledge-architect-goal-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-record-searcher.md` | 11, 13 |
-| `path@agent-config@agents/knowledge-architect-routing-reviewer.md` | 5, 13 |
-| `path@agent-config@agents/knowledge-architect-seed-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-spec-first-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-standing-state-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-transcript-reviewer.md` | 13 |
-| `path@agent-config@agents/knowledge-architect-tripwire-auditor.md` | 5, 11, 13 |
-| `path@agent-config@agents/knowledge-architect-workflow-auditor.md` | 5, 11, 13 |
-| `path@agent-config@knowledge-architect/PRIMER.md` | 5, 11, 13 |
 | `path@agent-config@open-issues/README.md` | 13 |
 | `path@agent-config@open-issues/a-rust-edit-inside-another-task-is-made-without-the-development-skills.md` | 5, 11, 13 |
 | `path@agent-config@open-issues/the-root-git-section-restates-its-heads-in-more-than-one-sentence.md` | 13 |
-| `path@agent-config@skills/klarch-development/SKILL.md` | 5, 13 |
-| `path@agent-config@skills/klarch-release/SKILL.md` | 5, 11, 13 |
-| `path@agent-config@skills/klarch-retrospective-intake/SKILL.md` | 5, 13 |
-| `path@agent-config@skills/knowledge-architect-agent-configuration/SKILL.md` | 5, 11, 13 |
-| `path@agent-config@skills/knowledge-architect-bounded-work/SKILL.md` | 13 |
-| `path@agent-config@skills/knowledge-architect-component-creation/SKILL.md` | 13 |
-| `path@agent-config@skills/knowledge-architect-decision-recording/SKILL.md` | 13 |
-| `path@agent-config@skills/knowledge-architect-design/SKILL.md` | 11, 13 |
-| `path@agent-config@skills/knowledge-architect-development/SKILL.md` | 5, 13 |
-| `path@agent-config@skills/knowledge-architect-goal-setting/SKILL.md` | 13 |
-| `path@agent-config@skills/knowledge-architect-issue-tracking/SKILL.md` | 13 |
-| `path@agent-config@skills/knowledge-architect-plan-execution/SKILL.md` | 11, 13 |
-| `path@agent-config@skills/knowledge-architect-planning/SKILL.md` | 11, 13 |
-| `path@agent-config@skills/knowledge-architect-project-audit/SKILL.md` | 5, 11, 13 |
-| `path@agent-config@skills/knowledge-architect-retrospective-intake/SKILL.md` | 5, 11, 13 |
-| `path@agent-config@skills/knowledge-architect-retrospective/SKILL.md` | 5, 13 |
-| `path@agent-config@skills/knowledge-architect-review/SKILL.md` | 5, 13 |
-| `path@agent-config@skills/knowledge-architect-setup/SKILL.md` | 5, 13 |
-| `path@agent-config@workflows/knowledge-architect-agentic-workflow-audit.js` | 13 |
-| `path@agent-config@workflows/knowledge-architect-design-record-audit.js` | 13 |
-| `path@agent-config@workflows/knowledge-architect-tripwire-audit.js` | 13 |
 | `path@knowledge-architect@.github/workflows/ci.yml` | 13 |
 | `path@knowledge-architect@.github/workflows/release.yml` | 13 |
 | `path@knowledge-architect@CHANGELOG.md` | 2, 5, 11, 13 |
-| `path@knowledge-architect@CLAUDE.md` | 5, 11, 12, 13 |
 | `path@knowledge-architect@Cargo.toml` | 5 |
-| `path@agent-skills@CHANGELOG.md` | 5, 11, 13 |
-| `path@agent-skills@CLAUDE.md` | 5, 11, 13 |
-| `path@agent-skills@CRATES-IO.md` | 13 |
-| `path@agent-skills@README.md` | 5, 13 |
-| `path@agent-skills@build.rs` | 5, 11, 13 |
-| `path@agent-skills@content/PRIMER.md` | 2, 4, 5, 9, 11, 13 |
-| `path@agent-skills@content/agents/adversarial-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/agent-text-reviewer.md` | 11, 13 |
-| `path@agent-skills@content/agents/code-claims-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/code-shape-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/code-split-scout.md` | 9, 13 |
-| `path@agent-skills@content/agents/cold-implementer-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/decision-record-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/design-conformance-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/design-record-auditor.md` | 11, 13 |
-| `path@agent-skills@content/agents/goal-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/record-searcher.md` | 1, 4, 6, 11, 13 |
-| `path@agent-skills@content/agents/routing-reviewer.md` | 5, 13 |
-| `path@agent-skills@content/agents/seed-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/spec-first-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/standing-state-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/transcript-reviewer.md` | 13 |
-| `path@agent-skills@content/agents/tripwire-auditor.md` | 11, 13 |
-| `path@agent-skills@content/agents/workflow-auditor.md` | 5, 11, 13 |
-| `path@agent-skills@content/skills/agent-configuration/SKILL.md` | 5, 11, 13 |
-| `path@agent-skills@content/skills/bounded-work/SKILL.md` | 13 |
-| `path@agent-skills@content/skills/component-creation/SKILL.md` | 13 |
-| `path@agent-skills@content/skills/decision-recording/SKILL.md` | 13 |
-| `path@agent-skills@content/skills/design/SKILL.md` | 9, 12, 13 |
-| `path@agent-skills@content/skills/development/SKILL.md` | 5, 13 |
-| `path@agent-skills@content/skills/goal-setting/SKILL.md` | 13 |
-| `path@agent-skills@content/skills/issue-tracking/SKILL.md` | 13 |
-| `path@agent-skills@content/skills/plan-execution/SKILL.md` | 13 |
-| `path@agent-skills@content/skills/planning/SKILL.md` | 4, 7, 11, 13 |
-| `path@agent-skills@content/skills/project-audit/SKILL.md` | 5, 11, 13 |
-| `path@agent-skills@content/skills/retrospective-intake/SKILL.md` | 4, 5, 11, 12, 13 |
-| `path@agent-skills@content/skills/retrospective/SKILL.md` | 4, 5, 11, 13 |
-| `path@agent-skills@content/skills/review/SKILL.md` | 2, 4, 5, 11, 13 |
-| `path@agent-skills@content/skills/setup/SKILL.md` | 5, 9, 13 |
-| `path@agent-skills@content/workflows/agentic-workflow-audit.js` | 11, 13 |
-| `path@agent-skills@content/workflows/design-record-audit.js` | 11, 13 |
-| `path@agent-skills@content/workflows/record-search.js` | 6 |
-| `path@agent-skills@content/workflows/tripwire-audit.js` | 11, 13 |
-| `register@agent-skills@design` | 5 |
-| `path@agent-skills@docs/design/audit-method.md` | 4, 5, 7, 11, 12, 13 |
-| `path@agent-skills@docs/design/audit-record-axes.md` | 9, 11, 13 |
-| `path@agent-skills@docs/design/audit-workflow-axis.md` | 4, 5, 11, 12, 13 |
-| `path@agent-skills@docs/design/components.md` | 1, 5, 12, 13 |
-| `path@agent-skills@docs/design/design-skill-and-heads.md` | 5, 12, 13 |
-| `path@agent-skills@docs/design/development.md` | 5, 9, 12, 13 |
-| `path@agent-skills@docs/design/dispatching.md` | 4, 5, 9, 11, 13 |
-| `path@agent-skills@docs/design/documents-point.md` | 13 |
-| `path@agent-skills@docs/design/goals.md` | 5, 11, 12, 13 |
-| `path@agent-skills@docs/design/how-installed-text-changes.md` | 5, 9, 11, 12, 13 |
-| `path@agent-skills@docs/design/owner-and-intent.md` | 5, 7, 13 |
-| `path@agent-skills@docs/design/plan-documents.md` | 5, 7, 13 |
-| `path@agent-skills@docs/design/premortem-and-tripwires.md` | 5, 13 |
-| `path@agent-skills@docs/design/project-configuration.md` | 1, 2, 3, 4, 5, 9, 10, 11, 12, 13 |
-| `path@agent-skills@docs/design/record-search.md` | 1, 4, 5, 6, 9, 11, 12, 13 |
-| `path@agent-skills@docs/design/retrospective.md` | 5, 7, 12, 13 |
-| `path@agent-skills@docs/design/reviews.md` | 2, 4, 5, 6, 7, 9, 10, 11, 12, 13 |
-| `path@agent-skills@docs/design/shipped-set.md` | 5, 11, 12, 13 |
-| `path@agent-skills@docs/design/what-earns-a-record.md` | 1, 3, 5, 9, 12, 13 |
-| `path@agent-skills@docs/design/where-a-session-works.md` | 2, 5, 9, 13 |
-| `path@agent-skills@docs/grounding/claude-code-memory.md` | 2, 13 |
-| `path@agent-skills@docs/grounding/claude-code-worktrees.md` | 2, 13 |
-| `path@agent-skills@docs/grounding/module-split.md` | 13 |
-| `path@agent-skills@docs/grounding/rust-compatibility-policy.md` | 13 |
-| `path@agent-skills@docs/open-issues/README.md` | 5 |
-| `path@agent-skills@docs/open-issues/a-command-chained-after-a-failing-check-recurs.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-comment-line-may-copy-the-argument-of-the-head-it-cites.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-conforming-edit-that-writes-an-argument-has-no-stated-grounding.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/a-criterion-admitted-without-condition-two-can-have-no-record-at-the-leaving.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-decided-intake-section-repeats-its-outcome-as-its-default.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-design-audit-s-fit-lines-are-committed-twice.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-dispatched-agent-can-hand-back-while-its-own-agents-run.md` | 12, 13 |
-| `path@agent-skills@docs/open-issues/a-gap-met-after-a-slice-s-design-audit-has-two-routes.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-head-in-the-wrong-component-goes-to-the-owner-though-the-record-settles-the-component.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-head-s-measurement-says-nothing-of-its-magnitude.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-maintainer-only-comment-of-the-source-gets-two-verdicts.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-member-recorded-directly-lies-beyond-its-head-s-argument.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-migration-entry-due-after-the-pin-move-is-delivered-by-no-text.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-one-time-technical-setup-has-no-place-a-project-gets-it-from.md` | 5, 9, 13 |
-| `path@agent-skills@docs/open-issues/a-pending-ruled-file-is-reached-by-no-installed-search.md` | 5, 12, 13 |
-| `path@agent-skills@docs/open-issues/a-pointer-that-applies-a-whole-standard-without-asking-to-read-it-whole-was-not-searched.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-record-search-misses-what-is-added-after-it.md` | 6, 11, 13 |
-| `path@agent-skills@docs/open-issues/a-record-search-owed-inside-an-agent-is-dispatched-by-hand.md` | 6, 9, 11, 13 |
-| `path@agent-skills@docs/open-issues/a-repair-of-the-last-transcript-review-can-make-another-axis-owed.md` | 7, 13 |
-| `path@agent-skills@docs/open-issues/a-retrospective-s-version-line-names-no-harness.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-review-is-sent-with-no-gate-required-to-pass.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-review-repair-that-changes-code-is-read-by-no-code-axis-again.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-review-run-by-a-workflow-keeps-no-report-in-the-transcript.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/a-saved-workflow-runs-the-review-before-a-merge.md` | 5, 11, 13 |
-| `path@agent-skills@docs/open-issues/a-saved-workflow-s-comments-ship-to-every-project.md` | 5, 11, 13 |
-| `path@agent-skills@docs/open-issues/a-searcher-misjudges-an-entry-the-work-contradicts.md` | 9, 11, 12, 13 |
-| `path@agent-skills@docs/open-issues/a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list.md` | 11 |
-| `path@agent-skills@docs/open-issues/a-session-whose-agents-work-in-slots-lists-every-skill-again.md` | 2, 13 |
-| `path@agent-skills@docs/open-issues/a-spec-worked-without-its-design-audit-missed-a-critical-gap.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md` | 13 |
-| `path@agent-skills@docs/open-issues/a-subagent-hung-on-a-command-reading-stdin-with-nothing-feeding-it.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-target-project-collects-no-feedback-from-use.md` | 5 |
-| `path@agent-skills@docs/open-issues/a-tripwire-on-agent-behaviour-fires-where-this-project-cannot-see.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-write-into-a-design-home-is-made-without-the-decision-recording-skill.md` | 5, 7, 13 |
-| `path@agent-skills@docs/open-issues/agent-skills-heads-owing-an-argument-on-one-branch.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/an-audit-prunes-by-the-entry-tests-before-it-reads-wording.md` | 13 |
-| `path@agent-skills@docs/open-issues/an-instruction-that-asks-for-a-code-change-may-owe-the-failures-it-can-cause.md` | 12, 13 |
-| `path@agent-skills@docs/open-issues/an-intake-analysis-can-leave-before-the-owner-s-ruling-is-committed.md` | 13 |
-| `path@agent-skills@docs/open-issues/an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md` | 13 |
-| `path@agent-skills@docs/open-issues/an-issue-s-re-entry-point-is-read-by-no-review.md` | 13 |
-| `path@agent-skills@docs/open-issues/an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md` | 5, 11, 13 |
-| `path@agent-skills@docs/open-issues/an-upstream-finding-stays-in-every-later-old-text-count.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/audit-axes-beyond-the-design-record.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/caught-slips-are-still-reported-under-a-finding-id.md` | 13 |
-| `path@agent-skills@docs/open-issues/caught-slips-are-tallied-by-instruction.md` | 5, 9, 13 |
-| `path@agent-skills@docs/open-issues/designing-pure-operations-around-typed-values.md` | 13 |
-| `path@agent-skills@docs/open-issues/dispatched-agents-write-their-report-as-they-work.md` | 4, 11, 12, 13 |
-| `path@agent-skills@docs/open-issues/entries-sent-to-the-owner-await-the-record-gate.md` | 10, 13 |
-| `path@agent-skills@docs/open-issues/expectation-sets-for-the-installed-skills.md` | 5, 12 |
-| `path@agent-skills@docs/open-issues/goal-setting-draws-design-into-the-goals.md` | 13 |
-| `path@agent-skills@docs/open-issues/heads-argued-from-another-harness.md` | 5, 11, 13 |
-| `path@agent-skills@docs/open-issues/heads-bundling-decisions-recur-as-caught-slips.md` | 13 |
-| `path@agent-skills@docs/open-issues/how-parallel-work-is-partitioned-among-agents.md` | 13 |
-| `path@agent-skills@docs/open-issues/improving-performance-has-no-activity.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/installed-text-assumes-pull-requests-and-ci.md` | 5 |
-| `path@agent-skills@docs/open-issues/installed-text-restates-statements-another-text-of-the-same-work-states.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/no-audit-pass-reads-only-the-entries-a-rule-change-affects.md` | 5, 11, 13 |
-| `path@agent-skills@docs/open-issues/no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/no-head-argues-where-the-rule-against-unneeded-structure-applies.md` | 5, 12, 13 |
-| `path@agent-skills@docs/open-issues/no-installed-procedure-runs-a-survey-of-prior-art.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/no-review-compares-the-readings-heads-take-of-one-goal.md` | 7, 12 |
-| `path@agent-skills@docs/open-issues/no-test-runs-a-saved-workflow-s-logic.md` | 5, 11, 13 |
-| `path@agent-skills@docs/open-issues/no-tool-assembles-an-intake-s-analyses.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/patching-an-installed-skill.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/pointers-written-bare-to-clear-a-finding-reach-no-check.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/questions-of-the-owner-are-decided-by-the-session-in-several-sessions.md` | 13 |
-| `path@agent-skills@docs/open-issues/re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md` | 13 |
-| `path@agent-skills@docs/open-issues/reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/recovering-context-after-compaction.md` | 7 |
-| `path@agent-skills@docs/open-issues/reversal-repairs-miss-texts-in-several-sessions.md` | 13 |
-| `path@agent-skills@docs/open-issues/review-briefs-recur-against-the-review-invariants.md` | 13 |
-| `path@agent-skills@docs/open-issues/test-2-counts-restatements-not-yet-judged.md` | 2, 5, 13 |
-| `path@agent-skills@docs/open-issues/texts-send-the-owner-more-than-the-closed-list.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-audit-s-convergence-checks-on-one-branch.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-audit-skill-says-a-harness-lists-saved-workflows-only-at-session-start.md` | 6, 11, 12, 13 |
-| `path@agent-skills@docs/open-issues/the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md` | 5, 9, 13 |
-| `path@agent-skills@docs/open-issues/the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-closing-audit-of-a-move-reaches-no-planning-text.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-design-skill-states-its-record-search-inside-its-grounding-step.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-gates-convention-head-states-no-argument.md` | 9, 13 |
-| `path@agent-skills@docs/open-issues/the-installed-shell-commands-assume-a-posix-shell.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-intake-analysis-s-sections-on-one-branch.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-intake-s-history-searches-assume-a-full-clone.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-labels-head-and-the-primer-differ-on-a-label-in-a-branch-s-messages.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-material-finding-duty-has-no-head.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-primer-holds-text-whose-act-is-another-activity-s.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-repairs-the-re-review-rule-exempts-held-every-record-defect-of-one-review.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-restatement-rule-names-no-reader-scope.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-review-cost-counts-are-not-compared-yet.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-review-does-not-ask-whether-items-are-cited-where-they-bear.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-rule-on-a-measurement-admits-no-count-judged-item-by-item.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-setup-asks-no-action-the-project-reserves-to-its-owner.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-upstream-set-omits-the-published-libraries.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms.md` | 13 |
-| `path@agent-skills@docs/open-issues/the-workflow-assumes-one-unnamed-owner.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/the-workflow-shapes-no-branch-s-work-for-review.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/this-repository-s-heads-await-the-design-record-axis.md` | 5, 10, 13 |
-| `path@agent-skills@docs/open-issues/tripwires-are-an-activity-spread-over-the-skills-of-two-others.md` | 13 |
-| `path@agent-skills@docs/open-issues/turns-omit-the-decided-section-in-several-sessions.md` | 13 |
-| `path@agent-skills@docs/open-issues/two-heads-written-under-one-decision-per-head-were-split-as-two.md` | 2, 8, 13 |
-| `path@agent-skills@docs/open-issues/verify-before-relying-lapses-recur-beyond-the-claim-check.md` | 13 |
-| `path@agent-skills@docs/open-issues/what-the-audit-sends-the-owner-on-one-branch.md` | 13 |
-| `path@agent-skills@docs/open-issues/where-knowledge-goes-slips-recur-in-commit-messages-and-heads.md` | 13 |
-| `path@agent-skills@docs/open-issues/whether-a-premortem-cause-still-reopens-a-decided-thread.md` | 13 |
-| `path@agent-skills@docs/open-issues/whether-a-saved-workflow-run-needs-a-permission-rule.md` | 5, 11, 12 |
-| `path@agent-skills@docs/open-issues/whether-a-step-a-recorded-decision-adds-is-an-instruction-about-how-an-agent-behaves.md` | 5, 12, 13 |
-| `register@agent-skills@rejected` | 5, 11, 12, 13 |
-| `register@agent-skills@tripwire` | 5, 11, 13 |
-| `path@agent-skills@fragments/admission-evidence.md` | 5, 9, 13 |
-| `path@agent-skills@fragments/admission-need-test.md` | 5, 13 |
-| `path@agent-skills@fragments/admission-record-check.md` | 13 |
-| `path@agent-skills@fragments/admission-repair-shape.md` | 13 |
-| `path@agent-skills@fragments/attribution.md` | 13 |
-| `path@agent-skills@fragments/decision-partition.md` | 13 |
-| `path@agent-skills@fragments/default-code-shape.md` | 5, 13 |
-| `path@agent-skills@fragments/expectation-sets.md` | 5, 13 |
-| `path@agent-skills@fragments/finding-outcomes.md` | 5, 13 |
-| `path@agent-skills@fragments/goal-standard.md` | 5, 13 |
-| `path@agent-skills@fragments/head-entry-tests.md` | 5, 13 |
-| `path@agent-skills@fragments/head-ground.md` | 13 |
-| `path@agent-skills@fragments/head-shape.md` | 13 |
-| `path@agent-skills@fragments/head-writing.md` | 13 |
-| `path@agent-skills@fragments/how-to-split.md` | 5, 13 |
-| `path@agent-skills@fragments/losing-alternatives.md` | 5, 13 |
-| `path@agent-skills@fragments/module-split.md` | 5, 13 |
-| `path@agent-skills@fragments/new-member-routing.md` | 13 |
-| `path@agent-skills@fragments/operating-conditions.md` | 5, 13 |
-| `path@agent-skills@fragments/owning-component.md` | 5, 13 |
-| `path@agent-skills@fragments/plan-layout-rules.md` | 13 |
-| `path@agent-skills@fragments/plan-splits-and-heads.md` | 9, 11, 13 |
-| `path@agent-skills@fragments/plan-terms.md` | 13 |
-| `path@agent-skills@fragments/principle-standard.md` | 5, 13 |
-| `path@agent-skills@fragments/reading-a-ground.md` | 13 |
-| `path@agent-skills@fragments/record-search-steps.md` | 6, 11, 13 |
-| `path@agent-skills@fragments/retrospective-defect-kinds.md` | 5, 13 |
-| `path@agent-skills@fragments/retrospective-two-files.md` | 5 |
-| `path@agent-skills@fragments/reversal-check.md` | 5, 13 |
-| `path@agent-skills@fragments/skill-self-sufficient.md` | 5, 13 |
-| `path@agent-skills@fragments/split-reach.md` | 5 |
-| `path@agent-skills@fragments/subject-split.md` | 13 |
-| `path@agent-skills@fragments/three-homes.md` | 5, 13 |
-| `path@agent-skills@fragments/trigger-test.md` | 5 |
-| `path@agent-skills@fragments/tripwire-lifecycle.md` | 13 |
-| `path@agent-skills@fragments/when-to-split.md` | 5, 13 |
-| `path@agent-skills@src/lib.rs` | 5, 11, 13 |
-| `path@agent-skills@src/render.rs` | 5, 11 |
-| `path@agent-skills@src/workflow_parse.rs` | 5, 11, 13 |
+| the baseline register design | 5 |
+| the baseline register rejected | 5, 11, 12, 13 |
+| the baseline register tripwire | 5, 11, 13 |
 | `path@check@CHANGELOG.md` | 5, 11, 13 |
-| `path@check@CLAUDE.md` | 13 |
 | `path@check@README.md` | 10, 11, 13 |
 | `register@check@design` | 13 |
 | `path@check@docs/design/agent-configuration.md` | 5, 11, 13 |
@@ -885,7 +622,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@check@docs/open-issues/a-manifest-key-could-declare-a-component-internal-and-refuse-its-changelog-entries.md` | 13 |
 | `path@check@docs/open-issues/a-plain-hash-item-name-is-read-by-nothing.md` | 13 |
 | `path@check@docs/open-issues/a-plan-readme-s-level-two-section-outside-the-fixed-list-passes.md` | 13 |
-| `path@check@docs/open-issues/a-project-workflow-can-declare-an-installed-workflow-s-name.md` | 11 |
 | `path@check@docs/open-issues/a-quotation-beside-a-reference-is-not-checked-against-its-entry.md` | 13 |
 | `path@check@docs/open-issues/a-refusal-of-check-fix-is-text.md` | 1, 10 |
 | Baseline check — docs/open-issues/a-staged-check-compares-installed-files-with-unstaged-shipped-text.md | 5, 13 |
@@ -959,7 +695,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@history@docs/open-issues/whether-reword-checks-a-message-is-utf-8.md` | 13 |
 | `path@history@src/lib.rs` | 1 |
 | `path@model@CHANGELOG.md` | 13 |
-| `path@model@CLAUDE.md` | 13 |
 | `register@model@design` | 13 |
 | `path@model@docs/design/agent-configuration.md` | 5, 13 |
 | `path@model@docs/design/anchors.md` | 13 |
@@ -1056,7 +791,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@testing@tests/transcript.rs` | 2, 7, 8 |
 | `path@testing@tests/transcript_redact.rs` | 7, 13 |
 | `path@testing@tests/worklist_selection.rs` | 1 |
-| `path@transcript@CLAUDE.md` | 7 |
 | `register@transcript@design` | 2, 5, 7, 8, 10, 13 |
 | `path@transcript@docs/open-issues/a-session-cron-carry-with-tasks-is-ignored-unread.md` | 7 |
 | `path@transcript@docs/open-issues/list-branch-lists-a-session-that-did-no-work-on-the-branch.md` | 2, 8, 13 |
@@ -1106,7 +840,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@knowledge-architect@docs/open-issues/no-command-renames-or-moves-an-entry-or-a-component.md` | 5 |
 | `path@knowledge-architect@docs/open-issues/no-release-procedure-is-shipped-to-a-consuming-project.md` | 13 |
 | `path@knowledge-architect@docs/open-issues/nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md` | 5, 13 |
-| `path@knowledge-architect@docs/open-issues/saved-workflows-under-the-harness-on-one-branch.md` | 11 |
 | `path@knowledge-architect@docs/open-issues/the-exit-code-after-a-partial-write-has-its-home-in-one-component.md` | 13 |
 | `path@knowledge-architect@docs/open-issues/the-head-on-a-refused-argument-combination-names-no-nearest-rival.md` | 13 |
 | `path@knowledge-architect@docs/open-issues/the-platforms-run-starts-only-once-the-review-is-done.md` | 13 |
@@ -1129,7 +862,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@knowledge-architect@docs/roadmap.md` | 13 |
 | `register@knowledge-architect@tripwire` | 13 |
 | `path@knowledge-architect@knowledge-architect.toml` | 5, 13 |
-| `path@xtask@CLAUDE.md` | 13 |
 | `path@xtask@README.md` | 7, 11 |
 | `register@xtask@design` | 5, 7, 11, 13 |
 | `path@xtask@docs/open-issues/README.md` | 13 |
@@ -1139,5 +871,4 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `register@xtask@tripwire` | 13 |
 | `path@xtask@src/gates.rs` | 11 |
 | `path@xtask@src/main.rs` | 7, 11 |
-| `path@xtask@src/skill.rs` | 11 |
 | `path@xtask@tests/gates_bin.rs` | 11, 13 |

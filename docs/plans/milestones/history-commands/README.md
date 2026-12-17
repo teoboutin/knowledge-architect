@@ -96,7 +96,7 @@ the live tree.
 | the merge replay | a rewrite that moves commits onto another parent, one `git merge-tree` per commit, by `git`'s replay function, per `thread@history-commands@replay-mechanism`: `move-commits`, `squash-scattered` |
 | the backup ref | the ref a rewrite creates for the old head before it moves the branch, per `thread@history-commands@old-head-kept` |
 | the hook | the trait that regenerates the generated files of a replayed tree, `TreeFixer`, a trait of the history crate, per `thread@history-commands@generated-files-at-replay`: `git`'s replay returns each commit's merged tree or its conflicted paths to the history crate, which decides which conflicts the hook resolves and calls it; `cli` implements it over `check` |
-| the dispatch sites | the three places that hand `init` to `cli::init`, then call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest of the repository, as slice 1 built them: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
+| the dispatch sites | the three places that hand `init` to `cli::init`, then call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest of the repository, as slice 1 built them: `path@cli@src/main.rs`, `path@create@src/scaffold/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
 | the harvest commit | the commit of a slice that writes its harvest rows into the design homes |
 | the plan review, the plan re-review | the first and the second review of this document after the discussion, each named by the commit that records it in the opening of [deliberation](deliberation.md) |
 | the scout | the independent code split scout, dispatched on the draft in the reply to transcript 1, L600 |
@@ -245,8 +245,8 @@ the live tree.
 - **Shaping a branch's work for review**, which `goal@branch-work-shaped-for-review` asks: the
   commands are generic tools an agent applies to reach the shapes some installed text will ask
   for, which needs judgement no command has, as the owner said in transcript 1, L441;
-  `issue@agent-skills@the-workflow-shapes-no-branch-s-work-for-review` holds that design, and the
-  reopening of `design@agent-skills@review-repair-appended-or-folded` with it.
+  `issue@methodology@the-workflow-shapes-no-branch-s-work-for-review` holds that design, and the
+  reopening of `design@methodology@review-repair-appended-or-folded` with it.
 - **The merge predicate and the wait on CI**: `issue@xtask@the-merge-predicate-has-no-command`,
   narrowed by the commit that adds this plan to what this work leaves.
 - **A command that resolves a stopped `git rebase` or cherry-pick whose only conflicts are in
@@ -293,7 +293,7 @@ the live tree.
   `principle@branch-spans-one-session`, `principle@ask-by-reliance`.
 - `design@knowledge-architect@one-program-for-the-tools` and
   rejected@knowledge-architect@one-program-per-tool, which a later branch removed, per
-  `issue@agent-skills@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`; `design@knowledge-architect@platforms-served`;
+  `issue@check@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`; `design@knowledge-architect@platforms-served`;
   `design@knowledge-architect@a-stopped-rebase-keeps-its-message`;
   `a-typed-command-prints-and-returns-its-code` (now `design@knowledge-architect@a-typed-command-returns-its-outcome`) and
   `design@knowledge-architect@a-copy-of-the-writer-per-crate`, whose lists of crates name the
@@ -325,8 +325,8 @@ the live tree.
   `design@git@per-user-ignore-file-pinned`,
   `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`.
 - `design@check@one-list-of-generated-files`, `design@model@an-extension-claims-its-manifest-tables`.
-- `design@cli@command-parsing-home`, `design@agent-skills@move-lands-in-move-only-commits`,
-  `design@agent-skills@module-split-guidelines`, `design@agent-skills@asks-stated-in-installed-text`.
+- `design@cli@command-parsing-home`, `design@methodology@move-lands-in-move-only-commits`,
+  `design@methodology@module-split-guidelines`, `design@methodology@instruction-admission`.
 - `design@knowledge-architect@scratch-worktree-outside-git-rules`, under which a slot is outside
   every project Git workflow rule, and the slot invariant.
 
@@ -579,9 +579,9 @@ None awaits the owner.
 
 ## Later consequences
 
-- **The shaping of a branch for review**, `issue@agent-skills@the-workflow-shapes-no-branch-s-work-for-review`:
+- **The shaping of a branch for review**, `issue@methodology@the-workflow-shapes-no-branch-s-work-for-review`:
   its design names the shapes an installed text asks for and the commands that reach them, and
-  reopens `design@agent-skills@review-repair-appended-or-folded`, whose premise, as the head states
+  reopens `design@methodology@review-repair-appended-or-folded`, whose premise, as the head states
   the owner's report, no longer holds once worked methods and tools such as these commands ship.
 - **The merge predicate**: `issue@xtask@the-merge-predicate-has-no-command`; where the maintenance
   tool keeps a reword or a fold of its own, it calls the published command and keeps only this

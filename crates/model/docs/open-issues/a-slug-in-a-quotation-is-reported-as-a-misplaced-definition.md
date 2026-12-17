@@ -47,7 +47,7 @@ The heads that bear on it:
   block-quote line, from the three lints on ids alone, since "a finding there would have no repair
   the writer may make". The misplaced-slug finding is no lint on ids, so the exemption does not
   reach it;
-- `design@agent-skills@a-past-sentence-is-rewritten` keeps a verbatim quotation of the owner as it
+- recording guidance keeps a verbatim quotation of the owner as it
   is.
 
 Suspected mechanism, in one sentence: the quotation the lints on ids already compute is not
@@ -61,9 +61,9 @@ the scan; a second definition would be a second home.
 
 The finding has no repair the writer may make, which strains the argument of
 `design@check@quotation-read-by-no-id-lint` and the rule of
-`design@agent-skills@a-past-sentence-is-rewritten`, and it pushes a session to edit the owner's
+recording guidance, and it pushes a session to edit the owner's
 words or to write a pointer bare, against `goal@documentation-stays-consistent`.
-A session meeting the case now cites this entry beside the quotation, as `primer@where-knowledge-goes`
+A session meeting the case now cites this entry beside the quotation, as recording guidance
 asks of a pointer no checked form expresses.
 
 ### What would close it

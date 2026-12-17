@@ -26,7 +26,7 @@ all spell it, and an extension's tests add `knowledge-architect-testing`, per `d
 `design@check@the-facade-publishes-what-a-consumer-needs` lists, and the crate of the checks is `knowledge-architect-check`,
 which such a project's build does not name.
 The rival, a new name for the top-level crate, changes every project's dependency line and every extension's imports
-to gain a name, and an installed setup snippet would change with them; a migration is its whole cost, per
+to gain a name, and a scaffold template would change with them; a migration is its whole cost, per
 `design@knowledge-architect@capability-cost-before-migration`, and the name buys a consumer no capability.
 
 **Relies on:**
@@ -35,8 +35,7 @@ to gain a name, and an installed setup snippet would change with them; a migrati
 
 ### knowledge-architect's consumer interface is what its goals name an intended consumer for, listed by crate, and every other crate is internal `##this-repository-s-consumer-interface`
 
-The consumer interface, as `design@agent-skills@consumer-interface-argued-from-goals` defines it and
-`design@agent-skills@consumer-interface-recorded-in-heads` has the root list it, is:
+The goals identify the following consumer interfaces.
 
 | crate (package) | what of it is in the consumer interface | the goals that name its intended consumers and their use |
 | --- | --- | --- |
@@ -44,20 +43,19 @@ The consumer interface, as `design@agent-skills@consumer-interface-argued-from-g
 | `testing` (`knowledge-architect-testing`) | its library | `goal@projects-add-their-own-checks`: what an extension's tests are written against |
 | `gates` (`knowledge-architect-gates`) | its library, and the printed forms the printed-output head names of it | `goal@generic-tools-and-procedures-are-shipped` |
 | `mutate` (`knowledge-architect-mutate`) | its library, and the printed forms the printed-output head names of it | `goal@generic-tools-and-procedures-are-shipped` |
-| `agent-skills` (`knowledge-architect-agent-skills`) | the text it installs, its skill names, agent names and section slugs included, and not its library, per `design@agent-skills@installed-text-is-the-crate-s-consumer-interface` | `goal@agents-get-a-complete-workflow`: a project's own text cites those names, and its agents act on the text |
+| `methodology` (`knowledge-architect-methodology`) | delivered guidance, managed introduction and project addition format | `goal@agents-get-a-complete-workflow`. Projects supply additions and act on the guidance. |
 
 The library at `knowledge_architect::…` is the list of `path@cli@tests/public_paths.rs`, every public
 path a consumer names, whose build fails when a path leaves the facade; this head cites that list
 and does not copy it. An item a crate of the consumer interface re-exports is in the consumer
-interface at the path the consumer uses, with every method a consumer can call on it there, per
-`design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`: among the items that list
+interface at the path the consumer uses, with every method a consumer can call on it there. Among the items that list
 holds, `Model`, `Manifest`, `Finding`, `Document` and `FindError` are defined in `model` or `check`,
 and `Entry` and `EntryKind` in `git`, which `check`'s module `extension` re-exports; and `testing`
 re-exports the items of `check`'s module `run` at its crate root. Of `Finding` and `ModelFinding`,
 every variant but `Custom` is internal, per `design@knowledge-architect@an-extension-builds-only-custom`.
 
 Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
-`worktree-pool`, `work`, `agents`, `methodology`, `orchestration`, `claude`, `create` and `history`, `agent-skills` as a library, and `xtask`, the maintenance
+`worktree-pool`, `work`, `agents`, `methodology` as a library, `orchestration`, `claude`, `codex`, `create`, `history`, and `xtask`, the maintenance
 tool, never published, per `design@knowledge-architect@xtask-crate`. No goal names an intended
 consumer of any of them. For `check`, `model` and `git`, whose items `cli` and `testing` re-export,
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name` adds that a project's build
@@ -74,8 +72,6 @@ is written against `knowledge_architect::…`, the package a project's build nam
 
 **Relies on:**
 
-- `design@agent-skills@consumer-interface-argued-from-goals`
-- `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
 - `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
 
 ### Name the public output contracts of the checker, workflow tools, gates and mutation runner `##printed-output-internal-unless-named`
@@ -89,42 +85,37 @@ meets it through:
   `commits`, `PASSED: no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`.
   The versioned workflow envelope and tool schemas documented in `path@cli@README.md`
   are also public under `design@cli@workflow-interface`. A project client can
-  consume them independently of installed instructions. Other forms are internal, the finding lines and every form another installed
-  text reads included;
+  consume them independently of shared guidance. Other forms, including the finding lines, are internal;
 - through `gates`, a project's gates command: its exit code, and the complete output of each gate
   under target/gates/;
 - through `mutate`, `cargo x mutate run`: its verdict word, `caught`, `SURVIVED` or
   `unmutatable here`, its exit codes, and its line `mutation applied to <file>, first changed line
   <n>`.
 
-**A form of `klarch` that the installed text reads is internal**, because the installed text and the
-binary ship in one version, at the one exact pin of `design@agent-skills@exact-pin`: a change of
+**A form of `klarch` that only shared guidance reads is internal**, because the shared guidance and the
+binary ship in one version, at the exact pin required at setup: a change of
 the form and of the text that reads it reach a project together, so no project relies on the form
 apart from that text. **The exit codes and the verdict line stay named**, because what a project
 writes itself, its gates, its CI and its own instructions, reads them, and moves with no pin.
 **The forms of the gates runner and of `cargo x mutate` stay named**, because their libraries are
 pinned in a project's maintenance crate apart from the binary, and nothing compares the pins, as
 `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` records:
-the premise of one version does not hold for them, and the installed text has agents read and act
+the premise of one version does not hold for them, and the shared guidance has agents read and act
 on each form listed.
 
 **A change of an internal form that changes what agents do in a project still takes its changelog
-entry**, as a change of a skill does, per `design@knowledge-architect@skill-change-is-a-patch`: it
+entry**, as a change of guidance does, per `design@knowledge-architect@skill-change-is-a-patch`: it
 is owed for what agents do, not for the form. General checker diagnostics stay outside the workflow protocol. Data a consumer needs is offered by the Rust library, as the finding types are, per
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 `rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
 
-The nearest rival names each form the installed text has an agent read and act on, from
+The nearest rival names each form the shared guidance has an agent read and act on, from
 `goal@agents-get-a-complete-workflow`: a change of such a form would change what a project's agents
 do. It loses because the form and the text ship in one version, so that change reaches a project
 only with the text that reads it, and the changelog entry the goal needs is owed under the row of
 what agents do differently. The owner reported, as a judgement of expected use, that a command's
 output is usually no stable interface, with documented exceptions left open, which agrees; the
 verdict line is one such exception.
-
-**Relies on:**
-
-- `design@agent-skills@exact-pin`
 
 ### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
 
@@ -247,7 +238,7 @@ An extension builds a finding as `Custom`, with its check's name, its kind's nam
 two texts and its fix, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`. The consumer
 interface, per `design@knowledge-architect@this-repository-s-consumer-interface`, is `Finding` and
 `ModelFinding` read through their methods, every one a consumer can call at
-`knowledge_architect::`, per `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`,
+`knowledge_architect::`, per the consumer’s use of that path,
 such as those that return a finding's check, its source, its fix, its two texts and its `Custom`,
 the text a method returns being internal; the trait `Display` of each, which prints a finding's two
 lines as `render` does, so that a consumer's test that compares a finding's `to_string()` still
@@ -343,7 +334,7 @@ page's reader, whether or not it resolves in the tree. The manifest enforces it,
 crate's page by one glob at the level `all` of `[walk.citation-free]`, under which a reference is a
 finding whether or not it resolves, per `design@check@citation-free-paths`.
 
-The README stays the crate's home for how a user uses it, per `primer@where-knowledge-goes`, with
+The README stays the crate's home for how a user uses it, per recording guidance, with
 the references the checker resolves. The rival, a README rewritten for crates.io with its
 repository-facing text moved elsewhere, lost: it moves the most text, it changes what a
 Component's required README holds, and the README would lose its references, which the checker
@@ -352,15 +343,13 @@ so the rule has no exception. This serves `goal@adoption-is-easy`: a person or a
 a crate who looks for it on crates.io finds there what to do with it, where its documentation is,
 in plain words that name nothing the page cannot show.
 
-### The checker carries the agent workflow and writes it into a project `##binary-bundles-workflow`
+### One executable carries checks and guidance `##binary-bundles-workflow`
 
-The skills, subagent definitions and primer of the agent workflow are embedded in the checker, and
-a command of the checker writes them into a project, rendered for it. There is no plugin and no
-marketplace. One artifact has one version, so the installed workflow is always the one the
-project's pinned checker describes, per `design@knowledge-architect@version-lockstep`, and every
-project holds the version it pinned, whatever another project on the same machine uses. Whether
-the installed files match is checked like any other part of the tree, per `design@check@installed-files-compared-by-bytes`, rather than warned about. A project installs one thing, with
-one command, which serves `goal@every-target-project-can-adopt-it`.
+The pinned executable supplies common guidance over CLI and MCP. A project commits
+the checked introduction, which names its command, and its own additions.
+`design@knowledge-architect@version-lockstep` keeps the procedure with the commands
+it describes. A separate marketplace distribution would require synchronizing two
+versions in every consumer, against `goal@every-target-project-can-adopt-it`.
 
 The design this decision did not keep:
 `rejected@knowledge-architect@workflow-as-marketplace-plugin`.

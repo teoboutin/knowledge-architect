@@ -6,7 +6,7 @@ kind: todo
 ## Summary
 
 The commit message of an audit pass holds its counts and the slugs it created, removed and
-retitled, per `skill@knowledge-architect-project-audit@record-of-an-audit`. Those follow from the
+retitled, per audit guidance. Those follow from the
 pass's first and last trees, and no command reads them: the listings read the working tree only.
 Sessions take them by grep, sort and diff between two commits.
 

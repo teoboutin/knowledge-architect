@@ -1,8 +1,8 @@
 # The workspace: the crate of the binary and its command line, the checker's crate, the crate that asks git what it reads, the crate
 # that reads what the tools need of Cargo, the crate that reads a project into its model, the crate of the commands that read the record,
 # the crate that creates a project and adds a Component to one, the crate that reads an agent harness's session transcripts, the crate
-# that persists Work, the crates for worker contracts, guidance delivery and orchestration, the Claude Code adapter, the crate that keeps the worktrees of a clone, its pool of slots and its feature worktrees, the crate of the commands that rewrite a branch's history and answer queries over it, the
-# crate an extension's tests run the checks with, the crate that carries the agent skills it installs, the gates library, the mutation
+# that persists Work, the crates for worker contracts, guidance delivery and orchestration, the Claude Code and Codex adapters, the crate that keeps the worktrees of a clone, its pool of slots and its feature worktrees, the crate of the commands that rewrite a branch's history and answer queries over it, the
+# crate an extension's tests run the checks with, the gates library, the mutation
 # library, and the maintenance tool.
 # No Component's directory is named after the project, per
 # `design@knowledge-architect@no-component-directory-named-after-the-project`.
@@ -27,15 +27,12 @@ members = [
     "crates/harnesses/codex",
     "crates/history",
     "crates/testing",
-    "crates/agent-skills",
     "crates/gates",
     "crates/mutate",
     "tools/xtask",
 ]
 
-# Every crate forbids `unsafe` code, as the setup asks of every target project, per
-# `design@agent-skills@no-security-axis`, and warns on the documentation lints, which the clippy
-# gate denies, per `design@agent-skills@documentation-lints-fail-through-the-clippy-gate`. Each
+# Every crate forbids unsafe code and warns on the documentation lints the clippy gate denies. Each
 # crate's `[lints]` takes this table whole, the maintenance tool included, per
 # `design@knowledge-architect@doc-lints-table`.
 [workspace.lints.rust]
@@ -52,8 +49,7 @@ missing_panics_doc = "warn"
 # is at stake, states its reason at the site, in `#[expect(clippy::print_stderr, reason = ...)]`.
 print_stderr = "deny"
 
-# One version for every crate, so the installed skills always match the checker that installed
-# them, per `design@knowledge-architect@version-lockstep`.
+# One version for every crate, so the checker and its workflow move together, per `design@knowledge-architect@version-lockstep`.
 [workspace.package]
 version = "0.12.0"
 edition = "2021"

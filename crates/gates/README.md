@@ -7,8 +7,7 @@ failed, and one verdict taken from the gates' own results, never from their outp
 A project calls it from its own maintenance binary, conventionally a crate named `xtask` run
 through the cargo alias `cargo x`. The binary holds the project's gate list, usually the
 recommended list of a Rust project that uses knowledge-architect, and hands it to the library with
-the flags it parsed. How to set that up is part of the setup skill that knowledge-architect
-installs; the library's interface is at <https://docs.rs/knowledge-architect-gates>.
+the flags it parsed. Use setup guidance for configuration. See the library's interface is at <https://docs.rs/knowledge-architect-gates>.
 
 ## What a run produces
 
@@ -83,8 +82,7 @@ with a real cross compiler removes the variables from the gate's `envs`.
 
 The gates run on Linux, Windows and macOS, with the same command. The cargo alias `cargo x` runs the
 maintenance crate in the release profile, `run -q --release -p xtask --`, and must: in the dev profile a gate
-can replace the program that runs the gates, which Windows refuses, per
-`design@agent-skills@release-maintenance-build`. A gate that runs the maintenance crate itself, as `check` and
+can replace the program that runs the gates, which Windows refuses. A gate that runs the maintenance crate itself, as `check` and
 `commits` do in the scaffold's list, leaves that program in place while the gate's cargo reads the inputs of
 the cargo that built it: a `RUSTC_BOOTSTRAP` that the caller exports, and a profile setting given by
 `--config` to one of the two, break that, and the gate fails there on Windows. Developing a project on Windows is

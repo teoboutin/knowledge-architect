@@ -1,7 +1,7 @@
 # Tripwires — model
 
 Evidence that would reopen a decision about what knowledge-architect reads of a project. Entry shape and
-the movement instruction are `skill@knowledge-architect-issue-tracking`.
+the movement instruction are issues guidance.
 
 ## Guarding `design@model@at-span-candidate-rule`: a span meant as a reference passes the check unreported `##candidate-rule-silence`
 

@@ -8,7 +8,7 @@ How the command line is built, and why. The designs this Component did not keep 
 ### The commands are a library module, so a binary that registers extensions offers them unchanged `##the-commands-are-a-library-module`
 
 The commands, `check`, `show`, `issues`, `tripwires`, `index`, `model`, `anchors`, `commits`,
-`install-agent-skills`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog`, `worktree`, `history`,
+`setup`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog`, `worktree`, `history`,
 `orient`, `guidance`, `inspect`, `ground`, `review`, `audit`, `record`, `verify`, `resolve`, `resume` and `mcp`, and the code that parses and
 dispatches them, are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
@@ -17,11 +17,11 @@ registered. Pass `mcp` its launch inventory per `design@cli@server-binding`. How
 `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
-registers an extension, and the copies would drift. The installed text names a command with its arguments, substituting
-only `{{command}}`, per `design@check@declared-command`, so an argument spelled otherwise in a project's binary would
-make an installed instruction false there, where
-`principle@installed-text-works-with-what-an-installing-project-holds` has each installed instruction followed
-with what the installing project holds, or need a substitution per argument. The helpers an extension's own commands need from a run, such as
+registers an extension, and the copies would drift. The root introduction
+uses `design@check@declared-command`. Guidance must be actionable with
+the project's binary under
+`principle@installed-text-works-with-what-an-installing-project-holds`.
+A project-specific argument spelling would break that contract. The helpers an extension's own commands need from a run, such as
 assembling a complete working tree, are public in the same module for the same reason.
 
 **Relies on:**
@@ -32,7 +32,7 @@ assembling a complete working tree, are public in the same module for the same r
 ### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
 
 `init` creates the project the other commands locate, so every binary hands it to `cli::init` before it locates one,
-as `klarch`'s main, the setup skill's maintenance crate and the crate documentation's example of an extension binary
+as `klarch`'s main, setup guidance's maintenance crate and the crate documentation's example of an extension binary
 do. The rival, `cli::run` dispatching `init` like any other command, cannot run it where it is needed: `cli::run` takes
 the `Manifest` of a located project, and `init` runs where no project exists yet, so a binary calls `cli::init`
 before `locate`, as `klarch`'s does in `path@cli@src/main.rs`; both are defined in `path@cli@src/cli/mod.rs`. `cli::run` refuses `init` inside a project, naming `cli::init`, so a binary
@@ -88,19 +88,14 @@ error.
 ### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`
 
 This crate is the nearest the binaries among those every binary offering these commands depends on, per
-`design@agent-skills@command-parsed-nearest-the-binaries`, as `klarch` and an extension's own binary both depend on it,
-per `design@agent-skills@top-level-binary-crate`, so each command keeps one spelling. Each command's logic is a typed function of the crate that holds it, with no clap
+development guidance, as `klarch` and an extension's own binary both depend on it,
+per development guidance, so each command keeps one spelling. Each command's logic is a typed function of the crate that holds it, with no clap
 type in it, or is assembled here from those functions, so those crates' APIs hold no type of the parser and a major version of clap changes none of them, and the decisions about the whole interface,
 `principle@exit-code-ladder` among them, have one home.
 
 The
 nearest rival, each domain crate parsing its own commands, flattened by this crate, puts clap's types in each crate's interface. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since
 the binary that offers them is each project's own maintenance binary, which no shared crate sits above.
-
-**Relies on:**
-
-- `design@agent-skills@command-parsed-nearest-the-binaries`
-- `design@agent-skills@top-level-binary-crate`
 
 ### Every command's arguments are declared through clap, and every binary tests its declaration `##arguments-parse-through-clap`
 

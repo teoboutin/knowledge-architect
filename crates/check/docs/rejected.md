@@ -9,8 +9,7 @@ reason holds, and is marked `void` when it no longer does.
 `live`. It was meant to stop `cargo klarch check | tail -n 10 && git commit`, which commits over a
 failing tree because a shell without `pipefail` takes the exit status of `tail`. It was built and reviewed, and it
 loses because it cannot stop that chain in a shell without `pipefail`, where a process inside a
-pipeline does not set the pipeline's status; under the option, which the setup sets in the `claude`
-harness's shell per `design@agent-skills@harness-shell-fails-on-a-pipe`, the chain stops whatever
+pipeline does not set the pipeline's status; under the option, the chain stops whatever
 the checker prints, and a refusal adds nothing. Reproduced with the refusal in place,
 `bash -c 'cargo klarch check | tail -n 3 && echo commit'` printed the refusal, then `commit`, and
 exited 0. The chained command still ran, now over a tree the checker had not judged at all. Two
@@ -147,12 +146,11 @@ finding was an issue number.
 
 ### CLAUDE.md required in every component, whatever the project declares `##claude-md-in-every-component`
 
-`live`. Its argument was that what a component carries is compiled in, because a project free to
-declare its own set is checked against nothing, and CLAUDE.md is where a component's contracts for a
-developer are routed, so requiring it guarantees them a home. It loses for the agent document alone:
-the declaration that removes it removes nothing else, so every other document is still compiled in
-and checked. Doubt remains on the second half of the argument, and
-`milestone@plans@executable-methodology` records it.
+`live`. A mandatory file gives every Component a place for its
+contracts but splits the authority for those contracts. Keep implementation
+constraints with the code and rationale with the records that grounding
+selects, including on bounded work. Revisit if local constraints escape
+both paths.
 
 ### A struct literal of `Inputs` in each caller, accepting a break per new input `##inputs-struct-literal`
 
@@ -162,10 +160,9 @@ the same.
 
 ### The primer delivered by a session-start hook that prints it `##session-start-hook-primer`
 
-`live`. `design@check@primer-import-line` delivers the primer instead, by an import line in the
-root CLAUDE.md. A hook needs the installer to edit the user's settings file, which belongs to the
-user, and it needs a shell. It is kept because a doubt remains: the import is verified for the main
-session and a subagent of the `claude` harness, and another context or harness might not follow it.
+`live`. A hook needs to change user settings and run a shell.
+Use `design@check@shared-entry` for discovery. Revisit where an ordinary
+session cannot discover the required workflow.
 
 ### The primer's import line accepted below the root CLAUDE.md's first line `##import-in-prose-by-parser`
 

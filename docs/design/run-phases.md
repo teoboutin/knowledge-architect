@@ -16,9 +16,9 @@ the last is `check`'s:
 | phase | produced by | what it reports |
 | ----- | ----------- | --------------- |
 | 1 | `Manifest::parse`, and each extension's resolution of its tables | a declaration the tool refused, which is then absent from the configuration |
-| 2 | `tree` of `path@model@src/tree.rs`, over `check`'s declared paths, the paths each extension declares and every document's parse | a file the walk could not read or refused, a tracked-and-ignored file, an anchor or a register home that is not there, a declared path that does not exist, a home a walk row keeps out, a root CLAUDE.md a walk row or an extension's generated list keeps out, a heading markdown reads and the checker does not, per `design@model@headings-open-with-hash-marks`, a home, in a Component other than the root, of a register the root alone carries, per `design@model@goal-register-carried-by-the-root-alone` |
-| 3 | `Entities::build` | a slug or an entry id where none may sit, or defined twice; a level-two heading of a section home with no slug; a skill's or an agent's name a reference cannot spell, or that its frontmatter contradicts |
-| 4 | every check, `check`'s and each extension's | everything computed over a complete model, an installed agent file missing, differing or unshipped, a root CLAUDE.md that does not import a shipped primer, `.gitignore` files that do not cover the machine-local instruction file and a commit that holds it included: no check reads those, the installed bytes come from the survey, the model is right about the tree over a stale copy and over a missing one, and a present local file is walked like any untracked document |
+| 2 | `tree` of `path@model@src/tree.rs`, over `check`'s declared paths, the paths each extension declares and every document's parse | a file the walk could not read or refused, a tracked-and-ignored file, an anchor or a register home that is not there, a declared path that does not exist, a home a walk row keeps out, a historical root CLAUDE.md a walk row or an extension's generated list keeps out, a heading markdown reads and the checker does not, per `design@model@headings-open-with-hash-marks`, a home, in a Component other than the root, of a register the root alone carries, per `design@model@goal-register-carried-by-the-root-alone` |
+| 3 | `Entities::build` | a slug or an entry id where none may sit, or defined twice; a level-two heading of a section home with no slug; in historical snapshots a skill's or an agent's name a reference cannot spell, or that its frontmatter contradicts |
+| 4 | every check, `check`'s and each extension's | everything computed over a complete model, including missing or malformed shared entry, invalid additions and private path violations. Only working and staged trees compare the introduction against the current executable. |
 
 A finding is classified by **the place it is produced**, never by a label at its site, so a
 finding added to a building step is gated because of where it is raised, and nothing in the
@@ -33,9 +33,9 @@ the machinery of the whole stop, and the
 tree-level facts of phase 2, a home that is not there or a refused declaration, have no per-file
 scope to trace.
 
-**The installed agent files are the last phase's.** A required document is walked, so one missing leaves the project's own text unread; an installed copy is outside the walk and defines entities alone.
-`Model::build` builds over a stale copy, which still defines its entities, and over a missing one, whose
-references are then reported as unresolved, beside the finding that names the install. An installed copy raises no finding of phase 3, per `design@model@installed-entities-from-the-tree`.
+**The managed introduction is checked separately.** An invalid introduction does not
+supply definitions for a current project. Only historical snapshots can define the old
+installed entities, per `design@model@installed-entities-from-the-tree`.
 
 **One producer chain, and a rule for a second.** The manifest feeds the walk, the walk the
 model, the model the table, and every check consumes the table. A future check whose findings
@@ -57,13 +57,12 @@ print exists whatever else the model misses. `init` writes where
 no model exists yet: its guarantee is that it judges every destination before its first write, per
 `design@create@init-asks-no-confirmation`, and it writes the indexes, as `check --fix` does, only
 once the three phases find nothing over what it wrote. `check --fix` writes
-nothing over such a model either, an installed file included; it prints the stopped report and
+nothing over such a model either, the managed introduction included; it prints the stopped report and
 exits 1, per `design@check@fixes-after-a-full-check`. `commits` judges
 no message's references against a commit whose tree stops early, and says so, since a message
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
 branch's commits by SHA needs no entity table, so it still reads that message, per
-`design@check@branch-shas-are-refused`. What a writer writes is read off the walked documents, so
-no writer needs to refuse a stale install.
+`design@check@branch-shas-are-refused`.
 
 **Relies on:**
 
@@ -80,17 +79,15 @@ phases 1 to 3 as it collects it, and `check` each family of the last phase and e
 with the one function `sort_by_source` of `model`; `render` prints the report as it is and sorts
 nothing.
 
-`agents` comes first since a stale install explains a reference finding below it: a missing shipped
-file's entities are unresolved, and the install is the repair of both. The rival, one sort by path
-and line at the renderer, loses that order, since the findings of `agents` and of `references` on
-one file would interleave.
+`agents` originally came first because a missing installation explained unresolved
+references. Keep the existing family order so the same defects remain grouped
+across a run. One sort by path and line at the renderer would interleave the families.
 
 `commits` sorts its findings once, over the whole range: by the same families, the findings it
 raises itself after the six of the last phase and before the extensions, each extension's ranked by
 the check that raised it; inside a family, a finding with no source first, then by commit, oldest
 first, and inside one commit its message before its files. Family first over commit first, the
-rival, is a fork: the reason `agents` comes first holds inside each commit under both, so it ranks
-neither. The session ranked keeping one family's findings over the whole range together, so that one
+rival, is a fork: either preserves family order inside a commit. The session ranked keeping one family's findings over the whole range together, so that one
 repair is read once for every commit it applies to, above keeping one commit's findings together,
 so that one commit's repairs are read together, which no goal ranks. The findings `commits` raises
 itself are of a built-in family, so they come before the extensions, as the built-in families of a

@@ -41,7 +41,7 @@ at the owner's fork, which no goal ranks, and on a measured cost besides: `is_an
 before an `@`, as a login `root@<host>`, would be a finding in every project; and a Component or a
 project named by the word would be refused. The loss covers register references only: a reserved
 word for a root path stays open in
-`issue@agent-skills@pointers-written-bare-to-clear-a-finding-reach-no-check`.
+`issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
 
 ### The plan registers cited with no anchor, a milestone by its kind and its id alone, and the home of `spec` or `milestone` by the register alone `##plan-register-references-have-no-anchor`
 

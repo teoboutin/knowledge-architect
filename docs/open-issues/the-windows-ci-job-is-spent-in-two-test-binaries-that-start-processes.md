@@ -53,7 +53,7 @@ The job logs of both runs hold the timings: `gh run view <run id> --log` prints 
 **Ruled out:** the dev profile's opt-level as the lever for Windows, by the two runs above; the
 measurement and the decision are in the message of the commit on main "[agent-skills, cli, create,
 knowledge-architect] The dev profile builds the dependencies at opt-level 1, here and in the
-workspace the setup skill shows".
+workspace the setup guidance shows".
 
 A merge does not wait for the Windows job, per `design@knowledge-architect@blocking-jobs`; a release
 does, per `design@knowledge-architect@release-platform-check`, and every pull request still runs it.

@@ -62,7 +62,7 @@ counts the walked files under them whose string literals are read as data rather
 the root, and one outside it as an absolute path. A binary installed with `cargo install` names its
 source in cargo's registry, outside the tree, so its count is 0 and nothing of the project is read
 differently. A maintenance crate that runs the checker names its own directory, as the setup
-skill's `main` does, so the literals of that crate's Rust files are data, and its comments stay
+scaffold's `main` does, so the literals of that crate's Rust files are data, and its comments stay
 prose.
 
 **A run is four phases, and it stops at the first that finds anything.** Phase 1 resolves the
@@ -70,23 +70,19 @@ manifest: a declaration the tool refuses is reported and acted on by nothing. Ph
 tree against what the manifest declares: a file the walk could not read, a name it refuses, an
 anchor or a register home that is not there, a home a walk row keeps out, a declared path that
 does not exist, a file git both tracks and ignores, a symlink or a submodule, a heading markdown
-reads and the checker does not, and, under the `claude` agent
-harness, a root CLAUDE.md the walk keeps out. Phase 3 builds the entity table: a slug or an entry id where none may sit, or
+reads and the checker does not. Phase 3 builds the entity table: a slug or an entry id where none may sit, or
 defined twice. Each of these says the model is incomplete, and a finding computed from the model
 afterwards would be unreliable in both directions, so the run prints that phase's findings, says
 which phases were not judged, and exits 1. Phase 4 is every check, over the complete model:
 `check`'s `agents`, `generated`, `registers`, `lists`, `references` and, where the manifest
 declares `[changelog]`, `changelog`, each a module under
 `path@check@src/check/`, then each registered extension's, per
-`design@check@an-extension-plugs-in-through-phased-hooks`. `agents` judges, under the `claude`
-harness, each installed agent file missing, differing or unshipped, a deletion of one not staged,
-a root CLAUDE.md that does not import a shipped primer, `.gitignore` files that do not cover the
-machine-local instruction file, `CLAUDE.local.md` at the project's root, and, in `commits`, a
-commit that holds it. `references` judges
+`design@check@an-extension-plugs-in-through-phased-hooks`. `agents` checks the managed introduction in
+AGENTS.md, project additions, private paths and their ignore rules. Historical commits
+before adoption use their own installed definitions for resolution. `references` judges
 every `` `<kind>@<anchor>@<id>` `` reference against the entity table — a register kind against the
 entries its home defines, the `path` kind against the tree, the `planned` kind against its absence
-from the tree, the `register` kind against the anchors that carry the register, and, under the `claude` harness, a skill, an agent, the primer and the root
-CLAUDE.md, cited with no anchor as `skill@<name>@<slug>` — and reports the unanchored path shape
+from the tree, the `register` kind against the anchors that carry the register — and reports the unanchored path shape
 where its first segment names something of this project, and a defined id written outside its reference form: a reference-shaped token outside backticks, per
 `design@check@reference-shape-outside-span`, an id written in backticks alone, per
 `design@check@backticked-bare-id`, and an id written as a plain word, per
@@ -104,7 +100,7 @@ than these two is refused:
 ```toml
 [walk.citation-free]
 all = ["crates/*/CRATES-IO.md"]
-entries = [".claude/knowledge-architect/PRIMER.md", ".claude/skills/knowledge-architect-*/"]
+entries = ["templates/*.md"]
 ```
 
 - **`all`**: the file holds no reference. Every span that parses as one is a finding, whether or
@@ -113,17 +109,14 @@ entries = [".claude/knowledge-architect/PRIMER.md", ".claude/skills/knowledge-ar
   such a file cannot print a path of the tree in backticks. Such a glob is matched against the
   files the walk reads.
 - **`entries`**: the file holds no reference to an entry or to an anchor of the project. It may
-  cite a skill, an agent or a section of the primer, a path under the anchor `*`, `plans` or
+  cite a path under the anchor `*`, `plans` or
   `elsewhere`, a register's home under `*` or `plans`, the goals home, `register@goal`, and the
   principles home, `register@principle`; a
   reference to an entry of any register, a `path` or `register` reference under an anchor the
   project declares or constructs, a `planned` reference and an `instructions` reference are
   findings. A refused span is not resolved; an admitted one is resolved as anywhere else. Every
   other finding in the file names a rewrite in words, or a form the level admits. Such a glob is
-  matched against the files the walk reads and against the installed copies the project's git
-  lists, the primer, the skills and the agents: a copy a glob matches is read for its backticked
-  spans and for nothing else, and an admitted span there is not resolved. A saved workflow, which
-  is not markdown, is read by neither level.
+  matched against the files the walk reads.
 
 A placeholder in angle brackets passes at both levels, and a commit message is matched by no
 glob. The dialect has three rules: `*` matches any run of characters within one path segment,
@@ -155,7 +148,7 @@ categories = ["Migration", "New features", "Workflow"]
 unclassed = ["0.1.0"]
 
 [changelog.category-components]
-Workflow = ["agent-skills"]
+Workflow = ["methodology"]
 ```
 
 - **The changelog crates** are the Components `components` lists, or, where it lists none, every
@@ -199,24 +192,18 @@ command of an extension run the first three phases too, and
 write no generated file while one of them holds anything; `init`, which writes where no project
 exists yet, checks every destination before its first write instead, and writes the indexes only
 once the three phases find nothing. `index` and an extension's command refuse
-with exit 2; `check --fix` prints the stopped report and exits 1, with nothing written, an
-installed file included: an index generated over an incomplete model lists rows nobody asked for.
+with exit 2; `check --fix` prints the stopped report and exits 1, with nothing written: an index generated over an incomplete model lists rows nobody asked for.
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
 `design@check@check-fix-flag`. A fix is safe, per `principle@safe-fix-definition`, when its
-bytes are determined by the tree and the pinned version, and it writes or removes only files of
-the installer's namespace or of the generated list. Two pass: the agent files the check reports missing,
-differing or no longer shipped, judged from git's listing as the check judges them, so a file git
-does not list, such as an ignored swap file, is never removed; and every stale or missing generated
-file. An installed or generated file that differs by its line endings alone, as a checkout under
-`core.autocrlf` makes it, is current, for `check` and for `--fix`. Each file written or removed is listed on a line `fixed: wrote <path> (<kind>)` or
-`fixed: removed <path> (installed)`, before the report. Every other finding's repair is a choice,
-or touches git or a hand-written file, and stays the reader's.
+bytes are determined by the tree and the pinned version, and it writes only a generated file. A file differing by line
+endings alone is current. The report lists each write. Use setup for the project entry.
+Review other findings before changing any project input.
 
 - The order, per `design@check@fixes-after-a-full-check`: a manifest holding a refused declaration
   writes nothing; then the full check, whose stop at the first three phases writes nothing; then
   every refusal, the partial commit's mismatch below among them, before the first write; then the
-  fixes the findings carry, the agent files and the generated files; then the full check again,
+  fixes the findings carry, the generated files; then the full check again,
   whose report and exit code are the run's. With nothing to fix, the output is a plain `check`'s.
 - **A partial commit's mismatch is refused**, per `design@check@fix-refusal-mixed-state`. Where the
   index differs from HEAD, and a generated

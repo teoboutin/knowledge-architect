@@ -13,10 +13,10 @@ searching the plan's files by hand. No command lists the highest number in use p
 
 ### What
 
-- `primer@labelled-items`: an item under a label "takes the next number of its prefix in the record
+- session guidance: an item under a label "takes the next number of its prefix in the record
   the label reaches, from 1, and that number is never reused there. That record is a plan document,
   a milestone's documents counting as one".
-- `skill@knowledge-architect-planning` numbers arguments "in one sequence across a milestone's README
+- planning guidance numbers arguments "in one sequence across a milestone's README
   and its slice specs".
 - The checker's duplicate check, `design@model@plan-items-by-section`, sees the documents in the
   tree, a harvested slice's frozen files included, per `design@model@a-harvested-slice-is-frozen`:
@@ -34,11 +34,11 @@ searching the plan's files by hand. No command lists the highest number in use p
   labels were given in the conversation before the plan document existed, so a command over the
   plan's files would list them only once its transcript is committed.
 - A further instance: 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow,
-  v0.10.0-424-g863ad964, names under `primer@labelled-items` Q1 to Q3 reused beside D15 to D17 in a
+  v0.10.0-424-g863ad964, names under session guidance Q1 to Q3 reused beside D15 to D17 in a
   milestone whose record already held Q1 and Q2; the self-consistency review caught it before the
   merge.
 - A further instance, in ventus: 2026-12-04-ventus-shared-service-rescope-klarch-workflow, version
-  0.11.0, names under `primer@labelled-items` a label number reused, caught before the merge.
+  0.11.0, names under session guidance a label number reused, caught before the merge.
 
 ### Why it matters
 

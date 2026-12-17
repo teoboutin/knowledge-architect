@@ -65,8 +65,12 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
+- major: use session and activity guidance and request independent searches,
+  reviews and audits through the CLI or MCP. Read the stored evidence before answering
+  pending questions. A project can add targeted instructions in its tracked configuration.
+  This crate carries forward the workflow history of knowledge-architect-agent-skills.
 - patch: sessions use the printed feature path on every call where the shell resets
   its working directory. Reviewers creating a project in a take's scratch directory use
   `klarch init --vcs git` in a new child so Git sees the project there.
@@ -86,7 +90,127 @@
 
 ### Migration
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-gates
+
+- major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
+  its place, the run before a merge, and the field `GatesArgs::require_rebased` is renamed
+  `merge_ready`: a value built with its fields named renames it. A command that passed
+  `--require-rebased`, such as a CI workflow's, passes `--merge-ready` instead, and is run as
+  `cargo --locked x gates --merge-ready`. Under it the run passes `--locked` to every gate that
+  resolves dependencies, and the recommended list `rust_project` also requires a clean tree, so a
+  CI step that writes a file no ignore rule covers into the checkout before the gates fails the gate
+  `clean`; a project whose ignore files, and the clone's `.git/info/exclude`, do not cover `target/`
+  adds the rule `/target/`, since the run writes its logs there before `clean` reads the tree.
+- patch: the example of a maintenance binary in the crate documentation writes its
+  message with `writeln!` on `std::io::stderr()`, its error ignored, where `eprintln!` panicked
+  with exit 101 on a stderr whose reader has closed: a binary whose main copied the example's
+  `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
+- major: a `Gate`'s command moves into its new field `check`: a value built with its
+  fields named wraps `program`, `args`, `envs` and `resolves` in `Check::Command { .. }`, and renames
+  `rebased_only` to `merge_ready_only`.
+
+#### knowledge-architect
+
+- major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`
+  is the one an extension builds, and phases 1 to 3 return a `ModelFinding`, its variant `Custom`
+  likewise. An extension builds a finding as `Custom::at(CHECK, NAME, file, line, what, action)`,
+  `Custom::in_file(CHECK, NAME, file, what, action)` or `Custom::new(CHECK, NAME, source, what,
+  action)`, then `.into()`, `CHECK` its check's name and `NAME` its kind of finding, in place of
+  `Finding::at`, `Finding::in_file` or a struct literal, which are gone. It reads a finding through
+  `path()`, `line()`, `fix()`, `custom()` and `texts(&Default::default())` in place of the fields
+  `file`, `line`, `what` and `action`, which are gone. `Manifest::complaints`,
+  `Manifest::pin_complaint`, `Resolution.complaints`, `normalise_list` and `normalise_one` hold or
+  take `ModelFinding` in place of `Finding`; `ExtensionReport.findings` and the return of
+  `Prepared::check_message` keep the name `Finding` and hold the enum.
+- major: `document::Trouble` is an enum of the causes a document cannot be parsed, with
+  `texts()` in place of the fields `what` and `action`, and no `new` and no `Default`.
+  `Model::push_unreadable` takes a `Trouble`, and `Model::push_not_utf8` is gone: call
+  `push_unreadable(rel, Trouble::NotUtf8)`. The reason of `CargoTrouble::Unreadable` and the row of
+  `CargoTrouble::KeptOut`, reached through `Model::changelog_crates`, are typed values: call
+  `to_string()` where a `String` was read.
+- major: the text of a finding, what `texts` returns and what the binary prints of it,
+  is internal: it changes in any release with no entry. An extension's tests compare findings by
+  their variant, their source and, for an extension's own, the `check` and `name` of its `Custom`,
+  never by their text. Of what `klarch` prints, the exit codes and the last line of `check` and of
+  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal. A
+  script that reads one of them reads it at its own risk, or calls the library.
+- major: `check --fix` writes only after a full check, from the fixes its findings
+  carry. Over a tree whose phases 1 to 3 find anything it writes nothing, the installed files
+  included, and exits 1: run `install-agent-skills` to repair the installed set there. A refusal of
+  `--fix`, an extension whose preparation fails among them, exits 2 having written nothing.
+- major: `index` and `check --fix` refuse, exit 2 and writing nothing, a generated file
+  one of whose directories is a symbolic link, where `index` wrote through it: replace the link by
+  the directory.
+- patch: a command that could not run exits 2 where its stderr is a pipe whose reader
+  has closed, where it panicked with exit 101, and no message of a command to stderr panics there.
+  The example of a binary that registers an extension, in the crate documentation, writes its
+  message with `writeln!` on `std::io::stderr()`, its error ignored: a binary whose main copied the
+  example's `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
+- major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
+  PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
+  make it a regular file of UTF-8 text before running `init`.
+- major: `worklist --out` reads the selection of the record its seeds give, not the
+  whole record: the seeds, every entry that cites a seed and every entry a seed cites but a goal
+  or a principle, the `rejected` entries their heads cite and the issues and tripwires citing those heads, each
+  `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
+  the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
+  Component the work touches, or that is a seed or a pull-in. A run with no seed and no pull-in
+  grades the goals, those principles and the entries of the registers a `search-whole-for` rule
+  selects alone; a run that needs every entry graded gives each as a `--pull-in`. `--verify` and
+  `--left-out` refuse a work list whose
+  snapshot opens with no account of the search, one an earlier version wrote: run `--out` again.
+- major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
+  `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
+  program that builds the value names the fields and boxes it.
+- major: `[history]` is a built-in table of the manifest, which
+  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
+  no longer receives it: every run reports "[history] is missing, and an extension this binary
+  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
+  manifest. Rename the extension's table.
+- major: `check` reports a `[changelog] assembled` path and a `[changelog]
+  assembled-url` holding a line break, findings of the manifest in its first phase that stop the
+  run: write the value on one line, in the project and in every project the consumer's tests build.
+- minor: under the `claude` harness, `check` reports, in its last phase and on the path
+  `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
+  the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
+  `.gitignore`, in the project and in every project serving `claude` that the consumer's tests
+  build. A line of the clone's `.git/info/exclude` or of the per-user excludes file covers
+  nothing, nor a line in another case than the name's, whatever case folding the clone declares.
+  `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
+  cover the file, and reports each judged commit whose tree holds the file.
+- major: every project carries the home of the built-in register `principle` at its
+  root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
+  every subdocument, a heading register whose entries are level-three headings; a project creates
+  it, with a title and no entry, and so does every project the consumer's tests build, mock projects
+  included. An existing docs/principles.md or docs/principles/ at the root becomes that home and is
+  judged as one: each level-three heading in it is a principle and owes its slug and a
+  `**Constrains:**` list. The same file or directory in another Component is refused, a finding of
+  phase 2 that stops the run. A location that names `principle` in its `registers` is refused, and
+  so is a register the manifest declares under the name `principle` with a storage of its own.
+- patch: a `rejected` entry cited by a principle is no longer reported as cited by no
+  design entry, and the finding on one cited by neither reads "is cited by no design entry and no
+  principle". A consumer whose tests pin that finding's text changes them.
+- patch: the check of relative markdown links reads a bare link target with balanced
+  parentheses, three levels deep, the least CommonMark asks of a reader, so `[a](a(b).rs)` links to
+  `a(b).rs` and no longer gives a finding that `a(b` does not exist; a bare target nested deeper,
+  or with an unbalanced `(`, is still read up to its first `)`. A test that pins such a finding of
+  that check changes it.
+- patch: `install-agent-skills` exits 1, not 2, when a write or a removal fails after
+  another one was made, and lists what it wrote and removed before the failure; it exits 2 only
+  when it wrote and removed nothing. A script that handles exit 2 of it by repairing the path its
+  error names and running it again does the same on exit 1.
+
+#### knowledge-architect-testing
+
+- major: `Report.findings` holds `knowledge_architect::Finding`, an enum, and
+  `Stop.findings` holds `ModelFinding`; neither has the fields `file`, `line`, `what` and `action`.
+  A test compares the set of findings, an extension's own read by `custom()` and told apart by its
+  `check`, its `name` and its source, as the crate documentation says, and pins no finding's text,
+  which is internal.
+- major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
+  gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
+
+#### knowledge-architect-methodology
 
 - patch: the primer's new section "What is written in the project's files" holds the
   record gate: a statement is written in a project's files for its developers, a design head, a
@@ -242,142 +366,7 @@
   one that cites the design skill's section "What earns a
   head" cites the decision-recording skill's.
 
-#### knowledge-architect-gates
-
-- major: the flag `--require-rebased` of `GatesArgs` is removed; `--merge-ready` takes
-  its place, the run before a merge, and the field `GatesArgs::require_rebased` is renamed
-  `merge_ready`: a value built with its fields named renames it. A command that passed
-  `--require-rebased`, such as a CI workflow's, passes `--merge-ready` instead, and is run as
-  `cargo --locked x gates --merge-ready`. Under it the run passes `--locked` to every gate that
-  resolves dependencies, and the recommended list `rust_project` also requires a clean tree, so a
-  CI step that writes a file no ignore rule covers into the checkout before the gates fails the gate
-  `clean`; a project whose ignore files, and the clone's `.git/info/exclude`, do not cover `target/`
-  adds the rule `/target/`, since the run writes its logs there before `clean` reads the tree.
-- patch: the example of a maintenance binary in the crate documentation writes its
-  message with `writeln!` on `std::io::stderr()`, its error ignored, where `eprintln!` panicked
-  with exit 101 on a stderr whose reader has closed: a binary whose main copied the example's
-  `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
-- major: a `Gate`'s command moves into its new field `check`: a value built with its
-  fields named wraps `program`, `args`, `envs` and `resolves` in `Check::Command { .. }`, and renames
-  `rebased_only` to `merge_ready_only`.
-
-#### knowledge-architect
-
-- major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`
-  is the one an extension builds, and phases 1 to 3 return a `ModelFinding`, its variant `Custom`
-  likewise. An extension builds a finding as `Custom::at(CHECK, NAME, file, line, what, action)`,
-  `Custom::in_file(CHECK, NAME, file, what, action)` or `Custom::new(CHECK, NAME, source, what,
-  action)`, then `.into()`, `CHECK` its check's name and `NAME` its kind of finding, in place of
-  `Finding::at`, `Finding::in_file` or a struct literal, which are gone. It reads a finding through
-  `path()`, `line()`, `fix()`, `custom()` and `texts(&Default::default())` in place of the fields
-  `file`, `line`, `what` and `action`, which are gone. `Manifest::complaints`,
-  `Manifest::pin_complaint`, `Resolution.complaints`, `normalise_list` and `normalise_one` hold or
-  take `ModelFinding` in place of `Finding`; `ExtensionReport.findings` and the return of
-  `Prepared::check_message` keep the name `Finding` and hold the enum.
-- major: `document::Trouble` is an enum of the causes a document cannot be parsed, with
-  `texts()` in place of the fields `what` and `action`, and no `new` and no `Default`.
-  `Model::push_unreadable` takes a `Trouble`, and `Model::push_not_utf8` is gone: call
-  `push_unreadable(rel, Trouble::NotUtf8)`. The reason of `CargoTrouble::Unreadable` and the row of
-  `CargoTrouble::KeptOut`, reached through `Model::changelog_crates`, are typed values: call
-  `to_string()` where a `String` was read.
-- major: the text of a finding, what `texts` returns and what the binary prints of it,
-  is internal: it changes in any release with no entry. An extension's tests compare findings by
-  their variant, their source and, for an extension's own, the `check` and `name` of its `Custom`,
-  never by their text. Of what `klarch` prints, the exit codes and the last line of `check` and of
-  `commits`, `PASSED: …` or `FAILED: …`, are the interface; every other printed form is internal. A
-  script that reads one of them reads it at its own risk, or calls the library.
-- major: `check --fix` writes only after a full check, from the fixes its findings
-  carry. Over a tree whose phases 1 to 3 find anything it writes nothing, the installed files
-  included, and exits 1: run `install-agent-skills` to repair the installed set there. A refusal of
-  `--fix`, an extension whose preparation fails among them, exits 2 having written nothing.
-- major: `index` and `check --fix` refuse, exit 2 and writing nothing, a generated file
-  one of whose directories is a symbolic link, where `index` wrote through it: replace the link by
-  the directory.
-- patch: a command that could not run exits 2 where its stderr is a pipe whose reader
-  has closed, where it panicked with exit 101, and no message of a command to stderr panics there.
-  The example of a binary that registers an extension, in the crate documentation, writes its
-  message with `writeln!` on `std::io::stderr()`, its error ignored: a binary whose main copied the
-  example's `eprintln!` changes that line likewise, with `use std::io::Write as _;`.
-- major: `init` without `--rust` refuses, exit 2 and writing nothing, a `.gitignore` at
-  PATH that is a symbolic link, a directory or text that is not UTF-8, as `--rust` already did:
-  make it a regular file of UTF-8 text before running `init`.
-- major: `worklist --out` reads the selection of the record its seeds give, not the
-  whole record: the seeds, every entry that cites a seed and every entry a seed cites but a goal
-  or a principle, the `rejected` entries their heads cite and the issues and tripwires citing those heads, each
-  `--pull-in` alone, every entry of a declared register whose `search-whole-for` names a Component
-  the work touches, every goal, and every principle whose `**Constrains:**` list names `*` or a
-  Component the work touches, or that is a seed or a pull-in. A run with no seed and no pull-in
-  grades the goals, those principles and the entries of the registers a `search-whole-for` rule
-  selects alone; a run that needs every entry graded gives each as a `--pull-in`. `--verify` and
-  `--left-out` refuse a work list whose
-  snapshot opens with no account of the search, one an earlier version wrote: run `--out` again.
-- major: `WorklistArgs` gains the fields `titles`, `left_out`, `pull_ins`, `planned` and
-  `components`, and `Command::Worklist` holds it boxed, `Command::Worklist(Box<WorklistArgs>)`; a
-  program that builds the value names the fields and boxes it.
-- major: `[history]` is a built-in table of the manifest, which
-  `knowledge-architect-model` parses, so an extension that registers a top-level table `history`
-  no longer receives it: every run reports "[history] is missing, and an extension this binary
-  registers reads it", and a `[history]` holding a key other than `base` fails the parse of the
-  manifest. Rename the extension's table.
-- major: `check` reports a `[changelog] assembled` path and a `[changelog]
-  assembled-url` holding a line break, findings of the manifest in its first phase that stop the
-  run: write the value on one line, in the project and in every project the consumer's tests build.
-- minor: under the `claude` harness, `check` reports, in its last phase and on the path
-  `CLAUDE.local.md`, a project whose `.gitignore` files do not cover `CLAUDE.local.md` at its root,
-  the machine-local instruction file the harness loads: add the line `CLAUDE.local.md` to
-  `.gitignore`, in the project and in every project serving `claude` that the consumer's tests
-  build. A line of the clone's `.git/info/exclude` or of the per-user excludes file covers
-  nothing, nor a line in another case than the name's, whatever case folding the clone declares.
-  `commits` reports it on each commit it judges while the working tree's `.gitignore` files do not
-  cover the file, and reports each judged commit whose tree holds the file.
-- major: every project carries the home of the built-in register `principle` at its
-  root, docs/principles.md or a docs/principles/ directory behind a `README.md` that links
-  every subdocument, a heading register whose entries are level-three headings; a project creates
-  it, with a title and no entry, and so does every project the consumer's tests build, mock projects
-  included. An existing docs/principles.md or docs/principles/ at the root becomes that home and is
-  judged as one: each level-three heading in it is a principle and owes its slug and a
-  `**Constrains:**` list. The same file or directory in another Component is refused, a finding of
-  phase 2 that stops the run. A location that names `principle` in its `registers` is refused, and
-  so is a register the manifest declares under the name `principle` with a storage of its own.
-- patch: a `rejected` entry cited by a principle is no longer reported as cited by no
-  design entry, and the finding on one cited by neither reads "is cited by no design entry and no
-  principle". A consumer whose tests pin that finding's text changes them.
-- patch: the check of relative markdown links reads a bare link target with balanced
-  parentheses, three levels deep, the least CommonMark asks of a reader, so `[a](a(b).rs)` links to
-  `a(b).rs` and no longer gives a finding that `a(b` does not exist; a bare target nested deeper,
-  or with an unbalanced `(`, is still read up to its first `)`. A test that pins such a finding of
-  that check changes it.
-- patch: `install-agent-skills` exits 1, not 2, when a write or a removal fails after
-  another one was made, and lists what it wrote and removed before the failure; it exits 2 only
-  when it wrote and removed nothing. A script that handles exit 2 of it by repairing the path its
-  error names and running it again does the same on exit 1.
-
-#### knowledge-architect-testing
-
-- major: `Report.findings` holds `knowledge_architect::Finding`, an enum, and
-  `Stop.findings` holds `ModelFinding`; neither has the fields `file`, `line`, `what` and `action`.
-  A test compares the set of findings, an extension's own read by `custom()` and told apart by its
-  `check`, its `name` and its source, as the crate documentation says, and pins no finding's text,
-  which is internal.
-- major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
-  gains `lists`, its type `[&str; 6]`. A program that names its type changes it.
-
 ### New features
-
-#### knowledge-architect-agent-skills
-
-- patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
-  writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
-  `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an
-  edit rebuilds no dependency, so the build after an edit stays as fast, and the cost is a longer
-  clean build. A project may add the table to its root Cargo.toml. The setup skill's section "In a
-  Rust project" adds a step for a project whose test suite spends its time in its own Rust code:
-  `opt-level = 1` under `[profile.dev]` as well, kept where one development iteration, an edit
-  inside a function body, the build of the tests and one run of the suite, is shorter with it.
-- patch: the CI workflow the setup skill shows runs on every push to an open pull
-  request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
-  so a test that needs a tool fails where the tool is missing rather than skips; the command needs
-  the gates library at 0.12.0 or later. A project may bring its own workflow to it.
 
 #### knowledge-architect-gates
 
@@ -512,9 +501,24 @@
 - minor: `Report` implements `Debug`, so a test can print a run's report, or call
   `unwrap_err` on a result that holds one.
 
+#### knowledge-architect-methodology
+
+- patch: the workspace's Cargo.toml that the setup skill shows and `init --rust`
+  writes builds the dependencies at opt-level 1 in the dev profile, `opt-level = 1` under
+  `[profile.dev.package."*"]`, the workspace's own crates staying at 0 and debug assertions on: an
+  edit rebuilds no dependency, so the build after an edit stays as fast, and the cost is a longer
+  clean build. A project may add the table to its root Cargo.toml. The setup skill's section "In a
+  Rust project" adds a step for a project whose test suite spends its time in its own Rust code:
+  `opt-level = 1` under `[profile.dev]` as well, kept where one development iteration, an edit
+  inside a function body, the build of the tests and one run of the suite, is shorter with it.
+- patch: the CI workflow the setup skill shows runs on every push to an open pull
+  request, a draft included, with no condition on the draft flag, and passes `--ci` to the gates,
+  so a test that needs a tool fails where the tool is missing rather than skips; the command needs
+  the gates library at 0.12.0 or later. A project may bring its own workflow to it.
+
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: a Component may state its operating conditions, the situations its code is
   designed for, in one head of its design home; a failure that only a situation outside them
@@ -903,70 +907,6 @@
 - major: `CHECKS` of the module `run` gains `changelog`, its type `[&str; 5]`. A program
   that names its type changes it.
 
-#### knowledge-architect-agent-skills
-
-- patch: a plan document under way when the pin moves, whose work is not yet
-  harvested, adds to the section "What is already decided" of each live slice's spec, or of the
-  spec, the heads its harvest will touch without reversing or rewriting them, each as a reference,
-  before its next design audit, which dispatches the design-record auditor over them.
-- patch: the design head that argues a Component's existence, in the root's design
-  home, reasons over each default criterion of the component-creation skill and over the signals
-  against a split, for a criterion followed why it pays, for one departed from the argument or the
-  cost accepted, a rule of the decision-recording skill's section "What a head holds and how it is shaped". A project
-  brings its existing Component heads to the rule by a pass of the design-record axis,
-  the project-audit skill's section "The design-record axis", whose rules hold that section, run
-  after the pin move as the setup skill's section "Moving the pin" says.
-- patch: a design head, a `rejected` entry and a tripwire name no one as the source
-  of an argument or of an approval, and record a fork's choice with whose ranking it was, rules of
-  the decision-recording skill's section "What a head holds and how it is shaped". A project converts the older
-  attributions of its heads and `rejected` entries by a pass of the design-record axis,
-  the project-audit skill's section "The design-record axis", and of its tripwires by a pass of
-  the tripwire axis, the project-audit skill's section "The tripwire axis", run after the pin move
-  as the setup skill's section "Moving the pin" says; a head a change touches is converted in
-  that change.
-- patch: a head's title and its slug must not mislead, a rule of
-  the decision-recording skill's section "What a head holds and how it is shaped": a title misleads when a session acting
-  on it alone would do what the body excludes, adding a member the body does not admit or taking a
-  scope its argument does not argue, and a title that leaves something out misleads only where what
-  it leaves out narrows what it admits; a slug names the decision and need not carry its
-  exceptions, and misleads only where it names the rival, or a decision the head does not take.
-  That rule replaces the tests that a title states no more
-  than its argument argues and that the slug and the title stay aligned with the full scope of the
-  decision, and a title false of the nearest rival it beat is advice that binds no one, no longer a
-  finding. A project judges its titles by the rule in a pass of the design-record axis,
-  the project-audit skill's section "The design-record axis", run after the pin move as
-  the setup skill's section "Moving the pin" says, where a title grown to cover a body may be
-  shortened.
-- patch: a tripwire's clause on how sessions follow an instruction no longer fires
-  on the same slip recurring in separate pieces of work: a slip, a failure the review of the work
-  itself or a check run on that work reports, never fires, however often it recurs, and the clause
-  fires only on a failure that passed the procedures of its own work and that a later procedure
-  reports, such as an audit, the review of a later branch that reads the text without having
-  written it, or a retrospective file the intake receives, a rule of
-  the decision-recording skill's section "Recording a premortem's tripwires". A project strikes a clause that
-  counts recurring slips by a pass of the tripwire axis,
-  the project-audit skill's section "The tripwire axis", run after the pin move as
-  the setup skill's section "Moving the pin" says.
-- patch: the alias `x` that the setup skill shows and `init --rust` writes runs the
-  maintenance crate in the release profile, `x = "run -q --release -p xtask --"`, since a gate that
-  builds in the dev profile can replace the binary that runs the gates, which Windows refuses. A gate
-  that runs the maintenance crate leaves that binary in place where its cargo reads the inputs of the
-  cargo that built it; under an exported `RUSTC_BOOTSTRAP`, which no gate's child inherits, it does not. A
-  project changes that line of the cargo configuration file it keeps under .cargo; its own commands under the alias then run
-  with no debug assertions.
-- patch: knowledge-architect asks every target project to run the hand mutation as
-  `cargo x mutate`, a command of its maintenance crate: the development skill and the adversarial
-  reviewer run each mutation with `cargo x mutate run`. A project whose maintenance crate has no
-  `mutate` command adds it, with its dependency on the mutation library pinned at the checker's
-  version, as the setup skill's section "In a Rust project" shows, and checks that
-  `cargo x mutate --help` runs.
-- patch: knowledge-architect asks every target project to have one gates command whose
-  exit code says whether every gate the project owes passes, which the development skill runs
-  before each commit, and whose gates run clippy with warnings denied, which turns the
-  documentation lints of a published crate into failures. A project with no such command adds one,
-  in the shape the setup skill's section "The gates" recommends, and a project whose gate list
-  dropped `clippy` restores it.
-
 #### knowledge-architect-gates
 
 - minor: the recommended list `rust_project` gains a gate `doc`, after `clippy` and before
@@ -1091,6 +1031,70 @@
 
 - major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
   gains `changelog`, its type `[&str; 5]`. A program that names its type changes it.
+
+#### knowledge-architect-methodology
+
+- patch: a plan document under way when the pin moves, whose work is not yet
+  harvested, adds to the section "What is already decided" of each live slice's spec, or of the
+  spec, the heads its harvest will touch without reversing or rewriting them, each as a reference,
+  before its next design audit, which dispatches the design-record auditor over them.
+- patch: the design head that argues a Component's existence, in the root's design
+  home, reasons over each default criterion of the component-creation skill and over the signals
+  against a split, for a criterion followed why it pays, for one departed from the argument or the
+  cost accepted, a rule of the decision-recording skill's section "What a head holds and how it is shaped". A project
+  brings its existing Component heads to the rule by a pass of the design-record axis,
+  the project-audit skill's section "The design-record axis", whose rules hold that section, run
+  after the pin move as the setup skill's section "Moving the pin" says.
+- patch: a design head, a `rejected` entry and a tripwire name no one as the source
+  of an argument or of an approval, and record a fork's choice with whose ranking it was, rules of
+  the decision-recording skill's section "What a head holds and how it is shaped". A project converts the older
+  attributions of its heads and `rejected` entries by a pass of the design-record axis,
+  the project-audit skill's section "The design-record axis", and of its tripwires by a pass of
+  the tripwire axis, the project-audit skill's section "The tripwire axis", run after the pin move
+  as the setup skill's section "Moving the pin" says; a head a change touches is converted in
+  that change.
+- patch: a head's title and its slug must not mislead, a rule of
+  the decision-recording skill's section "What a head holds and how it is shaped": a title misleads when a session acting
+  on it alone would do what the body excludes, adding a member the body does not admit or taking a
+  scope its argument does not argue, and a title that leaves something out misleads only where what
+  it leaves out narrows what it admits; a slug names the decision and need not carry its
+  exceptions, and misleads only where it names the rival, or a decision the head does not take.
+  That rule replaces the tests that a title states no more
+  than its argument argues and that the slug and the title stay aligned with the full scope of the
+  decision, and a title false of the nearest rival it beat is advice that binds no one, no longer a
+  finding. A project judges its titles by the rule in a pass of the design-record axis,
+  the project-audit skill's section "The design-record axis", run after the pin move as
+  the setup skill's section "Moving the pin" says, where a title grown to cover a body may be
+  shortened.
+- patch: a tripwire's clause on how sessions follow an instruction no longer fires
+  on the same slip recurring in separate pieces of work: a slip, a failure the review of the work
+  itself or a check run on that work reports, never fires, however often it recurs, and the clause
+  fires only on a failure that passed the procedures of its own work and that a later procedure
+  reports, such as an audit, the review of a later branch that reads the text without having
+  written it, or a retrospective file the intake receives, a rule of
+  the decision-recording skill's section "Recording a premortem's tripwires". A project strikes a clause that
+  counts recurring slips by a pass of the tripwire axis,
+  the project-audit skill's section "The tripwire axis", run after the pin move as
+  the setup skill's section "Moving the pin" says.
+- patch: the alias `x` that the setup skill shows and `init --rust` writes runs the
+  maintenance crate in the release profile, `x = "run -q --release -p xtask --"`, since a gate that
+  builds in the dev profile can replace the binary that runs the gates, which Windows refuses. A gate
+  that runs the maintenance crate leaves that binary in place where its cargo reads the inputs of the
+  cargo that built it; under an exported `RUSTC_BOOTSTRAP`, which no gate's child inherits, it does not. A
+  project changes that line of the cargo configuration file it keeps under .cargo; its own commands under the alias then run
+  with no debug assertions.
+- patch: knowledge-architect asks every target project to run the hand mutation as
+  `cargo x mutate`, a command of its maintenance crate: the development skill and the adversarial
+  reviewer run each mutation with `cargo x mutate run`. A project whose maintenance crate has no
+  `mutate` command adds it, with its dependency on the mutation library pinned at the checker's
+  version, as the setup skill's section "In a Rust project" shows, and checks that
+  `cargo x mutate --help` runs.
+- patch: knowledge-architect asks every target project to have one gates command whose
+  exit code says whether every gate the project owes passes, which the development skill runs
+  before each commit, and whose gates run clippy with warnings denied, which turns the
+  documentation lints of a published crate into failures. A project with no such command adds one,
+  in the shape the setup skill's section "The gates" recommends, and a project whose gate list
+  dropped `clippy` restores it.
 
 ### New features
 
@@ -1315,7 +1319,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: a plan document is a directory: its `README.md` is what the record
   searches read and holds every condition of a decided thread, its `deliberation.md` the Threads
@@ -1558,63 +1562,6 @@
   `Option<String>`. `Trouble`, exported by the `document` module, holds the statement, `what`, and
   its repair, `action`. A program that read the string reads `what`, and `action` for the repair.
 
-#### knowledge-architect-agent-skills
-
-- patch: a goal is a purpose of the project as a whole, a scope that bounds whom or
-  what the purposes serve and names the design it excludes, or a ranking between two purposes that
-  holds across decisions. Any other statement is design, a Component's purpose included: it is the
-  statement of the design head that argues the Component's existence, in the root's design home.
-  Every goal sits in the root's goals home, one file or a directory of files behind a `README.md`,
-  and no other Component and no location states one. The goal standard, which goal-setting and the
-  goal reviewer apply, asks a goal to keep its meaning in the project emptied of its design and its
-  code, so it names no part that exists by a design choice, a Component included; to state one
-  direction, a question of when, how much or by what means being left to a design head; to rule out
-  nothing the owner has not ruled out knowingly, only ruling out what another goal requires being a
-  contradiction; to state no measure, what would show it met and how the project pursues it being
-  design; and to refine no other goal, a statement grounded on another goal being a design head that
-  cites it. A goal's body holds no list of cases, and an example only where the statement alone
-  would be read in the wrong direction. The goals home cites only goals and the root's homes of
-  registers. The head of the root's goals home states what the project is
-  for as a whole and the few definitions its goals share, and restates no rule of goal-setting. A
-  project brings its goals to the standard by
-  the goal-setting skill's section "Reviewing the whole goal set": each goal of a Component moved to the
-  root's goals home or recorded as a design head, the two goals the setup skill proposed for a
-  maintenance tool among them; each measure, "It is met while", and each line stating that a goal
-  refines another, removed; each Component's goals home deleted, as the `checks` entry on goals homes above says; each Component's
-  purpose recorded as the statement of the head that argues its existence; and each reference to a
-  goal that moved or left re-pointed.
-- patch: a design head that derives a constraint from a goal states that constraint
-  in one sentence beside its reference to the goal, and an intent of the owner cited as a head's
-  ground is a goal to draft only where it states a purpose of the project, a scope that bounds one
-  or a ranking between two, and is otherwise an argument or a choice at a fork. Run the
-  design-record axis of the project audit,
-  the project-audit skill's section "The design-record axis", after the review of the whole goal set, which changes the goals the heads cite: it brings each
-  head that cites a goal or the owner's intent to these rules in the branch.
-- patch: knowledge-architect asks every Rust target project to carry the maintenance
-  crate, whose commands run as `cargo x <command>`, and the setup skill no longer offers a Rust
-  project a local install of the checker. A Rust project that runs the checker from a local install
-  adds the crate, as the setup skill's section "In a Rust project" shows, and drops the install. A
-  maintenance crate adds the dependency `knowledge-architect-mutate`, pinned exactly at the
-  checker's version like its other two, and the `mutate` command of that section's main.
-- patch: the setup skill asks a crate the project publishes to warn on
-  `missing_docs`, `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, which the clippy gate
-  turns into failures: a project adds the `[lints]` tables the setup skill's section "In a Rust project"
-  shows to each published crate, and writes the documentation they report.
-- patch: the development skill now covers developing a project's
-  Rust code; a project with a development skill of its own cuts it to what is particular to it, an
-  overlay that only adds to the installed one.
-- patch: a decision about how Components depend on each other belongs in the root's
-  design home only where it constrains more than one of them, and a rule that one Component does not
-  depend on another belongs in that Component's. A head of the root's design home that only rules
-  out a dependency of one Component is a head in the wrong Component, which
-  the project-audit skill's section "The design-record axis" finds.
-- patch: the setup asks every crate to forbid `unsafe` code, `unsafe_code = "forbid"`
-  in its `[lints.rust]` table, which the clippy gate turns into a refusal; a crate that needs
-  `unsafe` denies the lint instead, allows it at each site with a `// SAFETY:` comment, and warns on
-  `clippy::undocumented_unsafe_blocks`, as the setup skill's section "In a Rust project" shows. A
-  project adds the table to each crate, its maintenance crate included, which `init --rust` now
-  writes with it.
-
 #### knowledge-architect-gates
 
 - major: the struct `GatesArgs` of `knowledge-architect-gates` gains the field `ci`, the
@@ -1705,6 +1652,63 @@
   `foundation`, `run_with`, `Phase`, `Report`, `Stop`, `Structure` and `CHECKS` from `knowledge_architect_testing`.
 - major: `CHECKS` holds four names, so its array type changes, and `foundation` no longer stops on the
   installed files. A consumer's test over the installed set asserts it in the report of `run_with`.
+
+#### knowledge-architect-methodology
+
+- patch: a goal is a purpose of the project as a whole, a scope that bounds whom or
+  what the purposes serve and names the design it excludes, or a ranking between two purposes that
+  holds across decisions. Any other statement is design, a Component's purpose included: it is the
+  statement of the design head that argues the Component's existence, in the root's design home.
+  Every goal sits in the root's goals home, one file or a directory of files behind a `README.md`,
+  and no other Component and no location states one. The goal standard, which goal-setting and the
+  goal reviewer apply, asks a goal to keep its meaning in the project emptied of its design and its
+  code, so it names no part that exists by a design choice, a Component included; to state one
+  direction, a question of when, how much or by what means being left to a design head; to rule out
+  nothing the owner has not ruled out knowingly, only ruling out what another goal requires being a
+  contradiction; to state no measure, what would show it met and how the project pursues it being
+  design; and to refine no other goal, a statement grounded on another goal being a design head that
+  cites it. A goal's body holds no list of cases, and an example only where the statement alone
+  would be read in the wrong direction. The goals home cites only goals and the root's homes of
+  registers. The head of the root's goals home states what the project is
+  for as a whole and the few definitions its goals share, and restates no rule of goal-setting. A
+  project brings its goals to the standard by
+  the goal-setting skill's section "Reviewing the whole goal set": each goal of a Component moved to the
+  root's goals home or recorded as a design head, the two goals the setup skill proposed for a
+  maintenance tool among them; each measure, "It is met while", and each line stating that a goal
+  refines another, removed; each Component's goals home deleted, as the `checks` entry on goals homes above says; each Component's
+  purpose recorded as the statement of the head that argues its existence; and each reference to a
+  goal that moved or left re-pointed.
+- patch: a design head that derives a constraint from a goal states that constraint
+  in one sentence beside its reference to the goal, and an intent of the owner cited as a head's
+  ground is a goal to draft only where it states a purpose of the project, a scope that bounds one
+  or a ranking between two, and is otherwise an argument or a choice at a fork. Run the
+  design-record axis of the project audit,
+  the project-audit skill's section "The design-record axis", after the review of the whole goal set, which changes the goals the heads cite: it brings each
+  head that cites a goal or the owner's intent to these rules in the branch.
+- patch: knowledge-architect asks every Rust target project to carry the maintenance
+  crate, whose commands run as `cargo x <command>`, and the setup skill no longer offers a Rust
+  project a local install of the checker. A Rust project that runs the checker from a local install
+  adds the crate, as the setup skill's section "In a Rust project" shows, and drops the install. A
+  maintenance crate adds the dependency `knowledge-architect-mutate`, pinned exactly at the
+  checker's version like its other two, and the `mutate` command of that section's main.
+- patch: the setup skill asks a crate the project publishes to warn on
+  `missing_docs`, `clippy::missing_errors_doc` and `clippy::missing_panics_doc`, which the clippy gate
+  turns into failures: a project adds the `[lints]` tables the setup skill's section "In a Rust project"
+  shows to each published crate, and writes the documentation they report.
+- patch: the development skill now covers developing a project's
+  Rust code; a project with a development skill of its own cuts it to what is particular to it, an
+  overlay that only adds to the installed one.
+- patch: a decision about how Components depend on each other belongs in the root's
+  design home only where it constrains more than one of them, and a rule that one Component does not
+  depend on another belongs in that Component's. A head of the root's design home that only rules
+  out a dependency of one Component is a head in the wrong Component, which
+  the project-audit skill's section "The design-record axis" finds.
+- patch: the setup asks every crate to forbid `unsafe` code, `unsafe_code = "forbid"`
+  in its `[lints.rust]` table, which the clippy gate turns into a refusal; a crate that needs
+  `unsafe` denies the lint instead, allows it at each site with a `// SAFETY:` comment, and warns on
+  `clippy::undocumented_unsafe_blocks`, as the setup skill's section "In a Rust project" shows. A
+  project adds the table to each crate, its maintenance crate included, which `init --rust` now
+  writes with it.
 
 ### New features
 
@@ -1861,7 +1865,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: each question a goal-setting batch's record or a review of the whole goal
   set puts to the owner is labelled `G<n>`, numbered within that record.
@@ -2050,7 +2054,22 @@
   the finding names the reference at the deepest anchor that holds the target, and the repair is
   to write it so.
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect
+
+- major: every command asks git about the repository the project's directory lies in, and
+  no longer honours `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY` or
+  `GIT_ALTERNATE_OBJECT_DIRECTORIES`. A project whose repository git finds only through these
+  variables, with no `.git` at or above its directory, now gets exit 2, "not a git repository", from
+  every command. Give it a `.git` that git finds from its directory, such as a `.git` file naming
+  the git directory, `gitdir: <path>`.
+- minor: a binary that dispatches the core's command enum, as the setup skill's
+  maintenance crate and the crate documentation's extension example do, hands `Command::Init` to
+  `cli::init` before `cli::locate`, with the libraries and packages it gives
+  `cli::refuse_a_foreign_build`. Without that arm the binary still compiles, and its `init`
+  refuses inside a project and cannot run outside one. The setup skill's main and the crate
+  documentation show the arm.
+
+#### knowledge-architect-methodology
 
 - patch: a project that serves the `claude` harness adds
   `"env": {"SHELLOPTS": "pipefail"}` to its checked-in `settings.json` of the `.claude` directory, merged
@@ -2092,34 +2111,7 @@
   the blocks in the record, ruled on the batch. The pin
   move runs it in a branch of its own, as it runs an audit axis.
 
-#### knowledge-architect
-
-- major: every command asks git about the repository the project's directory lies in, and
-  no longer honours `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY` or
-  `GIT_ALTERNATE_OBJECT_DIRECTORIES`. A project whose repository git finds only through these
-  variables, with no `.git` at or above its directory, now gets exit 2, "not a git repository", from
-  every command. Give it a `.git` that git finds from its directory, such as a `.git` file naming
-  the git directory, `gitdir: <path>`.
-- minor: a binary that dispatches the core's command enum, as the setup skill's
-  maintenance crate and the crate documentation's extension example do, hands `Command::Init` to
-  `cli::init` before `cli::locate`, with the libraries and packages it gives
-  `cli::refuse_a_foreign_build`. Without that arm the binary still compiles, and its `init`
-  refuses inside a project and cannot run outside one. The setup skill's main and the crate
-  documentation show the arm.
-
 ### New features
-
-#### knowledge-architect-agent-skills
-
-- minor: `cli::init`, `cli::InitArgs`, `cli::NewComponentArgs`, `cli::Vcs` and the
-  command enum's variants `Init` and `NewComponent`; and the agent-skills crate's `SNIPPETS`, the
-  files the setup skill's Rust section shows.
-- patch: the project audit gains its tripwire axis, with the tripwire auditor agent and the saved workflow `knowledge-architect-tripwire-audit`.
-- patch: the primer's last section, "Terms the workflow coins", defines in one sentence,
-  with a pointer to its home, each coined term the primer uses, and separates the senses of a word
-  the workflow uses in more than one; a project's own text can cite it.
-- patch: the goal reviewer agent judges goals against
-  the goal standard, in a draft, a whole-set and a merge mode.
 
 #### knowledge-architect
 
@@ -2162,9 +2154,21 @@
 - minor: `cli::Command::Transcript`, `cli::TranscriptArgs`, `cli::TranscriptVerb`,
   `cli::TranscriptListArgs`, `cli::TranscriptShowArgs` and `cli::TranscriptSearchArgs`.
 
+#### knowledge-architect-methodology
+
+- minor: `cli::init`, `cli::InitArgs`, `cli::NewComponentArgs`, `cli::Vcs` and the
+  command enum's variants `Init` and `NewComponent`; and the agent-skills crate's `SNIPPETS`, the
+  files the setup skill's Rust section shows.
+- patch: the project audit gains its tripwire axis, with the tripwire auditor agent and the saved workflow `knowledge-architect-tripwire-audit`.
+- patch: the primer's last section, "Terms the workflow coins", defines in one sentence,
+  with a pointer to its home, each coined term the primer uses, and separates the senses of a word
+  the workflow uses in more than one; a project's own text can cite it.
+- patch: the goal reviewer agent judges goals against
+  the goal standard, in a draft, a whole-set and a merge mode.
+
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: a session loads the design skill before starting a change the owner asks
   for or proposes, unless a plan document, an outcome the owner ruled in an audit, an intake or a
@@ -2368,22 +2372,6 @@
   `PlainWord`, and `BareName` is no longer recorded inside a quotation. A `match` over it adds the
   two arms.
 
-#### knowledge-architect-agent-skills
-
-- patch: the section `outcomes` of the project-audit skill, "Outcomes", and the section
-  `keep-or-change` of the design skill, "Keep-or-change (evaluating an incumbent design)", each take
-  a new slug, the one its heading carries in the skill as this version installs it; neither title
-  changes. Rewrite each reference to either.
-- patch: the primer states the checker's model, the verification rules, the
-  rules of working prose and the checker's CLI facts, the staged check before each commit among them,
-  in the primer's sections "The project's documents and how they are checked", "Verify before relying" and "Working prose". A project's
-  root CLAUDE.md that restates any of these deletes its copy: the primer and the root CLAUDE.md are
-  one text, and a duplicate inside one text fails the need test of
-  the agent-configuration skill's section "What enters agent-facing text, and how a change to it is shaped". The setup skill no longer
-  recommends that the root CLAUDE.md state the staged check. A hand-written list of the project's
-  anchors in the root CLAUDE.md can be deleted too: `anchors` prints it from the manifest. Then run
-  the agentic-workflow axis of the audit, the project-audit skill's section "The agentic-workflow axis".
-
 #### knowledge-architect-model
 
 - major: `rejected` is now a built-in register, so a manifest that names a Component or
@@ -2400,19 +2388,23 @@
   `PlainWord`, and `BareName` is no longer recorded inside a quotation. A `match` over it adds the
   two arms.
 
+#### knowledge-architect-methodology
+
+- patch: the section `outcomes` of the project-audit skill, "Outcomes", and the section
+  `keep-or-change` of the design skill, "Keep-or-change (evaluating an incumbent design)", each take
+  a new slug, the one its heading carries in the skill as this version installs it; neither title
+  changes. Rewrite each reference to either.
+- patch: the primer states the checker's model, the verification rules, the
+  rules of working prose and the checker's CLI facts, the staged check before each commit among them,
+  in the primer's sections "The project's documents and how they are checked", "Verify before relying" and "Working prose". A project's
+  root CLAUDE.md that restates any of these deletes its copy: the primer and the root CLAUDE.md are
+  one text, and a duplicate inside one text fails the need test of
+  the agent-configuration skill's section "What enters agent-facing text, and how a change to it is shaped". The setup skill no longer
+  recommends that the root CLAUDE.md state the staged check. A hand-written list of the project's
+  anchors in the root CLAUDE.md can be deleted too: `anchors` prints it from the manifest. Then run
+  the agentic-workflow axis of the audit, the project-audit skill's section "The agentic-workflow axis".
+
 ### New features
-
-#### knowledge-architect-agent-skills
-
-- patch: `knowledge-architect-design-entry-searcher` reads the goals, the design
-  entries and the `rejected` entries of one Component whole and grades each against a piece of work:
-  `bears`, with the relation `constrains`, `may change` or `may bring back`, or `may-bear`, listing
-  every entry it read.
-- patch: the retrospective-intake skill analyses a project's own
-  retrospective files, several at once, finding by finding, and the owner rules one outcome per
-  finding: handle now, open an issue, sent upstream, or no change with the reason. Its grounding
-  sends the standing-entry searcher and the design-entry searcher. Once every outcome is carried
-  out, the intake marks the project file it analysed as analysed.
 
 #### knowledge-architect-model
 
@@ -2432,9 +2424,21 @@
   its kind and its path, and, under every anchor but a plan's, the home of each register it
   carries; it exits 1 when a home is missing.
 
+#### knowledge-architect-methodology
+
+- patch: `knowledge-architect-design-entry-searcher` reads the goals, the design
+  entries and the `rejected` entries of one Component whole and grades each against a piece of work:
+  `bears`, with the relation `constrains`, `may change` or `may bring back`, or `may-bear`, listing
+  every entry it read.
+- patch: the retrospective-intake skill analyses a project's own
+  retrospective files, several at once, finding by finding, and the owner rules one outcome per
+  finding: handle now, open an issue, sent upstream, or no change with the reason. Its grounding
+  sends the standing-entry searcher and the design-entry searcher. Once every outcome is carried
+  out, the intake marks the project file it analysed as analysed.
+
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: the setup skill shows how a project declares a register of each shape,
   heading, file and directory, attaches it to a Component or to a location, and uses `dir = "."`,
@@ -2492,7 +2496,12 @@
   perl -pi -e 's{\x60path\@([^\@\x60]+)\@docs/(design|goals|tripwires)(?:\.md|/README\.md|/)?\x60}{"\x60register\@$1\@".{design=>"design",goals=>"goal",tripwires=>"tripwire"}->{$2}."\x60"}ge; s{\x60path\@([^\@\x60]+)\@docs/open-issues/?\x60}{\x60register\@$1\@issue\x60}g; s{\x60path\@plans\@(spec|milestone)s/?\x60}{\x60register\@plans\@$1\x60}g' <files>
   ```
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-model
+
+- major: a register named `register`, and a Component, a location or a plan named
+  `register`, are refused. A project renames it.
+
+#### knowledge-architect-methodology
 
 - patch: a design head, a commit message, a tripwire and an issue entry attribute a
   decision to the owner instead of quoting the owner's words verbatim, which stay in plan documents
@@ -2510,11 +2519,6 @@
   a duplicate, and the primer's copy stays. The agentic-workflow axis of the project audit,
   the project-audit skill's section "The agentic-workflow axis", brings a project's text to it.
 
-#### knowledge-architect-model
-
-- major: a register named `register`, and a Component, a location or a plan named
-  `register`, are refused. A project renames it.
-
 ### New features
 
 #### knowledge-architect-check
@@ -2530,7 +2534,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: before finishing a change that edits a design head, whatever the edit,
   the decision-recording skill runs `show` on the head, reads every text that cites it, and
@@ -2643,24 +2647,6 @@
   over a snapshot with `Purpose::Check`, and under `index --staged` and the comparison of
   `check --fix` with `Purpose::Index`.
 
-#### knowledge-architect-agent-skills
-
-- patch: the installed skills and agents no longer number their sections, and cite
-  each other's sections by reference, as `skill@<name>@<slug>`. A project's own text that cites a
-  section of an installed skill or agent by its number cites it by its reference instead.
-- patch: the decision-recording skill's section "Does it earn a document entry at
-  all?" leaves it; its content
-  is in the primer's new section on design heads. A project's text that cites that section of the
-  skill cites the primer's section "Design heads" instead.
-- patch: the design homes and the rejected alternatives a project holds are brought
-  to the rules of the primer's section "Design heads" and to its new entry test 2, by running the design-record
-  axis, the project-audit skill's section "The design-record axis", after the pin moves.
-- patch: the decision-recording skill's section on a premortem's tripwires becomes
-  a section of a new slug, the one its heading carries in the skill as this version installs it,
-  titled today "Recording a premortem's tripwires", the one home of when and where any
-  tripwire the owner ruled on is written, a parked thread's included. A project's text that cites
-  the old section cites the new one.
-
 #### knowledge-architect-model
 
 - major: a Component, a location or a plan named after a kind, such as `design`,
@@ -2690,6 +2676,24 @@
 - major: `cli::Command::Index` carries `IndexArgs`, and `cli::CheckArgs` has the field
   `staged`. Code that builds either by name adds the field.
 
+#### knowledge-architect-methodology
+
+- patch: the installed skills and agents no longer number their sections, and cite
+  each other's sections by reference, as `skill@<name>@<slug>`. A project's own text that cites a
+  section of an installed skill or agent by its number cites it by its reference instead.
+- patch: the decision-recording skill's section "Does it earn a document entry at
+  all?" leaves it; its content
+  is in the primer's new section on design heads. A project's text that cites that section of the
+  skill cites the primer's section "Design heads" instead.
+- patch: the design homes and the rejected alternatives a project holds are brought
+  to the rules of the primer's section "Design heads" and to its new entry test 2, by running the design-record
+  axis, the project-audit skill's section "The design-record axis", after the pin moves.
+- patch: the decision-recording skill's section on a premortem's tripwires becomes
+  a section of a new slug, the one its heading carries in the skill as this version installs it,
+  titled today "Recording a premortem's tripwires", the one home of when and where any
+  tripwire the owner ruled on is written, a parked thread's included. A project's text that cites
+  the old section cites the new one.
+
 ### New features
 
 #### knowledge-architect-check
@@ -2701,7 +2705,16 @@
   and `show` prints each.
 - minor: `extension::Tree` is `Clone` and `Copy`.
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect
+
+- minor: `check --staged` judges the tree git's index would commit, HEAD's tree with the
+  staged changes, by `check`'s rules, and prints a `tree: staged` line; it says when nothing is
+  staged.
+- minor: `index --staged` writes the generated files the staged tree needs into git's index,
+  and touches no working-tree file, for a commit of part of the working tree.
+- minor: `extension::Tree` is `Clone` and `Copy`.
+
+#### knowledge-architect-methodology
 
 - patch: the project-audit skill audits a whole project on one
   axis, as opposed to a review of a diff, and its first axis, the design-record axis, re-applies
@@ -2728,18 +2741,9 @@
   installed as `.claude/workflows/knowledge-architect-<name>.js`; each declares its installed name
   as the name the harness calls it by.
 
-#### knowledge-architect
-
-- minor: `check --staged` judges the tree git's index would commit, HEAD's tree with the
-  staged changes, by `check`'s rules, and prints a `tree: staged` line; it says when nothing is
-  staged.
-- minor: `index --staged` writes the generated files the staged tree needs into git's index,
-  and touches no working-tree file, for a commit of part of the working tree.
-- minor: `extension::Tree` is `Clone` and `Copy`.
-
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: every level-two heading of the installed skills, agents and primer carries
   a slug, and the setup skill and the agent-configuration skill state that the root CLAUDE.md and a
@@ -2880,7 +2884,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: a milestone's part, one branch and one PR with its own spec, is called a
   slice, and "step" names any item of an implementation sequence. The planning skill says how a
@@ -3015,7 +3019,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: the setup skill tells a test that copies a mock project out of its
   library's directory to write the library's `CHECKER_VERSION` into the copy's manifest.
@@ -3137,7 +3141,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: the setup skill writes `[project] checker-version` into the smallest
   manifest, moves it with the pin, and its maintenance crate's `main` calls the version refusal.
@@ -3191,14 +3195,6 @@
   `argument`, `criterion`, `acceptance`, `plans`, or the id of a spec or a milestone, is now a
   reference candidate.
 
-#### knowledge-architect-agent-skills
-
-- major: the primer names the plans directory, docs/plans/, and the roadmap. Remove
-  the row naming the plans directory from the project's own rows of the knowledge table, in its root
-  `CLAUDE.md`.
-- major: the agent `knowledge-architect-transcript-conformity-reviewer` is renamed the transcript reviewer. Rename it wherever the project's own skills,
-  agents or `CLAUDE.md` files name it.
-
 #### knowledge-architect-model
 
 - major: a declared anchor named `plans` and a `[registers.spec]` or
@@ -3216,6 +3212,14 @@
 - major: `cli::Command::Check` takes its arguments, `Command::Check(CheckArgs)`. Code
   that builds or matches the variant by name writes `Command::Check(CheckArgs { fix: false })`, or
   matches `Command::Check(_)`.
+
+#### knowledge-architect-methodology
+
+- major: the primer names the plans directory, docs/plans/, and the roadmap. Remove
+  the row naming the plans directory from the project's own rows of the knowledge table, in its root
+  `CLAUDE.md`.
+- major: the agent `knowledge-architect-transcript-conformity-reviewer` is renamed the transcript reviewer. Rename it wherever the project's own skills,
+  agents or `CLAUDE.md` files name it.
 
 ### New features
 
@@ -3247,7 +3251,7 @@
 
 ### Workflow
 
-#### knowledge-architect-agent-skills
+#### knowledge-architect-methodology
 
 - patch: a plan document names every text that references a decision its work
   reverses or rewrites, restatements in a `CLAUDE.md` or a skill included, with the step or the
@@ -3312,29 +3316,6 @@
 - `cli::Command`, `extension::Inputs`, `extension::ExtensionReport` and
   `extension::Resolution` are non-exhaustive.
 
-#### knowledge-architect-agent-skills
-
-- the first installed skills, decision-recording and issue-tracking. The
-  package ships its build script and its content/ directory, from which the list of shipped files
-  is generated.
-- the planning skill, and the transcript-conformity reviewer agent.
-- review, and the reviewer agents standing-state, decision-record,
-  routing, code-claims and cold-implementer.
-- setup, agent-configuration, and the primer, which the project's root
-  CLAUDE.md imports.
-- goal-setting and the retrospective.
-- goal-setting places a goal in the Component responsible for it; setup
-  proposes two goals for a project's maintenance tool.
-- setup gains a section for a Rust project: one maintenance crate pins the
-  checker and runs the gates library, with its aliases and a continuous integration workflow.
-- the design skill, forked from designing-together 0.6.0; the retrospective carries
-  its expectation set.
-- every installed skill is named by its activity as a noun: design,
-  decision-recording, issue-tracking, review, setup, goal-setting, agent-configuration, planning,
-  retrospective.
-- the transcript-conformity reviewer tells a scope change from an agent's addition,
-  and the planning and review skills keep an addition until the owner rules.
-
 #### knowledge-architect-gates
 
 - the package knowledge-architect-gates, the library that runs a project's merge gates,
@@ -3366,3 +3347,26 @@
 - `cli::Command`, `extension::Inputs`, `extension::ExtensionReport` and
   `extension::Resolution` are non-exhaustive.
 - the `testing` feature is removed.
+
+#### knowledge-architect-methodology
+
+- the first installed skills, decision-recording and issue-tracking. The
+  package ships its build script and its content/ directory, from which the list of shipped files
+  is generated.
+- the planning skill, and the transcript-conformity reviewer agent.
+- review, and the reviewer agents standing-state, decision-record,
+  routing, code-claims and cold-implementer.
+- setup, agent-configuration, and the primer, which the project's root
+  CLAUDE.md imports.
+- goal-setting and the retrospective.
+- goal-setting places a goal in the Component responsible for it; setup
+  proposes two goals for a project's maintenance tool.
+- setup gains a section for a Rust project: one maintenance crate pins the
+  checker and runs the gates library, with its aliases and a continuous integration workflow.
+- the design skill, forked from designing-together 0.6.0; the retrospective carries
+  its expectation set.
+- every installed skill is named by its activity as a noun: design,
+  decision-recording, issue-tracking, review, setup, goal-setting, agent-configuration, planning,
+  retrospective.
+- the transcript-conformity reviewer tells a scope change from an agent's addition,
+  and the planning and review skills keep an addition until the owner rules.

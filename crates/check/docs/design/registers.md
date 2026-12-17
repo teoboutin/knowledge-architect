@@ -23,27 +23,21 @@ to a session that runs `show` on the right head, and leaves nothing for an item,
 message to cite. The name is `rejected`, which gives a shorter citation, and the owner reported
 finding a register of alternatives alone a bit odd; the home is named after it, which reads better
 and avoids a confusion point. Which designs earn an entry is
-`design@agent-skills@losing-alternatives-filter`.
+recording guidance.
 
 The design this decision did not keep: `rejected@check@kind-named-rejected-alternative`.
 
 ### The checker does not check a tripwire's horizon line, for now `##tripwire-horizon-unchecked`
 
-A tripwire's `**Watches until:**` line, which `design@agent-skills@tripwire-horizon` gives every
-entry, is written and read by the sessions and the reviewers that the installed workflow sends, and
+A tripwire's `**Watches until:**` line, which issues guidance gives every
+entry, is written and read by the sessions and the reviewers that the workflow sends, and
 no check of `check` reads it. Whether a horizon has passed is an event over the history the checker
 does not judge. A presence check of the line, which a labelled line the model parses as it parses
 the lists of `design@model@relies-on-list` would serve, loses to the line kept out of the checker
 for now, which no goal ranks: the owner's ranking, on the owner's report that such a check is not
 yet needed. The tripwire axis of the project audit brings every entry to the line, per
-`design@agent-skills@tripwire-audit-axis`, and the standing-state reviewer reads each entry written
-after it, per `design@agent-skills@standing-state-review-before-every-merge`.
-
-**Relies on:**
-
-- `design@agent-skills@tripwire-horizon`
-- `design@agent-skills@tripwire-audit-axis`
-- `design@agent-skills@standing-state-review-before-every-merge`
+audit guidance, and the standing-state reviewer reads each entry written
+after it, per review guidance.
 
 ### A `rejected` entry that no design entry and no principle cites is a finding `##orphan-rejected-entry`
 
@@ -53,25 +47,20 @@ issue, a tripwire, another `rejected` entry, or a design home outside its entrie
 The finding names the repair: cite it from the design head or the principle whose argument covers
 it, or from a head
 of absence that records the decision not to build it; or, where no head's argument covers it any
-longer, delete it, which `skill@knowledge-architect-decision-recording@losing-alternatives` asks of
+longer, delete it, which recording guidance asks of
 an entry no head cites: the history keeps it. It is raised over a tree in
 `path@check@src/check/references.rs`, not over a commit message, which holds no design entry.
 
 It serves `goal@documentation-stays-consistent`: a head cites the designs its argument
-covers, per `design@agent-skills@rejected-citation-direction`, and this check is what makes every
+covers, per recording guidance, and this check is what makes every
 `rejected` entry reachable from the text a design session reads, the head, rather than only from
 `show`. Only a citation from a design entry counts among the texts of a Component, over a citation
 from a goal counting too: the owner ranked writing a head of absence for a design not built above
 an entry that a goal alone makes reachable, which no goal ranks; a principle's counts too, since a principle stands on its argument like a head and the
-designs it did not keep are `rejected` entries it cites, per `design@agent-skills@principle-standard`; a citation counts by
-the reference rule of `design@agent-skills@a-reference-claims-a-revisit`.
+designs it did not keep are `rejected` entries it cites, per recording guidance; a citation counts by
+the reference rule of recording guidance.
 
 The design this decision did not keep: `rejected@check@entry-reachable-by-citing-a-goal`.
-
-**Relies on:**
-
-- `design@agent-skills@rejected-citation-direction`
-- `design@agent-skills@principle-standard`
 
 ### A register instance's own options sit beside it, in `register.toml` `##instance-options-beside-the-instance`
 

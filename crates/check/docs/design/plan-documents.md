@@ -22,8 +22,7 @@ it has entries to seed; and a `deliberation.md`, only where the document has a t
 argument. The files of a harvested slice owe nothing: they were judged while live, and are read for
 their definitions alone, per `design@model@a-harvested-slice-is-frozen`.
 
-The lists are the planning skill's, which owns the shape of a plan document, per
-`design@agent-skills@design-hands-off-to-planning`; a change to them changes this head.
+Keep the lists aligned with the document shapes in planning guidance.
 
 **Relies on:**
 

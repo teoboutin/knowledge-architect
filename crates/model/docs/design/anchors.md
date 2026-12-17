@@ -2,14 +2,15 @@
 
 ## Anchors and Components
 
-### What every component carries at least is compiled in, and the manifest removes from it only the agent document `##components-carry-the-same-documents`
+### Every Component carries a common minimum `##components-carry-the-same-documents`
 
 The components are the manifest's `[project]` list, per
 `principle@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
 every other project-relative directory, named by the basename of its path. Nothing is discovered by filename, so a document in a
 directory that is not a component is not that kind of document: nothing counts it and nothing
-reports it. A component carries `README.md`, `CLAUDE.md` while the project serves the `claude`
-agent harness (per `design@check@agents-table`), and the home of every `component`-scoped register:
+reports it. A component carries `README.md` and the home of every
+`component`-scoped register. Only an installed historical Claude tree
+also requires CLAUDE.md per Component. The built-in Component registers are
 `design`, `tripwire`, `rejected` and `issue`, and any the manifest declares at that
 scope. No document of the compiled list lies under `docs/`, where those homes are. The root
 carries besides the goals home and the principles home, of the two registers the root alone
@@ -62,9 +63,9 @@ anchors', per `design@model@registers-are-declared`, and `goal` and `principle` 
 `design@model@goal-register-carried-by-the-root-alone` and `design@model@design-principles`, so a
 location naming any of them is refused that register.
 
-**A location's own registers are the only ones it carries**, and a skill or an agent of the
-project's own under one, such as this repository's under `agent-config`, is a section home of a
-harness kind, which no anchor carries, per `design@model@harness-kinds`.
+**A location's own registers are the only ones it carries.** Historical
+harness kinds have no anchor even under a declared location, per
+`design@model@harness-kinds`.
 
 **Three kinds of location are constructed by the tool rather than declared**, and each is a location
 in every respect but the one its layout fixes:

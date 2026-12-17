@@ -7,10 +7,10 @@ kind: design
 
 `path@testing@tests/checks_over_mocks.rs` holds the tests that run the checks in process over the
 mock projects, with the table `PLANTED` of the findings of `planted`. A session cannot read it
-whole in one pass. The size signal for a split of `design@agent-skills@module-split-guidelines`
+whole in one pass. The size signal for a split of development guidance
 holds, and no signal against a split holds over the whole file. It is weighed again at the design
 or the planning of the next work that changes the file's code, per
-`design@agent-skills@split-issue-reenters-at-planning`.
+issues guidance.
 
 ## Details
 
@@ -32,7 +32,7 @@ and a move beside it would hide the conversion's edits in the diff.
 ### Why it matters
 
 A review of a change to these tests reads in parts a file it cannot read whole, which
-`design@agent-skills@module-split-guidelines` names as the failure a split prevents.
+development guidance names as the failure a split prevents.
 
 ### What would close it
 

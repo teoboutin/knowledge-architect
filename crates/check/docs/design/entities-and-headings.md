@@ -30,10 +30,10 @@ A goal is the owner's statement and changes only through the owner, per `goal@th
 while agents write, move and close design heads, issues and skill sections on their own. A goal that
 cites one of them is touched when it moves, and a goal tied to a Component is tied to a shape of the
 project: the Component can be split or replaced while the purpose stays. No goal refines another,
-per `design@agent-skills@no-goal-refines-another`, so a goal cites another only where its own words
+per goals guidance, so a goal cites another only where its own words
 name it. A goals home's head is held to the same rule, so that a design head is cited nowhere in a
 goals home: no argument stands for a goals home's citation of the head on the lifecycle of goals,
-since that lifecycle rests on what the goal-setting skill says, and a consumer's goals home cites
+since that lifecycle rests on what goals guidance says, and a consumer's goals home cites
 none of this project's heads either.
 
 The rule is a check, not a rule the goal reviewer applies alone, since it is mechanical, per
@@ -62,4 +62,3 @@ The design this decision did not keep: `rejected@check@citation-direction-checke
 **Relies on:**
 
 - `design@query@record-is-every-register-entry`
-

@@ -152,8 +152,7 @@ it wrote or removed, then runs the check, whose report and exit code are the run
 cycle one command: updating the generated files is needed after nearly every edit of a register, and
 without the option it takes `index` then `check`. Tools of this kind commonly provide a quick-fix
 option that performs the fixes they can safely do automatically, as `cargo clippy --fix` and
-`eslint --fix` do. Without `--fix`, `check` is unchanged, and `index` and `install-agent-skills`
-stay as commands, each for one fix alone. The option takes a generic name because a later safe fix
+`eslint --fix` do. Without `--fix`, `check` is unchanged, and `index` still writes listings on its own. The option takes a generic name because a later safe fix
 needs no new option. The rival, a separate `fix` command that writes and then runs the check, lost:
 with the option, the check stays one command rather than two that end in one report. `commits`
 judges history and takes no `--fix`, and the gates run `check` without it, so continuous integration
@@ -169,7 +168,7 @@ stages such a file by its path, without the entries that make the staged tree ne
 index whose rows name files the commit lacks, and that tree fails. It names them with the two
 repairs: `index --staged` then `check --staged`, to commit the staged changes, and `index`,
 to fix the working tree as a whole. `--fix` cannot lose unstaged content, since it writes only
-generated and installed files; the hazard is a wrong commit, since the `index.md` it writes
+generated files; the hazard is a wrong commit, since the `index.md` it writes
 reflects the working tree, and staged with a partial commit it makes a commit whose tree fails. A
 file already current on disk is not written, so no refusal names it: the hazard is in what `--fix`
 writes, and refusing a run that writes nothing would refuse one that `index`, the repair it names,
@@ -276,8 +275,7 @@ skill is rare, and that more than one run to handle one is not much of a problem
 
 A failed write exits 2 with nothing written, and 1 after any write, a deletion counting as a write,
 since code 2 of `principle@exit-code-ladder`, the command could not run, promises an untouched
-tree. In this Component, `check --fix`, whose install's writes and deletions count, `index` and
-`install-agent-skills` follow it, each listing what it wrote and deleted before the failure, so a
+tree. In this Component, `check --fix` and `index` list completed writes before the failure so a
 session sees what to commit.
 
 **Relies on:**

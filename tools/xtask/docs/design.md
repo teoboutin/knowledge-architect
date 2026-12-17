@@ -30,8 +30,7 @@ knowledge-architect's owner has taken the task in, so that each session of a tar
 task of the installed text that the owner has taken in is therefore published, and this tool is
 published to nobody. The rival, a local task as a command of `klarch`,
 puts in the command line of every adopting project's checker a command that serves this repository
-alone, as `design@xtask@source-view-in-the-tool` argues of the source view against a subcommand of
-the checker, and as the inventory of the transcripts' line kinds, which only this repository's
+alone, as the inventory of the transcripts' line kinds, which only this repository's
 instructions ask for, in `design@transcript@format-classed-on-the-inventory`, takes against a verb of `klarch transcript`.
 The line stops where a task is the installed text's: as
 a command of this tool it would leave a project that adopts the workflow, such as thaum, with no
@@ -109,9 +108,7 @@ ignored target/, an assumption each run of the job `check` tests. The job `check
 `--full`: the library writes a gate's log and its extract once the gate ends, so of a gate that hangs
 until the job's time limit, the job's log holds the output under this flag alone. Which gate it is, the
 group line says without it, per `design@gates@annotations-under-actions`. `--ci`, per
-`design@gates@ci-flag-for-ci-only-requirements`: a test that needs a tool a machine may lack, such as
-the parse test of the saved workflows with `node`, skips without it locally and fails without it in
-CI.
+`design@gates@ci-flag-for-ci-only-requirements`, sets KNOWLEDGE_ARCHITECT_CI=1 for command gates.
 
 ### Only the CI run a merge waits for passes `--merge-ready` `##only-the-run-a-merge-waits-for-passes-merge-ready`
 
@@ -163,21 +160,3 @@ jobs' step times re-take it, `gh api 'repos/{owner}/{repo}/actions/runs/<run id>
 where the `gates` step of a job holds every gate that job runs. A
 commit before the tip that does not compile passes CI, and is found only by whoever builds it
 later.
-
-### The source view of the shipped text is a command of this tool, not of the checker `##source-view-in-the-tool`
-
-`cargo x skill <name>` prints one shipped skill, agent, saved workflow or the primer from its source
-under `path@agent-skills@content/`, with its fragments and snippets inlined and its `%%` comments
-kept, the comments the build removes from every installed copy, per
-`design@agent-skills@shipped-text-line-comments`. Its usage is `path@xtask@README.md`, and a session
-of this repository grounds in a shipped text through it, per `instructions@repository-skills`.
-
-That source is this repository's alone: no adopting project holds content/, its fragments or its
-comments. Reading it is a task local to this repository, so it is this tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`. The rival, a subcommand of the checker,
-would put in the command line of every adopting project's checker a command that either finds no
-source there or ships this repository's in every binary.
-
-**Relies on:**
-
-- `design@xtask@a-local-task-is-the-maintenance-tool-s`

@@ -6,7 +6,7 @@ kind: design
 ## Summary
 
 `design@create@init-runs-git-init` holds three decisions whose nearest rivals differ, as found by a
-test that split such statements, which `design@agent-skills@one-decision-per-head` does not state;
+test that split such statements, which recording guidance does not state;
 whether each part separates under that head's test, its rival's defeat needing a premise the head's
 argument does not state, is not established. It was left unsplit because a split must first read
 every site that cites the head, to re-point each one to the part it cites.
@@ -28,21 +28,21 @@ the same subject, and a citing site then cited the head for whichever paragraph 
 
 **The re-entry point**: the next work a plan document plans that touches the head, in a
 branch other than the one that opened this entry, which
-`design@agent-skills@existing-heads-on-touch` brings to the rules on heads before the change that
+recording guidance brings to the rules on heads before the change that
 touches it; or the next run of the design-record axis of
-`skill@knowledge-architect-project-audit`. A change no plan document plans owes only what it
+audit guidance. A change no plan document plans owes only what it
 writes, moves or makes false, so it does not repair the bundle.
 
 Not established: whether every citing site cites one part alone. The sites were not all read.
 
 ### Why it matters
 
-`skill@knowledge-architect-decision-recording@head-shape` holds that a head holds one decision. A
+Recording guidance holds that a head holds one decision. A
 session that reverses or extends one of the bundled decisions cannot cite the decision it changes,
 since the slug names several, and `cargo klarch show` on the slug lists the sites of every bundled
 decision at once, so the list of texts to revisit is wider than the change. A `rejected` entry that
 the head cites cannot be checked against the one decision whose argument covers it. This strains
-`design@agent-skills@one-decision-per-head`, against `goal@design-is-recorded-with-its-arguments`.
+recording guidance, against `goal@design-is-recorded-with-its-arguments`.
 
 ### What would close it
 

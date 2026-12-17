@@ -18,8 +18,8 @@ These words hold in these senses for the goals of this home:
 - **the checker**: a command knowledge-architect provides that checks a project's documents against
   the rules it holds for every project and those a project declares to it, its reference grammar
   among them, and reports each breach;
-- **the workflow**, or **the installed text**: the instructions knowledge-architect installs in a
-  target project for its agents;
+- **the workflow**, or **the shared guidance**: the instructions and operations knowledge-architect
+  provides to agents of a target project;
 - **the record** of a project is made of: its decisions with their arguments, the designs it did
   not keep and why, what is outstanding, the evidence that would flip a recorded decision, the
   entries of the kinds of entries the project declares, and the reasons recorded beside its code,

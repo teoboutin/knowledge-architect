@@ -102,7 +102,7 @@ pub fn refuse_a_foreign_build(
          checkouts does this; rebuild from this one with `cargo clean{profile}{clean}`\n       \
          to prevent it, tie each build to its checkout: a cargo `[env]` variable valued at the \
          checkout's root, read by every crate and named by every build script, as the \
-         knowledge-architect setup skill shows",
+         Rust scaffold does",
         library.package,
         library.crate_dir.display(),
         copy.display(),

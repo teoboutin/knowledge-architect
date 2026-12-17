@@ -50,16 +50,16 @@ on the count.
 
 ### `check --staged` applies `check`'s rules, as on a clean checkout of the staged tree `##staged-check-semantics`
 
-The staged installed files are compared with the running binary's shipped set, per
-`design@check@installed-files-compared-by-bytes`, and the files git both tracks and ignores are reported. The rival, `commits`'s rules over the
-staged tree, lost because CI runs `check` on a checkout: a staged run that skips the installed
-files passes a tree CI fails. Two reads stay the working tree's: the ignore rules a path reference
+The staged introduction is compared with the running binary’s template, per
+`design@check@shared-entry`, and the files git both tracks and ignores are reported. The rival, `commits`'s rules over the
+staged tree, lost because CI runs `check` on a checkout: a staged run that skips the managed
+introduction passes a tree CI fails. Two reads stay the working tree's: the ignore rules a path reference
 asks, as for `commits`, and the version pin, compared before any command per
 `design@check@installed-binary-version-check`.
 
 **Relies on:**
 
-- `design@check@installed-files-compared-by-bytes`
+- `design@check@shared-entry`
 
 ### `check` judges no given commit's tree; `commits` does `##check-judges-no-given-commit`
 

@@ -163,7 +163,7 @@ check and no gate reads the history before that base, per
 `commits` judges no change of a file under a milestone's harvested/, as `check` judges none: a
 commit that modifies, adds or deletes one passes or fails on its tree and its message alone. The
 rule that no commit modifies a frozen file, or adds one other than by the move that freezes its
-slice, is an instruction of the installed text, and the review
+slice, is an instruction of workflow guidance, and the review
 before a merge judges each commit of the branch against it. A frozen file is out of the walk and
 read for its definitions alone, per `design@model@a-harvested-slice-is-frozen`, so after its slice
 was live no rule of the checker judges it.

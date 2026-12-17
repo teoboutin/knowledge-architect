@@ -42,8 +42,8 @@ before claiming support. Revisit interface versions at release.
 
 ## What is already decided
 
-Retain `design@agent-skills@at-least-one-independent-verification` and
-`design@agent-skills@routine-tool-permissions`.
+Retain `design@methodology@at-least-one-independent-verification` and
+`design@methodology@routine-tool-permissions`.
 
 ## Decided design
 
@@ -93,7 +93,7 @@ guarantee. Keep the provider wire format out of the common worker contract.
 
 ### Adapter evidence
 
-Review against `path@agent-skills@docs/grounding/claude-code-memory.md`
+Review against the baseline path docs/grounding/claude-code-memory.md
 showed why a new session alone is insufficient. The command fixture
 checks explicit memory suppression and the prompt boundary. The opt-in
 adapter test placed an instruction with a random marker in ancestor

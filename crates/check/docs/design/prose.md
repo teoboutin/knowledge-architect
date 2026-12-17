@@ -168,11 +168,10 @@ as a gate does, it starts the project's declared checker command as a child, a b
 the call, as `design@gates@recommended-gate-list` has the gates library take how the
 project runs its checker.
 
-**Why the manifest, and why required.** Without a pin the binary reads, a binary older than the
-skills a project installed reports each installed file as differing, with the repair "run
-install-agent-skills", which writes the older text over the newer; under `harness = []` nothing is
-compared at all; and two versions whose skill text is identical are not told apart. A pin in the
-manifest covers all three; one more place to
+**Why the manifest, and why required.** A shared introduction can stay
+identical across versions whose guidance or checks differ. Comparing
+files alone cannot detect an older binary, even with no workers enabled.
+A pin in the manifest covers all these cases. The cost of one more place to
 edit when the pin moves cannot drift silently, since a binary differing from it refuses at its
 first command. Optional, the key would leave unprotected the project that never wrote it, which is
 the forgotten pin it exists for. This serves `goal@every-target-project-can-adopt-it`:

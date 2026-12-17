@@ -5,6 +5,10 @@ kind: todo
 
 ## Summary
 
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
 Each command's function in `query`, `transcript`, `worktree-pool`, `create` and `history` takes the domain's types and names no clap type, and still
 prints as it works, returns `Result<ExitCode, String>`, and ends the process with exit 2 on a closed stdout. A
 frontend of this project that is no command line, should one be written, would call it, and receive stdout text and a
@@ -32,14 +36,14 @@ Ruled out at the design audit of the slice that moved the binary to the top: mov
 ### Why it matters
 
 `design@knowledge-architect@a-typed-command-returns-its-outcome` states the shape these commands diverge from, and
-`design@agent-skills@top-level-binary-crate` argues, for every project that adopts the workflow, that a frontend that is
+design / agent-skills / top-level-binary-crate argues, for every project that adopts the workflow, that a frontend that is
 no command line gets a typed API. Here, where such a frontend would be a crate of this project, since no goal names one as
 an intended consumer, until this is done that holds in part: the frontend names no clap type, and gets no value it can lay out itself. A test of a command's
 outcome also reads printed text, or runs the binary, where it could read a value, against
 `principle@integrated-test-through-public-api`.
 
 Findings are to be returned in the end, and not only printed, on the development guidelines rather than on a goal of their
-own. The default shape of `design@agent-skills@default-code-shape` supports it: "the logic pure and its side effects in a
+own. The default shape of design / agent-skills / default-code-shape supports it: "the logic pure and its side effects in a
 thin layer that decides nothing a test of the logic should cover", where a command that prints inside its write loop, chooses its
 exit code and ends the process holds side effects in its logic. A guideline is a default, so it ranks the shapes as a default
 does and no goal ranks them.

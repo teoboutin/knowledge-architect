@@ -11,14 +11,14 @@ the first wherever it replaces the proposed delivery mechanism.
 
 The design homes prevail outside the reversals and rewrites listed here and in the slice
 specs. Names below are defined here or exist in the tree. For a pending owner ruling follow
-`skill@knowledge-architect-plan-execution@working-a-slice`. For removal follow
-`skill@knowledge-architect-plan-execution@plan-document-leaves` with the timing below.
-These references identify the workflow in force when planning. Preserve a readable baseline
-until the last session has finished using it.
+execution guidance. For removal follow
+the harvest procedure in execution guidance with the timing below.
+After adoption use execution guidance. To compare the original procedure, read the
+plan-execution skill from the parent of the commit retiring the installed suite.
 
 ## How the work is done
 
-Read `skill@knowledge-architect-plan-execution@working-a-slice` whole before each slice.
+Read execution guidance whole before each slice.
 Merge the plan separately. L135–138 authorize this experiment for implementation only.
 
 1. Use one long-lived feature branch and one integration PR. A slice is a checkpoint.
@@ -92,7 +92,7 @@ The inventory records files to inspect, including matches that may need no chang
 Before replacing any head, use its inbound list and a wording search over documentation,
 comments, README files, authored text, tests and issues. Assign every dependent statement to
 the same repair or to a named cutover change. Regenerate installed copies while still active.
-In particular the delivery, audit and search heads under `register@agent-skills@design`,
+In particular the delivery, audit and search heads under the baseline register design,
 `path@model@src/entity.rs`, `path@check@src/commands/history/tree.rs` and project setup
 must agree at integration. Slice specs assign the corresponding contracts.
 

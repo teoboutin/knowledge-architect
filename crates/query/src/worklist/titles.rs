@@ -1,5 +1,5 @@
 //! `worklist --titles`: the title listing the seed review reads before `--out`, per
-//! `design@agent-skills@seed-review`.
+//! `design@methodology@seed-review`.
 //!
 //! The listing gives the one seed reviewer what it judges on, since it opens no entry: what the
 //! search already reads, so that it contests a seed, and what the search leaves out, so that it
@@ -374,7 +374,7 @@ fn marked(body: &str) -> Vec<(Kind, &str)> {
 }
 
 /// Whether `line` is an ATX heading: at most three spaces, one to six `#`, then a space, a tab or
-/// the end of the line, as `primer@where-knowledge-goes` states markdown's reading.
+/// the end of the line, as recording guidance states markdown's reading.
 fn is_atx_heading(line: &str) -> bool {
     let indent = line.len() - line.trim_start_matches(' ').len();
     if indent > 3 {

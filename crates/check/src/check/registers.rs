@@ -845,6 +845,6 @@ fn links(model: &Model, readme: &PathBuf, dir: &Path) -> HashSet<PathBuf> {
 
 // The tests are a file of their own, a child module, which keeps every item's reach, so that
 // this module and its tests each read whole in one pass, per
-// `design@agent-skills@module-split-guidelines`.
+// `design@methodology@module-split-guidelines`.
 #[cfg(test)]
 mod tests;

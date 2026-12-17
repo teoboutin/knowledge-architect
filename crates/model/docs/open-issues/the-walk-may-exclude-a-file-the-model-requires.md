@@ -1,29 +1,25 @@
 ---
 kind: todo
 ---
-# A row of `[walk]` may keep out a file the model requires, and only one such case is reported
+# A row of `[walk]` may keep out a file the model requires, and diagnostics differ
 
 ## Summary
 
-The manifest's `[walk]` rows, `skip-dirs`, `skip-files` and `exclude`, may name any path. A row
-that keeps out a file the model requires is reported in one case only: under the `claude` harness,
-a root CLAUDE.md outside the walk, by `check` in `path@model@src/tree.rs`, with the
-repair of each cause that holds, "remove the row of [walk] that keeps it out" for a walk row and
-"change the table of the extension that generates it, so that it generates another file" for an
-extension's generated list, and beside them "where the project runs no agent under the `claude`
-harness, declare `harness = []` in [agents]". The direction: the walk does not allow excluding a
-file the model requires, since a model built without it lacks what it defines, as "Why it matters"
-says.
+Recheck required files against `skip-dirs`, `skip-files` and `exclude`.
+The shared AGENTS.md is checked in the last phase per
+`design@check@shared-entry`. This alone gives no rule covering every
+required input.
 
 ## Details
 
 ### What
 
-- The one case reported today, in phase 2: "the root CLAUDE.md is outside the walk, so the model lacks what it defines and its import of the installed primer cannot be read", raised in `check` of `tree` when the root CLAUDE.md is
-  present and the walk does not read it.
+- The installed Claude tree reported an excluded root CLAUDE.md in
+  phase 2 because its sections defined entities. Shared introductions
+  define none.
 - The rule to build: a row of `[walk]` that keeps out a file the model requires is refused.
-  Under the `claude` harness the root CLAUDE.md is one such file. The manifest,
-  knowledge-architect.toml, is another, under the same direction: a `skip-files` row may name it,
+  Consider the manifest,
+  knowledge-architect.toml, for example. A `skip-files` row may name it,
   as the reproduction of
   `issue@check@a-linked-manifest-splits-the-readers` does
   to keep a linked manifest, and no finding names that row; what a row naming a manifest that is a
@@ -35,9 +31,6 @@ says.
   configuration, per `design@model@a-wrong-declaration-is-a-finding`, so a refused row would leave
   the walk; whether the refusal can be decided in phase 1, from the manifest and the harness alone,
   or needs the listing, is not established.
-
-This case stays in phase 2, in `model`'s foundation, while every other finding on the installed files is
-in the last phase; this work replaces it.
 
 ### Why it matters
 

@@ -17,7 +17,7 @@ In this order, each step a commit or more of its own:
    that the hook's function runs; and `generated_list` out of
    `path@check@src/commands/mod.rs`, with `EXTENSION_REPAIR` reached from where it stays, since
    other runs of that file use it too. Each moving commit builds and passes the gates before it is
-   pushed, per `design@agent-skills@move-lands-in-move-only-commits`; the prose of the tree is then
+   pushed, per `design@methodology@move-lands-in-move-only-commits`; the prose of the tree is then
    searched for the old paths of each moved item, matching across a line break, and each site
    re-pointed. The size signal holds over both files: a Read with no range is refused for each, and
    step 1's commit states the figures a Read takes again. The issue `commands-mod-rs-is-past-one-read`
@@ -52,7 +52,7 @@ In this order, each step a commit or more of its own:
    - `design@check@phases-gate-the-report` split, "A writer refuses over an incomplete model" a head
      of its own, each site that cites the head for that rule re-pointed, since the harvest names the
      hook among the writers that refuse; and its other bundled decisions split or moved, per
-     `design@agent-skills@existing-heads-on-touch`.
+     the baseline design existing-heads-on-touch.
 
    A created head whose rival no record argues, the head split out of
    `design@check@an-extension-reads-a-snapshot` and the one split out of
@@ -87,7 +87,7 @@ In this order, each step a commit or more of its own:
    a module of the history crate that `reword`, `move-commits` and `squash-scattered` share: the
    commits of the range read from their raw objects, the notes, the subject line, the refusal of a
    HEAD on no branch, and the report of the backup ref and the undo command, per
-   `design@agent-skills@move-lands-in-move-only-commits`.
+   `design@methodology@move-lands-in-move-only-commits`.
 5. **The merge replay** in the history crate: the choice of the commits and their order, the
    refusal of a dirty tree, untracked files included, read by `worktree_clean`, naming each path,
    the refusal of `GIT_INDEX_FILE` set being slice 1's, at the entry every command shares; the
@@ -108,16 +108,16 @@ In this order, each step a commit or more of its own:
      lines as "The command lines" below states them.
 7. **The installed text for the fold and the rebase**, per
    `thread@history-commands@installed-text-names-history`: the primer's branch commit rule in
-   `path@agent-skills@content/PRIMER.md`, and point 2 of this project's Git instructions, its
+   the baseline path content/PRIMER.md, and point 2 of this project's Git instructions, its
    fold procedure, and point 3, whose rebase onto a moved main names the command and whose procedure
    for a conflict in a generated file stays for a hand rebase; the project-audit skill's two
    sentences that fold the repairs into the pass's commit, and the design skill's sentence that
    rebases a work's branch onto a plan document's, each judged. The text names each command, its
    plan run and its `--apply`, and acts on the exit code, never on a printed line, so the output
    stays internal, per `design@history@history-prints-text-alone`. The setup skill's ask of git in
-   `path@agent-skills@content/skills/setup/SKILL.md` is raised to 2.40, with a Migration entry in
+   the baseline path content/skills/setup/SKILL.md is raised to 2.40, with a Migration entry in
    the changelog of `knowledge-architect-agent-skills`, per
-   `design@agent-skills@asks-stated-in-installed-text` and
+   `design@methodology@instruction-admission` and
    `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`, and the list of
    `principle@ask-by-reliance` that names the git ask brought to it. The opening of
    `path@cli@README.md`, which states "what the tool needs of git, 2.36 or newer", the requirement
@@ -128,7 +128,7 @@ In this order, each step a commit or more of its own:
    2.40 of the merge replay in the same step, as does every other text a search of "2.36" over the
    tree but the plans directory returns. Each is written under
    configuration guidance, the installed source edited as
-   `path@agent-skills@CLAUDE.md` says under "Editing an installed skill or agent"; then
+   the baseline path CLAUDE.md says under "Editing an installed skill or agent"; then
    `cargo klarch install-agent-skills`.
 8. **The harvest**, per the row below.
 
@@ -264,15 +264,15 @@ in the reference, never copied; a mock project whose commits each regenerate an 
   point 2, runs the reword by `cargo klarch history reword`, admitted while uncommitted changes
   exist, and the fold by `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base origin/main`,
   with hand checks, and bars every other history operation while uncommitted changes exist. The
-  installed text asks for a history edit in these sentences of `path@agent-skills@content/`:
+  installed text asks for a history edit in these sentences of the baseline path content/:
   - the primer's rule for branch commits: a repair folded "by a history edit with no uncommitted
     work in the tree";
-  - the project-audit skill, `path@agent-skills@content/skills/project-audit/SKILL.md`, twice: the
+  - the project-audit skill, the baseline path content/skills/project-audit/SKILL.md, twice: the
     session "folds the repairs into the pass's commit, with no uncommitted work in the tree";
-  - the design skill, `path@agent-skills@content/skills/design/SKILL.md`: the work's branch is
+  - the design skill, the baseline path content/skills/design/SKILL.md: the work's branch is
     "rebased onto" a plan document's branch.
 
-  The setup skill, `path@agent-skills@content/skills/setup/SKILL.md`, lists among the asks that a
+  The setup skill, the baseline path content/skills/setup/SKILL.md, lists among the asks that a
   project's machines run `git` 2.36 or newer, "a means of this ask, which a version of
   knowledge-architect may raise, its changelog saying so". No command of the history crate folds,
   moves or gathers commits, or changes a tree.
@@ -486,7 +486,7 @@ From `thread@history-commands@installed-text-names-history`. Conditions:
   whose procedure for a conflict in a generated file stays for a hand rebase; and the setup skill's
   ask of git, raised to 2.40, with its Migration entry.
 - No new skill; each text is written under configuration guidance when it
-  lands, edited in its source as `path@agent-skills@CLAUDE.md` says under "Editing an installed
+  lands, edited in its source as the baseline path CLAUDE.md says under "Editing an installed
   skill or agent", and the installed text names the command as `{{command}} history <subcommand>`.
 - The changed sentences, over a new branch-work skill. Defeating fact: that skill does not exist
   (`issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`), and the

@@ -834,7 +834,7 @@ impl TreeFinding {
                      `{entries}` in [walk.citation-free] entries"
                 ),
                 "narrow one of the two globs so that the file is declared at one level: `all` \
-                 refuses every reference, and `entries` admits what every installing project \
+                 refuses every reference, and `entries` admits what every project \
                  holds"
                     .to_string(),
             ),
@@ -950,7 +950,7 @@ impl TreeFinding {
                     s(home)
                 ),
                 if *holds_entries {
-                    // The skill that moves an entry is the one its register's entries are written
+                    // The activity that moves an entry is the one its register's entries are written
                     // under: a goal is the owner's, a principle a decision like a head.
                     let through = if register == PRINCIPLE_REGISTER {
                         "a principle through the project's decision-recording"
@@ -971,7 +971,7 @@ impl TreeFinding {
 }
 
 /// What one entry of a register's entry home is called: a milestone keeps the wording of the plans
-/// layout, whose words its findings and the planning skill share.
+/// layout, whose words its findings and planning guidance share.
 fn noun(register: &str) -> String {
     if register == MILESTONE_REGISTER {
         "milestone".to_string()

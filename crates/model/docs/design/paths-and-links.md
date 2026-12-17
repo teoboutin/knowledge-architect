@@ -107,7 +107,7 @@ stays silent under `design@check@backticked-bare-id`.
 
 **The kind exists because a home has two shapes**, per `design@check@heading-register-two-shapes`.
 A `path` names one of them, so a home that outgrows one file dangles every `path` to it, each then
-respelled by hand, and an installed text, which
+respelled by hand, and shared guidance, which
 `principle@installed-text-works-with-what-an-installing-project-holds` has followed with what each
 installing project holds, would name both shapes. This reference names the register and lets the manifest and the tree say which shape it is.
 The nearest rival is a `path` that resolves to either shape; it loses on

@@ -84,12 +84,10 @@ restrictions on the entries, per `design@model@changelog-entry-categories`, so a
 under the table would pass without it; a manifest that declares no `[changelog]` is checked exactly
 as under the default.
 
-**One declaration removes obligations, and they are the agent configuration's alone.** A project
-that declares no agent harness, per `design@check@agents-table`, owes no CLAUDE.md, a document a
-component carries, per `design@model@components-carry-the-same-documents`, and no installed agent
-file, which the harness adds to the project: these are documents the project owes, not rules over
-the documents it has. Every
-document the project carries is checked exactly as under the default.
+**Worker selection cannot weaken a check.** Even an empty list
+requires the shared introduction, per `design@check@shared-entry`.
+Only a historical snapshot can owe a different set of documents,
+per `design@model@components-carry-the-same-documents`.
 
 **An exemption, where an extension offers one, names files rather than rules.** `check` offers
 none. A file named is one that is leaving the tree, so the exemption expires with its subject; a

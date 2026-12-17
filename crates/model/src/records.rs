@@ -53,7 +53,7 @@ pub struct Record {
 
 /// The title of the optional last level-two section of an issue entry, which holds what the
 /// record search needs to give none of its verdicts, per
-/// `design@agent-skills@an-issue-supplement-holds-what-no-verdict-needs`.
+/// `design@methodology@an-issue-supplement-holds-what-no-verdict-needs`.
 pub const SUPPLEMENT_SECTION: &str = "Supplement";
 
 /// Where an issue entry's `## Supplement` opens, and what it cites.

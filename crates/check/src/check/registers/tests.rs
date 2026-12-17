@@ -225,7 +225,7 @@ fn a_misplaced_definition_is_reported_by_the_phase_the_helper_reads() {
 }
 
 // The tests are cut by the part of the check they judge into child modules, each read whole in
-// one pass, per `design@agent-skills@module-split-guidelines`; a child keeps every item's reach,
+// one pass, per `design@methodology@module-split-guidelines`; a child keeps every item's reach,
 // so the fixtures above serve every one of them.
 mod declarations;
 mod entries;

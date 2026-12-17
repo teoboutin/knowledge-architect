@@ -59,6 +59,6 @@ with no message saying so.
 
 ### What would close it
 
-A design discussion, under `skill@knowledge-architect-design`, that picks among the shapes above
+A design discussion, under design guidance, that picks among the shapes above
 and records the departure from `cargo init` in the head that makes it, with a test of `init` over a
 PATH whose `..` follows a symlink. Its re-entry point is the next change to how `init` reads PATH.

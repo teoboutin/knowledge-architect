@@ -1,6 +1,6 @@
 # knowledge-architect goals: The workflow
 
-The goals on the workflow that knowledge-architect installs for the agents of a target project.
+The goals on the workflow that knowledge-architect provides to the agents of a target project.
 
 ## AI agents get a complete workflow for each activity of a target project whose generic part knowledge-architect's owner has taken in `##agents-get-a-complete-workflow`
 

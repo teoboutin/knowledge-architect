@@ -30,7 +30,7 @@ depend on it, and points to the loop for the order, so it is no site.
 The drift of hand-written crate lists is recorded in retrospective files of four sessions of this
 repository: the release of 0.9.0, 2026-11-01, where the release skill's package list missed
 agent-skills' fragments directory and its dry-run step named two expected warnings where three
-appeared; the slice that created the `git` Component, 2026-11-02, where the skill counted the
+appeared; the slice that created the `git` Component, 2026-11-02, where the procedure counted the
 crates; and the last two slices of the Component split, 2026-11-06 and 2026-11-07, where the list of
 what a new crate owes missed the release skill's paragraph on a failed publish. The release
 skill's own lists can be derived with no code: the exact pins by the grep its step 1 gives, and the

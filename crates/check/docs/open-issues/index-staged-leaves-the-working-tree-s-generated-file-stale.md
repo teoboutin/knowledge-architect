@@ -17,7 +17,7 @@ one run. Shapes 2 and 3 below reverse part of `design@check@index-staged-write`.
 - `design@check@index-staged-write` "sets the staged entry of each whose staged bytes differ, or
   that the index lacks, leaving the working-tree file as it is", and "plain `check` judges the
   working tree as before".
-- The primer, `primer@checker-model`, names the two repairs of a refused `check --fix`:
+- The primer, session guidance, names the two repairs of a refused `check --fix`:
   "`cargo klarch index --staged` then `cargo klarch check --staged`, to commit the staged part, or
   `cargo klarch index`, to take the working tree whole, staged after it." Neither leaves the
   working tree current after a partial commit.

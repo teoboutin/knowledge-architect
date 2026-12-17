@@ -8,7 +8,7 @@ kind: question
 `design@check@deepest-anchor-wins` has a relocation of an anchor edit its one line of the manifest and no
 document. The same head gives an anchor's own directory
 no spelling under its own name, so it is named from an ancestor, as `path@<parent-anchor>@<dir>/`,
-and `primer@where-knowledge-goes` tells every session to write it so. Such a reference names the
+and recording guidance tells every session to write it so. Such a reference names the
 old location after a move, and must be repaired by hand.
 
 ## Details

@@ -9,7 +9,7 @@ these decisions serve are `register@goal`.
 
 **What belongs here:** a decision that survives deleting any one component. How the checker works is
 `register@check@design`; how the gates run is `register@gates@design`, and this repository's own
-gates `register@xtask@design`; how the agent skills are shaped is `register@agent-skills@design`.
+gates `register@xtask@design`; how guidance is selected is `register@methodology@design`.
 
 The heads are grouped by subject, one subdocument per subject, listed below. A subject heading
 carries no decision; each decision is one level-three head below it.

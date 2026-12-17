@@ -10,7 +10,7 @@ argument. What the Component is for is `design@knowledge-architect@pool-componen
 The pool needs nothing of the workspace's crates but `git`: it takes no decision about a project's
 documents, so it reads no manifest, no model and no check, and of `check` it would use the writer to
 stdout alone, one function with its test. The rival, a dependency on `check` for that writer, builds
-the checker into every build and every test of the pool, `model`, `cargo-reader`, `agent-skills` and
+the checker into every build and every test of the pool, `model`, `cargo-reader`, `methodology` and
 `toml` among its dependencies, so a race of two takes or a lease's age is no longer judged with none
 of the checker built, and every change of the checks rebuilds the pool's tests, to save one function
 and its test. `design@query@query-depends-on-no-check` keeps `query` off the checks on a ground of
@@ -48,7 +48,7 @@ wait on the build lock, where every target is tied to its checkout.
 The Git library supplies the principal checkout from the worktree registry and the
 common Git directory, `<common>`. Every caller in the clone uses the same two roots,
 including a session already working in a linked checkout. Use `<pool>` for
-`path@knowledge-architect@.knowledge-architect/worktrees/` at the principal checkout's root.
+`path@agent-config@worktrees/` at the principal checkout's root.
 
 | Purpose | Path |
 | --- | --- |
@@ -100,7 +100,7 @@ to the registered worktree, per `design@worktree-pool@slot-lease`.
 Cargo reads configuration files above the slot, including those of the principal
 checkout. If the commit in a slot omits a key, the checkout's configuration can
 supply it. Run tests that depend on Cargo configuration outside the pool, per
-`design@agent-skills@cargo-configuration-outside-the-pool`. Cargo also looks for
+session guidance. Cargo also looks for
 a workspace in the parent directories. The project supplies its own manifest in a
 slot or feature worktree. Each agent's scratch directory gets its own workspace, per
 `design@worktree-pool@scratch-holds-a-workspace-of-its-own`.
@@ -149,7 +149,7 @@ administrative directory of the slot, which puts the pool's state in git's layou
 `design@git@lease-file-owner`.
 
 The nearest rival, fixed classes of slot such as whole and partial builds, loses on two facts. The
-class words are each project's own, so the installed text cannot name them. And a partition makes a
+class words are each project's own, so workflow guidance cannot name them. And a partition makes a
 cold slot while slots of the other class are free, where cargo shares the dependencies' artifacts
 between a partial build and a whole one, so a slot used for both stays warm for both. The cost: a
 slot that ran one whole build uses a whole build's disk.
@@ -195,9 +195,7 @@ it and takes or makes another slot, `list` shows it with its holder and its age,
 on stderr each lease of the pool older than 24 hours, with its holder, aged by the time the holder's
 text holds. `release --force <slot>...` ends the named slots' leases whatever take holds them; it is
 run by the owner or on the owner's word, per `goal@the-owner-decides`, since the holder may still
-run and the next take resets the slot under it, which cannot be undone, and
-`design@agent-skills@pool-deletions-are-the-owner-s` keeps it out of every instruction of the
-installed text.
+run and the next take resets the slot under it, which cannot be undone.
 
 24 hours is longer than any review or audit pass the issue named in
 `design@worktree-pool@slot-persistence` described, each held within one session, so a lease printed is one no running batch holds; a bound
@@ -261,10 +259,10 @@ what the project records nowhere else, per `design@worktree-pool@take-resets-slo
 A slot is such a directory because no one keeps work in it. The review's invariants send every
 agent's working files to its scratch directory, which sits outside every slot and which `take`
 never deletes, and durable branch work, where commits are made, takes no slot, per
-`design@agent-skills@branch-work-takes-no-slot`, so the untracked bytes of a slot outside its commit are what a
+session guidance, so the untracked bytes of a slot outside its commit are what a
 throwaway run left. The pool serves every worktree an agent needs, throwaway work included, per
-`design@agent-skills@slot-users`, but that of a test whose result depends on the Cargo
-configuration, which runs in no slot, per `design@agent-skills@cargo-configuration-outside-the-pool`,
+session guidance, but that of a test whose result depends on the Cargo
+configuration, which runs in no slot,
 so that a slot with a warm build is reused after throwaway work
 too: each agent then builds over the target directory an earlier lease left rather than cold, and
 the dispatching session spends no action and no choice on making and removing a worktree for that
@@ -281,8 +279,6 @@ review's invariants already forbid, lost at the slot's next `take`.
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `design@agent-skills@branch-work-takes-no-slot`
-- `design@agent-skills@slot-users`
 - `design@worktree-pool@take-resets-slot`
 
 ### The take's clean runs with no word of the owner `##clean-needs-no-owner-word`
@@ -331,7 +327,7 @@ spelling with no slash only where the directory exists, per
 `target/` yet. Where it is not ignored, the take refuses and names the rule to add: `/target/` in
 the project's `.gitignore`, the line `cargo new` writes as `/target`, or in `.git/info/exclude`.
 The review's invariants ask a reviewer for a target directory the project's ignore rules cover, so
-the ask is one the installed text makes of a review's build.
+the ask is one workflow guidance makes of a review's build.
 
 It asks twice: before any write, in the worktree it runs in, so the common refusal writes nothing;
 and in each slot after the detach and before the clean, since the rules that count are those of the
@@ -342,8 +338,7 @@ build writes, and the rule named goes in that directory's `.gitignore`.
 
 **This is an ask of a target project**, per `principle@ask-by-reliance`: the take relies on it, and
 knowledge-architect ships no other mode that serves its absence, so this head states the ask and
-holds it on this argument, the setup skill lists it, per
-`design@agent-skills@asks-stated-in-installed-text`, and the crate's README states it. **The take's
+holds it on this argument, setup guidance lists it, and the crate's README states it. **The take's
 refusal holds the ask, not a rule of the checker**, a departure from
 `principle@ask-checked-where-cheaper`: the take asks the question mechanically, under the rules
 that count, at each use and before any write, and names the rule to add, so each tool that relies
@@ -396,7 +391,7 @@ The take prints a line with the take id, then one line per agent with its slot n
 path, the target, the scratch directory and the job count; with `--json`, one JSON object on stdout,
 `{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`,
 which a saved workflow takes whole as its arguments. `list --json` is one object with a `slots`
-array and a `takes` array. The dispatch that reads the output is `design@agent-skills@dispatch-shape`.
+array and a `takes` array. A dispatcher can correlate the slots with their takes.
 
 The nearest rival, one JSON object per slot, one per line, is no value a workflow's arguments, or
 any reader that parses the output whole, take without joining the lines first.
@@ -449,7 +444,7 @@ own. A scratch directory lies inside the main checkout's directory, per
 for a workspace root: without the file, `cargo new` run in a scratch directory adds the package to
 the main checkout's `[workspace] members`, and the next cargo command that resolves that workspace
 writes the package into its `Cargo.lock`, an edit of the live tree its agent does not see, where
-`skill@knowledge-architect-review@review-invariants` forbids a reviewer any edit of the live tree. With the file, Cargo adds the
+review guidance forbids a reviewer any edit of the live tree. With the file, Cargo adds the
 package to the agent's file and keeps the lock file beside it. The test
 `a_package_made_in_a_scratch_directory_leaves_the_main_workspace_unchanged` of
 `path@worktree-pool@src/take.rs` takes the measurement again.
@@ -481,7 +476,7 @@ The nearest rival, one such file at `<pool>/scratch/`, gains members that `prune
 A take creates scratch directories and deletes none, of any take; a release leaves them. When a
 saved workflow runs a batch, its reports are in no session's transcript, so the scratch file is
 their only copy, per
-`issue@agent-skills@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript`, and the next take
+`issue@orchestration@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript`, and the next take
 of a slot can come from another session at any time after the release. The nearest rival, a slot's
 scratch emptied by its next take, deletes that copy.
 
@@ -520,8 +515,6 @@ no scheduler. `prune` deletes take directories that can hold a report's only cop
 undone, so it is run by the owner or on the owner's word, per `goal@the-owner-decides`, and
 `--unused-for` takes no default: the one who runs it states the age, where a default such as 14
 days lets a run with no age delete reports no one chose to delete.
-`design@agent-skills@pool-deletions-are-the-owner-s` keeps it out of every instruction of the
-installed text.
 
 ## Feature worktrees
 
@@ -529,12 +522,12 @@ installed text.
 
 Place new feature worktrees at `<pool>/features/<name>`, beside the slots, per
 `design@worktree-pool@pool-location`. A session enters its feature worktree by
-changing directory, per `design@agent-skills@session-moves-in-by-cd`. A pool query
+changing directory, per session guidance. A pool query
 from there must reach exactly the same slots as one from the principal checkout.
 
-Using the harness's `path@agent-config@worktrees/` would require a separate
+Using the harness's .claude/worktrees/ would require a separate
 location policy. Claude Code's `--worktree` also prefixes the branch name with
-`worktree-`, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`.
+`worktree-`, per the historical Claude worktree investigation.
 A directory outside the checkout risks repeated permission prompts and a change
 of directory that lasts only one call.
 
@@ -546,14 +539,15 @@ alone can match two branches, as recorded in
 The session accepted the cost of inheriting Cargo configuration from the principal
 checkout to avoid those prompts. A branch that removes a key can still build with
 that key locally. A clean checkout in CI tests the branch in isolation, per
-`design@agent-skills@cargo-configuration-outside-the-pool`.
+session guidance.
 
 **Relies on:**
 
 - `design@worktree-pool@pool-location`
-- `design@agent-skills@session-moves-in-by-cd`
 
 ### `klarch worktree feature` makes a feature worktree on a new branch `##feature-worktree-verb`
+
+Removal stays with Git, per `rejected@worktree-pool@feature-removal-verb-with-a-patch-check`.
 
 `klarch worktree feature <branch> [--at <commit>]` makes a linked worktree at
 `<pool>/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`.
@@ -597,7 +591,7 @@ instructions pointing to the wrong directory without a check reporting it.
 - **`+` for `/`**: a nested directory would be left empty by `git worktree remove` of its last
   worktree, and the exclusive create refuses the second of `a/b` and `a+b`.
 - **HEAD of the worktree it runs in** by default, as `take` does: from the main checkout, which holds
-  the main branch per `skill@knowledge-architect-setup@asks-of-a-project`, that is the main branch's
+  the main branch per setup guidance, that is the main branch's
   head.
 - **The refusal of an unignored `target/`**, asked in both worktrees: `git worktree remove` refuses a
   worktree holding an untracked file, so a build no rule ignores would block the removal.
@@ -605,7 +599,7 @@ instructions pointing to the wrong directory without a check reporting it.
   and **the worktree builds in its own `target/`**, per
   `design@worktree-pool@feature-worktree-builds-in-its-own-target`.
 - **No verb removes a feature worktree**: the session's exit does, per
-  `design@agent-skills@feature-exit-in-plain-git`.
+  session guidance.
 
 
 **Relies on:**
@@ -628,8 +622,7 @@ made it at, since a branch moved since then holds commits the run did not write,
 `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
 removal left. The rival, keeping what git made and
 naming it in the error, loses: the next run under the same name is refused by the branch and the
-path it left, and a session would then need `git worktree remove` and `git branch -D`, which the
-installed text gives it only for a branch that has landed.
+path it left, and a session would then need `git worktree remove` and `git branch -D`, which would require establishing that the branch has no work to lose.
 
 **Relies on:**
 
@@ -652,16 +645,14 @@ pool, as the owner reported. A target seeded from a slot loses: a build is tied 
 per `design@knowledge-architect@a-build-is-tied-to-its-checkout`, so the seeded build rebuilds. A
 slot reserved for the branch loses too: it would add to the pool a lease held for a branch's life, a second kind of lease that `take`,
 `release`, `list` and `prune` would each tell from a reviewer's, to save that one cold build, while
-a slot is reset by its next take, per `design@agent-skills@branch-work-takes-no-slot`. Its cost: a
-user-level `CARGO_TARGET_DIR` sends every feature worktree's builds to one directory, as
-`design@agent-skills@target-dir-sentence` says of slots; the rival, an instruction at each build to
+a slot is reset by its next take. Its cost: a
+user-level `CARGO_TARGET_DIR` sends every feature worktree's builds to one directory. The rival, an instruction at each build to
 set the target directory, loses: the session ranked one build command in every checkout above
 keeping the builds of a user who sets that variable apart, which no goal ranks.
 
 **Relies on:**
 
 - `design@knowledge-architect@a-build-is-tied-to-its-checkout`
-- `design@agent-skills@branch-work-takes-no-slot`
 
 ### The pool's files carry no format version `##pool-holds-no-format-version`
 

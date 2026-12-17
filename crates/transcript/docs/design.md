@@ -20,13 +20,13 @@ The reviewer needs to find overlooked work, check claims about the
 owner's words and identify actions the owner should know about. That
 requires distinguishing a request from a result and preserving evidence
 of omissions across providers. A planning excerpt may leave out tools.
-See `design@agent-skills@transcript-reviewer-agent`.
+See review guidance.
 
 It serves `goal@agents-get-a-complete-workflow`, since without it a session that
 consults a transcript writes its own script. `goal@tasks-a-tool-does-better-are-the-tool-s` has
 knowledge-architect provide the tool, so that each session of a target project gets the same
 result, since, on the owner's word, the owner took the transcript commands' tasks in. The task is
-one the installed text asks of every project that adopts the workflow, with no procedure of this
+one workflow guidance asks of every project that adopts the workflow, with no procedure of this
 repository's own, so it is a published crate's to automate, not the maintenance tool's, per
 `design@xtask@a-local-task-is-the-maintenance-tool-s`. The nearest rival, a command of the maintenance tool, is
 never published, so a project that adopts the workflow, such as thaum, would have no copy.
@@ -114,7 +114,7 @@ does. Each prints a header first, a refusal of `show` included, per
 `design@transcript@transcript-format-tolerated-and-reported`, and `--json` prints one object per row
 or line instead. The output is internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`, which makes no machine-readable
-form stable, so the JSON of `--json` is internal too; so are the forms the installed text reads,
+form stable, so the JSON of `--json` is internal too; so are the forms workflow guidance reads,
 each session's handle that `list` prints, each line's number that `search` prints, and `show`'s
 lines in order with their labels and each line's number, its header and its last line under
 `--redact`. The exit codes are
@@ -147,9 +147,9 @@ Report absent branch evidence on a filtered query. In Claude Code,
 line carries, or a `cwd` inside the branch's feature worktree, whose path the caller computes
 through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
 crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
-moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry on its lines a
+moved there by `cd`, per session guidance, can carry on its lines a
 `gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
-`path@agent-skills@docs/grounding/claude-code-worktrees.md`.
+the historical Claude worktree investigation.
 
 The caller supplies both the current path under the principal checkout and the older
 path under the common Git directory. A session can outlive its worktree and the switch
@@ -164,7 +164,6 @@ which branch an old session used, as recorded in
 
 **Relies on:**
 
-- `design@agent-skills@session-moves-in-by-cd`
 - `design@knowledge-architect@transcript-crate`
 
 ### `show` starts and ends at a text the owner typed, or at a line number where the line is none the owner typed `##show-bounds-by-the-owner-s-typed-text`
@@ -173,14 +172,10 @@ which branch an old session used, as recorded in
 line the owner did not type, such as the agent's after a merge, at the number `search` prints: a
 `--from` that matched any line's text would start at an earlier line quoting the same words.
 `show --to` ends where a design discussion ends, at the owner's word on its last checkpoint, for the
-committed transcript of `design@agent-skills@transcript-ends-at-the-last-checkpoint`, after the first line the owner
+committed transcript of planning guidance, after the first line the owner
 typed that holds its words, as `--from` starts; it searches after the first line printed, so the
 same words given to both end at their next occurrence and not at the start. `--to-line` ends at a
 line the owner did not type, as `--from-line` starts at one.
-
-**Relies on:**
-
-- `design@agent-skills@transcript-ends-at-the-last-checkpoint`
 
 ### A Claude transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `##transcript-session-split`
 
@@ -245,16 +240,11 @@ A Claude session's handle is its `sessionId`'s first 8 characters, with `#2` and
 whose handle those characters already give, of the same id or of another sharing them, and a number
 already given, as by a `sessionId` that holds `#`, is passed over. The count runs over every file
 the run reads, so every handle `list` prints names one session, which `show` resolves, and the
-review skill and the transcript reviewer name sessions by what `list` prints, per
-`design@agent-skills@transcript-found-by-listing`. The nearest rival, numbering per `sessionId`,
+the transcript reviewer needs stable session names from `list`. The nearest rival, numbering per `sessionId`,
 gives two ids sharing their first 8 characters one handle; a refusal of that handle naming both ids
 leaves a session no argument reaches where one of the ids holds a second session, since its id then
 names two sessions, and a refusal naming a form that resolves needs an argument form of its own for
 what a handle already is.
-
-**Relies on:**
-
-- `design@agent-skills@transcript-found-by-listing`
 
 ### Every kept line of a transcript is labelled by its fields, and a line no field places by a whole text or a leading tag the harness writes, never by a substring of its text `##transcript-labels-in-code`
 
@@ -308,7 +298,7 @@ of a `local_command` line that carries no `commandRun`, in a top-level file, whi
 already places as a command: each chooses a kind or a command, never a side. The header reads the marker of a cut text, inside a line
 its fields already label injected or tool, per `design@transcript@cut-text-reported`: it chooses no
 label. The command holds the rule, per
-`design@agent-skills@transcript-extraction-is-the-checker-s`, with a test over a fixture of each
+planning guidance, with a test over a fixture of each
 row.
 
 The text rows exist because no field places those lines,
@@ -343,7 +333,7 @@ every verb's header names each with its count and its first file and line, with 
 `unlabelled` lines, each line that is no JSON and each file a run over one project leaves out
 because its first chain line holds no `cwd`, and ends, where any of them is non-zero, with the line asking for it to be reported as a finding
 on the checker in the retrospective. It serves `goal@the-workflow-improves-through-real-use`
-by that route, per `design@agent-skills@unrecognised-entries-reach-upstream`.
+by that route, per retrospective guidance.
 
 The harness documents the format as internal: "The entry format is internal to Claude Code and
 changes between versions, so scripts that parse these files directly can break on any release", at
@@ -359,7 +349,6 @@ tolerant one hides a renamed field, against `design@model@a-failed-parse-is-loud
 
 **Relies on:**
 
-- `design@agent-skills@unrecognised-entries-reach-upstream`
 - `design@model@a-failed-parse-is-loud`
 
 ### A value of the transcripts' format is classed on the inventory the reader's own files take, never on a pipeline written for the occasion `##format-classed-on-the-inventory`
@@ -456,7 +445,7 @@ Preserve labels, source lines and full available text. Signal cuts,
 reader limitations and unmatched tool events. Keep file and discovery
 notices distinct from the rows used to compare a pinned range, since
 later writes can change the notices. Separate tool events from the
-serialized messages for `design@agent-skills@transcript-reviewer-agent`.
+serialized messages for review guidance.
 A result can contain credentials. Apply configured redaction to text and
 keep the actions in scratch even after redaction. Matching a call with a
 result supplies evidence for judgement, never proof of disclosure.
@@ -465,7 +454,6 @@ result supplies evidence for judgement, never proof of disclosure.
 
 - `design@transcript@session-snapshot`
 - `design@transcript@one-handle-per-session`
-- `design@agent-skills@transcript-reviewer-agent`
 
 ## The redaction
 
@@ -490,15 +478,11 @@ the redaction.
 
 It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which gives a recurring task to a tool once
 the owner has taken it in: a committed transcript is stripped of the machine's private data before
-its commit, per `design@agent-skills@transcript-removal-step`, and, on the owner's word, the owner
+its commit, per execution guidance, and, on the owner's word, the owner
 took in the part of that work a rule decides, so each session gets the same result.
 
 The option is on `show` alone: only `show`'s output is committed, and `list` and `search` print
 for a reader in the session.
-
-**Relies on:**
-
-- `design@agent-skills@transcript-removal-step`
 
 ### The e-mail addresses, then the owner's terms, then the hostname are the last rows the redaction applies `##email-then-terms-then-hostname`
 
@@ -551,14 +535,14 @@ the rows in the order they apply, per `design@transcript@show-redacts-private-da
 `design@transcript@email-then-terms-then-hostname`, and under `--json` the last object is
 `{"redacted": {...}}`, one key per row. It follows every entry, the subagents' included, and a
 `no-session` or `no-line` message, and it is printed whenever `--redact` prints anything, its counts
-zero or not, so a reader sees that the option ran. The planning skill keeps it in the committed
+zero or not, so a reader sees that the option ran. Planning guidance keeps it in the committed
 file. It lets a reader notice a replacement that should not have happened, such as a hostname that
 is a common word rewriting the owner's words, per `design@transcript@user-and-host-names`.
 
 The nearest rival, a header line, cannot count: `show` prints each entry as it goes, after the
 header, and the header ends with the request to report what it does not recognise, per
 `design@transcript@transcript-format-tolerated-and-reported` and
-`design@agent-skills@unrecognised-entries-reach-upstream`, which a line after it would displace.
+retrospective guidance, which a line after it would displace.
 
 ### A path under the home directory is written from `~`, under a project root from `<project>`, under another user's home from `<home>` `##home-paths-from-tilde`
 
@@ -615,7 +599,7 @@ at whitespace, a quote, a backtick or a bracket; it is one only where it holds a
 components, `~` counting as one and a drive as none, so a slash command the owner types, such as
 `/clear`, and a lone `/` print unchanged, since the owner's words are kept verbatim. A path holding
 a space is cut at the space, and its tail is printed: where a path ends inside free text is a
-guess, and the session's read catches the tail, per `design@agent-skills@transcript-removal-step`.
+guess, and the session's read catches the tail, per execution guidance.
 The path that a header's cut notice names is written so too, per
 `design@transcript@cut-text-reported`.
 
@@ -631,10 +615,6 @@ that used either directory. It was taken over one session of this repository, th
 message of the owner opens "Is there any issue related to the transcript command", where both counts
 are above zero. An opt-in under the home directory alone loses: a path under `/opt/<employer>/` or
 `/mnt/work/` can be as private, and a rule half on is harder to predict.
-
-**Relies on:**
-
-- `design@agent-skills@transcript-removal-step`
 
 ### The user name is replaced only as a path segment, the hostname as a whole word `##user-and-host-names`
 
@@ -660,8 +640,8 @@ the counts line of `design@transcript@redaction-counted-last` shows.
 A string shaped `<local>@<domain>.<tld>`, its local part and its domain written with the letters
 and digits of any script, so `renée@example.fr` is replaced whole, is written `<email>`, unless the
 run of characters with no whitespace that holds it holds a second `@`: the checker's references,
-such as `path@agent-skills@CLAUDE.md`, are shaped like an address and hold two, and transcripts are
-full of them. A reference with one `@` holds no `.` after it, as `skill@knowledge-architect-design`,
+such as `path@model@src/entity.rs`, are shaped like an address and hold two, and transcripts are
+full of them. A reference with one `@` holds no `.` after it, as in `register@goal`,
 so it never matches. Every address is replaced, the public ones included: telling a public address
 from a private one is a knowledge the tool does not have, and replacing one costs nothing.
 
@@ -743,38 +723,26 @@ A key of the file outside the keys this version reads is skipped, and `show --re
 line naming it and saying this version of the binary ignores it, before the request to report what
 the header does not recognise, which stays the header's last line; the run goes on. One user-level
 file is read by the pinned binaries of every project on the machine, per
-`design@agent-skills@pinned-binary-runs-inside-the-project`, and each target project moves to a new
+setup guidance, and each target project moves to a new
 version when it chooses, per `goal@every-target-project-can-adopt-it`. The rival, a refusal with
-exit 2, makes a key the owner writes for a newer binary stop `--redact`, and the planning skill's
+exit 2, makes a key the owner writes for a newer binary stop `--redact`, and planning guidance's
 extraction with it, in every project pinned to an older one until that project moves its pin or the
 owner removes the key: under one reading of the goal, "when it chooses" covers a constraint the
 owner's own edit creates, and the refusal fails it, while the header line fails it under none. A
 key skipped in silence loses too: the reader of the output would not know which redaction was not
 applied, which the header line tells.
 
-**Relies on:**
-
-- `design@agent-skills@pinned-binary-runs-inside-the-project`
-
 ### The commit SHAs a transcript quotes are left as they are `##branch-shas-kept-in-transcripts`
 
 `--redact` replaces no commit SHA, the branch's own included. A committed transcript is a quotation
 the checker never parses, so a SHA in it is no citation, per
-`design@agent-skills@committed-transcript`; telling a branch's SHA from any other hexadecimal string needs the repository and the range, which
+planning guidance; telling a branch's SHA from any other hexadecimal string needs the repository and the range, which
 `show` does not take; and a SHA identifies nothing private, in a file that is no long-lived source
 of knowledge.
-
-**Relies on:**
-
-- `design@agent-skills@committed-transcript`
 
 ### No pattern replaces tokens or credentials: the session's read keeps that part `##secrets-left-to-the-reading`
 
 `--redact` replaces no token and no credential: the session's whole read of the transcript before
-its commit removes them, per `design@agent-skills@transcript-removal-step`. The nearest rival, a
+its commit removes them, per execution guidance. The nearest rival, a
 short list of token shapes, reads as a coverage it does not give, so a session would trust it in
 place of the read.
-
-**Relies on:**
-
-- `design@agent-skills@transcript-removal-step`

@@ -30,7 +30,7 @@ on this head through `design@check@an-extension-reads-a-snapshot`.
 
 ### What would close it
 
-The rival argued, by the design skill or a design-record audit, and written into the head with the
+The rival argued, by design guidance or a design-record audit, and written into the head with the
 fact that defeats it; or, where no rival survives the argument, the head judged to earn no entry,
 its sentence moved beside the code it governs.
 

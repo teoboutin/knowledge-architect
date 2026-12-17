@@ -95,7 +95,7 @@ reference, per `design@model@grammars-not-prefixes`.
 
 ### A harness kind is cited with no anchor `##harness-kinds-cited-without-anchor`
 
-A harness kind takes no anchor: today a skill, an agent, the primer and the root CLAUDE.md. A skill or an agent is cited by its name, two segments, and one of
+A historical harness kind takes no anchor, covering a skill, an agent, the primer and the root CLAUDE.md. A skill or an agent is cited by its name, two segments, and one of
 its sections by its name and the section's slug, three: `skill@<name>`, `skill@<name>@<slug>`,
 `agent@<name>`, `agent@<name>@<slug>`. The primer and the root CLAUDE.md are one document each, so
 a section of either is cited by its slug alone: `primer@<slug>`, `instructions@<slug>`. Any other
@@ -179,30 +179,17 @@ reading.
 
 ### Every level-two heading of a section home of the harness is a section, and owes a slug `##section-homes-carry-slugs`
 
-A section home is a skill's `SKILL.md`, an agent's file, the primer and the root CLAUDE.md, under
-the `claude` harness. The rule of `design@model@an-entry-is-a-heading-at-the-register-level` holds
-there at level two: every level-two heading outside a fence owes a slug, which defines a section
-of that home's skill, agent or document, and a slug anywhere else in it defines nothing, per
-`design@model@a-slug-elsewhere-defines-nothing`. An id is
-unique within its document. A heading-shaped line inside the frontmatter block, as the harness
-reads that block, is no heading.
+Only a historical installed Claude tree has section homes. Read the
+root CLAUDE.md, primer, skills and agents at level two per
+`design@model@harness-kinds`. Each heading outside fences and frontmatter
+owes a slug unique within its document. A slug elsewhere defines nothing,
+per `design@model@a-slug-elsewhere-defines-nothing`. The slug keeps a
+reference stable across reordering. A rename exposes a dangling pointer.
 
-- **A section slug names a section apart from its position**, where a paragraph number goes stale
-  at every insertion, so the published skills cite each other's sections by slug. A slug of the
-  installed text is an interface: a rename dangles a consuming project's citations of it, which
-  `design@knowledge-architect@changelog-entries` owes a Migration entry for. That dangling is the
-  staleness of a paragraph number made visible, and so is wanted: a renamed slug leaves a citation
-  that the consuming project's check reports.
-- **An installed copy defines its sections and raises no finding of the section rule.** It is
-  never the project's to repair, and under `commits` a commit holding an earlier version's set is
-  judged by a later checker. Its references are read only where the project declares it at the
-  level `entries` of `[walk.citation-free]`, per `design@check@installed-copies-read-at-the-level-entries`, which the
-  project does to be told what its installed text cites. The shipped set is held to the rule where it is written, by a test of the checker over the
-  shipped text, which also requires every reference of a harness kind in it to resolve within the
-  set.
-- **A project skill's or agent's slug at a level-two heading defines a section** of that skill or
-  agent, whatever anchor holds its file.
+Installed copies supply definitions without findings on the sections
+themselves. The judged consumer cannot repair the producer's headings.
+Still check project-authored sections. For copies, preserve
+`design@check@installed-copies-read-at-the-level-entries`.
 
-The finding on an unslugged heading names the repair, and the setup skill states the requirement,
-so an adopting project meets it in the documentation. Serves `goal@records-reach-their-reader`:
-`show` on a section lists every text that cites it.
+The current entry, project additions and generated guidance supply
+no section homes. Route to the activity or cite a project decision.

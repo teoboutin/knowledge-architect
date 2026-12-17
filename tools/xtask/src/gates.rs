@@ -113,8 +113,7 @@ mod tests {
     /// The claim: the alias `x` runs the maintenance crate in release, here and in the configuration a
     /// project is given, so no gate replaces the binary that runs the gates where the gate's cargo
     /// reads the inputs of the cargo that built it, which a caller's `RUSTC_BOOTSTRAP` changes, since
-    /// the gates library removes it from every child it starts, per
-    /// `design@agent-skills@release-maintenance-build`. The snippet is no TOML
+    /// the gates library removes it from every child it starts, as .cargo/config.toml explains. The snippet is no TOML
     /// before its placeholder is filled, so the lines are read. Mutations checked: `--release` removed
     /// from either; each caught.
     #[test]
@@ -126,7 +125,7 @@ mod tests {
             ),
             (
                 "the snippet",
-                include_str!("../../../crates/agent-skills/snippets/cargo-config.toml"),
+                include_str!("../../../crates/create/src/scaffold/cargo-config.toml"),
             ),
         ] {
             let aliases: Vec<&str> = text.lines().filter(|l| l.starts_with("x = ")).collect();
@@ -136,18 +135,5 @@ mod tests {
                 "in {file}"
             );
         }
-    }
-
-    /// The claim: the parse test of the saved workflows reads the variable the library's `--ci`
-    /// sets, though it spells it by hand, since its crate depends on no other. Mutation checked:
-    /// the spelling in `path@agent-skills@src/workflow_parse.rs` changed by one letter; caught.
-    #[test]
-    fn the_parse_test_reads_the_library_s_ci_variable() {
-        let source = include_str!("../../../crates/agent-skills/src/workflow_parse.rs");
-        let line = format!(
-            "const CI_VAR: &str = \"{}\";",
-            knowledge_architect_gates::CI_VAR
-        );
-        assert!(source.contains(&line), "no `{line}` in the parse test");
     }
 }

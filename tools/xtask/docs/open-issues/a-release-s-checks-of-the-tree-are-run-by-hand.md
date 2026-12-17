@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-Steps 4 to 7 of `skill@klarch-release` check the shipped text, query crates.io for each crate and
+Steps 4 to 7 of `path@agent-config@release.md` check the shipped text, query crates.io for each crate and
 compare each crate's package list with the list the step names. Each result follows from the tree,
 the skill's rules and crates.io's answer, with no judgement, and a session carries each by hand at
 every release. The procedure is this repository's own, so its command is this tool's, per
@@ -15,7 +15,7 @@ every release. The procedure is this repository's own, so its command is this to
 
 ### What
 
-The checks, in `path@agent-config@skills/klarch-release/SKILL.md`:
+The checks, in `path@agent-config@release.md`:
 
 - step 4, the shipped text cites no entry: a `grep -noE` over the installed saved workflows for
   every backticked span holding an at sign, and a `grep -rnoE` for every path reference under the

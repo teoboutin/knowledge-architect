@@ -25,7 +25,7 @@ pub(super) const WORK_FILE: &str = "work.txt";
 /// The one subject of a work for which no subject is named.
 pub(super) const WHOLE_WORK: &str = "whole-work";
 /// The two sections every report closes with: the skeleton writes them in this order, per
-/// `primer@decided-section`, and `--verify` owes both, in either order, its verdict lines
+/// session guidance, and `--verify` owes both, in either order, its verdict lines
 /// stopping at the first of them.
 pub(super) const DECIDED: &str = "## Decided";
 pub(super) const MET_OUTSIDE: &str = "## Met outside the task";
@@ -124,7 +124,7 @@ pub(super) fn snapshot(
 /// What the snapshot records of a search beside the record's text: the planned files, the
 /// Components named at an intake, the seeds, the pull-ins and every entry an agent grades, so that
 /// a reviewer computes from the snapshot alone what the search left out, per
-/// `design@agent-skills@verdicts-reach-the-conformance-review`.
+/// `design@methodology@verdicts-reach-the-conformance-review`.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Searched {
     /// Each planned file, project-relative, with slashes.

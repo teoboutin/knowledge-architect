@@ -5,13 +5,10 @@ kind: todo
 
 ## Summary
 
-`goal@agents-get-a-complete-workflow` lists developing, working on a branch under
-a linear history, and releasing among the activities the workflow covers, and
-`design@agent-skills@one-skill-per-activity` gives each activity one installed skill. The installed set holds
-one of the three, `skill@knowledge-architect-development`. Branch work and releasing are not
-scheduled. This repository
-keeps its own procedures for them locally: `skill@klarch-release`, and the section `## Git` of its
-root `CLAUDE.md`.
+Compare session and execution guidance with the branch procedure in
+`path@agent-config@guide.md` and the release procedure in `path@agent-config@release.md`.
+The original gap in the installed suite concerned both activities. Check which generic
+steps are still missing under `goal@agents-get-a-complete-workflow`.
 
 ## Details
 
@@ -24,11 +21,10 @@ root `CLAUDE.md`.
 
 ### Why it matters
 
-The goal is unmet, and the head is not followed, while the skills are missing, and
-`goal@generic-tools-and-procedures-are-shipped` is unmet while this repository's
-own skills hold procedures it would ship once the owner takes them in.
+A project adopting the workflow lacks our local procedures. Any generic steps it
+needs belong in the shared workflow under `goal@generic-tools-and-procedures-are-shipped`.
 
 ### What would close it
 
-The two skills ship in the installed set, each reached through a design discussion, and this repository's local copies keep only what is particular
-to it.
+Verify both activities have complete guidance after any required design and implementation.
+Keep only project-specific steps in local procedures.

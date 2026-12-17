@@ -78,7 +78,7 @@ pub struct ChangelogRequest {
 
 /// The changelogs of the packages a project depends on, over a range of versions: the command
 /// `changelog`, which the pin move runs after the pin's edit and the fetch, per
-/// `skill@knowledge-architect-setup@moving-the-pin`.
+/// setup guidance.
 ///
 /// It runs `cargo metadata --format-version 1 --manifest-path <root>/Cargo.toml --locked
 /// --offline` at the manifest's root, so the graph is that of the Cargo project the root holds,

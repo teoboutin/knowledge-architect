@@ -2,7 +2,7 @@
 
 Evidence that would reopen a decision of `register@knowledge-architect@design`. A tripwire is
 not something to do: it is a hypothesis about a future failure plus the response, and it leaves
-this file by an exit of `skill@knowledge-architect-issue-tracking@movement-instruction`. What is outstanding about the project is
+this file by an exit of issues guidance. What is outstanding about the project is
 `register@knowledge-architect@issue`.
 
 ## Guarding `design@knowledge-architect@received-caught-slips-tallied`: sessions name one instruction in different words, so its rows never meet `##caught-slip-rows-never-meet`
@@ -11,14 +11,14 @@ The retrospective's answer names an instruction in the words the session chose, 
 in words where this tree no longer holds its section. Two rows on one instruction written apart
 show no recurrence, and every procedure counts the tally as kept.
 
-**Fires when:** `issue@agent-skills@caught-slips-are-tallied-by-instruction`, or an issue the tally
+**Fires when:** `issue@methodology@caught-slips-are-tallied-by-instruction`, or an issue the tally
 moved rows to, holds rows on one instruction under two bullets.
 **Response:** merge the rows, and open an issue of kind `design` on how the answer on caught slips
 names an instruction.
-**Re-entry:** the intake of a retrospective workflow file, `skill@klarch-retrospective-intake`, and
+**Re-entry:** the intake of a retrospective workflow file, `path@agent-config@intake.md`, and
 the standing-state review.
 **Watches until:** three commits on the main branch that add a row to
-`issue@agent-skills@caught-slips-are-tallied-by-instruction`, counted from the commit that writes
+`issue@methodology@caught-slips-are-tallied-by-instruction`, counted from the commit that writes
 this line.
 
 ## Guarding `principle@code-designed-for-its-operating-conditions`: the session's exclusions drop a situation the intended use meets `##an-exclusion-drops-an-intended-use`

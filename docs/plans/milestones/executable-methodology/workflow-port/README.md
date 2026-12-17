@@ -44,9 +44,9 @@ New baseline text entering during the refactor needs an inventory delta before c
 
 ## What is already decided
 
-Replace `design@agent-skills@behaviour-additions-need-real-use` and refine
-`design@agent-skills@synthetic-evidence-not-built` in the new methodology. Retire
-`design@agent-skills@saved-workflow-name-is-its-file-stem` with native workflows.
+Replace the baseline design behaviour-additions-need-real-use and refine
+the baseline design synthetic-evidence-not-built in the new methodology. Retire
+the baseline design saved-workflow-name-is-its-file-stem with native workflows.
 
 ## Decided design
 
@@ -68,7 +68,7 @@ facilities.
 
 ## Comparison in progress
 
-The source inventory in `path@methodology@tests/port.rs` and its fixtures
+The source inventory in the baseline comparison test (before retirement) and its fixtures
 covers 108 files including 395 design heads. Keep it until independent
 comparison. Changes to an input require accounting for the delta. Its
 presence proves neither adequate guidance nor compliance by a reader.

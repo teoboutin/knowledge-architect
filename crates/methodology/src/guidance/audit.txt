@@ -6,7 +6,7 @@ Audit one whole project axis on owner request. Adoption ends the document move w
 
 From a clean committed root preview with cargo klarch audit --scope target/audit.json --preview or the audit tool with preview enabled. Give UTF-8 JSON with a neutral task, standards listing tracked paths to actual rules, and axis design-record, tripwire or agentic-workflow. In history give paths relative to the scope file for earlier reports including those deleted from the branch, rulings, previous audited commit and kept list. Preserve scope and attachments unchanged.
 
-Check inventory, calibration, assignments and cost. Design covers every component's heads and rejected entries plus root principles. Tripwire covers all watches. Workflow covers all delivered instructions including project additions. Supply extra tracked paths in corpus. Review the principal checkout's CLAUDE.local.md before including it with include_local true or excluding it. Give exclusions by subject id with grounds. Report coverage limits. Never count an omitted subject as checked. Dispatch without preview. Each attempt can incur charges.
+Check inventory, calibration, assignments and cost. Design covers every component's heads and rejected entries plus root principles. Tripwire covers all watches. Workflow covers all delivered instructions including project additions. Supply extra tracked paths in corpus. Review the principal checkout's .knowledge-architect/local.md before including it with include_local true or excluding it. Give exclusions by subject id with grounds. Report coverage limits. Never count an omitted subject as checked. Dispatch without preview. Each attempt can incur charges.
 
 ## Judge the evidence
 

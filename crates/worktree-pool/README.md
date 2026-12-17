@@ -18,7 +18,7 @@ guaranteed outside these conditions, or where an ask is not followed.
 ## What it asks of a project
 
 **Put /.knowledge-architect/worktrees/ in the project's `.gitignore`.**
-The pool creates working files under `path@knowledge-architect@.knowledge-architect/worktrees/` at the
+The pool creates working files under `path@agent-config@worktrees/` at the
 principal checkout root, even when called from a linked worktree. If the project
 is in a subdirectory, add that same line at the checkout root too. Before allocating,
 the tool checks the literal line and effective coverage in the principal checkout

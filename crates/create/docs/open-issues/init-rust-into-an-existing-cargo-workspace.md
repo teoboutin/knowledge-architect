@@ -7,7 +7,7 @@ kind: deferred
 
 `klarch init --rust` refuses a `Cargo.toml` at or above PATH, so a Rust project that already has
 a workspace or a package writes the maintenance crate, its workspace member and its cargo aliases
-by hand, from the setup skill's blocks.
+by hand, from setup guidance's blocks.
 
 ## Details
 

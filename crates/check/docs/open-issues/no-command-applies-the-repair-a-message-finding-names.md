@@ -8,7 +8,7 @@ kind: design
 `commits` reports each reference in a commit message written without backticks or without its kind,
 and names its repair, a respelling with one candidate. Nothing applies it: sessions apply the
 repairs by scripts of their own, then amend and run `commits` again, in a loop. `check --fix`
-writes generated and installed files only, and `commits` takes no `--fix`.
+writes generated files only, and `commits` takes no `--fix`.
 
 ## Details
 

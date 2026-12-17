@@ -9,7 +9,7 @@ kind: design
 that cut a failing gate's output into its extract: `extract`, `is_progress`, `without_progress`,
 `distill_test`, `slow_tests` and `ancestry_hint`, with their tests. The distillers are read against
 the output formats of cargo and libtest, a reference nothing else of the module rests on, which is
-a signal for a split of `skill@knowledge-architect-development@discriminating-tests`'s module
+a signal for a split of development guidance's module
 guidelines. No split is decided.
 
 ## Details
@@ -44,7 +44,7 @@ Re-entry point: the design or the planning of the next work that changes the dis
 ### Why it matters
 
 A review of a change to the list reads the distillers' code, and a review of a distiller reads the
-list, each outside its subject, which the module guidelines of the development skill name as the
+list, each outside its subject, which the module guidelines of development guidance name as the
 failure a split prevents.
 
 ### What would close it

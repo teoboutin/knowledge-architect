@@ -114,9 +114,9 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 | `design@transcript@transcript-format-tolerated-and-reported` | Extend known event sets and omission reporting beyond Claude chain lines while keeping unknown values visible and nonfatal. | 2, 4, 5, 6 |
 | `design@transcript@cut-text-reported` | Visible omissions across harnesses require extending the Claude marker rule while retaining source locations and distinguishing cuts from reader gaps. | 4 |
 
-1. `path@agent-skills@docs/design/owner-and-intent.md`
-2. `path@agent-skills@docs/design/retrospective.md`
-3. `path@agent-skills@docs/design/reviews.md`
+1. the baseline path docs/design/owner-and-intent.md
+2. the baseline path docs/design/retrospective.md
+3. the baseline path docs/design/reviews.md
 4. `register@transcript@design`
 5. `register@transcript@rejected`
 6. `path@knowledge-architect@docs/principles/the-checker.md`
@@ -164,7 +164,7 @@ into the transcript committed with a plan.
 Record `thread@executable-methodology@transcript-model` in the transcript design. Split the
 common query contract from Claude storage rules. Update the crate purpose, inventory and
 redaction references where the extracts move. Preserve the rationale for transcript review
-under `design@agent-skills@transcript-reviewer-agent`.
+under the baseline design transcript-reviewer-agent.
 
 ### Claude characterization before classification changes
 

@@ -154,7 +154,7 @@ unfollowable link, would refuse every command below it, where no manifest can li
 A tool over the documents needs the model and no check, per `design@knowledge-architect@model-crate`, so
 such a dependency would put every check into the build of each of those tools. `cargo tree -e normal -p
 knowledge-architect-model` lists no such crate; a dev-dependency builds into no consumer. Phases 1 to 3 read no shipped text either, so
-`agent-skills` is no dependency of this crate.
+`methodology` is no dependency of this crate.
 
 **Relies on:**
 

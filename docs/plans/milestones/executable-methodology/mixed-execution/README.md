@@ -44,7 +44,7 @@ evidence explicitly.
 ## What is already decided
 
 Preserve `design@transcript@transcript-runs-whatever-the-declared-harness`. Revisit
-`design@agent-skills@dispatch-fixed-only-on-a-step-property` for equivalent role assignment.
+the baseline design dispatch-fixed-only-on-a-step-property for equivalent role assignment.
 
 ## Decided design
 

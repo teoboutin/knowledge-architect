@@ -30,14 +30,14 @@ per `design@git@git-is-asked-through-invocation`. The objects, the refs and the 
 domains, since each is read against a reference of its own: the raw format of a commit object and
 of a tree, the compare-and-swap of `update-ref` and the reflog, and the replay of a range composed
 of both. One module for all three would hold three references, the first signal of
-`design@agent-skills@module-split-guidelines`; one module for the whole write side, its reads
+development guidance; one module for the whole write side, its reads
 included, would put the reads of history and the questions about a repository outside the modules
 of their domains.
 
 The nearest rival keeps every operation in the one module that owns `Invocation`, so that the set
 of things the library asks git is read in one file. It loses because no such read exists: one
 module holding the operations of every domain is a file a session cannot read whole in one pass,
-the size signal of `design@agent-skills@module-split-guidelines`, as a read of the modules of
+the size signal of development guidance, as a read of the modules of
 `path@git@src/` joined into one file, cut short by size, shows again, while a module per domain is
 read whole, and the property the rival guards, one owner of the process and of its environment,
 holds of `Invocation::run` wherever the operations sit.
@@ -45,7 +45,6 @@ holds of `Invocation::run` wherever the operations sit.
 **Relies on:**
 
 - `design@git@git-is-asked-through-invocation`
-- `design@agent-skills@module-split-guidelines`
 
 ### Every git invocation runs with the per-user ignore file pointed at the null device `##per-user-ignore-file-pinned`
 

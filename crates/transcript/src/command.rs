@@ -607,7 +607,7 @@ fn counts(r: &mut Option<Redaction>, json: bool) {
 /// Under `--redact`, the line naming each key of `redact.toml` this version skips stands before the
 /// request to report what the header does not recognise, which stays its last line, per
 /// `design@transcript@unknown-redaction-key-skipped-and-named` and
-/// `design@agent-skills@unrecognised-entries-reach-upstream`.
+/// `design@methodology@unrecognised-entries-reach-upstream`.
 fn header(inventory: &Inventory, sessions: &[&Session], json: bool, r: &mut Option<Redaction>) {
     let cuts = sessions
         .iter()

@@ -83,7 +83,7 @@ pub enum Observation {
         token: String,
         /// Whether its paragraph also holds a backticked reference to an issue entry: the one
         /// place a pointer no checked form expresses may be written in plain text, per
-        /// `design@agent-skills@plain-text-exceptions`.
+        /// `design@methodology@plain-text-exceptions`.
         beside_issue: bool,
     },
     /// A word outside every backtick span and every quotation, in the id grammar with two or more
@@ -789,6 +789,6 @@ fn outside_backticks(
 
 // The tests are a file of their own, a child module, which keeps every item's reach, so that
 // this module and its tests each read whole in one pass, per
-// `design@agent-skills@module-split-guidelines`.
+// `design@methodology@module-split-guidelines`.
 #[cfg(test)]
 mod tests;

@@ -44,11 +44,11 @@ boundary until equivalence is demonstrated.
 
 ## What is already decided
 
-Rewrite `design@agent-skills@search-runs-a-saved-workflow`,
-`design@agent-skills@search-workflow-ships-installed`,
-`design@agent-skills@the-session-runs-the-worklist-commands` and
-`design@agent-skills@fallback-dispatch-line`. Retain the repair obligation in
-`design@agent-skills@failing-report-goes-back-to-its-searcher` and the content of
+Rewrite the baseline design search-runs-a-saved-workflow,
+the baseline design search-workflow-ships-installed,
+the baseline design the-session-runs-the-worklist-commands and
+the baseline design fallback-dispatch-line. Retain the repair obligation in
+the baseline design failing-report-goes-back-to-its-searcher and the content of
 `design@query@closing-sections-file`.
 
 ## Decided design

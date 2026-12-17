@@ -13,7 +13,6 @@
 
 mod gates;
 mod mutate;
-mod skill;
 mod transcript_kinds;
 
 // The transcript reader's own files, so `transcript-kinds` reads and labels as every verb does, per
@@ -50,12 +49,6 @@ struct Cli {
 enum Command {
     /// Run the CI gates, keep full logs, print what needs acting.
     Gates(GatesArgs),
-    /// Print the source of a shipped skill, agent, saved workflow or the primer, its fragments
-    /// and snippets inlined and its comments kept.
-    Skill {
-        /// The installed name, with or without the installer's prefix, or `primer`.
-        name: String,
-    },
     /// Apply one mutation you write, run a command against it, and put the file back.
     Mutate {
         #[command(subcommand)]
@@ -76,7 +69,6 @@ enum Command {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Gates(args) => gates::run(&args),
-        Command::Skill { name } => skill::run(&name),
         Command::Mutate { command } => mutate::run(&command),
         Command::TranscriptKinds { json, codex } => transcript_kinds::run(json, codex),
     }

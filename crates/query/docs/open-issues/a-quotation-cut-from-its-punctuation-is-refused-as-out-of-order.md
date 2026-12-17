@@ -106,7 +106,7 @@ included, which keeps every head; `--check --fix` writes that run, against
 `design@query@worklist-check-judges-one-report`; or the check accepts a quotation that differs only
 by punctuation at its ends, against the run of whole words of
 `design@query@worklist-writes-and-verifies-the-reports` and the verbatim quotation of
-`design@agent-skills@every-verdict-quotes-its-entry`. Not established: whether a printed run still
+grounding guidance. Not established: whether a printed run still
 leaves each searcher scripting the edit of its refused lines.
 
 ### Why it matters

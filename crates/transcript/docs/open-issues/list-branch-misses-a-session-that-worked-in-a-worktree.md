@@ -9,7 +9,7 @@ kind: defect
 its `gitBranch` field, or has a `cwd` inside the branch's feature worktree. A session that worked on
 a branch from another linked worktree, one that is not the branch's feature worktree, can carry the
 branch in none of its chain lines, each naming the branch the main checkout had or another one, and
-`--branch` then does not list it. The review skill finds a branch's sessions with `--branch`, so the transcript
+`--branch` then does not list it. Review guidance finds a branch's sessions with `--branch`, so the transcript
 review can miss the session that did the work.
 
 ## Details
@@ -67,16 +67,16 @@ Ruled out: a change to the field's reading since the release of 0.9.0, as
 `design@transcript@transcript-directory-resolution` makes a worktree's sessions the project's, which
 is a different question: the session is found under the project, and the branch filter drops it.
 
-A session that moves into its feature worktree by `cd`, as `primer@feature-worktrees` has every
+A session that moves into its feature worktree by `cd`, as session guidance has every
 session do, is not such a case: its lines can carry a `gitBranch` that does not name the branch,
 `HEAD` until the branch's first push, measured, per
-`path@agent-skills@docs/grounding/claude-code-worktrees.md`, and their `cwd` lies in the branch's
+the historical Claude worktree investigation, and their `cwd` lies in the branch's
 feature worktree, which `--branch` matches, tested in `path@testing@tests/transcript.rs`.
 
 ### Why it matters
 
 The head's premise, that the field or a `cwd` in the branch's feature worktree names the branch a
-session worked on, can fail for work in another linked worktree, as in the thaum instance. The review skill, `path@agent-skills@content/skills/review/SKILL.md`, has the
+session worked on, can fail for work in another linked worktree, as in the thaum instance. Review guidance has the
 dispatcher find the sessions of a branch with `--branch`, so the transcript review can miss the
 session that did the work, where `design@transcript@branch-sessions-by-git-branch-or-worktree` has `list --branch`
 compute the sessions that worked on a branch for that review.
@@ -87,5 +87,5 @@ A design discussion, since a fix changes what
 `design@transcript@branch-sessions-by-git-branch-or-worktree` says `--branch` computes, that measures the field over
 sessions in linked worktrees other than feature worktrees and either widens what `--branch` matches,
 for instance a line whose `cwd` is a worktree that had the branch checked out, which git cannot tell
-once the worktree is removed, or has the review skill name `--containing` for that case; with a test
+once the worktree is removed, or has review guidance name `--containing` for that case; with a test
 over a fixture of such a session.

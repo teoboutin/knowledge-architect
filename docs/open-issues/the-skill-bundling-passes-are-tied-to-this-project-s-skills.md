@@ -5,7 +5,11 @@ kind: todo
 
 ## Summary
 
-The agent-skills crate holds two things: the build passes that turn a source tree of agent text
+This observation concerns the former installed suite. Recheck it against current guidance
+and its implementation. Historical identifiers below, including in quotations,
+use slashes between their parts.
+
+The retired agent-skills crate held two things: the build passes that turn a source tree of agent text
 into the files a binary embeds and installs, and this project's own skills. The owner reported an
 interest in reusing the first in other projects, and that the crate could later be split into a
 skill-bundling utility and the skills themselves.
@@ -14,35 +18,35 @@ skill-bundling utility and the skills themselves.
 
 ### What
 
-This project delivers its agent text through a binary of a pinned version, which writes the text
-into a project and checks the installed copies against the text it ships, line endings apart, per
-`design@knowledge-architect@binary-bundles-workflow`. The owner reported that the usual harness
+The former installer delivered its agent text through a binary of a pinned version, which wrote the text
+into a project and checked the installed copies against the text it ships, line endings apart, per
+the earlier form of `design@knowledge-architect@binary-bundles-workflow`. The owner reported that the usual harness
 plugin marketplaces do not offer this. It is the delivery that text telling an agent how to use a
 tool needs, since that text must match the version the project pins. Any project that ships a tool
 together with the skills that describe it has the same need.
 
 The parts that would form a reusable utility, and where each sits now:
 
-- the build passes of `path@agent-skills@build.rs` and `path@agent-skills@src/render.rs`: the
-  `%%` comment pass, `strip_comments`, per `design@agent-skills@shipped-text-line-comments`; the
+- the build passes of path / agent-skills / build.rs and path / agent-skills / src/render.rs: the
+  `%%` comment pass, `strip_comments`, per design / agent-skills / shipped-text-line-comments; the
   section slug pass, `render_slugs`; the fragment pass, `render_fragments`, per
-  `design@agent-skills@shared-text-fragment`; the snippet pass, `Snippets::render`; the
+  design / agent-skills / shared-text-fragment; the snippet pass, `Snippets::render`; the
   substitution pass, `substitute`; the workflow name check, `check_workflow_name`; the
   placeholder readers `fragment_placeholder` and `snippet_placeholder`; and the source view,
-  `source_view`, which `cargo x skill` prints, per `design@xtask@source-view-in-the-tool`;
+  `source_view`, which `cargo x skill` prints, per the former source view decision;
 - the mapping from the source layout to the install layout, `install_path` in
-  `path@agent-skills@build.rs`, per `design@agent-skills@content-mirrors-the-install-layout`;
-- the generated lists `FILES` and `SNIPPETS` of `path@agent-skills@src/lib.rs`;
+  path / agent-skills / build.rs, per design / agent-skills / content-mirrors-the-install-layout;
+- the generated lists `FILES` and `SNIPPETS` of path / agent-skills / src/lib.rs;
 - the historical installer and namespace comparison. Any future bundling
   feature needs an ownership model for project edits.
 
 What ties them to this project now:
 
-- the installer's prefix, in three constants: `PREFIX` of `path@agent-skills@build.rs`,
-  `OWNED_PREFIX` of `path@model@src/manifest.rs` and `PREFIX` of `path@xtask@src/skill.rs`; and the
+- the installer's prefix, in three constants: `PREFIX` of path / agent-skills / build.rs,
+  `OWNED_PREFIX` of `path@model@src/manifest.rs` and `PREFIX` of the former tools/xtask/src/skill.rs; and the
   paths `PRIMER` and `IMPORT_LINE` of the historical installer; all are this project's values;
 - the rows of `SUBSTITUTIONS` are this project's own literals;
-- the build script and `path@xtask@src/skill.rs` include `path@agent-skills@src/render.rs` with
+- the build script and the former tools/xtask/src/skill.rs include path / agent-skills / src/render.rs with
   `#[path]`, the second per `design@knowledge-architect@internals-included-not-exported`, and its
   functions are `pub(crate)`,
   so the passes are no library a crate outside this repository can call, and a move of the file
@@ -97,8 +101,8 @@ On the owner's word, the split of the Components placed this work, and planned n
 built, so these are leads for this work's own design session:
 
 - **A Component of its own, `bundle`**, a published crate in crates/bundle, created by this work,
-  after the milestone has landed. It holds the build passes of `path@agent-skills@build.rs` and
-  `path@agent-skills@src/render.rs`, and the generic part of the install: rendering a text for a
+  after the milestone has landed. It holds the build passes of path / agent-skills / build.rs and
+  path / agent-skills / src/render.rs, and the generic part of the install: rendering a text for a
   project, writing it under a prefix, and deleting the owned files a version does not ship.
 - **agent-skills keeps the content** (content/, fragments/, snippets/, `FILES`, `SNIPPETS`) and
   depends on `bundle` as a build-dependency.
@@ -114,7 +118,7 @@ built, so these are leads for this work's own design session:
   comparison of the installed files bears on a consumer at a version bump alone, and the owner reported that it is nearly
   never unmet in practice, so it has no need to run early.
 - The level `entries` of `[walk.citation-free]` reads an installed copy for its references, per
-  `design@check@installed-copies-read-at-the-level-entries`, and so is the check that a bundling
+  the former installed-copy rule, and so is the check that a bundling
   crate would reuse on the text it builds for another project. A premise this work's design
   discussion weighs: the owner reported, in the design discussion of the per-crate changelogs, a
   shape where a project bundles a skill that only its

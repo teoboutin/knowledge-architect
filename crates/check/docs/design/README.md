@@ -3,7 +3,7 @@
 Recorded intent for this tool: how it is built internally, and why. Present tense, each decision
 carrying a slug anchor, cited from elsewhere with `check` as its component. The designs this
 Component did not keep are `register@check@rejected`, each cited by the heads whose argument covers
-it, and `skill@knowledge-architect-decision-recording@head-shape` owns the shape.
+it, and recording guidance owns the shape.
 
 **What belongs here:** a decision that does **not** survive deleting this tool. How it works and
 how the pieces inside divide the work belongs here.
@@ -25,5 +25,5 @@ carries no decision; each decision is one level-three head below it.
 - [Paths, homes and links](paths-and-links.md): the anchor a path names, and markdown links
 - [What is prose](prose.md): the checker's own directories, and how its version is pinned
 - [Commit messages](commit-messages.md): a commit message judged as a document, against its commit's tree
-- [The agent configuration](agent-configuration.md): the agent files, the declared command, and the installed set
+- [The agent configuration](agent-configuration.md): the shared introduction, declared command, private files and historical snapshots
 - [The changelog checks](changelogs.md): when the changelog checks run, the bump and `include` checks, and a crate's preamble

@@ -38,13 +38,13 @@ in the outcome. Keep the public analysis under
 Give each standing answer its own section. In the commit that writes the analysis also
 record the following evidence.
 
-- Add review costs to `issue@agent-skills@the-review-cost-counts-are-not-compared-yet`,
+- Add review costs to `issue@methodology@the-review-cost-counts-are-not-compared-yet`,
   one line per branch with the report stem.
 - Add a missed entry bearing on work added after the search as an instance of
-  `issue@agent-skills@a-record-search-misses-what-is-added-after-it`.
+  `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
 - Verify caught slips under `design@knowledge-architect@received-caught-slips-tallied`.
   Give the answer one shared Default and Outcome. Tally each row by instruction and file
-  stem in `issue@agent-skills@caught-slips-are-tallied-by-instruction`. Use a checked
+  stem in `issue@methodology@caught-slips-are-tallied-by-instruction`. Use a checked
   reference if the instruction has a surviving referenceable section, otherwise describe
   the instruction in words. Where an issue already covers that instruction's delivery
   or collects instances of its act, add the row there instead.
