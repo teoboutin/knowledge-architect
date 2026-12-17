@@ -90,3 +90,26 @@ successful result with cache counters. The result matched the fresh file
 contents, which the prompt omitted. Exit was zero. This checks transport
 and an observable action only. It establishes no task quality or cache hit
 guarantee. Keep the provider wire format out of the common worker contract.
+
+### Adapter evidence
+
+Review against `path@agent-skills@docs/grounding/claude-code-memory.md`
+showed why a new session alone is insufficient. The command fixture
+checks explicit memory suppression and the prompt boundary. The opt-in
+adapter test placed an instruction with a random marker in ancestor
+memory. The worker returned the fresh contents of the assigned file.
+Scripted replay produced identical observations. The live result alone
+cannot establish the absence of all inherited context.
+
+The local process fixture stops a worker after its first write and
+checks the preserved file. The monitor records cancellation and exit
+separately. Reconcile descendants and affected resources before release.
+The first adapter supports independent read assignments. Grounding still
+owes the durable mapping of process and session observations to one
+attempt. Mixed execution must check any additional tools its roles need.
+
+Independent implementation review caught a lost session id on failure
+of the very first journal write and a lack of guidance before init.
+A single launch observation now carries both ids. A rejected CLI test
+exercises the no-output case without recording raw stderr. The requested
+id alone cannot establish that the provider created a session.

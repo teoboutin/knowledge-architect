@@ -423,6 +423,19 @@ state. Scripted execution uses the same contract without needing a
 project or credentials. The library is internal per
 `design@knowledge-architect@this-repository-s-consumer-interface`.
 
+### Harnesses groups adapters without a runtime dependency `##harnesses-component`
+
+The `harnesses` Component groups shared adapter decisions. A separate
+Component holds each provider's protocol and operational assumptions.
+A single crate would couple callers to every provider. Splitting a
+provider by tool would scatter the knowledge needed to change one
+installation or authentication path.
+
+The `claude` Component holds `knowledge-architect-claude`. It implements
+the worker contract from `agents`. Neither the common contract nor the
+project reader depends on this implementation. The adapter is internal
+per `design@knowledge-architect@this-repository-s-consumer-interface`.
+
 ### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
