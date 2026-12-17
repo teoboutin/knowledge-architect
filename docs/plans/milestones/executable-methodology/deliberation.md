@@ -1058,7 +1058,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@testing@tests/worklist_selection.rs` | 1 |
 | `path@transcript@CLAUDE.md` | 7 |
 | `register@transcript@design` | 2, 5, 7, 8, 10, 13 |
-| `path@transcript@docs/open-issues/a-claude-p-prompt-asks-for-a-finding-in-every-header.md` | 7, 13 |
 | `path@transcript@docs/open-issues/a-marker-a-command-prints-is-read-as-a-cut-by-the-harness.md` | 7, 13 |
 | `path@transcript@docs/open-issues/a-session-cron-carry-with-tasks-is-ignored-unread.md` | 7 |
 | `path@transcript@docs/open-issues/list-branch-lists-a-session-that-did-no-work-on-the-branch.md` | 2, 8, 13 |

@@ -11,7 +11,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::Value;
 
-use crate::reader::claude::{carries_interrupt_id, str_field, Corpus, File, Raw, Session};
+use crate::reader::claude::{
+    carries_interrupt_id, sdk_channel, str_field, Corpus, File, Raw, Session,
+};
 use crate::reader::{Entry, Label};
 
 /// One row of `cargo x transcript-kinds`: the lines of one kind in one place.
@@ -108,6 +110,7 @@ fn carries_no_field(value: &Value) -> bool {
     value.get("isMeta").is_none()
         && value.get("isCompactSummary").is_none()
         && value.get("origin").is_none()
+        && !sdk_channel(value)
         && !carries_interrupt_id(value)
 }
 

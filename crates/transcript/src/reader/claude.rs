@@ -432,6 +432,7 @@ impl Labelling<'_> {
                     && value.get("isMeta").is_none()
                     && value.get("isCompactSummary").is_none()
                     && value.get("origin").is_none()
+                    && !sdk_channel(value)
                     && !carries_interrupt_id(value)
                     && matches!(
                         self.text_row(value, &message_text(value)),
@@ -679,7 +680,16 @@ impl Labelling<'_> {
         } else {
             None
         };
-        let label = if fieldless && carries_interrupt_id(value) {
+        let label = if fieldless && !self.in_subagent && sdk_channel(value) {
+            // An SDK caller can supply even the exact text of an interrupt.
+            if str_field(value, "turnOrigin") == Some("sdk")
+                && str_field(value, "promptSource") == Some("sdk")
+            {
+                Label::Unattributed
+            } else {
+                self.unlabelled()
+            }
+        } else if fieldless && carries_interrupt_id(value) {
             Label::OwnerInterrupt
         } else if let Some(label) = text_row {
             label
@@ -848,6 +858,11 @@ fn render_answers(result: &Value) -> String {
         out.push(format!("annotations: {annotations}"));
     }
     out.join("\n")
+}
+
+/// A partial marker also prevents attribution by text alone.
+pub(crate) fn sdk_channel(value: &Value) -> bool {
+    str_field(value, "turnOrigin") == Some("sdk") || str_field(value, "promptSource") == Some("sdk")
 }
 
 #[cfg(test)]

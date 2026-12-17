@@ -125,10 +125,10 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 
 ### Evidence behind the four changes to Claude output
 
-- `issue@transcript@a-claude-p-prompt-asks-for-a-finding-in-every-header`. The SDK
+- `design@transcript@transcript-labels-in-code`. The SDK
   origin identifies a known input channel but cannot identify its caller. Display an
   unattributed prompt without an unknown-format finding. Keep the warning for unknown
-  shapes. Review `design@transcript@transcript-labels-in-code` at the change.
+  shapes.
 - `issue@transcript@list-containing-misses-a-fork-s-continuation`. A shared opening
   message can lead to divergent outcomes. Show the related handles in both directions
   where the derivation is known. Merging would hide which branch received a later

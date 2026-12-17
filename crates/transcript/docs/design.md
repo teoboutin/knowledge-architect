@@ -262,10 +262,13 @@ leading `<command-name>` tag", and the `user` half with the rows `top user owner
 and `top user injected command-output (no field)` of `cargo x transcript-kinds`. The keys of the `user` lines, one row per place and label they take, the
 lines that carry no field the mapping reads in rows of their own, are re-taken with
 `cargo x transcript-kinds`, whose rows count each key over the lines of their row.
-A file with no field is a session run with `claude -p`, or a log older than the fields: its prompt
-carries `turnOrigin` `sdk` where a typed message carries `human`, and no field names who called
-`claude -p`, a person or a script, so its prompt is unlabelled and reported rather than given to the
-owner by a test on what it says, which this head excludes.
+A top-level prompt with no other attribution fields and both `turnOrigin` and
+`promptSource` equal to `sdk` is `unattributed`. The channel identifies neither
+a person nor a script. Check it before interrupt and command text. A partial SDK
+marker remains unlabelled. Two sessions spent findings on known headless prompts.
+Counting those as unknown format made the warning fire even when every line was
+understood. The inventory placed all 31 such lines across versions 2.1.337 and
+2.1.347 with both fields. Keep warning about unknown shapes.
 
 ### The transcript reader tolerates every line it does not know, and every run reports each one `##transcript-format-tolerated-and-reported`
 
