@@ -14,12 +14,14 @@ pub(super) fn tools() -> Value {
                 "version":{"type":"integer","const":1},
                 "status":{"type":"string","enum":["ok","question","blocked"]},
                 "work":{"type":["string","null"]},"cursor":{"type":["string","null"]},
-                "next":{"type":["string","null"]},"build":text,"text":text,"warnings":list},
+                "next":{"type":["string","null"]},"build":text,"text":text,"warnings":list,"check_passed":{"type":["boolean","null"]}},
                 "required":["version","status","text","work","cursor","next","build","warnings"]}
         })
     };
     let pass = json!({"scope":text,"worker":provider,"model":text,"preview":{"type":"boolean"},"cursor":text});
     json!([
+        tool("record","Open a concern. Give an existing id or a purpose in start. Supply the respondent and a UTF-8 evidence path.",json!({"id":text,"start":text,"reason":text,"respondent":text,"evidence":text}),&["reason","respondent","evidence"]),
+        tool("verify","Run the working checker on the clean committed checkout and record findings in Work.",json!({"id":text}),&["id"]),
         tool("review","Review a committed change. Provide a JSON scope file. Preview before launching paid workers.",pass.clone(),&["scope"]),
         tool("audit","Audit an existing corpus. Provide a JSON scope file. Preview before launching paid workers.",pass,&["scope"]),
         tool("resolve","Record an independently grounded disposition. Give zero-based concern indices, respondent and evidence file.",json!({"id":text,"concerns":{"type":"array","minItems":1,"items":{"type":"integer","minimum":0}},"disposition":{"type":"string","enum":["resolved","retired","reopened"]},"reason":text,"evidence":text,"respondent":text}),&["id","concerns","disposition","reason","evidence","respondent"]),

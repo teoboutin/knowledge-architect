@@ -79,19 +79,7 @@ impl ResolveArgs {
                     .ok_or_else(|| format!("unknown concern index {index}"))
             })
             .collect::<Result<Vec<_>, _>>()?;
-        if !self.evidence.is_file() {
-            return Err("expected an evidence file".into());
-        }
-        let evidence = std::fs::read_to_string(&self.evidence)
-            .map_err(|error| format!("cannot read UTF-8 evidence: {error}"))?;
-        if evidence.trim().is_empty() {
-            return Err("empty evidence for judgement".into());
-        }
-        let bytes = serde_json::to_vec(&serde_json::json!({
-            "respondent": self.respondent,
-            "evidence": evidence,
-        }))
-        .map_err(|e| e.to_string())?;
+        let bytes = super::attributed(&self.evidence, &self.respondent)?;
         let decision = Resolution {
             concerns: selected.iter().map(|item| item.id.clone()).collect(),
             disposition: self.disposition()?,

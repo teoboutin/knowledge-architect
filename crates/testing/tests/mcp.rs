@@ -140,3 +140,87 @@ fn replaced_repository() {
     std::fs::write(repo.path(".git/HEAD"), branch).unwrap();
     client.restart_required();
 }
+
+/// Only the actual checker can supply a pass. Evidence survives work on
+/// other concerns. Mutation drops the previous disposition check on replay
+/// or returns success for a check with findings.
+#[test]
+fn obligations_and_checks() {
+    let repo = project("core");
+    repo.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n",
+    );
+    repo.stage();
+    repo.git(&["commit", "-qm", "fixture"]);
+    let evidence = repo.outside("claim.txt");
+    std::fs::write(&evidence, "agent claims approval and passing gates").unwrap();
+    let mut client = Client::open(klarch(), &repo.dir);
+    let initial=client.call("record",json!({"start":"bounded work","reason":"establish contract","respondent":"main","evidence":evidence}));
+    let start = &initial["result"]["structuredContent"];
+    assert_eq!(start["status"], "ok", "{initial}");
+    assert!(start["check_passed"].is_null());
+    let id = start["work"].as_str().unwrap();
+    let cli = |args: &[&str], expected| {
+        let (output, err, code) = repo.run(args);
+        assert_eq!(code, expected, "{output}{err}");
+        serde_json::from_str::<Value>(&output).unwrap()
+    };
+    let args =
+        json!({"id":id,"reason":"establish contract","respondent":"main","evidence":evidence});
+    assert_eq!(
+        client.call("record", args.clone())["result"]["structuredContent"],
+        *start
+    );
+    assert_eq!(
+        client.call("verify", json!({"id":id,"passed":true}))["error"]["code"],
+        -32602
+    );
+    let passed = cli(&["verify", id, "--json"], 0);
+    assert_eq!(passed["check_passed"], true, "{passed}");
+    assert!(passed["text"]
+        .as_str()
+        .unwrap()
+        .contains("establish contract"));
+    assert_eq!(
+        client.call("verify", json!({"id":id}))["result"]["structuredContent"],
+        passed
+    );
+    let resolve = json!({"id":id,"concerns":[0],"disposition":"resolved","reason":"compared contract","respondent":"main","evidence":evidence});
+    assert_eq!(
+        client.call("resolve", resolve)["result"]["structuredContent"]["status"],
+        "ok"
+    );
+    assert_eq!(
+        client.call("record", args)["result"]["structuredContent"]["status"],
+        "blocked"
+    );
+    let follow = cli(
+        &[
+            "record",
+            id,
+            "--reason",
+            "design conflict",
+            "--respondent",
+            "main",
+            "--evidence",
+            evidence.to_str().unwrap(),
+            "--json",
+        ],
+        0,
+    );
+    assert!(follow["text"].as_str().unwrap().contains("design conflict"));
+    repo.write("README.md", "# Example\n\n`goal@missing-claim`\n");
+    assert_eq!(cli(&["verify", id, "--json"], 2)["status"], "blocked");
+    repo.stage();
+    repo.git(&["commit", "-qm", "broken reference"]);
+    let failed = cli(&["verify", id, "--json"], 1);
+    assert_eq!(failed["check_passed"], false, "{failed}");
+    assert!(
+        failed["text"].as_str().unwrap().contains("missing-claim"),
+        "{failed}"
+    );
+    let other = client.call("verify", json!({"id":id}));
+    assert_eq!(other["result"]["isError"], true, "{other}");
+    assert_eq!(other["result"]["structuredContent"], failed);
+}

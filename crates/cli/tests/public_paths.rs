@@ -11,11 +11,11 @@ use knowledge_architect::cli::{
     ChangelogArgs, CheckArgs, Command, CommitsArgs, Gathered, GroundArgs, GuidanceArgs,
     HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
     HistoryRewordArgs, HistorySquashScatteredArgs, HistoryVerb, IdArgs, IndexArgs, InitArgs,
-    InspectArgs, IssuesArgs, Library, NewComponentArgs, OrientArgs, ResolveArgs, ResumeArgs,
-    ShowArgs, TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs,
-    TranscriptVerb, TripwiresArgs, Vcs, VerificationArgs, WorklistArgs, WorktreeArgs,
-    WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs,
-    WorktreeTakeArgs, WorktreeVerb,
+    InspectArgs, IssuesArgs, Library, NewComponentArgs, OrientArgs, RecordArgs, ResolveArgs,
+    ResumeArgs, ShowArgs, TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs,
+    TranscriptShowArgs, TranscriptVerb, TripwiresArgs, Vcs, VerificationArgs, VerifyArgs,
+    WorklistArgs, WorktreeArgs, WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs,
+    WorktreeReleaseArgs, WorktreeTakeArgs, WorktreeVerb,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,

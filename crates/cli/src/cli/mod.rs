@@ -31,7 +31,8 @@ mod ground;
 mod stdio;
 mod workflow;
 pub use ground::{
-    GroundArgs, GuidanceArgs, InspectArgs, OrientArgs, ResolveArgs, ResumeArgs, VerificationArgs,
+    GroundArgs, GuidanceArgs, InspectArgs, OrientArgs, RecordArgs, ResolveArgs, ResumeArgs,
+    VerificationArgs, VerifyArgs,
 };
 pub use workflow::mcp;
 use workflow::Request;
@@ -80,6 +81,10 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
+    /// Record a concern with evidence, starting Work or adding to it.
+    Record(RecordArgs),
+    /// Check the committed checkout and retain the actual outcome.
+    Verify(VerifyArgs),
     /// Review a committed change using the scope file.
     Review(VerificationArgs),
     /// Audit an existing surface independently of a change.
@@ -88,7 +93,7 @@ pub enum Command {
     Resolve(ResolveArgs),
     /// Serve workflow tools to an MCP client over stdin and stdout.
     Mcp,
-    /// Read grounding guidance before starting a search.
+    /// Read guidance for one activity or search purpose.
     Guidance(GuidanceArgs),
     /// Discover saved Work without starting a worker.
     Orient(OrientArgs),
@@ -96,7 +101,7 @@ pub enum Command {
     Inspect(InspectArgs),
     /// Start a search with independent workers.
     Ground(GroundArgs),
-    /// Resume a search, optionally answering a question.
+    /// Resume a search, review or audit, optionally answering a question.
     Resume(ResumeArgs),
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
@@ -625,14 +630,16 @@ pub fn run(
     let manifest = &configured;
     match command {
         Command::Mcp => unreachable!("checked above"),
-        Command::Review(a) => Request::Review(a).cli(manifest, checker),
-        Command::Audit(a) => Request::Audit(a).cli(manifest, checker),
-        Command::Resolve(a) => Request::Resolve(a).cli(manifest, checker),
-        Command::Orient(a) => Request::Orient(a).cli(manifest, checker),
-        Command::Guidance(a) => Request::Guidance(a).cli(manifest, checker),
-        Command::Inspect(a) => Request::Inspect(a).cli(manifest, checker),
-        Command::Ground(a) => Request::Ground(a).cli(manifest, checker),
-        Command::Resume(a) => Request::Resume(a).cli(manifest, checker),
+        Command::Record(a) => Request::Record(a).cli(manifest, checker, extensions),
+        Command::Verify(a) => Request::Verify(a).cli(manifest, checker, extensions),
+        Command::Review(a) => Request::Review(a).cli(manifest, checker, extensions),
+        Command::Audit(a) => Request::Audit(a).cli(manifest, checker, extensions),
+        Command::Resolve(a) => Request::Resolve(a).cli(manifest, checker, extensions),
+        Command::Orient(a) => Request::Orient(a).cli(manifest, checker, extensions),
+        Command::Guidance(a) => Request::Guidance(a).cli(manifest, checker, extensions),
+        Command::Inspect(a) => Request::Inspect(a).cli(manifest, checker, extensions),
+        Command::Ground(a) => Request::Ground(a).cli(manifest, checker, extensions),
+        Command::Resume(a) => Request::Resume(a).cli(manifest, checker, extensions),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
         Command::Show(args) => {

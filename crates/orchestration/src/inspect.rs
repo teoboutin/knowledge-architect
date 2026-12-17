@@ -153,7 +153,7 @@ pub fn inspect(
     } else if grounding {
         "Grounding incomplete. Inspect questions and launch evidence before resuming."
     } else {
-        "Reports alone establish no verification."
+        "Inspect each claim and its source. Use record for additional obligations, verify for a committed working check and resolve for dispositions. Historical evidence applies only at its recorded inputs."
     };
     let mut reachable = BTreeSet::new();
     let mut history = Vec::new();

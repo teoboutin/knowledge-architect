@@ -1,4 +1,8 @@
 //! Project orientation and the first recoverable activity.
+mod checks;
+mod record;
+pub use checks::VerifyArgs;
+pub use record::RecordArgs;
 mod verify;
 mod workers;
 pub use verify::VerificationArgs;
@@ -249,11 +253,24 @@ fn render(document: Document, position: Option<&str>) -> Result<Page, String> {
     Ok(Page {
         delivery: page,
         question: false,
+        check_passed: None,
         warnings: vec![],
     })
 }
 fn json<T: Serialize>(v: &T) -> Result<String, String> {
     serde_json::to_string(v).map_err(|e| e.to_string())
+}
+fn attributed(path: &Path, respondent: &str) -> Result<Vec<u8>, String> {
+    if !path.is_file() {
+        return Err("expected an evidence file".into());
+    }
+    let evidence =
+        std::fs::read_to_string(path).map_err(|e| format!("cannot read UTF-8 evidence: {e}"))?;
+    if evidence.trim().is_empty() {
+        return Err("empty evidence for judgement".into());
+    }
+    serde_json::to_vec(&serde_json::json!({"respondent":respondent,"evidence":evidence}))
+        .map_err(|e| e.to_string())
 }
 fn find(store: &Store, id: &str) -> Result<Work, String> {
     let key =
@@ -275,7 +292,7 @@ impl OrientArgs {
         let mut doc = engine::candidates(&works)?;
         doc.units
             .insert(0, format!("Project checkout {}", root.display()));
-        doc.units.insert(0,format!("Start with guidance --activity session. Ask for the activity at hand using one of {}. For search guidance use --purpose design, audit or intake. Preview review or audit with --scope FILE --preview before dispatch. Resolve concerns with evidence. Read every page of the returned instructions.",json(&Activity::MAIN)?));
+        doc.units.insert(0,format!("Start with guidance --activity session. Ask for the activity at hand using one of {}. For search guidance use --purpose design, audit or intake. Preview review or audit with --scope FILE --preview before dispatch. Use record to open obligations with evidence and verify to run the working checker on a clean commit. Resolve concerns with evidence. Read every page of the returned instructions.",json(&Activity::MAIN)?));
         doc.units.insert(0,"Use ground for a new search with the original work. It launches enabled workers. Choose --worker and --seed-worker with ground. Inspect a Work id before resuming it. Use inspect --source with a question's digest to read it. Give the main session's reasoned ruling through resume. Escalate irreversible decisions to the owner.".into());
         render(doc, self.cursor.as_deref())
     }
@@ -453,6 +470,13 @@ impl ResumeArgs {
         if engine::review::Pass::applies(&work) {
             drop(existing);
             return verify::resume(&self, manifest, checker, work);
+        }
+        if !work
+            .operations()
+            .iter()
+            .any(|op| op.scope() == "ground/selection/v1")
+        {
+            return Err("this Work has no suspended worker activity. Use inspect, record, verify or resolve".into());
         }
         let selection = engine::Selection::load(&existing, &work)?;
         let saved: Saved =

@@ -121,7 +121,7 @@ pub fn mcp(
             let response = match locate() {
                 Ok((mut manifest, current)) if current == start => {
                     crate::extension::configure(&mut manifest, extensions);
-                    request.execute(&manifest, checker)
+                    request.execute(&manifest, checker,extensions)
                 }
                 _ => Response {
                     work: None,
@@ -130,7 +130,7 @@ pub fn mcp(
             };
             let result = response.envelope(&start.build);
             Ok(
-                json!({"content":[{"type":"text","text":result.to_string()}],"structuredContent":result,"isError":response.outcome.is_err()}),
+                json!({"content":[{"type":"text","text":result.to_string()}],"structuredContent":result,"isError":response.outcome.is_err()||response.failed_check()}),
             )
         },
     )?;

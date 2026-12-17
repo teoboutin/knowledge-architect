@@ -460,6 +460,8 @@ through filters that can discard instructions.
 | `inspect` | id | subject or source, cursor |
 | `ground` | purpose, work | seeds, pull_ins, planned, components, subjects, bound, since, seeds_from, worker, seed_worker, model, seed_model |
 | `review`, `audit` | scope | preview, cursor, worker, model |
+| `record` | id or start, reason, respondent, evidence | none |
+| `verify` | id | none |
 | `resolve` | id, concerns, disposition, reason, respondent, evidence | none |
 | `resume` | id | question, respondent, decision, drop_seeds, add_seeds, pull_ins |
 
@@ -482,6 +484,7 @@ tool arguments for a new search are
 | Result field | Meaning |
 | --- | --- |
 | version | Integer 1. Ignore additional fields. |
+| check_passed | Boolean verdict for a delivered working check, otherwise null |
 | status | `ok` for a delivered view, `question` for Work with a pending question, `blocked` for an operational error |
 | work | Work id string when created or loaded, otherwise null |
 | text | Bounded page or diagnostic. Wording and storage formats are internal. |
@@ -505,6 +508,27 @@ errors for invalid requests and marks a blocked tool result with
 worker receipts and pool state for additional warnings. Treat results
 as local project data. They can include paths, original discussion,
 decisions and worker reports.
+
+## `record` and `verify`
+
+Run `record --start PURPOSE --reason TEXT --respondent SESSION --evidence FILE`
+to create Work for a substantive obligation outside a search or review.
+Use `record ID` with the same evidence options for an existing Work.
+The file is kept as UTF-8 with its stated source. Record only material
+suitable for the local journal. A repeated start creates independent Work.
+Recover an uncertain reply with `orient` and `inspect`. An identical
+concern on existing Work can be retried until its first disposition.
+Use `resolve` for later changes.
+
+Run `verify ID` on a clean committed checkout at the repository root.
+It runs the configured working checker, preserving findings and the
+identities of the commit and executable. An identical result adds no
+duplicate obligations. Check the actual verdict. A check with findings
+exits 1 and sets MCP `isError`. The delivered envelope's `status` describes
+delivery and pending questions. The boolean `check_passed` gives the
+verdict. A blocked request exits 2 and provides no verdict. Past results
+cover only the inputs named. A new check leaves earlier findings open
+for explicit disposition. Run project tests and other gates separately.
 
 ## `review`, `audit` and `resolve`
 
