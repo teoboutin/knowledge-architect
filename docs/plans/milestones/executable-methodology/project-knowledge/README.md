@@ -85,9 +85,10 @@ through the configured manifest. Move packages only with a tested downstream bui
 
 ### Joining the workspace
 
-Before the first published crate addition, handle `issue@knowledge-architect@the-sites-a-new-published-crate-joins-are-listed-in-no-text`
-on its own branch. Put the checklist in the project's development skill so the next
-crate author has one inventory. Before the first edit to `path@testing@tests/binary.rs`, split
+Use `skill@klarch-development@published-crate` for the workspace inventory. The separate
+checklist branch put these sites where a crate author reads them. Earlier audits each
+found more sites, so trace a sibling as well as running the listed checks.
+Before the first edit to `path@testing@tests/binary.rs`, split
 by command in a move-only commit with shared support. Include directory counts and
 foreign builds alongside the clean build in the subsequent crate inventory checks. Trace the
 workspace members, version, package include and repository metadata, seed documents and
