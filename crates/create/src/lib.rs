@@ -38,6 +38,8 @@ use knowledge_architect_model as model;
 
 mod command;
 mod output;
+mod setup;
+pub use setup::setup;
 
 pub use command::{check_name, init, new_component, InitOptions, Vcs};
 
