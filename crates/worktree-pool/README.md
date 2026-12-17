@@ -55,7 +55,7 @@ Call one function per verb with the project's root and its arguments; each print
 - `take`, with `TakeArgs`: one slot per agent, at one commit, HEAD by default. It prints the take id, then per agent its slot
   number, the slot's path, the target directory to export as `CARGO_TARGET_DIR`, the scratch directory and the job count to
   export as `CARGO_BUILD_JOBS`, the machine's parallelism divided by the number of agents; with `json`, one JSON object. A
-  slot whose tracked files differ from its HEAD, whose git directory holds a record of `cargo x mutate`, or that holds a
+  slot whose index hides entries, whose tracked files differ from its HEAD, whose git directory holds a record of `cargo x mutate`, or that holds a
   commit no ref reaches past the commit its last take detached it at, such as one made in it, is skipped, and a lease older than 24 hours is reported, each on stderr. Where git fails after it made a new slot's
   worktree, as a failing `post-checkout` hook makes it, the take is refused, names git's error, and
   removes that worktree, or names why git refused its removal. An agent's entry is `<name>` or `<name>=<kind>`, read by

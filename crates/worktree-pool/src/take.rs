@@ -32,7 +32,7 @@ use crate::time::{now, take_id_base};
 use crate::unrecorded::unrecorded_work;
 use knowledge_architect_git::{
     add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
-    prune_worktrees, remove_worktree, unlock_worktree,
+    prune_worktrees, unlock_worktree,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -126,7 +126,7 @@ fn allocate(root: &Path, args: &TakeArgs, now: u64) -> LeaseOutcome {
 ///
 /// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
 /// than 24 hours, with its holder, and each slot skipped, with why. A slot is skipped where its
-/// tracked files differ from its HEAD, where its git directory holds a mutation record of
+/// index hides entries, where tracked files differ from HEAD, where its git directory holds a mutation record of
 /// `cargo x mutate`, where its HEAD reaches a commit that no ref reaches and that the commit its
 /// last take detached it at does not reach, such as one an agent made in it, which a detach would
 /// leave to the slot's reflog alone, or where git cannot detach or clean it; another free slot is
@@ -582,7 +582,7 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
         // where git made nothing, and a second add never fails on the path the first one filled.
         let mut added = add_detached_worktree(&pool.root, &path, commit);
         if let Err(e) = &added {
-            if let Some(refusal) = made_then_failed(pool, &path, e) {
+            if let Some(refusal) = made_then_failed(pool, &path, commit, e) {
                 return Err(refusal);
             }
         }
@@ -592,7 +592,7 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
                 .and_then(|()| add_detached_worktree(&pool.root, &path, commit));
         }
         if let Err(e) = added {
-            if let Some(refusal) = made_then_failed(pool, &path, &e) {
+            if let Some(refusal) = made_then_failed(pool, &path, commit, &e) {
                 return Err(refusal);
             }
             // The empty directory this run created, and nothing else.
@@ -621,11 +621,11 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
 /// checkout's is where `git-lfs` is missing: a later take would lease it as a slot, so it is
 /// removed, as `feature` removes its own, and the refusal names git's error and whether the
 /// removal succeeded.
-fn made_then_failed(pool: &Pool, path: &Path, e: &io::Error) -> Option<String> {
+fn made_then_failed(pool: &Pool, path: &Path, commit: &str, e: &io::Error) -> Option<String> {
     if !path.join(".git").exists() {
         return None;
     }
-    let left = match remove_worktree(&pool.root, path) {
+    let left = match crate::unrecorded::rollback_worktree(&pool.root, path, commit) {
         Ok(()) => "The worktree git made there was removed.".to_string(),
         Err(r) => format!("The worktree git made there could not be removed: {r}"),
     };
@@ -665,9 +665,15 @@ fn reset_slot(
         if let Some(why) = unrecorded_work(pool, n) {
             return skip(why);
         }
+    } else if let Err(e) = crate::unrecorded::check_checkout(&path, commit) {
+        return skip(e.to_string());
     }
     if let Err(e) = detach_at(&path, commit) {
         return skip(format!("git cannot detach it at {commit}: {e}"));
+    }
+    // A hook can change files or the index on checkout, even in a new slot.
+    if let Err(e) = crate::unrecorded::check_checkout(&path, commit) {
+        return skip(e.to_string());
     }
     // Asked from the slot's top, where the directory of a project in a subdirectory may not exist
     // at `commit`, of the path that directory's `target/` has there.
@@ -1204,7 +1210,7 @@ mod tests {
     /// retry after the prune runs, and git fails after it made the worktree on that retry, the
     /// worktree is removed too, so a later take makes slot 1 anew rather than leasing it. Mutation
     /// checked: in `new_slot`, the check after the retry, `if let Some(refusal) =
-    /// made_then_failed(pool, &path, &e) {`, made `if let Some(refusal) = None::<String> {`; caught.
+    /// made_then_failed(pool, &path, commit, &e) {`, made `if let Some(refusal) = None::<String> {`; caught.
     #[cfg(unix)]
     #[test]
     fn a_failure_of_git_after_it_made_a_slot_on_the_retry_removes_its_worktree() {
