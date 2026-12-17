@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-20 entries
+19 entries
 
 | kind | title |
 | --- | --- |
@@ -8,7 +8,6 @@
 | defect | [A register's home given as a file of the work is read twice, and its words leave every agent's bound](a-register-home-given-as-work-is-read-twice-and-shrinks-every-agent-s-bound.md) |
 | defect | [`show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown](show-answers-otherwise-than-the-check-on-some-references.md) |
 | defect | [The title listing reads an indented code block, an HTML block and a fence closed by the wrong mark as prose, so a label inside one can give an issue's re-entry point](the-title-listing-reads-indented-code-html-blocks-and-a-mismatched-fence-as-prose.md) |
-| design | [`graph.rs` of `query` is past one read](graph-rs-is-past-one-read.md) |
 | design | [No line of `generated-lines.md` tells an act verdict from a light one](no-generated-line-tells-an-act-verdict-from-a-light-one.md) |
 | design | [The rejected entries a selected head cites yield few act verdicts, and stay in the selection on their small size](the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts.md) |
 | design | [`worklist/tests.rs`, the unit tests of `worklist`, is past one read](worklist-tests-rs-is-past-one-read.md) |
