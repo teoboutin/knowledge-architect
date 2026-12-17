@@ -58,10 +58,10 @@ under other ids.
 
 One of:
 
-- a ruling, under `skill@knowledge-architect-design`, on whether `backups` may drop a backup ref
+- a ruling, under design guidance, on whether `backups` may drop a backup ref
   every commit of which past the merge base has its change on the main branch, read by `git
   patch-id` or `git cherry`, and with which evidence in its plan; or that it may not, recorded as a
   design not kept in `register@history@rejected`;
 - or a procedure, in the installed text or in this repository's `instructions@git-workflow`, that
   says who removes such backup refs and when, decided under
-  `skill@knowledge-architect-agent-configuration`.
+  configuration guidance.

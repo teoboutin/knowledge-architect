@@ -83,7 +83,7 @@ compute the sessions that worked on a branch for that review.
 
 ### What would close it
 
-A discussion under `skill@knowledge-architect-design`, since a fix changes what
+A design discussion, since a fix changes what
 `design@transcript@branch-sessions-by-git-branch-or-worktree` says `--branch` computes, that measures the field over
 sessions in linked worktrees other than feature worktrees and either widens what `--branch` matches,
 for instance a line whose `cwd` is a worktree that had the branch checked out, which git cannot tell

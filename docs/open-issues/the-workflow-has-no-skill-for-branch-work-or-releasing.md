@@ -30,6 +30,5 @@ own skills hold procedures it would ship once the owner takes them in.
 
 ### What would close it
 
-The two skills ship in the installed set, each reached through a design discussion under
-`skill@knowledge-architect-design`, and this repository's local copies keep only what is particular
+The two skills ship in the installed set, each reached through a design discussion, and this repository's local copies keep only what is particular
 to it.

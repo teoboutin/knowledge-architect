@@ -54,6 +54,6 @@ commit message's later readers read, per `design@agent-skills@search-record-kept
 
 ### What would close it
 
-A ruling at that design discussion, under `skill@knowledge-architect-design`: a mark or a grouping
+A ruling at that design discussion: a mark or a grouping
 in the generated lines, recorded as a member of `design@query@occasion-shaped-output`, or no change,
 with the reason.

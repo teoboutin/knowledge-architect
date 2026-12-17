@@ -129,10 +129,10 @@ that restores the search for the word anywhere in the body is caught.
 
 Accepting such a quotation instead, by matching an edge word against the body word without its
 punctuation, would change what `design@query@worklist-writes-and-verifies-the-reports` decides, a
-run of whole words, and goes to `skill@knowledge-architect-design` first.
+run of whole words, and goes to design guidance first.
 
 The message repair alone no longer closes this entry, since the round trip of the recurrence under
 "What" follows a right message too. The entry closes with a shape, argued under
-`skill@knowledge-architect-design`, by which a searcher repairs a refused quotation with no script
+design guidance, by which a searcher repairs a refused quotation with no script
 of its own, the message repair above built with it or made needless by it; or with the owner's
 ruling, in the commit that deletes this entry, that the round trip stays.

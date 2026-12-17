@@ -74,8 +74,7 @@ serves for the checker alone.
 The experiment: in a scratch project made by `klarch init --rust`, whose three pins it writes at the
 binary's version, edit the `gates` pin (then the `mutate` pin) to an older published version, and run
 `cargo x gates` and `cargo x mutate`; record whether it fails to build, refuses, or runs, and what
-differs from the installed text. Where a drift runs silently, a design discussion under
-`skill@knowledge-architect-design` decides whether something compares the two libraries' versions
+differs from the installed text. Where a drift runs silently, a design discussion decides whether something compares the two libraries' versions
 with the pin, such as the checker reading the maintenance crate's resolved versions, or the
 libraries carrying the version they expect; where every drift fails loudly, the entry closes with
 that measurement, and the setup skill's sentence says how the drift shows.

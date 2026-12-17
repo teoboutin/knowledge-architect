@@ -82,7 +82,7 @@ of script, amend and run repeats per message. A repair mode for a message rewrit
 
 ### What would close it
 
-The re-entry point: a discussion under `skill@knowledge-architect-design` that admits or refuses a
+The re-entry point: a design discussion that admits or refuses a
 `commits` output of the repaired message of the newest commit it judged, the respellings alone,
 rewriting the sentence of `design@check@check-fix-flag`; held at the first design discussion that
 adds a fix replacing a span of a file to the kinds of `design@check@fix-scope`, whose question

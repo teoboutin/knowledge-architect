@@ -8,7 +8,7 @@ kind: design
 `design@check@an-extension-reads-a-snapshot-through-the-batch-reader` states that an extension reads a snapshot
 through the batch reader `check` assembles that tree with, and names the benefit, a blob name to
 cache by, but no rival the rule defeats and no fact that defeats it. Its standing argument is
-therefore incomplete, per `skill@knowledge-architect-decision-recording@head-shape`.
+therefore incomplete, per the design entry requirements in recording guidance.
 
 ## Details
 
@@ -16,8 +16,7 @@ therefore incomplete, per `skill@knowledge-architect-decision-recording@head-sha
 
 The head was split out of `design@check@an-extension-reads-a-snapshot` by step 2 of
 the slice #replay-and-gather of `milestone@plans@history-commands`, a relocation that adds no argument, as
-`skill@knowledge-architect-planning@cutting-steps-and-slices` requires of the conforming of a
-touched head. The paragraph it holds, before and after the split, names no rival. The design-record
+the planning instructions at the time required for a touched head. The paragraph it holds, before and after the split, names no rival. The design-record
 auditor of that slice's design audit drafted one, an extension that reads a snapshot by its own
 invocations of git, which would read bytes other than those `check` built the model from and get no
 blob name to cache by; that sentence is the session's argument, and no record argued it.
@@ -37,5 +36,5 @@ its sentence moved beside the code it governs.
 
 ### Re-entry point
 
-The next pass of the design-record axis of `skill@knowledge-architect-project-audit` over `check`,
+The next pass of the design-record axis of a project audit over `check`,
 or the next design work that changes how an extension reads a snapshot.

@@ -94,6 +94,6 @@ Each searcher builds the same tool again, and a script that misses a line leaves
 
 A form in which a searcher records its grades without writing a script, read by
 `worklist --verify` as the reports are today, with its shape argued under
-`skill@knowledge-architect-design`: for instance a file of one line per graded entry that
+design guidance: for instance a file of one line per graded entry that
 `--verify` reads in place of the filled skeleton. Or the owner's ruling that the filling stays by
 hand, recorded in the commit that deletes this entry.

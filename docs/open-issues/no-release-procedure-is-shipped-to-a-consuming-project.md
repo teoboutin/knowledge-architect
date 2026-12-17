@@ -55,6 +55,6 @@ drifting in this repository.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` of the release procedure a consuming
+A design discussion of the release procedure a consuming
 project gets, whose plan document says what of `skill@klarch-release` it generalises, and the work
 it plans built; or the owner's word that the procedure is not taken in.

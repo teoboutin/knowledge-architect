@@ -46,7 +46,7 @@ row where it is written; today the reader meets it at each entry, in each crate.
 
 ### What would close it
 
-A ruling, under `skill@knowledge-architect-design`, between refusing an empty row in phase 1, with a
+A ruling, under design guidance, between refusing an empty row in phase 1, with a
 finding on the row and a test, a stricter manifest check placed on its branch as
 `primer@branch-commits` says, and keeping it accepted, with the reason recorded where
 `design@model@changelog-entry-categories` states the row.

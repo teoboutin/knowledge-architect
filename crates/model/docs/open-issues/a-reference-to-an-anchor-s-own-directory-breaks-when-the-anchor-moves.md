@@ -31,5 +31,5 @@ exception against the cost of a new spelling. It strains `design@check@deepest-a
 
 The discussion that `issue@check@the-cost-of-a-relocation-is-bounded-by-no-argued-head` names argues the bound.
 Under a bound that admits no such exception, the checker gains a spelling of an anchor's own directory under its own
-name, and the head and the primer's form change with it, under `skill@knowledge-architect-design`. Under one that
+name, and the head and the primer's form change with it, under design guidance. Under one that
 admits it, the head's sentence stands and this entry closes.

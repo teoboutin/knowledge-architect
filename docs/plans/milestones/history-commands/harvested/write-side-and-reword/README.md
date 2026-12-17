@@ -3,8 +3,7 @@
 The spec of the first slice of `milestone@plans@history-commands`. Read the milestone's
 `README.md` first: its names, its rules of "How the work is done" and its decided design bind this
 slice. Its threads and their arguments are in the milestone's
-`deliberation.md`, since the milestone document cites them, per
-`skill@knowledge-architect-planning@spec-contents`.
+`deliberation.md`, since the milestone document cites them as required by planning guidance.
 
 ## Builds
 
@@ -169,13 +168,12 @@ In this order, each step a commit or more of its own:
    in `path@agent-skills@content/skills/review/SKILL.md`, the sentence that asks a repair of an
    older message "by a history edit of the branch", and the sentence on "the message of the branch's
    last commit, reworded with no uncommitted work in the tree", judged; and this root's
-   `instructions@git-workflow` point 2, its reword procedure and its bar on history operations while
+   Git instructions point 2, its reword procedure and its bar on history operations while
    uncommitted changes exist, point 2's citation of its head staying until step 7 creates the head
-   it re-points to; each written under `skill@knowledge-architect-agent-configuration`,
+   it re-points to; each written under configuration guidance,
    the installed source edited as `path@agent-skills@CLAUDE.md` says under "Editing an installed
    skill or agent"; then `cargo klarch install-agent-skills`.
-7. **The harvest**, per the rows below, which also re-points this root's `instructions@git-workflow`
-   point 2 to both heads of the split of `design@knowledge-architect@no-operation-loses-content`,
+7. **The harvest**, per the rows below, which also re-points point 2 of this project's Git instructions to both heads of the split of `design@knowledge-architect@no-operation-loses-content`,
    in the commit that creates the new one.
 
 ## Claims
@@ -331,7 +329,7 @@ the history crate's tests from its description, never copied, per rule 4 of "How
 ## Premises that expire
 
 - **The installed review skill's sentences on an older message and on the last message** are
-  rewritten here, and the fold's sentences by slice 2; until slice 2 lands, `primer@branch-commits`
+  rewritten here, and the fold's sentences by slice 2; until slice 2 lands, the primer's branch commit rule
   and this root's point 2 still name the fold by hand. Guard: slice 2's step 6 and its claim C10.
 
 ## What is already decided
@@ -510,13 +508,13 @@ code".
 
 ## Harvest
 
-At the slice's landing, in its harvest commit, under `skill@knowledge-architect-decision-recording`:
+At landing, apply recording guidance to the following decisions in the harvest commit.
 
 | what | thread | home | mapping |
 | --- | --- | --- | --- |
 | the history crate's copy of the writer, and its typed commands | `thread@history-commands@history-names` | the history crate added to the lists of `design@knowledge-architect@a-copy-of-the-writer-per-crate`, its fifth copy and its count of sites from four to five, citing the history crate's head among the heads that keep a crate off the checks, with the argument of `argument@history-commands@arg-63` and `argument@history-commands@arg-73`, and of `design@knowledge-architect@a-typed-command-prints-and-returns-its-code`; the list of `design@agent-skills@component-cut-grounds` | unchanged slugs |
 | every history command refusing `GIT_INDEX_FILE` | `thread@history-commands@replay-mechanism` | `design@git@index-file-variable-kept`, gaining the history commands among the members of its rule, with their reason, the refusal the history crate's | unchanged slug |
-| what the history crate is for, argued over each default criterion of a Component, per `skill@knowledge-architect-component-creation@component-criteria` | `thread@history-commands@history-names` | a head in `register@knowledge-architect@design`, `path@knowledge-architect@docs/design/components.md`; the head names the crate's dependency on `git`, and the rule that it depends on nothing else of the workspace, nothing of the checks among it, since it builds and runs without the model (`argument@history-commands@arg-63`), is a head of the history crate's own design home, by point 4 of `skill@knowledge-architect-decision-recording@owning-component`, as `design@worktree-pool@pool-depends-on-git-alone` states it of the pool; the head for what the crate is for cites `rejected@knowledge-architect@pool-shared-with-the-history-tasks` among the rivals it covers; `design@knowledge-architect@pool-component`'s rival re-pointed from the milestone to that head; `rewrite` as the name and the queries hosted in `query` judged for `register@knowledge-architect@rejected` | `#history-names → history-crate` |
+| what the history crate is for, argued over each default criterion of a Component, per components guidance | `thread@history-commands@history-names` | a head in `register@knowledge-architect@design`, `path@knowledge-architect@docs/design/components.md`; the head names the crate's dependency on `git`, and the rule that it depends on nothing else of the workspace, nothing of the checks among it, since it builds and runs without the model (`argument@history-commands@arg-63`), is a head of the history crate's own design home, by the rule for choosing the owning Component in recording guidance, as `design@worktree-pool@pool-depends-on-git-alone` states it of the pool; the head for what the crate is for cites `rejected@knowledge-architect@pool-shared-with-the-history-tasks` among the rivals it covers; `design@knowledge-architect@pool-component`'s rival re-pointed from the milestone to that head; `rewrite` as the name and the queries hosted in `query` judged for `register@knowledge-architect@rejected` | `#history-names → history-crate` |
 | the command set of the port, `list-large-paths`, `reword` and `backups` among them, the refusal of a range holding a merge commit, read from the raw objects, the refusal where no merge base exists, and a failed git as exit 2, never an empty answer | `thread@history-commands@taken-in-history-tasks` | a head in the history crate's design home naming the commands and the refusal, which slices 2 and 3 extend; the commands' outcomes in the table "Exit codes" of `path@cli@README.md` | `#taken-in-history-tasks → <slug>` |
 | `history` runs where no manifest is found, refused there as `init` is, and like any command where one is | `thread@history-commands@history-in-klarch` | the rewrites of `design@check@installed-binary-version-check`, `design@check@a-foreign-build-is-refused`, `design@knowledge-architect@build-or-test-tools-outside-klarch`; the second exception of `design@agent-skills@pinned-binary-runs-inside-the-project`, recorded on the head's argument, the owner's approval in round 7 in the harvest commit | `#history-in-klarch →` those slugs, unchanged |
 | the dispatch sites | `thread@history-commands@history-dispatch-without-manifest` | the rewrite of `design@cli@init-is-handed-over-before-a-project-is-located`, split on the main branch from `design@cli@the-commands-are-a-library-module`, which gains `history` through `cli::history`, with the typed forms of the locate step; `history` added to the command list of `design@cli@the-commands-are-a-library-module`; the changed signatures and a call of the history crate at each site judged for `register@cli@rejected` | `#history-dispatch-without-manifest → init-is-handed-over-before-a-project-is-located` |
@@ -527,7 +525,7 @@ At the slice's landing, in its harvest commit, under `skill@knowledge-architect-
 | the backup ref and `backups`, its drop by age limited to backups another ref holds | `thread@history-commands@old-head-kept` | a head in the history crate's design home; reliance on the remote, and the drop of every backup ref older than an age, judged for its rejected home | `#old-head-kept → <slug>` |
 | the plan by default and `--apply`, a plan run writing objects and no ref | `thread@history-commands@report-before-apply` | a head in the history crate's design home; apply by default judged for its rejected home | `#report-before-apply → <slug>` |
 | the output, concise text with no colour | `thread@history-commands@history-output-shape`, absorbed by `thread@history-commands@report-before-apply` | a head in the history crate's design home, apart from the plan's, since its nearest rival, JSON, differs; JSON output judged for its rejected home | `#history-output-shape → <slug>` |
-| `reword` with a dirty tree, and the argument of the clean-tree rule | `thread@history-commands@reword-with-dirty-tree` | the split of `design@knowledge-architect@no-operation-loses-content` into it and `design@knowledge-architect@history-edited-only-with-a-clean-tree`, which states the argument and the case of a history edit that changes no tree; a dirty tree admitted for every history edit judged for `register@knowledge-architect@rejected`; `issue@knowledge-architect@a-session-cannot-discard-its-own-draft-by-a-restore` repaired; this root's `instructions@git-workflow` point 2 re-pointed to both heads. The decision that the installed review skill admits a reword with a dirty tree, a decision about the published workflow, goes to `register@agent-skills@design`, per this root's knowledge table, citing the new head | `#reword-with-dirty-tree → history-edited-only-with-a-clean-tree` |
+| `reword` with a dirty tree, and the argument of the clean-tree rule | `thread@history-commands@reword-with-dirty-tree` | the split of `design@knowledge-architect@no-operation-loses-content` into it and `design@knowledge-architect@history-edited-only-with-a-clean-tree`, which states the argument and the case of a history edit that changes no tree; a dirty tree admitted for every history edit judged for `register@knowledge-architect@rejected`; `issue@knowledge-architect@a-session-cannot-discard-its-own-draft-by-a-restore` repaired; point 2 of this project's Git instructions re-pointed to both heads. The decision that the installed review skill admits a reword with a dirty tree, a decision about the published workflow, goes to `register@agent-skills@design`, per this root's knowledge table, citing the new head | `#reword-with-dirty-tree → history-edited-only-with-a-clean-tree` |
 | the installed sentences on the reword | `thread@history-commands@installed-text-names-history` | the installed text itself, by step 6 | none |
 | `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed` | `thread@history-commands@history-names` | its rewrite | unchanged slug |
 | the touched heads above | none | each brought to the rules before the change that touches it; then each gains the history crate, or the member its item names, at this harvest, the principles' `**Constrains:**` lists included | unchanged slugs |

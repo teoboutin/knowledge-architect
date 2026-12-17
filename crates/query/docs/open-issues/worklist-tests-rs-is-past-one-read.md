@@ -30,7 +30,7 @@ weighed at the design or the planning of the next work that changes the file's c
 
 Instance: that branch added tests of the title listing to the file and weighed no split, since a
 split moves code the change does not write, which is a step before the work, per
-`skill@knowledge-architect-development`.
+development guidance.
 
 ### Why it matters
 

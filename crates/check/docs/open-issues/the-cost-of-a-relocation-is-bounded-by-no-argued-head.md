@@ -60,7 +60,7 @@ on a cost that nothing ranks.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design`, raised when a change is weighed against the cost of a
+A design discussion raised when a change is weighed against the cost of a
 relocation, or on the owner's word. It argues the bound, with the definition of a relocation and the exemption of an
 adoption, as statements of the two heads or as a head of its own, and decides whether any text tells a session when
 to relocate. Where no fact ranks a relocation at mechanical edits alone over one repaired reference by reference,

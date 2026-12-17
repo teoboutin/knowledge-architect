@@ -11,7 +11,7 @@ head's whole rule. A head is a principle only when what remains of its argument,
 comparisons with its rivals, its measurements and any fork's choice, entails its rule for every
 future decision on its subject, per `skill@knowledge-architect-decision-recording@principle-standard`;
 so none of the four moved, and each lead needs a new decision under
-`skill@knowledge-architect-design`, not a reclassification. Nothing decides them yet.
+design guidance, not a reclassification. Nothing decides them yet.
 
 ## Details
 
@@ -61,7 +61,7 @@ failing sentence named, and the harvest of the scoped record search kept each as
 
 Re-entry point: the next pass of the design-record axis of a project audit,
 `skill@knowledge-architect-project-audit@design-record-axis`, which reads every head against the
-principle standard; or a design discussion under `skill@knowledge-architect-design` on any of the
+principle standard; or a design discussion on any of the
 four heads.
 
 ### Why it matters
@@ -75,7 +75,7 @@ sentence to argue from, and no head to cite. Each lead strains the head it names
 
 ### What would close it
 
-For each lead, a decision under `skill@knowledge-architect-design`: a principle written with its
+For each lead, a decision under design guidance: a principle written with its
 own argument, and the head it came from rewritten to cite it; a head written for lead 2; or the
 lead judged to need nothing, with the reason in the commit message. The entry closes when all four
 are decided.

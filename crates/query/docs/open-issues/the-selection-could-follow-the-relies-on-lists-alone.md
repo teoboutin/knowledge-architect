@@ -31,7 +31,7 @@ entries through those edges that no premise of the seeds names.
 
 ### What would close it
 
-Once the lists are complete, a design discussion under `skill@knowledge-architect-design` that
+Once the lists are complete, a design discussion that
 reopens `design@query@seeded-selection` on that fact and decides whether the selection follows the
 lists alone, measured over a corpus of past searches as the head's counts were; then the head and
 `path@query@src/selection.rs` changed to it, or the recorded decision that the selection keeps every

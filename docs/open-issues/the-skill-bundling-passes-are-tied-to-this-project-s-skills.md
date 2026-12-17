@@ -86,9 +86,9 @@ in, and the owner has not taken this one in.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that settles the shape of the split,
+A design discussion that settles the shape of the split,
 and writes what the new Component is for as the statement of the head of the root's design home
-that argues its existence, per `skill@knowledge-architect-decision-recording@owning-component`;
+that argues its existence, per the placement rules in recording guidance;
 then the split built: a
 utility crate that another crate's `build.rs` can call with its own prefix, layout and
 substitutions, and this project's skills built with that crate.

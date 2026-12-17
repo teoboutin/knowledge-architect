@@ -41,7 +41,7 @@ of a pointer to one.
 
 ### What would close it
 
-A discussion under `skill@knowledge-architect-design` that decides whether a pointer holding `\` or a drive
+A design discussion that decides whether a pointer holding `\` or a drive
 prefix is refused, what becomes of `skip-files` rows, and where the branch that tightens it is placed; then
 the refusal, or the reason there is none; and the repair of a directory in a document's place told on
 Windows, by a test run there.

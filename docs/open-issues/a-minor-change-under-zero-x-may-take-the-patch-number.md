@@ -43,7 +43,7 @@ releases.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design`, reading the Cargo book's semver
+A design discussion reading the Cargo book's semver
 chapter and the resolver's reading of a `0.y` requirement, with the shapes so far:
 
 1. keep the second number for a minor change, here and in the check;

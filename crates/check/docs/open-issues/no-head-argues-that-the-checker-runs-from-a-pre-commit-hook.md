@@ -35,7 +35,7 @@ on a capability no head states, so a session cannot weigh that change against it
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design`, raised when a change bears on how the checker runs
+A design discussion raised when a change bears on how the checker runs
 under a hook, or on the owner's word. It argues the capability and its reason against its rival, a checker that
 judges a commit only once it exists, through `commits`. Its outcome is a statement of
 `design@git@index-file-variable-kept`, where that head's argument covers it, or a head of its own.

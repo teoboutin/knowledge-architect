@@ -46,7 +46,7 @@ README cannot tell whether its project is served.
 
 The setup skill and every published crate's README state the five conditions and that nothing is
 guaranteed outside them, and every published crate's README the asks; and each text listed above is brought to the asks, a head among them through
-`skill@knowledge-architect-design`. The seven READMEs that state the conditions today hold a copy of
+design guidance. The seven READMEs that state the conditions today hold a copy of
 the goal's list, longer than one sentence: this work states them in each README as one sentence with
 its pointer to the goal, as `primer@where-knowledge-goes` has a restatement converted when a change
 edits what it says.

@@ -27,4 +27,4 @@ directory whose index the session must find itself, against
 
 `show` on a home in the directory shape lists each subdocument with its title, with a test, and
 `design@model@register-home-reference` states the output, through
-`skill@knowledge-architect-design` since it adds to that head.
+design guidance since it adds to that head.

@@ -24,6 +24,6 @@ prints exists whatever else the model misses.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design`, whether to run these findings as part of the build, at the
+A design discussion on whether to run these findings as part of the build, at the
 first design of a tool over the model that reads its findings, or on the owner's asking. Running them in the build gates
 `show`, `issues` and `tripwires`, which `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` has answer ungated.

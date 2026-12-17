@@ -49,6 +49,6 @@ commit whose message every reader decodes wrongly, where git's porcelain would h
 
 ### What would close it
 
-The question judged under `skill@knowledge-architect-design`: a check of the message against UTF-8
+The question judged under design guidance: a check of the message against UTF-8
 built in `reword`'s plan, as a warning or as a refusal with its exit code, with its tests; or the
 silent write argued in the head against git's warning.

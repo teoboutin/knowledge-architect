@@ -46,7 +46,7 @@ entry of the `cli` crate, the crate a consumer meets `klarch transcript` through
 `design@knowledge-architect@entry-owning-component`, as the printed-output head owes for a change
 of an internal form that changes what agents do.
 
-A fix built as bounded work of `skill@knowledge-architect-design`, which printed "# files of the
+A fix built as bounded work, which printed "# files of the
 session: <n>" and, under `--json`, `"header": "session-files"`, was dropped at its review before
 the merge, on the ground that no stated contract admitted a new label, `path@cli@README.md` then
 calling the header stable. The README calls the output of `transcript` internal. That review found

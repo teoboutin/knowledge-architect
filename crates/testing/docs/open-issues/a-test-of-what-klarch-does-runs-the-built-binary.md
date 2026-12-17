@@ -41,7 +41,7 @@ Windows job's included.
 
 ### What would close it
 
-The design discussion, under `skill@knowledge-architect-design`, of where parsing and rendering sit
+The design discussion of where parsing and rendering sit
 and what the tests call, with `design@testing@nested-cargo-builds-the-binary` and
 `design@knowledge-architect@a-typed-command-returns-its-outcome` among its grounding: the shape
 built and the head rewritten, or the head kept with an argument that defeats the proposal.

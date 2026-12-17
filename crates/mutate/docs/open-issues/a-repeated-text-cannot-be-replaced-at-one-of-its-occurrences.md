@@ -43,7 +43,7 @@ A patch written by hand for a task with no judgement is the task
 
 ### What would close it
 
-The option built under `skill@klarch-development`, with a test in `path@mutate@tests/modes.rs` of a
+The option built under this project's development guidance, with a test in `path@mutate@tests/modes.rs` of a
 file holding the text twice, mutated at its second occurrence, and of an n past the last refused;
 the comment at `PlanError::NotUnique`, the argument's doc comment and the README's "The two input
 forms" reworded with it.

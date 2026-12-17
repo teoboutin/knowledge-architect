@@ -15,14 +15,14 @@ own once its last slice has landed and every default it lists is ruled, cited as
   disagreement is a defect of the plan.
 - Every name it uses is defined in it, under Names or New names, in one place, or exists in the
   tree.
-- Where the owner's word is awaited, `skill@knowledge-architect-plan-execution@working-a-slice` says what
-  waits.
+- While awaiting an owner ruling, pause dependent work and continue independent work under
+  execution guidance.
 - The discussion begins, in its one session, at the owner's message that opens "hey, I want to start
   working on the implementation of the planned rewrite crate".
 
 The threads and the arguments are in [deliberation](deliberation.md), those of the slices
-included, since this document cites each thread a slice carries, per
-`skill@knowledge-architect-planning@spec-contents`; no slice has a `deliberation.md`. The
+included, since this document cites each thread a slice carries. No slice has a
+`deliberation.md` of its own. The
 generated lines of the discussion's record search are [the discussion's
 search](search/discussion-1.txt), and the trimmed transcript of the session, transcript 1, is [the
 transcript](transcripts/1.txt): a message of the owner is cited by the line number printed before
@@ -30,15 +30,14 @@ it there, as "transcript 1, L7".
 
 ## How the work is done
 
-Read `skill@knowledge-architect-plan-execution@working-a-slice` whole before each slice, and follow it.
+Before each slice, read every page of `cargo klarch guidance --activity execution` and follow it.
 This milestone adds the rules of `thread@history-commands@port-reference`, which bind this
 milestone alone, on the owner's word in transcript 1, L1021:
 
 1. **The reference.** The port's reference is the `tcfd history` subcommand of the triocfd
    development tool, at revision 40a08434ea9a5ebc1af93627f734e6ff3dce1d34 of the triocfd
-   repository, in its directory `path@elsewhere@triocfd/tools/triocfd-cli/`. Where the checkout
-   is on the machine is a fact of the machine, in `path@knowledge-architect@CLAUDE.local.md`; on a
-   machine whose file names none, the slice asks the owner for it. Read the reference at that
+   repository, in its directory `path@elsewhere@triocfd/tools/triocfd-cli/`. Read the checkout location
+   from .knowledge-architect/local.md in the principal checkout. Ask the owner for it if absent. Read the reference at that
    revision, as
    `git show 40a08434ea9a5ebc1af93627f734e6ff3dce1d34:<path>` in the checkout, since its working
    tree may have moved on.
@@ -50,7 +49,7 @@ milestone alone, on the owner's word in transcript 1, L1021:
 4. **No copy of the Python code enters this repository**: it would be a second text of the design,
    read by no gate, which drifts.
 5. **A finding about git or another tool that a decision here leans on goes where the knowledge
-   table of `path@knowledge-architect@CLAUDE.md` and `primer@where-knowledge-goes` route it**:
+   table of this project and the recording guidance direct it**:
    - a reading of the tool's documentation, its source or its release notes goes to the grounding
      directory of the Component the decision belongs to, `docs/grounding/<subject>.md` in that
      Component, such as `path@git@docs/grounding/` for a decision of `git`;
@@ -100,11 +99,11 @@ the live tree.
 | the dispatch sites | the three places that hand `init` to `cli::init`, then call `cli::locate_typed` and hand `history` to `cli::history` where it finds no manifest of the repository, as slice 1 built them: `path@cli@src/main.rs`, `path@agent-skills@snippets/xtask-main.rs` and the crate documentation's example in `path@cli@src/lib.rs`, per `design@cli@init-is-handed-over-before-a-project-is-located` |
 | the harvest commit | the commit of a slice that writes its harvest rows into the design homes |
 | the plan review, the plan re-review | the first and the second review of this document after the discussion, each named by the commit that records it in the opening of [deliberation](deliberation.md) |
-| the scout | `agent@knowledge-architect-code-split-scout`, dispatched on the draft in the reply to transcript 1, L600 |
+| the scout | the independent code split scout, dispatched on the draft in the reply to transcript 1, L600 |
 | the search | the record search of the discussion, the saved workflow `knowledge-architect-record-search`, run on the draft in the reply to transcript 1, L600, its verdicts answered in the reply to transcript 1, L898 |
 | the closed failing-message issue | `a-failing-message-waits-for-a-history-edit-while-work-is-uncommitted`, an issue of `check` that the commit "[plans, check] Repair of the first review of the history milestone: the reword, the fold and the replay in `git`, the dispatch after `locate`, `backups` that loses nothing, and the git ask at 2.40" deletes; it reads in the history as `path@elsewhere@crates/check/docs/open-issues/a-failing-message-waits-for-a-history-edit-while-work-is-uncommitted.md` at that commit's parent |
 | the worktree spec | the spec of the permanent worktree slots, which landed on the main branch, its work, its harvest and its deletion, before this branch was rebased onto it, and split `git`'s source into modules by domain; it reads in the history as `path@elsewhere@docs/plans/specs/permanent-worktree-slots/` at the parent of the commit "[plans, agent-skills, testing, knowledge-architect] The spec of the permanent worktree slots leaves, its work landed", and its harvest is the commit "[worktree-pool, knowledge-architect, git, agent-skills, check, cli, mutate, plans] The harvest of the permanent worktree slots: the pool's heads, its Component and names, the git library's owner and its lock, the writer's fourth copy, and every touched head's new member" |
-| the slot invariant | the rule of `skill@knowledge-architect-review@review-invariants` that every subagent that works in a worktree works in a slot of `cargo klarch worktree take`, in which no commit is made |
+| the slot invariant | the review rule that every subagent that works in a worktree works in a slot of `cargo klarch worktree take`, in which no commit is made |
 | the closed history issue | `no-published-command-rewrites-a-branch-s-history`, which the commit "[plans, knowledge-architect, agent-skills, xtask] The milestone of the history commands: `klarch history` ports the history subcommand of the triocfd tool in three slices" deletes, since this plan schedules its work; it reads in the history as `path@elsewhere@docs/open-issues/no-published-command-rewrites-a-branch-s-history.md` at that commit's parent |
 | P1, P6 | the causes of the premortem, section Premortem |
 
@@ -329,7 +328,7 @@ the live tree.
 - `design@cli@command-parsing-home`, `design@agent-skills@move-lands-in-move-only-commits`,
   `design@agent-skills@module-split-guidelines`, `design@agent-skills@asks-stated-in-installed-text`.
 - `design@knowledge-architect@scratch-worktree-outside-git-rules`, under which a slot is outside
-  every rule of `instructions@git-workflow`, and the slot invariant.
+  every project Git workflow rule, and the slot invariant.
 
 The heads the work or its harvest touches without reversing or rewriting them, such as
 `design@knowledge-architect@one-program-for-the-tools` and `design@knowledge-architect@cli-crate`,
@@ -381,7 +380,7 @@ Binding. Source: the fact the closed history issue recorded, that the harness re
 ### A rewritten branch passes the per-commit gate of a project that has adopted knowledge-architect `##passes-the-per-commit-gate`
 
 Binding, from the owner's argument in transcript 1, L556 (`argument@history-commands@arg-21`) and
-`primer@branch-commits`. Satisfied by `thread@history-commands@generated-files-at-replay`.
+the requirement to check each branch commit. Satisfied by `thread@history-commands@generated-files-at-replay`.
 
 ### The output is concise, with no colour, and holds what an agent needs to judge its operation `##concise-output`
 
@@ -450,8 +449,8 @@ From `thread@history-commands@port-reference`. The rules are "How the work is do
   as a rebase that exits 0 and changes the tree, and `filter-repo` repacking and clobbering a backup
   ref, which a reimplementation would meet only by failing on each; the reference holds a test
   suite worked over by adversarial reviewers, as the owner reported in transcript 1, L993.
-- The checkout's place in `path@knowledge-architect@CLAUDE.local.md`: a fact of the machine, the
-  home the knowledge table gives it, and the file is ignored, so the path reaches no clone.
+- Keep the checkout location in the principal checkout’s .knowledge-architect/local.md.
+  It is a machine fact and the file is ignored, so the path reaches no clone.
 - The rules bind this milestone alone, on the owner's word in transcript 1, L1021; no issue is opened for
   future ports.
 
@@ -571,11 +570,11 @@ None awaits the owner.
 
 - **This document's own row**, at the commit that deletes it after slice 3's harvest: each later
   consequence below is in the issue entry or the plan document of the later work it names; P1 is
-  reported on once more and judged by the standard of
-  `skill@knowledge-architect-plan-execution@acceptance-criteria`; the rules of "How the work is done"
-  leave with it, since they bind this milestone alone; and, on the owner's word, once that commit
-  has merged into the main branch, the section on the triocfd clones leaves
-  `path@knowledge-architect@CLAUDE.local.md` on each machine whose file holds one.
+  reported on once more and judged by the acceptance criteria in
+  execution guidance. The rules of "How the work is done" leave with it, since they bind this
+  milestone alone. On the owner's word, once that commit has merged into the main branch,
+  remove the section on triocfd clones from the principal checkout’s .knowledge-architect/local.md
+  on each machine where it occurs.
 - Each slice's row is in its spec.
 
 ## Later consequences

@@ -63,7 +63,7 @@ which were never read.
 
 ### What would close it
 
-Each option judged under `skill@knowledge-architect-design`: built in its command, with its tests, or
+Each option judged under design guidance: built in its command, with its tests, or
 recorded as a design not kept in `register@history@rejected` with its reason; `--filter`'s judgement
 reading the decision that holds a command the caller names outside the history commands; and the
 question of `--allow-other-refs`'s bullet, whether the plan names each other ref into the range,

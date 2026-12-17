@@ -37,8 +37,7 @@ A review of a change to these tests reads in parts a file it cannot read whole, 
 ### What would close it
 
 A split of the file by the mock or the family its tests are about, planned and committed before
-the next work that changes the file's code, as `skill@knowledge-architect-planning@cutting-steps-and-slices`
-says of a split; or that work's argued decision that no split pays.
+the next work that changes the file's code, as development guidance requires for a split; or that work's argued decision that no split pays.
 
 ### Suspected mechanism
 

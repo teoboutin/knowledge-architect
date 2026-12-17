@@ -60,8 +60,8 @@ in the vocabulary the testing crate has.
 ### Questions this slice's design audit settles
 
 The plan leaves this open, as the review before slice 1's merge found it; nothing is decided here.
-The audit sorts it as a gap, as `skill@knowledge-architect-plan-execution@working-a-slice` point 2 says,
-and writes its answer in place.
+Apply the gap rules in execution guidance during the design audit. Resolve the discrepancy
+according to the authority it requires and write the answer in place.
 
 1. **The head a commit this slice would empty joins.** Slice 2's harvest row on a commit a rewrite
    would empty, in `spec@history-commands@replay-and-gather`, writes a head in the history
@@ -95,11 +95,11 @@ It builds on the heads slice 2's harvest wrote on every tree-changing rewrite:
 
 ## Harvest
 
-At the slice's landing, under `skill@knowledge-architect-decision-recording`:
+At landing, apply recording guidance to the following decisions.
 
 | what | thread | home | mapping |
 | --- | --- | --- | --- |
-| how `split-by-path` groups the paths of a commit, and where its plan lives, as the slice settles them | `thread@history-commands@taken-in-history-tasks` | a head in the history crate's design home where a test of `skill@knowledge-architect-decision-recording@what-earns-a-head` admits one; otherwise comments and the commit message | none |
+| how `split-by-path` groups the paths of a commit, and where its plan lives, as the slice settles them | `thread@history-commands@taken-in-history-tasks` | a head in the history crate's design home if the decision meets a criterion for a head in recording guidance. Otherwise use comments and the commit message | none |
 | how `prune-dead-paths` selects a path | `thread@history-commands@taken-in-history-tasks` | as above | none |
 | P6 for this slice | | claim C5, reported in the harvest commit | none |
 | the inventory of tcfd, rule 3 | `thread@history-commands@port-reference` | the harvest commit's message | none |

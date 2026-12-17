@@ -54,6 +54,6 @@ judge, so renumbering a list or moving a test silently falsifies every citation 
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that chooses among: a checked form for
+A design discussion that chooses among: a checked form for
 a point inside a section; a convention that each such point is a heading with a slug, which
 multiplies slugs in every skill; or keeping the citations in words, recorded with its reason.

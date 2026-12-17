@@ -99,7 +99,7 @@ head.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` that decides at least the inside case:
+A design discussion that decides at least the inside case:
 whether a plain `#<id>` in a plan document that names one of that plan's own items is reported, with
 its checked reference as the repair. And that decides, or records as left, the outside case: a plain
 `#<id>` matching a live plan item in a file outside the plan. A test plants each decided case.

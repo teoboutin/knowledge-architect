@@ -34,7 +34,7 @@ transcript review finds a branch's sessions by that listing.
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` on
+A design discussion on
 `design@worktree-pool@feature-worktree-verb`: a directory name that no two valid branch names
 share, such as an escape of `+` itself, or a refusal of a branch name whose directory name another
 branch already had; then built, with a test that makes `feat/x`, removes it, and asks for `feat+x`.

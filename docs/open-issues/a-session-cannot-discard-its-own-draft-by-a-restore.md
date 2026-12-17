@@ -75,7 +75,7 @@ The amend case costs a fixup commit and a rebase per such repair, and strains
 
 ### What would close it
 
-A design discussion under `skill@knowledge-architect-design` on its own branch that decides the
+A design discussion on its own branch that decides the
 exception for each case, its precondition and its wording, and rewrites
 `design@knowledge-architect@no-operation-loses-content`,
 `design@knowledge-architect@history-edited-only-with-a-clean-tree` and the root `CLAUDE.md`,

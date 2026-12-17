@@ -48,4 +48,4 @@ names the reading, per `primer@decided-section`.
 
 The discussion names the reading the record takes of the goal's clause, with the rival it defeats:
 `design@check@the-regime-has-no-opt-out` is rewritten to state it, or the goal's words are put to the
-owner under `skill@knowledge-architect-goal-setting` where no argument ranks the two readings.
+owner under goals guidance where no argument ranks the two readings.

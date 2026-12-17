@@ -42,6 +42,6 @@ meets nothing at all.
 ### What would close it
 
 A check of the `[changelog]` family that reports a changelog crate whose `repository` is absent or
-differs from the others', designed under `skill@knowledge-architect-design` since it adds a finding;
+differs from the others', designed under design guidance since it adds a finding;
 or a design discussion that argues why none is needed, such as a project whose crates are published
 from several repositories on purpose.

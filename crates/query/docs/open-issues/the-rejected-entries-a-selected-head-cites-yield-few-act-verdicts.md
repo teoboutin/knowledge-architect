@@ -57,6 +57,6 @@ neighbouring issues, which cost nine times their words, are a larger share of th
 
 ### What would close it
 
-A discussion under `skill@knowledge-architect-design`, at the re-entry point, that keeps the
+A design discussion, at the re-entry point, that keeps the
 attached `rejected` entries with these figures stated in `design@query@seeded-selection`, or
 removes them, weighing the act verdicts lost against the words saved.

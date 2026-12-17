@@ -73,7 +73,7 @@ branch's.
 ### What would close it
 
 The design discussion of `issue@transcript@list-branch-misses-a-session-that-worked-in-a-worktree`,
-under `skill@knowledge-architect-design`, rewriting what `design@transcript@branch-sessions-by-git-branch-or-worktree`
+under design guidance, rewriting what `design@transcript@branch-sessions-by-git-branch-or-worktree`
 says `--branch` computes, on a measurement of which lines carry which branch in sessions whose
 checkout moved; then the rule built, with a test over a fixture of a session whose last lines carry
 the next branch, which `list --branch` of that branch does not list.

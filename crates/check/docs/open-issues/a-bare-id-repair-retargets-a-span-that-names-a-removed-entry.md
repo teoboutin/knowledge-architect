@@ -63,7 +63,7 @@ it. A writer who follows the repair makes a sentence about a removed entry false
 
 ### What would close it
 
-A discussion under `skill@knowledge-architect-design` that picks one of these, through the reversal
+A design discussion that picks one of these, through the reversal
 check of `design@check@backticked-bare-id`, and then its build:
 
 - every bare-id finding with one form also names the rewrite in words for an entry the work
