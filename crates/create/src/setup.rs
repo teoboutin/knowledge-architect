@@ -23,7 +23,7 @@ const RULES: [&str; 3] = [
 ];
 
 #[derive(Debug)]
-struct Edit {
+pub(crate) struct Edit {
     path: PathBuf,
     before: Option<String>,
     after: String,
@@ -138,21 +138,28 @@ fn plan(manifest: &Manifest, migrate: bool) -> Result<Plan, String> {
             after,
         });
     }
-    let path = PathBuf::from("AGENTS.md");
-    let before = read(root, &path)?;
-    if let Introduction::Prepend(after) =
-        introduction(manifest.command(), before.as_deref().unwrap_or_default())?
-    {
-        plan.edits.push(Edit {
-            path,
-            before,
-            after,
-        });
+    if let Some(edit) = entry(manifest)? {
+        plan.edits.push(edit);
     }
     if migrate {
         legacy(root, &principal, manifest.command(), &mut plan)?;
     }
     Ok(plan)
+}
+
+pub(crate) fn entry(manifest: &Manifest) -> Result<Option<Edit>, String> {
+    let path = PathBuf::from("AGENTS.md");
+    let before = read(manifest.root(), &path)?;
+    Ok(
+        match introduction(manifest.command(), before.as_deref().unwrap_or_default())? {
+            Introduction::Prepend(after) => Some(Edit {
+                path,
+                before,
+                after,
+            }),
+            Introduction::Current => None,
+        },
+    )
 }
 
 mod fingerprints;
@@ -241,7 +248,7 @@ fn legacy(root: &Path, principal: &Path, command: &str, plan: &mut Plan) -> Resu
     Ok(())
 }
 
-fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
+pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
     let path = root.join(&edit.path);
     let mut tmp = tempfile::NamedTempFile::new_in(root).map_err(message)?;
     tmp.write_all(edit.after.as_bytes()).map_err(message)?;

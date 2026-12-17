@@ -4,27 +4,26 @@ How create is built, and why.
 
 ## Creating a project and adding a Component
 
-### `init` creates a project: its manifest, the installed set, and every document and home the check requires, ending as `check --fix` ends, but under `--vcs none` outside every git worktree, where it stops after the install `##init-command`
+### `init` writes the project and a shared root introduction `##init-command`
 
-`klarch init` writes the manifest, pinned to the version of the binary that runs it, listing each
-`--component <DIR>`, DIR relative to PATH, as a Component, then every document the root Component,
-each Component it lists and the plans directory owe, then ends as
-`check --fix` does, through its code: once phases 1 to 3 find nothing, it installs the shipped set
-and writes the indexes, and runs the check again, whose verdict is the run's. Outside every git worktree, under
-`--vcs none`, it installs the shipped set and stops there, saying what comes next: the indexes and
-the check read git's listing, per `design@git@failed-git-is-an-error`, and the install reads none.
-Every project gets the anchored line `/.knowledge-architect/worktrees/` in its own
-`.gitignore`. In a repository the rule must also take effect, so a later negation can
-require appending it again. A broader rule alone would let a project omit the declaration
-its check requires. Outside git, under `--vcs none`, only the exact line counts.
-When PATH lies below an existing checkout, `init` writes inside PATH alone. The shared
-pool still needs coverage at the principal checkout root before allocation.
+Pin the creating binary's version in the manifest. Use its declared
+command in a single AGENTS.md introduction per
+`design@methodology@root-introduction`. Every Component gets its README
+and register homes. A scoped instruction file would give a second home to
+contracts already kept with the API or design. Keep the root entry
+independent of worker selection per `design@check@shared-entry`.
 
-Under the `claude` harness, which the manifest it writes always declares, `init` also
-makes git ignore `CLAUDE.local.md` at the root, per `design@check@local-file-ignored`.
-In a repository the same question as `design@check@local-file-asked-of-gitignore-files`
-allows an ancestor's `.gitignore` to cover that file. Outside one, a line
-`CLAUDE.local.md` or `/CLAUDE.local.md` does. Under `--rust` it also covers `/target`.
+After writing the documents, run the same generation and checks as
+`check --fix`. Outside Git with `--vcs none`, stop before generating
+indexes because both generation and checking need the Git listing per
+`design@git@failed-git-is-an-error`.
+
+Write exact anchored rules for .knowledge-architect/local.md, state and
+worktrees in the project root even if inherited rules already cover them.
+This keeps the project portable. Where Git is available, check coverage
+as well. Under `--rust` cover `/target` too. A nested project writes
+inside its own root. Shared storage also needs protection at the root of
+the principal checkout before use.
 
 The project's `.gitignore` keeps every byte, as `design@create@init-keeps-existing-files`
 keeps a hand-written document. An existing file gains missing lines under
@@ -34,11 +33,11 @@ No directory of audit reports or of retrospective analyses, and no roadmap, is w
 created when first needed. A project created from nothing is the target
 `goal@every-target-project-can-adopt-it` puts first, and its creation is where a person
 or an agent starts: without the command, every
-file `klarch init` lists as `wrote` but the installed ones and the manifest is written by hand
+file `klarch init` lists as `wrote` apart from the manifest is written by hand
 before the first check passes.
 
 The rival, `check --fix` creating the missing documents, is out on
-`principle@safe-fix-definition`: a README is neither an installed file nor a generated one. The
+`principle@safe-fix-definition`: a README is hand-written. The
 list of what is written is not a second list: it is `Manifest::required_documents`, the register
 homes `Anchors::of` gives, and the plans directory's README by the rule the check uses for it, so a
 change of what a Component carries reaches `init` with no edit to it, per
@@ -48,8 +47,8 @@ change of what a Component carries reaches `init` with no edit to it, per
 **Relies on:**
 
 - `principle@safe-fix-definition`
-- `design@check@local-file-asked-of-gitignore-files`
-- `design@check@local-file-ignored`
+- `design@methodology@root-introduction`
+- `design@check@shared-entry`
 - `design@git@failed-git-is-an-error`
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `principle@one-question-one-command`
@@ -95,33 +94,27 @@ check reports, so the messages and the installed files name a command that proje
 
 - `design@check@declared-command`
 
-### `init` refuses a project name that begins with the installer's prefix `##init-refuses-the-installer-s-prefix`
+### Project names no longer reserve an installation prefix `##init-refuses-the-installer-s-prefix`
 
-A name that begins with `knowledge-architect-` is refused, exit 2, before any write: a project's
-own skills take its name and a hyphen as their prefix by default, per
-`design@agent-skills@project-name-prefix`, and under that name the prefix is the installer's
-namespace, whose files every install deletes. The name `knowledge-architect` itself is accepted,
-since its prefix, `knowledge-architect-`, is the namespace only with the hyphen.
-
-**Relies on:**
-
-- `design@agent-skills@project-name-prefix`
+The former restriction protected local skills from a prefix-based
+installer. The shared entry creates no such namespace. Accept project
+names beginning with `knowledge-architect-` subject to the same spelling
+and collision rules as other anchors.
 
 ### `init` asks for no confirmation, and every refusal comes before its first write `##init-asks-no-confirmation`
 
 `init` reads no input. It refuses, exit 2, having written nothing, on anything at the manifest's
 path, a name the manifest's parse complains of, a destination that is not a regular file or lies
-under one, the installed set's destinations included, two destinations that overlap, an `index.md`
+under one, an ambiguous managed introduction, two destinations that overlap, an `index.md`
 already at a generated path, whose text the index writer would replace without this tool having
 generated it, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
 directory, a PATH or a Component git ignores, whose files the check would read as missing with no
 repair but the rule, and the refusals of git, of the project's name and of `--rust`; once every
-file is written it prints the absolute root and one line per file. Each file is created only where nothing stands, so one that appears during the run is
-kept as well. A
-prompt guards against a loss, and a run that refuses before any write and overwrites no
-hand-written file outside the installer's namespace loses nothing an install would not, which is
-the argument of `design@check@index-takes-no-dry-run`: the worst a mistaken run does is add files,
-and install the shipped set as `design@check@owned-namespace-check` lets every install do. The checker's binaries run blind, as gates, per
+file is written it prints the absolute root and one line per file. Keep authored documents and refuse ambiguous ownership before writing per
+`design@methodology@root-introduction`.
+The two additions to existing text preserve project bytes, as required by
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+The checker's binaries run blind, as gates, per
 `design@cli@arguments-parse-through-clap`, and an agent's shell has no terminal, so a prompt
 either blocks or is answered by a flag every caller passes. `cargo init` asks nothing either,
 which `design@create@init-follows-cargo-init` makes a ground:
@@ -134,17 +127,15 @@ completes such a run.
 **Relies on:**
 
 - `design@create@init-follows-cargo-init`
-- `design@check@owned-namespace-check`
+- `design@methodology@root-introduction`
 - `design@cli@arguments-parse-through-clap`
-- `design@check@index-takes-no-dry-run`
 
 ### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
 
-A README.md, a CLAUDE.md or a register home that exists, in either shape of its register, is kept
-byte for byte and listed as `kept`; the check then reports what it lacks, such as the primer's
-import line. The installed set is the install's, and the install writes and deletes there, per
-`design@check@owned-namespace-check`: inside a worktree as `check --fix` repairs it, from git's
-listing, and outside one as `install-agent-skills` does. `init` serves an existing project, which
+Keep existing READMEs and register homes byte for byte. Preserve project
+prose after the managed introduction. Never install, rewrite or remove
+harness files during initialization, even outside a Git worktree.
+`init` serves an existing project, which
 `goal@every-target-project-can-adopt-it` admits beside a new one, and the owner reported an existing
 project the owner would migrate; refusing whenever a destination exists would leave every such
 project with the hand procedure. A manifest at PATH still refuses the run: that project exists, and
@@ -200,8 +191,7 @@ and `rejected@create@init-refused-outside-a-repository-root`.
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
-reads, in the ignored `.knowledge-architect/worktrees/` at the project root, or in the
-installer's namespace, whose files every install deletes, is refused by `new-component`
+reads, in the ignored pool, Work state or machine file at the project root, is refused by `new-component`
 and `init --component` alike. Even before `init` writes the ignore rule, it knows that the
 walk would miss those files. The command writes the Component's required
 documents and the home of every register it carries, through the code `init` uses, and ends as

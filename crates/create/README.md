@@ -1,9 +1,9 @@
 # knowledge-architect-create
 
-Creates a knowledge-architect project, its manifest, the installed agent files, and every document and home the check
+Creates a knowledge-architect project, its manifest, the shared root introduction, and every document and home the check
 requires, and adds a Component to one. Every refusal comes before the first write.
 
-A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers `init` and
+A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers `setup`, `init` and
 `new-component`, and never names this crate; their usage is `path@cli@README.md`. It is internal, not intended for use outside knowledge-architect, per
 `design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-create>.
 

@@ -17,8 +17,8 @@ use std::process::ExitCode;
 use crate::check::commands::{CheckMode, Library, IMPORT_LINE};
 use crate::check::extension::Extension;
 use crate::model::declared::{
-    Shape, AGENT_DOCUMENT, ISSUE_REGISTER, LOCAL_AGENT_DOCUMENT, MILESTONE_REGISTER, OWNED_PREFIX,
-    REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
+    Shape, AGENT_DOCUMENT, ISSUE_REGISTER, MILESTONE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER,
+    TRIPWIRE_REGISTER,
 };
 use crate::model::table::{Anchor, Anchors, Constructed};
 use crate::model::Manifest;
@@ -55,8 +55,7 @@ pub enum Vcs {
 }
 
 /// Refuse a project name by its form alone, as [`init`] refuses it, whether given in
-/// [`InitOptions::name`] or taken from the basename of the path: a name that begins with the
-/// installer's namespace, `knowledge-architect-`, a name a reference cannot spell as an anchor, and
+/// [`InitOptions::name`] or taken from the basename of the path: a name a reference cannot spell as an anchor, and
 /// a word the tool reserves. `Err` names the name. A binary's declaration of `--name` calls it
 /// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. The name
 /// `knowledge-architect` itself is accepted. A name that is the name of a kind passes here and is refused by [`init`], by the parse
@@ -64,23 +63,9 @@ pub enum Vcs {
 ///
 /// # Errors
 ///
-/// An `Err` naming the name and asking for another `--name`, where the name begins with
-/// `knowledge-architect-`, holds a character an anchor cannot spell, or is a word the tool
+/// An `Err` naming the name and asking for another `--name`, where the name holds a character an anchor cannot spell, or is a word the tool
 /// reserves.
 pub fn check_name(name: &str) -> Result<(), String> {
-    // Per `design@create@init-refuses-the-installer-s-prefix`: a project's own skills take its
-    // name and a hyphen as their prefix by default, per
-    // `design@agent-skills@project-name-prefix`; under a name that begins with the installer's
-    // namespace, that default lies inside it, and the install deletes such files as unshipped.
-    // A name equal to the namespace without its hyphen is accepted: its project takes another
-    // prefix, as the setup skill says.
-    if name.starts_with(OWNED_PREFIX) {
-        return Err(format!(
-            "the project name `{name}` begins with `{OWNED_PREFIX}`, the installer's \
-             namespace: the project's own skills, named after it, would be deleted by every \
-             install. Pass another --name"
-        ));
-    }
     // The project's name is its root's anchor, so the manifest's parse refuses the two names
     // below, with the same rules; they are asked here so that the declaration can refuse them.
     if !crate::model::table::is_anchor_name(name) {
@@ -128,7 +113,7 @@ pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
 /// - the name fails [`check_name`], or the manifest `init` would write does not parse or is
 ///   refused, as for a name that is a kind;
 /// - a Component's directory is the root, lies outside it, in a `.git` directory, in the
-///   worktree pool or in the installer's namespace;
+///   worktree pool or private project storage;
 /// - where no repository is created, git ignores the path or a Component's directory;
 /// - under `rust`, a `Cargo.toml` stands at or above the path, a Component lies at or under
 ///   `target`, or a file `rust` writes already exists or cannot be written;
@@ -237,7 +222,7 @@ pub fn init(
         command.get_or_insert_with(|| "cargo klarch".to_string());
     }
     let manifest = manifest_text(&name, command.as_deref(), &components);
-    let parsed = Manifest::parse(&root, &manifest)
+    let parsed = Manifest::parse_entry(&root, &manifest)
         .map_err(|e| format!("the manifest `init` would write does not parse: {e}"))?;
     if let Some(what) = first_complaint(&parsed) {
         return Err(format!(
@@ -269,25 +254,20 @@ pub fn init(
     if args.rust {
         documents.extend(rust_files(&root, &name)?);
     }
-    // All projects need the worktree rule. Add `/target` under `--rust` and the machine-local
-    // instruction file under the `claude` harness, whose ignore the check requires, per
-    // `design@check@local-file-ignored`, so that the project `init` writes passes it.
+    refuse_unwritable(&root, &root.join("AGENTS.md"))?;
+    let entry = crate::setup::entry(&parsed)?;
     let mut rules = Vec::new();
     if args.rust {
         rules.push(&TARGET_RULE);
     }
-    if parsed.serves_claude() {
-        rules.push(&LOCAL_DOCUMENT_RULE);
-    }
+    rules.push(&LOCAL_DOCUMENT_RULE);
+    rules.push(&STATE_RULE);
     rules.push(&WORKTREES_RULE);
     let ignore = read_gitignore(&root)?;
     let mut destinations: Vec<PathBuf> = documents.iter().map(|d| d.rel.clone()).collect();
     destinations.push(PathBuf::from(MANIFEST_NAME));
     destinations.push(PathBuf::from(".gitignore"));
-    for (rel, _) in crate::check::commands::shipped(&parsed) {
-        refuse_unwritable(&root, &root.join(&rel))?;
-        destinations.push(rel);
-    }
+    destinations.push(PathBuf::from("AGENTS.md"));
     refuse_overlaps(&destinations)?;
     refuse_present_indexes(&parsed, &root, |_| true)?;
     let enclosing = root
@@ -319,6 +299,12 @@ pub fn init(
                 format!("{MANIFEST_NAME} appeared during the run: it is left as found")
             })?;
         log.push(format!("wrote    {MANIFEST_NAME}"));
+        if let Some(edit) = &entry {
+            crate::setup::apply_edit(&root, edit)?;
+            log.push("wrote    AGENTS.md".into());
+        } else {
+            log.push("kept     AGENTS.md".into());
+        }
         write_documents(&root, &documents, &mut log)?;
         let in_repository =
             run_git || crate::git::inside_work_tree(&root).map_err(|e| e.to_string())?;
@@ -342,7 +328,7 @@ pub fn init(
     }
 }
 
-/// The last part of a run that wrote: the installed set and the indexes, through the code
+/// The last part of a run that wrote: the indexes, through the code
 /// `check --fix` runs, then the check, whose verdict is the run's.
 ///
 /// Outside every worktree the walk cannot run, per `design@git@failed-git-is-an-error`, so
@@ -365,27 +351,6 @@ fn finish(
         }
     };
     if !inside {
-        // The walk is git's listing, so outside a worktree no index is written and no check
-        // runs, per `design@git@failed-git-is-an-error`. The install reads no listing, so the
-        // agent files are written here all the same: a session started in the project finds them.
-        if manifest.serves_claude() {
-            let shipped = crate::check::commands::shipped(manifest);
-            let mut done = crate::check::commands::Installed::default();
-            let outcome =
-                crate::check::commands::install_into(manifest.root(), &shipped, &mut done);
-            for rel in &done.written {
-                outln!("fixed: wrote {} (installed)", slashed(rel));
-            }
-            // No git holds a copy of a file removed here, so this line is what a session has of it,
-            // per `design@check@owned-namespace-check`.
-            for rel in &done.deleted {
-                outln!("fixed: removed {} (installed)", slashed(rel));
-            }
-            if let Err(e) = outcome {
-                let _ = writeln!(std::io::stderr(), "error: {e}");
-                return Ok(ExitCode::FAILURE);
-            }
-        }
         outln!(
             "not inside a git repository: run `git init`, then `{} check --fix`, to write the \
              indexes and run the check",
@@ -760,13 +725,14 @@ const TARGET_RULE: IgnoreRule = IgnoreRule {
     },
 };
 
-/// The machine-local instruction file, under the `claude` harness.
 const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
-    line: LOCAL_AGENT_DOCUMENT,
-    coverage: Coverage::Path {
-        query: LOCAL_AGENT_DOCUMENT,
-        spellings: &[LOCAL_AGENT_DOCUMENT, "/CLAUDE.local.md"],
-    },
+    line: "/.knowledge-architect/local.md",
+    coverage: Coverage::Anchored,
+};
+
+const STATE_RULE: IgnoreRule = IgnoreRule {
+    line: "/.knowledge-architect/state/",
+    coverage: Coverage::Anchored,
 };
 
 const WORKTREES_RULE: IgnoreRule = IgnoreRule {
@@ -792,7 +758,13 @@ fn write_ignore_rules(
             .iter()
             .map(|rule| {
                 match rule.coverage {
-                    Coverage::Anchored => crate::git::anchored_ignore_rule(root, rule.line),
+                    Coverage::Anchored => crate::git::gitignore_files_cover(root, &rule.line[1..])
+                        .map(|effective| {
+                            effective
+                                && existing
+                                    .as_deref()
+                                    .is_some_and(|text| text.lines().any(|line| line == rule.line))
+                        }),
                     Coverage::Path { query, .. } => crate::git::gitignore_files_cover(root, query),
                 }
                 .map_err(|e| e.to_string())
@@ -902,6 +874,9 @@ pub fn new_component(
     // it: a manifest loaded from a relative root would otherwise put every DIR outside it.
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
 
+    if manifest.owned(&Path::new(&rel).join("README.md")) {
+        return Err("migrate the installed workflow before adding a Component there".into());
+    }
     let path = root.join(MANIFEST_NAME);
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let edited = with_component(&text, &rel)?;
@@ -1058,8 +1033,7 @@ fn under_target(rel: &str) -> bool {
 /// `path` relative to `root`, with `/` separators, as a manifest lists a Component; `Err` where it
 /// is the root itself, lies outside it, or lies where no Component can live, per
 /// `design@create@component-command`: in a repository's
-/// `.git` directory, in the ignored pool, or in the installer's namespace, whose
-/// files the install deletes.
+/// `.git` directory, in the ignored pool or in private storage.
 fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     let rel = project_relative(root, path)?;
     if rel.split('/').any(|part| part == ".git") {
@@ -1075,10 +1049,12 @@ fn component_path(root: &Path, path: &Path) -> Result<String, String> {
              worktrees. Choose another directory. Nothing was written."
         ));
     }
-    // The namespace is judged over files, so the README the Component would hold is asked.
-    if crate::model::declared::owned_path(&Path::new(&rel).join("README.md")) {
+    if [STATE_RULE.line, LOCAL_DOCUMENT_RULE.line]
+        .iter()
+        .any(|r| Path::new(&rel).starts_with(r.trim_matches('/')))
+    {
         return Err(format!(
-            "`{rel}` lies in the installer's namespace, whose files every install deletes"
+            "the Component `{rel}` lies in private project storage. Choose another directory."
         ));
     }
     Ok(rel)
@@ -1239,33 +1215,37 @@ mod tests {
     /// The claims of the choice of the missing rules, where there is no repository to ask: each
     /// usual spelling of a rule, on a line of its own, covers it, and a rule no line covers is
     /// appended under the header, after the existing text and a newline it lacks; an absent file
-    /// gains every rule, alone. Mutations checked: `"/CLAUDE.local.md"` dropped from
+    /// gains every rule, alone. Mutations checked: `"/.knowledge-architect/local.md"` dropped from
     /// `LOCAL_DOCUMENT_RULE`'s spellings; `"target/"` dropped from `TARGET_RULE`'s; the header
     /// dropped from the appended text; the separator made `""`; each caught.
     #[test]
     fn without_a_repository_a_usual_spelling_covers_a_rule() {
         let both = [&TARGET_RULE, &LOCAL_DOCUMENT_RULE];
         for target in ["/target", "/target/", "target", "target/"] {
-            for local in ["CLAUDE.local.md", "/CLAUDE.local.md"] {
-                let text = format!("{target}\n{local}  \n");
+            {
+                let local = LOCAL_DOCUMENT_RULE.line;
+                let text = format!("{target}\n{local}\n");
                 assert_eq!(ignore_file_text(Some(&text), &both, None), None, "{text}");
             }
             assert_eq!(
                 ignore_file_text(Some(target), &both, None).as_deref(),
-                Some(format!("{target}\n\n# Added by klarch\nCLAUDE.local.md\n").as_str())
+                Some(
+                    format!("{target}\n\n# Added by klarch\n/.knowledge-architect/local.md\n")
+                        .as_str()
+                )
             );
         }
         assert_eq!(
-            ignore_file_text(Some("/CLAUDE.local.md\n"), &both, None).as_deref(),
-            Some("/CLAUDE.local.md\n\n# Added by klarch\n/target\n")
+            ignore_file_text(Some("/.knowledge-architect/local.md\n"), &both, None).as_deref(),
+            Some("/.knowledge-architect/local.md\n\n# Added by klarch\n/target\n")
         );
         assert_eq!(
             ignore_file_text(Some("!target\n"), &both, None).as_deref(),
-            Some("!target\n\n# Added by klarch\n/target\nCLAUDE.local.md\n")
+            Some("!target\n\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n")
         );
         assert_eq!(
             ignore_file_text(None, &both, None).as_deref(),
-            Some("/target\nCLAUDE.local.md\n")
+            Some("/target\n/.knowledge-architect/local.md\n")
         );
     }
 
@@ -1280,7 +1260,7 @@ mod tests {
         assert_eq!(ignore_file_text(None, &both, Some(&[true, true])), None);
         assert_eq!(
             ignore_file_text(None, &both, Some(&[true, false])).as_deref(),
-            Some("CLAUDE.local.md\n")
+            Some("/.knowledge-architect/local.md\n")
         );
         assert_eq!(
             ignore_file_text(Some("x\n"), &both, Some(&[true, true])),
@@ -1288,12 +1268,12 @@ mod tests {
         );
         assert_eq!(
             ignore_file_text(
-                Some("/target\nCLAUDE.local.md\n"),
+                Some("/target\n/.knowledge-architect/local.md\n"),
                 &both,
                 Some(&[false, true])
             )
             .as_deref(),
-            Some("/target\nCLAUDE.local.md\n\n# Added by klarch\n/target\n")
+            Some("/target\n/.knowledge-architect/local.md\n\n# Added by klarch\n/target\n")
         );
     }
 
@@ -1307,27 +1287,21 @@ mod tests {
         assert!(!under_target("sub/target"));
     }
 
-    /// The claim: a name is refused by its form alone when it begins with the installer's
-    /// namespace, when a reference cannot spell it, or when the tool reserves it; the namespace
-    /// without its hyphen, a name of a kind and an ordinary name pass. Mutations checked in
-    /// `check_name`: each of its three tests negated, `is_reserved_anchor` asked for `"plans"` in
-    /// place of the name, and the prefix test narrowed to a name longer than the prefix; each
-    /// caught.
+    /// Anchor syntax and reserved words constrain project names. Mutation
+    /// checks negated the syntax and reservation checks.
     #[test]
     fn a_name_is_refused_by_its_form() {
-        for name in ["knowledge-architect", "design", "my-project", "a.b_c"] {
-            assert_eq!(check_name(name), Ok(()), "{name}");
-        }
         for name in [
+            "knowledge-architect",
             "knowledge-architect-",
             "knowledge-architect-x",
-            "*",
-            "Bad Name",
-            "a/b",
-            "",
-            "plans",
-            "elsewhere",
+            "design",
+            "my-project",
+            "a.b_c",
         ] {
+            assert_eq!(check_name(name), Ok(()), "{name}");
+        }
+        for name in ["*", "Bad Name", "a/b", "", "plans", "elsewhere"] {
             assert!(check_name(name).is_err(), "{name}");
         }
     }
