@@ -216,7 +216,7 @@ hand-written and carries the reasons beside its rows, and the
 is a map of values, as its source under the cargo registry shows. Printing the line for the user to
 add was the rival: the command could then not finish in one run.
 
-### `init --rust` writes the setup skill's maintenance crate, workspace and aliases `##rust-scaffold`
+### `init --rust` writes a pinned maintenance crate, workspace and aliases `##rust-scaffold`
 
 `--rust` refuses a `Cargo.toml` at or above PATH, above PATH a departure argued here under
 `design@create@init-follows-cargo-init`, since adding the maintenance crate to an
@@ -224,8 +224,7 @@ existing workspace or package is a design of its own, as `cargo init` refuses an
 exit 101 in cargo 1.98.0, and cargo reads a `Cargo.toml` above PATH as
 an enclosing workspace, which a `members` glob covering PATH would break with two workspace roots.
 It refuses as well any of the files it writes that already exists: kept, an older cargo
-configuration would leave the declared `cargo klarch` undefined. Otherwise it writes the snippets of
-`design@agent-skills@rust-templates-one-home`: a virtual workspace, `xtask/` pinned to this version,
+configuration would leave the declared `cargo klarch` undefined. Otherwise it writes a virtual workspace, `xtask/` pinned to this version,
 and the cargo aliases with the project's checkout variable; it lists `xtask` as a Component and
 declares `cargo klarch` as the command unless `--command` gives one. It makes `.gitignore` ignore
 `/target`, keeping every line of an existing one and appending under `# Added by klarch`, as
@@ -233,22 +232,27 @@ declares `cargo klarch` as the command unless `--command` gives one. It makes `.
 `# Added by cargo`, measured with cargo 1.98.0 over a `.gitignore` holding `mine`; or it leaves the file as it is where `target/` is already ignored. In a
 repository git decides whether the repository's `.gitignore` files cover `target/`, a negation or a
 leading space included, as `design@create@init-command` asks it of the local instruction file;
-outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This is the
-shape of `design@agent-skills@xtask-pins-checker`, and it gives a new project the gates of the list
+outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This gives a new project the gates of the list
 `design@gates@recommended-gate-list` recommends, a gate being a tool whose generic part
 `goal@generic-tools-and-procedures-are-shipped` has shipped so that it serves each target project that carries out its activity.
+
+Keep the templates in `path@create@src/scaffold/` with the writer. Both
+CLI and MCP use the same pinned binary. Dispatch the server before ordinary
+project discovery so it owns its connection and reserves stdout. Compile
+the exact maintenance source as an example and exercise the generated
+aliases against the workspace crates to catch integration errors while
+the corresponding versions are still unpublished.
 
 **Relies on:**
 
 - `design@create@init-follows-cargo-init`
-- `design@agent-skills@xtask-pins-checker`
-- `design@agent-skills@rust-templates-one-home`
+- `design@create@init-command`
 
 ### `init --rust` writes no CI workflow `##init-writes-no-ci-workflow`
 
-The setup skill's block for a CI workflow is the one snippet of
-`design@agent-skills@rust-templates-one-home` that `init --rust` does not write: a workflow file
-assumes a host, and the setup skill's block stays the route to one.
+A workflow assumes a host. Keep a tested example at
+`path@create@src/scaffold/ci.yml` for projects using that host. Projects
+choose whether to run CI and how to integrate it.
 
 ### `init` takes no contribution from an extension `##init-has-no-extension-hook`
 

@@ -1,8 +1,6 @@
-//! Every Rust snippet the setup skill ships is compiled, per the doc comment of
-//! `path@agent-skills@build.rs`: the build fails on a snippet no placeholder names, and this test
-//! fails on a Rust one no example of this crate includes, so the shipped text is the compiled
-//! text. The other snippets are checked by `path@testing@tests/scaffold.rs`, which builds a project
-//! `klarch init --rust` wrote from them, and checks the CI workflow's gates command.
+//! Every Rust scaffold template is compiled as a maintenance example.
+//! The end-to-end check of the generated project lives in
+//! `path@testing@tests/scaffold.rs`.
 
 use std::path::Path;
 
@@ -12,7 +10,7 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 #[test]
 fn every_rust_snippet_is_included_by_an_example() {
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let snippets = crate_dir.join("../../crates/agent-skills/snippets");
+    let snippets = crate_dir.join("../../crates/create/src/scaffold");
     let examples = crate_dir.join("examples");
     let mut included = String::new();
     for entry in std::fs::read_dir(&examples).expect("examples/ is readable") {
@@ -26,7 +24,7 @@ fn every_rust_snippet_is_included_by_an_example() {
         if !name.ends_with(".rs") {
             continue;
         }
-        let line = format!("include!(\"../../../crates/agent-skills/snippets/{name}\");");
+        let line = format!("include!(\"../../../crates/create/src/scaffold/{name}\");");
         if !included.lines().any(|l| l.trim() == line) {
             missing.push(name.to_owned());
         }

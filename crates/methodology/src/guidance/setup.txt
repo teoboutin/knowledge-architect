@@ -1,11 +1,8 @@
-## During migration
-Check the pinned binary and project instructions before applying this target layout. Until activation supports the new layout, retain the installed entry files and use the existing setup procedure.
-
 ## Adopt with the owner
 
 Work at the principal Git checkout root for adoption. Verify Git 2.40 or newer, Rust and Cargo. Propose components, changes to builds and existing files, and uncertain document destinations before committing to them. Only the owner states goals. An unattended trial may propose choices but leaves goals and the consumer interface pending. Verify each prerequisite again on a pin move.
 
-Start a new project with the chosen klarch version's init. Use --rust only without Cargo.toml. Adapt an existing workspace by hand, adding a workspace for a single package. Preview migration before applying it. Preserve user prose, unrelated harness files and local edits. Refuse ambiguous ownership, altered managed files and paths escaping the checkout. Investigate before removal and take irreversible choices to the owner.
+Start a new project with the chosen klarch version's init. Use --rust only without Cargo.toml. Adapt an existing workspace by hand, adding a workspace for a single package. For an installed project use the pinned command with setup --migrate to preview and add --apply to write. For the entry and ignore rules alone use setup without --migrate. Run from an exclusive checkout. Inspect the proposed paths, the diff and the recovery directory under ignored state. Stage the reviewed moves before checking. Check for obsolete files from other releases and convert project customizations to tracked additions. Reconcile old shared citations by purpose and check the result. Verify the principal checkout separately for machine information. Preserve user prose, unrelated harness files and local edits. Refuse ambiguous ownership, altered managed files and paths escaping the checkout. Investigate before removal and take irreversible choices to the owner.
 
 ## Pin one executable
 
@@ -17,7 +14,7 @@ Prevent stale builds across checkouts. Set a project-specific CHECKOUT variable 
 
 ## Activate and verify discovery
 
-Ignore /target/, /.knowledge-architect/worktrees/, /.knowledge-architect/state/ and /.knowledge-architect/local.md in root .gitignore. Keep tracked methodology visible. Maintain a short managed introduction in root AGENTS.md naming the pinned command, when the workflow is mandatory and examples such as orient, guidance before changing work and inspect to recover it. Preserve project prose. Verify each enabled harness actually receives the introduction in a fresh session. Test command discovery and direct use from a linked checkout too. If using MCP, start cargo klarch mcp in the intended checkout. Keep direct CLI access. Run verdict commands directly, preserving their exit status. In Claude Bash settings merge SHELLOPTS=pipefail with existing values to surface pipeline failures. Inspect saved Work after disconnect before repeating a call.
+Ignore /target/, /.knowledge-architect/worktrees/, /.knowledge-architect/state/ and /.knowledge-architect/local.md in root .gitignore. Keep tracked methodology visible. Maintain a short managed introduction in root AGENTS.md naming the pinned command, when the workflow is mandatory and examples such as orient, guidance before changing work and inspect to recover it. Preserve project prose. Verify each enabled harness actually receives the introduction in a fresh session. Check for a competing CLAUDE.md or CLAUDE.local.md and import AGENTS.md where needed. Check for Codex AGENTS.override.md and the project instruction byte budget. Test command discovery and direct use from a linked checkout too. If using MCP, start cargo klarch mcp in the intended checkout. Keep direct CLI access. Run verdict commands directly, preserving their exit status. In Claude Bash settings merge SHELLOPTS=pipefail with existing values to surface pipeline failures. Inspect saved Work after disconnect before repeating a call.
 
 ## Build the record
 

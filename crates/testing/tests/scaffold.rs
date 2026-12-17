@@ -1,5 +1,5 @@
-//! The snippets of the setup skill that are not Rust, checked by what `klarch init --rust` writes
-//! from them, per `design@agent-skills@rust-templates-one-home`: the workspace, the maintenance crate's
+//! The scaffold templates that are not Rust, checked by what `klarch init --rust` writes
+//! from them, per `design@create@rust-scaffold`: the workspace, the maintenance crate's
 //! manifest and the cargo configuration must build and run the checker, and the CI workflow's
 //! gates command must parse as the gates library declares its flags.
 
@@ -38,14 +38,15 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
 
 /// A project written by `init --rust` builds against this workspace's crates, and its
 /// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
-/// snippets do not follow fails it, per `design@agent-skills@rust-templates-one-home`. Once the
+/// snippets do not follow fails it, per `design@create@rust-scaffold`. Once the
 /// project's pin names another version, its `cargo klarch history` exits 2, while in a repository
 /// of its own nested in the project, and in one outside every project, it runs. Mutations checked,
-/// in `path@agent-skills@snippets/xtask-main.rs`: the guard
+/// in `path@create@src/scaffold/xtask-main.rs`: the guard
 /// `if cli::history_without_manifest(&found) =>` made `if true =>`, which hands `history` to
 /// `cli::history` before the refusals; made `if false =>`, which refuses it in the nested
 /// repository; and made `if cli::history_without_manifest(&found) && found.is_ok() =>`, which
-/// refuses it outside every project alone; each caught.
+/// refuses it outside every project alone; each caught. The MCP server
+/// starts and accepts EOF. Mutation checked by omitting the MCP dispatch arm.
 // It runs in the default suite while it takes at most 60 seconds on the owner's workstation, a
 // threshold the owner accepted; past it, it is marked ignored and where it runs goes to the owner.
 #[test]
@@ -123,6 +124,13 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         check.status.success() && out.contains("PASSED: no findings"),
         "{out}{}",
         String::from_utf8_lossy(&check.stderr)
+    );
+    let server = cargo(&root, &["klarch", "mcp"]);
+    assert!(
+        server.status.success() && server.stdout.is_empty(),
+        "{}{}",
+        String::from_utf8_lossy(&server.stdout),
+        String::from_utf8_lossy(&server.stderr)
     );
     // The snippet hands `history` to `cli::history` only where no manifest is found: in a project
     // whose manifest pins another version, it meets the version refusal (C9 of the history
@@ -217,7 +225,7 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
         #[command(flatten)]
         args: GatesArgs,
     }
-    let ci = include_str!("../../../crates/agent-skills/snippets/ci.yml");
+    let ci = include_str!("../../../crates/create/src/scaffold/ci.yml");
     // A step's command, never a comment that mentions it.
     let lines: Vec<&str> = ci
         .lines()
@@ -244,7 +252,7 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
 /// command.
 #[test]
 fn the_ci_workflow_a_project_is_shown_runs_on_every_pull_request_on_linux() {
-    let ci = include_str!("../../../crates/agent-skills/snippets/ci.yml");
+    let ci = include_str!("../../../crates/create/src/scaffold/ci.yml");
     let expected = "\
 name: ci
 on:
