@@ -65,3 +65,41 @@ examples.
 Rewrite `design@agent-skills@audit-axis-runs-a-workflow` and
 `design@agent-skills@workflow-axis-corpus` for operations and authored inputs. Preserve
 each independent pass and compare the reported coverage with the actual selection.
+
+## Implementation evidence
+
+Could a review or workflow audit certify the wrong work after interruption?
+Compared the installed review and project-audit procedures with the
+assignment planner, Work receipts, checkout registry and transcript
+reader. Frozen scope includes the revision, evidence, assignments and
+prerequisites. A reservation can exist before a process receipt. On
+retry look up all leases by operation name. A disposable repository
+with two takes for the same operation exposed both identities and
+kept an unexpected file. Investigation belongs to the main session.
+No age or missing receipt establishes disposal authority.
+
+In this project the command preview for the independent verification implementation
+change selected consistency, decision record and two requested adversarial
+boundaries. Standalone previews selected four assignments for tripwires,
+71 for design records and 51 for workflow with a declared local exclusion.
+Before the exclusion, the workflow preview stopped at the local instruction
+file. These observations test selection and cost visibility. No paid audit
+or quality evaluation took place.
+
+Scripted checks cover interrupted allocation, isolated readers, missing
+or changed transcript evidence, identical partial reports, stale scope,
+replayed and superseded dispositions, application checks on removals,
+an unchanged audit and CLI to MCP continuation. Mutations caught exposing
+a patch to a cold reader, accepting a gap, ignoring a removed watch,
+reusing a ruling, checking only task text after edits, reapplying a
+decision and dispatching from preview. The Work record and pool listing
+carry the recovery evidence across sessions. A captured transcript
+ends at a recorded line. Later messages need separate examination.
+
+The active suite still holds the full standards and outcome procedures.
+The workflow port must check these against
+the new briefs, particularly per-cause audit repairs, coverage of local
+additions, owner outcomes, reporting, rechecks and review after a repair.
+A structurally valid report alone establishes none of these. Keep the
+old suite available until that comparison. Adoption still owes setup
+of the state directory and replacement of installed text.
