@@ -33,7 +33,7 @@ searcher receives `coverage`, `verdicts` and `report`, plus `repair` on
 
 ## Project additions
 
-The caller supplies the tracked `.knowledge-architect/methodology.toml`
+The caller supplies the tracked `path@knowledge-architect@.knowledge-architect/methodology.toml`
 to `Project::parse` from `path@methodology@src/project.rs`. Use the default
 project only when this source is absent. Treat a read or validation failure
 as a blocked request. This interface is internal until adoption and cutover.

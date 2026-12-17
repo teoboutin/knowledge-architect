@@ -13,7 +13,7 @@ commit, gate and dispatch happens in that feature worktree; and the session leav
 `design@agent-skills@feature-exit-in-plain-git` says. The main checkout kept on the main branch is
 an ask of the setup skill's list, `skill@knowledge-architect-setup@asks-of-a-project`, per
 `principle@ask-by-reliance`, since the verb's default commit and the exit rely on it and no mode
-serves its absence. The same list requires the anchored `/.knowledge-architect/worktrees/`
+serves its absence. The same list requires the anchored /.knowledge-architect/worktrees/
 rule in the root `.gitignore`. A project adopting the workflow needs that rule before its
 first feature branch because the pool checks the main checkout before allocation, per
 `design@worktree-pool@pool-location`. A rule committed only on the new branch would come too late.

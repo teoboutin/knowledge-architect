@@ -6,7 +6,7 @@ by identity. Never infer identity from a branch alone.
 
 ## Local files
 
-The principal checkout must ignore `/.knowledge-architect/state/` with that
+The principal checkout must ignore /.knowledge-architect/state/ with that
 exact line in its root `.gitignore`. Each project in the clone has its own
 identity in `work.sqlite`. Immutable artifacts live in `artifacts/` by SHA-256.
 Keep both together. The files are local, unencrypted and absent from a new clone.

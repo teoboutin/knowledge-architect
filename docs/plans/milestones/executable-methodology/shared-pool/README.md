@@ -7,7 +7,7 @@ Read `milestone@plans@executable-methodology` first. Follow its “How the work 
 1. Separate path resolution in `path@worktree-pool@src/pool.rs` from lease parsing and agent
    argument validation. Keep one path policy. Test the existing locations through this
    seam before switching. Put principal-worktree discovery behind the Git library.
-2. Require the anchored ignore rule for `/.knowledge-architect/worktrees/` before creating
+2. Require the anchored ignore rule for /.knowledge-architect/worktrees/ before creating
    working files there. Have `write_ignore_rules` in `path@create@src/command.rs` supply it.
    Update this repository, setup, the project check and the mock projects in the activation
    commit. Where a caller has no project manifest, check the destination before allocation.
@@ -119,7 +119,7 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 
 | Purpose | Root for new files |
 | --- | --- |
-| Feature branches | Principal checkout under `.knowledge-architect/worktrees/features/` |
+| Feature branches | Principal checkout under `path@knowledge-architect@.knowledge-architect/worktrees/features/` |
 | Detached slots | Same worktrees directory under `slots/` |
 | Per-agent scratch | Same worktrees directory under `scratch/` |
 | Lease and take metadata | Git common directory under `klarch/` |

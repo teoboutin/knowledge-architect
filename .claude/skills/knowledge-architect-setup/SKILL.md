@@ -91,7 +91,7 @@ where one is not followed.
   that branch has landed. The sessions after it follow `primer@feature-worktrees`.
 - Sessions start at the main checkout's root so the feature worktree stays inside the
   session's working directory, as `primer@feature-worktrees` requires.
-- The root `.gitignore` holds the line `/.knowledge-architect/worktrees/`. Feature worktrees,
+- The root `.gitignore` holds the line /.knowledge-architect/worktrees/. Feature worktrees,
   review slots and scratch directories share that directory in the main checkout. Without
   the rule, the commands refuse to create them.
 - Its root design home holds a head recording its consumer interface, the one its goals give by

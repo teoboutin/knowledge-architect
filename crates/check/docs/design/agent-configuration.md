@@ -47,7 +47,7 @@ fixes and direct the main session to `design@create@setup-ownership`.
 ### Every project declares and ignores the pool directory `##worktree-pool-ignored`
 
 The last phase reports a finding on the project's `.gitignore` unless that regular file
-contains the exact line `/.knowledge-architect/worktrees/` and Git confirms that the
+contains the exact line /.knowledge-architect/worktrees/ and Git confirms that the
 repository's ignore files cover the directory. This holds even with `harness = []`.
 A project can run `worktree` without installing any harness files. The pool keeps
 checkouts of the project and scratch files below the principal checkout, per

@@ -605,7 +605,7 @@ its subject, a commit of another project or a description in words, is outside t
 %% `design@agent-skills@feature-exit-in-plain-git`.
 **Every session that changes the project carries its branch in a feature worktree of its own**: a
 linked worktree on a new branch under the main checkout's ignored
-`.knowledge-architect/worktrees/features/`. Each session has its own working tree, index and HEAD.
+.knowledge-architect/worktrees/features/. Each session has its own working tree, index and HEAD.
 
 1. **The main checkout holds the main branch, with no uncommitted change, and moves by
    fast-forward alone.** A feature worktree starts from its HEAD, and the exit below moves it.

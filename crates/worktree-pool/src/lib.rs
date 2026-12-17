@@ -8,7 +8,7 @@
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! The principal checkout ignores `/.knowledge-architect/worktrees/`. Its
+//! The principal checkout ignores /.knowledge-architect/worktrees/. Its
 //! `slots/<n>`, `features/<name>` and `scratch/<take id>/<agent>` hold new working
 //! files. Each scratch directory starts its own Cargo workspace. Git's common
 //! directory holds the records and reservations under `klarch/`, alongside
@@ -39,7 +39,7 @@
 //! `knowledge-architect-git`, under the per-user ignore file pinned away, and refuses to run while
 //! `GIT_INDEX_FILE` is set.
 //!
-//! Allocation requires the literal `/.knowledge-architect/worktrees/` rule in the
+//! Allocation requires the literal /.knowledge-architect/worktrees/ rule in the
 //! principal checkout and effective coverage. The project or the clone also ignores
 //! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build, and so does
 //! [`feature`], since `git worktree remove` would refuse a feature worktree holding its build.
