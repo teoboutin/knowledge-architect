@@ -18,7 +18,9 @@ fn same_pages() {
     let mut client = Client::open(klarch(), &repo.dir);
     let list = client.request("tools/list", json!({}));
     let tools = list["result"]["tools"].as_array().unwrap();
-    for name in ["orient", "guidance", "inspect", "ground", "resume"] {
+    for name in [
+        "orient", "guidance", "inspect", "ground", "resume", "review", "audit", "resolve",
+    ] {
         assert!(
             tools
                 .iter()
@@ -28,6 +30,17 @@ fn same_pages() {
     }
     for (args, params) in [
         (&["orient", "--json"][..], json!({})),
+        (
+            &[
+                "guidance",
+                "--activity",
+                "bounded",
+                "--observed",
+                "input-changed",
+                "--json",
+            ][..],
+            json!({"activity":"bounded","observed":["input-changed"]}),
+        ),
         (
             &["guidance", "--purpose", "design", "--json"][..],
             json!({"purpose":"design"}),
@@ -56,6 +69,12 @@ fn same_pages() {
         ("orient", json!({"unknown":true})),
         ("orient", json!({"cursor":null})),
         ("guidance", json!({"purpose":"other"})),
+        ("guidance", json!({"activity":"ground"})),
+        ("guidance", json!({"activity":"bounded","purpose":"design"})),
+        (
+            "guidance",
+            json!({"activity":"design","observed":["unknown"]}),
+        ),
         (
             "inspect",
             json!({"id":"x","subject":"one-two","source":"bad"}),

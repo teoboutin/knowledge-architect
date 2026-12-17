@@ -24,7 +24,7 @@ pub(super) fn tools() -> Value {
         tool("audit","Audit an existing corpus. Provide a JSON scope file. Preview before launching paid workers.",pass,&["scope"]),
         tool("resolve","Record an independently grounded disposition. Give zero-based concern indices, respondent and evidence file.",json!({"id":text,"concerns":{"type":"array","minItems":1,"items":{"type":"integer","minimum":0}},"disposition":{"type":"string","enum":["resolved","retired","reopened"]},"reason":text,"evidence":text,"respondent":text}),&["id","concerns","disposition","reason","evidence","respondent"]),
         tool("orient","Discover the project and saved Work before choosing a task.",json!({"cursor":text}),&[]),
-        tool("guidance","Read project grounding instructions for a purpose without creating Work.",json!({"purpose":purpose,"cursor":text}),&["purpose"]),
+        tool("guidance","Read instructions for one activity or one grounding purpose without creating Work.",json!({"activity":{"type":"string","enum":knowledge_architect_methodology::Activity::MAIN},"purpose":purpose,"cursor":text,"observed":list,"topics":list}),&[]),
         tool("inspect","Read Work, optionally selecting a subject or reachable source digest. Follow next via cursor.",json!({"id":text,"cursor":text,"subject":text,"source":text}),&["id"]),
         tool("ground","Start a new search with paid independent workers. Give original discussion file paths in work. Continue via inspect and resume.",json!({
             "purpose":purpose,"work":{"type":"array","items":text,"minItems":1},"seeds":list,"pull_ins":list,"planned":list,"components":list,"subjects":list,

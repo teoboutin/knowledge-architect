@@ -54,7 +54,7 @@ pub struct InspectArgs {
     pub cursor: Option<String>,
 }
 
-/// Request main-session grounding guidance without starting Work.
+/// Request main-session activity or grounding guidance without starting Work.
 #[derive(Args, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GuidanceArgs {
@@ -64,7 +64,18 @@ pub struct GuidanceArgs {
     pub json: bool,
     /// Purpose of the proposed search.
     #[arg(long,value_parser=["design","audit","intake"])]
-    pub purpose: String,
+    pub purpose: Option<String>,
+    /// Activity to guide. Use orient for the available names.
+    #[arg(long, conflicts_with = "purpose", required_unless_present = "purpose")]
+    pub activity: Option<String>,
+    /// Include applicable conditional guidance. Repeat for multiple observations.
+    #[arg(long = "observed")]
+    #[serde(default)]
+    pub observed: Vec<String>,
+    /// Include an inactive project topic by its project/name.
+    #[arg(long = "topic")]
+    #[serde(default)]
+    pub topics: Vec<String>,
     /// Continue the same guidance.
     #[arg(long,value_parser=parse_cursor)]
     pub cursor: Option<String>,
@@ -80,14 +91,42 @@ fn purpose(value: &str) -> Result<Purpose, String> {
 }
 
 impl GuidanceArgs {
+    fn request(&self) -> Result<GuidanceRequest, String> {
+        let (activity, purpose) = match (&self.activity, &self.purpose) {
+            (Some(name), None) => {
+                let a: Activity = serde_json::from_value(serde_json::Value::String(name.clone()))
+                    .map_err(|e| e.to_string())?;
+                if !Activity::MAIN.contains(&a) {
+                    return Err("use purpose for grounding".into());
+                }
+                (a, None)
+            }
+            (None, Some(name)) => (Activity::Ground, Some(purpose(name)?)),
+            _ => return Err("choose an activity or a grounding purpose".into()),
+        };
+        let observed =
+            serde_json::from_value(serde_json::json!(self.observed)).map_err(|e| e.to_string())?;
+        Ok(GuidanceRequest {
+            activity,
+            role: Role::Main,
+            purpose,
+            observed,
+            topics: self.topics.iter().cloned().collect(),
+            revision: String::new(),
+            budget: Default::default(),
+        })
+    }
     pub(super) fn validate(&self) -> Result<(), String> {
-        purpose(&self.purpose)?;
+        self.request()?;
         self.cursor.as_deref().map(cursor).transpose().map(drop)
     }
 
     pub(super) fn run(self, root: &Path) -> Result<Page, String> {
-        let setup = Setup::load(root, purpose(&self.purpose)?)?;
-        render(setup.guidance, self.cursor.as_deref())
+        let mut req = self.request()?;
+        req.revision = git::commit_of(root, "HEAD").map_err(|e| e.to_string())?;
+        let source = additions(root)?;
+        let answer = req.assemble(&project(source.as_deref())?)?;
+        render(answer.document, self.cursor.as_deref())
     }
 }
 
@@ -236,6 +275,7 @@ impl OrientArgs {
         let mut doc = engine::candidates(&works)?;
         doc.units
             .insert(0, format!("Project checkout {}", root.display()));
+        doc.units.insert(0,format!("Start with guidance --activity session. Ask for the activity at hand using one of {}. For search guidance use --purpose design, audit or intake. Preview review or audit with --scope FILE --preview before dispatch. Resolve concerns with evidence. Read every page of the returned instructions.",json(&Activity::MAIN)?));
         doc.units.insert(0,"Use ground for a new search with the original work. It launches enabled workers. Choose --worker and --seed-worker with ground. Inspect a Work id before resuming it. Use inspect --source with a question's digest to read it. Give the main session's reasoned ruling through resume. Escalate irreversible decisions to the owner.".into());
         render(doc, self.cursor.as_deref())
     }
@@ -515,7 +555,7 @@ fn view(
         let request = GuidanceRequest {
             activity: Activity::Ground,
             role: Role::Main,
-            purpose: saved.args.validate()?,
+            purpose: Some(saved.args.validate()?),
             revision: doc.revision.clone(),
             observed,
             topics: Default::default(),
@@ -528,7 +568,6 @@ fn view(
 }
 
 struct Setup {
-    guidance: Document,
     source: Option<String>,
     project: Project,
     purpose: Purpose,
@@ -544,7 +583,7 @@ impl Setup {
         let guidance = GuidanceRequest {
             activity: Activity::Ground,
             role: Role::Main,
-            purpose,
+            purpose: Some(purpose),
             revision: commit.clone(),
             observed: Default::default(),
             topics: Default::default(),
@@ -557,7 +596,6 @@ impl Setup {
             purpose,
             commit,
             revision: guidance.document.revision.clone(),
-            guidance: guidance.document,
         })
     }
 

@@ -1,0 +1,132 @@
+# Adoption, configuration and components inventory
+
+Baseline the independent verification checkpoint. Paths below relative to
+crates/agent-skills unless otherwise marked. Skill sections in content/skills/NAME/SKILL.md.
+Bare design ids refer to docs/design/FILE.md under the indicated heading. This records
+desired post-cutover guidance. Slice 13 still owns migration behaviour.
+
+## setup and project-configuration
+
+- asks-of-a-project, finish-setup and setup-gates carry asks-stated-in-installed-text,
+  maintenance-crate-ask, hand-mutation-ask, one-gates-command-ask, gates-convention,
+  installed-text-requires-no-ci-and-no-pull-request. Preserve prerequisites and one
+  nonzero verdict. Verify each ask outside check on adoption and upgrade and verify
+  principal checkout after landing. Offer CI and local automation with owner agreement.
+  Preserve staged-check-before-each-commit, staged-forms-for-a-partial-commit and
+  branch-commits-judged-at-tip across setup and development. Partial staging must judge the
+  actual index. A branch changing a rule late risks invalidating earlier commits.
+- pin-the-checker, declare-the-command, moving-the-pin and rust-project preserve exact-pin,
+  pinned-binary-runs-inside-the-project, xtask-pins-checker and release-maintenance-build.
+  Pin all three packages and manifest, use one local command with extension registration
+  for both transports, refuse mismatches. Keep fixture and checkout exceptions in CLI docs,
+  including copied fixtures using CHECKER_VERSION. Retain shipped-dev-profile,
+  workspace-opt-level-measured and workspace-opt-recheck. Different costs for cold CI and
+  incremental edits require actual comparisons and owner ranking on disagreement.
+- components-and-locations and component-documents retain configurable homes, walk and
+  owner goals, consumer scope and root-only records. existing-documentation preserves
+  adopting-existing-docs. One inventory issue prevents silent rewrites. Owner rules on
+  missing destinations, uncertain intent and changes to existing files. Leave old documents
+  in place pending planned move. End move with design-record audit. Preserve pin migration
+  triggers, empty inventory evidence, owner scheduling and separate whole goal review.
+- root-claude-md and harness-shell become managed AGENTS.md discovery and optional harness
+  integration. Retain harness-shell-fails-on-a-pipe purpose via direct calls and preserve
+  established Claude Bash protection pending migration. A failing grep or truncated producer
+  can also fail pipelines. Retire prefix, mandatory primer import and scoped file scaffolds.
+  Worker selection belongs to manifest. History access remains independent.
+
+## agent-configuration and project-configuration
+
+- admission-standard applies to writers and judges. Merge fragments admission-need-test,
+  admission-evidence, expectation-sets, admission-repair-shape, admission-record-check and
+  skill-self-sufficient. Preserve act test, rival, evidence, growth reporting, context costs
+  and rule at point of use. Replace blanket real-use restriction by slice 12 evidence classes.
+  Keep expectations with relevant activities. Owner participation for setup, discoverable
+  intent, explicit fork decisions and contestable summaries for design. Recover interrupted
+  decisions via Work and session evidence. Never assume a stopped session left complete
+  evidence. Short-session review assumption needs transcript coverage across resumptions.
+- where-text-goes, shaping-a-skill and project-knowledge-rows preserve knowledge-table-home,
+  rule-home-at-its-act, context-cost-of-agent-text, one-home-for-head-rules, restatement-size-test,
+  project-text-restates-no-installed-instruction and scoped-claude-restates-no-information.
+  Move shared text to typed guidance and reusable fragments. Keep project-only routing and
+  no duplicate rule. Reconsider one-sentence limits per need and cost. Move scoped knowledge
+  into code, contracts and records. Missing knowledge homes still require owner choice.
+- local-file-machine-facts, local-file-place-in-installed-text, committed-text-names-the-local-file,
+  local-file-one-per-main-checkout survive as explicit reads of ignored principal local.md,
+  scratch diff for private edits and no contents in public evidence. Replace automatic loading,
+  copies and implicit location. The current workflow audit still discovers CLAUDE.local.md.
+- Distribute primer-limit, checker-model-in-primer, rarer-checker-rules-by-findings,
+  verification-in-primer, code-change-reads-its-record and goals-bind across short discovery,
+  orientation, diagnostics, grounding and development. No wholesale import. Keep principles
+  and goals effective on bounded work. Route questions-go-to-their-authority,
+  answer-keeps-its-authority, owner-word-holds-as-far-as-its-premise, met-outside-the-task-outcomes,
+  decisions-reported-to-the-owner and a-goal-reading-is-reported to common main guidance.
+  Scope consent to the question actually answered, recheck changed premises, record outside
+  work and distinguish agent conclusions from owner rulings.
+- installed-files-never-edited, after-installing and reviewing-a-change. Replace no-routing-table,
+  overlay-by-separate-skills, project-name-prefix and installed-text-omits-the-prefix-collision
+  with tracked additive activity and role targets. Reserve the knowledge-architect prefix
+  without claiming whole directories. Preserve installed-skill-takes-precedence through
+  configured-workflow in crates/methodology/docs/design.md. Detect conflicting additions,
+  escalate binding constraints, compare rendered delivery after changes and review after
+  activation. Retire stale native role registration instructions with native installation.
+
+## component-creation and components
+
+- component-criteria and split-signals preserve component-criteria-are-guidelines,
+  component-cut-grounds, component-head-reasons-over-each-criterion and component-split-signals.
+  Domain decisions, isolated use or enforced dependency boundary can justify the cost. Another
+  change alone cannot. Reason over each signal and alternatives, ask at genuine forks.
+- component-crates and component-shapes preserve component-crate-mapping,
+  split-cost-by-publication, shared-test-component, top-level-binary-crate and
+  command-parsed-nearest-the-binaries. Include extension test support, typed API boundary
+  and avoiding dev cycles. Pure and output responsibilities alone do not decide crate splits.
+- component-naming and creation-procedure preserve dependency-decision-home,
+  shared-code-decisions-go-to-the-lowest-enclosing-component,
+  no-installed-rule-on-when-an-intermediate-component-exists, enclosing-design-read-at-grounding
+  and principles-read-at-grounding. Use ownership and common ancestry without prescribing
+  intermediate creation. Move records and repoint even unchecked references. Replace
+  component-skill-delivery with guidance reached at setup, design and plan split decisions.
+
+## shipped-set and snippets
+
+- Retire content-mirrors-the-install-layout, saved-workflow-name-is-its-file-stem and the old
+  identities in installed-text-is-the-crate-s-consumer-interface. Expose supported CLI/MCP
+  targets and schemas. Keep internal keys private. Preserve one-skill-per-activity and
+  naming-rule as meaningful activity boundaries and names. Preserve no-external-handoff and
+  shipped-text-cites-no-entry by self-contained instructions independent of upstream records.
+- Carry one-shipped-text-from-any-checkout, shared-text-fragment, host-lists-are-the-session-s,
+  one-placeholder-reader-per-kind, shipped-text-line-comments and content-is-in-the-walk
+  into normalized assembly, tested selection per host and validation of authored sources.
+  Report host changes as agent decisions. Stable bytes matter to delivery cursors. Keep
+  comments out of delivery. Confirm what the checker walks for TOML fragments and comments.
+- rust-templates-one-home. Preserve a single tested template source shared by init --rust and
+  setup examples. snippets/workspace-cargo.toml supplies workspace and dependency opt-level,
+  snippets/xtask-cargo.toml exact package pins and safety lint, snippets/cargo-config.toml
+  release aliases and checkout binding, snippets/xtask-main.rs command plumbing including
+  gates, mutation, library inventory and pin guard. Current template lacks the explicit cli::Command::Mcp branch required before project discovery. Update and verify MCP dispatch and extension support.
+  snippets/ci.yml is optional, separate from init. Preserve head checkout, deep history,
+  least permissions, timeout, locked merge gates and failure logs. Reconcile CI fail-fast
+  with the all-gates local verdict. Keep examples accessible outside routine guidance.
+
+## Local additions and unresolved adoption work
+
+- No dedicated local setup, configuration or components extension. At repository root
+  .claude/skills/klarch-development adds grounding, gates, checkout mutation, tool gaps,
+  checker comments and published crate registration. Carry the last into component publication.
+  .claude/skills/klarch-release owns release branches, placeholders, ordered publication and
+  recovery. .claude/skills/klarch-retrospective-intake owns upstream resolution and received
+  files. Keep these out of generic consumer guidance. Cover wider intake triggers and existing
+  exceptions through explicit upstream responsibilities. A silent override would violate the
+  additive model. Check supplier instructions and root routing separately.
+- Slice 13 must settle actual preview/apply command syntax and first-run bootstrap, ownership
+  marker and update policy, startup discovery on each harness including any minimal pointer,
+  no-worker checkout behaviour and whether Claude settings are managed. Keep user-owned files
+  intact. Test reruns, local edits, ambiguous markers, escaping links and harness transitions.
+- Verify generated xtask and Cargo aliases end to end including a fresh clone, linked checkout,
+  extension registration and MCP. Confirm template availability for existing Cargo projects.
+  Test addition activation under actual activity/role names, example conditions, explicit
+  retrieval, continuation and changes at pin move. Keep invalid additions visible.
+- Inspect every scoped file, legacy local facts and checked reference before deletion. Test
+  historical decoding on each tree separately, refusing stale live references without retargeting
+  same-named survivors. Verify root discovery, tracked additions and selective ignores, local
+  private comparison and audit inputs with no machine-specific content escaping.

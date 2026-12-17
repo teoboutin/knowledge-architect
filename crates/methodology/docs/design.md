@@ -102,3 +102,52 @@ A closing reviewer cannot substitute for a missing initial pass.
 **Relies on:**
 
 - `design@agent-skills@transcript-review-last-before-merge`
+
+### Test an instruction by the act it changes `##instruction-admission`
+
+The executable methodology applies one admission test to every proposed
+change of behaviour, including an act required by a recorded decision.
+The record can settle why a check is needed. It cannot settle whether
+every reader needs another instruction. A release step requiring a
+version check received opposing readings on this distinction. Treating
+a recorded step as exempt would admit the same behavioural rule on
+one surface and challenge it on another.
+
+Name the act or essential fact lost without the text. Show how the
+failure arises, including what can go wrong by following the instruction
+itself. Compare with leaving it to judgement, changing the existing
+wording or automating a check. Count the cost each time the instruction
+is delivered. Keep a qualification only when a plausible reading or
+known mechanism would otherwise lead to a materially different act
+that ordinary judgement cannot reliably correct. For example, a module
+move can make a symbol reachable by more callers while preserving a
+passing build. Preserve reach as part of the move's contract. This
+same test applies to a destructive cleanup or a lost record. A separate
+exception for code changes would miss both. Listing every imaginable
+mishap defeats `goal@only-needed-instructions`.
+
+The staged check can stand on the defect it catches before commit.
+Common guidance and additive project instructions need a clear conflict
+rule so that a local addition cannot silently remove a duty. Neither
+needs an exemption. Keep the arguments that future changes could defeat.
+A one-off motivation or rewrite alone earns no permanent design entry.
+The installed comparison suite retains its earlier standards until cutover.
+
+### Match evidence to the claim `##evidence-scope`
+
+A harness probe can establish a mechanical fact about a particular
+version, such as a tool being listed. A direct observation of a basic
+action can establish that under the supplied instructions a worker did
+or omitted that action on this occasion. Keep the setup, event and
+limitations. A successful read says nothing about the quality of the
+judgement that follows. Neither observation estimates a success rate.
+
+Judge work quality from real use. A synthetic assignment graded by its
+finished result depends both on how well the assignment represents
+real work and on the grading judgement. Repetition alone cannot repair
+an unrepresentative task. This restriction leaves room for deterministic
+tests of assembly, delivery and state transitions with invented input.
+Reasoned arguments, primary external sources and direct observations
+can support a change without a prior incident. Separate the predicted
+consequence from an observed one. Retain the evidence on which a lasting
+decision depends.

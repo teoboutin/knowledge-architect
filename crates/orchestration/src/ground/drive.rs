@@ -287,7 +287,7 @@ impl Grounding<'_> {
             let request = GuidanceRequest {
                 activity: Activity::Ground,
                 role,
-                purpose: self.purpose,
+                purpose: Some(self.purpose),
                 revision: frozen.revision.clone(),
                 observed: if rejected > 0 {
                     [Condition::ReportRejected].into()

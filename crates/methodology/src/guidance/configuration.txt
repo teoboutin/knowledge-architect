@@ -1,0 +1,46 @@
+## During migration
+Check the pinned binary and project instructions before applying this target layout. Until activation supports the new layout, retain the installed entry files and use the existing setup procedure.
+
+## Choose where guidance belongs
+
+Keep universal discovery and project-wide routing in root AGENTS.md, preserving its managed introduction. Give each project-only kind of knowledge a home, audience and occasion for updating it. Refine common rules without restating them. If two homes fit, pick one and explain. If none fits, ask the owner before writing and add the resulting routing rule. Put traps by the code, contracts on APIs, standing choices in design and unresolved work in issues. Preserve unique scoped instructions during migration. Replace routing to old shared sections with activity names and preserve reasons locally.
+
+Deliver procedures at their point of use. Target the activity doing the work and the role applying the instruction. State observable triggers, handoffs, overlap order and limits. Include enough to perform each act without chasing internal section names. Keep optional detail out of every session's context. Apply the pinned workflow together with project additions. Outside instructions can fill gaps. Raise actual conflicts with binding constraints. Do not silently override requirements.
+
+## Author an addition
+
+Track .knowledge-architect/methodology.toml. For example
+
+```toml
+version = 1
+
+[fragments]
+register = "Compare titles against the project's convention list."
+
+[[addition]]
+id = "review-register"
+activity = "ground"
+role = "seed-reviewer"
+when = ["input-changed", "decision-pending"]
+text = """
+%% Maintainer note removed during assembly.
+{{fragment:register}}
+Report missing subjects.
+"""
+```
+
+Choose a supported activity and role pair. Omit when for every invocation of that role. Any listed condition activates the addition once. Additions follow common guidance in declaration order. Use project/review-register for explicit retrieval within its role. Never replace bundled text. Raise incompatible needs with the owner.
+
+Use unique names starting with a lowercase ASCII letter, then lowercase letters, digits or hyphens, at most 64 characters. Reserve the knowledge-architect prefix. Use whole lines for fragment references and column-one %% comments outside fences. Close fences in each source. Avoid missing or cyclic fragments. Keep nesting within 64 levels and combined expansion within 1 MiB. Check automatic and explicit delivery, inactive roles, duplicates and stale targets after every pin change. Inspect every page without piping or truncation. Block on invalid additions.
+
+## Decide whether to change instructions
+
+Apply the same test to writing, review, audit, retrospective proposals and intake. Name the act or necessary fact that would differ without each statement. Retain reasons that explain a mechanism or distinct failure. Remove duplicate statements read together and maintainer-only narration. Judge a rule by what it makes agents do, even inside a recorded step. Check claims against goals, decisions, rejected options and actual behaviour. Distinguish demonstrated contradictions or missing inputs from a case left to judgement.
+
+Show the failure prevented, failure introduced, recurring cost, nearest rival and deciding evidence. Use reasoned arguments, external knowledge, mechanical tests and direct observations within their limits. Harness probes show mechanisms. A specific observed action supports a narrow behavioural claim. Evaluate completed work quality only from real use. A prediction alone warrants investigation. A missed clear instruction alone earns no duplicate reminder.
+
+Prefer a mechanical solution for repeated deterministic work. Repair causes by consolidating homes, moving guidance to its act, joining related requirements or removing unnecessary constraints. Weigh other uses before narrowing. Fix dispatch only where the step needs it across task sizes. Count added and removed instructions by acts and moments. Report positive net growth to the owner and record it. An audit needs agreement before applying that growth. Review the delivered change against these standards once executable.
+
+## Keep machine facts private
+
+Read .knowledge-architect/local.md explicitly when machine details matter, from the principal checkout listed first by git worktree list. Absence is normal. Keep only needed machine facts a project commit cannot invalidate. Date expensive approximate measurements and give a reproduction command. Evidence deciding a design belongs in its record. Before editing save a private scratch copy for comparison. Repair in place or ask the owner. Never commit contents, put them in issues or inject them into additions. Review disclosure before providing any private material to a worker.

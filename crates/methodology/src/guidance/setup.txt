@@ -1,0 +1,42 @@
+## During migration
+Check the pinned binary and project instructions before applying this target layout. Until activation supports the new layout, retain the installed entry files and use the existing setup procedure.
+
+## Adopt with the owner
+
+Work at the principal Git checkout root for adoption. Verify Git 2.40 or newer, Rust and Cargo. Propose components, changes to builds and existing files, and uncertain document destinations before committing to them. Only the owner states goals. An unattended trial may propose choices but leaves goals and the consumer interface pending. Verify each prerequisite again on a pin move.
+
+Start a new project with the chosen klarch version's init. Use --rust only without Cargo.toml. Adapt an existing workspace by hand, adding a workspace for a single package. Preview migration before applying it. Preserve user prose, unrelated harness files and local edits. Refuse ambiguous ownership, altered managed files and paths escaping the checkout. Investigate before removal and take irreversible choices to the owner.
+
+## Pin one executable
+
+Use an unpublished xtask workspace member with clap derive and exact matching =version pins for knowledge-architect, knowledge-architect-gates and knowledge-architect-mutate. Commit Cargo.lock. In knowledge-architect.toml set [project] name, checker-version to the same exact version, command to "cargo klarch" and components to relative directories. Under [agents] select harness from claude and codex as an array. Omission defaults to Claude. An empty array enables no workers. Verify a selected worker can run before relying on independent work.
+
+In .cargo/config.toml use release aliases x = "run -q --release -p xtask --" and klarch = "run -q --release -p xtask -- klarch" under [alias]. Expose gates, both mutation modes through cargo x mutate and the pinned commands. Preserve init and manifest-free history handling, version and checkout checks and extension registration. Serve MCP before project discovery, reserving stdout for protocol messages. Point the gates checker at the same package and command prefix. Pin any extension testing support to that version too.
+
+Prevent stale builds across checkouts. Set a project-specific CHECKOUT variable under [env] to { value = ".", relative = true, force = true }. Read it with option_env! in each library root and each target without a package library. Emit cargo:rerun-if-env-changed for it from every build script. Start Cargo inside the checkout it builds.
+
+## Activate and verify discovery
+
+Ignore /target/, /.knowledge-architect/worktrees/, /.knowledge-architect/state/ and /.knowledge-architect/local.md in root .gitignore. Keep tracked methodology visible. Maintain a short managed introduction in root AGENTS.md naming the pinned command, when the workflow is mandatory and examples such as orient, guidance before changing work and inspect to recover it. Preserve project prose. Verify each enabled harness actually receives the introduction in a fresh session. Test command discovery and direct use from a linked checkout too. If using MCP, start cargo klarch mcp in the intended checkout. Keep direct CLI access. Run verdict commands directly, preserving their exit status. In Claude Bash settings merge SHELLOPTS=pipefail with existing values to surface pipeline failures. Inspect saved Work after disconnect before repeating a call.
+
+## Build the record
+
+The root and every component need user documentation, design, rejected alternatives, tripwires and open issues. Introduce each home and mark empty ones. Use new-component for declared directories. Root alone holds goals, principles and docs/plans with specs and milestones, each collection with README and generated index. Add a roadmap only for owner-requested ordering. Record component purposes and argue the consumer interface from the intended consumers in root design.
+
+Use [locations.NAME] with path and registers for non-component records. Declare additional [registers.NAME] with scope component or opt-in, listing opted-in components. Choose heading with level, file with sections and metadata values, or directory with carries naming one opt-in heading or file register. Reserve dir = "." for a sole opt-in register at a location. Under [walk] explain skip-dirs, skip-files and nested project exclude entries. Name tracked paths exactly.
+
+Inventory existing documents before moving them. Propose a destination per path and identify stale or uncertain decisions. Report clear placements, ask on missing homes. Show findings in old documents for owner choice of repair or permitted temporary exclusion. Repair required homes. Open a root todo with paths and rulings. Plan the move separately when scheduled, ending it with a full design-record audit.
+
+## Build and verify the gates
+
+Provide one nonzero-on-failure verdict covering formatting, documentation checks, commit range against main, Clippy denying warnings, rustdoc denying warnings and tests. Run all locally even after failure. Propose cargo x gates with clean and rebased checks for merge readiness, locked dependencies and full logs. Automate repeated mechanical local steps. Removing a gate needs owner agreement. CI and pull requests are optional. If used, test the actual branch head with full history and locked merge gates. Verify success on that exact head before merge.
+
+All crates forbid unsafe code. Where necessary deny it, allow only justified sites with SAFETY comments and warn on clippy::undocumented_unsafe_blocks. Consumer-facing crates and crates defining their re-exports warn on missing_docs, clippy::missing_errors_doc and clippy::missing_panics_doc across targets. Choose inherited or package lints. For publication propose a short separate CRATES-IO.md with absolute links and citation-free checking.
+
+Set dev dependency opt-level 1. Compare workspace levels 0 and 1 using CARGO_PROFILE_DEV_OPT_LEVEL in separate targets, timing an edit, test build and suite. Measure automatic CI gates too, with separate caches and warm samples. Keep the faster level or ask if results diverge.
+
+## Finish or upgrade
+
+Move all pins together. Run cargo fetch and cargo klarch changelog knowledge-architect --from OLD. Read every crossed Migration entry. Apply required changes, recheck additions, tests and prerequisites, repeat profile measurements and run gates. For each owed axis and whole-goal review open a root todo unless the corpus is demonstrably empty, recording empty proof in the commit. Ask at merge without a default. Run each when scheduled from merged main and close its issue.
+
+Regenerate indexes and repeat check through all phases. Verify requirements outside the checker by reading the configuration and consumer record. Stage related changes together, including authorized deletions. For partial commits use index --staged. Run check --staged before committing. Put changes setting branch-wide checker requirements first, since the tip checker judges every commit. After landing verify clean main in the principal checkout. Start subsequent sessions there, keeping main linear and fast-forward only.

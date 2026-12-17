@@ -3,17 +3,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// One audit covers one whole axis.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum AuditAxis {
-    /// Design heads, root principles and rejected alternatives.
-    DesignRecord,
-    /// Standing watches, their premises and lifecycle.
-    Tripwire,
-    /// Authored and delivered instructions, including local additions.
-    AgenticWorkflow,
-}
+pub use knowledge_architect_methodology::review::AuditAxis;
 
 /// Each worker stage requires a separate independent invocation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]

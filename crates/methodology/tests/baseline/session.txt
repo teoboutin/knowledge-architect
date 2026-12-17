@@ -1,0 +1,55 @@
+# Session, authority and design
+
+Disposition key for the baseline. The primer's durable responsibilities travel to the activity making the decision. The entry ultimately supplies discovery and universal routing. Installed hosts and duplicated dispatch prose retire only after comparison. All projects retain local procedures. An unexercised area remains due for comparison.
+
+## Primer sections
+
+- goals-bind, question-authority, owner-word-premise, labelled-items, room-to-judge. Keep authority in session and design. A goal outranks a decision. A source resolves facts. Return defeated premises, reservations, surviving forks and irreversible choices to the owner. Preserve attribution and label continuity. Never equate a response receipt with authority.
+- intent-and-claims, verify-before-relying, reading-heads. Session and recording preserve the distinction between intended behaviour, standing argument, technical evidence and an owner preference. Development, design and independent workers verify before deciding. Preserve absent or contrary evidence.
+- working-prose, met-outside-the-task, decided-section, dispatching-work. Session keeps actionable writing, four-way routing, end-of-turn reporting and independent confirmation. A worker hands back unanswered points. A failed operation retains its obligations. Distinguish an upstream defect from a project's local one.
+- checker-model, record-gate, where-knowledge-goes. Move reference grammar, index and checker operations to recording, setup, issues and development. Keep the tests for future need, discoverability, likely reversal, unique ownership and mandatory citations. A mechanically passing tree can omit the knowledge.
+- feature-worktrees, branch-commits. Session and execution keep checkout identity, history checks, worktree release and integration. Preserve ignored state when ownership is unclear. Never infer that permission to merge authorizes deleting unrelated work.
+- installed-skills, coined-terms. Replace the installed routing list by orient and targeted guidance. Define vocabulary where used. Project additions supply local work. No unrelated session needs the full list of terms.
+
+## Design, bounded work and goals
+
+- design. Keep discussion-overview, decision-authority, what-a-head-stands-on, bounded-work, discussion-language, threads-and-states, operating-conditions, discussion-loop, when-to-split and incumbent-evaluation. Push back on weak proposals. Run the search before closing threads. Explain the function, contract and branch tests. Reopen for material contrary evidence or new scope. Preserve alternative rankings and premises in the thread's outcome. Move search execution to ground, placement to components and full delivery to planning.
+- bounded-work. Keep task-list as grouped obligations that can change order, premortem-outcomes as criteria and watch decisions, before-review as checks against commits and the tree. Drop the repeated list of skill names. A bounded decision still needs search, adverse evidence and applicable review.
+- goal-setting. Keep goal-standard, goal-entry-shape, drawing-out-intent, when-it-runs-again, owner-attribution and whole-set-review. The owner alone sets intent. Keep exact versions, examples for reach, disagreements and unreviewed wording, retained questions and stopping evidence. Distinguish draft, whole-set and merge reading. A review of a diff cannot prove a whole-set judgement.
+- Keep shared fragments by obligation in the main and independent standards. The build-time inclusion syntax and installation layout retire. Coverage of the destinations and omissions remains subject to independent review.
+
+## owner-and-intent
+
+Merge these arguments in session and its checks. Retire duplicated delivery mechanisms.
+
+ruled-items-labelled, design-home-is-built-intent, head-prevails-over-diverging-code, divergence-routed-by-its-authority, local-intent-binds, standing-argument-in-head, heads-stand-on-argument, fork-choice-in-weak-form, fork-choice-names-whose-ranking-it-was, only-underivable-premise-attributed, attribution-replaces-quotation, attribution-keeps-the-hedges-and-is-checked, owner-words-kept-in-an-issue-on-request, owner-rules-at-a-fork, intent-through-goals-not-overrule, derived-decision-proceeds-on-default, default-ruled-before-merge, unruled-default-recorded-at-the-harvest
+
+## where-a-session-works
+
+Merge these arguments in session and its checks. Retire duplicated delivery mechanisms.
+
+session-works-in-a-feature-worktree, no-instruction-for-a-spawned-session, session-moves-in-by-cd, feature-exit-in-plain-git, no-remedy-for-the-main-branch-copies
+
+## dispatching
+
+Merge these arguments in session and its checks. Retire duplicated delivery mechanisms.
+
+main-session-model, routine-tool-permissions, session-carries-its-own-work, dispatch-fixed-only-on-a-step-property, at-least-one-independent-verification
+
+## design-skill-and-heads
+
+Merge these arguments in design and its checks. Retire duplicated delivery mechanisms.
+
+bounded-path-in-design, settled-means-recorded, frontier-tier-only, structure-the-flow, new-or-reshaped-head-needs-design, title-states-the-rule, title-misleads-bar, nearest-rival-title-is-advice, no-title-word-bound, new-slug-refused-by-design-or-rejected-entry, one-decision-per-head, extension-follows-the-ground, existing-heads-on-touch, pre-harvest-conformance, design-home-write-loads-recording, outcome-over-display
+
+## goals
+
+Merge these arguments in goals and its checks. Retire duplicated delivery mechanisms.
+
+goal-lifecycle, goal-entry-shape, a-goal-carries-an-example-only-for-its-direction, goals-change-through-goal-setting, goal-standard-rules, a-goal-is-a-purpose-the-project-exists-for, goal-outcome-survives-empty-skeleton, goal-one-meaning-any-breadth, requires-admits-rules-out, goal-reach-is-what-the-owner-ruled-knowingly, ranking-only-where-no-state-meets-both, goal-holds-one-intent, goal-drafted-to-move-the-tree, what-shows-a-goal-met-is-design, no-goal-refines-another, goals-home-at-the-root-only, no-instruction-for-a-goal-read-two-ways, goal-draft-shows-reach, goal-owner-statements-go-to-the-reviewer, reach-finding-asks-not-narrows, goal-reviewer-agent, goal-finding-grades, goal-review-stops-on-old-wording, goal-edit-ruled-alone, goal-set-review-in-goal-setting, consumer-scope-met-at-pin-move, whole-set-rounds, goal-batch-ruled-in-the-tree, goal-batch-drafts-committed-each-round
+
+## how-installed-text-changes
+
+Merge these arguments in configuration and its checks. Retire duplicated delivery mechanisms.
+
+instruction-record-is-minimal, behaviour-additions-need-real-use, no-size-budget, synthetic-evidence-not-built, capabilities-not-structure, expectation-set-bounds-scope, no-two-installed-instructions-contradict, statement-names-an-act, change-shaped-at-the-scale-of-its-texts, term-defined-by-the-text-that-coins-it, admission-rules-home, admission-standard-routes-no-outcome

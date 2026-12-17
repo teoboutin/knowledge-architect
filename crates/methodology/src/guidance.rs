@@ -9,6 +9,38 @@ use std::collections::BTreeSet;
 pub enum Activity {
     /// Ground a piece of work against the project's record.
     Ground,
+    /// Orient the main session and decide where to take questions.
+    Session,
+    /// Adopt or update a project pin.
+    Setup,
+    /// Change instruction delivery and local additions.
+    Configuration,
+    /// Create or reconsider Component boundaries.
+    Components,
+    /// Discuss and classify proposed work.
+    Design,
+    /// Set or revise owner intent.
+    Goals,
+    /// Carry out work preserving function and contract.
+    Bounded,
+    /// Record decisions and reversals.
+    Recording,
+    /// Maintain issues and tripwires.
+    Issues,
+    /// Prepare a spec or milestone.
+    Planning,
+    /// Carry out a decided plan.
+    Execution,
+    /// Implement and verify code.
+    Development,
+    /// Reconcile independent change assessments.
+    Review,
+    /// Assess the existing project.
+    Audit,
+    /// Collect evidence of workflow use.
+    Retrospective,
+    /// Assess received evidence.
+    Intake,
 }
 
 /// Whose decisions the answer must support.
@@ -55,7 +87,7 @@ pub struct GuidanceRequest {
     /// Intended reader.
     pub role: Role,
     /// Occasion for this search.
-    pub purpose: Purpose,
+    pub purpose: Option<Purpose>,
     /// Version of the inputs examined.
     pub revision: String,
     /// Observed conditions, independent of any ordered phase.
@@ -165,16 +197,43 @@ impl GuidanceRequest {
                 fragments: rule.fragments,
             });
         };
-        for (role, topic, when, text) in ground::builtin(self.purpose) {
-            apply(Rule {
-                role,
-                topic: topic.into(),
-                source: format!("Grounding / {topic}"),
-                when,
-                text,
-                fragments: BTreeSet::new(),
-            });
-        }
+        let title = if self.activity == Activity::Ground {
+            let purpose = self.purpose.ok_or("grounding requires a purpose")?;
+            for (role, topic, when, text) in ground::builtin(purpose) {
+                apply(Rule {
+                    role,
+                    topic: topic.into(),
+                    source: format!("Grounding / {topic}"),
+                    when,
+                    text,
+                    fragments: BTreeSet::new(),
+                });
+            }
+            format!("Grounding for {:?} ({purpose:?})", self.role)
+        } else {
+            if self.role != Role::Main || self.purpose.is_some() {
+                return Err("only grounding has a search purpose or a search worker".into());
+            }
+            let text = self
+                .activity
+                .instructions()
+                .ok_or("missing activity guidance")?;
+            for section in text.trim().split("\n## ") {
+                let (heading, body) = section
+                    .trim_start_matches("## ")
+                    .split_once('\n')
+                    .ok_or("missing activity section")?;
+                apply(Rule {
+                    role: Role::Main,
+                    topic: heading.into(),
+                    source: format!("{:?} / {heading}", self.activity),
+                    when: &[],
+                    text: body.trim(),
+                    fragments: BTreeSet::new(),
+                });
+            }
+            format!("{:?} for Main", self.activity)
+        };
         for item in &project.additions {
             if item.activity == self.activity {
                 apply(Rule {
@@ -194,8 +253,7 @@ impl GuidanceRequest {
         let document = Document {
             revision: crate::delivery::digest(&inputs),
             summary: format!(
-                "Grounding for {:?} ({:?}). Read every unit. Call the CLI directly without pipes or redirection. Recover gaps through inspect before acting.",
-                self.role, self.purpose
+                "{title}. Read every unit. Call the CLI directly without pipes or redirection. Recover missing pages before acting."
             ),
             units,
         };
@@ -210,3 +268,47 @@ impl GuidanceRequest {
 type Builtin = (Role, &'static str, &'static [Condition], &'static str);
 
 mod ground;
+
+impl Activity {
+    /// Identifiers accepted by direct main-session guidance queries.
+    pub const MAIN: &'static [Self] = &[
+        Self::Session,
+        Self::Setup,
+        Self::Configuration,
+        Self::Components,
+        Self::Design,
+        Self::Goals,
+        Self::Bounded,
+        Self::Recording,
+        Self::Issues,
+        Self::Planning,
+        Self::Execution,
+        Self::Development,
+        Self::Review,
+        Self::Audit,
+        Self::Retrospective,
+        Self::Intake,
+    ];
+
+    fn instructions(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Ground => return None,
+            Self::Session => include_str!("guidance/session.txt"),
+            Self::Setup => include_str!("guidance/setup.txt"),
+            Self::Configuration => include_str!("guidance/configuration.txt"),
+            Self::Components => include_str!("guidance/components.txt"),
+            Self::Design => include_str!("guidance/design.txt"),
+            Self::Goals => include_str!("guidance/goals.txt"),
+            Self::Bounded => include_str!("guidance/bounded.txt"),
+            Self::Recording => include_str!("guidance/recording.txt"),
+            Self::Issues => include_str!("guidance/issues.txt"),
+            Self::Planning => include_str!("guidance/planning.txt"),
+            Self::Execution => include_str!("guidance/execution.txt"),
+            Self::Development => include_str!("guidance/development.txt"),
+            Self::Review => include_str!("guidance/review.txt"),
+            Self::Audit => include_str!("guidance/audit.txt"),
+            Self::Retrospective => include_str!("guidance/retrospective.txt"),
+            Self::Intake => include_str!("guidance/intake.txt"),
+        })
+    }
+}
