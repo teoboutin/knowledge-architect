@@ -604,7 +604,11 @@ fn describe(what: &Observation) -> (&'static str, String) {
 }
 
 #[cfg(test)]
+mod project;
+
+#[cfg(test)]
 mod tests {
+    use super::project::Project;
     use super::*;
 
     /// Two Components define the same local id and cite each other. Both readers must
@@ -619,28 +623,22 @@ mod tests {
     #[test]
     fn disk_and_memory_agree_on_scoped_records_and_citations() {
         use crate::entity::{Anchors, Entities, Kind};
-        use crate::records::{records, Inbound};
+        use crate::records::{edges, records, Inbound};
 
         let dir = tempfile::TempDir::with_prefix("klarch-records-").unwrap();
         let root = dir.path();
         crate::git::init_repository(root).unwrap();
-        let manifest = Manifest::parse(
-            root,
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
-             components = [\"left\", \"right\"]\n[agents]\nharness = []\n\
-             [walk]\nskip-dirs = []\nskip-files = []\n",
-        )
-        .unwrap();
-        let design = |other: &str| {
-            format!("# Design\n\n## Links\n\n### Local `##same-name`\n\nSee `design@{other}@same-name`.\n")
-        };
+        let mut project = Project::new(root, "a-project", &["left", "right"], "");
         let rust = "fn f() { report(\"see `design@left@same-name`\"); }\n";
-        let docs = vec![
-            (PathBuf::from("left/docs/design.md"), design("right")),
-            (PathBuf::from("left/src/lib.rs"), rust.to_string()),
-            (PathBuf::from("right/docs/design.md"), design("left")),
-            (PathBuf::from("right/src/lib.rs"), rust.to_string()),
-        ];
+        for (here, other) in [("left", "right"), ("right", "left")] {
+            project.entry(
+                ("design", here, "same-name"),
+                "Local",
+                &[("design", other, "same-name")],
+            );
+            project.source(Path::new(here).join("src/lib.rs"), rust);
+        }
+        let (manifest, docs) = project.into_sources();
         for (rel, text) in &docs {
             let path = root.join(rel);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -651,19 +649,24 @@ mod tests {
         assert_eq!(disk.canonical(), memory.canonical());
         let kind = Kind::new("design");
         let read = |model: &Model| {
-            let paths: Vec<_> = model.documents().iter().map(|d| d.rel.clone()).collect();
-            let anchors = Anchors::of(&manifest, &paths);
+            let anchors = if model.listing().is_empty() {
+                Anchors::of(&manifest, model.documents().iter().map(|d| &d.rel))
+            } else {
+                Anchors::of(&manifest, model.listing())
+            };
             let entities = Entities::build(model, &anchors);
             let inbound = Inbound::build(model, &anchors);
             (
                 records(model, &anchors, &entities, &kind),
+                edges(model, &anchors, &entities, std::slice::from_ref(&kind)),
                 inbound.of(&kind, "left", "same-name"),
                 inbound.of(&kind, "right", "same-name"),
             )
         };
         let observed = read(&disk);
         assert_eq!(observed, read(&memory));
-        let (rows, left, right) = observed;
+        let (rows, links, left, right) = observed;
+        assert_eq!(links.len(), 2);
         assert_eq!(rows.len(), 2);
         for (row, anchor) in rows.iter().zip(["left", "right"]) {
             assert_eq!(row.anchor, anchor);

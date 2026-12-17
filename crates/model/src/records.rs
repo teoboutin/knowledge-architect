@@ -641,6 +641,19 @@ pub fn edges(
     entities: &Entities,
     kinds: &[Kind],
 ) -> BTreeSet<(EntryKey, EntryKey)> {
+    edges_with_missing(model, anchors, entities, kinds, |_, _, _| {})
+}
+
+/// Keep every occurrence of an absent target available to callers that need diagnostics.
+/// The checker can distinguish a bad suffix from an undefined id through the resolver.
+/// Listings only need the distinct edges whose endpoints are present.
+pub(crate) fn edges_with_missing(
+    model: &Model,
+    anchors: &Anchors,
+    entities: &Entities,
+    kinds: &[Kind],
+    mut missing: impl FnMut(&EntryKey, EntryKey, Site),
+) -> BTreeSet<(EntryKey, EntryKey)> {
     let by_path: BTreeMap<&Path, &Document> = model
         .documents()
         .iter()
@@ -677,11 +690,20 @@ pub fn edges(
                 else {
                     continue;
                 };
-                if !kinds.contains(&k) || !entities.defines(&k, a, i) {
+                if !kinds.contains(&k) {
                     continue;
                 }
                 let cited: EntryKey = (k, a.to_string(), i.to_string());
-                if cited != citing {
+                if !entities.defines(&cited.0, a, i) {
+                    missing(
+                        &citing,
+                        cited,
+                        Site {
+                            file: doc.rel.clone(),
+                            line: l.line,
+                        },
+                    );
+                } else if cited != citing {
                     out.insert((citing.clone(), cited));
                 }
             }
