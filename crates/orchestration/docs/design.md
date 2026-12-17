@@ -43,3 +43,23 @@ and the identities of the concerns it answers.
 
 - `design@query@checked-search`
 - `design@work@verification-coverage`
+
+### Reconcile each invocation by operation identity `##worker-invocation`
+
+Reserve one Launch per invocation before taking a slot. Use the
+operation identity in the pool name so an allocation interrupted before
+a process receipt can be found again. Write original evidence into new
+numbered files in the take's scratch directory. The supplied labels
+are data. A checkout at the pinned commit supplies supplementary context.
+Claim the launch after preparation. Keep the take and slot with the
+process identity on the first observation.
+
+A lost caller can reconnect to the recorded outcome. Only proof that
+nothing started permits a second launch of that operation. Preserve a
+worker's question, refusal or partial result for the main session.
+After uncertain termination keep the slot for investigation. Even a
+timeout can leave a descendant running. Release after a complete protocol
+exchange or before launch when preparation fails. Leave the scratch
+files for the existing pool retention policy. Report release problems
+alongside the result so cleanup cannot turn a delivered answer into a
+second paid request.

@@ -479,9 +479,12 @@ dependencies = [
 name = "knowledge-architect-orchestration"
 version = "0.12.0"
 dependencies = [
+ "knowledge-architect-agents",
  "knowledge-architect-git",
+ "knowledge-architect-methodology",
  "knowledge-architect-query",
  "knowledge-architect-work",
+ "knowledge-architect-worktree-pool",
  "serde",
  "serde_json",
  "tempfile",
