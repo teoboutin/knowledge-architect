@@ -11,3 +11,58 @@ handle in the cursor. Use the same document for continuation and recovery.
 A page identifies its units and byte ranges. Inspect missing ranges
 against the full artifact. Request guidance directly without piping or
 redirecting command output.
+
+## Selection
+
+`path@methodology@src/guidance.rs` defines `GuidanceRequest`, `Activity`,
+`Role`, `Purpose`, `Condition`, `Guidance`, `Selection` and `Reason`. Call
+`assemble` with the project additions and inspect the decisions separately
+from the delivered text. Supply observed conditions from Work. For an
+independent query the condition set can be empty. Explicit topics retrieve
+conditional instructions within the requested role.
+
+The first activity is `ground`, for design, audit and intake. Its main
+session topics are `scope`, `selection`, `verification`, `routing` and
+`recheck`. The latter two apply on `decision-pending` and `input-changed`
+respectively. The seed reviewer receives `scope` and `selection`. The
+searcher receives `coverage`, `verdicts` and `report`, plus `repair` on
+`report-rejected`.
+
+## Project additions
+
+The caller supplies the tracked `.knowledge-architect/methodology.toml`
+to `Project::parse` from `path@methodology@src/project.rs`. Use the default
+project only when this source is absent. Treat a read or validation failure
+as a blocked request. This interface is internal until adoption and cutover.
+
+```toml
+version = 1
+
+[fragments]
+register = "Check the listed register titles for missing subjects."
+
+[[addition]]
+id = "review-register"
+activity = "ground"
+role = "seed-reviewer"
+when = ["input-changed", "decision-pending"]
+text = """
+%% Reason for maintaining this project check.
+{{fragment:register}}
+List missing subjects in the omissions report.
+"""
+```
+
+Use `main`, `seed-reviewer` or `searcher`. Omit `when` for every invocation
+of that role. Any listed condition activates the addition once. Retrieve
+it explicitly as `project/review-register`. Active additions follow the
+common brief in declaration order. There is no replacement field.
+
+Names start with a lowercase ASCII letter and contain lowercase ASCII
+letters, digits and hyphens, at most 64 characters. The
+`knowledge-architect` prefix is reserved. Use whole lines for fragment
+references and start maintenance comments in column one with `%%`.
+Close fences within each source. Indented comments and comments within
+fences are errors. Fragment references can nest. Validation bounds expansion to 64 nested
+levels and 1 MiB across fragment definitions and additions, counting a
+line ending for each line. Keep machine-local content out of this source.
