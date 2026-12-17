@@ -104,6 +104,10 @@ the binary that offers them is each project's own maintenance binary, which no s
 
 ### Every command's arguments are declared through clap, and every binary tests its declaration `##arguments-parse-through-clap`
 
+When clap already refuses an input, a binary test cannot exercise the same
+refusal inside the tool. Call that check in process or supply the value
+through another route such as a name obtained from PATH.
+
 The commands are a clap `Subcommand` enum, `knowledge_architect::cli::Command`, and a binary that registers extensions
 flattens it into its own derive, per `design@cli@the-commands-are-a-library-module`. So clap is part of this crate's
 public interface, and a binary built on it parses through clap too.

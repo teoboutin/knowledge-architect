@@ -3,6 +3,9 @@
 //! behind typed functions with no argument parser. Use [`lease()`] and [`release_take`]
 //! for callers that manage leases without writing command output.
 //!
+//! Read the clock at the public entry point and pass time into age-sensitive
+//! logic. Tests age a lease by advancing this input without waiting.
+//!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
 //! re-exports, may change in any release, with no entry in its changelog, per

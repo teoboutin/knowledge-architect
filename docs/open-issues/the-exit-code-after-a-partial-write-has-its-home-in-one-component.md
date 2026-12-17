@@ -18,9 +18,9 @@ rule binds every command, and so belongs in the root's design home or in
 
 - `register@history@design` cites `design@check@fix-exit-code-after-a-write` three times as
   the ground of the exit codes of its rewriting commands.
-- `path@create@CLAUDE.md` says "exit 2 promises an untouched tree, and after a write a failure is
-  exit 1" for the whole crate, which `design@create@init-asks-no-confirmation` decides for `init`
-  alone.
+- `path@create@src/lib.rs` promises refusal before writes and exit 1 after
+  a failed write for both creation commands, with a closed stdout exception.
+  `design@create@init-asks-no-confirmation` decides the rule for init alone.
 - Row 2 of the exit-code table of `path@cli@README.md` lists `worklist --out` exiting 2 on "a write
   that failed, naming the path, the files written before it left in place", and `worktree release`
   exiting 2 "after the leases it ended before, which stay ended". Both write outside the project's

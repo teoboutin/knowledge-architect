@@ -1,5 +1,9 @@
 //! What the test files that run the binary share: `klarch`, built from this checkout, and
 //! `Sandbox`, a throwaway copy of a mock project to run it in.
+//!
+//! For a mutation of code built into the executable use
+//! `cargo build -p knowledge-architect --bin klarch` as the build probe.
+//! Building this test target alone can miss a binary compilation failure.
 
 // Each test file that includes this module uses what it needs of it.
 #![allow(dead_code)]

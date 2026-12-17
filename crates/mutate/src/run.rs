@@ -341,6 +341,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                 );
                 return false;
             }
+            // A rename can preserve an old timestamp and leave Cargo running the mutant.
             match fs::write(target, &recorded.pre_image) {
                 Ok(()) => {
                     let _ = record.clear();
@@ -378,6 +379,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                 );
                 return false;
             }
+            // A rename can preserve an old timestamp and leave Cargo running the mutant.
             if let Err(e) = fs::write(target, &recorded.pre_image) {
                 complain!("cannot restore {file}: {e}");
                 return false;

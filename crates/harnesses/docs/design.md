@@ -4,6 +4,10 @@
 
 ### Keep provider commitments local `##adapter-boundary`
 
+Keep live probes opt-in. Exclude real sessions, credentials and raw provider
+streams from fixtures. Recheck installed CLI options and provider guidance
+when changing how a worker launches.
+
 A worker invocation and a transcript query can use different interfaces
 and have different prerequisites. Reading evidence must never require
 permission to launch. Keep provider quirks in their respective Components

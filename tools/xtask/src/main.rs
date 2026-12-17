@@ -1,5 +1,8 @@
 //! Workflow automation for this repository. One subcommand per workflow.
 //!
+//! Use the gates library's say and complain for output. Bare printing can panic
+//! on a closed pipe. The fake Cargo child has its own output contract.
+//!
 //! Internal: a binary of knowledge-architect's own repository, never published and not intended
 //! for use outside that repository, so it changes with no changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.

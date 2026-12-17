@@ -2,6 +2,11 @@
 //! in order, each one's complete output kept in a log, a distilled extract of what failed, and
 //! one verdict taken from the gates' own results, never from their output.
 //!
+//! Running the real gates from a workspace test recursively invokes the suite.
+//! Exercise the functions directly, use short child processes for spawning and
+//! reserve end-to-end runs for the fake project in `path@xtask@tests/gates_bin.rs`.
+//! Use say and complain for output so a closed pipe cannot cause a panic.
+//!
 //! Part of knowledge-architect's consumer interface, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!

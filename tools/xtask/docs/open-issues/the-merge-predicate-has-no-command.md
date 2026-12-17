@@ -15,7 +15,7 @@ It is a procedure this repository's own instructions fix, so its command is this
 
 ### What
 
-`path@knowledge-architect@CLAUDE.md`, `instructions@git-workflow`, **the merge predicate**, point 5:
+`path@knowledge-architect@.knowledge-architect/guide.md`, Git, **the merge predicate**, point 5:
 fetch `origin/main`, check that it is an ancestor of HEAD, read `headRefOid` with `gh pr view`,
 check in its `statusCheckRollup` that the check `check` of `ci.yml` on the head succeeded, then
 merge with `gh pr merge`. Its result depends on GitHub's
