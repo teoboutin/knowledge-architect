@@ -20,7 +20,7 @@ an occasion that owes the weighing?
 The instance: the branch that gave the refusal of a `path` reference at a plan a relative-link
 clause, bounded work, changed the code of `path@model@src/resolver.rs` and
 `path@check@src/check/references.rs`. Its record search graded
-`issue@model@resolver-rs-is-past-one-read` and `issue@check@references-rs-is-past-one-read`
+`issue@model@resolver-rs-is-past-one-read` and the size issue for the reference checks
 `trigger-met`, and the branch kept both open, as the bounded path of
 `skill@knowledge-architect-design` says. Its standing-state reviewer reported that each issue's
 re-entry point had fired with no work weighing the split, and that the trigger test of
