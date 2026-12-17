@@ -47,13 +47,12 @@ project easier to explore and to work in, since an agent reads one unit whole an
 time. They also make an agent's change easier for a person to review. One purpose per unit is a
 direction, not a rule a unit fails alone: this goal fixes no rule of splitting.
 
-## The workflow improves through real use `##the-workflow-improves-through-real-use`
+## The workflow improves through the experience of using it `##the-workflow-improves-through-real-use`
 
-Real use is a session that applies the workflow inside a real target project, on work meant to
-merge into that project's main branch, under the supervision of a person who contributes to the
-project or owns it. It is the test of how an agent behaves under the workflow. What real use shows
-unclear, missing or wrong in the workflow reaches knowledge-architect and changes the workflow.
-Where such a change is an owner's to rule, that owner is knowledge-architect's.
+The experience of developing target projects with knowledge-architect informs its improvement.
+Difficulties, omissions, unnecessary work and opportunities discovered in that use reach
+knowledge-architect and are considered against its goals. The quality of the work agents produce
+under the methodology is judged through real project work.
 
 ## The workflow leads agents to shape the work of a branch in a target project so that a person finds it easier to review and to follow `##branch-work-shaped-for-review`
 

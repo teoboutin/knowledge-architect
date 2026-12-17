@@ -39,9 +39,8 @@ from interrupting work.
 
 ### A retrospective watches, by a standing question argued on its own, a decision or a goal whose failure only real use shows `##premortem-as-watch-points`
 
-Real use is the test of the workflow, per `goal@the-workflow-improves-through-real-use`, which asks
-that what real use shows unclear, missing or wrong in the workflow reach knowledge-architect and
-change it. Each standing question of the retrospective that watches a decision or a goal whose
+Under `goal@the-workflow-improves-through-real-use`, what real work reveals about the
+workflow reaches knowledge-architect for consideration against its goals. Each standing question of the retrospective that watches a decision or a goal whose
 failure would be seen in real sessions before any check could see it has its argument in a head of
 its own or in a comment beside the question in the skill's source, and that argument names what it
 watches. Each is answered from the session's side: its own transcript, the
@@ -60,7 +59,7 @@ section, and nothing else: in the workflow's file for an installed instruction, 
 for one of the project's own. A failure that reached the main branch, and a caught failure that
 the slip rule keeps a finding, are named as that finding alone, not here. The question watches the delivery of those instructions, per
 `design@agent-skills@premortem-as-watch-points`. `goal@the-workflow-improves-through-real-use` asks
-that what real use shows wrong in the workflow reach knowledge-architect and change it, and the
+that problems seen in real work reach knowledge-architect for consideration, and the
 lapse rule of `skill@knowledge-architect-agent-configuration@admission-standard` makes the
 recurrence of a lapse at one point of delivery the evidence that an instruction is delivered at the
 wrong moment. A caught slip is no finding, per `design@agent-skills@caught-slip-is-no-finding`,
