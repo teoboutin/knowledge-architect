@@ -92,7 +92,6 @@ verdicts, and the text a judge read as the owner's.
 - `rejected@methodology@slice-spec-alone-as-audit-work`: owner-doubt and owner-doubt; the text the judge read as the owner's: "It is kept here because a doubt remains that the kept design keeps the audit's work small"
 - `rejected@methodology@reviewer-not-told-the-operating-conditions`: owner-doubt and owner-doubt; the text the judge read as the owner's: "A doubt remains on the design kept"
 - `design@check@fix-with-staged`: owner-ranking and owner-ranking; the text the judge read as the owner's: "the owner reported judging that argument not definitive"
-- `design@check@fix-leaves-its-deletion-unstaged`: owner-ranking and owner-ranking; the text the judge read as the owner's: "on the owner's report that deleting or renaming a skill is rare"
 - `rejected@check@fixture-marker-macro`: fails-all and owner-doubt; the text the judge read as the owner's: "It is the recorded fallback should a literal outside the tool"
 - `rejected@check@literals-as-data-in-every-crate`: owner-ranking and owner-ranking; the text the judge read as the owner's: "which no goal ranks: the owner's ranking"
 - `rejected@check@sentinels-accepted-everywhere`: owner-doubt and owner-doubt; the text the judge read as the owner's: "Recorded because doubt remains on `design@check@checked-sentinel-values`"

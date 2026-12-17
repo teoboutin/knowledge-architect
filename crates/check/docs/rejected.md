@@ -160,7 +160,10 @@ the same.
 
 ### The primer delivered by a session-start hook that prints it `##session-start-hook-primer`
 
-`live`. A hook needs to change user settings and run a shell.
+`live`. A project can configure its own hook. It still needs
+client-specific configuration and startup behaviour for each harness.
+The same tracked introduction reached Claude Code and Codex without a hook.
+A hook on only one client cannot deliver a shared obligation reliably.
 Use `design@check@shared-entry` for discovery. Revisit where an ordinary
 session cannot discover the required workflow.
 

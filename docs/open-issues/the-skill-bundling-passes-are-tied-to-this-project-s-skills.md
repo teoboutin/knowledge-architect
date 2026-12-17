@@ -53,7 +53,8 @@ What ties them to this project now:
   breaks both includes;
 - the install lives in `check`, and its public API is the command's entry, `commands::install_agent_skills`, and what `create` calls of it, `shipped`, `install_into`, `Installed` and `IMPORT_LINE`.
 
-`milestone@plans@executable-methodology` schedules dynamic guidance and project additions.
+Dynamic guidance now supports project additions under `design@methodology@project-additions`.
+The native installation and its assembly passes have retired.
 Revisit public API support when another project needs to distribute its own bundle
 through its own binary. A project that invokes klarch to combine its sources with the
 pinned bundle depends on the authoring syntax, diagnostics and assembly behaviour.

@@ -148,7 +148,7 @@ longer matches the working tree, and `check --staged` fails until the file is st
 ### `check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the full check `##check-fix-flag`
 
 `cargo klarch check --fix` applies the safe fixes `design@check@fix-scope` admits, lists each file
-it wrote or removed, then runs the check, whose report and exit code are the run's. It makes an edit
+it wrote, then runs the check, whose report and exit code are the run's. It makes an edit
 cycle one command: updating the generated files is needed after nearly every edit of a register, and
 without the option it takes `index` then `check`. Tools of this kind commonly provide a quick-fix
 option that performs the fixes they can safely do automatically, as `cargo clippy --fix` and
@@ -244,8 +244,9 @@ exit code are the run's. With no fix to apply, the first check is the run's.
 
 The fixes are data the findings carry, so one full check decides what is wrong and what `--fix`
 repairs: each judgement is made once, and a reader of the report sees which findings a fix repairs.
-A fix as data, a write of a text to a path or a removal of a path, can be compared by a test and
-checked by `apply` before it is written, which a fix that applies itself cannot.
+A test can compare a proposed fix as data. The writer can validate
+the entire set before changing a file, including refusing any proposal
+to remove one. A fix that applies itself would bypass that check.
 A second repair pass before the model is complete could disagree with the
 final findings and would operate without a sound list of generated files.
 A failed write exits as `design@check@fix-exit-code-after-a-write` says. The check stays the only
@@ -257,23 +258,9 @@ own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
 
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 
-### A fix run leaves a deletion its own install made unstaged, for the last phase to report `##fix-leaves-its-deletion-unstaged`
-
-An upgrade that removes a shipped file leaves one thing to do: the deletion is unstaged, the last
-phase reports it after the generated files are written, and staging it touches git, which no fix
-does, per `principle@safe-fix-definition`. The rival, `--fix` treating the deletions its own
-install just made as done, adds a special case to the family `agents` of the last phase. One
-`git add` and one more run over that rival: the session ranked the cost of that special case above
-the cost of the extra run, which no goal ranks, on the owner's report that deleting or renaming a
-skill is rare, and that more than one run to handle one is not much of a problem.
-
-**Relies on:**
-
-- `principle@safe-fix-definition`
-
 ### A command of this Component whose write fails exits 2 only while it has written nothing, and 1 once it has written `##fix-exit-code-after-a-write`
 
-A failed write exits 2 with nothing written, and 1 after any write, a deletion counting as a write,
+A failed write exits 2 with nothing written, and 1 after any write,
 since code 2 of `principle@exit-code-ladder`, the command could not run, promises an untouched
 tree. In this Component, `check --fix` and `index` list completed writes before the failure so a
 session sees what to commit.

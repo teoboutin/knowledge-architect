@@ -29,7 +29,7 @@ The instances:
   on it, in the commit "[review] Repairs of the plan documents' reviews: slice 1's sites of a fourth
   crate, the retrospective's two clauses, D1 and D2 awaiting the owner".
 - The search of the in-change discussion that gave the record searcher `worklist --check` and had
-  reviewers write their own reports graded `issue@methodology@heads-argued-from-another-harness`
+  reviewers write their own reports graded the former issue about cross-harness arguments
   `unrelated`, its re-entry then naming the next design discussion on the audit's saved workflows.
   The work it was given held no change to those workflows; the change to their report steps was
   added after the search, from the searchers' own findings, with no search of its own. The

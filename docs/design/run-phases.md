@@ -33,9 +33,11 @@ the machinery of the whole stop, and the
 tree-level facts of phase 2, a home that is not there or a refused declaration, have no per-file
 scope to trace.
 
-**The managed introduction is checked separately.** An invalid introduction does not
-supply definitions for a current project. Only historical snapshots can define the old
-installed entities, per `design@model@installed-entities-from-the-tree`.
+**The managed introduction is checked separately.** A current project defines no
+installed entities, even if it retains older material. A historical snapshot selects
+the old definitions from that tree when the managed opening marker is absent,
+per `design@model@installed-entities-from-the-tree` and `design@check@shared-entry`.
+An empty worker selection leaves the shared entry check in place.
 
 **One producer chain, and a rule for a second.** The manifest feeds the walk, the walk the
 model, the model the table, and every check consumes the table. A future check whose findings
@@ -57,8 +59,11 @@ print exists whatever else the model misses. `init` writes where
 no model exists yet: its guarantee is that it judges every destination before its first write, per
 `design@create@init-asks-no-confirmation`, and it writes the indexes, as `check --fix` does, only
 once the three phases find nothing over what it wrote. `check --fix` writes
-nothing over such a model either, the managed introduction included; it prints the stopped report and
-exits 1, per `design@check@fixes-after-a-full-check`. `commits` judges
+nothing over such a model either. It prints the stopped report and exits 1,
+per `design@check@fixes-after-a-full-check`. Even on a complete model,
+`check --fix` never replaces the managed introduction. Its adoption and
+migration use a separate preview and explicit application under
+`design@create@setup-ownership`. `commits` judges
 no message's references against a commit whose tree stops early, and says so, since a message
 judged against an incomplete entity table is judged against nothing. The scan for citations of the
 branch's commits by SHA needs no entity table, so it still reads that message, per

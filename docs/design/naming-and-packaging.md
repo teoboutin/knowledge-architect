@@ -122,7 +122,7 @@ verdict line is one such exception.
 Each crate root, with the role modules beside it where
 `design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
 its consumers meet, and every other module is private: in `check`, `cli`, `query`, `transcript`,
-`create`, `worktree-pool`, `work`, `agents`, `methodology`, `orchestration`, `claude`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
+`create`, `worktree-pool`, `work`, `agents`, `methodology`, `orchestration`, `claude`, `codex`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
 against, its crate root re-exporting the items of `check`'s module `run`. `model` has a facade of its own, per
 `design@model@model-facade`.
 
@@ -143,13 +143,17 @@ and `testing` re-export it at the paths an intended consumer names, per
 and role modules hold the rest, one per kind of use: `check`'s are `commands`, `extension`, `document` and `run`, for
 the kinds of use `design@check@the-facade-publishes-what-a-consumer-needs` lists, `cli` re-exports `extension`
 and `document` beside its module `cli`, and `testing` re-exports `check`'s `run` at its crate root, with no role
-module, since it serves one kind of use alone. `query`, `transcript`, `create`, `worktree-pool`, `work`, `agents`, `methodology`, `orchestration`, `claude`, `history`, `git` and `cargo-reader` hold what no extension
-is written against, but `git`'s `Entry` and `EntryKind`, which an extension reaches through `check`'s module
-`extension`, each crate root re-exporting its typed functions, with no role module: the gain ranked below is a
-consumer of one kind finding its contract apart from those of the other kinds, and the kinds are those of a crate an
-extension is written against, as `design@check@the-facade-publishes-what-a-consumer-needs` lists them for `check`; no
-extension is written against any other item of them. The facade of each is the one `design@knowledge-architect@api-facade`
-states.
+module, since it serves one kind of use alone.
+
+Among internal libraries, `agents` separates process supervision for
+adapter implementers from requests and events for callers. The review
+modules of methodology and orchestration separate verification from
+guidance selection and grounding respectively. Snapshot and audit
+interfaces within verification serve callers constructing evidence and
+planning assignments. These internal boundaries confer no extension
+contract. The remaining tool crates expose their common operations at
+the root. An extension reaches the Git types `Entry` and `EntryKind`
+through `check`'s module `extension`. See `design@knowledge-architect@api-facade`.
 
 Role modules over a flat facade at the crate root, which no goal ranks: the session ranked each consumer reading its
 contract as one module above one path segment fewer for every consumer and a choice of module for each new item of

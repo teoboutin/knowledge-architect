@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-90 entries
+89 entries
 
 | kind | title |
 | --- | --- |
@@ -28,7 +28,6 @@
 | design | [An intake's lines per section go in the conversation at any count](an-intake-s-lines-per-section-go-in-the-conversation-at-any-count.md) |
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
 | design | [Drawing out the owner's intent lets argued design into a goal's wording](goal-setting-draws-design-into-the-goals.md) |
-| design | [Which decisions argued from another harness survive shared delivery?](heads-argued-from-another-harness.md) |
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
 | design | [Which instructions can be shorter or delivered later without losing a rule?](instruction-economy-across-the-installed-suite.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |

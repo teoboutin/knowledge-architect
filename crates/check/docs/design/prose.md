@@ -49,7 +49,7 @@ The walk reads every string literal under these directories as data, per
 `design@check@checker-source-literals-are-data`, so only these directories can be exempt from reading
 literals as prose. A binary's source spans several Components: `cli`'s, `check`'s, the `git` crate's, the `cargo-reader` crate's, the `model` crate's, the crates of its commands, `create`, `query`,
 `transcript`, `worktree-pool` and `history`, the libraries for executable methodology,
-`work`, `agents`, `methodology`, `orchestration` and `claude`, and the Component of each
+`work`, `agents`, `methodology`, `orchestration`, `claude` and `codex`, and the Component of each
 extension the binary registers. Each library exports
 the directory of the Component it belongs to, evaluated at build time, and the binary hands the
 list of its libraries' directories to the walk. Each is one crate whose directory is its

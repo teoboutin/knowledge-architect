@@ -6,7 +6,7 @@
 
 The walked set is git's listing from the manifest's directory, `git ls-files --cached --others
 --exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
-generated files, per `design@model@every-declared-path-is-checkable`, historical installed agent files and
+generated files, per `design@model@every-declared-path-is-checkable`, and
 the frozen files of a harvested slice removed by construction, the last per
 `design@model@a-harvested-slice-is-frozen`. Of what remains, the walk keeps the files whose suffix
 the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the tool refuses, per
@@ -14,8 +14,7 @@ the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the too
 
 `--cached` is unaffected by the ignore rules, so no ignore line, however written, can take a live
 document out of every check. What leaves the walk does so by the manifest or by the layout the tool
-fixes: a declared row, an exclusion derived from a declaration, as the generated indexes and the
-installed agent files are, per `design@check@installed-files-outside-the-walk`, or the frozen
+fixes: a declared row, an exclusion derived from a declaration, as for generated indexes, or the frozen
 location of the plans layout, as the files of a harvested slice are. That is what a hand-rolled
 matcher cannot promise, and it is the property the whole walk is chosen for; the matcher and the
 three things it could not do are `rejected@model@hand-rolled-gitignore-matcher`.
@@ -26,7 +25,9 @@ the strength of a working-tree state.
 
 **This is the working tree's walk, the one plain `check` reads.** `check --staged` and `commits`
 read a snapshot instead, from git objects alone, per `design@check@staged-tree-source` and
-`design@check@a-commit-message-is-a-document`.
+`design@check@a-commit-message-is-a-document`. Only the historical
+reader has an additional exclusion for an installed suite, per
+`design@check@installed-files-outside-the-walk`.
 
 ### Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `##every-declared-path-is-checkable`
 

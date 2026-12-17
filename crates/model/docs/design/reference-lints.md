@@ -2,11 +2,14 @@
 
 ## Reference spans
 
-### A backticked `@` span with no whitespace or angle bracket is a reference candidate when its head is a kind or an anchor, and every other `@` span is silent `##at-span-candidate-rule`
+### A backticked span with an at sign is tested against the project vocabulary and reserved forms `##at-span-candidate-rule`
 
 The scanner records every backticked span that holds an `@` and no whitespace, backtick or
 angle bracket, as written; it has no manifest, so it cannot tell a kind from an email address.
-The resolver reads the head — the text before the first `@` — and decides: a known kind is
+The resolver first rejects an empty head before a slash-containing
+tail. Otherwise an annotation like `@word` is silent. In a tree with the
+shared entry a head reserved for a retired harness kind is malformed
+whatever follows it, per `design@model@harness-kinds`. A known kind is
 segmented and resolved, or, in a file a glob of `[walk.citation-free]` matches, where the file's
 level refuses it, at either level, segmented and refused unresolved, per
 `design@check@citation-free-paths`; a declared anchor or a reserved anchor in that position is the old form
@@ -40,8 +43,8 @@ register's heading and is reported as a misplaced definition anywhere else, per
 ### A backticked span with no `@` is path-shaped when it holds two segments or more of path characters and no space, no angle bracket and no colon outside a line suffix, and keeps a line suffix, or a fragment opening with a letter, only after a file with an extension `##path-shaped-span`
 
 A backticked span with no `@` is path-shaped when it holds two segments or more of path
-characters. One segment is a name rather than a path, though the exact name of a skill or an agent
-is reported, per `design@check@backticked-bare-id`, and a span holding a space, an angle bracket,
+characters. One segment is a name rather than a path. A defined id used alone
+is still reported, per `design@check@backticked-bare-id`, and a span holding a space, an angle bracket,
 or a colon anywhere but in a line suffix is not path-shaped, which is what lets documentation of the
 syntax show a placeholder with no carve-out.
 
@@ -93,7 +96,7 @@ and a span the level admits is resolved as anywhere else. The frozen files of a 
 and are parsed for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
 reference, per `design@model@grammars-not-prefixes`.
 
-### A harness kind is cited with no anchor `##harness-kinds-cited-without-anchor`
+### A historical harness kind is cited with no anchor `##harness-kinds-cited-without-anchor`
 
 A historical harness kind takes no anchor, covering a skill, an agent, the primer and the root CLAUDE.md. A skill or an agent is cited by its name, two segments, and one of
 its sections by its name and the section's slug, three: `skill@<name>`, `skill@<name>@<slug>`,
@@ -116,9 +119,10 @@ section belongs to a skill or to an agent.
   in the resolver, is the cost of this form.
 - **The kind is read first**, so a word that is both a kind and an anchor would read as the kind;
   no anchor may wear a kind's name, per `design@model@kind-names-refused-as-anchors`.
-- **`instructions` names the document's role**, not one harness's file name, so a move of the root
-  instructions to another file name alone changes no reference. Revisit the kind at
-  `milestone@plans@executable-methodology`.
+- **`instructions` names the historical root document's role**.
+  It never names a section of AGENTS.md. A migration must identify the
+  project decision needed for a justification or give the activity
+  that supplies the procedure.
 
 The nearest rival, an anchor the tool constructs for the agent configuration with three segments
 everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@every-target-project-can-adopt-it`:
@@ -157,7 +161,7 @@ count alone, so a declared register, a component-scoped one and every other kind
 
 It serves `goal@documentation-has-a-structure-and-a-model`: a reference is written the same in
 every project, with one reading, and a goal named by its id alone is written so in every project
-that installs the workflow.
+that uses the workflow.
 
 ### Each anchored form of a reference to a register the root alone carries is malformed, never a second spelling `##anchored-root-register-reference-is-malformed`
 

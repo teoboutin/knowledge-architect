@@ -10,9 +10,10 @@ function `slashed`. `git` spells the paths it prints by a function of its own, p
 `design@git@paths-to-git-with-slashes`. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
 `path@transcript@src/reader/corpus.rs` gives them, and under `show --redact` their private part is written
-as a placeholder, per `design@transcript@home-paths-from-tilde`. Those of `worktree-pool` are no
-project's either: they are absolute, under git's common directory, and printed as the system writes
-them, as `principle@printed-paths-with-slashes` has an absolute path printed. The paths of the
+as a placeholder, per `design@transcript@home-paths-from-tilde`. The pool prints absolute worktree
+and scratch paths as the system writes them. New allocations use the principal
+checkout. Existing worktrees under the common Git directory remain discoverable
+under `design@worktree-pool@pool-location`. The paths of the
 repository that `history` reports are relative to the top level of the repository whose history it
 reads, and printed as git names them, from git's own output, which spells them with `/` on every
 system, so `history` needs no spelling function, and `git` publishes none: a public function of
@@ -35,13 +36,13 @@ path, and a finding's text can hold `\` as a character of its own.
 - `principle@printed-paths-with-slashes`
 - `principle@an-operation-in-git-s-terms-is-the-library-s`
 
-### An ask the checker does not check is read at adoption and at the pin move that adds it, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
+### An ask the checker does not check is read at adoption and at each pin move, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
 
-An ask that `principle@ask-checked-where-cheaper` leaves to reading is verified at
-adoption, by the setup guidance, and at a pin move, through the Migration entry of the version that
-adds it, which the pin move reads, per `design@knowledge-architect@changelog-the-pin-reads`. The two
-occasions are the moments an ask enters a project: its adoption, and the version of
-knowledge-architect that adds the ask.
+Verify the prerequisites that `principle@ask-checked-where-cheaper` leaves to
+reading at adoption and again at each pin move. Setup reads the configuration
+and consumer record. Crossed Migration entries identify changed requirements
+under `design@knowledge-architect@changelog-the-pin-reads`. An unchanged
+requirement can also lapse while a project stays on one version.
 
 The two occasions over a standing audit axis that verifies every ask again: the session ranked the
 reading such an axis costs in every audit above the cost of an ask that lapses after adoption

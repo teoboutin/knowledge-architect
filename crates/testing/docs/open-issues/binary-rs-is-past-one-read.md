@@ -83,7 +83,7 @@ that changes the file's code after it.
 
 A later instance: the work that made a finding an enum of kinds, `design@knowledge-architect@a-finding-is-an-enum-of-kinds` moved the tests of the checker's commands, `check`, `commits`, `index` and `install-agent-skills`, out of the file into `path@testing@tests/check_outcome.rs` and its modules, where they assert on the outcome the library returns. The entry stays open for the tests left, those of the query commands among them: measured again after the move, the file holds 92 tests, counted by `grep -c '^#\[test\]' crates/testing/tests/binary.rs`, and a Read of all its 2799 lines, with no size override, was refused at 49400 tokens, both taken again after the repairs of that work's review before the merge, against a reader's limit of 25000. The weighing passes to the next work that changes the file's code after it.
 
-Slice 6 of `milestone@plans@executable-methodology` extends the package and directory
+The introduction of executable grounding extended the package and directory
 lists in existing tests. Moving tests by command would obscure those changes and leave
 these checks of the whole binary without a single command to group them under. Keep them
 together. Put tests of the new commands in a separate suite. Weigh a split again at the
