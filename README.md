@@ -54,6 +54,7 @@ Windows, the documentation build and the tests, the list whose home is `design@x
 | crates/worktree-pool | the library that keeps the worktrees a clone shares across checkouts: a pool of permanent detached worktrees, one leased to each agent of a batch, and the feature worktrees of sessions, `knowledge-architect-worktree-pool` |
 | crates/work | the library for clone-local Work, evidence and pending operations, `knowledge-architect-work` |
 | crates/agents | shared worker contracts and scripted execution, `knowledge-architect-agents` |
+| crates/methodology | guidance selection, project additions and bounded delivery, `knowledge-architect-methodology` |
 | crates/harnesses | shared adapter decisions, without a crate |
 | crates/harnesses/claude | local Claude Code worker adapter, `knowledge-architect-claude` |
 | crates/history | the library of the commands that rewrite a branch's history and answer queries over it, `knowledge-architect-history` |

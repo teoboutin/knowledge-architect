@@ -121,7 +121,7 @@ use and update callers together. Convert each planned path as its file appears.
 
 ```text
 `planned@knowledge-architect@crates/knowledge/src/lib.rs`         ProjectBuilder, ProjectKnowledge, RecordId
-`planned@knowledge-architect@crates/methodology/src/lib.rs`       Activity, Role, GuidanceRequest, Delivery, DeliveryBudget
+`path@methodology@src/lib.rs`       Activity, Role, GuidanceRequest, Delivery, DeliveryBudget
 `path@work@src/lib.rs`              WorkId, OperationId, Obligation, Evidence, Resolution
 `path@work@src/store.rs`            SQLite state and artifact references
 `path@agents@src/lib.rs`            WorkerRequest, WorkerSession, WorkerResponse, Backend
