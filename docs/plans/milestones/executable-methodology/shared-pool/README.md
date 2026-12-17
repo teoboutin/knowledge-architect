@@ -140,3 +140,8 @@ Record `thread@executable-methodology@worktree-location` under the pool and feat
 heads. Update the Git query contract, checker ignore rule, setup and review instructions,
 worktree README and branch discovery. Keep recovery of abandoned dirty work distinct from
 choosing its location.
+
+Update `design@knowledge-architect@pool-component` and
+`design@agent-skills@session-works-in-a-feature-worktree`. Deliver the feature checkout
+rule before the first edit. Check the CLI branch lookup when feature path resolution fails.
+Report uncertainty where ignoring that failure would hide a session.

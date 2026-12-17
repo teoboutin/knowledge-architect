@@ -4,7 +4,7 @@ Read `milestone@plans@executable-methodology` first. Follow its “How the work 
 
 ## Builds
 
-1. Implement the Codex execution adapter against the common request and event boundary. Keep
+1. Implement the remaining execution adapter (normally Codex) against the common request and event boundary. Keep
    provider metadata separate. Verify available launch, resume and stop semantics on installed
    versions.
 2. Resolve the allowed set and worker choice from project configuration and explicit requests.

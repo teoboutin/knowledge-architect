@@ -62,7 +62,12 @@ backend selected after introducing Codex.
 Preserve `design@transcript@transcript-runs-whatever-the-declared-harness`,
 `design@transcript@show-bounds-by-the-owner-s-typed-text`,
 `design@transcript@transcript-format-tolerated-and-reported`,
-`design@transcript@from-and-to-match-the-raw-text` and `design@transcript@show-redacts-private-data`.
+`design@transcript@from-and-to-match-the-raw-text`.
+Rewrite `design@transcript@show-redacts-private-data` to cover errors in redacted mode.
+A diagnostic can enter a tool result or stored report even when emitted on stderr.
+Keep raw matching before redaction. Update `design@knowledge-architect@transcript-crate`
+and `design@transcript@transcript-command-reads-any-project` for adapters while preserving
+the command in every project binary.
 Scope `design@transcript@transcript-session-split` and
 `design@transcript@subagent-file-attached-to-its-dispatcher` to their Claude evidence.
 Keep the existing Claude classification in `design@transcript@transcript-labels-in-code`.

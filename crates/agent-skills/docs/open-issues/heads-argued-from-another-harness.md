@@ -20,16 +20,15 @@ The instances, found by the review before the merge of the branch that narrowed 
   workflows are "their one home for any harness";
 - `design@agent-skills@shared-text-fragment`: the rival of a harness hook delivering pointed
   sections lost on another harness lacking the hook;
-- `design@agent-skills@workflow-axis-corpus`: its definition names the agent configuration
-  directory by no provider's path, so it "holds for a second harness", one of its reasons; its
-  member the machine-local instruction file is argued on the shared workflow already;
+- `design@agent-skills@workflow-axis-corpus` now follows delivered text across harnesses.
+  Determine how to include machine-local guidance without exposing private data.
 - `rejected@check@session-start-hook-primer`, kept because "another
   context or harness might not follow it", whose other reason, that a hook needs the installer to
   edit the user's settings file, the Claude Code documentation on hooks
   (https://code.claude.com/docs/en/hooks) also weakens, since it lists a project's committed
   settings file as a scope a hook may be configured in;
-- the `instructions` bullet of `design@model@harness-kinds-cited-without-anchor`, which names a
-  second harness.
+- the `instructions` bullet of `design@model@harness-kinds-cited-without-anchor` now argues
+  from a file rename. Decide what remains when shared instruction entities disappear.
 
 Mechanism, in one sentence: these were argued while no goal named one harness, and the batch that
 made `claude` an ask re-pointed their references without arguing them again.

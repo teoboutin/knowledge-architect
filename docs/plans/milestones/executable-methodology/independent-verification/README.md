@@ -61,3 +61,7 @@ an affirmative response. Preserve uncertainty when evidence is unavailable.
 Record `thread@executable-methodology@execution-contract`. Record review and audit contracts separately.
 Keep the three purposes of transcript review, coverage exclusions, repair policy and recovery
 examples.
+
+Rewrite `design@agent-skills@audit-axis-runs-a-workflow` and
+`design@agent-skills@workflow-axis-corpus` for operations and authored inputs. Preserve
+each independent pass and compare the reported coverage with the actual selection.

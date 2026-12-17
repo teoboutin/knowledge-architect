@@ -79,3 +79,8 @@ the token estimate. Allow for the envelope and smaller configured limits.
 Test a missing middle with both boundary markers intact. Preserve numbered units, expected
 counts and retrieval by range. Make gaps visible and recoverable. Matching markers alone
 cannot certify receipt through an intermediary.
+
+Replace `design@agent-skills@installed-skill-takes-precedence` with the requirement to use
+the configured project methodology and its applicable additions. External instructions
+cannot silently displace these. Reassess `design@agent-skills@shared-text-fragment` for
+runtime assembly.
