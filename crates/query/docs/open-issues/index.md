@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-21 entries
+22 entries
 
 | kind | title |
 | --- | --- |
@@ -22,6 +22,7 @@
 | todo | [No command ranks record entries by keyword matches](no-command-searches-the-entries-or-lists-an-audit-s-work.md) |
 | todo | [`show` on a register home in the directory shape prints its path and not its subdocuments](show-lists-no-subdocument-of-a-directory-home.md) |
 | todo | [Two answers of `show` that differ from what the check reads, fixed on one branch](show-s-answers-on-one-branch.md) |
+| todo | [The whole issue listing is too large for one tool result, and half of it is column padding](the-issue-listing-exceeds-one-tool-result.md) |
 | todo | [The record search's selection could follow the `**Relies on:**` lists alone once they are complete](the-selection-could-follow-the-relies-on-lists-alone.md) |
 | todo | [`worklist` reports no slice audit's work above half its bound](worklist-reports-no-slice-audit-work-above-half-its-bound.md) |
 | todo | [`worklist --verify` writes no view that gives each act verdict's entry once, nor one line per gap of `gaps.md`](worklist-verify-writes-no-compact-view-of-acts-or-gaps.md) |
