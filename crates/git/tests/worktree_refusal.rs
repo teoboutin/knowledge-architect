@@ -49,6 +49,10 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
     };
     refused("common_dir", common_dir(repo).expect_err("common_dir"));
     refused(
+        "registered_worktrees",
+        knowledge_architect_git::registered_worktrees(repo).expect_err("registry"),
+    );
+    refused(
         "add_detached_worktree",
         add_detached_worktree(repo, &other, &commit).expect_err("add"),
     );

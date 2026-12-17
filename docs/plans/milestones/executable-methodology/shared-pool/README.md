@@ -134,6 +134,20 @@ The ignored parent costs a setup rule, which the owner accepts. The old location
 source edits behind permission to write Git metadata. Placing working files under the
 principal checkout preserves shared discovery. Git administration can still need permission.
 
+### Investigation of the principal path
+
+Which Git query can safely supply the root from a linked worktree?
+The optional mapping in `path@git@src/repository.rs` serves transcript lookup and
+can yield no answer on failure. The reachability query in `path@git@src/history.rs`
+discards prunable rows. Their paths still matter for exclusive allocation.
+
+A local probe with `git init --separate-git-dir` returned the metadata directory
+in the first record of `git worktree list --porcelain -z`. Check the first path
+against its working tree top and the calling repository's common directory before
+using it. If Git gives no verifiable principal checkout, refuse allocation. Keep
+the complete linked registry for occupancy checks. A lock seen in the listing
+cannot grant a lease.
+
 ## Harvest
 
 Record `thread@executable-methodology@worktree-location` under the pool and feature location
