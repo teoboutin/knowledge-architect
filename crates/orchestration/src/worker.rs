@@ -209,7 +209,7 @@ impl Execution<'_> {
             return Err("missing materials or unpinned checkout".into());
         }
         let mut scope = format!(
-            "Read each numbered file in full in this directory. The reference checkout is {}. Use it only for requested supplements.",
+            "Read each listed numbered file in full in this directory. The reference checkout is {}. Use its tracked files only for requested supplements. Limit all searches and listings to these files and that checkout. Do not follow references outside them, including command paths, parent directories or sibling checkouts. Request missing evidence from the main session.",
             slot.path.display()
         );
         for (i, (label, text)) in job.materials.iter().chain(transient).enumerate() {

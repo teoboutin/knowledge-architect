@@ -3,7 +3,14 @@
 use super::Step;
 use std::collections::BTreeSet;
 
-pub(super) const CONTRACT:&str="Return a report string in this exact format. First line: the assignment key from the scope file. Then ## Coverage on its own line, then '- SUBJECT' exactly once per listed subject. Then ## Checks with the complete assessment, reproductions and supporting locations. Then ## Outside with what you examined beyond the supplied material. Then ## Findings with '- location | claim | evidence' per independent concern, including outside notes, or the single line none. Then ## Gaps with one '- ' line per unverified item or the single line none. Finish with ## End review. Each bullet occupies one line. Keep private details out of the report.";
+pub(super) const CONTRACT: &str = "Return a report string in this exact format.
+First line: copy the value after 'Assignment key: ' in the scope file. Omit the label.
+Then ## Coverage on its own line, then '- SUBJECT' exactly once per listed subject.
+Then ## Checks with the complete assessment, reproductions and supporting locations.
+Then ## Outside with what you examined beyond the supplied material and any limits unrelated to the assigned checks.
+Then ## Findings with '- location | claim | evidence' per independent concern, including outside concerns, or the single line none.
+Then ## Gaps with one '- ' line per required check you could not complete, or the single line none. A gap suspends this assignment for a new independent attempt. Include missing evidence that could change your verdict. A document describing the intended use of a tool does not by itself require a runtime trial.
+Finish with ## End review. Each bullet occupies one line. Keep private details out of the report.";
 
 pub(super) struct Assessment {
     pub findings: Vec<String>,

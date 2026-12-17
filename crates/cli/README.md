@@ -437,6 +437,18 @@ line of at most 1 MiB before the newline. Only protocol messages go to
 stdout. Close stdin to end the session. A running operation can finish
 after disconnection. Inspect its evidence before starting new work.
 
+Test startup with orient, guidance and inspect before dispatch. A client
+may require permission even for these reads. For example, noninteractive
+Codex 0.177.4 blocked on MCP approval in a clean configuration. Configure
+these tools under the client’s [per-tool approval settings](https://developers.openai.com/codex/config-reference/)
+or use direct commands. No session-wide approval change is required.
+
+Before launching workers confirm the root build directory is ignored
+under the selected commit. Plain init leaves that choice to the project.
+The pool requires coverage of /target/ even in a project with no Rust
+scaffold. Check for project data there before adding the rule. A refusal
+can leave queued Work. Inspect its id before resuming.
+
 For a shell-only session, run `cargo klarch --help` and each command's
 `--help`. Use `--json` on any of these commands to receive the same
 version 1 object as an MCP tool's structured result. The MCP text block
@@ -624,6 +636,10 @@ the selected clients are on PATH and signed in for the intended use.
 A failed `claude auth status` or `codex login status` blocks that launch.
 Restore access and resume the same Work. A disabled or missing worker
 never causes automatic substitution. History remains readable separately.
+
+Worker briefs limit reading to the supplied materials and project checkout.
+A read-only tool can still expose unrelated files accessible to the process.
+Use an isolated environment when other data must remain inaccessible.
 
 Use the Work id and question id from the overview. Read the source
 of a pending question before answering. A selection ruling can include
