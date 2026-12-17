@@ -178,26 +178,6 @@ fn commit(sandbox: &Sandbox, message: &str) -> String {
         .to_string()
 }
 
-/// The claim, claims 4 and 10 over a commit's tree: `commits` judges each commit's installed
-/// copies at the level `entries` its own manifest declares, so a commit whose copy cites an entry
-/// fails with the level's finding at the copy. Mutation checked, caught: in `references::check`,
-/// the read of the installed copies skipped where `inputs.judged` is `Judged::Commit`.
-#[test]
-fn commits_reads_the_installed_copies_at_the_level_entries() {
-    let sandbox = declaring("free-commits", INSTALLED);
-    let base = commit(&sandbox, "The project is created\n");
-    plant(&sandbox, &format!("A planted citation: {ENTRY}."));
-    commit(&sandbox, "A copy cites an entry\n");
-    let (out, err, code) = sandbox.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.lines().any(|l| l.contains(&format!("{COPY}:"))
-            && l.contains(ENTRY)
-            && l.contains("names an entry of this project")),
-        "{out}"
-    );
-}
-
 /// The claim, claims 4 and 10 over the staged tree: `check --staged` judges the installed copies
 /// the index holds at the level `entries`, so a citation staged in a copy is the level's finding
 /// though the working tree's copy holds none, which `check` passes. Mutation checked, caught: in

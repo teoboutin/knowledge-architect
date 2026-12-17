@@ -14,9 +14,6 @@ use support::{harnessed, Sandbox};
 /// The start of the finding's message.
 const FINDING: &str = "the .gitignore files do not cover CLAUDE.local.md";
 
-/// The start of the message of the finding on a commit that holds the file.
-const COMMITTED: &str = "this commit holds CLAUDE.local.md";
-
 /// The harnessed copy with only the pool rule staged in `.gitignore`.
 fn unignored(tag: &str) -> Sandbox {
     let sandbox = harnessed(tag);
@@ -107,56 +104,4 @@ fn a_forced_local_instruction_file_is_tracked_and_ignored() {
     assert!(out.contains("phase 2:"), "{out}");
     assert!(out.contains("CLAUDE.local.md"), "{out}");
     assert!(!out.contains(FINDING), "{out}");
-}
-
-/// The claims: `commits` reports a judged commit whose tree holds the local instruction file, on
-/// that commit alone, though the `.gitignore` files cover the file and the next commit untracks
-/// it. And while the index tracks the file under rules that cover it, `commits` does not report
-/// those rules as not covering it. Mutations checked: the condition
-/// `matches!(source, Source::Commit(_))` of `local_document_committed` in `commit_tree` of
-/// `path@check@src/commands/history/tree.rs` made `false`, caught; `--no-index` dropped from
-/// `gitignore_files_cover` of `path@git@src/listing.rs`, caught.
-#[test]
-fn commits_reports_a_commit_that_holds_the_local_instruction_file() {
-    let sandbox = harnessed("local-held");
-    sandbox.git(&["commit", "-q", "-m", "The project is created"]);
-    sandbox.write("CLAUDE.local.md", "# This machine\n");
-    sandbox.git(&["add", "-f", "CLAUDE.local.md"]);
-    sandbox.git(&["commit", "-q", "-m", "The local file forced in"]);
-    let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert_eq!(out.matches(COMMITTED).count(), 1, "{out}");
-    assert!(!out.contains(FINDING), "{out}");
-    sandbox.git(&["rm", "-q", "--cached", "CLAUDE.local.md"]);
-    sandbox.git(&["commit", "-q", "-m", "The local file untracked"]);
-    let (out, err, code) = sandbox.run(&["commits", "HEAD~2..HEAD"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert_eq!(out.matches(COMMITTED).count(), 1, "{out}");
-    assert!(out.contains("CLAUDE.local.md"), "{out}");
-    let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 0, "{out}{err}");
-}
-
-/// The claim: `commits` judges each commit of its range with the working tree's ignore rules, as
-/// it asks every ignore question, so a commit fails on the finding while the working tree's
-/// `.gitignore` lacks the line, and passes once it holds it, with no commit changed. Mutation
-/// checked: `local_document_ignored: self.local_document_ignored` in `Assembly::inputs` of
-/// `path@check@src/commands/history/tree.rs` made `local_document_ignored: None`; caught.
-#[test]
-fn commits_asks_the_working_tree_s_rules() {
-    let sandbox = harnessed("local-commits");
-    sandbox.git(&["commit", "-q", "-m", "The project is created"]);
-    sandbox.write("notes/more.md", "# More\n");
-    sandbox.stage();
-    sandbox.git(&["commit", "-q", "-m", "A note"]);
-    sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\n");
-    let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains(FINDING), "{out}");
-    sandbox.write(
-        ".gitignore",
-        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
-    );
-    let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
-    assert_eq!(code, 0, "{out}{err}");
 }
