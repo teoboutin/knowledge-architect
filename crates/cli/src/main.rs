@@ -172,6 +172,9 @@ fn main() -> ExitCode {
     // there, per `design@cli@init-is-handed-over-before-a-project-is-located` and
     // `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
     let outcome = match cli.command {
+        knowledge_architect::cli::Command::Mcp => {
+            knowledge_architect::cli::mcp(&libraries, &packages, &dirs, &mut [])
+        }
         knowledge_architect::cli::Command::Init(args) => {
             knowledge_architect::cli::init(args, &libraries, &packages, &dirs, &mut [])
         }

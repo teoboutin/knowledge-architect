@@ -1,0 +1,31 @@
+//! Task-oriented tools. The same envelope describes every response.
+use serde_json::{json, Value};
+
+pub(super) fn tools() -> Value {
+    let text = json!({"type":"string"});
+    let list = json!({"type":"array","items":text});
+    let purpose = json!({"type":"string","enum":["design","audit","intake"]});
+    let provider = json!({"type":"string","enum":["claude","codex"]});
+    let tool = |name: &str, description: &str, properties: Value, required: &[&str]| {
+        json!({
+            "name":name, "description":description,
+            "inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":false},
+            "outputSchema":{"type":"object","properties":{
+                "version":{"type":"integer","const":1},
+                "status":{"type":"string","enum":["ok","question","blocked"]},
+                "work":{"type":["string","null"]},"cursor":{"type":["string","null"]},
+                "next":{"type":["string","null"]},"build":text,"text":text,"warnings":list},
+                "required":["version","status","text","work","cursor","next","build","warnings"]}
+        })
+    };
+    json!([
+        tool("orient","Discover the project and saved Work before choosing a task.",json!({"cursor":text}),&[]),
+        tool("guidance","Read project grounding instructions for a purpose without creating Work.",json!({"purpose":purpose,"cursor":text}),&["purpose"]),
+        tool("inspect","Read Work, optionally selecting a subject or reachable source digest. Follow next via cursor.",json!({"id":text,"cursor":text,"subject":text,"source":text}),&["id"]),
+        tool("ground","Start a new search with paid independent workers. Give original discussion file paths in work. Continue via inspect and resume.",json!({
+            "purpose":purpose,"work":{"type":"array","items":text,"minItems":1},"seeds":list,"pull_ins":list,"planned":list,"components":list,"subjects":list,
+            "bound":{"type":"integer","minimum":1},"since":text,"seeds_from":text,"worker":provider,"seed_worker":provider,"model":text,"seed_model":text}),&["work","purpose"]),
+        tool("resume","Continue saved Work. To answer a pending question supply question, respondent and reasoned decision together. Can launch workers.",json!({
+            "id":text,"question":text,"respondent":text,"decision":text,"drop_seeds":list,"add_seeds":list,"pull_ins":list}),&["id"])
+    ])
+}

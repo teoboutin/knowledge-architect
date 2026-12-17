@@ -81,6 +81,9 @@
 //!     // The packages of the project's own workspace that the binary links.
 //!     let packages = [env!("CARGO_PKG_NAME")];
 //!     let outcome = match parsed.command {
+//!         Commands::Check(cli::Command::Mcp) => {
+//!             cli::mcp(&libraries, &packages, &[own], &mut extensions)
+//!         }
 //!         // `init` creates the project the other commands locate, so it goes first.
 //!         Commands::Check(cli::Command::Init(args)) => {
 //!             cli::init(args, &libraries, &packages, &[own], &mut extensions)
@@ -125,7 +128,8 @@
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
 //! version of the checker in `[project] checker-version`. Every binary that dispatches a command
 //! of the checker calls it before dispatching any command but `init`, and but `history` where no
-//! manifest of the repository is found; without the call, that binary enforces no pin. `init` goes
+//! manifest of the repository is found. [`cli::mcp`] performs this check internally at
+//! startup and for each workflow request. `init` goes
 //! to [`cli::init`] before a project is located, as the example above does, since it writes the
 //! manifest the pin is read from. `history` goes to [`cli::history`] where
 //! [`cli::history_without_manifest`] answers `true` for what [`cli::locate_typed`] found: no

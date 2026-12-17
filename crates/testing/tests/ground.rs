@@ -298,3 +298,89 @@ fn allowed_set() {
         }
     }
 }
+
+/// Losing the MCP reply preserves the question. Resume through the CLI,
+/// retrieve the remainder over MCP and reject the previous cursor.
+/// Mutation probe drops the continuation from the shared envelope.
+#[test]
+fn disconnected_client() {
+    use serde_json::{json, Value};
+    use support::{klarch, mcp::Client};
+    let (repo, bin) = fixture("disconnect", &["codex"]);
+    install(&bin, "codex");
+    repo.write(
+        ".knowledge-architect/methodology.toml",
+        &format!(
+            r#"version = 1
+[[addition]]
+id = "extra-material"
+activity = "ground"
+role = "main"
+text = "Read all of this {}"
+"#,
+            "abc ".repeat(4800)
+        ),
+    );
+    repo.stage();
+    repo.git(&["commit", "-qm", "addition"]);
+    let open = || {
+        Client::spawn(
+            std::process::Command::new(klarch()).env("PATH", &bin),
+            &repo.dir,
+        )
+    };
+    let mut observer = open();
+    open().disconnect(
+        "ground",
+        json!({"purpose":"design","work":["discussion.txt"]}),
+    );
+    let discovered = observer.orient();
+    let id = discovered["text"]
+        .as_str()
+        .unwrap()
+        .split("Work \"")
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap();
+    let inspect = |client: &mut Client, params| {
+        client.call("inspect", params)["result"]["structuredContent"].clone()
+    };
+    let mut page = inspect(&mut observer, json!({"id":id}));
+    assert_eq!(page["status"], "question", "{page}");
+    let stale = page["next"].as_str().unwrap().to_string();
+    let mut read = String::new();
+    loop {
+        read.push_str(page["text"].as_str().unwrap());
+        if page["next"].is_null() {
+            break;
+        }
+        page = inspect(&mut observer, json!({"id":id,"cursor":page["next"]}));
+    }
+    let mut args = answer(&read).to_vec();
+    args.push("--json");
+    let (output, err, code) = run_with_env(&repo.dir, &args, &[("PATH", &bin)]);
+    assert_eq!(code, 0, "{output}{err}");
+    let cli: Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(cli["work"], id);
+    assert_eq!(cli["status"], "ok");
+    let replay = observer.call("resume", json!({"id":id}));
+    assert_eq!(replay["result"]["structuredContent"], cli);
+    assert!(cli["next"].is_string());
+    let next = inspect(&mut observer, json!({"id":id,"cursor":cli["next"]}));
+    assert_eq!(next["cursor"], cli["next"]);
+    assert_eq!(next["status"], "ok");
+    let blocked = inspect(&mut observer, json!({"id":id,"cursor":stale}));
+    assert_eq!(blocked["status"], "blocked");
+    let (output, _, code) = repo.run(&["inspect", id, "--cursor", &stale, "--json"]);
+    assert_eq!(code, 2);
+    assert_eq!(serde_json::from_str::<Value>(&output).unwrap(), blocked);
+    assert_eq!(
+        fs::read_to_string(bin.join("launches"))
+            .unwrap()
+            .lines()
+            .count(),
+        2
+    );
+}

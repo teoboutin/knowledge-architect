@@ -28,7 +28,11 @@ use crate::{FindError, Manifest};
 
 mod generated_files;
 mod ground;
-pub use ground::{GroundArgs, InspectArgs, OrientArgs, ResumeArgs};
+mod stdio;
+mod workflow;
+pub use ground::{GroundArgs, GuidanceArgs, InspectArgs, OrientArgs, ResumeArgs};
+pub use workflow::mcp;
+use workflow::Request;
 mod history;
 pub use history::{
     HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
@@ -74,13 +78,17 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
+    /// Serve workflow tools to an MCP client over stdin and stdout.
+    Mcp,
+    /// Read grounding guidance before starting a search.
+    Guidance(GuidanceArgs),
     /// Discover saved Work without starting a worker.
     Orient(OrientArgs),
     /// Inspect evidence, obligations and pending questions.
     Inspect(InspectArgs),
     /// Start a search with independent workers.
     Ground(GroundArgs),
-    /// Resume a search with Claude Code, optionally answering a question.
+    /// Resume a search, optionally answering a question.
     Resume(ResumeArgs),
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
@@ -573,6 +581,10 @@ pub fn run(
     // does no work, per
     // `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
     match &command {
+        Command::Mcp => {
+            return Err("the binary must hand mcp to cli::mcp with its build inventory".into())
+        }
+        Command::Guidance(a) => a.validate()?,
         Command::Orient(a) => a.validate()?,
         Command::Inspect(a) => a.validate()?,
         Command::Ground(a) => {
@@ -602,10 +614,12 @@ pub fn run(
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
     match command {
-        Command::Orient(a) => a.run(manifest.root()),
-        Command::Inspect(a) => a.run(manifest.root()),
-        Command::Ground(a) => a.run(manifest, checker),
-        Command::Resume(a) => a.run(manifest, checker),
+        Command::Mcp => unreachable!("checked above"),
+        Command::Orient(a) => Request::Orient(a).cli(manifest, checker),
+        Command::Guidance(a) => Request::Guidance(a).cli(manifest, checker),
+        Command::Inspect(a) => Request::Inspect(a).cli(manifest, checker),
+        Command::Ground(a) => Request::Ground(a).cli(manifest, checker),
+        Command::Resume(a) => Request::Resume(a).cli(manifest, checker),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
         Command::Show(args) => {
@@ -1014,6 +1028,7 @@ mod tests {
     #[test]
     fn grounding_refused_before_hooks() {
         refused_by_run(Command::Inspect(InspectArgs {
+            json: false,
             id: "work".into(),
             subject: Some("some-work".into()),
             source: Some("digest".into()),

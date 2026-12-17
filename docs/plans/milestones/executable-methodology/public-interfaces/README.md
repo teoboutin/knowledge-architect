@@ -61,3 +61,37 @@ on stale development builds.
 
 Record `thread@executable-methodology@delivery-contract`. Record protocol, compatibility and pin
 contracts. Document CLI-only discovery and recovery from truncation and stale server errors.
+
+## Checkpoint evidence
+
+For `thread@executable-methodology@delivery-contract`, see
+`design@cli@workflow-interface` and `design@cli@server-binding`. The current
+task set covers orientation, main-session grounding guidance, inspection,
+grounding and resume. Independent verification and workflow port add the
+remaining activities. Project adoption owns installation and discovery.
+
+Can a long-lived alias keep the extension and the intended project?
+A disposable path consumer pinned to 0.12.0 launched a custom binary
+from a linked checkout with Cargo's quiet locked alias. One server process
+resolved a custom manifest table once per call, with the expected linked
+root and marker. All frames parsed. Concurrent CLI requests returned the
+same orientation and guidance objects. A 160 MiB debug binary took about
+2.4 seconds to hash in that build. Prefer the release alias for regular
+use. Python MCP SDK 1.30.0 also initialized the development server through
+this repository's alias, listed five tools and read both pages. Their text
+and structured envelopes agreed with direct CLI JSON.
+
+After a scripted dispatch, a disconnected client lost its reply. Another
+client found the saved Work, the CLI resumed it and a server retrieved
+the remaining page. The old cursor failed identically on both transports.
+Changing branch at one commit, editing the pin and replacing an executable
+blocked later calls. Review exposed a same-path repository substitution
+missed by the initial tests. Retain the directory identities and exercise
+replacement separately. A text-only client could also miss recovery
+warnings. Mirror the envelope and bound diagnostics even on invalid input.
+Tests catch dropped identity, framing, continuation and fallback checks.
+
+The replacement and disconnect experiments ran on Linux. Native Windows
+executable locking remains for integration. A blocking call completes
+before the server reads another frame. Interrupting a provider promptly
+through protocol cancellation remains outside this implementation.

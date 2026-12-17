@@ -8,7 +8,9 @@ behave; `history move-commits` and `history squash-scattered` need git 2.40, as 
 
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
-own commands beside them, per `design@cli@the-commands-are-a-library-module`. Every such binary hands
+own commands beside them, per `design@cli@the-commands-are-a-library-module`. Hand `Command::Mcp` to `cli::mcp` with the full build inventory and extensions before project
+discovery. Extensions must reserve stdout for MCP and resolve anew for each request.
+Every such binary hands
 `init` to `cli::init` before it locates a project, since `init` is what creates one, and `history` to
 `cli::history` where `cli::history_without_manifest` answers `true` for what `cli::locate_typed` found, no
 manifest or one above the git work tree's top level, since `history` also serves a repository with none, per
@@ -43,6 +45,12 @@ repository, and its agents run under supported harnesses. The installed skills s
 conditions, or where an ask is not followed.
 
 ```sh
+cargo klarch orient                    list Work and entry points
+cargo klarch guidance --purpose design main-session grounding instructions
+cargo klarch ground --purpose design --work proposal.md
+cargo klarch inspect WORK              read saved evidence
+cargo klarch resume WORK               continue after inspection
+cargo klarch mcp                       serve the workflow over stdio
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
 cargo klarch check --staged            every check, over the tree git's index would commit
@@ -426,6 +434,69 @@ cargo klarch changelog knowledge-architect --from 0.10.0
   these naming the file and the line. The exit is then 1.
 
 The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
+
+## Workflow commands and MCP
+
+Use the project's pinned command. Start a local stdio server with
+`cargo klarch mcp` from the intended checkout if that is the project's
+alias. Use the same binary and working directory for direct commands.
+The server speaks MCP 2025-11-25. Initialize the session, send
+`notifications/initialized`, then use the MCP methods tools/list and tools/call.
+Use a new request id for every call. Keep each UTF-8 message on one
+line of at most 1 MiB before the newline. Only protocol messages go to
+stdout. Close stdin to end the session. A running operation can finish
+after disconnection. Inspect its evidence before starting new work.
+
+For a shell-only session, run `cargo klarch --help` and each command's
+`--help`. Use `--json` on any of these five commands to receive the same
+version 1 object as an MCP tool's structured result. The MCP text block
+also contains the object as JSON. Read either copy in full. Avoid piping
+through filters that can discard instructions.
+
+| Command and tool name | Required MCP fields | Optional MCP fields |
+| --- | --- | --- |
+| `orient` | none | cursor |
+| `guidance` | purpose | cursor |
+| `inspect` | id | subject or source, cursor |
+| `ground` | purpose, work | seeds, pull_ins, planned, components, subjects, bound, since, seeds_from, worker, seed_worker, model, seed_model |
+| `resume` | id | question, respondent, decision, drop_seeds, add_seeds, pull_ins |
+
+Omit absent inputs. Fields are strings except for positive integer
+`bound` and arrays of strings `work`, `seeds`, `pull_ins`, `planned`,
+`components`, `subjects`, `drop_seeds` and `add_seeds`. Supply at least
+one work file. Paths are relative to the launching directory or absolute.
+Use purpose `design`, `audit` or `intake`. Guidance gives main-session
+grounding instructions. For an answer give question, respondent and
+decision together. Only a selection ruling can revise seeds. Example
+tool arguments for a new search are
+`{"purpose":"design","work":["proposal.md"],"worker":"codex"}`.
+
+| Result field | Meaning |
+| --- | --- |
+| version | Integer 1. Ignore additional fields. |
+| status | `ok` for a delivered view, `question` for Work with a pending question, `blocked` for an operational error |
+| work | Work id string when created or loaded, otherwise null |
+| text | Bounded page or diagnostic. Wording and storage formats are internal. |
+| cursor, next | String positions for this and the following page. Null if unavailable. |
+| build | SHA-256 of the running executable as lowercase hexadecimal |
+| warnings | Array of diagnostic strings. Follow up on retained leases and omissions. |
+
+A delivered view does not certify the work. Compare both page markers.
+Repeat the same view at `cursor` if truncated. Continue at `next` until
+null. For a search or resume result use `inspect` with its Work id to
+fetch pages. On a stale cursor start reading the current view again.
+If the initial reply is lost use `orient` first. Never repeat `ground`
+to retrieve a missing page. A different project, branch, detached HEAD,
+manifest or executable requires a fresh server. Rebuild edited sources
+before relying on them. Stop the server first if the host locks the binary.
+
+Malformed requests and startup failures can precede the envelope.
+CLI errors exit 2. A delivered question exits 0. MCP returns protocol
+errors for invalid requests and marks a blocked tool result with
+`isError`. Diagnostics can be shortened with an explicit marker. Review
+worker receipts and pool state for additional warnings. Treat results
+as local project data. They can include paths, original discussion,
+decisions and worker reports.
 
 ## `orient`, `ground`, `inspect` and `resume`
 

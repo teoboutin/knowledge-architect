@@ -78,7 +78,7 @@ is written against `knowledge_architect::…`, the package a project's build nam
 - `design@agent-skills@re-exported-item-is-interface-at-the-consumer-s-path`
 - `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
 
-### What `klarch` prints is internal but its exit codes and its verdict line; a printed form of the gates runner or of `cargo x mutate` the installed text reads is named here `##printed-output-internal-unless-named`
+### Name the public output contracts of the checker, workflow tools, gates and mutation runner `##printed-output-internal-unless-named`
 
 What a tool knowledge-architect ships prints is internal, so its wording changes with no changelog
 entry and no bump, except the forms this head names, each with the crate whose interface a consumer
@@ -87,7 +87,9 @@ meets it through:
 - through `cli`, what `klarch` prints: the exit codes of each command, per
   `principle@exit-code-ladder`; and the last line of `check`, `check --staged`, `check --fix` and
   `commits`, `PASSED: no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`.
-  Every other form `klarch` prints is internal, the finding lines and every form another installed
+  The versioned workflow envelope and tool schemas documented in `path@cli@README.md`
+  are also public under `design@cli@workflow-interface`. A project client can
+  consume them independently of installed instructions. Other forms are internal, the finding lines and every form another installed
   text reads included;
 - through `gates`, a project's gates command: its exit code, and the complete output of each gate
   under target/gates/;
@@ -108,8 +110,7 @@ on each form listed.
 
 **A change of an internal form that changes what agents do in a project still takes its changelog
 entry**, as a change of a skill does, per `design@knowledge-architect@skill-change-is-a-patch`: it
-is owed for what agents do, not for the form. No machine-readable form of what `klarch` prints is
-built: data a consumer needs is offered by the Rust library, as the finding types are, per
+is owed for what agents do, not for the form. General checker diagnostics stay outside the workflow protocol. Data a consumer needs is offered by the Rust library, as the finding types are, per
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 `rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
 

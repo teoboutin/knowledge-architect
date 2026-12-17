@@ -6,15 +6,15 @@
 #![allow(unused_imports)]
 
 use knowledge_architect::cli::{
-    complete_working_tree, history, history_without_manifest, init, locate, locate_typed,
+    complete_working_tree, history, history_without_manifest, init, locate, locate_typed, mcp,
     output::write, refuse_a_foreign_build, refuse_another_version, run, this_library,
-    ChangelogArgs, CheckArgs, Command, CommitsArgs, Gathered, GroundArgs, HistoryArgs,
-    HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs, HistoryRewordArgs,
-    HistorySquashScatteredArgs, HistoryVerb, IdArgs, IndexArgs, InitArgs, InspectArgs, IssuesArgs,
-    Library, NewComponentArgs, OrientArgs, ResumeArgs, ShowArgs, TranscriptArgs,
-    TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb, TripwiresArgs,
-    Vcs, WorklistArgs, WorktreeArgs, WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs,
-    WorktreeReleaseArgs, WorktreeTakeArgs, WorktreeVerb,
+    ChangelogArgs, CheckArgs, Command, CommitsArgs, Gathered, GroundArgs, GuidanceArgs,
+    HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
+    HistoryRewordArgs, HistorySquashScatteredArgs, HistoryVerb, IdArgs, IndexArgs, InitArgs,
+    InspectArgs, IssuesArgs, Library, NewComponentArgs, OrientArgs, ResumeArgs, ShowArgs,
+    TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb,
+    TripwiresArgs, Vcs, WorklistArgs, WorktreeArgs, WorktreeFeatureArgs, WorktreeListArgs,
+    WorktreePruneArgs, WorktreeReleaseArgs, WorktreeTakeArgs, WorktreeVerb,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,

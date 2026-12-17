@@ -606,12 +606,14 @@ manifest it writes change alone.
 the crate that holds it, per `design@cli@command-parsing-home`; a project names this one package for what it builds, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`. A commands module in a crate that contributes a command would form a cycle with every other
 such crate that depends on it, so the module sits above them all, per
-`design@agent-skills@top-level-binary-crate`. A frontend of this project that is no command line, should one be written,
-depends on the crates below it, with no parser in them. `cli` flattens no command of `gates`,
+`design@agent-skills@top-level-binary-crate`. The same crate serves the workflow protocol under
+`design@cli@workflow-interface`. Both transports use the project's pinned
+executable and extension registry. A second binary would need its own
+origin checks and extension wiring. `cli` flattens no command of `gates`,
 per `design@knowledge-architect@build-or-test-tools-outside-klarch`. The rival, the library and the binary as one crate, saves no
 dependency once the commands span crates.
 
-Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the program's command line, pays
+Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, the program's public commands and transports, pays
 because each frontend of this project then pulls the logic from the crates below with no parser in them. It is
 cut out because no crate that contributes a command can hold the commands' declarations and their
 dispatch, per `design@cli@the-commands-are-a-library-module`: holding them, it would depend on every
