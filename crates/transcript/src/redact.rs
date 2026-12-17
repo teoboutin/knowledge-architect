@@ -59,7 +59,8 @@ pub(crate) struct Config {
 pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
     let table: toml::Table = text
         .parse()
-        .map_err(|e| format!("redact.toml is no valid TOML: {e}"))?;
+        // TOML diagnostics can quote the owner's private terms.
+        .map_err(|_| "redact.toml is no valid TOML")?;
     let mut config = Config::default();
     for (key, value) in &table {
         match key.as_str() {
@@ -332,8 +333,15 @@ impl Redaction {
         let path = config_path(&machine, &home)?;
         let config = match std::fs::read_to_string(&path) {
             Ok(text) => parse_config(&text)?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Config::default(),
-            Err(e) => return Err(format!("--redact: cannot read {}: {e}", path.display())),
+            Err(e)
+                if e.kind() == std::io::ErrorKind::NotFound
+                    && std::fs::symlink_metadata(&path)
+                        .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) =>
+            {
+                Config::default()
+            }
+            // No redaction rules are available to protect a path or OS diagnostic yet.
+            Err(_) => return Err("--redact: cannot read redact.toml".into()),
         };
         let user = user_name(&machine, &home);
         // The hostname as the system reports it, through the crate `gethostname`: the standard

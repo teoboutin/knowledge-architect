@@ -6,8 +6,9 @@ kind: defect
 ## Summary
 
 Every verb of `transcript` prints a header that opens "# files read: <n>". `show` reads every
-top-level file whose first chain line has a `cwd` in the project to resolve the handle, then reads
-the session's own file again, and prints the header of that second read: its count is the shown
+top-level file whose first chain line has a `cwd` in the project to resolve the handle, then
+computes the displayed inventory for the selected file under
+`design@transcript@session-snapshot`: its count is the shown
 session's files, not the files read.
 A session took the line as evidence that `show` reads one file, and a premise put to the owner was
 false.
@@ -16,11 +17,11 @@ false.
 
 ### What
 
-- `show` in `path@transcript@src/command.rs` calls `Corpus::read` over every file
-  `project_files` returns, resolves the handle, then calls `Corpus::read` again over the session's
-  file alone, and its subagent files under `--subagents`, and prints `header(&corpus.inventory, ..)`
-  of that second read. A refusal of the handle prints the header of the first read. The comment in
-  `show` states the intent: "the header of a session shown counts only the session's own file, and
+- At the original observation, `show` in `path@transcript@src/command.rs` called `Corpus::read` over every file
+  `project_files` returned, resolved the handle, then called `Corpus::read` again over the session's
+  file alone, and its subagent files under `--subagents`, and printed `header(&corpus.inventory, ..)`
+  of that second read. A refusal of the handle printed the header of the first read. The comment in
+  `show` stated the intent: "the header of a session shown counts only the session's own file, and
   its subagent files under `--subagents`, beside the files left out of the project".
 - The line is written by `Inventory::header_lines` in `path@transcript@src/inventory.rs`:
   "# files read: {}; harness versions: {}", for every verb.
