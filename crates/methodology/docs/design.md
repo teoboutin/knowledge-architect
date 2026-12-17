@@ -166,3 +166,45 @@ with LF or CRLF and preserve subsequent project bytes. A surviving marker elsewh
 including a duplicate or a block with an outdated command, requires investigation.
 The marker alone never grants permission to replace text. If both markers have
 disappeared, treat all text as project prose and propose a prefix in the preview.
+
+## Who carries the work
+
+### Write for a frontier main session `##main-session-model`
+
+The owner expects a frontier model to follow complex instructions through
+long tasks and rarely miss a simple instruction such as reading a named
+file before editing. This is a working assumption about the intended reader.
+It gives no measured success rate. Avoid repeating a direction at every
+possible entry point on speculation alone. Investigate actual omissions,
+including whether the reader received the direction when needed.
+
+Design discussions require this level of judgement. Tracking the requested
+format alone gives no assurance that the agent challenged a premise or kept
+every unsettled point open. A smaller model can take a bounded assignment
+within its abilities. Responsibility for using its conclusions stays with
+the main session under `design@methodology@at-least-one-independent-verification`.
+
+### Routine operations can proceed without continuous approval `##routine-tool-permissions`
+
+The owner assumes that adopting projects entrust routine work to agents
+or arrange an environment where it can proceed independently. Requiring
+a person to stay through every edit and test defeats the reduction in
+supervision sought by `goal@agents-work-without-drift`. Leave tool permissions
+and isolation to the project and harness. Permission to run a command
+settles none of the decisions reserved by `goal@the-owner-decides`.
+
+### Independently verify claims the work acts on `##at-least-one-independent-verification`
+
+The owner reports frequent lapses in self-verification. Before relying on
+a worker's conclusion have another session inspect the source evidence.
+The main session can do this itself or delegate the check. A successful
+exit and a report accepted by the parser establish neither accuracy nor
+coverage. Independent branch review covers the main session's own claims.
+
+One independent check suffices unless the activity gives a reason for more.
+A verdict alone introduces no new claim requiring another verifier. A new
+account of what a repair changed does. A wrong confirmation can lead to
+an edit immediately. A wrong refutation can lose a finding, so sample
+refutations where the audit requires it. Preserve a decision to leave a
+confirmed problem alone for the owner to see. Review the boundary if a
+verified claim proves wrong or repeated verification buys no new evidence.

@@ -47,7 +47,7 @@ saw.
 ## What is already decided
 
 Rewrite `design@agent-skills@audit-method` for mechanical dispatch. Preserve
-`design@agent-skills@at-least-one-independent-verification`.
+`design@methodology@at-least-one-independent-verification`.
 
 ## Decided design
 

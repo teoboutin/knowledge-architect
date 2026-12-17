@@ -82,8 +82,8 @@ platform, authorization engine or always-running service is required.
 
 `goal@supported-agent-harnesses`, `goal@the-owner-decides`, `goal@agents-get-a-complete-workflow`,
 `goal@only-needed-instructions` and `goal@the-workflow-improves-through-real-use` govern.
-Keep `design@agent-skills@main-session-model`, `design@agent-skills@routine-tool-permissions`
-and `design@agent-skills@at-least-one-independent-verification`. The owner chooses each new
+Keep `design@methodology@main-session-model`, `design@methodology@routine-tool-permissions`
+and `design@methodology@at-least-one-independent-verification`. The owner chooses each new
 supported harness. Read the [original search](search/discussion-1.txt) for the initial
 alternatives and the [second search](search/discussion-2.txt) for the revised scope. A prior
 verdict on installing native files supplies history only.
