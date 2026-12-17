@@ -40,7 +40,7 @@ fn message(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
-fn metadata(path: &Path) -> Result<Option<fs::Metadata>, String> {
+pub(crate) fn metadata(path: &Path) -> Result<Option<fs::Metadata>, String> {
     let meta = match path.symlink_metadata() {
         Ok(meta) => meta,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
@@ -56,7 +56,7 @@ fn metadata(path: &Path) -> Result<Option<fs::Metadata>, String> {
     Ok(Some(meta))
 }
 
-fn directory(path: &Path) -> Result<(), String> {
+pub(crate) fn directory(path: &Path) -> Result<(), String> {
     if metadata(path)?.is_some_and(|m| !m.is_dir()) {
         return Err(format!("expected directory {}", path.display()));
     }
@@ -265,6 +265,23 @@ fn legacy(root: &Path, principal: &Path, command: &str, plan: &mut Plan) -> Resu
         outln!("Check machine information separately at the principal checkout root.");
     }
     Ok(())
+}
+
+/// Replace a single validated project input without changing other hard links.
+pub(crate) fn update(
+    root: &Path,
+    name: &str,
+    before: Option<String>,
+    after: String,
+) -> Result<(), String> {
+    apply_edit(
+        root,
+        &Edit {
+            path: name.into(),
+            before,
+            after,
+        },
+    )
 }
 
 pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {

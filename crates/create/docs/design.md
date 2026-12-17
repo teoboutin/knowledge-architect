@@ -300,3 +300,13 @@ Require exclusive use during apply. Recheck originals and replace ordinary
 text through temporary files. Setup makes no transaction across files.
 An interrupted apply can leave earlier edits and a partial recovery
 directory. Inspect both before repeating it.
+
+### Edit existing inputs by replacing the project name alone `##replace-input`
+
+Use the setup writer for the root ignore file and Component list too.
+A regular file can have another name outside the project. An in-place
+write changed the second name in an initialization trial even though
+the command never opened it. Replace the checked name after verifying
+the contents again. Keep its file permissions. Check destination parents
+from the project root down so a link, reparse point or nested repository
+stops creation before a descendant is opened. Exclusive use still applies.
