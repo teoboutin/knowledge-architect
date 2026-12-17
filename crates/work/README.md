@@ -20,6 +20,9 @@ the repository while their evidence is available.
 
 ## Interface map
 
+`path@work@src/lib.rs` exports `CRATE_DIR` and `PACKAGE` for the
+binary's build origin check and `component_dir` for its source walk.
+
 The crate root defines `Work`, `ProjectId`, `WorkId` and `Context`, and exposes
 `Store` from `path@work@src/store.rs` and `Artifact` from `path@work@src/artifact.rs`.
 No consumer facade re-exports them. Adopting projects use the CLI package.

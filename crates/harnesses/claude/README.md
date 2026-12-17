@@ -15,3 +15,6 @@ With permission to consume provider quota, run
 `cargo test -p knowledge-architect-claude --lib tests::live_read -- --ignored --exact`
 to check a real read and replay on a temporary fixture. Normal tests
 use only local processes and sanitized events.
+
+`path@claude@src/lib.rs` exports `CRATE_DIR` and `PACKAGE` for the
+binary's build origin check and `component_dir` for its source walk.
