@@ -269,7 +269,8 @@ fn a_contradictory_receipt_cannot_authorize_a_retry() {
 
 /// Only a matching answer with sufficient authority releases a suspension.
 /// Other actions can still report, and reopening preserves the question.
-/// Mutation caught by admitting a main-session answer to an owner question.
+/// Mutations admit a main-session answer to an owner question or let a
+/// worker supply its own answer through dispatch receipt processing.
 #[test]
 fn one_question_blocks_only_its_action() {
     use crate::{Answer, Authority, Question};
@@ -322,6 +323,13 @@ fn one_question_blocks_only_its_action() {
             &work,
             event(&a.attempt, "answer", Observation::Answer(answer.clone()))
         )
+        .is_err());
+    assert!(store
+        .receive(event(
+            &a.attempt,
+            "answer",
+            Observation::Answer(answer.clone())
+        ))
         .is_err());
     let (answered, _) = resume(answer).unwrap();
     assert_eq!(answered.operations()[0].questions().count(), 0);

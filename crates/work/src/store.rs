@@ -468,7 +468,30 @@ impl Store {
         )
     }
 
-    fn deliver(&self, work: &Work, event: Event) -> Result<(Work, Status), String> {
+    /// Receive an external fact by dispatch ticket, even after sibling progress.
+    /// No snapshot supplied by a caller can authorize a decision here.
+    ///
+    /// # Errors
+    ///
+    /// Reject decisions, unmatched attempts, missing evidence and conflicting receipts.
+    pub fn receive(&self, event: Event) -> Result<(Work, Status), String> {
+        if matches!(
+            event.observation,
+            Observation::Answer(_) | Observation::Stopped(_)
+        ) {
+            return Err("decisions and stop confirmations require a current snapshot".into());
+        }
+        let tx = self.writer()?;
+        let current = self.inspect(&event.attempt.work)?.ok_or("unknown Work")?;
+        self.validate_evidence(&event)?;
+        let (next, outcome) = current.observe(event)?;
+        if next == current {
+            return Ok((current, outcome));
+        }
+        Ok((self.save_locked(&current, next, tx)?, outcome))
+    }
+
+    fn validate_evidence(&self, event: &Event) -> Result<(), String> {
         match &event.observation {
             Observation::Question(question) => {
                 self.read(&question.source)?;
@@ -484,6 +507,11 @@ impl Store {
                 self.read(a)?;
             }
         }
+        Ok(())
+    }
+
+    fn deliver(&self, work: &Work, event: Event) -> Result<(Work, Status), String> {
+        self.validate_evidence(&event)?;
         let current = self.for_replay(work)?;
         let (next, outcome) = current.observe(event)?;
         Ok((self.save_or_replay(work, &current, next)?, outcome))
@@ -528,7 +556,7 @@ impl Store {
             .map_err(message)
     }
 
-    fn save(&self, before: &Work, mut next: Work) -> Result<Work, String> {
+    fn save(&self, before: &Work, next: Work) -> Result<Work, String> {
         if self.project != next.project {
             return Err("foreign project".into());
         }
@@ -538,10 +566,18 @@ impl Store {
                 .filter(|current| current == before)
                 .ok_or_else(|| "unknown Work or stale revision, inspect before retry".into());
         }
+        self.save_locked(before, next, self.writer()?)
+    }
+
+    fn save_locked(
+        &self,
+        before: &Work,
+        mut next: Work,
+        tx: rusqlite::Transaction<'_>,
+    ) -> Result<Work, String> {
         let previous = next.revision;
         next.revision = previous.checked_add(1).ok_or("revision exhausted")?;
         next.assessment()?;
-        let tx = self.writer()?;
         // Cleanup and publication serialize on the same writer. Check new
         // references inside the transaction even if prepared outside it.
         for artifact in next.artifacts().difference(&before.artifacts()) {

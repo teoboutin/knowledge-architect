@@ -580,6 +580,84 @@ fn transcript_retry() {
     assert_eq!(repaired.work.assessment().unwrap().evidence.len(), 1);
 }
 
+/// A clean retry cannot erase a gap report's finding from the closing
+/// reader's account. Mutations omit raises or misassign their ordinals.
+#[test]
+fn closing_concerns() {
+    use knowledge_architect_work::{Disposition, Record, Resolution};
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let mut scope = review(root, true);
+    let Subject::Review { basis, .. } = &mut scope.subject else {
+        unreachable!()
+    };
+    basis.changes.clear();
+    let source = store.put(b"private-evidence").unwrap();
+    let work = store
+        .record(
+            &begin(&store, &work, &scope),
+            Record::Raise {
+                reason: "prior concern".into(),
+                source: source.clone(),
+            },
+        )
+        .unwrap();
+    let mut workers = Workers {
+        gap: true,
+        ..Default::default()
+    };
+    let gap = advance(root, &store, work, &scope, &mut workers);
+    workers.gap = false;
+    let repaired = advance(
+        root,
+        &store,
+        answer(&store, &gap.work),
+        &scope,
+        &mut workers,
+    );
+    let assessment = repaired.work.assessment().unwrap();
+    let checked = store
+        .record(
+            &repaired.work,
+            Record::Decide(Resolution {
+                concerns: assessment
+                    .obligations
+                    .iter()
+                    .map(|o| o.id.clone())
+                    .collect(),
+                reason: "shared repair".into(),
+                source,
+                disposition: Disposition::Resolved,
+            }),
+        )
+        .unwrap();
+    advance(root, &store, answer(&store, &checked), &scope, &mut workers);
+    let (role, _, data) = workers.calls.last().unwrap();
+    assert_eq!(role, "transcript-last");
+    assert!(!data.contains("private-evidence"));
+    let history: serde_json::Value = serde_json::from_str(
+        data.lines()
+            .find(|line| line.contains("shared repair"))
+            .unwrap(),
+    )
+    .unwrap();
+    let rows = history.as_array().unwrap();
+    assert!(rows
+        .windows(2)
+        .all(|pair| pair[0]["revision"].as_i64().unwrap() < pair[1]["revision"].as_i64().unwrap()));
+    assert_eq!(rows[0]["record"]["Raise"]["reason"], "prior concern");
+    assert_eq!(
+        rows[1]["record"]["Raise"]["reason"],
+        "consistency: file | missing record | item"
+    );
+    assert!(rows[2]["record"]["Verify"].is_object());
+    let resolved = &rows.last().unwrap()["record"]["Decide"]["concerns"];
+    for i in 0..2 {
+        assert_eq!(rows[i]["raised"][0]["index"], i);
+        assert_eq!(rows[i]["raised"][0], resolved[i]);
+    }
+}
+
 /// A malformed response can trigger repair only while the original
 /// inputs hold. Mutation skips rechecking the first retry.
 #[test]

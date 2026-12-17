@@ -120,7 +120,10 @@ A ticket carries project, Work, operation, action index, attempt number and
 dispatch revision. Compare all fields. Another worker can advance the Work
 revision while this action is running. Using that global revision as the
 dispatch identity would discard valid sibling results. A retry replaces
-only its action's ticket.
+only its action's ticket. Receive backend facts against the current Work
+under the writer lock. The dispatch ticket survives unrelated updates between
+claim, process start and delivery. Keep decisions and stop confirmations on
+the explicit snapshot path so new judgements cannot silently cross revisions.
 
 Within the operation, retain accepted event ids, contents and original outcomes.
 A repeated delivery with the same contents returns its receipt without advancing

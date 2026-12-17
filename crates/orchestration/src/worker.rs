@@ -219,7 +219,7 @@ impl Execution<'_> {
             file.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
             scope.push_str(&format!("\n{name}: {label:?}"));
         }
-        let (mut current, dispatch) = self.store.claim(work, id, 0)?;
+        let (_, dispatch) = self.store.claim(work, id, 0)?;
         let ticket = dispatch.attempt;
         let key = serde_json::to_string(&ticket).map_err(|e| e.to_string())?;
         let request = WorkerRequest {
@@ -240,9 +240,8 @@ impl Execution<'_> {
                     "{} take={} slot={} {identity}",
                     target.harness, taken.take, slot.slot
                 );
-                current = observe(
+                observe(
                     self.store,
-                    &current,
                     &ticket,
                     "started",
                     Observation::Started(identity),
@@ -259,10 +258,7 @@ impl Execution<'_> {
             .store
             .put(&serde_json::to_vec(&delivery).map_err(|e| e.to_string())?)?;
         let (observation, report) = match session.response() {
-            Some(WorkerResponse::Report(text)) => {
-                *safe = true;
-                (Observation::Report(source), Some(text.clone()))
-            }
+            Some(WorkerResponse::Report(text)) => (Observation::Report(source), Some(text.clone())),
             Some(response) => {
                 let (text, alternatives) = match response {
                     WorkerResponse::Question {
@@ -276,7 +272,6 @@ impl Execution<'_> {
                         vec![],
                     ),
                 };
-                *safe = true;
                 (
                     Observation::Question(Question {
                         text,
@@ -289,7 +284,6 @@ impl Execution<'_> {
             }
             None => {
                 let fact = if matches!(session.events(), [Fact::NotStarted(_)]) {
-                    *safe = true;
                     Observation::NotStarted(source)
                 } else {
                     Observation::Failure(source)
@@ -297,29 +291,25 @@ impl Execution<'_> {
                 (fact, None)
             }
         };
-        Ok((
-            observe(self.store, &current, &ticket, "result", observation)?,
-            report,
-        ))
+        let settled = !matches!(observation, Observation::Failure(_));
+        let current = observe(self.store, &ticket, "result", observation)?;
+        *safe = settled;
+        Ok((current, report))
     }
 }
 
 fn observe(
     store: &Store,
-    work: &Work,
     ticket: &Attempt,
     label: &str,
     observation: Observation,
 ) -> Result<Work, String> {
     store
-        .observe(
-            work,
-            Event {
-                id: format!("{label}-{}", ticket.revision),
-                attempt: ticket.clone(),
-                observation,
-            },
-        )
+        .receive(Event {
+            id: format!("{label}-{}", ticket.revision),
+            attempt: ticket.clone(),
+            observation,
+        })
         .map(|(w, _)| w)
 }
 
@@ -378,11 +368,13 @@ fn same_native_session() {
 /// Only labels and content addresses enter the assignment receipt.
 /// Equal-length edits prevent replay. Catches dropping the supplemental
 /// digest, embedding the raw content or skipping the scratch write.
+/// A second writer advances Work before both receipts. Replay retains
+/// both records and the report. Mutation omits saving the terminal fact.
 #[test]
 fn scratch_evidence() {
     const SECRET: &str = "private evidence α";
-    struct Reader;
-    impl Backend for Reader {
+    struct Reader<'a>(&'a Path, &'a Work);
+    impl Backend for Reader<'_> {
         fn target(&self, _: &str) -> Target {
             Target {
                 harness: "reader".into(),
@@ -401,7 +393,20 @@ fn scratch_evidence() {
             assert_eq!(read("material-2.md"), SECRET);
             assert!(req.scope.contains("material-2.md: \"tools\""));
             assert!(!req.prompt().contains(SECRET));
+            let sibling = Store::open(self.0)?;
+            let record = |reason: &str| {
+                let current = sibling.inspect(self.1.id())?.unwrap();
+                sibling.record(
+                    &current,
+                    knowledge_architect_work::Record::Raise {
+                        reason: reason.into(),
+                        source: sibling.put(b"independent finding")?,
+                    },
+                )
+            };
+            record("before start")?;
             emit(Fact::Started("local".into()))?;
+            record("before report")?;
             emit(Fact::Reply(WorkerResponse::Report("read".into())))?;
             emit(Fact::Exited(Some(0)))
         }
@@ -419,7 +424,7 @@ fn scratch_evidence() {
         Execution {
             root: dir.path(),
             store: &store,
-            backend: &mut Reader,
+            backend: &mut Reader(dir.path(), &work),
             cancel: &AtomicBool::new(false),
         }
         .run_with_scratch(
@@ -432,7 +437,10 @@ fn scratch_evidence() {
     };
     let first = run("tools", SECRET).unwrap();
     assert_eq!(first.report.as_deref(), Some("read"));
-    assert_eq!(run("tools", SECRET).unwrap().work, first.work);
+    assert_eq!(first.work.records().count(), work.records().count() + 2);
+    let replay = run("tools", SECRET).unwrap();
+    assert_eq!(replay.report, first.report);
+    assert_eq!(replay.work, first.work);
     assert!(run("tools", "private evidence β").is_err());
     assert!(run("other", SECRET).is_err());
     let (action, _, _) = first.work.operations()[0].actions().next().unwrap();
