@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-119 entries
+120 entries
 
 | kind | title |
 | --- | --- |
@@ -83,6 +83,7 @@
 | question | [An issue on a split of code that bounded work changes is met at its re-entry point and weighed by no work](a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md) |
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [After a version upgrade, nothing re-reads a project skill whose activity an installed skill now covers, or the session's own copy of the new text, nor the agent types it adds](an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md) |
+| question | [How should the workflow teach the design of pure operations around typed values?](designing-pure-operations-around-typed-values.md) |
 | question | [Test 2 keeps entries whose second site is a restatement no one has judged justified](test-2-counts-restatements-not-yet-judged.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [The bounded path's rule on a reply that brings an argument carries no recorded reason, and its premortem trigger's four kinds are not argued as a closed set](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
