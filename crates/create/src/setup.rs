@@ -188,13 +188,32 @@ fn matches_template(text: &str, command: &str, template: &fingerprints::Template
     hex == template.sha256
 }
 
+// Legacy workflows interpolated the command inside single-quoted JavaScript.
+// Match the installed bytes without running a script or loading an installer.
+fn legacy_command(path: &str, command: &str) -> String {
+    if !path.ends_with(".js") {
+        return command.to_string();
+    }
+    let mut out = String::with_capacity(command.len());
+    for c in command.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\'' => out.push_str("\\'"),
+            '\u{2028}' => out.push_str("\\u2028"),
+            '\u{2029}' => out.push_str("\\u2029"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 fn legacy(root: &Path, principal: &Path, command: &str, plan: &mut Plan) -> Result<(), String> {
     for &(name, templates) in fingerprints::FILES {
         let rel = Path::new(name);
         let Some(text) = read(root, rel)? else {
             continue;
         };
-        let rendered = knowledge_architect_agent_skills::render(name, "{{command}}", command);
+        let rendered = legacy_command(name, command);
         let lf = text.replace("\r\n", "\n");
         if !templates
             .iter()
@@ -208,7 +227,7 @@ fn legacy(root: &Path, principal: &Path, command: &str, plan: &mut Plan) -> Resu
     }
     let path = PathBuf::from("CLAUDE.md");
     if let Some(text) = read(root, &path)? {
-        let import = crate::check::commands::IMPORT_LINE;
+        let import = "@.claude/knowledge-architect/PRIMER.md";
         let mentions = text
             .replace('\\', "/")
             .to_ascii_lowercase()
