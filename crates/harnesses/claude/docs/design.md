@@ -36,17 +36,10 @@ separate per `design@agents@worker-response`. Ignore unneeded event
 metadata. Reject a broken stream or trailing events. Inspect the session
 after failure instead of copying raw diagnostics into the project record.
 
-Use anonymous files so a descendant holding an inherited pipe cannot
-block collection indefinitely. Limit the captured stream read to 16 MiB
-plus one overflow byte and check growth while the worker runs. This bounds
-parsing, with no disk quota guarantee between polls.
-
-Stop on timeout, cancellation or loss of the observation sink. On Unix
-target the new process group, falling back to the child. Elsewhere target
-the child. Wait for the process and keep scratch. Neither exit nor a
-successful kill proves all descendants stopped or all effects vanished.
-An uncertain invocation requires investigation before another launch.
+Pass the configured command and requested session id to the shared
+supervisor of `design@agents@cli-supervision`. Keep the Claude session check in the adapter's decoder.
 
 **Relies on:**
 
 - `design@agents@worker-response`
+- `design@agents@cli-supervision`

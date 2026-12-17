@@ -7,6 +7,9 @@ the journal and session as it arrives. Inspect the event history when
 `response` returns no answer. A `WorkerResponse::Report` is ready for
 verification. Other responses need judgement or follow-up.
 
+For a local CLI, pass `WorkerRequest::prompt()` and the provider's
+command and decoder to `process::execute` in `path@agents@src/process.rs`.
+
 Use `Scripted` to exercise callers with the same observations, including
 `Usage` when available. All these types live in `path@agents@src/lib.rs`.
 This library is internal to knowledge-architect.

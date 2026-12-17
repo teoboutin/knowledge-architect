@@ -53,7 +53,7 @@ fn explicit_inputs_only() {
     let args: Vec<_> = cmd.get_args().map(|a| a.to_str().unwrap()).collect();
     assert!(args.windows(2).any(|p| p == ["--tools", "Read,Glob,Grep"]));
     assert!(!args.iter().any(|a| a.contains(&marker) || a == &"--resume"));
-    assert!(!prompt(&req).contains(&marker));
+    assert!(!req.prompt().contains(&marker));
 }
 
 /// A live file read returns bytes absent from the prompt. Replay the same
@@ -185,7 +185,7 @@ fn interrupt_after_write() {
     let file = req.directory.join("scratch");
     let cancel = AtomicBool::new(false);
     let mut events = vec![];
-    process::execute(
+    execute(
         &mut child_command(&req),
         "",
         "s",
@@ -217,7 +217,7 @@ fn interrupt_after_write() {
 fn timeout_and_failed_sink() {
     let (_dir, req) = fixture();
     let mut events = vec![];
-    process::execute(
+    execute(
         &mut child_command(&req),
         "",
         "s",
@@ -231,7 +231,7 @@ fn timeout_and_failed_sink() {
     .unwrap();
     assert!(events.contains(&Event::Timeout));
     let mut calls = 0;
-    let failure = process::execute(
+    let failure = execute(
         &mut child_command(&req),
         "",
         "s",
@@ -254,7 +254,7 @@ fn command_rejected_before_init() {
     let mut command = Command::new(std::env::current_exe().unwrap());
     command.arg("--unknown-sensitive-option");
     let mut events = vec![];
-    process::execute(
+    execute(
         &mut command,
         "",
         "requested",

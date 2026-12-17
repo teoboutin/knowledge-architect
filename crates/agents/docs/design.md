@@ -27,3 +27,30 @@ between launch and clean exit with no contrary observations. Retain the
 events in all cases. Questions, partial coverage and refusals do not
 satisfy a report contract. The caller judges content and coverage even
 after a successful delivery.
+
+### Supervise a single local worker process `##cli-supervision`
+
+Keep the provider command, session identity and wire decoder in each
+adapter. Share the assignment wording and response contract. Put the
+revision and scope after shared instructions so identical requests can
+share a cache prefix when the provider supports it.
+
+The supervisor records the process id and the adapter's launch detail
+before waiting. Hand captured stdout to the adapter after termination.
+A process exit cannot establish a valid report under `design@agents@worker-response`. Keep diagnostics private
+and tell the caller whether the CLI wrote any on a decoding failure.
+
+Use anonymous files so a descendant holding an inherited pipe cannot
+block collection indefinitely. Limit the captured stream read to 16 MiB
+plus one overflow byte and check growth while the worker runs. This bounds
+parsing, with no disk quota guarantee between polls.
+
+Stop on timeout, cancellation or loss of the observation sink. On Unix
+target the new process group, falling back to the child. Elsewhere target
+the child. Wait for the process and keep scratch. Neither exit nor a
+successful kill proves all descendants stopped or all effects vanished.
+An uncertain invocation requires investigation before another launch.
+
+**Relies on:**
+
+- `design@agents@worker-response`
