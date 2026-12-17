@@ -7,6 +7,14 @@ use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use std::path::{Path, PathBuf};
 
 const RULE: &str = "/.knowledge-architect/state/";
+mod cleanup;
+pub use cleanup::{ArtifactReview, Disposition as ArtifactDisposition};
+
+const OWNERSHIP: &str = "
+    CREATE TABLE owned (digest TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id),
+        artifact BLOB NOT NULL, retained INTEGER NOT NULL DEFAULT 0 CHECK(retained IN (0,1)));
+    PRAGMA user_version = 5;
+";
 const SCHEMA: &str = "
     CREATE TABLE projects (prefix TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL);
     CREATE TABLE work (
@@ -39,22 +47,12 @@ impl Store {
     /// Git cannot verify the principal checkout, storage is unprotected,
     /// redirected or unreadable, or the database format is incompatible.
     pub fn open(project: &Path) -> Result<Self, String> {
-        use knowledge_architect_git::{
-            anchored_ignore_rule, indexed_under, registered_worktrees, worktree_prefix,
-        };
-        let principal = registered_worktrees(project).map_err(message)?.principal;
-        let prefix = worktree_prefix(project).map_err(message)?;
+        let principal = knowledge_architect_git::registered_worktrees(project)
+            .map_err(message)?
+            .principal;
+        let prefix = knowledge_architect_git::worktree_prefix(project).map_err(message)?;
+        Self::check_location(&principal)?;
         let rel = RULE.trim_matches('/');
-        if !anchored_ignore_rule(&principal, RULE).map_err(message)?
-            || indexed_under(&principal, Path::new(rel))
-                .map_err(message)?
-                .is_some()
-        {
-            return Err(format!(
-                "require {RULE} in {} and no tracked state",
-                principal.join(".gitignore").display()
-            ));
-        }
         let mut root = principal;
         for part in rel.split('/') {
             root.push(part);
@@ -70,6 +68,21 @@ impl Store {
         Self::connect(root, &prefix)
     }
 
+    fn check_location(principal: &Path) -> Result<(), String> {
+        use knowledge_architect_git::{anchored_ignore_rule, indexed_under};
+        if !anchored_ignore_rule(principal, RULE).map_err(message)?
+            || indexed_under(principal, Path::new(RULE.trim_matches('/')))
+                .map_err(message)?
+                .is_some()
+        {
+            return Err(format!(
+                "require {RULE} in {} and no tracked state",
+                principal.join(".gitignore").display()
+            ));
+        }
+        Ok(())
+    }
+
     fn connect(root: PathBuf, prefix: &str) -> Result<Self, String> {
         let path = root.join("work.sqlite");
         let initialized = plain(&path)?.is_some_and(|m| m.len() > 0);
@@ -82,7 +95,10 @@ impl Store {
                 check_database_file(&file, &meta)?;
             }
         }
-        if !initialized && plain(&root.join("artifacts"))?.is_some() {
+        if !initialized
+            && (plain(&root.join("artifacts"))?.is_some()
+                || plain(&root.join("retained"))?.is_some())
+        {
             return Err(recover(&root));
         }
         let mut db = Connection::open(path).map_err(message)?;
@@ -117,7 +133,46 @@ impl Store {
     ///
     /// A write failed or an existing file failed integrity checks.
     pub fn put(&self, bytes: &[u8]) -> Result<crate::Artifact, String> {
-        crate::artifact::put(&self.root, bytes)
+        let tx = self.writer()?;
+        let artifact = crate::Artifact::of(bytes);
+        let owner = tx
+            .query_row(
+                "SELECT project,artifact,retained FROM owned WHERE digest=?1",
+                [artifact.digest()],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, Vec<u8>>(1)?,
+                        row.get::<_, i64>(2)?,
+                    ))
+                },
+            )
+            .optional()
+            .map_err(message)?;
+        let encoded = serde_json::to_vec(&artifact).map_err(message)?;
+        let backup = self.root.join("retained");
+        if plain(&backup)?.is_some() && plain(&backup.join(artifact.digest()))?.is_some() {
+            return Err("retained path occupied, inspect before restoring".into());
+        }
+        if let Some((project, data, retained)) = &owner {
+            if *retained != 0 || data != &encoded {
+                return Err("inspect recorded ownership and location before publication".into());
+            }
+            if *project != self.project.0 {
+                self.read(&artifact)?;
+                return Ok(artifact);
+            }
+        }
+        let created = crate::artifact::publish(&self.root, bytes, &artifact)?;
+        if created && owner.is_none() {
+            tx.execute(
+                "INSERT INTO owned(digest,project,artifact) VALUES (?1,?2,?3)",
+                params![artifact.digest(), self.project.0, encoded],
+            )
+            .map_err(message)?;
+        }
+        tx.commit().map_err(message)?;
+        Ok(artifact)
     }
 
     /// Retrieve verified bytes.
@@ -180,26 +235,29 @@ impl Store {
             )
             .optional()
             .map_err(message)?;
-        row.map(|(revision, bytes)| {
-            let work: Work = serde_json::from_slice(&bytes).map_err(message)?;
-            if revision < 0
-                || work.project != self.project
-                || work.id != *id
-                || work.revision != revision
-            {
-                return Err("Work snapshot disagrees with its identity or revision".into());
-            }
-            if work.purpose.trim().is_empty()
-                || work.contexts.is_empty()
-                || serde_json::to_vec(&work).map_err(message)? != bytes
-            {
-                return Err("invalid or noncanonical Work snapshot".into());
-            }
-            work.validate_operations()?;
-            work.assessment()?;
-            Ok(work)
-        })
-        .transpose()
+        row.map(|(revision, bytes)| Self::decode(&self.project, id, revision, &bytes))
+            .transpose()
+    }
+
+    fn decode(
+        project: &ProjectId,
+        id: &WorkId,
+        revision: i64,
+        bytes: &[u8],
+    ) -> Result<Work, String> {
+        let work: Work = serde_json::from_slice(bytes).map_err(message)?;
+        if revision < 0 || work.project != *project || work.id != *id || work.revision != revision {
+            return Err("Work snapshot disagrees with its identity or revision".into());
+        }
+        if work.purpose.trim().is_empty()
+            || work.contexts.is_empty()
+            || serde_json::to_vec(&work).map_err(message)? != bytes
+        {
+            return Err("invalid or noncanonical Work snapshot".into());
+        }
+        work.validate_operations()?;
+        work.assessment()?;
+        Ok(work)
     }
 
     /// Return all Work in this project, including ambiguous matches. A caller
@@ -406,6 +464,11 @@ impl Store {
         self.save(current, next)
     }
 
+    fn writer(&self) -> Result<rusqlite::Transaction<'_>, String> {
+        rusqlite::Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)
+            .map_err(message)
+    }
+
     fn save(&self, before: &Work, mut next: Work) -> Result<Work, String> {
         if self.project != next.project {
             return Err("foreign project".into());
@@ -419,8 +482,13 @@ impl Store {
         let previous = next.revision;
         next.revision = previous.checked_add(1).ok_or("revision exhausted")?;
         next.assessment()?;
-        let updated = self
-            .db
+        let tx = self.writer()?;
+        // Cleanup and publication serialize on the same writer. Check new
+        // references inside the transaction even if prepared outside it.
+        for artifact in next.artifacts().difference(&before.artifacts()) {
+            self.read(artifact)?;
+        }
+        let updated = tx
             .execute(
                 "UPDATE work SET revision=?1,snapshot=?2
              WHERE project=?3 AND id=?4 AND revision=?5 AND snapshot=?6",
@@ -437,6 +505,7 @@ impl Store {
         if updated != 1 {
             return Err("unknown Work or stale revision, inspect before retry".into());
         }
+        tx.commit().map_err(message)?;
         Ok(next)
     }
 }
@@ -488,11 +557,11 @@ fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
     let version: i64 = tx
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(message)?;
-    if app == 1263296850 && matches!(version, 1..=3) {
+    if app == 1263296850 && matches!(version, 1..=4) {
         // Empty lists are omitted, preserving the bytes of earlier snapshots.
-        return tx.execute_batch("PRAGMA user_version = 4").map_err(message);
+        return tx.execute_batch(OWNERSHIP).map_err(message);
     }
-    if (app, version) == (1263296850, 4) {
+    if (app, version) == (1263296850, 5) {
         return Ok(());
     }
     if (app, version) == (0, 0) {
@@ -502,7 +571,8 @@ fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
             })
             .map_err(message)?;
         if !occupied {
-            return tx.execute_batch(schema).map_err(message);
+            tx.execute_batch(schema).map_err(message)?;
+            return tx.execute_batch(OWNERSHIP).map_err(message);
         }
     }
     Err(format!(

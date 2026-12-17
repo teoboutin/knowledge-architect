@@ -9,7 +9,7 @@ use std::io::{self, Write};
 use std::path::Path;
 
 /// A content address and the expected number of bytes at that address.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Artifact {
     #[serde(deserialize_with = "digest_name")]
     digest: String,
@@ -27,7 +27,7 @@ impl Artifact {
         self.length
     }
 
-    fn of(bytes: &[u8]) -> Self {
+    pub(crate) fn of(bytes: &[u8]) -> Self {
         const HEX: &[u8] = b"0123456789abcdef";
         let digest = Sha256::digest(bytes)
             .iter()
@@ -62,7 +62,7 @@ fn check_directory(dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn put(root: &Path, bytes: &[u8]) -> Result<Artifact, String> {
+pub(crate) fn publish(root: &Path, bytes: &[u8], artifact: &Artifact) -> Result<bool, String> {
     let dir = root.join("artifacts");
     match fs::create_dir(&dir) {
         Ok(()) => {}
@@ -70,32 +70,35 @@ pub(crate) fn put(root: &Path, bytes: &[u8]) -> Result<Artifact, String> {
         Err(e) => return Err(format!("cannot create {}: {e}", dir.display())),
     }
     check_directory(&dir)?;
-    let artifact = Artifact::of(bytes);
     let path = dir.join(artifact.digest());
     let failure = |e| format!("cannot store {}: {e}", path.display());
     let mut temporary = tempfile::NamedTempFile::new_in(&dir).map_err(failure)?;
     temporary.write_all(bytes).map_err(failure)?;
     temporary.as_file().sync_all().map_err(failure)?;
-    match temporary.persist_noclobber(&path) {
-        Ok(_) => {}
+    let created = match temporary.persist_noclobber(&path) {
+        Ok(_) => true,
         Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => {
             // Another writer may have won. A damaged copy stays available for inspection.
-            read(root, &artifact)?;
+            read(root, artifact)?;
+            false
         }
         Err(e) => return Err(failure(e.error)),
-    }
+    };
     #[cfg(unix)]
     for directory in [dir.as_path(), root] {
         fs::File::open(directory)
             .and_then(|f| f.sync_all())
             .map_err(failure)?;
     }
-    Ok(artifact)
+    Ok(created)
 }
 
 pub(crate) fn read(root: &Path, artifact: &Artifact) -> Result<Vec<u8>, String> {
-    let dir = root.join("artifacts");
-    check_directory(&dir)?;
+    read_in(&root.join("artifacts"), artifact)
+}
+
+pub(crate) fn read_in(dir: &Path, artifact: &Artifact) -> Result<Vec<u8>, String> {
+    check_directory(dir)?;
     let path = dir.join(artifact.digest());
     let meta = plain(&path)?;
     if !meta.is_file() || meta.len() != artifact.length() {
@@ -115,6 +118,12 @@ pub(crate) fn read(root: &Path, artifact: &Artifact) -> Result<Vec<u8>, String> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn put(root: &Path, bytes: &[u8]) -> Result<Artifact, String> {
+        let artifact = Artifact::of(bytes);
+        publish(root, bytes, &artifact)?;
+        Ok(artifact)
+    }
 
     /// A duplicate write reuses intact bytes. Missing or substituted bytes invalidate
     /// the reference, and a writer cannot silently replace the damaged copy.
