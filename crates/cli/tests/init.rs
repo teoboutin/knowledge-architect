@@ -282,8 +282,8 @@ fn init_then_check_passes_at_the_root() {
 
 /// The claims: `init` without `--rust`, under the `claude` harness its manifest declares, makes
 /// `.gitignore` ignore the machine-local instruction file, which the check requires: a new file
-/// holds that line alone, an existing one keeps every line and gains it under the line saying who
-/// added it, and one whose rules already cover it is kept; each project passes the check; a
+/// holds that line and the worktree rule, an existing one gains missing rules under the line that
+/// names the writer, and one covering both is kept. Each project passes the check. A
 /// `.gitignore` that is a symbolic link refuses the run, writing nothing. Mutation checked: the push
 /// of `LOCAL_DOCUMENT_RULE` in `init` of `path@create@src/command.rs` removed, so no line is
 /// written, and the check run by `init` reports the file; caught.
@@ -294,7 +294,10 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     let (out, err, code) = klarch(scratch.dir(), &["init", "fresh"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("PASSED: no findings"), "{out}");
-    assert_eq!(gitignore("fresh").unwrap(), "CLAUDE.local.md\n");
+    assert_eq!(
+        gitignore("fresh").unwrap(),
+        "CLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+    );
 
     scratch.write("mine/.gitignore", "build/\n!keep\nno-newline");
     let (out, err, code) = klarch(scratch.dir(), &["init", "mine", "--vcs", "git"]);
@@ -302,14 +305,20 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("mine").unwrap(),
-        "build/\n!keep\nno-newline\n\n# Added by klarch\nCLAUDE.local.md\n"
+        "build/\n!keep\nno-newline\n\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
     );
 
-    scratch.write("covered/.gitignore", "*.local.md\n");
+    scratch.write(
+        "covered/.gitignore",
+        "*.local.md\n/.knowledge-architect/worktrees/\n",
+    );
     let (out, err, code) = klarch(scratch.dir(), &["init", "covered", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
-    assert_eq!(gitignore("covered").unwrap(), "*.local.md\n");
+    assert_eq!(
+        gitignore("covered").unwrap(),
+        "*.local.md\n/.knowledge-architect/worktrees/\n"
+    );
     assert_eq!(klarch(&scratch.path("covered"), &["check"]).2, 0);
 
     scratch.write("elsewhere.txt", "not this project's");
@@ -780,12 +789,15 @@ fn init_rust_then_check_passes() {
     )));
     assert!(read(".cargo/config.toml").contains("\nMY_PROJ_CHECKOUT = {"));
     assert!(read("xtask/src/main.rs").contains("option_env!(\"MY_PROJ_CHECKOUT\")"));
-    assert_eq!(read(".gitignore"), "/target\nCLAUDE.local.md\n");
+    assert_eq!(
+        read(".gitignore"),
+        "/target\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+    );
 }
 
-/// The claims: an existing `.gitignore` keeps every line and gains `/target` and the local
-/// instruction file once; one that already ignores both is untouched, and one that ignores one
-/// gains the other alone; a PATH holding a `Cargo.toml` refuses `--rust`, exit 2, writing nothing.
+/// An existing `.gitignore` keeps every line and gains just the missing rules for the
+/// worktrees, `/target` and the local instruction file. A PATH holding a `Cargo.toml`
+/// refuses `--rust` with exit 2, writing nothing.
 #[test]
 fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     let scratch = Scratch::new("rust-ignore");
@@ -794,15 +806,18 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("a/.gitignore")).unwrap(),
-        "mine\n\n# Added by klarch\n/target\nCLAUDE.local.md\n"
+        "mine\n\n# Added by klarch\n/target\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
     );
 
-    scratch.write("b/.gitignore", "target/\nCLAUDE.local.md\n");
+    scratch.write(
+        "b/.gitignore",
+        "target/\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n",
+    );
     let (out, err, code) = klarch(scratch.dir(), &["init", "b", "--rust", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("b/.gitignore")).unwrap(),
-        "target/\nCLAUDE.local.md\n"
+        "target/\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("d/.gitignore", "target/\n");
@@ -810,7 +825,7 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("d/.gitignore")).unwrap(),
-        "target/\n\n# Added by klarch\nCLAUDE.local.md\n"
+        "target/\n\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("c/Cargo.toml", "[package]\nname = \"c\"\n");
@@ -838,6 +853,49 @@ fn rust_refuses_a_component_its_ignore_rule_would_ignore() {
         &["init", "p", "--rust", "--component", "targets"],
     );
     assert_eq!(code, 0, "{out}{err}");
+}
+
+/// A Component inside the pool would disappear from the walk. Both creation paths
+/// refuse it before writing. A sibling with a longer name remains available.
+/// Mutation caught by replacing the pool prefix test with `false`.
+#[test]
+fn the_ignored_pool_cannot_hold_a_component() {
+    let scratch = Scratch::new("ignored-pool");
+    for dir in [
+        ".knowledge-architect/worktrees",
+        ".knowledge-architect/worktrees/service",
+    ] {
+        let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", dir]);
+        assert_eq!(code, 2, "{out}{err}");
+        assert!(
+            err.contains("lies at or under `.knowledge-architect/worktrees`"),
+            "{err}"
+        );
+        assert!(!scratch.path("p").exists());
+    }
+    let (out, err, code) = klarch(
+        scratch.dir(),
+        &[
+            "init",
+            "p",
+            "--component",
+            ".knowledge-architect/worktrees-other",
+        ],
+    );
+    assert_eq!(code, 0, "{out}{err}");
+    let manifest = scratch.path("p/knowledge-architect.toml");
+    let before = std::fs::read(&manifest).unwrap();
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", ".knowledge-architect/worktrees/service"],
+    );
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(
+        err.contains("lies at or under `.knowledge-architect/worktrees`"),
+        "{err}"
+    );
+    assert_eq!(std::fs::read(manifest).unwrap(), before);
+    assert!(!scratch.path("p/.knowledge-architect/worktrees").exists());
 }
 
 /// Stdout, stderr and the exit code of one run in `dir` with environment variables set.
@@ -975,9 +1033,9 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
 }
 
 /// The claims: inside an existing repository, where no `.gitignore` stands at PATH, `init` asks
-/// the repository's `.gitignore` files as the check asks them, so it writes none where they cover
-/// the local instruction file, and logs no `.gitignore` it did not write or keep; and a line of
-/// the clone's exclude file alone covers nothing, so the file is written. Mutations checked, in
+/// the repository's `.gitignore` files as the check asks them. An ancestor can cover the local
+/// instruction file. The worktree rule belongs at PATH even where an ancestor ignores worktrees.
+/// The clone's exclude file alone covers nothing. Mutations checked, in
 /// `path@create@src/command.rs`: `gitignore_files_cover` in `write_ignore_rules` made `ignores`,
 /// caught by the second case; an absent file taken as missing every rule, `!answers[*i]` in
 /// `ignore_file_text` made `existing.is_none() || !answers[*i]`, caught by the first.
@@ -987,11 +1045,18 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     let host = scratch.path("host");
     std::fs::create_dir_all(&host).unwrap();
     git(&host, &["init", "-q"]);
-    scratch.write("host/.gitignore", "CLAUDE.local.md\n");
+    scratch.write("host/.gitignore", "CLAUDE.local.md\nworktrees/\n");
     let (out, err, code) = klarch(&host, &["init", "covered"]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(!out.contains(".gitignore"), "{out}");
-    assert!(!scratch.path("host/covered/.gitignore").exists());
+    assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
+    assert_eq!(
+        std::fs::read_to_string(scratch.path("host/covered/.gitignore")).unwrap(),
+        "/.knowledge-architect/worktrees/\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(host.join(".gitignore")).unwrap(),
+        "CLAUDE.local.md\nworktrees/\n"
+    );
 
     let other = scratch.path("other");
     std::fs::create_dir_all(&other).unwrap();
@@ -1002,15 +1067,17 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("other/excluded/.gitignore")).unwrap(),
-        "CLAUDE.local.md\n"
+        "CLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
     );
 }
 
 /// The claims of the `.gitignore` rule: inside a repository, git decides whether `/target` is
 /// ignored, so each usual spelling is kept and a negated or indented one is not taken for it;
 /// outside every repository, a line holding one of the four spellings is; an empty file gains
-/// the rule; inside an existing worktree git decides too. Each file gains the local instruction
-/// file's line, which none of them holds.
+/// the rule. Inside an existing worktree git decides too. Each file gains the missing
+/// local instruction and worktree rules. The worktree line must be exact and, inside git,
+/// effective even after a negation.
+/// Mutation caught by returning `Ok(true)` for anchored coverage.
 #[test]
 fn the_gitignore_rule_follows_what_git_ignores() {
     let scratch = Scratch::new("ignore");
@@ -1025,11 +1092,14 @@ fn the_gitignore_rule_follows_what_git_ignores() {
         .enumerate()
     {
         let given = format!("{spelling}\n");
-        let local = format!("{given}\n# Added by klarch\nCLAUDE.local.md\n");
+        let local = format!(
+            "{given}\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        );
         assert_eq!(after(&format!("kept{i}"), &given, "git"), local);
         assert_eq!(after(&format!("bare{i}"), &given, "none"), local);
     }
-    let appended = "\n# Added by klarch\n/target\nCLAUDE.local.md\n";
+    let appended =
+        "\n# Added by klarch\n/target\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n";
     assert_eq!(
         after("negated", "target/\n!target/\n", "git"),
         format!("target/\n!target/\n{appended}")
@@ -1040,6 +1110,22 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     );
     assert_eq!(after("empty", "", "git"), appended);
 
+    let anchored = "/.knowledge-architect/worktrees/\n";
+    let present = format!("/target\nCLAUDE.local.md\n{anchored}");
+    let negated = format!("{present}!{anchored}");
+    assert_eq!(
+        after("pool-negated", &negated, "git"),
+        format!("{negated}\n# Added by klarch\n{anchored}")
+    );
+    assert_eq!(after("pool-present", &present, "none"), present);
+    let loose = "/target\nCLAUDE.local.md\n.knowledge-architect/worktrees/\n";
+    for vcs in ["git", "none"] {
+        assert_eq!(
+            after(&format!("pool-loose-{vcs}"), loose, vcs),
+            format!("{loose}\n# Added by klarch\n{anchored}")
+        );
+    }
+
     // Inside an existing worktree, where no repository is created, git decides as well.
     std::fs::create_dir_all(scratch.path("host")).unwrap();
     git(&scratch.path("host"), &["init", "-q"]);
@@ -1048,7 +1134,7 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/inner/.gitignore")).unwrap(),
-        "/target*\n\n# Added by klarch\nCLAUDE.local.md\n"
+        "/target*\n\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -1409,7 +1495,10 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
         scratch.path("outer").canonicalize().unwrap()
     );
 
-    scratch.write("r/.gitignore", "target/\nCLAUDE.local.md\n");
+    scratch.write(
+        "r/.gitignore",
+        "target/\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n",
+    );
     let (out, err, code) = klarch(scratch.dir(), &["init", "r", "--rust", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");

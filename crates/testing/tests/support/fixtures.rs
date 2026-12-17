@@ -204,6 +204,11 @@ pub fn slice_document(title: &str) -> String {
 /// `unloadable` writes a `[project]` key the grammar does not know, so the manifest does not
 /// load and the commit fails the range.
 pub fn tiny_project(history: &History, unloadable: bool) {
+    let rule = "/.knowledge-architect/worktrees/\n";
+    history.write(".gitignore", rule);
+    if history.dir != history.repo.path() {
+        std::fs::write(history.repo.path().join(".gitignore"), rule).expect("the host's pool rule");
+    }
     let unknown = if unloadable { "no-such-key = []\n" } else { "" };
     history.write(
         "knowledge-architect.toml",
@@ -385,7 +390,10 @@ pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.
 /// set is installed.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
-    history.write(".gitignore", "CLAUDE.local.md\n");
+    history.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
+    );
     history.write(
         "knowledge-architect.toml",
         "[project]\nname = \"tiny\"\ncomponents = []\n\n\

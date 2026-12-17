@@ -424,6 +424,7 @@ fn shapes_and_generated(drop: &str, add: &[&str]) -> Vec<Finding> {
         installed: &[],
         shipped: &[],
         unlisted_shipped: &[],
+        worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
     };
@@ -589,6 +590,7 @@ fn options_that_are_not_utf8_are_one_finding_and_declare_no_group_read() {
         installed: &[],
         shipped: &[],
         unlisted_shipped: &[],
+        worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
     };

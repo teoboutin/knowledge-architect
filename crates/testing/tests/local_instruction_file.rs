@@ -17,10 +17,10 @@ const FINDING: &str = "the .gitignore files do not cover CLAUDE.local.md";
 /// The start of the message of the finding on a commit that holds the file.
 const COMMITTED: &str = "this commit holds CLAUDE.local.md";
 
-/// The harnessed copy with its `.gitignore` emptied and staged: no rule covers the file.
+/// The harnessed copy with only the pool rule staged in `.gitignore`.
 fn unignored(tag: &str) -> Sandbox {
     let sandbox = harnessed(tag);
-    sandbox.write(".gitignore", "");
+    sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\n");
     sandbox.stage();
     sandbox
 }
@@ -45,7 +45,10 @@ fn an_unignored_local_instruction_file_fails_the_check() {
     assert_eq!(code, 1, "{out}{err}");
     assert_eq!(out.matches(FINDING).count(), 1, "{out}");
 
-    sandbox.write(".gitignore", "CLAUDE.local.md\n");
+    sandbox.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
+    );
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["check"]);
     assert_eq!(code, 0, "{out}{err}");
@@ -146,11 +149,14 @@ fn commits_asks_the_working_tree_s_rules() {
     sandbox.write("notes/more.md", "# More\n");
     sandbox.stage();
     sandbox.git(&["commit", "-q", "-m", "A note"]);
-    sandbox.write(".gitignore", "");
+    sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\n");
     let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains(FINDING), "{out}");
-    sandbox.write(".gitignore", "CLAUDE.local.md\n");
+    sandbox.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
+    );
     let (out, err, code) = sandbox.run(&["commits", "HEAD~1..HEAD"]);
     assert_eq!(code, 0, "{out}{err}");
 }

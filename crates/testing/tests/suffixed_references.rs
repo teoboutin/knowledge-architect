@@ -86,7 +86,11 @@ fn project(tag: &str, documents: &[(&str, &str)]) -> (tempfile::TempDir, Manifes
         "CLAUDE.md",
         &format!("{claude}\n## Some rules `##some-rules`\n\nText.\n"),
     );
-    write(dir, ".gitignore", "gen/\n");
+    write(
+        dir,
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\ngen/\n",
+    );
     write(dir, "gen/out.md", "Built.\n");
     for (rel, text) in documents {
         write(dir, rel, text);

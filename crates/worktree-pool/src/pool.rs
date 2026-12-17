@@ -1,10 +1,5 @@
-//! The pool of one clone on disk, under `<common>/klarch/`: where each slot, each slot state, each
-//! take record, each scratch directory and the feature worktrees lie, and the files of the
-//! pool's own state.
-//!
-//! Every path here is under git's common directory, which `common_dir` of the `git` library
-//! answers or fails with git's reason, since a pool made elsewhere is a write in the wrong place,
-//! per `design@worktree-pool@pool-location`.
+//! One pool per clone. Git's common directory holds lease metadata and the
+//! principal checkout holds new working files. See `design@worktree-pool@pool-location`.
 
 use crate::agent::AgentEntry;
 use crate::lease::{Holder, Lease};
@@ -21,6 +16,15 @@ struct WorkingPaths {
 }
 
 impl WorkingPaths {
+    fn current(principal: &Path) -> Self {
+        let base = principal.join(".knowledge-architect/worktrees");
+        Self {
+            slots: base.join("slots"),
+            features: base.join("features"),
+            scratch: base.join("scratch"),
+        }
+    }
+
     fn legacy(metadata: &Path) -> Self {
         Self {
             slots: metadata.join("worktrees"),
@@ -36,7 +40,9 @@ pub(crate) struct Pool {
     pub(crate) root: PathBuf,
     /// `<common>/klarch`.
     pub(crate) dir: PathBuf,
+    principal: PathBuf,
     working: WorkingPaths,
+    legacy: WorkingPaths,
 }
 
 impl Pool {
@@ -49,8 +55,23 @@ impl Pool {
             )
         })?;
         let dir = common.join("klarch");
-        let working = WorkingPaths::legacy(&dir);
-        for path in [&dir, &working.slots, &working.features, &working.scratch] {
+        let principal = registered_worktrees(root)
+            .map_err(|e| format!("cannot list worktrees: {e}"))?
+            .principal;
+        let working = WorkingPaths::current(&principal);
+        let legacy = WorkingPaths::legacy(&dir);
+        let parent = principal.join(".knowledge-architect");
+        for path in [
+            &dir,
+            &parent,
+            &parent.join("worktrees"),
+            &working.slots,
+            &working.features,
+            &working.scratch,
+            &legacy.slots,
+            &legacy.features,
+            &legacy.scratch,
+        ] {
             plain_directory(path)?;
         }
         for records in [dir.join("slots"), dir.join("takes")] {
@@ -62,23 +83,108 @@ impl Pool {
         }
         Ok(Pool {
             root: root.to_path_buf(),
+            principal,
+            legacy,
             working,
             dir,
         })
+    }
+
+    pub(crate) fn require_allocation(&self) -> Result<(), String> {
+        const RULE: &str = "/.knowledge-architect/worktrees/";
+        let root = &self.principal;
+        if !knowledge_architect_git::anchored_ignore_rule(root, RULE)
+            .map_err(|e| format!("cannot check {}: {e}", root.display()))?
+        {
+            return Err(format!(
+                "add {RULE} to {} before allocating working files",
+                root.join(".gitignore").display()
+            ));
+        }
+        self.require_untracked()
+    }
+
+    pub(crate) fn require_untracked(&self) -> Result<(), String> {
+        if let Some(path) = knowledge_architect_git::indexed_paths(&self.principal)
+            .map_err(|e| format!("cannot check tracked files: {e}"))?
+            .into_iter()
+            .find(|p| p.starts_with(".knowledge-architect/worktrees"))
+        {
+            return Err(format!(
+                "the pool contains a tracked file: {}",
+                path.display()
+            ));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn reserve_take(&self, id: &str) -> Result<bool, String> {
+        if unredirected(&self.take_path(id))?.is_some() {
+            return Ok(false);
+        }
+        reserve(&self.legacy.scratch, id)
+    }
+
+    /// Even a missing old directory can retain a registration. Keep it
+    /// separate from the current layout until Git forgets the old path.
+    pub(crate) fn legacy_numbers(&self) -> Result<std::collections::BTreeSet<u32>, String> {
+        let registry = registered_worktrees(&self.root).map_err(|e| e.to_string())?;
+        Ok(registry
+            .linked
+            .iter()
+            .filter(|r| r.path.parent() == Some(&self.legacy.slots))
+            .filter_map(|r| r.path.file_name()?.to_str()?.parse().ok())
+            .collect())
+    }
+
+    pub(crate) fn reserve_slot(&self, n: u32) -> Result<bool, String> {
+        reserve(&self.legacy.slots, &n.to_string())
+    }
+
+    /// The number reservation persists after prune. The second marker goes
+    /// away with this particular worktree's Git administration directory.
+    pub(crate) fn mark_slot(&self, n: u32) -> Result<(), String> {
+        let marker = slot_marker(&self.slot_path(n), n)?;
+        use std::io::Write;
+        std::fs::File::create_new(&marker)
+            .and_then(|mut file| file.write_all(RESERVED))
+            .map_err(|e| format!("cannot mark slot {n} at {}: {e}", marker.display()))
+    }
+
+    pub(crate) fn verify_owner(&self, path: &Path, n: u32) -> Result<(), String> {
+        if path.parent() == Some(&self.legacy.slots) {
+            if self.state(n).is_none() {
+                return Err(format!("legacy slot {n} has no readable slot state"));
+            }
+            return Ok(());
+        }
+        require_reservation(&slot_marker(path, n)?)
+    }
+
+    pub(crate) fn reserve_feature(&self, name: &str) -> Result<bool, String> {
+        reserve(&self.legacy.features, name)
+    }
+
+    pub(crate) fn legacy_features(&self) -> &Path {
+        &self.legacy.features
     }
 
     pub(crate) fn worktrees(&self) -> PathBuf {
         self.working.slots.clone()
     }
 
-    /// `<common>/klarch/features`, where `feature` makes the feature worktrees: no slot, so no
-    /// verb that reads `worktrees/` sees one.
+    /// New feature worktrees live separately from numbered slots.
     pub(crate) fn features(&self) -> PathBuf {
         self.working.features.clone()
     }
 
     pub(crate) fn slot_path(&self, n: u32) -> PathBuf {
-        self.worktrees().join(n.to_string())
+        let old = self.legacy.slots.join(n.to_string());
+        if old.is_dir() {
+            old
+        } else {
+            self.worktrees().join(n.to_string())
+        }
     }
 
     fn state_path(&self, n: u32) -> PathBuf {
@@ -94,7 +200,12 @@ impl Pool {
     }
 
     pub(crate) fn scratch_of(&self, take: &str) -> PathBuf {
-        self.scratch_root().join(take)
+        let old = self.legacy.scratch.join(take);
+        if old.is_dir() {
+            old
+        } else {
+            self.scratch_root().join(take)
+        }
     }
 
     /// Visit only registered detached slots. A concurrent creator can hold a
@@ -105,8 +216,10 @@ impl Pool {
         // Discover registrations after that read before deciding to delete scratch.
         let registry =
             registered_worktrees(&self.root).map_err(|e| format!("cannot list worktrees: {e}"))?;
+        let mut seen = std::collections::BTreeSet::new();
         for row in &registry.linked {
-            if row.path.parent() != Some(self.working.slots.as_path()) {
+            let legacy = row.path.parent() == Some(&self.legacy.slots);
+            if !legacy && row.path.parent() != Some(&self.working.slots) {
                 continue;
             }
             let Some(n) = row
@@ -117,7 +230,13 @@ impl Pool {
             else {
                 continue;
             };
-            if n == 0 || row.path != self.slot_path(n) {
+            let name = n.to_string();
+            let other = if legacy {
+                unredirected(&self.working.slots.join(&name))?.is_some()
+            } else {
+                legacy_directory(&self.legacy.slots.join(&name))?
+            };
+            if n == 0 || other || !seen.insert(n) || row.path.file_name() != Some(name.as_ref()) {
                 return Err(format!("ambiguous slot number at {}", row.path.display()));
             }
             if !plain_directory(&row.path)? {
@@ -135,6 +254,9 @@ impl Pool {
                     row.path.display()
                 ));
             }
+            if !legacy {
+                require_reservation(&self.legacy.slots.join(&name))?;
+            }
             row.verify(self.dir.parent().expect("metadata has a parent"))
                 .map_err(|e| format!("cannot verify slot {n} at {}: {e}", row.path.display()))?;
             slots.push(n);
@@ -147,7 +269,16 @@ impl Pool {
     pub(crate) fn takes(&self) -> Result<Vec<String>, String> {
         let mut takes = read_names(&self.scratch_root())?;
         for take in &takes {
-            plain_directory(&self.scratch_of(take))?;
+            plain_directory(&self.working.scratch.join(take))?;
+            require_reservation(&self.legacy.scratch.join(take))?;
+        }
+        for name in read_names(&self.legacy.scratch)? {
+            if legacy_directory(&self.legacy.scratch.join(&name))? {
+                if unredirected(&self.working.scratch.join(&name))?.is_some() {
+                    return Err(format!("ambiguous scratch directory for take {name}"));
+                }
+                takes.push(name);
+            }
         }
         takes.extend(read_names(&self.dir.join("takes"))?);
         takes.sort();
@@ -208,6 +339,62 @@ impl Pool {
         }
         false
     }
+}
+
+// Older binaries reserve names with create_dir. An exclusive file blocks that
+// operation even when two versions start together. Keep the reservation across
+// reuse. Concurrent new binaries arbitrate with create_dir at the current path.
+const RESERVED: &[u8] = b"klarch: reserved in principal checkout\n";
+
+fn reserve(root: &Path, name: &str) -> Result<bool, String> {
+    use std::io::Write;
+    let path = root.join(name);
+    std::fs::create_dir_all(root).map_err(|e| format!("cannot create {}: {e}", root.display()))?;
+    match std::fs::File::create_new(&path) {
+        Ok(mut f) => f
+            .write_all(RESERVED)
+            .map(|()| true)
+            .map_err(|e| format!("cannot reserve {}: {e}", path.display())),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+            Ok(!legacy_directory(&path)? && reserved(&path))
+        }
+        Err(e) => Err(format!("cannot reserve {}: {e}", path.display())),
+    }
+}
+
+fn slot_marker(path: &Path, n: u32) -> Result<PathBuf, String> {
+    knowledge_architect_git::git_path(path, &format!("klarch-slot-{n}")).map_err(|e| e.to_string())
+}
+
+fn reserved(path: &Path) -> bool {
+    std::fs::read(path).is_ok_and(|bytes| bytes == RESERVED)
+}
+
+fn require_reservation(path: &Path) -> Result<(), String> {
+    if unredirected(path)?.is_some_and(|meta| meta.is_file() && meta.len() == RESERVED.len() as u64)
+        && reserved(path)
+    {
+        Ok(())
+    } else {
+        Err(format!("missing pool reservation at {}", path.display()))
+    }
+}
+
+fn legacy_directory(path: &Path) -> Result<bool, String> {
+    let Some(meta) = unredirected(path)? else {
+        return Ok(false);
+    };
+    if meta.is_dir() {
+        return Ok(true);
+    }
+    if meta.is_file()
+        && meta.len() <= RESERVED.len() as u64
+        && std::fs::read(path).is_ok_and(|bytes| RESERVED.starts_with(&bytes))
+    {
+        // A concurrent creator may still be writing its reservation.
+        return Ok(false);
+    }
+    Err(format!("unexpected file at {}", path.display()))
 }
 
 /// A missing directory can be created. Never follow a redirected working root.
@@ -381,8 +568,7 @@ mod tests {
 
     /// One checkout can take a slot and another list and release it. The scratch
     /// directory still belongs to the take after release.
-    /// Mutation caught in `Pool::open` by giving `WorkingPaths::legacy` the caller’s
-    /// root instead of the shared metadata directory.
+    /// Mutation caught by deriving the working paths from the caller’s root.
     #[test]
     fn linked_take_and_principal_release_share_the_pool() {
         use crate::list::listing;
@@ -410,14 +596,17 @@ mod tests {
             metadata.canonicalize().unwrap(),
             repo.pool_dir().canonicalize().unwrap()
         );
-        assert_eq!(slots[0].path, metadata.join("worktrees/1"));
+        assert_eq!(slots[0].path, repo.working_dir().join("slots/1"));
         assert_eq!(slots[0].path, taken.slots[0].path);
-        assert_eq!(takes[0].scratch, metadata.join("scratch").join(&taken.take));
+        assert_eq!(
+            takes[0].scratch,
+            repo.working_dir().join("scratch").join(&taken.take)
+        );
         assert_eq!(taken.slots[0].scratch, takes[0].scratch.join("reader"));
         assert_eq!(holder(&slots[0].path).unwrap().take, taken.take);
         assert_eq!(
             Pool::open(&linked).unwrap().features(),
-            metadata.join("features")
+            repo.working_dir().join("features")
         );
         let args = ReleaseArgs::Take {
             take: taken.take,
@@ -555,3 +744,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod placement;

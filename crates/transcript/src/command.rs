@@ -46,11 +46,10 @@ pub enum TranscriptVerb {
 pub struct ListOptions {
     /// Keep a session one of whose lines carries this git branch.
     pub branch: Option<String>,
-    /// With `branch`, the path of that branch's feature worktree: a session one of whose lines has a
-    /// `cwd` inside it is kept too, since the lines of a session that moved there by `cd` no longer
-    /// name the branch, per `design@transcript@branch-sessions-by-git-branch-or-worktree`. The
-    /// caller computes it, as this crate knows no layout of the pool.
-    pub branch_worktree: Option<PathBuf>,
+    /// With `branch`, every current or historical feature path supplied by the caller.
+    /// A session with a `cwd` inside any of them is kept too. A session that moved there by
+    /// `cd` may carry another branch, per `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+    pub branch_worktrees: Vec<PathBuf>,
     /// Keep a session holding a line the owner typed whose text contains this.
     pub containing: Option<String>,
     /// Keep a session whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a value that
@@ -143,8 +142,8 @@ pub struct SearchOptions {
     pub tools: bool,
     /// Search only the sessions one of whose lines carries this git branch.
     pub branch: Option<String>,
-    /// With `branch`, the path of that branch's feature worktree, as in [`ListOptions`].
-    pub branch_worktree: Option<PathBuf>,
+    /// With `branch`, the branch's current and historical feature paths, as in [`ListOptions`].
+    pub branch_worktrees: Vec<PathBuf>,
     /// Search only the sessions whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a
     /// value that is no day of the calendar is refused, per [`check_since`].
     pub since: Option<String>,
@@ -305,14 +304,14 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
 fn session_kept(
     session: &Session,
     branch: &Option<String>,
-    worktree: &Option<PathBuf>,
+    worktrees: &[PathBuf],
     since: &Option<String>,
 ) -> bool {
     branch.as_ref().is_none_or(|b| {
         session.branches.iter().any(|x| x == b)
-            || worktree
-                .as_ref()
-                .is_some_and(|w| session.cwds.iter().any(|c| cwd_inside(c, w)))
+            || worktrees
+                .iter()
+                .any(|w| session.cwds.iter().any(|c| cwd_inside(c, w)))
     }) && since
         .as_ref()
         .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
@@ -357,7 +356,7 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
     let mut sessions: Vec<&Session> = corpus
         .sessions
         .iter()
-        .filter(|s| session_kept(s, &args.branch, &args.branch_worktree, &args.since))
+        .filter(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since))
         .filter(|s| {
             args.containing.as_ref().is_none_or(|text| {
                 s.entries
@@ -568,7 +567,7 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
     for s in corpus
         .sessions
         .iter()
-        .filter(|s| session_kept(s, &args.branch, &args.branch_worktree, &args.since))
+        .filter(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since))
     {
         let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
         if args.subagents {

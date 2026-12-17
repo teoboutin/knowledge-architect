@@ -116,6 +116,7 @@ impl Gathered {
             installed: self.tree.installed(),
             shipped: &self.shipped,
             unlisted_shipped: &self.unlisted_shipped,
+            worktrees_ignored: self.tree.worktrees_ignored(),
             local_document_ignored: self.tree.local_document_ignored(),
             local_document_committed: false,
             committed: &self.committed,

@@ -8,7 +8,8 @@
 it is the default when the table is absent, because the tool is built for projects developed
 mostly by agents. Under `claude`, every component carries a CLAUDE.md, and the agent files this
 version ships must be installed, per `design@check@installed-files-compared-by-bytes`. An empty list declares
-no agent configuration: no CLAUDE.md is required, and nothing is installed or checked. A value the
+no agent configuration. It requires no CLAUDE.md and skips installation and checks of harness files.
+The pool rule still applies, per `design@check@worktree-pool-ignored`. A value the
 tool does not know is refused in phase 1, and leaves the list.
 
 Under `claude`, the four harness kinds exist, per `design@model@harness-kinds`; under an empty
@@ -28,6 +29,33 @@ project's own risk, with nothing else built for it but what helps the project co
 workflow.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
+
+### Every project declares and ignores the pool directory `##worktree-pool-ignored`
+
+The last phase reports a finding on the project's `.gitignore` unless that regular file
+contains the exact line `/.knowledge-architect/worktrees/` and Git confirms that the
+repository's ignore files cover the directory. This holds even with `harness = []`.
+A project can run `worktree` without installing any harness files. The pool keeps
+checkouts of the project and scratch files below the principal checkout, per
+`design@worktree-pool@pool-location`. A walk into those files can take a second copy
+of the record for project documents.
+
+The literal line makes the project carry its own rule when copied out of a larger
+repository. An ancestor's rules or a clone's excludes alone would leave the copy
+unprotected. Checking the line alone would miss a later negation. The two questions
+are joined in `path@git@src/listing.rs`. As for
+`design@check@local-file-asked-of-gitignore-files`, the rules on disk answer even
+for a staged tree or a commit. A project under a subdirectory cannot decide coverage
+at the principal checkout root. Allocation checks that destination separately.
+
+`init` writes the line, per `design@create@init-command`. The repair for an existing
+project is to append the rule by hand. The order of patterns can change what a project
+tracks, so `check --fix` leaves the file alone, per `principle@safe-fix-definition`.
+
+**Relies on:**
+
+- `design@worktree-pool@pool-location`
+- `principle@safe-fix-definition`
 
 ### Under `claude`, the check reports a project whose `.gitignore` files do not cover the machine-local instruction file `##local-file-ignored`
 

@@ -92,6 +92,17 @@ moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry
 `gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
 `path@agent-skills@docs/grounding/claude-code-worktrees.md`.
 
+The caller supplies both the current path under the principal checkout and the older
+path under the common Git directory. A session can outlive its worktree and the switch
+of layouts. Both paths remain evidence after removal. A branch label with no possible
+feature path can still match `gitBranch`. Failure to discover the paths is an error
+because falling back to that field alone can silently lose a session.
+
+The match gives candidates for review. The branch names `feat/x` and `feat+x` can
+both produce the directory `feat+x`. A later registration alone cannot identify
+which branch an old session used, as recorded in
+`issue@transcript@list-branch-lists-a-session-that-did-no-work-on-the-branch`.
+
 **Relies on:**
 
 - `design@agent-skills@session-moves-in-by-cd`

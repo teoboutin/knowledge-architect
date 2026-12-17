@@ -134,6 +134,8 @@ pub enum GitRead {
     GeneratedFiles,
     /// Whether the ignore rules cover the machine-local instruction file.
     LocalDocumentIgnored,
+    /// Whether the anchored worktree rule is present and effective.
+    WorktreesIgnored,
     /// The files git both tracks and ignores.
     TrackedAndIgnored,
 }
@@ -170,6 +172,9 @@ impl Unloadable {
                     GitRead::Manifest => format!("its {MANIFEST_NAME} could not be read"),
                     GitRead::Blobs => "its blobs could not be read".to_string(),
                     GitRead::GeneratedFiles => "its generated files could not be read".to_string(),
+                    GitRead::WorktreesIgnored => {
+                        "the worktree ignore rule could not be checked".to_string()
+                    }
                     GitRead::LocalDocumentIgnored => "whether its ignore rules cover the local \
                                                       instruction file could not be asked"
                         .to_string(),

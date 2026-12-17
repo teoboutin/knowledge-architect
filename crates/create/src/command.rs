@@ -127,8 +127,8 @@ fn first_complaint(manifest: &Manifest) -> Option<String> {
 ///   lies in a `.git` directory;
 /// - the name fails [`check_name`], or the manifest `init` would write does not parse or is
 ///   refused, as for a name that is a kind;
-/// - a Component's directory is the root, lies outside it, in a `.git` directory or in the
-///   installer's namespace;
+/// - a Component's directory is the root, lies outside it, in a `.git` directory, in the
+///   worktree pool or in the installer's namespace;
 /// - where no repository is created, git ignores the path or a Component's directory;
 /// - under `rust`, a `Cargo.toml` stands at or above the path, a Component lies at or under
 ///   `target`, or a file `rust` writes already exists or cannot be written;
@@ -269,7 +269,7 @@ pub fn init(
     if args.rust {
         documents.extend(rust_files(&root, &name)?);
     }
-    // The rules `.gitignore` must hold: `/target` under `--rust`, and the machine-local
+    // All projects need the worktree rule. Add `/target` under `--rust` and the machine-local
     // instruction file under the `claude` harness, whose ignore the check requires, per
     // `design@check@local-file-ignored`, so that the project `init` writes passes it.
     let mut rules = Vec::new();
@@ -279,11 +279,8 @@ pub fn init(
     if parsed.serves_claude() {
         rules.push(&LOCAL_DOCUMENT_RULE);
     }
-    let ignore = if rules.is_empty() {
-        None
-    } else {
-        Some(read_gitignore(&root)?)
-    };
+    rules.push(&WORKTREES_RULE);
+    let ignore = read_gitignore(&root)?;
     let mut destinations: Vec<PathBuf> = documents.iter().map(|d| d.rel.clone()).collect();
     destinations.push(PathBuf::from(MANIFEST_NAME));
     destinations.push(PathBuf::from(".gitignore"));
@@ -323,12 +320,9 @@ pub fn init(
             })?;
         log.push(format!("wrote    {MANIFEST_NAME}"));
         write_documents(&root, &documents, &mut log)?;
-        if let Some(existing) = ignore {
-            let in_repository =
-                run_git || crate::git::inside_work_tree(&root).map_err(|e| e.to_string())?;
-            write_ignore_rules(&root, existing, &rules, in_repository, &mut log)?;
-        }
-        Ok(())
+        let in_repository =
+            run_git || crate::git::inside_work_tree(&root).map_err(|e| e.to_string())?;
+        write_ignore_rules(&root, ignore, &rules, in_repository, &mut log)
     })();
     for line in &log {
         outln!("{line}");
@@ -742,26 +736,42 @@ fn read_gitignore(root: &Path) -> Result<Option<String>, String> {
 
 /// One rule `init` makes `.gitignore` hold.
 struct IgnoreRule {
-    /// The path git is asked about, with a trailing slash where the rule is a directory's.
-    query: &'static str,
-    /// The lines taken for the rule where there is no repository to ask.
-    spellings: &'static [&'static str],
     /// The line written where the rule is missing.
     line: &'static str,
+    coverage: Coverage,
+}
+
+enum Coverage {
+    /// The project itself must carry the literal rule, and it must work.
+    Anchored,
+    /// Any rule in the repository's ignore files can cover the path.
+    Path {
+        query: &'static str,
+        spellings: &'static [&'static str],
+    },
 }
 
 /// `/target`, where cargo builds, under `--rust`.
 const TARGET_RULE: IgnoreRule = IgnoreRule {
-    query: "target/",
-    spellings: &["/target", "/target/", "target", "target/"],
     line: "/target",
+    coverage: Coverage::Path {
+        query: "target/",
+        spellings: &["/target", "/target/", "target", "target/"],
+    },
 };
 
 /// The machine-local instruction file, under the `claude` harness.
 const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
-    query: LOCAL_AGENT_DOCUMENT,
-    spellings: &[LOCAL_AGENT_DOCUMENT, "/CLAUDE.local.md"],
     line: LOCAL_AGENT_DOCUMENT,
+    coverage: Coverage::Path {
+        query: LOCAL_AGENT_DOCUMENT,
+        spellings: &[LOCAL_AGENT_DOCUMENT, "/CLAUDE.local.md"],
+    },
+};
+
+const WORKTREES_RULE: IgnoreRule = IgnoreRule {
+    line: crate::model::foundation::WORKTREES_RULE,
+    coverage: Coverage::Anchored,
 };
 
 /// Make `.gitignore` hold each of `rules`, writing what [`ignore_file_text`] gives: an existing
@@ -781,7 +791,11 @@ fn write_ignore_rules(
         let answers: Result<Vec<bool>, String> = rules
             .iter()
             .map(|rule| {
-                crate::git::gitignore_files_cover(root, rule.query).map_err(|e| e.to_string())
+                match rule.coverage {
+                    Coverage::Anchored => crate::git::anchored_ignore_rule(root, rule.line),
+                    Coverage::Path { query, .. } => crate::git::gitignore_files_cover(root, query),
+                }
+                .map_err(|e| e.to_string())
             })
             .collect();
         Some(answers?)
@@ -795,8 +809,6 @@ fn write_ignore_rules(
             log.push("wrote    .gitignore".to_string());
         }
         None if existing.is_some() => log.push("kept     .gitignore".to_string()),
-        // No file, and the repository's own `.gitignore` files cover every rule: there is
-        // nothing to write and nothing kept.
         None => {}
     }
     Ok(())
@@ -806,7 +818,7 @@ fn write_ignore_rules(
 /// missing. `existing` is the file as it stands, `None` where there is none. `covered` is git's
 /// answer for each rule, in order, where there is a repository to ask, whether the repository's
 /// `.gitignore` files cover its path; with none, a rule is covered by a line of `existing` that
-/// holds one of its usual spellings, trailing whitespace apart.
+/// holds the literal anchored line or, for a path, one of its usual spellings.
 ///
 /// An existing file keeps every byte and gains the missing rules' lines under a line saying who
 /// added them, as `cargo init` appends its own, per
@@ -821,8 +833,12 @@ fn ignore_file_text(
         .enumerate()
         .filter(|(i, rule)| match covered {
             Some(answers) => !answers[*i],
-            None => !existing
-                .is_some_and(|text| text.lines().any(|l| rule.spellings.contains(&l.trim_end()))),
+            None => !existing.is_some_and(|text| {
+                text.lines().any(|line| match rule.coverage {
+                    Coverage::Anchored => line == rule.line,
+                    Coverage::Path { spellings, .. } => spellings.contains(&line.trim_end()),
+                })
+            }),
         })
         .map(|(_, rule)| rule.line)
         .collect();
@@ -863,7 +879,8 @@ fn ignore_file_text(
 ///
 /// - the project cannot be read, or the model is incomplete, as `check` would report it;
 /// - the working directory cannot be read;
-/// - `dir` is the root, lies outside it, in a `.git` directory or in the installer's namespace;
+/// - `dir` is the root, lies outside it, in a `.git` directory, in the worktree pool or in the
+///   installer's namespace;
 /// - the manifest cannot be read, holds no `[project] components` array, or with `dir` added does
 ///   not parse or is refused;
 /// - the destination of a document the new Component owes is a symlink, a directory where a file
@@ -1040,13 +1057,21 @@ fn under_target(rel: &str) -> bool {
 /// `path` relative to `root`, with `/` separators, as a manifest lists a Component; `Err` where it
 /// is the root itself, lies outside it, or lies where no Component can live, per
 /// `design@create@component-command`: in a repository's
-/// `.git` directory, which git keeps out of every walk, or in the installer's namespace, whose
+/// `.git` directory, in the ignored pool, or in the installer's namespace, whose
 /// files the install deletes.
 fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     let rel = project_relative(root, path)?;
     if rel.split('/').any(|part| part == ".git") {
         return Err(format!(
             "`{rel}` lies in a git directory, which no walk reads"
+        ));
+    }
+    // During init the rule that would hide the Component may still be unwritten.
+    let pool = WORKTREES_RULE.line.trim_matches('/');
+    if Path::new(&rel).starts_with(pool) {
+        return Err(format!(
+            "the Component `{rel}` lies at or under `{pool}`, which the project ignores for its \
+             worktrees. Choose another directory. Nothing was written."
         ));
     }
     // The namespace is judged over files, so the README the Component would hold is asked.

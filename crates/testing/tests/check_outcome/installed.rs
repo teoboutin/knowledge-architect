@@ -153,7 +153,10 @@ fn commits_does_not_compare_installed_files_and_check_does() {
         "knowledge-architect.toml",
         &manifest.replace("harness = []", "harness = [\"claude\"]"),
     );
-    history.write(".gitignore", "CLAUDE.local.md\n");
+    history.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
+    );
     let older = ".claude/agents/knowledge-architect-older.md";
     history.write(older, "an installed file of another version\n");
     history.commit("An installed file of another version is committed\n");
@@ -495,7 +498,10 @@ fn check_fix_on_a_clean_harnessed_tree_is_a_plain_check() {
 #[test]
 fn check_fix_never_deletes_an_ignored_file_in_the_namespace() {
     let sandbox = harnessed("fix-ignored");
-    sandbox.write(".gitignore", "*.swp\nCLAUDE.local.md\n");
+    sandbox.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\n*.swp\nCLAUDE.local.md\n",
+    );
     let swap = ".claude/skills/knowledge-architect-design/.SKILL.md.swp";
     sandbox.write(swap, "my unsaved edits\n");
     sandbox.stage();
@@ -1143,7 +1149,10 @@ fn check_fix_refuses_a_linked_skills_directory_it_would_tidy() {
     let sandbox = harnessed("fix-skills-link");
     let outside = tempfile::TempDir::with_prefix("klarch-skills-elsewhere-").expect("a scratch");
     sandbox.git(&["rm", "-r", "-q", "--cached", ".claude/skills"]);
-    sandbox.write(".gitignore", ".claude/skills\n");
+    sandbox.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\n.claude/skills\n",
+    );
     sandbox.git(&["add", ".gitignore"]);
     let target = outside.path().join("skills");
     std::fs::rename(sandbox.path(".claude/skills"), &target).expect("the skills moved out");

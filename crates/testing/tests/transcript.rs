@@ -72,46 +72,68 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
 /// can write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
 /// whose directory name extends this one's, per
 /// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
-/// The last case: with no worktree path, `gitBranch` alone decides.
-/// Mutations checked: in `session_kept` of `path@transcript@src/command.rs`, the `cwd` match
-/// `|| worktree` made `&& worktree`; caught. In `with_branch_worktree` of `path@cli@src/cli/mod.rs`,
-/// `*worktree = knowledge_architect_worktree_pool::feature_path(root, &branch).ok();` made
-/// `*worktree = None; let _ = (root, branch);`; caught.
+/// A removed path from either layout still identifies a candidate. Failed discovery
+/// returns an error before a partial list or search result can reach the caller.
+/// Mutation caught by requiring both a branch label and a matching worktree.
 #[test]
 fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktree() {
     let (sandbox, config) = transcript_case("worktree", "worktree-branch");
-    // The worktrees' directories, so their spelling is compared canonicalized where git's differs.
-    for name in ["feat+x", "feat+xy"] {
-        std::fs::create_dir_all(sandbox.path(&format!(".git/klarch/features/{name}")))
-            .expect("a feature worktree's directory");
-    }
     let run = |args: &[&str]| {
         let mut all = vec!["transcript"];
         all.extend_from_slice(args);
         run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
     };
 
-    let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
-    assert_eq!(rows.len(), 1, "{stdout}");
-    assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
+    let assert_matches = || {
+        let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
+        assert_eq!(code, 0, "{stdout}{stderr}");
+        let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+        assert_eq!(rows.len(), 1, "{stdout}");
+        assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
 
-    let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("the work of feat/x"), "{stdout}");
-    assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
+        let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
+        assert_eq!(code, 0, "{stdout}{stderr}");
+        assert!(stdout.contains("the work of feat/x"), "{stdout}");
+        assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
+    };
+    assert_matches();
 
-    // With no path for the worktree, as while `GIT_INDEX_FILE` is set, the branch is matched on
-    // `gitBranch` alone, so no session is kept. Mutation checked: in `session_kept`,
-    // `.is_some_and(|w| session.cwds` made `.is_none_or(|w| session.cwds`; caught.
+    // Replay the same sessions after the path switch, without creating either directory.
+    let project = config.join("projects/-proj");
+    for file in std::fs::read_dir(project).unwrap() {
+        let path = file.unwrap().path();
+        let body = std::fs::read_to_string(&path).unwrap();
+        assert!(body.contains("/.git/klarch/features/"));
+        std::fs::write(
+            path,
+            body.replace(
+                "/.git/klarch/features/",
+                "/.knowledge-architect/worktrees/features/",
+            ),
+        )
+        .unwrap();
+    }
+    assert_matches();
+
+    // The harness can write HEAD as the branch even though no feature can be named HEAD.
+    let (stdout, stderr, code) = run(&["list", "--branch", "HEAD"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert_eq!(stdout.lines().filter(|l| !l.starts_with('#')).count(), 2);
+
     let index = sandbox.path(".git/index");
-    let (stdout, _, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "list", "--branch", "feat/x"],
-        &[("CLAUDE_CONFIG_DIR", &config), ("GIT_INDEX_FILE", &index)],
-    );
-    assert_eq!(code, 1, "{stdout}");
+    for args in [
+        &["transcript", "list", "--branch", "feat/x"][..],
+        &["transcript", "search", "--branch", "feat/x", "the work of"][..],
+    ] {
+        let (stdout, stderr, code) = run_with_env(
+            &sandbox.dir,
+            args,
+            &[("CLAUDE_CONFIG_DIR", &config), ("GIT_INDEX_FILE", &index)],
+        );
+        assert_eq!(code, 2, "{stdout}{stderr}");
+        assert!(stderr.contains("GIT_INDEX_FILE"), "{stderr}");
+        assert!(stdout.is_empty(), "{stdout}");
+    }
 }
 
 /// A cleared session is listed apart, found by its first owner message, and its `/clear` is the

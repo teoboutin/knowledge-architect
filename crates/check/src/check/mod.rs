@@ -179,6 +179,8 @@ pub struct Inputs<'a> {
     /// Each shipped file git does not list, with what the working tree holds at its path: read
     /// from disk for the working tree, and empty for a snapshot, which holds no unlisted file.
     pub(crate) unlisted_shipped: &'a [(PathBuf, crate::model::listing::Outside)],
+    /// The project carries an effective anchored rule for its worktree directory.
+    pub(crate) worktrees_ignored: bool,
     /// Whether the `.gitignore` files cover the machine-local instruction file at the project's
     /// root, as `foundation::local_document_ignored` asks it: `None` where the project serves no
     /// `claude` harness, or where nobody asked.

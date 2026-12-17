@@ -15,18 +15,22 @@ use std::path::{Path, PathBuf};
 /// A time of the tests, 2026-12-05 10:15:30 UTC.
 pub(crate) const NOW: u64 = 1_796_465_730;
 
+/// Ignore just the shared working files when a fixture deliberately leaves target visible.
+pub(crate) const WORKTREES_ONLY: &str = "/.knowledge-architect/worktrees/\n";
+pub(crate) const BOTH_RULES: &str = "/.knowledge-architect/worktrees/\n/target/\n";
+
 /// A scratch repository, removed when dropped.
 pub(crate) struct Repo {
     scratch: tempfile::TempDir,
 }
 
 impl Repo {
-    /// A repository whose one commit holds a `.gitignore` ignoring `/target/` and a README.
+    /// A repository whose first commit holds both ignore rules and a README.
     pub(crate) fn new(tag: &str) -> Repo {
-        Repo::with_files(tag, &[(".gitignore", "/target/\n"), ("README.md", "# R\n")])
+        Repo::with_files(tag, &[(".gitignore", BOTH_RULES), ("README.md", "# R\n")])
     }
 
-    /// A repository whose one commit holds `files`.
+    /// A repository holding `files`. Supply the shared ignore rule where the caller gives no root `.gitignore`.
     pub(crate) fn with_files(tag: &str, files: &[(&str, &str)]) -> Repo {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-worktree-pool-{tag}-"))
             .expect("a scratch directory");
@@ -46,6 +50,9 @@ impl Repo {
         ] {
             git(&root).args(args).output().expect("a repository");
         }
+        if !files.iter().any(|(path, _)| *path == ".gitignore") {
+            write(&root, ".gitignore", WORKTREES_ONLY);
+        }
         repo.commit_files(files, "the first commit");
         repo
     }
@@ -61,6 +68,14 @@ impl Repo {
     /// `<common>/klarch`.
     pub(crate) fn pool_dir(&self) -> PathBuf {
         self.root().join(".git").join("klarch")
+    }
+
+    /// The principal checkout as Git spells it, including where a temporary path is a symlink.
+    pub(crate) fn working_dir(&self) -> PathBuf {
+        knowledge_architect_git::top_level(&self.root())
+            .expect("top level")
+            .expect("a worktree")
+            .join(".knowledge-architect/worktrees")
     }
 
     /// Write `files`, commit them, and give the commit's full object name.

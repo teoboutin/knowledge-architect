@@ -81,7 +81,7 @@ pub(crate) struct Taken {
 /// `target/` in the slot, under the project's path from its worktree's top, which is empty unless
 /// the project lies in a subdirectory of its repository; with `json`, one JSON object,
 /// `{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
-/// Every path printed is absolute, under git's common directory, as the system writes it.
+/// Every path printed is absolute, as the system writes it.
 ///
 /// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
 /// than 24 hours, with its holder, and each slot skipped, with why. A slot is skipped where its
@@ -91,7 +91,8 @@ pub(crate) struct Taken {
 /// leave to the slot's reflog alone, or where git cannot detach or clean it; another free slot is
 /// taken, or a new one made. A slot at its last take's commit is never skipped on that ground,
 /// whether a ref reaches that commit or not, so a reword or a rebase of the branch it was taken at
-/// skips no slot; a slot whose state or take record is missing has no such commit, and is skipped
+/// skips no slot. A legacy slot without readable state and a current slot missing its own
+/// Git administration marker are skipped. A slot whose state or take record is missing has no such commit, and is skipped
 /// where its HEAD itself is a commit no ref reaches. Every slot taken is detached at the commit and cleaned of its untracked files that no
 /// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
 /// ignored file stays, unless the commit tracks its path: the detach then writes the commit's file
@@ -232,6 +233,8 @@ pub(crate) fn take_slots(
     // A project can lie in a subdirectory of its repository: its build's `target/` is then under
     // that directory, in `root` and in each slot alike, and the question names that path.
     let prefix = require_target_ignored(root, SLOT_CLEAN_WOULD_DELETE)?;
+    pool.require_allocation()?;
+    pool.takes()?;
     let jobs = jobs(parallelism, args.agents.len());
     warn_stale_leases(&pool, now, warnings)?;
 
@@ -353,6 +356,9 @@ fn new_take_id(pool: &Pool, now: u64) -> Result<String, String> {
         } else {
             format!("{base}-{n}")
         };
+        if !pool.reserve_take(&id)? {
+            continue;
+        }
         match std::fs::create_dir(root.join(&id)) {
             Ok(()) => return Ok(id),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
@@ -508,8 +514,18 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
     let worktrees = pool.worktrees();
     std::fs::create_dir_all(&worktrees)
         .map_err(|e| format!("cannot create {}: {e}", worktrees.display()))?;
+    let legacy = pool.legacy_numbers()?;
     for n in 1u32.. {
-        let path = pool.slot_path(n);
+        if legacy.contains(&n)
+            || worktrees
+                .join(n.to_string())
+                .try_exists()
+                .map_err(|e| e.to_string())?
+            || !pool.reserve_slot(n)?
+        {
+            continue;
+        }
+        let path = worktrees.join(n.to_string());
         match std::fs::create_dir(&path) {
             Ok(()) => {}
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -550,6 +566,7 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
                 released: Some(now),
             },
         )?;
+        pool.mark_slot(n)?;
         return Ok(n);
     }
     unreachable!("a u32 of slot numbers runs out before the directory entries of one directory")
@@ -660,7 +677,7 @@ mod tests {
         let root_manifest = "[workspace]\nresolver = \"2\"\n";
         let repo = Repo::with_files(
             "cargo-new",
-            &[(".gitignore", "/target/\n"), ("Cargo.toml", root_manifest)],
+            &[(".gitignore", BOTH_RULES), ("Cargo.toml", root_manifest)],
         );
         let taken = repo.take(&["a"], NOW).expect("the take");
         let scratch = &taken.slots[0].scratch;
@@ -990,6 +1007,7 @@ mod tests {
         assert!(why.contains("add the rule `/target/`"), "{why}");
         assert!(why.contains(".git/info/exclude"), "{why}");
         assert!(!repo.pool_dir().exists(), "nothing is written");
+        assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
     /// The claim: a take at a commit whose rules leave `target/` unignored, refused in the slot
@@ -1008,10 +1026,10 @@ mod tests {
             write(&s.path, "target/debug/build.txt", "a build\n");
             write(&s.path, "notes.txt", "an untracked file\n");
         }
-        // A commit whose .gitignore holds no rule, then HEAD with the rule again, so the question
+        // A commit whose .gitignore holds no target rule, then HEAD with the rule again, so the question
         // asked in the worktree the take runs in passes and the one asked in a slot does not.
-        let old = repo.commit_files(&[(".gitignore", "")], "the rule is dropped");
-        repo.commit_files(&[(".gitignore", "/target/\n")], "the rule is back");
+        let old = repo.commit_files(&[(".gitignore", WORKTREES_ONLY)], "the rule is dropped");
+        repo.commit_files(&[(".gitignore", BOTH_RULES)], "the rule is back");
         let why = repo
             .take_at(&["a", "b"], &old, NOW + 10)
             .expect_err("refused in a slot");
@@ -1066,9 +1084,12 @@ mod tests {
     /// made `let _ = (take, now);`; caught.
     #[test]
     fn a_new_slot_of_a_refused_take_is_pruned_by_its_age() {
-        let repo = Repo::with_files("refused-new", &[(".gitignore", ""), ("README.md", "# R\n")]);
+        let repo = Repo::with_files(
+            "refused-new",
+            &[(".gitignore", WORKTREES_ONLY), ("README.md", "# R\n")],
+        );
         let old = repo.head();
-        repo.commit_files(&[(".gitignore", "/target/\n")], "the rule");
+        repo.commit_files(&[(".gitignore", BOTH_RULES)], "the rule");
         let why = repo
             .take_at(&["a"], &old, NOW)
             .expect_err("refused in the slot");
@@ -1129,7 +1150,7 @@ mod tests {
             "git's first error, not a retry's: {why}"
         );
         assert!(
-            !repo.pool_dir().join("worktrees").join("1").exists(),
+            !repo.working_dir().join("slots").join("1").exists(),
             "the worktree removed"
         );
         set_hooks(&repo.root().join(".git").join("no-hooks"));
@@ -1170,7 +1191,7 @@ mod tests {
         let why = repo.take(&["b"], NOW + 10).expect_err("refused");
         assert!(why.contains("git failed after it made a slot"), "{why}");
         assert!(
-            !repo.pool_dir().join("worktrees").join("1").exists(),
+            !repo.working_dir().join("slots").join("1").exists(),
             "the worktree removed"
         );
     }
@@ -1206,6 +1227,7 @@ mod tests {
         assert!(why.contains("the project's sub/.gitignore"), "{why}");
         assert!(why.contains("`/sub/target/`"), "{why}");
         assert!(!repo.pool_dir().exists(), "nothing is written");
+        assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
     /// The claim: a take into a new slot, which holds no `target/` yet, under a `/target/` rule
@@ -1216,7 +1238,7 @@ mod tests {
     fn a_new_slot_without_a_target_under_a_directory_rule_is_not_refused() {
         let repo = Repo::with_files(
             "new-slot",
-            &[(".gitignore", "/target/\n"), ("README.md", "# R\n")],
+            &[(".gitignore", BOTH_RULES), ("README.md", "# R\n")],
         );
         let taken = repo.take(&["a"], NOW).expect("not refused");
         assert!(!taken.slots[0].target.exists());
@@ -1242,6 +1264,7 @@ mod tests {
         let why = take_slots(&repo.root(), &args, NOW, 4, &mut Vec::new()).expect_err("refused");
         assert!(why.contains("is refused"), "{why}");
         assert!(!repo.pool_dir().exists(), "nothing is written");
+        assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
     /// The claim: a take deletes no scratch directory of an earlier take, and the clean of a slot

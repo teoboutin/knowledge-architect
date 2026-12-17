@@ -13,7 +13,10 @@ commit, gate and dispatch happens in that feature worktree; and the session leav
 `design@agent-skills@feature-exit-in-plain-git` says. The main checkout kept on the main branch is
 an ask of the setup skill's list, `skill@knowledge-architect-setup@asks-of-a-project`, per
 `principle@ask-by-reliance`, since the verb's default commit and the exit rely on it and no mode
-serves its absence.
+serves its absence. The same list requires the anchored `/.knowledge-architect/worktrees/`
+rule in the root `.gitignore`. A project adopting the workflow needs that rule before its
+first feature branch because the pool checks the main checkout before allocation, per
+`design@worktree-pool@pool-location`. A rule committed only on the new branch would come too late.
 
 The owner reported, as expected use, several sessions, two to five, started from one checkout,
 each carrying its own branch while their reviewers share the slots of one pool. Sessions that share
@@ -51,28 +54,25 @@ harness's automatic worktrees. The owner also reported that the owner or another
 could want to use them later; a project that comes to spawn sessions so reopens this head, as it
 reopens `design@worktree-pool@feature-worktree-takes-no-hook-input`.
 
-### A session moves into its feature worktree by `cd`, and sends no other command in the message that holds the `cd` `##session-moves-in-by-cd`
+### A session uses the printed feature path for every call and sends a persistent `cd` alone `##session-moves-in-by-cd`
 
 A session started in the main checkout moves into the path `klarch worktree feature` printed alone
-on its first line, per `design@worktree-pool@feature-worktree-verb`, by a `cd` in its shell, and
+on its first line, per `design@worktree-pool@feature-worktree-verb`, by a `cd` where its shell keeps the directory across calls, and
 sends no other command in the message that holds the `cd`; at the
 exit it returns to the main checkout by a `cd`, per `design@agent-skills@feature-exit-in-plain-git`,
 under the same rule, since the exit's next command, `git pull --ff-only`, would otherwise run in the
-feature worktree.
+feature worktree. Where calls start afresh, the session sets the working directory on each
+call, including each exit command. A single `cd` there would move only the shell that exits
+before the first edit.
 Measured with Claude Code 2.1.337, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`:
 a `cd` into a directory inside the session's working directories carries to the calls of every
 later message; a call sent in the same message as the `cd` runs in the directory the session had before
 it, in every run, so a command sent beside the `cd` lands in the main checkout. The feature
-worktrees lie under git's common directory, per
-`design@worktree-pool@feature-worktrees-under-the-common-directory`, which a clone made by
-`git clone` holds as `.git` inside its main checkout, so the `cd` stays inside the session's working
-directories. The step relies on that, and on a session started at the main checkout's root, so the
-setup skill asks both of a project, `skill@knowledge-architect-setup@asks-of-a-project`, per
-`principle@ask-by-reliance`. A clone whose common directory lies outside its checkout, a
-submodule's or one made with `--separate-git-dir`, keeps its feature worktrees there, where the
-`cd` reverts at the next call, measured, unless the session's working directories include it, as
-`--add-dir` makes them; no mode is shipped for it, per `goal@only-needed-instructions`, since no
-target project is known to work so. A subagent the
+worktrees lie under the main checkout, per
+`design@worktree-pool@feature-worktrees-under-the-common-directory`. The setup skill asks
+that sessions start at its root, per `skill@knowledge-architect-setup@asks-of-a-project`
+and `principle@ask-by-reliance`, so the new directory remains inside the session's working
+directories. A subagent the
 session dispatches can enter its slot in each of its commands and write its report in its scratch
 directory, measured, as `skill@knowledge-architect-review@review-invariants` has it do.
 
@@ -96,7 +96,7 @@ session can take: a session cannot control how it was launched.
 ### A session leaves its feature worktree with plain git once the project's checks before a merge hold `##feature-exit-in-plain-git`
 
 Once the branch is ready to land and the project's checks before a merge hold, the session returns
-to the main checkout by a `cd`, per `design@agent-skills@session-moves-in-by-cd`, which leaves the
+to the main checkout by the method in `design@agent-skills@session-moves-in-by-cd`, which leaves the
 feature worktree in place; brings the main branch to the branch's commits by fast-forward in the
 main checkout, `git pull --ff-only` after a merge made on the remote, `git merge --ff-only <branch>`
 where the project merges locally, so the exit serves a project with no remote and no pull request,

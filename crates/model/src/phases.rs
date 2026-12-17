@@ -141,6 +141,7 @@ pub struct Gathered {
     ignored: HashSet<String>,
     tracked_and_ignored: Vec<PathBuf>,
     local_document_ignored: Option<bool>,
+    worktrees_ignored: bool,
 }
 
 impl Gathered {
@@ -169,6 +170,7 @@ impl Gathered {
             ignored,
             tracked_and_ignored,
             local_document_ignored,
+            worktrees_ignored: worktrees_ignored(manifest)?,
         })
     }
 
@@ -198,6 +200,24 @@ impl Gathered {
     pub fn local_document_ignored(&self) -> Option<bool> {
         self.local_document_ignored
     }
+
+    /// Whether this project carries the effective anchored worktree rule.
+    pub fn worktrees_ignored(&self) -> bool {
+        self.worktrees_ignored
+    }
+}
+
+/// The project carries this line even when an ancestor already ignores the directory.
+pub const WORKTREES_RULE: &str = "/.knowledge-architect/worktrees/";
+
+/// Check the project's own rule. The pool verifies its actual destination separately
+/// when the project is nested below the principal worktree root.
+///
+/// # Errors
+///
+/// The ignore file cannot be read or Git refused the question.
+pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
+    crate::git::anchored_ignore_rule(manifest.root(), WORKTREES_RULE).map_err(|e| e.to_string())
 }
 
 /// Whether the `.gitignore` files cover the machine-local instruction file,

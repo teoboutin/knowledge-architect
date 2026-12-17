@@ -173,3 +173,35 @@ Update `design@knowledge-architect@pool-component` and
 `design@agent-skills@session-works-in-a-feature-worktree`. Deliver the feature checkout
 rule before the first edit. Check the CLI branch lookup when feature path resolution fails.
 Report uncertainty where ignoring that failure would hide a session.
+
+### Activation checks
+
+What distinguishes a slot from an unrelated checkout at a familiar path?
+Two independent reads of the activation changes found that a registration and
+a stale record were insufficient. The first identified an unreserved checkout,
+a stale take record and scratch tracked after release. The second showed that
+an exclusive reservation can outlive the worktree it protected. In disposable
+repositories the four cases lost files before the guards. The tests in
+`path@worktree-pool@src/pool/placement.rs` preserve them with the guards.
+A common-directory file excludes old allocators. A marker in the linked Git
+directory binds reuse to a particular registration. Legacy slots have only
+their state and registration. The legacy binary cannot list current slots
+and its prune can refuse a scratch reservation. Use the current binary for
+cleanup. No old working files move.
+
+The project check and creation use the project root. Allocation checks the
+principal checkout even when the caller's own rule passes. A linked checkout
+outside the principal one exercised that distinction. In the before case,
+a missing principal rule left both working files and metadata absent.
+Under printed scratch, the parent ignored a plain child and creation refused.
+Explicit Git creation gave the child a repository and its checker passed.
+
+A disposable Cargo project took from a feature, listed from both checkouts,
+built and cleaned in the principal checkout, feature and slot, and released
+from the principal checkout. All three statuses stayed clean. The ordinary
+scratch write survived release. Git administration and the report write were
+separate operations. This host had unrestricted filesystem access, so this
+does not measure an approval prompt. Codex CLI 0.177.4 app-server skill
+discovery returned one fixture skill from the principal checkout before and
+after a worker entered the slot, and one from the slot when queried there.
+No model task was scored.
