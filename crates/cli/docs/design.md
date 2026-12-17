@@ -8,11 +8,12 @@ How the command line is built, and why. The designs this Component did not keep 
 ### The commands are a library module, so a binary that registers extensions offers them unchanged `##the-commands-are-a-library-module`
 
 The commands, `check`, `show`, `issues`, `tripwires`, `index`, `model`, `anchors`, `commits`,
-`install-agent-skills`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog`, `worktree` and `history`, and the code that parses and
+`install-agent-skills`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog`, `worktree`, `history`,
+`orient`, `guidance`, `inspect`, `ground`, `resume` and `mcp`, and the code that parses and
 dispatches them, are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
 spelling, one set of arguments and one exit-code contract in every binary. `klarch` is that module with no extension
-registered. How `init` and `history` reach a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located` and
+registered. Pass `mcp` its launch inventory per `design@cli@server-binding`. How `init` and `history` reach a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located` and
 `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
@@ -160,3 +161,55 @@ diagnostic for judgement.
 
 - `design@work@work-discovery`
 - `design@orchestration@grounding-recovery`
+
+### Use one request and response across CLI and MCP `##workflow-interface`
+
+Expose tasks through clap and [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
+Use explicit purpose, Work id and provider selections. Neither client
+metadata nor the checkout identifies a user's intent. Validate combinations
+before configuring extensions. Feed both inputs to the same operation.
+Keep question state, Work id, warnings and continuation outside prose.
+The serialized envelope is also the text fallback for clients that ignore
+structured results. Returning only page text there would hide warnings
+about retained leases. Bound echoed diagnostics and signal truncation.
+CLI argument errors and protocol errors precede execution. Operational
+blockages and questions are results. A question is a successful suspension.
+
+Serve one sequential [stdio session](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+Require initialization and a fresh request id for a tool call. Retain
+fixed-size id digests until EOF. Reject incomplete or oversized frames as
+a whole so a suffix cannot authorize a launch. Keep responses on stdout
+and diagnostics on stderr. A disconnect can lose delivery after dispatch.
+Rely on `design@cli@grounding-pages` and recover through orientation and
+inspection. The synchronous server can finish an operation after a client
+stops listening. A cancellation notification cannot prove absence.
+
+**Relies on:**
+
+- `design@cli@grounding-pages`
+
+### Revalidate a live server before each operation `##server-binding`
+
+A binary forwards its complete library, package, checker and extension
+inventory to the MCP entry point. The ordinary command runner lacks the
+library paths needed by `design@check@a-foreign-build-is-refused`.
+Discover the project and apply that check and
+`design@check@installed-binary-version-check` at startup and on each call.
+Bind the executable path and SHA-256, canonical checkout and Git common
+directory with open directory handles, branch or detached commit, and
+manifest bytes. Paths alone can survive a replacement clone. Compare
+the same declaration used to configure the operation. Reconfigure
+extensions on each accepted call. An extension must reserve stdout for
+the server and replace prior resolution state.
+
+Changes to the declaration or binding require restarting the server.
+Same-branch development can advance HEAD. Each operation still owes
+its own evidence checks. Hashing the executable costs a read per call
+but detects a rebuild with the same package version and path. Source
+changes awaiting a rebuild are outside this guarantee. A host that
+locks the executable may require stopping the server before rebuilding.
+
+**Relies on:**
+
+- `design@check@a-foreign-build-is-refused`
+- `design@check@installed-binary-version-check`

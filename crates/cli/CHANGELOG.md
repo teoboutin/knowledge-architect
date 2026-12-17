@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, minor: a project binary offering MCP hands `Command::Mcp` to `cli::mcp`
+  with its build inventory and extensions before locating the project. Keep extension
+  output off stdout and resolve configuration anew on each request.
+- New features, minor: use `orient`, `guidance`, `ground`, `inspect` and `resume` directly or through `mcp` for recoverable searches with Claude Code, Codex or both.
+- New features, minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - Migration, major: add `/.knowledge-architect/worktrees/` to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
   directory ignored after all rules apply. For a nested project add the line at the

@@ -1,6 +1,6 @@
 //! Project orientation and the first recoverable activity.
 mod workers;
-use super::{output, subject_id, Manifest};
+use super::{subject_id, workflow::Page, Manifest};
 use clap::Args;
 use knowledge_architect_git as git;
 use knowledge_architect_methodology::{
@@ -8,26 +8,35 @@ use knowledge_architect_methodology::{
 };
 use knowledge_architect_orchestration as engine;
 use knowledge_architect_query::SearchRequest;
-use knowledge_architect_work::{Answer, Authority, Context, Observation, Store, Work};
+use knowledge_architect_work::{Answer, Authority, Context, Observation, Store, Work, WorkId};
 use serde::{Deserialize, Serialize};
 use std::{
     path::{Path, PathBuf},
-    process::ExitCode,
     sync::atomic::AtomicBool,
 };
 use workers::Workers;
 
 /// List candidate Work without creating any.
-#[derive(Args)]
+#[derive(Args, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct OrientArgs {
+    /// Print the versioned workflow result as JSON.
+    #[arg(long)]
+    #[serde(skip)]
+    pub json: bool,
     /// Continue with the artifact and position printed by the preceding page.
     #[arg(long,value_name="DIGEST:UNIT@BYTE",value_parser=parse_cursor)]
     pub cursor: Option<String>,
 }
 
 /// Inspect one explicit Work identity.
-#[derive(Args)]
+#[derive(Args, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct InspectArgs {
+    /// Print the versioned workflow result as JSON.
+    #[arg(long)]
+    #[serde(skip)]
+    pub json: bool,
     /// Work id printed by orient.
     pub id: String,
     /// Verified verdicts for this subject, plus open concerns.
@@ -41,10 +50,51 @@ pub struct InspectArgs {
     pub cursor: Option<String>,
 }
 
+/// Request main-session grounding guidance without starting Work.
+#[derive(Args, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GuidanceArgs {
+    /// Print the versioned workflow result as JSON.
+    #[arg(long)]
+    #[serde(skip)]
+    pub json: bool,
+    /// Purpose of the proposed search.
+    #[arg(long,value_parser=["design","audit","intake"])]
+    pub purpose: String,
+    /// Continue the same guidance.
+    #[arg(long,value_parser=parse_cursor)]
+    pub cursor: Option<String>,
+}
+
+fn purpose(value: &str) -> Result<Purpose, String> {
+    match value {
+        "design" => Ok(Purpose::Design),
+        "audit" => Ok(Purpose::Audit),
+        "intake" => Ok(Purpose::Intake),
+        _ => Err("unknown grounding purpose".into()),
+    }
+}
+
+impl GuidanceArgs {
+    pub(super) fn validate(&self) -> Result<(), String> {
+        purpose(&self.purpose)?;
+        self.cursor.as_deref().map(cursor).transpose().map(drop)
+    }
+
+    pub(super) fn run(self, root: &Path) -> Result<Page, String> {
+        let setup = Setup::load(root, purpose(&self.purpose)?)?;
+        render(setup.guidance, self.cursor.as_deref())
+    }
+}
+
 /// Start a search using independent workers.
 #[derive(Args, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GroundArgs {
+    /// Print the versioned workflow result as JSON.
+    #[arg(long)]
+    #[serde(skip)]
+    pub json: bool,
     /// Search provider. Defaults to Claude when enabled, otherwise Codex.
     #[arg(long,value_parser=["claude","codex"])]
     pub worker: Option<String>,
@@ -65,21 +115,27 @@ pub struct GroundArgs {
     pub work: Vec<PathBuf>,
     /// Entry to expand by the worklist rules.
     #[arg(long = "seed")]
+    #[serde(default)]
     pub seeds: Vec<String>,
     /// Entry to include without expansion.
     #[arg(long = "pull-in")]
+    #[serde(default)]
     pub pull_ins: Vec<String>,
     /// Path the work changes.
     #[arg(long)]
+    #[serde(default)]
     pub planned: Vec<PathBuf>,
     /// Additional affected Component.
     #[arg(long = "component")]
+    #[serde(default)]
     pub components: Vec<String>,
     /// Subject for the verdicts.
     #[arg(long="subject",value_parser=subject_id)]
+    #[serde(default)]
     pub subjects: Vec<String>,
     /// Word bound per assignment.
     #[arg(long,default_value_t=super::DEFAULT_WORKLIST_BOUND)]
+    #[serde(default = "default_bound")]
     pub bound: usize,
     /// Mark changes since a baseline commit.
     #[arg(long)]
@@ -93,6 +149,10 @@ pub struct GroundArgs {
 #[derive(Args, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ResumeArgs {
+    /// Print the versioned workflow result as JSON.
+    #[arg(long)]
+    #[serde(skip)]
+    pub json: bool,
     /// Work id.
     pub id: String,
     /// Question id printed by inspect.
@@ -106,13 +166,20 @@ pub struct ResumeArgs {
     pub respondent: Option<String>,
     /// Remove an explicit seed in the selection ruling.
     #[arg(long = "drop-seed", requires = "question")]
+    #[serde(default)]
     pub drop_seeds: Vec<String>,
     /// Add a seed in the selection ruling.
     #[arg(long = "add-seed", requires = "question")]
+    #[serde(default)]
     pub add_seeds: Vec<String>,
     /// Add an entry without neighbours in the selection ruling.
     #[arg(long = "pull-in", requires = "question")]
+    #[serde(default)]
     pub pull_ins: Vec<String>,
+}
+
+fn default_bound() -> usize {
+    super::DEFAULT_WORKLIST_BOUND
 }
 
 fn parse_cursor(value: &str) -> Result<String, String> {
@@ -131,13 +198,16 @@ fn cursor(value: &str) -> Result<Cursor, String> {
         offset: offset.parse().map_err(|_| error)?,
     })
 }
-fn render(document: Document, position: Option<&str>) -> Result<ExitCode, String> {
+fn render(document: Document, position: Option<&str>) -> Result<Page, String> {
     let page = document.page(
         position.map(cursor).transpose()?.as_ref(),
         Default::default(),
     )?;
-    output::write(format_args!("{}\n", page.text));
-    Ok(ExitCode::SUCCESS)
+    Ok(Page {
+        delivery: page,
+        question: false,
+        warnings: vec![],
+    })
 }
 fn json<T: Serialize>(v: &T) -> Result<String, String> {
     serde_json::to_string(v).map_err(|e| e.to_string())
@@ -154,7 +224,7 @@ impl OrientArgs {
     pub(super) fn validate(&self) -> Result<(), String> {
         self.cursor.as_deref().map(cursor).transpose().map(drop)
     }
-    pub(super) fn run(self, root: &Path) -> Result<ExitCode, String> {
+    pub(super) fn run(self, root: &Path) -> Result<Page, String> {
         let works = Store::existing(root)?
             .map(|s| s.candidates())
             .transpose()?
@@ -176,9 +246,10 @@ impl InspectArgs {
         }
         self.cursor.as_deref().map(cursor).transpose().map(drop)
     }
-    pub(super) fn run(self, root: &Path) -> Result<ExitCode, String> {
+    pub(super) fn run(self, root: &Path, loaded: &mut Option<WorkId>) -> Result<Page, String> {
         let store = Store::existing(root)?.ok_or("no Work recorded")?;
         let work = find(&store, &self.id)?;
+        *loaded = Some(work.id().clone());
         render(
             view(
                 &store,
@@ -188,6 +259,7 @@ impl InspectArgs {
             )?,
             self.cursor.as_deref(),
         )
+        .map(|page| page.for_work(&work))
     }
 }
 
@@ -196,15 +268,18 @@ impl GroundArgs {
         for id in &self.subjects {
             subject_id(id)?;
         }
-        if self.work.is_empty() || self.bound == 0 {
+        if self.work.is_empty()
+            || self.work.iter().any(|p| p.as_os_str().is_empty())
+            || self.bound == 0
+        {
             return Err("supply work and a positive bound".into());
         }
-        match self.purpose.as_str() {
-            "design" => Ok(Purpose::Design),
-            "audit" => Ok(Purpose::Audit),
-            "intake" => Ok(Purpose::Intake),
-            _ => Err("unknown grounding purpose".into()),
+        for name in [&self.worker, &self.seed_worker].into_iter().flatten() {
+            if !matches!(name.as_str(), "claude" | "codex") {
+                return Err("unknown worker provider".into());
+            }
         }
+        purpose(&self.purpose)
     }
     fn prepare(
         &self,
@@ -231,7 +306,8 @@ impl GroundArgs {
         mut self,
         manifest: &Manifest,
         checker: &[&Path],
-    ) -> Result<ExitCode, String> {
+        created: &mut Option<WorkId>,
+    ) -> Result<Page, String> {
         let root = manifest.root();
         for path in self
             .work
@@ -254,6 +330,7 @@ impl GroundArgs {
                 reference: None,
             },
         )?;
+        *created = Some(work.id().clone());
         let parameters = json(&Saved {
             args: self,
             methodology: setup.source.clone(),
@@ -293,10 +370,16 @@ impl ResumeArgs {
         next.pull_ins.extend(self.pull_ins.clone());
         Ok(next)
     }
-    pub(super) fn run(self, manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
+    pub(super) fn run(
+        self,
+        manifest: &Manifest,
+        checker: &[&Path],
+        loaded: &mut Option<WorkId>,
+    ) -> Result<Page, String> {
         let root = manifest.root();
         let existing = Store::existing(root)?.ok_or("no Work recorded")?;
         let mut work = find(&existing, &self.id)?;
+        *loaded = Some(work.id().clone());
         let selection = engine::Selection::load(&existing, &work)?;
         let saved: Saved =
             serde_json::from_str(&selection.parameters).map_err(|e| e.to_string())?;
@@ -432,6 +515,7 @@ fn view(
 }
 
 struct Setup {
+    guidance: Document,
     source: Option<String>,
     project: Project,
     purpose: Purpose,
@@ -459,7 +543,8 @@ impl Setup {
             project,
             purpose,
             commit,
-            revision: guidance.document.revision,
+            revision: guidance.document.revision.clone(),
+            guidance: guidance.document,
         })
     }
 
@@ -471,7 +556,7 @@ impl Setup {
         original: &engine::SearchState,
         revised: Option<&engine::SearchState>,
         before_publish: impl FnOnce() -> Result<engine::SearchState, String>,
-    ) -> Result<ExitCode, String> {
+    ) -> Result<Page, String> {
         let id = json(work.id())?;
         let mut execution = engine::Execution {
             root,
@@ -488,11 +573,9 @@ impl Setup {
             .advance(&mut execution, work, original, revised, before_publish)
             .map_err(|e| format!("inspect {id} before resuming. {e}"))?;
         let doc = view(store, &result.work, None, None)?;
-        for warning in result.warnings {
-            use std::io::Write;
-            let _ = writeln!(std::io::stderr(), "warning: {warning}");
-        }
-        render(doc, None)
+        let mut page = render(doc, None)?.for_work(&result.work);
+        page.warnings = result.warnings;
+        Ok(page)
     }
 }
 
