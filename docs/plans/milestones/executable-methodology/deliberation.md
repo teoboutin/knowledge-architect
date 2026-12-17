@@ -976,7 +976,7 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@model@docs/open-issues/a-rust-item-named-in-prose-has-no-checked-form.md` | 13 |
 | `path@model@docs/open-issues/a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md` | 13 |
 | `path@model@docs/open-issues/an-empty-category-components-row-is-accepted.md` | 13 |
-| `path@model@docs/open-issues/entity-rs-is-past-one-read.md` | 13 |
+| `path@model@src/entity/sections.rs` (split completed) | 13 |
 | `path@model@docs/open-issues/references-are-read-in-markdown-and-rust-only.md` | 5, 11, 13 |
 | `path@model@docs/open-issues/resolver-rs-is-past-one-read.md` | 13 |
 | `path@model@docs/open-issues/the-plans-layout-is-read-in-three-units.md` | 13 |
