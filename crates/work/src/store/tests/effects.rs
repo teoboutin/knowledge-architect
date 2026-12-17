@@ -216,7 +216,7 @@ fn earlier_work_can_acquire_operations() {
         .db
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 2);
+    assert_eq!(version, 3);
     assert_eq!(store.inspect(work.id()).unwrap().as_ref(), Some(&work));
     let action = Action {
         effect: Effect::Read,
@@ -262,4 +262,115 @@ fn a_contradictory_receipt_cannot_authorize_a_retry() {
         .unwrap();
     assert!(store.inspect(invalid.id()).is_err());
     assert!(store.claim(&invalid, &id, 0).is_err());
+}
+
+/// Only a matching answer with sufficient authority releases a suspension.
+/// Other actions can still report, and reopening preserves the question.
+/// Mutation caught by admitting a main-session answer to an owner question.
+#[test]
+fn one_question_blocks_only_its_action() {
+    use crate::{Answer, Authority, Question};
+    let dir = fixture();
+    let store = connect(&dir);
+    let (ready, id) = prepare(&store, &[Effect::Launch, Effect::Launch]);
+    let (one, a) = store.claim(&ready, &id, 0).unwrap();
+    let (two, b) = store.claim(&one, &id, 1).unwrap();
+    let question = Question {
+        text: "Which interface?".into(),
+        alternatives: vec!["private".into(), "public".into()],
+        required: Authority::Owner,
+        source: store.put(b"tradeoffs").unwrap(),
+    };
+    let (waiting, _) = store
+        .observe(
+            &two,
+            event(&a.attempt, "which", Observation::Question(question.clone())),
+        )
+        .unwrap();
+    let report = Observation::Report(store.put(b"result").unwrap());
+    assert!(store
+        .observe(&waiting, event(&a.attempt, "early", report.clone()))
+        .is_err());
+    let (other, _) = store
+        .observe(&waiting, event(&b.attempt, "other", report.clone()))
+        .unwrap();
+    drop(store);
+    let store = connect(&dir);
+    let work = store.inspect(other.id()).unwrap().unwrap();
+    assert_eq!(
+        work.operations()[0].questions().next().unwrap().1,
+        &question
+    );
+    let mut answer = Answer {
+        question: "which".into(),
+        respondent: "owner".into(),
+        authority: Authority::Main,
+        decision: "private".into(),
+        source: store.put(b"source of the decision").unwrap(),
+    };
+    let resume = |answer| store.resume(&work, a.attempt.clone(), "answer".into(), answer);
+    assert!(resume(answer.clone()).is_err());
+    answer.authority = Authority::Owner;
+    answer.question = "different".into();
+    assert!(resume(answer.clone()).is_err());
+    answer.question = "which".into();
+    assert!(store
+        .observe(
+            &work,
+            event(&a.attempt, "answer", Observation::Answer(answer.clone()))
+        )
+        .is_err());
+    let (answered, _) = resume(answer).unwrap();
+    assert_eq!(answered.operations()[0].questions().count(), 0);
+    assert!(store
+        .observe(&answered, event(&a.attempt, "final", report))
+        .is_ok());
+}
+
+/// Settling a question after confirmed cancellation cannot restart its worker.
+/// Mutation caught by returning the ordinary continuation after a confirmed stop.
+#[test]
+fn cancellation_does_not_discard_a_question() {
+    use crate::{Answer, Authority, Question};
+    let dir = fixture();
+    let store = connect(&dir);
+    let (ready, id) = prepare(&store, &[Effect::Launch]);
+    let (one, a) = store.claim(&ready, &id, 0).unwrap();
+    let question = Question {
+        text: "Which scope?".into(),
+        alternatives: vec![],
+        required: Authority::Main,
+        source: store.put(b"scope").unwrap(),
+    };
+    let (waiting, _) = store
+        .observe(
+            &one,
+            event(&a.attempt, "which", Observation::Question(question)),
+        )
+        .unwrap();
+    let cancelled = store.cancel(&waiting, &id).unwrap();
+    let (stopped, _) = store
+        .observe(
+            &cancelled,
+            event(
+                &a.attempt,
+                "end",
+                Observation::Stopped(store.put(b"ended").unwrap()),
+            ),
+        )
+        .unwrap();
+    assert_eq!(stopped.operations()[0].questions().count(), 1);
+    let answer = Answer {
+        question: "which".into(),
+        respondent: "main".into(),
+        authority: Authority::Main,
+        decision: "cancelled".into(),
+        source: store.put(b"cancelled").unwrap(),
+    };
+    let (done, status) = store
+        .resume(&stopped, a.attempt, "answer".into(), answer)
+        .unwrap();
+    assert_eq!(status, Status::Stopped);
+    assert_eq!(done.operations()[0].questions().count(), 0);
+    assert!(store.claim(&done, &id, 0).is_err());
 }

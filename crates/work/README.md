@@ -30,3 +30,8 @@ The crate root also exposes `Operation`, `OperationId`, `Action`, `Effect`,
 then claim each action. Run only a returned dispatch. On restart inspect
 the affected actions and preserve uncertainty until the backend or the
 main session can reconcile them.
+
+`Question`, `Authority` and `Answer` are defined alongside the operation types.
+Inspect `Operation::questions` for unanswered requests. Pass the original
+attempt and an attributed decision to `Store::resume`. Recording an answer
+does not send it to a backend.

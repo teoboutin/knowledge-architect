@@ -54,9 +54,51 @@ pub struct Dispatch {
     pub action: Action,
 }
 
+/// Who can settle a question. Authority is recorded with its source,
+/// not inferred from the identity of the worker asking.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub enum Authority {
+    /// Within the judgement delegated to the interactive session.
+    Main,
+    /// Requires a ruling from the project owner.
+    Owner,
+}
+
+/// A suspension of one action. Its attempt identifies the continuation.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Question {
+    /// What blocks the worker.
+    pub text: String,
+    /// Alternatives already identified, possibly none.
+    pub alternatives: Vec<String>,
+    /// Minimum authority required.
+    pub required: Authority,
+    /// Relevant source material.
+    pub source: Artifact,
+}
+
+/// An attributed answer to one specific outstanding question.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct Answer {
+    /// Event id of the question.
+    pub question: String,
+    /// Person or session to whom the decision is attributed.
+    pub respondent: String,
+    /// Authority exercised in the decision.
+    pub authority: Authority,
+    /// What was decided.
+    pub decision: String,
+    /// Evidence supporting the attribution.
+    pub source: Artifact,
+}
+
 /// A single observation made by a backend or a reconciliation step.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum Observation {
+    /// A worker has suspended this attempt for judgement.
+    Question(Question),
+    /// An answer from the main session, recorded through the resume path.
+    Answer(Answer),
     /// The backend identified the worker, including after a lost reply.
     Started(String),
     /// Evidence confirms that no effect occurred. Silence is insufficient.
@@ -90,6 +132,12 @@ pub enum Status {
     Uncertain,
     /// A worker has an external identity.
     Running(String),
+    /// The question id and minimum authority for answering.
+    Waiting(String, Authority),
+    /// The worker stopped but its question still needs a disposition.
+    StoppedWaiting(String, Authority),
+    /// The answer event id, for the continuation to consume.
+    Answered(String),
     /// A report awaits validation.
     Reported(Artifact),
     /// An error needs examination before another effect.
@@ -145,6 +193,19 @@ impl Operation {
         self.receipts.iter().map(|r| &r.event)
     }
 
+    /// Unanswered questions, including those from cancelled workers.
+    pub fn questions(&self) -> impl Iterator<Item = (&Event, &Question)> {
+        self.events().filter_map(|event| {
+            let Observation::Question(question) = &event.observation else {
+                return None;
+            };
+            (!self
+                .events()
+                .any(|e| matches!(&e.observation,Observation::Answer(a) if a.question==event.id)))
+            .then_some((event, question))
+        })
+    }
+
     /// Whether this operation forbids new dispatch.
     pub fn cancelled(&self) -> bool {
         self.cancelled
@@ -176,15 +237,40 @@ impl Operation {
             {
                 Status::Running(id.clone())
             }
-            (Status::Uncertain, Observation::NotStarted(_)) => Status::Absent,
-            (Status::Uncertain | Status::Running(_), Observation::Report(result)) => {
-                Status::Reported(result.clone())
-            }
-            (Status::Uncertain | Status::Running(_), Observation::Failure(details)) => {
-                Status::Failed(details.clone())
+            (
+                Status::Uncertain | Status::Running(_) | Status::Answered(_),
+                Observation::Question(question),
+            ) if !question.text.trim().is_empty() => {
+                Status::Waiting(event.id.clone(), question.required)
             }
             (
-                Status::Uncertain | Status::Running(_) | Status::Failed(_),
+                Status::Waiting(id, required) | Status::StoppedWaiting(id, required),
+                Observation::Answer(answer),
+            ) if *id == answer.question
+                && (*required == Authority::Main || answer.authority == Authority::Owner)
+                && !answer.respondent.trim().is_empty()
+                && !answer.decision.trim().is_empty() =>
+            {
+                if matches!(status, Status::StoppedWaiting(..)) {
+                    Status::Stopped
+                } else {
+                    Status::Answered(event.id.clone())
+                }
+            }
+            (Status::Waiting(id, required), Observation::Stopped(_)) if self.cancelled => {
+                Status::StoppedWaiting(id.clone(), *required)
+            }
+            (Status::Uncertain, Observation::NotStarted(_)) => Status::Absent,
+            (
+                Status::Uncertain | Status::Running(_) | Status::Answered(_),
+                Observation::Report(result),
+            ) => Status::Reported(result.clone()),
+            (
+                Status::Uncertain | Status::Running(_) | Status::Answered(_),
+                Observation::Failure(details),
+            ) => Status::Failed(details.clone()),
+            (
+                Status::Uncertain | Status::Running(_) | Status::Failed(_) | Status::Answered(_),
                 Observation::Stopped(_),
             ) if self.cancelled => Status::Stopped,
             _ => return Err("observation conflicts with action state".into()),
