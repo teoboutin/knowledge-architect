@@ -140,6 +140,9 @@ it.
 
 ### The restore compares bytes, and writes only what the run produced `##restore-by-comparison`
 
+Write the restored bytes afresh. Renaming a saved copy back can restore
+its old timestamp too, leaving Cargo to run the last mutant's binary.
+
 Before restoring, the run reads the target back and compares it with the mutant it wrote. It writes
 the pre-image only on equality. When the file differs it writes nothing at all and prints the
 mutation's patch, which reverses the hunk and leaves a concurrent edit standing. The restore can

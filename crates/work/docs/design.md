@@ -23,6 +23,10 @@ and do not protect against a concurrent hostile replacement.
 
 ### A revision commits as one SQLite update `##revision-commit`
 
+The stored bytes participate in the comparison. A serialization change
+can invalidate a previously readable snapshot even when its meaning is
+unchanged. Preserve canonical bytes or migrate them explicitly.
+
 SQLite serializes writers from different processes. A single conditional
 update compares the project, identity, revision and complete prior snapshot.
 One winner advances the revision. A stale writer must inspect current state

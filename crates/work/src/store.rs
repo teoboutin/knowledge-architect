@@ -547,6 +547,8 @@ impl Store {
         for artifact in next.artifacts().difference(&before.artifacts()) {
             self.read(artifact)?;
         }
+        // The predicate compares serialized bytes too. A format change needs compatible
+        // encoding or a migration before existing writers can advance.
         let updated = tx
             .execute(
                 "UPDATE work SET revision=?1,snapshot=?2

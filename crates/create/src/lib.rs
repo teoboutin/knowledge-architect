@@ -6,10 +6,10 @@
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! [`init`] writes a project's manifest, the installed agent files and every document and home the
-//! check requires, and ends as `check --fix` ends inside a git worktree; outside one it installs the
-//! agent files, says what comes next and exits 0. It runs where no project exists yet, so a caller
-//! calls it before it locates one. [`new_component`] adds a Component to a located project. Every
+//! [`init`] writes a project's manifest, root introduction, ignore rules and
+//! required document homes. Inside a Git worktree it finishes with the fixing
+//! check. Outside one it reports the next steps without running the walk.
+//! Call it before locating a project. [`new_component`] adds a Component to a located project. Every
 //! refusal of either comes before its first write, and is `Err`, which the caller prints before it
 //! exits 2; once it has written, a failure is exit 1. Each function prints as it works, which
 //! diverges from `design@knowledge-architect@a-typed-command-returns-its-outcome`, per

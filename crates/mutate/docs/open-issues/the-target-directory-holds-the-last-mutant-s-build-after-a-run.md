@@ -24,7 +24,7 @@ restored code.
 The mechanism, read in `path@mutate@src/run.rs`: the function `run_hand_mutation` applies the
 mutation, runs the build probe if `--build` names one and then the caller's command, and restores
 the file; no build follows the restore. The restore writes the file fresh, so its modification time is new and the
-next cargo build recompiles, per the stale-binary trap of `path@mutate@CLAUDE.md`; a binary called
+next cargo build recompiles, per `design@mutate@restore-by-comparison`; a binary called
 without cargo is not rebuilt.
 
 `design@mutate@baseline-runs-by-default` already names the case at the start of a run: with

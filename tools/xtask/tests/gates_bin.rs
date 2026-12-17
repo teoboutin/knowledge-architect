@@ -1,6 +1,6 @@
 //! End-to-end runs of the built `xtask` binary against a fake project whose `cargo` is the program
 //! fake-cargo. It is what keeps these tests off the real gates: no test here may
-//! invoke the real `cargo x gates`, per `path@xtask@CLAUDE.md`, or the suite would run itself.
+//! invoke real gates through either the alias or a direct xtask run. Both run this suite.
 
 // This target links no library of its package, so it reads the variable itself, per
 // `design@knowledge-architect@a-build-is-tied-to-its-checkout`.

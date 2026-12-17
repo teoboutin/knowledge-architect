@@ -1434,6 +1434,7 @@ fn a_target_through_a_symlink_in_git_or_not_a_file_is_refused() {
     ];
     // Windows has no named pipe in a directory, per `design@knowledge-architect@platform-skips`.
     if cfg!(unix) {
+        // A mutant bypassing FIFO refusal can block on read. Stop that run and count the hang.
         let fifo = Command::new("mkfifo")
             .arg(s.root().join("pipe"))
             .status()

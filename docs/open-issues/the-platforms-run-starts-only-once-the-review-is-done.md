@@ -17,7 +17,7 @@ began, which no repair touched, and the owner twice changed the order by hand.
 
 The texts, on main at `v0.11.0-412`:
 
-- `path@knowledge-architect@CLAUDE.md`, `## Git` point 4: "Once the branch is rebased and the
+- the root CLAUDE.md at that revision, `## Git` point 4: "Once the branch is rebased and the
   repairs are pushed, open its pull request, not as a draft"; point 5 reads the platforms run after
   the merge, per `design@knowledge-architect@post-merge-platform-read`.
 - `design@knowledge-architect@ci-trigger-shape`: "so a run judges the work as it reaches main,
