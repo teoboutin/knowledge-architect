@@ -359,6 +359,12 @@ fn reserve(root: &Path, name: &str) -> Result<bool, String> {
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
             Ok(!legacy_directory(&path)? && reserved(&path))
         }
+        // Windows reports access denied for exclusive file creation
+        // over a directory. Only a verified old directory explains
+        // that collision. Keep real permission failures visible.
+        Err(e) if e.kind() == io::ErrorKind::PermissionDenied && legacy_directory(&path)? => {
+            Ok(false)
+        }
         Err(e) => Err(format!("cannot reserve {}: {e}", path.display())),
     }
 }

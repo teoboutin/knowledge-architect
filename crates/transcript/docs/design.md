@@ -550,9 +550,20 @@ retrospective guidance, which a line after it would displace.
 
 ### A path under the home directory is written from `~`, under a project root from `<project>`, under another user's home from `<home>` `##home-paths-from-tilde`
 
-Each project root is written `<project>`: the root `transcript` is handed and, from a linked
-worktree, the main checkout's root, which `knowledge_architect_git::main_worktree_path` gives,
-`--all-projects` or not. The home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is
+Write each project root as `<project>`. Include the supplied root, the
+principal checkout and verified live linked worktrees even under
+`--all-projects`. A stale registration alone could mask an unrelated path.
+Git may report a resolved checkout while the client records a temporary
+directory alias. The macOS linked-checkout trial printed the private
+path below /var/folders even with redaction on. Include spellings under
+an absolute TMPDIR, the system temporary directory on Windows and the
+Unix /var and /tmp aliases when their resolved
+directories contain a known root. Reverse only those known mappings.
+Trying to resolve arbitrary paths from the transcript would let recorded
+text direct filesystem probes. Other aliases may still require explicit
+terms.
+
+The home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is
 unset or empty, is written `~`. A path that opens `/home/<x>/`, `/Users/<x>/` or `C:\Users\<x>\`
 and that neither replaced is written `<home>` with its separator. The roots apply first, so a root
 under the home directory is written `<project>` and not `~`. Each root and the home directory is

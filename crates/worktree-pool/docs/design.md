@@ -120,6 +120,11 @@ Keep the reservation across reuse. Create the new slot directory exclusively
 as well, since `git worktree add` accepts an existing empty directory. A reservation
 alone grants no authority to reuse or remove a directory.
 
+On the Windows runner an exclusive file creation over an old scratch
+directory returned access denied. Treat that error as a name in use only
+when inspection confirms an ordinary directory at the legacy path.
+Skipping every denial could retry indefinitely under a read-only parent.
+
 Only a registered detached worktree at the exact numbered path can be reused.
 A directory can belong to another project, and the marker file can point to
 another slot of the same clone. Verify the common directory and the return

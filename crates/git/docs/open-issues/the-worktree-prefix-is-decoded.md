@@ -5,21 +5,24 @@ kind: defect
 
 ## Summary
 
-`worktree_prefix` of `path@git@src/repository.rs` reads `git rev-parse --show-prefix` and decodes
-its bytes lossily into a `String`. A project whose directory below the worktree's top holds a byte
-no UTF-8 decoding accepts gets a prefix that matches no path git lists, so the gates' clean gate
-never prints its rule for the run's own logs there.
+`worktree_prefix` of `path@git@src/repository.rs` rejects a non-UTF-8
+prefix. A checkout can hold a project under such a directory on Linux.
+The callers cannot use that prefix even when they compare paths as bytes.
 
 ## Details
 
 ### What
 
-Found by reading, by the code-claims reviewer of the review before the merge of the gates' merge
-mode; not reproduced by a run (`not established`). The clean gate's verdict is unaffected: it fails
-on any listed path whatever the prefix; only the hint that names the rule to add for `target/` is
-lost, in `tree_verdict` of `path@gates@src/clean.rs`, which compares the prefix with each listed
-path as bytes. The pool of worktrees calls the same function; whether a decoded prefix changes what
-it does is not established.
+In the Linux test
+`a_worktree_prefix_is_the_path_from_the_top`, create a directory with
+bytes 0x70 and 0xff under the Git root and pass it to the helper. It
+returns an error. On the macOS runner the create itself returned EILSEQ,
+so only that filename case runs on Linux.
+
+The clean gate in `path@gates@src/clean.rs` propagates a failure to
+obtain the prefix. Inspect the worktree pool, Work store, generated
+files command and review snapshot callers as well when changing the
+return type. Full consumer behaviour for such projects remains untested.
 
 ### Why it matters
 
