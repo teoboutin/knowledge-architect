@@ -16,6 +16,9 @@ pub(crate) struct Subagent {
 pub(crate) struct Session {
     pub(crate) session_id: String,
     pub(crate) handle: String,
+    /// The adjacent handles joined by a recorded fork and a chain edge.
+    pub(crate) forked_from: Option<String>,
+    pub(crate) continued_by: Option<String>,
     /// The top-level file, shared by every session cut from it.
     pub(crate) file: usize,
     /// The session's place among the sessions of its file, from 0.
@@ -55,6 +58,47 @@ pub(crate) struct Corpus {
     ids: HashMap<String, usize>,
     /// Every handle given so far, over every file read.
     handles: HashSet<String>,
+}
+
+/// Check the declared relationship against the actual boundary in this
+/// file. A session id can name both a copied run and an unrelated root.
+fn fork_boundaries(file: &File, runs: &[(String, Vec<usize>)]) -> Vec<usize> {
+    let mut forks = HashSet::new();
+    for line in &file.lines {
+        let Raw::Json(v) = line else { continue };
+        if str_field(v, "type") != Some("derived-from") || v["v"] != 1 {
+            continue;
+        }
+        let Some(child) = str_field(v, "sessionId") else {
+            continue;
+        };
+        for source in v["sessions"].as_array().into_iter().flatten() {
+            if str_field(source, "type") == Some("claude_code_session")
+                && str_field(source, "via") == Some("fork")
+            {
+                if let Some(parent) = str_field(source, "id") {
+                    forks.insert((parent, child));
+                }
+            }
+        }
+    }
+    runs.windows(2)
+        .enumerate()
+        .filter_map(|(i, pair)| {
+            let (old, before) = &pair[0];
+            let (new, after) = &pair[1];
+            if old == new
+                || old.is_empty()
+                || new.is_empty()
+                || !forks.contains(&(old.as_str(), new.as_str()))
+            {
+                return None;
+            }
+            let uuid = str_field(file.json(*before.last()?)?, "uuid")?;
+            let parent = str_field(file.json(*after.first()?)?, "parentUuid")?;
+            (!uuid.is_empty() && parent == uuid).then_some(i)
+        })
+        .collect()
 }
 
 impl Corpus {
@@ -141,6 +185,8 @@ impl Corpus {
             runs.last_mut().expect("a run is open").1.push(i);
             previous = Some(session_id);
         }
+        let boundaries = fork_boundaries(file, &runs);
+        let start = self.sessions.len();
         for (ordinal, (session_id, lines)) in runs.into_iter().enumerate() {
             let short: String = session_id.chars().take(8).collect();
             // Counted per handle, so two `sessionId`s sharing their first 8 characters give two
@@ -198,6 +244,8 @@ impl Corpus {
             self.sessions.push(Session {
                 session_id,
                 handle,
+                forked_from: None,
+                continued_by: None,
                 file: index,
                 ordinal,
                 entries,
@@ -208,6 +256,11 @@ impl Corpus {
                 last_timestamp,
                 compactions,
             });
+        }
+        for i in boundaries {
+            let at = start + i;
+            self.sessions[at].continued_by = Some(self.sessions[at + 1].handle.clone());
+            self.sessions[at + 1].forked_from = Some(self.sessions[at].handle.clone());
         }
     }
 

@@ -679,6 +679,8 @@ under it, as a worktree under the root is; `--all-projects` reads every project'
   sessions holding a text the owner typed, and `--since <YYYY-MM-DD>` those whose last line is on or
   after the date, in UTC. In the text `--containing`, `--from` and `--to` take, a space matches any
   whitespace of the owner's line but a line break, a non-breaking space included.
+  A linked fork shows the adjacent handle (`forked_from` or `continued_by` in JSON).
+  Follow that handle to inspect the other run. The filter matches each run separately.
 - **`show <session>`** prints the session's lines in order, each with its line number and its label;
   `<session>` is a handle or a prefix of a `sessionId` that names one session. `--from` starts at a
   text the owner typed, `--from-line <n>` at the first kept line of the session's own file numbered `n` or

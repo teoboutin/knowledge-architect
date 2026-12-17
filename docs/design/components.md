@@ -361,6 +361,11 @@ how a harness's transcript is read, which change when the harness's format does,
 of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches searching what a project's past sessions said.
 The nearest rival, a module of `check`, puts those decisions in the checker's crate, for no design the two share.
 
+Keep provider discovery, decoding and parentage inside this component.
+A transcript can outlive the executable or account that produced it.
+Reading one must remain independent of launching workers, and the same
+queries must work wherever the command is embedded.
+
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one purpose, reading the harness's
 transcripts, pays because the reader then changes with the harness's format alone. It is cut out
 on the domain ground and the dependency ground: its decisions, how a harness's transcript is read,

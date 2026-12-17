@@ -173,3 +173,25 @@ fn transcript_a_subagent_s_tool_lines_show_under_tools_alone() {
     assert_eq!(code, 0, "{stdout}");
     assert!(stdout.contains(call), "{stdout}");
 }
+
+/// Only one of two identical messages is attributable owner input.
+/// Mutation probe labels the compact summary as an owner message.
+#[test]
+fn summary_is_not_owner_input() {
+    let owner = transcript_line("a", "aaaaaaaa", "the chosen direction");
+    let summary = transcript_line("b", "aaaaaaaa", "the chosen direction")
+        .replace(r#""parentUuid":null"#, r#""parentUuid":"a""#)
+        .replace(r#""origin":{"kind":"human"}"#, r#""isCompactSummary":true"#);
+    let (sandbox, config) = transcript_config(
+        "summary-owner",
+        &[("projects/-p/s.jsonl", &(owner + &summary))],
+    );
+    let (out, err, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "search", "chosen", "--role", "owner"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(out.matches("the chosen direction").count(), 1, "{out}");
+    assert!(out.contains("L1 owner"), "{out}");
+}
