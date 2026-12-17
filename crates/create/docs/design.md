@@ -13,18 +13,23 @@ each Component it lists and the plans directory owe, then ends as
 and writes the indexes, and runs the check again, whose verdict is the run's. Outside every git worktree, under
 `--vcs none`, it installs the shipped set and stops there, saying what comes next: the indexes and
 the check read git's listing, per `design@git@failed-git-is-an-error`, and the install reads none.
-Under the `claude` harness, which the manifest it writes always declares, it makes `.gitignore`
-ignore `CLAUDE.local.md` at the root, which the check requires there, per
-`design@check@local-file-ignored`: an existing file keeps every line and gains the line under
-`# Added by klarch`, beside `/target` under `--rust`, per
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`, as
-`design@create@init-keeps-existing-files` keeps a hand-written document; a file whose rules already
-cover the path is kept, and one that is a symlink, a directory or text that is not UTF-8 refuses
-the run before its first write. In a repository, git decides whether the repository's `.gitignore`
-files cover each path, asked as the check asks it, per
-`design@check@local-file-asked-of-gitignore-files`, so a rule they cover is not written whether or
-not a file stands at PATH, and a line of the clone's exclude file covers nothing; outside one,
-under `--vcs none`, a line `CLAUDE.local.md` or `/CLAUDE.local.md` does.
+Every project gets the anchored line `/.knowledge-architect/worktrees/` in its own
+`.gitignore`. In a repository the rule must also take effect, so a later negation can
+require appending it again. A broader rule alone would let a project omit the declaration
+its check requires. Outside git, under `--vcs none`, only the exact line counts.
+When PATH lies below an existing checkout, `init` writes inside PATH alone. The shared
+pool still needs coverage at the principal checkout root before allocation.
+
+Under the `claude` harness, which the manifest it writes always declares, `init` also
+makes git ignore `CLAUDE.local.md` at the root, per `design@check@local-file-ignored`.
+In a repository the same question as `design@check@local-file-asked-of-gitignore-files`
+allows an ancestor's `.gitignore` to cover that file. Outside one, a line
+`CLAUDE.local.md` or `/CLAUDE.local.md` does. Under `--rust` it also covers `/target`.
+
+The project's `.gitignore` keeps every byte, as `design@create@init-keeps-existing-files`
+keeps a hand-written document. An existing file gains missing lines under
+`# Added by klarch`, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+A symlink, a directory or text that is not UTF-8 refuses the run before its first write.
 No directory of audit reports or of retrospective analyses, and no roadmap, is written: each is
 created when first needed. A project created from nothing is the target
 `goal@every-target-project-can-adopt-it` puts first, and its creation is where a person
@@ -195,8 +200,10 @@ and `rejected@create@init-refused-outside-a-repository-root`.
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
-reads, or in the installer's namespace, whose files every install deletes, is refused, by
-`new-component` and by `init --component` alike. It writes the Component's required
+reads, in the ignored `.knowledge-architect/worktrees/` at the project root, or in the
+installer's namespace, whose files every install deletes, is refused by `new-component`
+and `init --component` alike. Even before `init` writes the ignore rule, it knows that the
+walk would miss those files. The command writes the Component's required
 documents and the home of every register it carries, through the code `init` uses, and ends as
 `init` ends. A register declared `opt-in` is not guessed: the user names the Component in its
 `components`, and the check reports the home. It writes no goals home, since the root alone

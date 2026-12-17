@@ -5,3 +5,6 @@ target/
 
 # The owner's local instructions for Claude Code, loaded at launch and never committed.
 CLAUDE.local.md
+
+# Clone-wide working files for klarch.
+/.knowledge-architect/worktrees/

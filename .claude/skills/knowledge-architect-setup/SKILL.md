@@ -89,10 +89,11 @@ where one is not followed.
   be made before the pinned command and a first commit exist: on a branch checked out there where
   the project lands its work through branches, the main checkout returning to the main branch once
   that branch has landed. The sessions after it follow `primer@feature-worktrees`.
-- Its clone's git directory, `.git`, lies inside its main checkout, and its sessions start at the
-  main checkout's root: a session moves into its feature worktree, under that directory, by a `cd`,
-  which the harness keeps at its later calls only inside the directory the session started in, as
-  `primer@feature-worktrees` says.
+- Sessions start at the main checkout's root so the feature worktree stays inside the
+  session's working directory, as `primer@feature-worktrees` requires.
+- The root `.gitignore` holds the line `/.knowledge-architect/worktrees/`. Feature worktrees,
+  review slots and scratch directories share that directory in the main checkout. Without
+  the rule, the commands refuse to create them.
 - Its root design home holds a head recording its consumer interface, the one its goals give by
   naming its intended consumers, argued from them, as
   `skill@knowledge-architect-decision-recording@consumer-interface-record` says: the code-claims

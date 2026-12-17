@@ -1,9 +1,8 @@
 //! `feature`: a feature worktree made for a session's branch, a linked worktree at
-//! `<common>/klarch/features/<name>` on a new branch, beside the slots and never one of them.
+//! `.knowledge-architect/worktrees/features/<name>` on a new branch, beside the slots and never one of them.
 //!
 //! Every refusal of the arguments comes before the first write to the worktree's place, the
-//! exclusive create of its directory, the pool's directories `<common>/klarch/features/` being
-//! created before it where missing; a refusal of git after it removes that directory, still empty.
+//! reservation of its name followed by exclusive creation of its directory; a refusal of git after it removes that directory, still empty.
 //! A run that fails once git has made the worktree, git failing after the checkout, its `target/`
 //! not ignored at the commit or its output not written, removes the worktree, and the branch while
 //! it still points at the commit it was made at, so a failed run leaves neither, but where a
@@ -113,10 +112,8 @@ pub(crate) fn dir_name(branch: &str) -> String {
     branch.replace('/', "+")
 }
 
-/// The path of the feature worktree `branch` has, or would have, in the pool of the clone `root`
-/// lies in; nothing is read there and nothing is written. The location is computed here alone, per
-/// `design@worktree-pool@feature-worktree-verb`, so `klarch transcript list --branch` and
-/// `search --branch` ask for it.
+/// The verified registered feature or its prospective current path. For a
+/// session that can outlive a worktree, use [`feature_paths`] instead.
 ///
 /// # Errors
 ///
@@ -124,12 +121,47 @@ pub(crate) fn dir_name(branch: &str) -> String {
 /// give a path that is no feature worktree's, such as the pool's own directory; and when git cannot
 /// answer, with git's message.
 pub fn feature_path(root: &Path, branch: &str) -> Result<PathBuf, String> {
+    let candidates = feature_paths(root, branch)?;
+    let Some(current) = candidates.first() else {
+        return Err(format!("`{branch}` names no feature worktree"));
+    };
+    let registry =
+        knowledge_architect_git::registered_worktrees(root).map_err(|e| e.to_string())?;
+    let mut found = None;
+    for row in registry
+        .linked
+        .iter()
+        .filter(|row| candidates.contains(&row.path))
+    {
+        if found.is_some()
+            || row.branch.as_deref() != Some(format!("refs/heads/{branch}").as_bytes())
+        {
+            return Err(format!("ambiguous feature worktree for {branch}"));
+        }
+        row.verify(&knowledge_architect_git::common_dir(root).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+        found = Some(row.path.clone());
+    }
+    Ok(found.unwrap_or_else(|| current.clone()))
+}
+
+/// Both possible historical paths, even for a worktree removed since the session.
+/// A label that cannot name a feature has no candidate paths.
+///
+/// # Errors
+///
+/// Returns Git discovery failures so a search cannot silently omit sessions.
+pub fn feature_paths(root: &Path, branch: &str) -> Result<Vec<PathBuf>, String> {
     let valid = is_branch_name(root, branch)
         .map_err(|e| format!("cannot ask git whether `{branch}` is a branch name: {e}"))?;
     if !valid || dir_name(branch) == "@" {
-        return Err(format!("`{branch}` names no feature worktree"));
+        return Ok(Vec::new());
     }
-    Ok(features_path(&Pool::open(root)?, branch))
+    let pool = Pool::open(root)?;
+    Ok(vec![
+        features_path(&pool, branch),
+        pool.legacy_features().join(dir_name(branch)),
+    ])
 }
 
 fn features_path(pool: &Pool, branch: &str) -> PathBuf {
@@ -187,10 +219,25 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
         ));
     }
     let pool = Pool::open(root)?;
+    pool.require_allocation()?;
     let features = pool.features();
     let path = features_path(&pool, branch);
 
-    // The first write: the worktree's directory, created exclusively, as `take` creates a slot's,
+    let old = pool.legacy_features().join(dir_name(branch));
+    if path.try_exists().map_err(|e| e.to_string())?
+        || knowledge_architect_git::registered_worktrees(root)
+            .map_err(|e| e.to_string())?
+            .linked
+            .iter()
+            .any(|r| r.path == old || r.path == path)
+        || !pool.reserve_feature(&dir_name(branch))?
+    {
+        return Err(format!(
+            "a feature worktree already exists for {}",
+            dir_name(branch)
+        ));
+    }
+    // Create the worktree directory exclusively, as `take` creates a slot,
     // since git accepts an existing empty directory, so two runs never share one.
     std::fs::create_dir_all(&features)
         .map_err(|e| format!("cannot create {}: {e}", features.display()))?;
@@ -199,7 +246,7 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
             return Err(format!(
                 "{} already exists: another feature worktree, or a branch whose name differs only \
-                 by `/` and `+`, has it. Nothing was written.",
+                 by `/` and `+`, has it.",
                 path.display()
             ));
         }
@@ -270,8 +317,8 @@ mod tests {
     use super::*;
     use crate::list::listing;
     use crate::prune::prune_pool;
-    use crate::test_support::{Repo, NOW};
-    use knowledge_architect_git::{common_dir, git};
+    use crate::test_support::{Repo, BOTH_RULES, NOW};
+    use knowledge_architect_git::git;
 
     const DAY: u64 = 86_400;
 
@@ -307,8 +354,7 @@ mod tests {
     fn feature_path_is_the_feature_worktree_s_and_refuses_a_name_feature_refuses() {
         let repo = Repo::new("feature-path");
         let path = feature_path(&repo.root(), "feat/x").expect("a path");
-        let common = common_dir(&repo.root()).expect("the common directory");
-        assert_eq!(path, common.join("klarch").join("features").join("feat+x"));
+        assert_eq!(path, repo.working_dir().join("features").join("feat+x"));
         for name in ["..", "", "@"] {
             assert!(
                 feature_path(&repo.root(), name).is_err(),
@@ -317,7 +363,7 @@ mod tests {
         }
     }
 
-    /// The claim: `feature` makes `<common>/klarch/features/<name>`, `/` made `+`, on a new branch
+    /// The claim: `feature` makes `.knowledge-architect/worktrees/features/<name>`, `/` made `+`, on a new branch
     /// at HEAD of the worktree it runs in, or at `--at`, and prints its absolute path alone on the
     /// first line, then the branch and the commit. Mutation checked, in `dir_name`:
     /// `branch.replace('/', "+")` made `branch.to_string()`; caught.
@@ -327,10 +373,9 @@ mod tests {
         let first = repo.head();
         let second = repo.commit_files(&[("b.md", "# B\n")], "the second commit");
         let made = feature_worktree(&repo.root(), &args("feat/x", None)).expect("made");
-        let common = common_dir(&repo.root()).expect("the common directory");
         assert_eq!(
             made.path,
-            common.join("klarch").join("features").join("feat+x")
+            repo.working_dir().join("features").join("feat+x")
         );
         assert!(made.path.is_absolute());
         assert_eq!(made.commit, second);
@@ -355,7 +400,7 @@ mod tests {
     #[test]
     fn a_refused_feature_writes_nothing() {
         let repo = Repo::new("feature-refused");
-        let features = repo.pool_dir().join("features");
+        let features = repo.working_dir().join("features");
         for bad in ["..", "a..b", "-x", "@{-1}", "a b"] {
             let why = feature_worktree(&repo.root(), &args(bad, None)).expect_err("refused");
             assert!(why.contains("no valid branch name"), "{bad}: {why}");
@@ -382,11 +427,12 @@ mod tests {
         assert!(why.contains("`target/` is not ignored"), "{why}");
         assert!(why.contains("`git worktree remove`"), "{why}");
         assert!(!bare.pool_dir().exists(), "nothing was written");
+        assert!(!bare.working_dir().exists(), "nothing was written");
         assert!(!branch_exists(&bare, "x"));
     }
 
     /// The claim: where `target/` is ignored in `root` but not in the new worktree at its commit, a
-    /// commit given by `--at` that holds no rule or a rule `root` holds uncommitted, the run is
+    /// commit given by `--at` that holds no target rule or a rule `root` holds uncommitted, the run is
     /// refused and removes the worktree and the branch it made, so a run with a commit that ignores
     /// it then succeeds under the same name. Mutation checked, in `feature_worktree`: the answer
     /// of `ignores` in the new worktree made `true` by `.map(|_| true)`; caught. And in `undo`: the call
@@ -395,8 +441,8 @@ mod tests {
     fn a_worktree_whose_commit_ignores_no_target_is_removed_with_its_branch() {
         let repo = Repo::with_files("feature-target-at", &[("README.md", "# R\n")]);
         let bare = repo.head();
-        repo.commit_files(&[(".gitignore", "/target/\n")], "ignore target");
-        let features = repo.pool_dir().join("features");
+        repo.commit_files(&[(".gitignore", BOTH_RULES)], "ignore target");
+        let features = repo.working_dir().join("features");
         let why = feature_worktree(&repo.root(), &args("f1", Some(&bare))).expect_err("refused");
         assert!(why.contains("in the new worktree, at commit"), "{why}");
         assert!(why.contains("its branch were removed"), "{why}");
@@ -405,7 +451,7 @@ mod tests {
         feature_worktree(&repo.root(), &args("f1", None)).expect("the same name, at HEAD");
 
         let uncommitted = Repo::with_files("feature-target-uncommitted", &[("README.md", "# R\n")]);
-        std::fs::write(uncommitted.root().join(".gitignore"), "/target/\n").expect("a rule");
+        std::fs::write(uncommitted.root().join(".gitignore"), BOTH_RULES).expect("a rule");
         let why = feature_worktree(&uncommitted.root(), &args("f2", None)).expect_err("refused");
         assert!(why.contains("in the new worktree"), "{why}");
         assert!(!branch_exists(&uncommitted, "f2"), "the branch was removed");
@@ -437,7 +483,7 @@ mod tests {
                 .expect("configured")
         };
         set_hooks(&hooks);
-        let path = repo.pool_dir().join("features").join("f");
+        let path = repo.working_dir().join("features").join("f");
         let why = feature_worktree(&repo.root(), &args("f", None)).expect_err("refused");
         assert!(why.contains("git failed after it made"), "{why}");
         assert!(why.contains("its branch were removed"), "{why}");
@@ -485,7 +531,7 @@ mod tests {
             "{why}"
         );
         assert!(why.contains("its branch were removed"), "{why}");
-        assert!(!repo.pool_dir().join("features").join("f").exists());
+        assert!(!repo.working_dir().join("features").join("f").exists());
         assert!(!branch_exists(&repo, "f"), "the branch was removed");
     }
 
@@ -510,7 +556,7 @@ mod tests {
     #[test]
     fn an_empty_directory_at_the_path_is_refused_and_no_branch_made() {
         let repo = Repo::new("feature-exclusive");
-        let path = repo.pool_dir().join("features").join("a+b");
+        let path = repo.working_dir().join("features").join("a+b");
         std::fs::create_dir_all(&path).expect("an empty directory");
         let why = feature_worktree(&repo.root(), &args("a/b", None)).expect_err("refused");
         assert!(why.contains("already exists"), "{why}");
@@ -531,12 +577,12 @@ mod tests {
         let why = feature_worktree(&repo.root(), &args("a/b", None)).expect_err("refused");
         assert!(why.contains("git refused"), "{why}");
         assert!(why.contains("was removed"), "{why}");
-        assert!(!repo.pool_dir().join("features").join("a+b").exists());
+        assert!(!repo.working_dir().join("features").join("a+b").exists());
         assert!(!branch_exists(&repo, "a/b"));
     }
 
     /// The claim: a take run in a feature worktree leases a slot of the one pool, under
-    /// `<common>/klarch/worktrees/`, and `list` and `prune` neither list nor remove a feature
+    /// `.knowledge-architect/worktrees/slots/`, and `list` and `prune` neither list nor remove a feature
     /// worktree beside a free slot past its age. A regression guard of
     /// `design@worktree-pool@pool-location`, which `Pool::open` carries and this change leaves
     /// alone: no mutation of this change reaches it.
@@ -552,7 +598,7 @@ mod tests {
             &mut Vec::new(),
         )
         .expect("a take from the feature worktree");
-        let worktrees = repo.pool_dir().join("worktrees");
+        let worktrees = repo.working_dir().join("slots");
         assert_eq!(
             taken.slots[0].path.canonicalize().expect("the slot"),
             worktrees.join("1").canonicalize().expect("slot 1")

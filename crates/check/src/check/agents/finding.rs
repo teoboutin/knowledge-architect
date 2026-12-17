@@ -53,6 +53,8 @@ pub enum AgentsFinding {
     LocalFileCommitted,
     /// The `.gitignore` files do not cover the machine-local instruction file.
     LocalFileNotIgnored,
+    /// The project lacks the effective anchored worktree rule.
+    WorktreesNotIgnored,
 }
 
 /// What the text an installed file is compared with ships with.
@@ -159,6 +161,14 @@ impl AgentsFinding {
                     "remove {LOCAL_AGENT_DOCUMENT} from the commit that added it and from every \
                      later commit of the branch, by an edit of the branch's history, and keep the \
                      line `{LOCAL_AGENT_DOCUMENT}` in the .gitignore at the project's root"
+                ),
+            ),
+            AgentsFinding::WorktreesNotIgnored => (
+                "the project lacks an effective anchored ignore rule for the worktree pool"
+                    .to_string(),
+                format!(
+                    "add `{}` at the end of the project’s .gitignore",
+                    crate::model::foundation::WORKTREES_RULE
                 ),
             ),
             AgentsFinding::LocalFileNotIgnored => (

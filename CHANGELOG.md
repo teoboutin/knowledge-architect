@@ -6,6 +6,12 @@
 
 #### knowledge-architect
 
+- major: add `/.knowledge-architect/worktrees/` to the root `.gitignore` of
+  every project, including test fixtures and projects with no agent harness. Keep the
+  directory ignored after all rules apply. For a nested project add the line at the
+  repository root too. New slots, scratch directories and feature worktrees live under
+  that directory in the principal checkout. Use the paths printed by `klarch worktree`
+  in scripts that assumed a path under Git's common directory.
 - major: the base of the history commands moves from `[history] base` to
   `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
@@ -43,6 +49,9 @@
 
 #### knowledge-architect-agent-skills
 
+- patch: sessions use the printed feature path on every call where the shell resets
+  its working directory. Reviewers creating a project in a take's scratch directory use
+  `klarch init --vcs git` in a new child so Git sees the project there.
 - patch: after each commit, a session runs `commits` with no range, which judges the
   commit just made, in place of `commits <main>..HEAD` over the whole branch.
 - patch: a session that writes or edits an issue entry moves into an optional last

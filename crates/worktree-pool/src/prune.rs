@@ -94,6 +94,8 @@ fn report(pruned: &Pruned, days: u64) -> (Vec<String>, u8) {
 pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<Pruned, String> {
     let pool = Pool::open(root)?;
     let cutoff = now.saturating_sub(days.saturating_mul(86_400));
+    pool.require_untracked()?;
+    let takes = pool.takes()?;
     let mut pruned = Pruned::default();
     for n in pool.slots()? {
         if pool.lease(n)?.is_some() {
@@ -127,7 +129,7 @@ pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<
         prune_worktrees(&pool.root)
             .map_err(|e| format!("cannot prune git's worktree records: {e}"))?;
     }
-    for take in pool.takes()? {
+    for take in takes {
         let Some(record) = pool.take_record(&take) else {
             continue;
         };
@@ -199,7 +201,7 @@ mod tests {
             .expect("the worktrees");
         let worktrees = String::from_utf8_lossy(&worktrees);
         assert!(
-            !worktrees.contains(&format!("worktrees/{}\n", old.slots[0].slot)),
+            !worktrees.contains(&format!("worktrees/slots/{}\n", old.slots[0].slot)),
             "{worktrees}"
         );
     }

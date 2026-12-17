@@ -2,7 +2,7 @@
 //! worktree added on a new branch, detached at a commit, brought from one commit's tree to
 //! another's, asked whether its tracked files differ from HEAD, cleaned of its untracked files, a path named in its git directory, locked and
 //! unlocked, removed, and the records of worktrees pruned. These are the operations the worktrees
-//! knowledge-architect's tools keep under the common directory need.
+//! of the shared pool need.
 //!
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`. The lock is a file this module creates, in the

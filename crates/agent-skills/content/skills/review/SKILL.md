@@ -153,7 +153,10 @@ message of the owner the brief names.
   subagent's slot, target directory, scratch directory and job count into its brief**, with the
   instruction to run every cargo command of the project in its slot: a take writes into each
   scratch directory the `Cargo.toml` of a workspace of its own, so in the scratch directory such a
-  command finds that workspace, where no package of the project is, and refuses. It runs
+  command finds that workspace, where no package of the project is, and refuses. If a reviewer
+  needs a test project there, include in the brief how to create it. In a new child directory
+  run the checker binary as `klarch init --vcs git` so the child has its own repository.
+  Plain `init` can find the main checkout, which ignores the scratch directory. The dispatcher runs
   `{{command}} worktree release <take id>` once every subagent's findings have their outcomes,
   which leaves the slots and the scratch directories in place. **The dispatcher never enters a
   slot**, by `cd` or by an edit there: its shell's working directory carries to its later commands,

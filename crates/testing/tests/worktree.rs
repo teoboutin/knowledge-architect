@@ -11,14 +11,18 @@ use support::{run_in, run_with_env, Sandbox};
 /// A copy of the mock `minimal`, its `.gitignore` ignoring `target/`, as `take` asks, committed so
 /// that HEAD names a commit.
 fn committed(tag: &str) -> Sandbox {
-    let sandbox = Sandbox::seeded(tag, "minimal", &[(".gitignore", "/target/\n")]);
+    let sandbox = Sandbox::seeded(
+        tag,
+        "minimal",
+        &[(".gitignore", "/.knowledge-architect/worktrees/\n/target/\n")],
+    );
     sandbox.git(&["commit", "-q", "-m", "fixture"]);
     sandbox
 }
 
-/// The pool's directory under the copy's git directory, which no `git status` shows.
+/// The working directories under the ignored root of the principal checkout.
 fn pool(sandbox: &Sandbox) -> PathBuf {
-    sandbox.path(".git/klarch")
+    sandbox.path(".knowledge-architect/worktrees")
 }
 
 /// The commit HEAD names in the copy.
@@ -48,7 +52,7 @@ fn worktree_help_lists_the_five_verbs() {
 
 /// The claim of `principle@a-refusal-by-arguments-writes-nothing` on each verb: an argument the verb
 /// does not declare, beside every argument it requires, is exit 2, and nothing is written, the
-/// pool under the git directory included, which the tree's status does not show. The same `take`
+/// ignored pool and its metadata included. The same `take`
 /// without that argument does write the pool, so the absence is the refusal's.
 #[test]
 fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
@@ -84,6 +88,10 @@ fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
         assert!(err.contains("--no-such-argument"), "{args:?}: {err}");
         assert_eq!(status(), before, "{args:?} touched the tree");
         assert!(!pool(&sandbox).exists(), "{args:?} wrote the pool");
+        assert!(
+            !sandbox.path(".git/klarch").exists(),
+            "{args:?} wrote pool metadata"
+        );
     }
     let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a"]);
     assert_eq!(code, 0, "{out}{err}");
@@ -119,7 +127,7 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
         let slot = fields[1].strip_prefix("slot ").expect("a slot");
         let path = Path::new(fields[2]);
         let canonical = path.canonicalize().expect("the slot exists");
-        assert!(canonical.starts_with(&pool), "{line}");
+        assert_eq!(canonical, pool.join("slots").join(slot), "{line}");
         assert!(path.join("README.md").is_file(), "{line}");
         let target = fields[3].strip_prefix("target ").expect("a target");
         assert_eq!(Path::new(target), path.join("target"), "{line}");
@@ -242,6 +250,10 @@ fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("run `feature` without the variable"), "{err}");
     assert!(!pool(&sandbox).exists(), "nothing was written: {err}");
+    assert!(
+        !sandbox.path(".git/klarch").exists(),
+        "metadata written: {err}"
+    );
     let refused = sandbox
         .git_command(&["rev-parse", "--verify", "--quiet", "refs/heads/refused"])
         .output()
@@ -280,4 +292,27 @@ fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
         .output()
         .expect("git runs");
     assert_eq!(String::from_utf8_lossy(&at.stdout).trim(), first);
+}
+
+/// Only a child with its own repository escapes the principal checkout's
+/// ignore rule. The checker must actually walk the new project.
+/// Mutation caught by skipping the ignored destination guard in project creation.
+#[test]
+fn a_scratch_project_requires_its_own_repository() {
+    let sandbox = committed("scratch-project");
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "reader", "--json"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let result: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let scratch = Path::new(result["slots"][0]["scratch"].as_str().unwrap());
+    let child = scratch.join("child");
+    let (out, err, code) = run_in(scratch, &["init", "child"]);
+    assert_ne!(code, 0, "{out}{err}");
+    assert!(err.contains("git ignores"), "{out}{err}");
+    assert!(!child.join("knowledge-architect.toml").exists());
+    let (out, err, code) = run_in(scratch, &["init", "child", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(child.join(".git").is_dir());
+    let (out, err, code) = run_in(&child, &["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("PASSED"), "{out}{err}");
 }

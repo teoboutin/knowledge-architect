@@ -1,4 +1,4 @@
-//! The worktrees a clone keeps under git's common directory, a pool of permanent detached
+//! The worktrees a clone shares, a pool of permanent detached
 //! worktrees and the feature worktrees, as a library: the logic of the command `klarch worktree`,
 //! behind one typed function per verb with no argument parser in it.
 //!
@@ -7,12 +7,11 @@
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! The pool sits under git's common directory, `<common>/klarch/`: each slot is a linked worktree,
-//! `worktrees/<n>`, `<n>` a number from 1; each slot's own state is `slots/<n>`; each take's record
-//! is `takes/<take id>`; each agent of a take gets the scratch directory
-//! `scratch/<take id>/<agent>/`, which the take makes holding a `Cargo.toml` of a workspace of its
-//! own, so a package made under it joins no workspace of the main checkout; and each feature worktree is `features/<name>`. git walks no file of its common directory, so the pool needs no
-//! ignore rule, and `cargo clean` does not reach it.
+//! The principal checkout ignores `/.knowledge-architect/worktrees/`. Its
+//! `slots/<n>`, `features/<name>` and `scratch/<take id>/<agent>` hold new working
+//! files. Each scratch directory starts its own Cargo workspace. Git's common
+//! directory holds the records and reservations under `klarch/`, alongside
+//! older working files that still have their original paths.
 //!
 //! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
 //!   target directory, its scratch directory and a build job count. A slot whose tracked files
@@ -39,7 +38,8 @@
 //! `knowledge-architect-git`, under the per-user ignore file pinned away, and refuses to run while
 //! `GIT_INDEX_FILE` is set.
 //!
-//! **What it asks of a project**: its ignore files, or the clone's `.git/info/exclude`, ignore
+//! Allocation requires the literal `/.knowledge-architect/worktrees/` rule in the
+//! principal checkout and effective coverage. The project or the clone also ignores
 //! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build, and so does
 //! [`feature`], since `git worktree remove` would refuse a feature worktree holding its build.
 //!
@@ -85,7 +85,7 @@ mod time;
 mod unrecorded;
 
 pub use agent::{parse_agent, AgentEntry};
-pub use feature::{feature, feature_path, FeatureArgs};
+pub use feature::{feature, feature_path, feature_paths, FeatureArgs};
 pub use list::{list, ListArgs};
 pub use prune::{prune, PruneArgs};
 pub use release::{release, ReleaseArgs};

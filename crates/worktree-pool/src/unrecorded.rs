@@ -13,6 +13,9 @@ use knowledge_architect_git::{git_path, tracked_differs_from_head, unreached_com
 pub(crate) fn unrecorded_work(pool: &Pool, n: u32) -> Option<String> {
     let path = pool.slot_path(n);
     let path = path.as_path();
+    if let Err(why) = pool.verify_owner(path, n) {
+        return Some(why);
+    }
     match tracked_differs_from_head(path) {
         Ok(false) => {}
         Ok(true) => {

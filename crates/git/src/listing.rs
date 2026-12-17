@@ -206,6 +206,16 @@ pub(crate) fn mode_and_path(line: &[u8]) -> Option<Entry> {
     })
 }
 
+/// Paths in the index, including intent-to-add and ignored entries. A cleanup
+/// must leave them intact even if a different checkout changes the ignore rules.
+///
+/// # Errors
+///
+/// Returns Git's error when the index cannot be listed.
+pub fn indexed_paths(root: &Path) -> io::Result<Vec<PathBuf>> {
+    git(root).args(["ls-files", "-z", "--cached"]).paths()
+}
+
 /// The files git both tracks and ignores.
 ///
 /// The two states contradict each other silently: `--cached` lists such a file whatever the
@@ -395,6 +405,7 @@ mod tests {
 
     /// The claim: a path the index holds is answered by the rules, as one it does not hold is,
     /// where `ignores` answers not ignored. Mutation: `--no-index` dropped; caught here.
+    /// Listing other paths instead of cached ones in `indexed_paths` was caught here too.
     #[test]
     fn a_tracked_path_is_answered_by_the_rules() {
         let scratch = scratch_repository("gitignore-tracked");
@@ -407,6 +418,10 @@ mod tests {
             .expect("staged");
         assert!(!ignores(repo, "CLAUDE.local.md").expect("an answer"));
         assert!(gitignore_files_cover(repo, "CLAUDE.local.md").expect("an answer"));
+        assert_eq!(
+            indexed_paths(repo).unwrap(),
+            [PathBuf::from("CLAUDE.local.md")]
+        );
     }
 
     /// The claim: a rule matches in the case it is written in, on a clone configured for a disk

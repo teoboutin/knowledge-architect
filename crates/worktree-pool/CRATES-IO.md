@@ -1,6 +1,6 @@
 # knowledge-architect-worktree-pool
 
-The worktrees a clone keeps under git's common directory: a pool of permanent detached worktrees, one slot leased to each agent
+The worktrees a clone shares across checkouts: a pool of permanent detached worktrees, one slot leased to each agent
 of a batch at one commit, with a scratch directory, a target directory and a build job count, the slot kept between leases so
 its next build is incremental; and a feature worktree made on a new branch for a session's work.
 

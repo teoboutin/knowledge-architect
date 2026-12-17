@@ -49,6 +49,7 @@ pub(super) struct Assembly {
     pub(super) survey: Survey,
     pub(super) ignored: HashSet<String>,
     pub(super) tracked_and_ignored: Vec<PathBuf>,
+    pub(super) worktrees_ignored: bool,
     /// Whether the working tree's ignore rules cover the machine-local instruction file at the
     /// root, under the `claude` harness.
     pub(super) local_document_ignored: Option<bool>,
@@ -104,6 +105,7 @@ impl Assembly {
             },
             shipped: &self.shipped,
             unlisted_shipped: &[],
+            worktrees_ignored: self.worktrees_ignored,
             local_document_ignored: self.local_document_ignored,
             local_document_committed: self.local_document_committed,
         }
@@ -352,6 +354,7 @@ pub(super) fn commit_tree(
             survey,
             ignored: HashSet::new(),
             tracked_and_ignored: Vec::new(),
+            worktrees_ignored: true,
             local_document_ignored: None,
             local_document_committed: false,
             trouble: trouble.into_iter().map(Finding::from).collect(),
@@ -526,6 +529,8 @@ pub(super) fn commit_tree(
     // Asked of the working tree's rules, as the batch above is and for the same reason, so every
     // tree of a run gets the verdict `check` gives on the working tree, and the one repair, a
     // line in the working tree's `.gitignore`, clears it for all of them.
+    let worktrees_ignored = crate::model::foundation::worktrees_ignored(&manifest)
+        .map_err(|e| Unloadable::git(GitRead::WorktreesIgnored, e))?;
     let local_document_ignored = crate::model::foundation::local_document_ignored(&manifest)
         .map_err(|e| Unloadable::git(GitRead::LocalDocumentIgnored, e))?;
     // A commit holds no index, so a file it holds under rules that cover it is no tracked and
@@ -562,6 +567,7 @@ pub(super) fn commit_tree(
         survey,
         ignored,
         tracked_and_ignored,
+        worktrees_ignored,
         local_document_ignored,
         local_document_committed,
         trouble: Vec::new(),

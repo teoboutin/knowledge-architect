@@ -43,62 +43,82 @@ wait on the build lock, where every target is tied to its checkout.
 
 - `design@knowledge-architect@a-build-is-tied-to-its-checkout`
 
-### The pool sits under git's common directory `##pool-location`
+### One pool per clone, with working files in the principal checkout `##pool-location`
 
-Slots are `<common>/klarch/worktrees/<n>`, the scratch directories `<common>/klarch/scratch/`, the
-pool's own state `<common>/klarch/slots/` and `<common>/klarch/takes/`, and the feature worktrees
-`<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`, `<common>` being the
-directory `common_dir` of the `git` library answers, from the main worktree or a linked one alike.
-`common_dir` fails with git's reason where git cannot say, per `design@git@failed-git-is-an-error`,
-since a pool made elsewhere is a write in the wrong place. git walks no file of its common
-directory, so the checker's walk never meets a slot, no ignore rule and no rule of the checker are
-needed, and `cargo clean` does not reach the pool. Measured on Linux, in a scratch repository and in
-this repository: a slot under `.git/klarch/` is an
-ordinary worktree, `rev-parse --show-toplevel` gives the slot and `--is-inside-git-dir` gives
-`false`; `git gc`, `git worktree prune` and `git fsck` leave the slot and its record; cargo builds
-inside it; the main checkout's `git status` stays empty; and an agent the `claude` harness
-dispatches is allowed its Bash, Edit and Read tools there. The measurement is taken again by those
-commands run in a slot, `git status` in the main checkout, `cargo build` in the slot, and one agent
-dispatched with the slot as its worktree. Windows and macOS were not measured, but for the main
-checkout's status, which the test
-`a_detached_worktree_under_the_common_directory_leaves_the_main_status_empty` of
-`path@git@src/worktree.rs` holds on the three systems the gates run on.
+The Git library supplies the principal checkout from the worktree registry and the
+common Git directory, `<common>`. Every caller in the clone uses the same two roots,
+including a session already working in a linked checkout. Use `<pool>` for
+`.knowledge-architect/worktrees/` at the principal checkout's root.
 
-Every worktree of the clone answers the same `<common>`, so a take run in a feature worktree leases
-a slot of the one pool, measured in a scratch repository: from a worktree at
-`.git/klarch/features/feat-x`, `git rev-parse --git-common-dir` printed the main checkout's `.git`;
-the test `the_pool_is_shared_from_a_feature_worktree_and_never_counts_one_as_a_slot` of
-`path@worktree-pool@src/feature.rs` takes slots from a feature worktree and lists them from the main
-checkout.
+| Purpose | Path |
+| --- | --- |
+| Detached worktree | `<pool>/slots/<n>` |
+| Session on a branch | `<pool>/features/<name>` |
+| Agent's working files | `<pool>/scratch/<take id>/<agent>` |
+| Slot state | `<common>/klarch/slots/<n>` |
+| Take record | `<common>/klarch/takes/<take id>` |
 
-The cost of the location: a slot lies inside the main checkout's directory, so
-a cargo started there also reads the Cargo configuration files of the main checkout's directories above it, per
-Cargo's documentation of its hierarchical configuration: a slot taken at a commit whose own Cargo
-configuration file lacks a key the main checkout's file holds builds with the main checkout's
-key, and a test whose result depends on the Cargo configuration therefore runs in no slot, as
-`design@agent-skills@cargo-configuration-outside-the-pool` says. A package made in a directory of the
-pool that holds no `Cargo.toml` of its own would join the main checkout's workspace, which Cargo
-finds above it: a slot and a feature worktree hold the project's own, and each agent's scratch
-directory a take makes holds a workspace of its own, per
-`design@worktree-pool@scratch-holds-a-workspace-of-its-own`; the pool's other directories are no
-agent's working directory.
+Deriving the first three paths from the caller's directory would split the pool.
+Two agents could then lease different slots with the same number against one state
+file. A failed lookup stops the operation, per `design@git@failed-git-is-an-error`.
 
-The nearest rival, `.klarch/worktrees/` in the project's tree, needs an ignore rule and a rule of
-the checker requiring it, while git walks no file of its common directory, so a pool under
-`<common>/klarch/` needs neither.
-`target/klarch-worktrees/` is deleted by `cargo clean`, which leaves git's records of the slots
-stale until `git worktree prune`; a user cache directory outside the project lies outside the
-harness's working directory, where the harness may ask for a permission at each action of an agent.
-The feature worktrees lie beside the slots, per
-`design@worktree-pool@feature-worktrees-under-the-common-directory`.
+Allocation requires the exact line `/.knowledge-architect/worktrees/` in the
+principal checkout's `.gitignore` and effective coverage by the ignore files.
+Refuse tracked files under the pool and check coverage before creating working
+directories. Even a caller without a project manifest must protect the checkout
+from untracked worktrees and reports. The project check and `init` require the same
+rule locally. For a project in a subdirectory, a line there alone cannot protect
+the checkout root.
+
+The common directory would save an ignore rule, but a harness can require permission
+for edits under Git metadata. The owner accepted the ignore rule to keep ordinary
+edits outside that boundary. Creating a worktree and locking it still write Git
+metadata. A directory under `target/` would let `cargo clean` delete reports and
+leave registered slots without working files. An external cache can sit outside
+the harness's permitted working directories.
+
+Keep registered slots and features under `<common>/klarch/worktrees/` and
+`<common>/klarch/features/` at their actual paths. Discover old takes at
+`<common>/klarch/scratch/`. Moving a live directory would strand its holder.
+Check both layouts for conflicting identities before allocation. Reserve each
+new name with a regular file in its old location. Keep these small records across
+reuse. An older binary requires an exclusive directory there. Only act on a current
+slot or scratch directory with the corresponding reservation. A detached checkout
+alone could belong to someone else. A legacy record can outlive its old scratch.
+A number reservation survives removal of a worktree. Require a second marker,
+`klarch-slot-<n>`, in the linked worktree's own Git directory before resetting
+or pruning a current slot. Git removes this marker with the registration.
+Without it, a checkout recreated at the same path could lose its untracked
+files. For a legacy slot, require readable slot state before reuse. Check
+the principal index before pruning too, even if the ignore rule has gone away. Allow release without a scratch check so the holder can relinquish
+the lease without deleting anything.
+
+Use the current binary for listing and cleanup. An older prune can encounter
+a reservation file where it expects a scratch directory and fail. A lease belongs
+to the registered worktree, per `design@worktree-pool@slot-lease`.
+
+Cargo reads configuration files above the slot, including those of the principal
+checkout. If the commit in a slot omits a key, the checkout's configuration can
+supply it. Run tests that depend on Cargo configuration outside the pool, per
+`design@agent-skills@cargo-configuration-outside-the-pool`. Cargo also looks for
+a workspace in the parent directories. The project supplies its own manifest in a
+slot or feature worktree. Each agent's scratch directory gets its own workspace, per
+`design@worktree-pool@scratch-holds-a-workspace-of-its-own`.
+
+**Relies on:**
+
+- `design@git@failed-git-is-an-error`
+- `design@worktree-pool@slot-lease`
 
 ### Slots are numbered, and the pool grows only when no slot is free `##slot-naming`
 
-A slot is `<n>`, a number from 1, and names no agent and no axis. A take leases a free slot for each
-agent, and makes a new slot, the next number, only where none is free, so the pool's size is the
-peak number of agents leased at once. A new slot's directory is created exclusively before
-`git worktree add` fills it, since git accepts an existing empty directory, so two takes that pick
-one number at once never add two worktrees at one path: the loser moves to the next number.
+A slot is numbered from 1 and names no agent or axis. A take reuses a free eligible
+slot before allocating another. For a new slot, reserve the number by exclusively
+creating a regular file at `<common>/klarch/worktrees/<n>`. An older binary needs
+to create a directory there, so it cannot allocate the same number concurrently.
+Keep the reservation across reuse. Create the new slot directory exclusively
+as well, since `git worktree add` accepts an existing empty directory. A reservation
+alone grants no authority to reuse or remove a directory.
 
 Only a registered detached worktree at the exact numbered path can be reused.
 A directory can belong to another project, and the marker file can point to
@@ -399,10 +419,13 @@ brief that copies stdout.
 
 ### A take makes one scratch directory per agent, named by the agent under the take's id `##scratch-per-agent-of-a-take`
 
-One take is one batch, such as one review. A take makes its take id, the UTC time of the take as
-`YYYYMMDD-HHMMSS`, by an exclusive create of `<common>/klarch/scratch/<take id>/`, adding `-2`,
-`-3` and so on where that exists, as for two takes in one second, and creates
-`<common>/klarch/scratch/<take id>/<agent>/` for each agent it names, holding one file, the
+One take is one batch, such as one review. The take id is its UTC time as
+`YYYYMMDD-HHMMSS`, with `-2`, `-3` and so on for collisions. Reserve the id with
+an exclusive regular file at `<common>/klarch/scratch/<take id>` where older
+binaries create a directory. Otherwise two takes in the same second could each
+create their own scratch directory and overwrite one shared take record.
+Exclusively create `<pool>/scratch/<take id>/` and give each agent a directory
+`<pool>/scratch/<take id>/<agent>/` holding one file, the
 `Cargo.toml` of `design@worktree-pool@scratch-holds-a-workspace-of-its-own`. It refuses an agent
 name given twice, and a name or a kind outside ASCII letters, digits, `-` and `_`, with exit 2,
 writing nothing, so each is a directory name on every system the tools run on, and never `..`. The
@@ -446,7 +469,7 @@ the scratch workspace, where without the file the same command builds and runs t
 against the main checkout rather than the commit the agent's slot holds. Such a command runs in the
 agent's slot.
 
-The nearest rival, one such file at `<common>/klarch/scratch/`, gains members that `prune` deletes:
+The nearest rival, one such file at `<pool>/scratch/`, gains members that `prune` deletes:
 `rejected@worktree-pool@one-scratch-workspace-at-the-root`.
 
 **Relies on:**
@@ -464,7 +487,7 @@ scratch emptied by its next take, deletes that copy.
 
 ### A take makes the scratch directories under the pool and prints them, and its caller names no path `##scratch-in-command`
 
-A take creates every scratch directory of its batch under `<common>/klarch/scratch/` and prints
+A take creates every scratch directory of its batch under `<pool>/scratch/` and prints
 each beside its slot, so the caller chooses and passes no path, and every take's reports sit in one
 place, where they are found later. The nearest rival, a root the caller names, `take --scratch
 <root>`, costs the dispatcher a path to choose at each batch and spreads the reports over as many
@@ -502,31 +525,28 @@ installed text.
 
 ## Feature worktrees
 
-### The feature worktrees lie under the common directory, beside the slots, and not in the harness's own worktree directory `##feature-worktrees-under-the-common-directory`
+### Feature worktrees share the principal checkout's pool `##feature-worktrees-under-the-common-directory`
 
-Feature worktrees lie at `<common>/klarch/features/<name>`, under the directory
-`design@worktree-pool@pool-location` gives the pool, so one computation of `<common>` places both,
-and a take run in a feature worktree leases a slot of the one pool.
+Place new feature worktrees at `<pool>/features/<name>`, beside the slots, per
+`design@worktree-pool@pool-location`. A session enters its feature worktree by
+changing directory, per `design@agent-skills@session-moves-in-by-cd`. A pool query
+from there must reach exactly the same slots as one from the principal checkout.
 
-The nearest rival is the harness's own directory, `path@agent-config@worktrees/`, where Claude
-Code's `--worktree` makes a worktree on a branch `worktree-<name>`, per
-`path@agent-skills@docs/grounding/claude-code-worktrees.md`. It costs an ignore rule in every
-project that lacks one, the ground on which a pool in a directory of the project's tree lost,
-a location computed apart from the pool's, and, for a worktree `--worktree` makes, a prefix on every
-branch; the owner reported that a project that uses Claude Code likely ignores the harness's
-directory already, which lowers the first cost and leaves the two others. The location chosen costs
-none of them, and a session reaches it by a `cd`, per `design@agent-skills@session-moves-in-by-cd`,
-where `EnterWorktree` asked the owner's approval at each entry outside the harness's directory. A directory outside the checkout loses on the permission
-prompts the harness may raise there, as `design@worktree-pool@pool-location` says of the pool, and
-on the session's `cd`, which reverts at the next call outside the session's working directories,
-measured, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`.
+Using the harness's `path@agent-config@worktrees/` would require a separate
+location policy. Claude Code's `--worktree` also prefixes the branch name with
+`worktree-`, per `path@agent-skills@docs/grounding/claude-code-worktrees.md`.
+A directory outside the checkout risks repeated permission prompts and a change
+of directory that lasts only one call.
 
-Its other cost, accepted over a location outside the main checkout, which loses on the permission
-prompts above: a cargo run in a feature worktree reads the main checkout's Cargo configuration files, so a key the branch removes from its own is restored for its gates, per
-`design@agent-skills@cargo-configuration-outside-the-pool`, which the blocking CI, run from a clean
-checkout, still catches. `git log --oneline main -- .cargo/config.toml` counts the commits of this
-repository that change that file; the more there are, the more branches meet the cost. The session
-ranked the prompts avoided above that cost, which no goal ranks.
+A transcript can outlive the worktree. Give the caller both possible paths,
+including `<common>/klarch/features/<name>`, even after removal. A directory name
+alone can match two branches, as recorded in
+`issue@worktree-pool@two-branch-names-share-one-feature-worktree-directory-once-the-first-is-removed`.
+
+The session accepted the cost of inheriting Cargo configuration from the principal
+checkout to avoid those prompts. A branch that removes a key can still build with
+that key locally. A clean checkout in CI tests the branch in isolation, per
+`design@agent-skills@cargo-configuration-outside-the-pool`.
 
 **Relies on:**
 
@@ -536,29 +556,36 @@ ranked the prompts avoided above that cost, which no goal ranks.
 ### `klarch worktree feature` makes a feature worktree on a new branch `##feature-worktree-verb`
 
 `klarch worktree feature <branch> [--at <commit>]` makes a linked worktree at
-`<common>/klarch/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`,
-`<name>` the branch with each `/` written `+`, on a new branch `<branch>` at `--at`, or at HEAD of
-the worktree it runs in. It refuses, exit 2, since the command cannot run on those arguments, per
-`principle@exit-code-ladder`, as `take`'s refusals before its first write are: a name
-`git check-ref-format --branch` refuses, asked before any path is computed from it, so no name
-reaches outside `features/`; the branch `@`, whose directory git fails to add after it has made the
-branch, measured with git 2.53.0 by `git worktree add -b x -- <dir>/@ HEAD` in a scratch repository,
-which exited 255 with `refs/heads/x` made; `GIT_INDEX_FILE` set, under which the new worktree's checkout
-would run against another index; a `target/` no rule ignores in the worktree it runs in; an `--at`
-that names no commit; a branch that exists; a path that exists. Each refusal but the last comes
-before any write. The last is found by the exclusive create of the worktree's directory, after the
-pool's own directory `<common>/klarch/features/` is created where it is missing. It then runs
-`git worktree add -b`; what a run that fails from there removes is
-`design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`. It prints the absolute path alone on its
-first line, which the installed text has an agent act on, then `branch <branch> at commit <sha>`;
-both lines are internal, per `design@knowledge-architect@printed-output-internal-unless-named`. No other verb
-reads `features/`: a feature worktree holds no lease, no slot state and no take record.
+`<pool>/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`.
+It creates the branch at the requested commit or the caller's HEAD. Each `/` in the
+branch becomes `+` in the directory name.
 
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: the tool took in the creation of feature
-worktrees on the owner's word. The nearest rival states the two git commands in the installed text,
-`git worktree add -b <branch>` under the path `git rev-parse --git-common-dir` gives; it loses
-because every project's instructions would then hold a second copy of the pool's location, which a
-later change of `design@worktree-pool@pool-location` breaks with no check reporting it.
+A refusal exits 2, per `principle@exit-code-ladder`. Check the following before creation.
+
+- Ask `git check-ref-format --branch` before computing the path so no name reaches outside
+  `features/`. Refuse `@` too. In a scratch repository with Git 2.53.0,
+  `git worktree add -b x -- <dir>/@ HEAD` exited 255 after creating `refs/heads/x`.
+- Refuse `GIT_INDEX_FILE` because the checkout would run against another index. Require
+  ignore coverage for the pool and for `target/` in the caller's worktree.
+- Require a commit and an unused branch. Check the destination in both layouts so an
+  older worktree with the same encoded name remains intact.
+
+Reserve the encoded name under `<common>/klarch/features/` first so an old
+binary cannot create an alias. Create the directory exclusively under
+`<pool>/features/` before invoking
+`git worktree add -b`. The parent directory can already have been made when the
+exclusive create detects a collision. What a failed run removes is
+`design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`. Print the absolute
+path alone on the first line for the session to use, then
+`branch <branch> at commit <sha>`. Both lines are internal, per
+`design@knowledge-architect@printed-output-internal-unless-named`. A feature worktree
+holds no lease, slot state or take record.
+
+The tool takes on this task at the owner's request, per
+`goal@tasks-a-tool-does-better-are-the-tool-s`. Instructions that compute the location
+and run `git worktree add -b <branch>` would duplicate the path policy in every
+project. A change to `design@worktree-pool@pool-location` could then leave those
+instructions pointing to the wrong directory without a check reporting it.
 
 - **The exclusive create before the add**, as `design@worktree-pool@slot-naming` has `take` create a
   slot's directory: git accepts an existing empty directory, and creates the branch before it

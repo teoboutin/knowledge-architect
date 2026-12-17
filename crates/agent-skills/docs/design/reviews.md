@@ -902,14 +902,16 @@ take, per `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
 A test whose result depends on the Cargo configuration, such as a mutation of a configuration file,
 takes no slot: it runs in a worktree the dispatching session adds outside the main checkout
-and removes once the test is done. A slot lies inside the main checkout, per
+and removes once the test is done. The ignored `.knowledge-architect/worktrees/slots/`
+directory still places the build below the main checkout, per
 `design@worktree-pool@pool-location`, and Cargo merges the configuration files of every parent
 directory, per Cargo's documentation of its hierarchical configuration, so the main checkout's file
 restores a key the test removed and the test reports the main checkout's configuration as the
 commit's. That worktree costs what a slot does not: it lies outside the harness's working
 directory, where the harness may ask for a permission at each action of its agent, per
-`design@worktree-pool@pool-location`; the harness loads no `CLAUDE.local.md` there, per
-`design@agent-skills@local-file-one-per-main-checkout`; and its agent is in no take, so the brief
+`design@worktree-pool@pool-location`. A session started outside the checkout cannot rely on
+inheriting its machine-local instructions from a parent directory, per
+`design@agent-skills@local-file-one-per-main-checkout`. The agent is in no take, so the brief
 names the agent's scratch directory, which no take printed. For that class alone, the worktree
 made and removed per test, `rejected@worktree-pool@worktree-made-and-removed-per-review`, is kept
 over a slot: a cold build costs time, where a slot gives a wrong result.
@@ -949,6 +951,12 @@ scratch directory and job count into its brief, and runs `klarch worktree releas
 once every agent's findings have their outcomes. What the take prints, a line per agent or one JSON
 object with `--json`, is `design@worktree-pool@take-output`, and every warning goes on stderr, out
 of what a brief copies, per `design@worktree-pool@warnings-on-stderr`.
+
+A brief for a reviewer creating a project in the printed scratch directory specifies
+`klarch init --vcs git` in a fresh child. The workspace manifest that isolates Cargo,
+per `design@worktree-pool@scratch-holds-a-workspace-of-its-own`, leaves Git discovery
+unchanged. Plain `init` finds the parent repository whose ignore rule covers the child,
+so the test needs a repository of its own.
 
 A saved workflow runs no command and touches no file, per
 `design@agent-skills@the-session-runs-the-worklist-commands`, so a workflow takes a take's `--json` output as

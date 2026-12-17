@@ -138,6 +138,7 @@ fn found_over<S: AsRef<str>>(
         installed: &[],
         shipped: &[],
         unlisted_shipped: &[],
+        worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
     };

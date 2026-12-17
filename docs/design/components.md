@@ -392,13 +392,15 @@ user-level file reopens where the location lives, then a decision of the root.
 - `design@knowledge-architect@one-program-for-the-tools`
 - `design@transcript@home-paths-from-tilde`
 
-### The worktrees a clone keeps under git's common directory are a crate of their own, on `git`, which `cli` depends on `##pool-component`
+### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
-`knowledge-architect-worktree-pool`, in crates/worktree-pool, keeps the worktrees a clone holds under git's common directory
-for its sessions and its agents: the pool of permanent detached slots, with the slot layout, the choice of a slot and its kind
-preference, the lease and its holder, the reset of a slot, the scratch directories, the build job count, `list` and `prune`;
-and the feature worktrees, each made on a new branch for a session's work, per `design@worktree-pool@feature-worktree-verb`;
-behind one typed function per verb. It depends on
+`knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
+a clone shares across sessions. It places new working files under the principal
+checkout and keeps slot state and take records in Git's common directory. It chooses
+and leases detached slots, resets them, assigns scratch directories and build job
+counts, lists the pool and prunes it. It also creates a worktree on a new branch for
+a session, per `design@worktree-pool@feature-worktree-verb`. Each verb has a typed
+function. The crate depends on
 `git`, by path and by exact version, and on no other crate of the workspace, per
 `design@worktree-pool@pool-depends-on-git-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
@@ -408,7 +410,7 @@ of a batch of agents, a task that follows from a commit and a list of agents wit
 feature worktree, which the tool took in on the owner's word.
 
 Against the default criteria of a Component, `skill@knowledge-architect-component-creation@component-criteria`: its one
-purpose, keeping the worktrees under the common directory, pays because their location is decided once, in
+purpose, managing the worktrees of one clone, pays because their location is decided once, in
 `design@worktree-pool@pool-location` and, for the feature worktrees,
 `design@worktree-pool@feature-worktrees-under-the-common-directory`, and computed once, and the decisions of a slot's life, from its take to its prune,
 change together and apart from every other crate's. It is cut out on the domain ground: no existing Component's purpose covers the pool,
@@ -420,7 +422,7 @@ the pool must not have, per `design@worktree-pool@pool-depends-on-git-alone`; it
 on, so the domain ground alone keeps the pool out of `git`. Its own tests are
 the unit tests of its verbs over scratch repositories, each verb's logic taking the time as an argument, and
 `path@worktree-pool@tests/closed_stdout.rs`, which pays because a race of two takes, a lease's age or a prune's skip is judged
-with none of the checker built. It takes the decisions of one domain, where the worktrees under the common directory lie,
+with none of the checker built. It takes the decisions of one domain, where the clone's worktrees lie,
 how the pool's slots are leased, reset and kept, and how a feature worktree is made, in `register@worktree-pool@design`, which pays because what the installed text and a saved workflow rely on of a take is decided
 in one home. Of the signals of `skill@knowledge-architect-component-creation@split-signals`: it adds one dependency,
 `cli` on it, as `transcript` does, and depends on `git` alone, so no cycle forms; an option a verb gains crosses into `cli`'s

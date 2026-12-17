@@ -27,8 +27,8 @@ pub enum TranscriptVerb {
 /// The arguments of `transcript list`.
 #[derive(Args)]
 pub struct TranscriptListArgs {
-    /// Keep a session one of whose lines carries this git branch, or has its directory in the
-    /// branch's feature worktree, where its path can be computed.
+    /// Keep a session with a line naming this git branch or a directory inside one of the
+    /// branch's current or historical feature worktrees.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Keep a session holding a line the owner typed whose text contains TEXT.
@@ -116,8 +116,8 @@ pub struct TranscriptSearchArgs {
     /// Search tool calls and tool results too.
     #[arg(long)]
     pub tools: bool,
-    /// Search only the sessions one of whose lines carries this git branch, or has its directory
-    /// in the branch's feature worktree, where its path can be computed.
+    /// Search only the sessions with a line naming this git branch or a directory inside
+    /// one of the branch's current or historical feature worktrees.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Search only the sessions whose last line is on or after DATE, `YYYY-MM-DD`, in UTC.
@@ -151,7 +151,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
         match verb {
             TranscriptVerb::List(a) => Self::List(ListOptions {
                 branch: a.branch,
-                branch_worktree: None,
+                branch_worktrees: Vec::new(),
                 containing: a.containing,
                 since: a.since,
                 all_projects: a.all_projects,
@@ -185,7 +185,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 tool: a.tool,
                 tools: a.tools,
                 branch: a.branch,
-                branch_worktree: None,
+                branch_worktrees: Vec::new(),
                 since: a.since,
                 all_projects: a.all_projects,
                 subagents: a.subagents,

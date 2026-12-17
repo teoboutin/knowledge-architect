@@ -178,8 +178,8 @@ pub mod generated {
 /// Phases 1 to 3: whether the model can be trusted.
 pub mod foundation {
     pub use crate::phases::{
-        complete_working_tree, foundation, local_document_ignored, Gathered, Phase, Stop,
-        TreeInputs,
+        complete_working_tree, foundation, local_document_ignored, worktrees_ignored, Gathered,
+        Phase, Stop, TreeInputs, WORKTREES_RULE,
     };
 }
 

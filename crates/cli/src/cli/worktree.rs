@@ -35,7 +35,7 @@ pub enum WorktreeVerb {
     /// directory can hold a report's only copy: the owner decides it.
     Prune(WorktreePruneArgs),
     /// Make a feature worktree for a session's branch: a linked worktree under
-    /// `<common>/klarch/features/`, on a new branch, no slot of the pool. Print its absolute path
+    /// `.knowledge-architect/worktrees/features/`, on a new branch, no slot of the pool. Print its absolute path
     /// alone on the first line, then the branch and its commit. Exit 2 where it cannot make the
     /// worktree, having removed whatever it made, the error naming anything a removal left: a name
     /// git refuses as a branch's, or the branch `@`; `GIT_INDEX_FILE` set; `target/` not ignored, in

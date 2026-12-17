@@ -136,10 +136,10 @@ What the rule admits today:
   `design@check@owned-namespace-check`;
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
   `design@mutate@restore-by-comparison`;
-- a slot of the pool `worktree-pool` keeps, a linked worktree under git's common directory, is such
-  a directory: `take` deletes in a slot only bytes of the fourth kind, `prune` removes only a free
-  slot, its copy of the project and bytes of the fourth kind, and both skip a slot that may hold
-  what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
+- a detached slot in `worktree-pool` is such a directory wherever it is registered, per
+  `design@worktree-pool@pool-location`. `take` deletes in a slot only bytes of the fourth kind.
+  `prune` removes only a free slot, its copy of the project and bytes of the fourth kind.
+  Both skip a slot that may hold what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
   `design@worktree-pool@take-deletes-unignored-untracked-files`,
   `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
   and `design@worktree-pool@slot-pruning`;

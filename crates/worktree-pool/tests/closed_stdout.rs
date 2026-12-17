@@ -93,7 +93,11 @@ fn main() -> ExitCode {
     );
     println!("test a_closed_stdout_ends_a_command_with_exit_2 ... ok");
 
-    std::fs::write(root.join(".gitignore"), "/target/\n").expect("a .gitignore");
+    std::fs::write(
+        root.join(".gitignore"),
+        "/target/\n/.knowledge-architect/worktrees/\n",
+    )
+    .expect("a .gitignore");
     git(&["add", "-A"]);
     git(&[
         "-c",
@@ -109,7 +113,7 @@ fn main() -> ExitCode {
     let out = child("take");
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
-    let slot = root.join(".git").join("klarch").join("worktrees").join("1");
+    let slot = root.join(".knowledge-architect/worktrees/slots/1");
     assert!(
         slot.join(".git").is_file(),
         "the take made its slot: {stderr}"
@@ -124,7 +128,7 @@ fn main() -> ExitCode {
     let out = child("feature");
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
-    let features = root.join(".git").join("klarch").join("features");
+    let features = root.join(".knowledge-architect/worktrees/features");
     assert!(
         !features.join("feat").exists(),
         "the worktree is removed: {stderr}"

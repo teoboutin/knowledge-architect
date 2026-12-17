@@ -119,7 +119,7 @@ pub enum Command {
     /// The sessions of Claude Code's transcripts that ran in this project: listed, one shown, or
     /// searched, each line labelled by its fields, and every line not recognised reported.
     Transcript(TranscriptArgs),
-    /// The worktrees a clone keeps under git's common directory: a pool of permanent detached
+    /// The worktrees a clone shares across checkouts: a pool of permanent detached
     /// worktrees, one slot leased per agent of a batch, at one commit, with a scratch directory, a
     /// target directory and a build job count, the leases released, the slots listed, the unused
     /// ones pruned; and a feature worktree made on a new branch for a session's work.
@@ -640,7 +640,7 @@ pub fn run(
         }
         Command::Worklist(args) => query::worklist(manifest, &worklist_mode(&args)?, checker),
         Command::Transcript(args) => {
-            let verb = with_branch_worktree(manifest.root(), args.verb.into());
+            let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
@@ -676,25 +676,24 @@ fn check_mode(args: &CheckArgs) -> Result<CheckMode, String> {
     }
 }
 
-/// The verb of `transcript`, with the path of the feature worktree of its `--branch`, which
-/// worktree-pool computes, so a session that moved there by `cd` is kept, per
-/// `design@transcript@branch-sessions-by-git-branch-or-worktree`. Where worktree-pool gives no
-/// path, for a name no feature worktree can have or where git cannot answer, as while
-/// `GIT_INDEX_FILE` is set, the branch is matched on `gitBranch` alone.
-fn with_branch_worktree(
+/// Supply the current and historical paths for a branch. A failed lookup can hide
+/// sessions whose only evidence is a directory change, per
+/// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+fn with_branch_worktrees(
     root: &std::path::Path,
     mut verb: knowledge_architect_transcript::TranscriptVerb,
-) -> knowledge_architect_transcript::TranscriptVerb {
+) -> Result<knowledge_architect_transcript::TranscriptVerb, String> {
     use knowledge_architect_transcript::TranscriptVerb as Typed;
-    let (branch, worktree) = match &mut verb {
-        Typed::List(o) => (o.branch.clone(), &mut o.branch_worktree),
-        Typed::Search(o) => (o.branch.clone(), &mut o.branch_worktree),
-        Typed::Show(_) => return verb,
+    let (branch, worktrees) = match &mut verb {
+        Typed::List(o) => (&o.branch, &mut o.branch_worktrees),
+        Typed::Search(o) => (&o.branch, &mut o.branch_worktrees),
+        Typed::Show(_) => return Ok(verb),
     };
     if let Some(branch) = branch {
-        *worktree = knowledge_architect_worktree_pool::feature_path(root, &branch).ok();
+        *worktrees = knowledge_architect_worktree_pool::feature_paths(root, branch)
+            .map_err(|e| format!("cannot locate feature worktrees for `{branch}`: {e}"))?;
     }
-    verb
+    Ok(verb)
 }
 
 /// The request of `changelog`, or the refusal of a `--to` not above `--from`, which the type of

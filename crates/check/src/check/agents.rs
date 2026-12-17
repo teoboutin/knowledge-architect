@@ -68,6 +68,13 @@ fn on_file(kind: AgentsFinding, rel: &Path, fix: Option<Fix>) -> Finding {
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let mut out = Vec::new();
+    if !inputs.worktrees_ignored {
+        out.push(on_file(
+            AgentsFinding::WorktreesNotIgnored,
+            Path::new(".gitignore"),
+            None,
+        ));
+    }
     if !manifest.serves_claude() {
         return out;
     }
@@ -192,7 +199,7 @@ mod tests {
         installed: &[(&str, Outside)],
         shipped: &[(&str, &str)],
     ) -> Vec<Finding> {
-        run_local(manifest, claude_md, installed, shipped, None, false)
+        run_local(manifest, claude_md, installed, shipped, None, false, true)
     }
 
     /// Each fix the check attaches, as the path and whether it writes, in the findings' order.
@@ -230,6 +237,7 @@ mod tests {
             installed: &installed,
             shipped: &shipped,
             unlisted_shipped: &unlisted_shipped,
+            worktrees_ignored: true,
             local_document_ignored: None,
             local_document_committed: false,
         };
@@ -371,6 +379,7 @@ mod tests {
         shipped: &[(&str, &str)],
         local_document_ignored: Option<bool>,
         local_document_committed: bool,
+        worktrees_ignored: bool,
     ) -> Vec<Finding> {
         let model =
             Model::from_documents(vec![(PathBuf::from("CLAUDE.md"), claude_md.to_string())]);
@@ -399,6 +408,7 @@ mod tests {
             installed: &installed,
             shipped: &shipped,
             unlisted_shipped: &[],
+            worktrees_ignored,
             local_document_ignored,
             local_document_committed,
         };
@@ -407,6 +417,21 @@ mod tests {
 
     const SKILL: &str = ".claude/skills/knowledge-architect-a/SKILL.md";
     const IMPORTING: &str = "@.claude/knowledge-architect/PRIMER.md\n\n# P\n";
+
+    /// Pool coverage applies even when no harness installs a file.
+    /// Mutation caught by replacing the missing rule condition with `false`.
+    #[test]
+    fn the_pool_rule_is_independent_of_the_harness() {
+        let project = manifest("[agents]\nharness = []");
+        let found = run_local(&project, "", &[], &[], None, false, false);
+        assert_eq!(
+            kinds(&found),
+            [(".gitignore", AgentsFinding::WorktreesNotIgnored)]
+        );
+        assert!(texts(&AgentsFinding::WorktreesNotIgnored)
+            .1
+            .contains("/.knowledge-architect/worktrees/"));
+    }
 
     /// The claim: an installed set equal to the shipped one, with the primer imported, passes.
     /// Mutation: comparing against the template instead of the rendered text, or requiring the
@@ -677,7 +702,7 @@ mod tests {
     #[test]
     fn an_unignored_local_instruction_file_is_one_finding() {
         let m = manifest("");
-        let found = run_local(&m, "# P\n", &[], &[], Some(false), false);
+        let found = run_local(&m, "# P\n", &[], &[], Some(false), false, true);
         assert_eq!(
             kinds(&found),
             [("CLAUDE.local.md", AgentsFinding::LocalFileNotIgnored)],
@@ -688,8 +713,8 @@ mod tests {
             action.starts_with("add the line `CLAUDE.local.md` to the .gitignore"),
             "{action}"
         );
-        assert!(run_local(&m, "# P\n", &[], &[], Some(true), false).is_empty());
-        assert!(run_local(&m, "# P\n", &[], &[], None, false).is_empty());
+        assert!(run_local(&m, "# P\n", &[], &[], Some(true), false, true).is_empty());
+        assert!(run_local(&m, "# P\n", &[], &[], None, false, true).is_empty());
     }
 
     /// The claim: a judged commit that holds the local instruction file is one finding on its
@@ -698,7 +723,7 @@ mod tests {
     #[test]
     fn a_commit_that_holds_the_local_instruction_file_is_one_finding() {
         let m = manifest("");
-        let found = run_local(&m, "# P\n", &[], &[], Some(true), true);
+        let found = run_local(&m, "# P\n", &[], &[], Some(true), true, true);
         assert_eq!(
             kinds(&found),
             [("CLAUDE.local.md", AgentsFinding::LocalFileCommitted)],

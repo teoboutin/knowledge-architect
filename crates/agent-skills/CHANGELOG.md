@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: sessions use the printed feature path on every call where the shell resets
+  its working directory. Reviewers creating a project in a take's scratch directory use
+  `klarch init --vcs git` in a new child so Git sees the project there.
+
 - Workflow, patch: after each commit, a session runs `commits` with no range, which judges the
   commit just made, in place of `commits <main>..HEAD` over the whole branch.
 

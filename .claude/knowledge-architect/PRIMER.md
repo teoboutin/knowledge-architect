@@ -561,19 +561,20 @@ its subject, a commit of another project or a description in words, is outside t
 ## Where a session works `##feature-worktrees`
 
 **Every session that changes the project carries its branch in a feature worktree of its own**: a
-linked worktree on a new branch, under git's common directory. Sessions started from one checkout
-then never share a working tree, an index or a HEAD.
+linked worktree on a new branch under the main checkout's ignored
+`.knowledge-architect/worktrees/features/`. Each session has its own working tree, index and HEAD.
 
 1. **The main checkout holds the main branch, with no uncommitted change, and moves by
    fast-forward alone.** A feature worktree starts from its HEAD, and the exit below moves it.
-2. **Before its first edit**, a session started in the main checkout runs there
+2. **Before its first edit**, a session started in the main checkout runs at its root
    `git pull --ff-only`, where the project has a remote, then `cargo klarch worktree feature <branch>`,
    `<branch>` naming its task. The command prints the new worktree's path alone on its first line.
-   The session moves into that path with `cd`, and sends no other command in the message that
-   holds the `cd`: a command sent beside it runs in the main checkout. Every edit, commit, gate and dispatch of the session happens there; a
+   Use that path for every edit, commit, gate and dispatch. Where the shell keeps its working
+   directory across calls, send `cd` alone in its message. A command sent beside it can run in
+   the main checkout. Otherwise set the working directory on each call. A
    `cargo klarch worktree take` run there leases slots of the same pool as from the main checkout.
 3. **Once the branch is ready to land and the project's checks before a merge hold**:
-   - a `cd` back to the main checkout, with no other command in its message, as in step 2;
+   - return to the main checkout for every remaining step, using the same method as in step 2;
    - the main branch takes the branch's commits by fast-forward, in the main checkout: after a merge
      made on the remote, `git pull --ff-only`; where the project merges locally,
      `git merge --ff-only <branch>`, which is the merge;

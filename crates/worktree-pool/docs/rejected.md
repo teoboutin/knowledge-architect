@@ -39,7 +39,8 @@ branch's commit rebased with a conflict resolved and fast-forwarded onto the mai
 
 ### One workspace file shared at the scratch root `##one-scratch-workspace-at-the-root`
 
-`live`. One `Cargo.toml` holding `[workspace]` at `<common>/klarch/scratch/` would keep every
+`live`. One `Cargo.toml` holding `[workspace]` at the shared scratch root under
+`.knowledge-architect/worktrees/scratch/` would keep every
 package made in a scratch directory out of the main checkout's workspace with one file written once.
 It was not kept because Cargo writes each package made under it into that file's `members`, as
 `<take id>/<agent>/<name>`, and once `prune` deletes a take directory listed there, every cargo

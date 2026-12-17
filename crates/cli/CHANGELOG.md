@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: add `/.knowledge-architect/worktrees/` to the root `.gitignore` of
+  every project, including test fixtures and projects with no agent harness. Keep the
+  directory ignored after all rules apply. For a nested project add the line at the
+  repository root too. New slots, scratch directories and feature worktrees live under
+  that directory in the principal checkout. Use the paths printed by `klarch worktree`
+  in scripts that assumed a path under Git's common directory.
 - Migration, major: the base of the history commands moves from `[history] base` to
   `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
