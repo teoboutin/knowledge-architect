@@ -8,7 +8,7 @@ use knowledge_architect_work::{
     Status, Store, Work,
 };
 use knowledge_architect_worktree_pool::{lease, parse_agent, release_take, Taken};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{io::Write, path::Path, sync::atomic::AtomicBool, time::Duration};
 
 /// Complete, reproducible inputs before allocation of a checkout.
@@ -43,9 +43,35 @@ pub struct Run {
     /// Journal after the invocation.
     pub work: Work,
     /// No report while suspended, failed or awaiting reconciliation.
-    pub report: Option<Artifact>,
+    pub report: Option<String>,
     /// Allocation and release diagnostics.
     pub warnings: Vec<String>,
+}
+
+/// A child operation retains the whole delivery, including unsuccessful
+/// events. Check its correlation and replay the original delivery rules.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Delivery {
+    attempt: Attempt,
+    events: Vec<Fact>,
+}
+
+impl Delivery {
+    fn report(self, attempt: &Attempt) -> Result<String, String> {
+        if &self.attempt != attempt {
+            return Err("worker report belongs to a different attempt".into());
+        }
+        let key = serde_json::to_string(attempt).map_err(|e| e.to_string())?;
+        let mut session = WorkerSession::new(key.clone());
+        for event in self.events {
+            session.observe(&key, event)?;
+        }
+        match session.response() {
+            Some(WorkerResponse::Report(text)) => Ok(text.clone()),
+            _ => Err("invalid worker report delivery".into()),
+        }
+    }
 }
 
 impl Execution<'_> {
@@ -79,10 +105,14 @@ impl Execution<'_> {
             .iter()
             .find(|op| op.id() == &id)
             .ok_or("missing launch")?;
-        let (_, _, status) = op.actions().next().ok_or("missing action")?;
+        let (_, ticket, status) = op.actions().next().ok_or("missing action")?;
         if op.cancelled() || !matches!(status, Status::Queued | Status::Absent) {
             let report = match status {
-                Status::Reported(a) if !op.cancelled() => Some(a.clone()),
+                Status::Reported(a) if !op.cancelled() => {
+                    let delivery: Delivery =
+                        serde_json::from_slice(&self.store.read(a)?).map_err(|e| e.to_string())?;
+                    Some(delivery.report(ticket.ok_or("missing launch attempt")?)?)
+                }
                 _ => None,
             };
             return Ok(Run {
@@ -133,7 +163,7 @@ impl Execution<'_> {
         input: &Artifact,
         taken: &Taken,
         safe: &mut bool,
-    ) -> Result<(Work, Option<Artifact>), String> {
+    ) -> Result<(Work, Option<String>), String> {
         let slot = &taken.slots[0];
         if job.commit != taken.commit || job.materials.is_empty() {
             return Err("missing materials or unpinned checkout".into());
@@ -177,16 +207,19 @@ impl Execution<'_> {
             }
             session.observe(&key, event)
         })?;
+        let delivery = Delivery {
+            attempt: ticket.clone(),
+            events: session.events().to_vec(),
+        };
+        let source = self
+            .store
+            .put(&serde_json::to_vec(&delivery).map_err(|e| e.to_string())?)?;
         let (observation, report) = match session.response() {
             Some(WorkerResponse::Report(text)) => {
-                let a = self.store.put(text.as_bytes())?;
                 *safe = true;
-                (Observation::Report(a.clone()), Some(a))
+                (Observation::Report(source), Some(text.clone()))
             }
             Some(response) => {
-                let source = self
-                    .store
-                    .put(&serde_json::to_vec(response).map_err(|e| e.to_string())?)?;
                 let (text, alternatives) = match response {
                     WorkerResponse::Question {
                         question,
@@ -211,14 +244,11 @@ impl Execution<'_> {
                 )
             }
             None => {
-                let details = self
-                    .store
-                    .put(format!("{:?}", session.events()).as_bytes())?;
                 let fact = if matches!(session.events(), [Fact::NotStarted(_)]) {
                     *safe = true;
-                    Observation::NotStarted(details)
+                    Observation::NotStarted(source)
                 } else {
-                    Observation::Failure(details)
+                    Observation::Failure(source)
                 };
                 (fact, None)
             }

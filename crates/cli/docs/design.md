@@ -132,3 +132,31 @@ would detect, which no goal ranks.
 **Relies on:**
 
 - `principle@a-refusal-by-arguments-writes-nothing`
+
+### Return the same view to a resuming reader `##grounding-pages`
+
+The first CLI implementation adds discovery and a search with one
+selection per Work. Require explicit Work identity after creation,
+including when a checkout has only one candidate. Follow
+`design@orchestration@grounding-recovery` to resume the corresponding
+operations without duplicating launches. Make orientation and
+inspection read-only under `design@work@work-discovery`. Keep the same
+content-addressed overview for ground, resume and inspect. Adding even
+a completion message to just one command changed its digest and prevented
+a reader from retrieving its second page through inspect. Send transient
+pool warnings separately.
+
+Keep project additions with the original request. Assemble the main
+session's instructions from that saved text and current questions and
+changes. A later project edit must neither change a prior answer
+silently nor prevent inspecting a historical source. For new launches,
+recompute the configured selection before continuation and again before
+publication. Withdraw partition coverage if the required material can
+no longer be reconstructed. This records a failure to establish coverage
+even if a read failure was transient. Preserve prior reports and the
+diagnostic for judgement.
+
+**Relies on:**
+
+- `design@work@work-discovery`
+- `design@orchestration@grounding-recovery`

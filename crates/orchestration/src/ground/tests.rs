@@ -224,11 +224,13 @@ fn account_for_each_graded_identity() {
 
 /// Only an explicit absence permits a second launch. A clean question
 /// preserves its source. Uncertain termination keeps the lease.
-/// Mutation probe removes the release guard after a timeout.
+/// Replay keeps all provider observations, even those optional for delivery.
+/// Mutation probes remove the release guard after a timeout and drop
+/// usage observations from the saved delivery.
 #[test]
 fn recover_invocations() {
     use crate::{Assignment, Execution};
-    use knowledge_architect_agents::{Event as Fact, Scripted, WorkerResponse};
+    use knowledge_architect_agents::{Event as Fact, Scripted, Usage, WorkerResponse};
     use std::sync::atomic::AtomicBool;
 
     let (dir, store, work) = repository();
@@ -254,19 +256,28 @@ fn recover_invocations() {
     let absent = invoke(&work, &id, vec![Fact::NotStarted("missing".into())]);
     assert!(absent.report.is_none());
     let start = Fact::Started("pid=42".into());
-    let done = invoke(
-        &absent.work,
-        &id,
-        vec![
-            start.clone(),
-            Fact::Reply(WorkerResponse::Report("complete".into())),
-            Fact::Exited(Some(0)),
-        ],
-    );
+    let events = vec![
+        start.clone(),
+        Fact::Session("session-123".into()),
+        Fact::Usage(Usage {
+            read: Some(19),
+            written: Some(5),
+        }),
+        Fact::Reply(WorkerResponse::Report("complete".into())),
+        Fact::Exited(Some(0)),
+    ];
+    let done = invoke(&absent.work, &id, events.clone());
+    assert_eq!(done.report.as_deref(), Some("complete"));
+    let (_, ticket, status) = done.work.operations()[0].actions().next().unwrap();
+    let Status::Reported(source) = status else {
+        panic!("missing report")
+    };
+    let saved: serde_json::Value = serde_json::from_slice(&store.read(source).unwrap()).unwrap();
     assert_eq!(
-        store.read(done.report.as_ref().unwrap()).unwrap(),
-        b"complete"
+        saved["attempt"],
+        serde_json::to_value(ticket.unwrap()).unwrap()
     );
+    assert_eq!(saved["events"], serde_json::to_value(&events).unwrap());
     let replay = invoke(&work, &id, vec![]);
     assert_eq!(replay.work, done.work);
     assert_eq!(replay.report, done.report);
@@ -371,7 +382,7 @@ fn resume_with_repair() {
         calls: 0,
     };
     let rules = std::fs::read(&workers.gitignore).unwrap();
-    let work = Selection::begin(&store, &work, "args".into(), state()).unwrap();
+    let work = Selection::begin(&store, &work, "args".into(), &state()).unwrap();
     let pending = activity
         .advance(
             &mut Execution {
@@ -383,6 +394,7 @@ fn resume_with_repair() {
             work,
             &state(),
             None,
+            || Ok(state()),
         )
         .unwrap();
     assert_eq!(workers.calls, 1);
@@ -419,6 +431,7 @@ fn resume_with_repair() {
             current,
             proposal,
             None,
+            || Ok(state()),
         )
     };
     let mut changed = prepared();
@@ -445,4 +458,24 @@ fn resume_with_repair() {
         .iter()
         .all(|e| e.invalidated_by.is_some()));
     assert_eq!(workers.calls, 4);
+}
+
+/// Supply each resolved work path once, as counted by the partitioner.
+/// Conflicting reads of one file cannot form a stable proposal.
+/// Mutation probe retains repeated copies of the original evidence.
+#[test]
+fn work_budget_and_delivery_agree() {
+    let mut p = prepared();
+    p.work.push(p.work[0].clone());
+    assert_eq!(
+        SearchState::freeze("head".into(), p)
+            .unwrap()
+            .frozen
+            .evidence
+            .len(),
+        1
+    );
+    let mut p = prepared();
+    p.work.push(("draft".into(), "different".into()));
+    assert!(SearchState::freeze("head".into(), p).is_err());
 }

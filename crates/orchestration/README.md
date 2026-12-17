@@ -37,3 +37,9 @@ process identity before releasing any slot.
 rebuild it on continuation and use the recorded ruling for revisions.
 `path@orchestration@src/inspect.rs` returns bounded-delivery documents
 from `candidates` and `inspect`. Inspect the overview for source digests.
+
+Each launch stores its attempt and ordered worker events as JSON when the
+backend returns normally. Read the report, question or failure source for
+the process identity, session, cache observations, reply and exit status
+where available. Replay checks the attempt and delivery again before
+returning report text for verification, per `design@agents@worker-response`.

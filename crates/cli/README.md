@@ -425,6 +425,42 @@ cargo klarch changelog knowledge-architect --from 0.10.0
 
 The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
+## `orient`, `ground`, `inspect` and `resume`
+
+The first executable activity uses Claude Code workers. Run it from
+a Git checkout with a commit, the worktree pool's ignore rules and
+`/.knowledge-architect/state/` ignored in the principal checkout.
+Use `orient` to find previous Work without initializing storage.
+Each new `ground` starts a separate search and may incur provider usage.
+Supply only evidence appropriate to share with workers. Preserve the
+work files until verification. Run commands directly and check both
+page markers.
+
+```sh
+klarch orient
+klarch ground --purpose design --work discussion.txt --planned src/lib.rs
+klarch inspect WORK
+klarch inspect WORK --source DIGEST
+klarch resume WORK --question QUESTION --respondent SESSION --decision "Retain the seed because the proposal changes it"
+klarch inspect WORK --subject whole-work
+```
+
+Use the Work id and question id from the overview. Read the source
+of a pending question before answering. A selection ruling can include
+`--add-seed`, `--drop-seed` for explicit seeds and `--pull-in` for an
+entry alone. Repeat a lost answer exactly or continue with `resume WORK`.
+An unresolved launch requires investigation before a new search.
+Do not release a slot until the worker and any descendants are accounted
+for. Route irreversible decisions to the owner.
+
+For a page marked `CONTINUE`, take the digest after `BEGIN` and the
+position after `CONTINUE`. Use `--cursor DIGEST:UNIT@BYTE` with the same
+`inspect` view or `orient`. Continue ground and resume through `inspect WORK`.
+Restart at the first page if the revision changed. Coverage refers to
+saved inputs. Check the original reports and closing sections before
+drawing conclusions. The overview keeps links to those sources and
+open obligations even when a subject view omits a verdict.
+
 ## `worklist`
 
 The work list of a record search, for the record searcher the workflow installs, over the

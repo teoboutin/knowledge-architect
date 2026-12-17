@@ -65,11 +65,11 @@ impl Selection {
         store: &Store,
         work: &Work,
         parameters: String,
-        state: SearchState,
+        state: &SearchState,
     ) -> Result<Work, String> {
         let input = store.put(&encode(&Self {
             parameters,
-            snapshot: state.frozen,
+            snapshot: state.frozen.clone(),
         })?)?;
         let id = identity(store, work, REVIEW)?;
         store.reserve(
@@ -103,6 +103,26 @@ impl Selection {
 }
 
 fn invalidate<T>(store: &Store, work: &Work, state: &SearchState) -> Result<T, String> {
+    supersede(store, work, "grounding inputs changed", &state.bytes()?)?;
+    Err("grounding inputs changed. Inspect prior evidence and start a new selection".into())
+}
+
+/// Withdraw coverage when required inputs cannot be reconstructed.
+/// Keep the diagnostics as evidence without claiming why the read failed.
+///
+/// # Errors
+///
+/// The change could not be persisted.
+pub fn unavailable(store: &Store, work: &Work, error: &str) -> Result<(), String> {
+    supersede(
+        store,
+        work,
+        "could not reestablish grounding inputs",
+        error.as_bytes(),
+    )
+}
+
+fn supersede(store: &Store, work: &Work, reason: &str, bytes: &[u8]) -> Result<(), String> {
     if let Some((action, _, _)) = operation(work, PARTS).and_then(|op| op.actions().next()) {
         if !work
             .records()
@@ -112,13 +132,13 @@ fn invalidate<T>(store: &Store, work: &Work, state: &SearchState) -> Result<T, S
                 work,
                 Record::Change {
                     input: action.input.clone(),
-                    reason: "grounding inputs changed".into(),
-                    source: store.put(&state.bytes()?)?,
+                    reason: reason.into(),
+                    source: store.put(bytes)?,
                 },
             )?;
         }
     }
-    Err("grounding inputs changed. Inspect prior evidence and start a new selection".into())
+    Ok(())
 }
 
 fn identity(store: &Store, work: &Work, scope: &str) -> Result<OperationId, String> {
@@ -162,6 +182,7 @@ impl Grounding<'_> {
         work: Work,
         original: &SearchState,
         revised: Option<&SearchState>,
+        before_publish: impl FnOnce() -> Result<SearchState, String>,
     ) -> Result<Progress, String> {
         let store = execution.store;
         let selection = Selection::load(store, &work)?;
@@ -205,6 +226,16 @@ impl Grounding<'_> {
             if !self.collect(execution, &mut progress, state, Some((index, &decision)))? {
                 return Ok(progress);
             }
+        }
+        let latest = match before_publish() {
+            Ok(s) => s,
+            Err(error) => {
+                unavailable(store, &progress.work, &error)?;
+                return Err(error);
+            }
+        };
+        if state.bytes()? != latest.bytes()? {
+            return invalidate(store, &progress.work, &latest);
         }
         let (work, complete) = state.publish(store, &progress.work, &id)?;
         progress.work = work;
@@ -278,8 +309,25 @@ impl Grounding<'_> {
             let result = execution.run(&progress.work, child, launch.clone(), &job)?;
             progress.work = result.work;
             progress.warnings.extend(result.warnings);
-            let Some(report) = result.report else {
+            let Some(raw) = result.report else {
                 let op = operation(&progress.work, &launch).ok_or("missing worker")?;
+                if let Some((_, _, status)) = op.actions().next() {
+                    match status {
+                        Status::Failed(_) | Status::Uncertain | Status::Running(_) => {
+                            return Err(format!(
+                                "{launch} has an unresolved launch. Inspect the worker identity, \
+                                 evidence and pool before any replacement search. \
+                                 Resume cannot repeat this launch."
+                            ));
+                        }
+                        Status::Absent => {
+                            return Err(format!(
+                                "{launch} did not start. Inspect diagnostics, correct the cause and resume."
+                            ));
+                        }
+                        _ => (),
+                    }
+                }
                 let Some(a) = answer(op, 0) else {
                     return Ok(false);
                 };
@@ -294,7 +342,7 @@ impl Grounding<'_> {
                 materials.push(("main session answer".into(), a.decision.clone()));
                 continue;
             };
-            let raw = text(store, &report)?;
+            let report = store.put(raw.as_bytes())?;
             let checked = if partition.is_some() {
                 state.check(name, &raw).map(|_| ())
             } else {
@@ -318,6 +366,9 @@ impl Grounding<'_> {
                     materials.push(("rejected report".into(), raw));
                     let diagnostics = errors.join("\n");
                     materials.push(("verification diagnostics".into(), diagnostics.clone()));
+                    if rejected >= 3 {
+                        return Err(format!("third rejected report for {name}. Search stopped. Inspect the reports before starting a new search. {diagnostics}"));
+                    }
                     if rejected == 1 {
                         continue;
                     }

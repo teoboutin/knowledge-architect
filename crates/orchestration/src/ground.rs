@@ -77,7 +77,7 @@ impl SearchReport {
     }
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Frozen {
     version: u32,
@@ -138,6 +138,16 @@ impl SearchState {
         if !files.is_empty() {
             return Err("unexpected worklist contents".into());
         }
+        let mut evidence = Vec::<(PathBuf, String)>::new();
+        for (path, text) in prepared.work {
+            if let Some((_, prior)) = evidence.iter().find(|(seen, _)| seen == &path) {
+                if *prior != text {
+                    return Err(format!("work changed while reading {}", path.display()));
+                }
+            } else {
+                evidence.push((path, text));
+            }
+        }
         Self::validate(Frozen {
             version: 1,
             revision,
@@ -145,7 +155,7 @@ impl SearchState {
             work,
             shown,
             titles: prepared.titles,
-            evidence: prepared.work,
+            evidence,
             partitions,
             summary: prepared.summary,
         })
@@ -368,4 +378,4 @@ fn verification(
 mod drive;
 #[cfg(test)]
 pub(crate) mod tests;
-pub use drive::{Grounding, Progress, Selection};
+pub use drive::{unavailable, Grounding, Progress, Selection};
