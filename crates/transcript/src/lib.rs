@@ -1,5 +1,7 @@
 //! Local Claude Code and Codex history for `klarch transcript`.
 //! The query entry point takes typed arguments.
+//! [`review_evidence`] captures selected messages and actions without
+//! printing. Keep tool evidence in scratch and inspect gaps before reliance.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
@@ -52,8 +54,8 @@ mod reader;
 mod redact;
 
 pub use command::{
-    check_pattern, check_since, transcript, ListOptions, SearchOptions, ShowFrom, ShowOptions,
-    ShowTo, TranscriptVerb, ROLES,
+    check_pattern, check_since, review_evidence, transcript, ListOptions, ReviewEvidence,
+    ReviewSource, SearchOptions, ShowFrom, ShowOptions, ShowTo, TranscriptVerb, ROLES,
 };
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at

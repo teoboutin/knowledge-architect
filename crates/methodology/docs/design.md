@@ -82,3 +82,23 @@ would make the workflow depend on absent configuration, contrary to
 `goal@agents-get-a-complete-workflow`. Do not provide a replacement
 operation. Where a capability cannot run, preserve the unresolved
 obligation and expose the reason.
+
+### Derive review assignments from observations `##review-axes`
+
+Retain the applicability table of `skill@knowledge-architect-review@review-axes`
+and checkpoint responsibilities as executable selections. Require the main
+session to explain the observed facts, omissions and boundary coverage.
+A path can establish that a Rust file changed. It cannot establish that
+a decision was made and lost. Always include an independent consistency
+reader, and add project responsibilities without dropping built-in ones.
+
+Separate transcript assembly from review of the resulting plan. At
+integration examine the transcript again after the other outcomes.
+The former catches missing instructions before they bias other readers.
+The latter checks what became of findings and owner decisions per
+`design@agent-skills@transcript-review-last-before-merge`.
+A closing reviewer cannot substitute for a missing initial pass.
+
+**Relies on:**
+
+- `design@agent-skills@transcript-review-last-before-merge`
