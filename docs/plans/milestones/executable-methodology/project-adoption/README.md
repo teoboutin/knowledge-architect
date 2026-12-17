@@ -101,3 +101,8 @@ In a disposable Git root with only AGENTS.md as project instructions, Claude Cod
 The Claude run had tools disabled and the Codex run used read-only mode without user
 configuration. This exercises root discovery in those configurations. It says nothing
 about quality of work or the effect of competing local instructions.
+
+Repeating the trial with the actual template from
+`path@methodology@src/introduction.txt` and the marker in the following project
+prose gave the same two exact replies. The shared comparison is
+`design@methodology@root-introduction`.
