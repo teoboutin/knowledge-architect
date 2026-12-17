@@ -45,3 +45,10 @@ Bind the original assignment list, work description and shown entries
 to one revision. Use `check` for repair and `verify` for a whole set of
 identified reports. Use the resulting rows to account for demands.
 A subject file can omit a verdict that names no subject.
+
+Use `SearchRequest::prepare` for the preceding selection. `SearchRequest`
+and `PreparedSearch` in `path@query@src/worklist.rs` are re-exported by
+the crate root. Supply a configured manifest and validated subject ids.
+Retain the returned work text, title listing and partition files together.
+The library writes nothing on this route. Callers must still check that
+the inputs remain current before relying on an earlier review.

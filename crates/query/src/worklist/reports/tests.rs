@@ -105,3 +105,67 @@ fn refuse_assignment_damage() {
     )
     .is_err());
 }
+
+/// The same indexed record supplies the title listing and the exact assigned
+/// selection. Retain the original evidence even if the caller changes its file.
+/// Mutation caught by omitting the contents of the work from the prepared result.
+#[test]
+fn preparation_keeps_original_sources() {
+    use crate::worklist::{write::assemble, SearchRequest};
+    use crate::{Manifest, Model};
+    use std::path::Path;
+    let dir = tempfile::TempDir::with_prefix("klarch-prepare-").unwrap();
+    let root = dir.path();
+    let manifest=Manifest::parse(root,"[project]\nchecker-version='fixture'\nname='a-project'\ncomponents=[]\n[agents]\nharness=[]\n[walk]\nskip-dirs=[]\nskip-files=[]\n").unwrap();
+    let model=Model::from_documents(vec![
+        ("docs/design.md".into(),"# Design\n\n## First\n\n### One head `##h-one`\n\nOne.\n\n### Other head `##h-two`\n\nTwo.\n".into()),
+        ("docs/goals.md".into(),"# Goals\n\n## A goal `##a-goal`\n\nThe goal.\n".into()),
+    ]);
+    let file = root.join("original.txt");
+    fs::write(&file, "discussion evidence").unwrap();
+    let prepared = assemble(
+        &manifest,
+        root,
+        &model,
+        &SearchRequest {
+            bound: 40000,
+            seeds: &["design@a-project@h-one".into()],
+            pull_ins: &[],
+            planned: &[],
+            components: &[],
+            work: std::slice::from_ref(&file),
+            subjects: &[],
+            since: None,
+            seeds_from: None,
+        },
+    )
+    .unwrap();
+    fs::write(file, "changed").unwrap();
+    assert_eq!(prepared.work[0].1, "discussion evidence");
+    assert!(prepared.titles.contains("Other head"));
+    let control = |name: &str| {
+        prepared
+            .files
+            .iter()
+            .find(|(p, _)| p == Path::new(name))
+            .unwrap()
+            .1
+            .as_str()
+    };
+    let snapshot = SearchSnapshot::parse(
+        control(AGENTS_FILE),
+        control(WORK_FILE),
+        control(SHOWN_FILE),
+    )
+    .unwrap();
+    let assigned = snapshot
+        .assignments()
+        .iter()
+        .map(|(_, r)| r.as_str())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        assigned,
+        BTreeSet::from(["design@a-project@h-one", "goal@a-goal"])
+    );
+    assert_eq!(fs::read_dir(root).unwrap().count(), 1);
+}

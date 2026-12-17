@@ -75,3 +75,14 @@ projection. The two-partition fixture compares every file against direct
 verification and exercises that case. The legacy output format stays
 unchanged. A row is evidence for judging a demand. The orchestration
 step still owes that judgement and its persistence across summary loss.
+
+### Selection investigation
+
+Can the worklist command write its control files inside ignored Work
+state? The output guard in `path@query@src/worklist/inputs.rs` refuses
+any directory inside the project. Preserve that command's guard.
+`SearchRequest::prepare` shares selection and rendering with the writer
+and returns the materials without filesystem writes. The title listing
+and the proposed assignments share an indexed record. Retain the text
+used to count the work's words so a later read cannot replace the
+original discussion. Recheck the revision before dispatch after a ruling.
