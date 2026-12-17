@@ -6,7 +6,8 @@
 
 A transport can remove the middle of a response. Give each unit its
 ordinal, total count, byte interval and original length. Mark both ends
-with the document digest, starting location and continuation or completion.
+with the document digest, expected span, unit count, summary and payload byte counts, and
+continuation or completion.
 Distinguish a final part from a complete answer. A reader can spot gaps
 and request the original range. Compare the whole page when received bytes
 are available. Neither boundary markers nor a successful send prove receipt.
@@ -14,7 +15,8 @@ are available. Neither boundary markers nor a successful send prove receipt.
 Bind a cursor to the full artifact, including the input revision. A position
 alone could silently combine two answers after a change. Prefer complete
 units, splitting an oversized one at UTF-8 boundaries. Reject a budget
-that cannot advance. The caller must expose the full artifact for recovery.
+that cannot advance. Give the same cursor and a retry budget for one
+character because larger offsets can grow the envelope. The caller must expose the full artifact for recovery.
 
 ### Bound both text and token estimates `##delivery-budget`
 

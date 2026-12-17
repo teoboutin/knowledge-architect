@@ -68,6 +68,27 @@ pub struct Delivery {
 }
 
 impl Delivery {
+    /// Detect missing bytes using only the two markers and the received
+    /// payload. Equal-length substitutions require the original page.
+    pub fn intact(received: &str) -> bool {
+        let Some((header, rest)) = received.split_once('\n') else {
+            return false;
+        };
+        let Some(marker) = header.strip_prefix("BEGIN ") else {
+            return false;
+        };
+        let Some((body, footer)) = rest.rsplit_once('\n') else {
+            return false;
+        };
+        if footer.strip_prefix("END ") != Some(marker) {
+            return false;
+        }
+        marker
+            .rsplit_once(" payload=")
+            .and_then(|(_, n)| n.parse::<usize>().ok())
+            == Some(body.len())
+    }
+
     /// Compare a returned page byte for byte, including its middle. This
     /// check needs the received bytes and cannot attest to comprehension.
     pub fn matches(&self, received: &str) -> bool {
@@ -152,11 +173,19 @@ impl Document {
                     unit.len(),
                     &unit[offset..end]
                 );
+                let payload = format!("{}\n{body}{part}", self.summary);
                 let marker = format!(
-                    "{} {}@{} {status}",
-                    start.artifact, start.unit, start.offset
+                    "{} {}@{}..{}@{} of {} {status} summary={} payload={}",
+                    start.artifact,
+                    start.unit,
+                    start.offset,
+                    index + 1,
+                    end,
+                    self.units.len(),
+                    self.summary.len(),
+                    payload.len()
                 );
-                let text = format!("BEGIN {marker}\n{}\n{body}{part}END {marker}", self.summary);
+                let text = format!("BEGIN {marker}\n{payload}\nEND {marker}");
                 let page = Delivery {
                     start: start.clone(),
                     estimated_tokens: estimate(&text),
@@ -202,6 +231,11 @@ impl Document {
                 } else {
                     high = end - 1;
                 }
+            }
+            if best.is_none() {
+                let first = unit[offset..].chars().next().ok_or("empty range")?;
+                let (_, minimum) = render(offset + first.len_utf8());
+                return Err(format!("retry {} {}@{} with at least {} bytes and {} estimated tokens for one character",start.artifact,start.unit,start.offset,minimum.text.len(),minimum.estimated_tokens));
             }
             break;
         }
