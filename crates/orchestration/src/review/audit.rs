@@ -480,5 +480,38 @@ pub fn application(
     Ok(jobs)
 }
 
+/// Shipped audit standards and worker briefs. Run the planners with a
+/// single placeholder so no live corpus or earlier reports enter the text.
+/// The common standard accompanies every worker brief of its axis.
+///
+/// # Errors
+///
+/// A planner rejects the inventory example.
+pub fn audit_briefs() -> Result<String, String> {
+    let subjects = ["<subject>".to_string()];
+    let mut text = vec![
+        "Examples use one subject. The counts and groups vary by inventory.".to_string(),
+        super::report::CONTRACT.into(),
+    ];
+    for axis in [
+        AuditAxis::Tripwire,
+        AuditAxis::DesignRecord,
+        AuditAxis::AgenticWorkflow,
+    ] {
+        text.push(format!("## {axis:?}\n{}", axis.standard()));
+        let mut jobs = plan(axis, &subjects, &BTreeMap::new())?;
+        if axis != AuditAxis::AgenticWorkflow {
+            jobs.extend(application(axis, &subjects, &[])?);
+        }
+        let mut seen = BTreeSet::new();
+        for job in jobs {
+            if seen.insert(job.brief.clone()) {
+                text.push(format!("{}\n{}", job.id, job.brief));
+            }
+        }
+    }
+    Ok(text.join("\n\n"))
+}
+
 #[cfg(test)]
 mod tests;

@@ -22,7 +22,8 @@ pub use delivery::{Cursor, Delivery, DeliveryBudget, Document};
 mod guidance;
 mod project;
 pub use guidance::{
-    Activity, Condition, Guidance, GuidanceRequest, Purpose, Reason, Role, Selection,
+    audit_guidance, Activity, Condition, Guidance, GuidanceRequest, Purpose, Reason, Role,
+    Selection,
 };
 pub use project::Project;
 

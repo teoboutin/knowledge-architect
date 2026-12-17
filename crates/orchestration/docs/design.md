@@ -248,6 +248,11 @@ can move independently without changing the patch at all. Give the
 reader deriving cases from an external standard its own original files.
 Including all grounding would disclose the proposed solution.
 
+Local instructions may contain machine details. Accept a deliberate
+before and after pair for the agent-text reader alone. Bind both by
+digest and separate their scratch files from transcript evidence even
+when both are present. A checkout alone cannot show an untracked change.
+
 Freeze the prior dispositions for a transcript step at its first
 reservation. Otherwise resolving a gap's accompanying finding changes
 the inputs of the very attempt that raised it. Preserve newer rulings

@@ -1,4 +1,4 @@
-//! Freeze explicit inputs. Only the transcript readers receive the scratch excerpts.
+//! Freeze explicit inputs. Restrict review attachments to the intended readers.
 use super::*;
 use engine::review::{audit::AuditAxis, snapshot, Pass, ReviewScope, Subject};
 use knowledge_architect_methodology::review::Basis;
@@ -45,6 +45,7 @@ struct Review {
     specifications: Vec<PathBuf>,
     #[serde(default)]
     sessions: Vec<ReviewSource>,
+    local_instructions: Option<[PathBuf; 2]>,
 }
 
 #[derive(Deserialize)]
@@ -119,6 +120,42 @@ fn attachments(base: &Path, paths: &[PathBuf]) -> Result<Vec<(String, String)>, 
         .iter()
         .map(|p| Ok((p.display().to_string(), read(&base.join(p))?)))
         .collect()
+}
+
+// A clean consumer generally has no methodology source tree. Freeze the
+// instructions from the running executable like the scratch-only local
+// material. Recapture on resume so a changed bundle invalidates the scope.
+fn workflow_materials(
+    root: &Path,
+    inventory: &mut Vec<(String, String)>,
+    exclusions: &BTreeMap<String, String>,
+    scratch: &mut Vec<(String, String)>,
+) -> Result<(), String> {
+    use knowledge_architect_methodology::{audit_guidance, review};
+    let mut bundled = audit_guidance()?;
+    bundled.push(("bundle:review-briefs".into(), review::audit_briefs()?));
+    bundled.push((
+        "bundle:audit-briefs".into(),
+        engine::review::audit::audit_briefs()?,
+    ));
+    for (id, text) in bundled {
+        inventory.push((id.clone(), "pinned executable, scratch material".into()));
+        if !exclusions.contains_key(&id) {
+            scratch.push((id, text));
+        }
+    }
+    const SOURCE: &str = ".knowledge-architect/methodology.toml";
+    if let Some((id, location)) = inventory.iter_mut().find(|(id, _)| id == SOURCE) {
+        if !exclusions.contains_key(id) {
+            let source = additions(root)?.ok_or("missing project additions")?;
+            let text = Project::parse(&source)?.audit_additions();
+            if !text.is_empty() {
+                location.push_str(" and expanded additions in scratch");
+                scratch.push((id.clone(), text));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn digests(scratch: &[(String, String)]) -> Vec<(String, Artifact)> {
@@ -203,6 +240,7 @@ impl Request {
                             scratch.push((LOCAL.into(), read(&path)?));
                         }
                     }
+                    workflow_materials(root, &mut entries, &exclusions, &mut scratch)?;
                     entries
                 } else {
                     if include_local || !corpus.is_empty() {
@@ -240,6 +278,7 @@ impl Request {
                 grounding,
                 specifications,
                 mut sessions,
+                local_instructions,
             } = serde_json::from_str(&data).map_err(|e| e.to_string())?;
             let snapshot = snapshot::capture(root, Some(&baseline))?;
             for (s, end) in sessions.iter_mut().zip(&self.ends) {
@@ -257,6 +296,15 @@ impl Request {
             }
             self.ends = ends;
             let sessions = digests(&scratch);
+            if let Some(paths) = local_instructions {
+                for (label, path) in ["before", "after"].into_iter().zip(paths) {
+                    scratch.push((
+                        format!("local instructions {label}"),
+                        read(&base.join(path))?,
+                    ));
+                }
+            }
+            let local_instructions = digests(&scratch[sessions.len()..]);
             ReviewScope {
                 task,
                 standards,
@@ -266,6 +314,7 @@ impl Request {
                     grounding: attachments(base, &grounding)?,
                     specifications: attachments(base, &specifications)?,
                     sessions,
+                    local_instructions,
                 },
             }
         };

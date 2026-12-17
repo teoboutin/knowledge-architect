@@ -26,6 +26,9 @@ pub enum Subject {
         specifications: Vec<(String, String)>,
         /// Session labels and digests of the scratch-only excerpts.
         sessions: Vec<(String, Artifact)>,
+        /// Optional before and after copies sent only to the instruction reviewer.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        local_instructions: Vec<(String, Artifact)>,
     },
     /// Compare a committed repair with earlier audit evidence.
     Application {
@@ -46,7 +49,8 @@ pub enum Subject {
         inventory: Vec<(String, String)>,
         /// Justified exclusions.
         exclusions: BTreeMap<String, String>,
-        /// Scratch-only local instructions selected for a workflow audit.
+        /// Digests of scratch materials selected for a workflow audit,
+        /// including the shipped corpus and any local instructions.
         #[serde(default)]
         local: Vec<(String, Artifact)>,
         /// Earlier pass evidence and kept rulings.
@@ -110,6 +114,7 @@ impl ReviewScope {
                     grounding,
                     specifications,
                     sessions,
+                    local_instructions,
                 },
                 Some(_),
             ) => {
@@ -125,6 +130,15 @@ impl ReviewScope {
                 {
                     return Err(
                         "supply the external standard in specifications, separate from discussion"
+                            .into(),
+                    );
+                }
+                if !local_instructions.is_empty()
+                    && (local_instructions.len() != 2
+                        || !axes.iter().any(|a| a.name == "agent-text"))
+                {
+                    return Err(
+                        "local_instructions requires agent-text and both before and after copies"
                             .into(),
                     );
                 }
