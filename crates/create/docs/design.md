@@ -192,14 +192,15 @@ model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
 reads, in the ignored pool, Work state or machine file at the project root, is refused by `new-component`
-and `init --component` alike. Even before `init` writes the ignore rule, it knows that the
+and `init --component` alike. Compare these reserved paths without regard
+to ASCII case so a new Component cannot alias storage on another platform.
+Only a current declaration can authorize scaffolding. Even before `init` writes the ignore rule, it knows that the
 walk would miss those files. The command writes the Component's required
 documents and the home of every register it carries, through the code `init` uses, and ends as
 `init` ends. A register declared `opt-in` is not guessed: the user names the Component in its
 `components`, and the check reports the home. It writes no goals home, since the root alone
 carries the register `goal`, per `design@model@goal-register-carried-by-the-root-alone`. What a Component owes
-beyond its files, its purpose and the record a split moves into it, is no command's to write:
-`skill@knowledge-architect-component-creation` states it.
+beyond its files, its purpose and the record a split moves into it, belongs to the main session following Component guidance.
 
 **Relies on:**
 

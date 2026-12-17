@@ -93,6 +93,25 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
             slashed(path)
         ));
     }
+    // A generation declaration cannot confer ownership of the project's
+    // entry, configuration or private data. Check both destinations here.
+    let folded = path.as_os_str().to_ascii_lowercase();
+    let lower = Path::new(&folded);
+    if lower.iter().any(|part| part == ".git")
+        || [
+            "agents.md",
+            ".gitignore",
+            "knowledge-architect.toml",
+            ".knowledge-architect/local.md",
+            ".knowledge-architect/methodology.toml",
+            ".knowledge-architect/state",
+            ".knowledge-architect/worktrees",
+        ]
+        .iter()
+        .any(|protected| lower.starts_with(protected))
+    {
+        return Err(format!("{}: reserved project path. Inspect the generator declaration before retrying. Nothing was written.", slashed(path)));
+    }
     // Compared component by component, so a listed path matches the same path spelled with the
     // system's other separator on Windows.
     let expected = listed
@@ -115,20 +134,45 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     ))
 }
 
-/// Refuse a path one component of which is a symbolic link, from the root down, before anything is
-/// written: a write would follow it, possibly into another project.
+/// Check every destination before the first write. The checkout must remain
+/// exclusive throughout. A hard-linked output would truncate its other names.
 fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
-    let mut at = PathBuf::new();
+    let mut at = root.to_path_buf();
     for component in rel.components() {
         at.push(component);
-        let link =
-            std::fs::symlink_metadata(root.join(&at)).is_ok_and(|m| m.file_type().is_symlink());
-        if link {
+        let meta = match at.symlink_metadata() {
+            Ok(meta) => meta,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+            Err(e) => return Err(format!("cannot inspect {}: {e}", at.display())),
+        };
+        #[cfg(windows)]
+        let redirected = std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0;
+        #[cfg(not(windows))]
+        let redirected = meta.is_symlink();
+        if redirected {
             return Err(format!(
-                "{} is a symbolic link: a fix writes only inside the project, so it refuses \
-                     to follow one",
-                slashed(&at)
+                "{} is a symbolic link or redirect. Inspect the destination before retrying.",
+                at.display()
             ));
+        }
+        if at == root.join(rel) {
+            if !meta.is_file() {
+                return Err(format!("expected a regular file at {}", at.display()));
+            }
+            #[cfg(unix)]
+            let links = std::os::unix::fs::MetadataExt::nlink(&meta);
+            #[cfg(windows)]
+            let links = std::fs::File::open(&at)
+                .and_then(winapi_util::file::information)
+                .map_err(|e| format!("cannot inspect {}: {e}", at.display()))?
+                .number_of_links();
+            #[cfg(any(unix, windows))]
+            if links != 1 {
+                return Err(format!(
+                    "{} has multiple names. Inspect the hard links before retrying.",
+                    at.display()
+                ));
+            }
         }
     }
     Ok(())

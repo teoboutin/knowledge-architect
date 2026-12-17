@@ -849,6 +849,9 @@ pub fn new_component(
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
+    if !manifest.shared_entry() {
+        return Err("a historical manifest cannot create a Component".into());
+    }
     let model = crate::model::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     crate::model::foundation::complete_working_tree(manifest, &model)?;
     let cwd =
@@ -1017,14 +1020,15 @@ fn under_target(rel: &str) -> bool {
 /// `.git` directory, in the ignored pool or in private storage.
 fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     let rel = project_relative(root, path)?;
-    if rel.split('/').any(|part| part == ".git") {
+    let lower = rel.to_ascii_lowercase();
+    if lower.split('/').any(|part| part == ".git") {
         return Err(format!(
             "`{rel}` lies in a git directory, which no walk reads"
         ));
     }
     // During init the rule that would hide the Component may still be unwritten.
     let pool = WORKTREES_RULE.line.trim_matches('/');
-    if Path::new(&rel).starts_with(pool) {
+    if Path::new(&lower).starts_with(pool) {
         return Err(format!(
             "the Component `{rel}` lies at or under `{pool}`, which the project ignores for its \
              worktrees. Choose another directory. Nothing was written."
@@ -1032,7 +1036,7 @@ fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     }
     if [STATE_RULE.line, LOCAL_DOCUMENT_RULE.line]
         .iter()
-        .any(|r| Path::new(&rel).starts_with(r.trim_matches('/')))
+        .any(|r| Path::new(&lower).starts_with(r.trim_matches('/')))
     {
         return Err(format!(
             "the Component `{rel}` lies in private project storage. Choose another directory."
@@ -1192,6 +1196,17 @@ fn lexical(path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Legacy declarations cannot authorize scaffolding. Mutation bypasses
+    /// the guard and reaches filesystem discovery instead of this refusal.
+    #[test]
+    fn legacy_manifest_is_read_only() {
+        let root = tempfile::TempDir::with_prefix("klarch-old-manifest-").unwrap();
+        let m = Manifest::parse_legacy(root.path(), &manifest_text("example", None, &[])).unwrap();
+        let error = new_component(&m, Path::new("service"), &[], &mut []).unwrap_err();
+        assert!(error.contains("historical manifest"), "{error}");
+        assert_eq!(root.path().read_dir().unwrap().count(), 0);
+    }
 
     /// The claims of the choice of the missing rules, where there is no repository to ask: each
     /// usual spelling of a rule, on a line of its own, covers it, and a rule no line covers is

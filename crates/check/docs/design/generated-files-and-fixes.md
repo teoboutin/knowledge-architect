@@ -216,6 +216,15 @@ an unlisted path or differing bytes before writing anything. An installed
 name cannot establish that the project made no edits. Explicit setup
 handles migration under `design@create@setup-ownership`.
 
+The same writer serves indexing and fixing. Reject generated writes to
+the manifest, root ignore rules, Git administration, the root introduction,
+project additions and private storage, including case aliases. A declaration
+of ownership could otherwise overwrite the very inputs that govern the run.
+For working writes inspect every ancestor for redirects and refuse outputs
+with multiple hard links. Truncating one name changes all the others.
+Require exclusive use through the write. Inspection cannot protect against
+a simultaneous replacement after the check.
+
 **Relies on:**
 
 - `principle@safe-fix-definition`
