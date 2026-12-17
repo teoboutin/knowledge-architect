@@ -27,6 +27,8 @@ use crate::extension::Extension;
 use crate::{FindError, Manifest};
 
 mod generated_files;
+mod ground;
+pub use ground::{GroundArgs, InspectArgs, OrientArgs, ResumeArgs};
 mod history;
 pub use history::{
     HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
@@ -72,6 +74,14 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
+    /// Discover saved Work without starting a worker.
+    Orient(OrientArgs),
+    /// Inspect evidence, obligations and pending questions.
+    Inspect(InspectArgs),
+    /// Start a search with independent Claude Code workers.
+    Ground(GroundArgs),
+    /// Resume a search with Claude Code, optionally answering a question.
+    Resume(ResumeArgs),
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
     /// One recorded entry, whole, or an issue up to its `## Supplement`, and every reference to it.
@@ -564,6 +574,12 @@ pub fn run(
     // does no work, per
     // `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
     match &command {
+        Command::Orient(a) => a.validate()?,
+        Command::Inspect(a) => a.validate()?,
+        Command::Ground(a) => {
+            a.validate()?;
+        }
+        Command::Resume(a) => a.validate()?,
         Command::Check(args) => drop(check_mode(args)?),
         Command::Worklist(args) => drop(worklist_mode(args)?),
         Command::Changelog(args) => drop(changelog_request(args)?),
@@ -587,6 +603,10 @@ pub fn run(
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
     match command {
+        Command::Orient(a) => a.run(manifest.root()),
+        Command::Inspect(a) => a.run(manifest.root()),
+        Command::Ground(a) => a.run(manifest, checker),
+        Command::Resume(a) => a.run(manifest, checker),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
         Command::Show(args) => {
@@ -988,6 +1008,23 @@ mod tests {
         };
         let err = run(Command::Init(args), &a_project(), &[], &mut []).expect_err("refused");
         assert!(err.contains("cli::init"), "{err}");
+    }
+
+    /// A caller bypassing clap cannot run extensions before a malformed
+    /// selection or ruling is refused. Mutation probe skips resume validation.
+    #[test]
+    fn grounding_refused_before_hooks() {
+        refused_by_run(Command::Inspect(InspectArgs {
+            id: "work".into(),
+            subject: Some("some-work".into()),
+            source: Some("digest".into()),
+            cursor: None,
+        }));
+        refused_by_run(Command::Resume(ResumeArgs {
+            id: "work".into(),
+            decision: Some("keep".into()),
+            ..Default::default()
+        }));
     }
 
     /// An extension that fails the test if any of its hooks runs, so a run that passes shows the

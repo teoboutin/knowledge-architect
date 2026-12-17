@@ -90,7 +90,22 @@ Keep the original materials available by digest within the selected Work.
 A changed selection invalidates derived evidence even if the caller
 later restores the old files.
 
+Keep the ceiling from
+`design@agent-skills@failing-report-goes-back-to-its-searcher`.
+Allow a second repair only after explicit direction. A third rejected
+report stops the search with the diagnostics. In a live run an independent
+worker found the missing bound in the earlier transition table. A worker
+also shortened two quotations, one by a colon. Returning the diagnostics
+to the assigned role allowed verification to proceed. Preserve all
+delivery events under `design@agents@worker-response`, including for a
+successful report, independently of the plain text accepted for checking.
+
+When a launch cannot be reconciled, surface a blockage with its identity
+and investigation path. No report can stand in for proof that an earlier
+launch had no effects. A replacement search requires a new request.
+
 **Relies on:**
 
 - `design@orchestration@search-input`
 - `design@orchestration@worker-invocation`
+- `design@agents@worker-response`

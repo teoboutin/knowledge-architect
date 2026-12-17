@@ -356,6 +356,8 @@ dependencies = [
  "knowledge-architect-transcript",
  "knowledge-architect-work",
  "knowledge-architect-worktree-pool",
+ "serde",
+ "serde_json",
  "tempfile",
  "toml",
 ]

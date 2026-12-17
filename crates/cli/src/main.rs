@@ -230,6 +230,28 @@ mod tests {
         assert!(Cli::try_parse_from(["klarch", "id", "an-id"]).is_ok());
     }
 
+    /// Contradictory selectors and incomplete rulings fail while parsing.
+    /// Mutation probe removes the conflict between source and subject.
+    #[test]
+    fn grounding_combinations() {
+        let parse = |args: &[&str]| Cli::try_parse_from([&["klarch"], args].concat());
+        assert!(parse(&["orient"]).is_ok());
+        assert!(parse(&[
+            "inspect",
+            "id",
+            "--source",
+            "digest",
+            "--subject",
+            "some-work"
+        ])
+        .is_err());
+        assert!(parse(&["inspect", "id", "--subject", "some-work"]).is_ok());
+        assert!(parse(&["resume", "id", "--question", "q", "--decision", "keep"]).is_err());
+        assert!(parse(&["resume", "id", "--add-seed", "new"]).is_err());
+        assert!(parse(&["ground", "--purpose", "design"]).is_err());
+        assert!(parse(&["ground", "--purpose", "design", "--work", "spec.md"]).is_ok());
+    }
+
     /// The claim: `worklist`'s combinations are refused while parsing, not only by `cli::run`'s
     /// conversion: both directories, neither, and a bound, a seed, a file of the work or a subject
     /// beside `--verify`, a commit of `--since` or a plan document of `--seeds-from` beside

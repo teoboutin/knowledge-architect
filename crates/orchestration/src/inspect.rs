@@ -126,6 +126,17 @@ pub fn inspect(
             v.source.digest()
         ));
     }
+    let grounding = work
+        .operations()
+        .iter()
+        .any(|op| op.scope() == "ground/selection/v1");
+    let status = if !projections.is_empty() {
+        "Partition checks complete for saved inputs. Read closing sections via the verification source and judge implications."
+    } else if grounding {
+        "Grounding incomplete. Inspect questions and launch evidence before resuming."
+    } else {
+        "Reports alone establish no verification."
+    };
     let mut reachable = BTreeSet::new();
     let mut history = Vec::new();
     let mut outstanding = 0;
@@ -140,10 +151,29 @@ pub fn inspect(
                 if op.cancelled() { " (cancelled)" } else { "" },
                 action.input.digest()
             );
-            if matches!(
-                status,
-                Status::Reported(_) | Status::Stopped | Status::Answered(_)
-            ) {
+            let continuation = matches!(status, Status::Answered(_))
+                && !work.operations().iter().any(|next| {
+                    if op.scope() == "ground/selection/v1"
+                        && crate::Selection::ruling(work).is_some()
+                    {
+                        return next.scope() == "ground/partitions/v1";
+                    }
+                    op.scope()
+                        .rsplit_once('/')
+                        .and_then(|(base, n)| {
+                            n.parse::<usize>()
+                                .ok()
+                                .and_then(|n| n.checked_add(1))
+                                .map(|n| format!("{base}/{n}"))
+                        })
+                        .is_some_and(|scope| scope == next.scope())
+                });
+            if !continuation
+                && matches!(
+                    status,
+                    Status::Reported(_) | Status::Stopped | Status::Answered(_)
+                )
+            {
                 history.push(unit);
             } else {
                 outstanding += 1;
@@ -213,7 +243,7 @@ pub fn inspect(
     Ok(Document {
         summary: format!(
             "{revision}. {open} open concerns, {pending} unanswered questions, \
-             {outstanding} outstanding actions. Reports alone establish no verification."
+             {outstanding} outstanding actions. {status}"
         ),
         revision,
         units,

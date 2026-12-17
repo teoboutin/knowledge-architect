@@ -107,7 +107,8 @@ impl WorkerResponse {
 }
 
 /// Optional counters reported by the provider. Missing observations remain unknown.
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct Usage {
     /// Input tokens read from cache.
     pub read: Option<u64>,
@@ -116,7 +117,8 @@ pub struct Usage {
 }
 
 /// Facts from one invocation. A session can retain a reply even after an error.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Event {
     /// OS process or remote job identifier.
     Started(String),
