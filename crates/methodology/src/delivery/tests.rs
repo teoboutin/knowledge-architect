@@ -102,3 +102,60 @@ fn split_and_resume() {
         )
         .is_err());
 }
+
+/// Surviving markers expose loss even when no original is available.
+/// Mutation caught by trusting matching boundaries alone.
+#[test]
+fn detect_loss_without_original() {
+    let doc = document(&["first", "last"]);
+    let page = doc.page(None, DeliveryBudget::default()).unwrap();
+    let (begin, rest) = page.text.split_once('\n').unwrap();
+    let (_, end) = rest.rsplit_once('\n').unwrap();
+    assert!(begin.contains("1@0..2@4 of 2"));
+    assert!(Delivery::intact(&page.text));
+    assert!(!Delivery::intact(&page.text.replace(&doc.summary, "")));
+    assert!(!Delivery::intact(&format!(
+        "{begin}\n{}\n{end}",
+        doc.summary
+    )));
+    assert!(!Delivery::intact(&page.text[1..]));
+    assert!(!Delivery::intact(&page.text[..page.text.len() - 1]));
+}
+
+/// If a continuation outgrows a tiny budget, preserve its precise location
+/// and give the caller a retry size that actually works.
+/// Mutation caught by understating the retry byte count.
+#[test]
+fn retry_budget_advances() {
+    let doc = document(&[&"a".repeat(1000)]);
+    let mut cursor = doc.page(None, DeliveryBudget::default()).unwrap().start;
+    cursor.offset = 100;
+    let err = doc
+        .page(
+            Some(&cursor),
+            DeliveryBudget {
+                bytes: 240,
+                tokens: 1000,
+            },
+        )
+        .unwrap_err();
+    assert!(err.contains("1@100"));
+    let sizes = err
+        .split_once("at least ")
+        .unwrap()
+        .1
+        .split_whitespace()
+        .collect::<Vec<_>>();
+    let budget = DeliveryBudget {
+        bytes: sizes[0].parse().unwrap(),
+        tokens: sizes[3].parse().unwrap(),
+    };
+    assert_eq!(
+        doc.page(Some(&cursor), budget)
+            .unwrap()
+            .next
+            .unwrap()
+            .offset,
+        101
+    );
+}

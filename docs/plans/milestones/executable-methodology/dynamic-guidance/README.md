@@ -146,3 +146,13 @@ Preserve the report checks of `design@query@worklist-writes-and-verifies-the-rep
 A report can pass after its author read only a preview, as observed in
 `issue@agent-skills@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list`.
 Recovery guidance applies to the inputs as well as the final summary.
+
+### Delivery review
+
+Can a reader notice loss without the sender's copy? Independent review
+removed all units together and then just the summary. Both retained the
+original markers. Each boundary now states the expected span, count and
+lengths. The receiver can check loss by length. Equal-length changes still
+need comparison with the original. Review also found that a small budget
+can stop advancing when an offset gains a digit. Keep the cursor and give
+the exact retry size for one character.
