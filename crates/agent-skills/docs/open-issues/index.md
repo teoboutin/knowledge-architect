@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-122 entries
+121 entries
 
 | kind | title |
 | --- | --- |
@@ -46,7 +46,6 @@
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
 | design | [Which instructions can be shorter or delivered later without losing a rule?](instruction-economy-across-the-installed-suite.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
-| design | [No design head argues that an installed instruction prevails over one the configuration adds, nor that the installed text may rely on the harness's own mechanisms](no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness.md) |
 | design | [No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles](no-head-argues-where-the-rule-against-unneeded-structure-applies.md) |
 | design | [No review compares the readings that several design heads take of one goal](no-review-compares-the-readings-heads-take-of-one-goal.md) |
 | design | [Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened](pointers-written-bare-to-clear-a-finding-reach-no-check.md) |

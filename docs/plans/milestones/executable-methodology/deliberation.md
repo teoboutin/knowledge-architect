@@ -772,7 +772,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@agent-skills@docs/open-issues/installed-text-restates-statements-another-text-of-the-same-work-states.md` | 5, 13 |
 | `path@agent-skills@docs/open-issues/no-audit-pass-reads-only-the-entries-a-rule-change-affects.md` | 5, 11, 13 |
 | `path@agent-skills@docs/open-issues/no-check-compares-an-audit-pass-s-owner-list-count-with-the-previous-pass-s.md` | 11, 13 |
-| `path@agent-skills@docs/open-issues/no-head-argues-an-outside-instruction-s-precedence-or-the-reliance-on-the-harness.md` | 5, 12, 13 |
 | `path@agent-skills@docs/open-issues/no-head-argues-where-the-rule-against-unneeded-structure-applies.md` | 5, 12, 13 |
 | `path@agent-skills@docs/open-issues/no-installed-procedure-runs-a-survey-of-prior-art.md` | 5, 13 |
 | `path@agent-skills@docs/open-issues/no-review-compares-the-readings-heads-take-of-one-goal.md` | 7, 12 |

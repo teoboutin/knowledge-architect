@@ -156,3 +156,24 @@ lengths. The receiver can check loss by length. Equal-length changes still
 need comparison with the original. Review also found that a small budget
 can stop advancing when an offset gains a digit. Keep the cursor and give
 the exact retry size for one character.
+
+### Assembly review
+
+Which legacy rules belong in the first grounding brief? Review compared
+the role inventory with the authored searcher and seed reviewer sources.
+The first shorter draft lost the listing boundary and made promotion
+of a changed entry discretionary. Keep those rules and the distinction
+between answerable doubts and decisions reserved to the owner.
+
+Review of `path@methodology@src/project.rs` found a depth check that
+counted only uncached ancestors. Test the same chain in both name orders.
+Keep the fence diagnostics of `design@agent-skills@shipped-text-line-comments`
+without making the new reader depend on the installer.
+
+For `thread@executable-methodology@delivery-contract`, the configured
+methodology and its additions have precedence per
+`design@methodology@configured-workflow`. The current primer still names
+skills. Keep the existing installation and its design heads while active.
+Workflow port must carry this requirement across the remaining activities.
+Cutover owns retiring the old references. Grounding supplies the tracked
+source, Work observations, report schema and retrieval of the full artifact.

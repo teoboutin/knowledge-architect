@@ -1,0 +1,196 @@
+//! Exercise the same project sources used for activation and delivery.
+use super::*;
+use std::collections::BTreeSet;
+
+const SOURCE: &str = r#"
+version = 1
+
+[fragments]
+location = "Check the listed register titles."
+shared = """%% ignored
+{{fragment:location}}
+Check its dates."""
+
+[[addition]]
+id = "date-check"
+activity = "ground"
+role = "seed-reviewer"
+when = ["input-changed", "decision-pending"]
+text = """%% maintained here
+{{fragment:shared}}
+Check its citations."""
+
+[[addition]]
+id = "review-notes"
+activity = "ground"
+role = "seed-reviewer"
+text = "List missing dates."
+"#;
+
+fn request(role: Role) -> GuidanceRequest {
+    GuidanceRequest {
+        activity: Activity::Ground,
+        role,
+        purpose: Purpose::Design,
+        revision: "head".into(),
+        observed: BTreeSet::from([Condition::DecisionPending, Condition::InputChanged]),
+        topics: BTreeSet::new(),
+        budget: DeliveryBudget::default(),
+    }
+}
+
+/// The same observation sends owner routing only to the main agent.
+/// Explicit topics recover a missed trigger without bypassing role scope.
+/// Mutation caught by removing the role comparison.
+#[test]
+fn explicit_topics_respect_role() {
+    let project = Project::parse(SOURCE).unwrap();
+    let main = request(Role::Main).assemble(&project).unwrap();
+    assert!(main.page(None).unwrap().text.contains("to the owner"));
+    let mut worker = request(Role::Searcher);
+    let answer = worker.assemble(&project).unwrap();
+    let page = answer.page(None).unwrap();
+    assert!(!page.text.contains("to the owner"));
+    assert!(!page.text.contains("listed register titles"));
+    assert!(answer
+        .selections
+        .iter()
+        .any(|s| s.topic == "repair" && s.reason == Reason::Inactive && s.unit.is_none()));
+    worker.topics.insert("repair".into());
+    let explicit = worker.assemble(&project).unwrap();
+    assert!(explicit
+        .page(None)
+        .unwrap()
+        .text
+        .contains("diagnosed lines"));
+    worker.topics.insert("routing".into());
+    assert!(worker.assemble(&project).is_err());
+}
+
+/// Matched conditions converge on one addition after the built-in brief.
+/// Nested fragments keep their provenance and strip maintenance comments.
+/// Mutation caught by exposing comment lines.
+#[test]
+fn additions_keep_order_and_sources() {
+    let project = Project::parse(SOURCE).unwrap();
+    let mut req = request(Role::SeedReviewer);
+    let answer = req.assemble(&project).unwrap();
+    let page = answer.page(None).unwrap();
+    assert_eq!(page.text.matches("listed register titles").count(), 1);
+    assert!(!page.text.contains("%%"));
+    assert!(page
+        .text
+        .contains("Check the listed register titles.\nCheck its dates.\nCheck its citations."));
+    assert!(
+        page.text.find("Grounding / selection").unwrap()
+            < page.text.find("Project / date-check").unwrap()
+    );
+    assert!(
+        page.text.find("Project / date-check").unwrap()
+            < page.text.find("List missing dates").unwrap()
+    );
+    let source = answer
+        .selections
+        .iter()
+        .find(|s| s.topic == "project/date-check")
+        .unwrap();
+    assert_eq!(
+        source.fragments,
+        BTreeSet::from(["shared".into(), "location".into()])
+    );
+    assert_eq!(source.reason, Reason::Observed(Condition::InputChanged));
+    req.observed.clear();
+    assert!(!req
+        .assemble(&project)
+        .unwrap()
+        .page(None)
+        .unwrap()
+        .text
+        .contains("listed register titles"));
+    req.topics.insert("project/date-check".into());
+    assert!(req
+        .assemble(&project)
+        .unwrap()
+        .page(None)
+        .unwrap()
+        .text
+        .contains("listed register titles"));
+}
+
+/// Invalid definitions fail before selection even if the target role is
+/// never requested. No replacement can displace an existing requirement.
+/// Mutation caught by accepting an obsolete target version.
+#[test]
+fn validate_before_activation() {
+    for invalid in [
+        SOURCE.replace("version = 1", "version = 0"),
+        SOURCE.replace("seed-reviewer", "stale-role"),
+        SOURCE.replace("ground", "stale-target"),
+        SOURCE.replace("input-changed", "stale-condition"),
+        SOURCE.replace("date-check", "knowledge-architect-reserved"),
+        SOURCE.replace("date-check", "review-notes"),
+        SOURCE.replace("{{fragment:location}}", "{{fragment:absent}}"),
+        SOURCE.replace("{{fragment:location}}", "{{fragment:shared}}"),
+        SOURCE.replace("{{fragment:shared}}", "prefix {{fragment:shared}}"),
+        format!("{SOURCE}\nreplace=true"),
+        "version=1\n[fragments]\na='{{fragment:b}}'\nb='{{fragment:a}}'".into(),
+    ] {
+        let error = Project::parse(&invalid).err().expect("bad source");
+        assert!(error.contains(".knowledge-architect/methodology.toml"));
+    }
+}
+
+/// A changed project source expires a cursor even when the changed
+/// condition was inactive. Changing transport limits preserves it.
+/// Mutation caught by omitting the project source from the revision.
+#[test]
+fn cursor_tracks_inactive_sources() {
+    let mut req = request(Role::Main);
+    let project = Project::parse(SOURCE).unwrap();
+    let first = req.assemble(&project).unwrap().page(None).unwrap();
+    req.budget.bytes -= 1;
+    assert!(req
+        .assemble(&project)
+        .unwrap()
+        .page(Some(&first.start))
+        .is_ok());
+    let changed = Project::parse(&SOURCE.replace("its dates", "its status")).unwrap();
+    assert!(req
+        .assemble(&changed)
+        .unwrap()
+        .page(Some(&first.start))
+        .is_err());
+}
+
+/// Both cached and uncached chains must respect the same nesting limit.
+/// Mutation caught by trusting a cached expansion irrespective of depth.
+#[test]
+fn depth_is_independent_of_sort_order() {
+    for reverse in [false, true] {
+        let name = |i: usize| format!("f{:03}", if reverse { 100 - i } else { i });
+        let mut source = format!("version=1\n[fragments]\n{}='leaf'\n", name(0));
+        for n in 1..=64 {
+            source.push_str(&format!("{}='{{{{fragment:{}}}}}'\n", name(n), name(n - 1)));
+            if n == 63 {
+                assert!(Project::parse(&source).is_ok());
+            }
+        }
+        assert!(Project::parse(&source).is_err());
+    }
+}
+
+/// A misplaced comment cannot leak into a prompt or remove an example.
+/// Mutation caught by discarding comments inside fences.
+#[test]
+fn ambiguous_comment_fails() {
+    for bad in [
+        "  %% leaked",
+        "~~~\n%% literal\n~~~",
+        "```text\n%% literal\n```",
+    ] {
+        assert!(Project::parse(&SOURCE.replace("%% maintained here", bad)).is_err());
+    }
+    assert!(
+        Project::parse(&SOURCE.replace("%% maintained here", "~~~\nsample\n~~~\n%% after")).is_ok()
+    );
+}

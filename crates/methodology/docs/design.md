@@ -27,3 +27,58 @@ Charge one token per three ASCII bytes rounded up and one per non-ASCII
 byte. This deliberately leaves less room for multilingual text. A true
 token count would need the specific model's tokenizer. These defaults
 are provisional and callers can lower either limit for their transport.
+
+## Guidance
+
+### Select within an activity and role `##guidance-selection`
+
+A main session can decide how to route a question. A searcher needs the
+question field and evidence, without the main session's routing duties.
+Bind the audience before applying observed conditions or explicit topics.
+Return an error for an unavailable topic. A caller can recover a missed
+trigger without broadening the worker's assignment. Retain the source and
+reason for each selection or exclusion for inspection outside the brief.
+
+Select common requirements first and append matching project additions in
+declaration order. A fixed sequence of activity phases would hide a duty
+that returns after review. Evaluate current observations each time.
+Include the inputs and entire project source revision in the document
+identity so changing an inactive condition also expires old cursors.
+Transport limits alone leave the selection unchanged.
+
+### Version the project targets `##project-additions`
+
+Use a tracked source with versioned activity and role names. A directory
+mirroring a particular harness installation would bind the project to its
+layout. Private headings can move without breaking a project addition.
+Keep public retrieval topics distinct from record citations. The project
+pin selects behaviour, while durable rationale belongs in the record.
+
+Accept text, alternative triggering conditions and shared fragments.
+Strip maintenance comments before expansion. Reject indented or fenced
+comments to avoid leaking notes or silently deleting example content. Validate all targets and
+fragments, including unused ones. Deferring a stale name until activation
+could hide a missing requirement for months. Restrict references to named
+fragments in the same source. This avoids reading arbitrary files or
+accidentally injecting local configuration. Reject cycles and bound depth
+and expansion because repeated references can multiply a small input.
+
+### Preserve the configured workflow across environments `##configured-workflow`
+
+Apply the project's pinned methodology together with its additions.
+An outside skill or instruction may fill a gap. It cannot silently
+displace an applicable project requirement. Otherwise two sessions with
+different personal configurations could produce different obligations
+from identical project inputs. A user-level worktree preference once
+conflicted with the project's pool rules. The owner gave project rules
+precedence where they spoke. Report an actual conflict with a binding
+harness constraint to the main session for resolution.
+
+The methodology can delegate a mechanism to the harness. Using its
+worker dispatch or file reader avoids reimplementing the host and leaves
+the project's evidence requirements intact. A mechanism's refusal remains
+a blockage. General delegation of requirements to outside instructions
+would make the workflow depend on absent configuration, contrary to
+`goal@agents-get-a-complete-workflow`. Do not provide a replacement
+operation. Where a capability cannot run, preserve the unresolved
+obligation and expose the reason.
