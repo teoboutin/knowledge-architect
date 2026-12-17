@@ -12,18 +12,11 @@ workers. An unknown value leaves the list and produces a phase 1 finding.
 Reading prior sessions stays independent of this choice, per
 `design@transcript@transcript-runs-whatever-the-declared-harness`.
 
-While the installed skills remain in use, enabling Claude, including in
-a mixed project, requires each component's CLAUDE.md and the shipped
-files per `design@check@installed-files-compared-by-bytes`. This activates
-the four harness kinds per `design@model@harness-kinds` and keeps the
-machine-local instruction file out of commits per
-`design@check@local-file-ignored` and `design@check@local-file-committed-is-a-finding`.
-
-A Codex-only selection and an empty list both leave the Claude files in
-the project's ordinary walk, without the installed-file checks, kinds or
-required CLAUDE.md. The pool rule still applies to every project per
-`design@check@worktree-pool-ignored`. Project adoption under
-`milestone@plans@executable-methodology` owns the switch to shared instructions.
+The shared root entry applies to every selection, including an empty
+list. It lets the main session discover commands even when dispatch is
+disabled. A historical installed tree keeps its original rules. There
+the Claude selection owns the installed namespace and activates the
+four section kinds per `design@model@harness-kinds`.
 
 The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
 as the doc of `PLANTED` in `path@testing@tests/checks_over_mocks.rs` says, so that none changes with the shipped set; and a project that uses
@@ -32,6 +25,24 @@ project's own risk, with nothing else built for it but what helps the project co
 workflow.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
+
+### Judge a shared root entry and its project additions in the last phase `##shared-entry`
+
+The entry and additions do not supply documentation entities. Their
+absence or invalidity leaves the model usable. Check the managed block
+with `design@methodology@root-introduction` on disk and in the index.
+For an earlier commit require the root document without comparing its
+prose to the running binary. Parse the optional project source from the
+same tree, including for a staged check. Never load a working copy as
+a substitute for a missing or invalid blob.
+
+Use the judged tree's literal ignore rules for the local file, Work
+state and worktree pool. Also ask Git for effective coverage on disk,
+including visibility of the optional tracked source. As for other
+path checks, Git answers effective coverage from the working tree.
+Refuse listed private paths even in historical trees with no index.
+Repairs need judgements about ownership. Keep them out of automatic
+fixes and direct the main session to `design@create@setup-ownership`.
 
 ### Every project declares and ignores the pool directory `##worktree-pool-ignored`
 

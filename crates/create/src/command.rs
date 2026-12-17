@@ -905,7 +905,8 @@ pub fn new_component(
     let path = root.join(MANIFEST_NAME);
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let edited = with_component(&text, &rel)?;
-    let parsed = Manifest::parse(root, &edited)
+    let parsed = manifest
+        .reparse(&edited)
         .map_err(|e| format!("{MANIFEST_NAME} with `{rel}` added does not parse: {e}"))?;
     if let Some(what) = first_complaint(&parsed) {
         return Err(format!(

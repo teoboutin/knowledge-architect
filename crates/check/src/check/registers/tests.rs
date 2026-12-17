@@ -141,6 +141,7 @@ fn found_over<S: AsRef<str>>(
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
+        compare_entry: true,
     };
     // What the first phase that finds anything reports, then the shapes: a test here asserts
     // the shapes' own findings, and `model` holds the tests of the phases before them.

@@ -284,6 +284,7 @@ fn found_under(
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
+        compare_entry: true,
     };
     check_under(&model, &inputs, anchors, free)
 }

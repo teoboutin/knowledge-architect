@@ -197,3 +197,128 @@ fn declaration_matrix() {
     assert!(setup(root, true, 2).contains("unknown"));
     assert!(!root.join("AGENTS.md").exists());
 }
+
+fn run(root: &Path, args: &[&str], expected: i32) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_klarch"))
+        .args(args)
+        .current_dir(root)
+        .output()
+        .unwrap();
+    let result = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.status.code(), Some(expected), "{args:?} {result}");
+    result
+}
+fn git(root: &Path, args: &[&str]) {
+    let result = Command::new("git")
+        .args(["-c", "user.name=Test", "-c", "user.email=test@example.com"])
+        .args(args)
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+/// A staged entry and tracked additions use index bytes. Historical citations
+/// resolve against old installed definitions and stale current ones receive
+/// no automatic fix. Mutations checked by selecting only installed trees
+/// and by skipping entry and project source checks.
+#[test]
+fn old_and_new() {
+    let dir = tempfile::tempdir().unwrap();
+    run(dir.path(), &["init", "example"], 0);
+    let root = &dir.path().join("example");
+    let skill = ".claude/skills/knowledge-architect-example/SKILL.md";
+    fs::create_dir_all(root.join(skill).parent().unwrap()).unwrap();
+    fs::write(root.join(skill), "# Example\n\n## Old `##same-name`\n").unwrap();
+    let old = "`skill@knowledge-architect-example@same-name`";
+    fs::write(root.join("README.md"), format!("# Example\n\n{old}\n")).unwrap();
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "Record old instructions"]);
+    fs::remove_file(root.join(skill)).unwrap();
+    setup(root, true, 0);
+    let design = "### Decision `##same-name`\n";
+    fs::write(root.join("docs/design.md"), design).unwrap();
+    git(root, &["add", "."]);
+    let stale = run(root, &["check", "--fix"], 1);
+    assert!(
+        stale.contains("no longer a documentation entity"),
+        "{stale}"
+    );
+    assert!(fs::read_to_string(root.join("README.md"))
+        .unwrap()
+        .contains(old));
+    assert!(!root.join(PRIMER).exists());
+    fs::write(
+        root.join("README.md"),
+        "# Example\n\n`design@example@same-name`\n",
+    )
+    .unwrap();
+    let additions = root.join(".knowledge-architect/methodology.toml");
+    fs::write(&additions, "version = 1\n").unwrap();
+    run(root, &["check", "--fix"], 0);
+    git(root, &["add", "."]);
+    fs::write(&additions, "version = 99\n").unwrap();
+    let entry = root.join("AGENTS.md");
+    let original = fs::read_to_string(&entry).unwrap();
+    fs::write(&entry, original.replace("orient", "different")).unwrap();
+    let errors = run(root, &["check"], 1);
+    assert!(
+        errors.contains("invalid project guidance")
+            && errors.contains("ambiguous root introduction"),
+        "{errors}"
+    );
+    run(root, &["check", "--staged"], 0);
+    git(root, &["commit", "-qm", "Use shared instructions"]);
+    run(root, &["commits", "HEAD"], 0);
+    fs::write(&entry, original).unwrap();
+    fs::write(&additions, "version = 1\n").unwrap();
+    let ignore = root.join(".gitignore");
+    let rules = fs::read_to_string(&ignore).unwrap();
+    fs::write(&ignore, rules.replace("/.knowledge-architect/local.md", "")).unwrap();
+    git(root, &["add", ".gitignore"]);
+    fs::write(&ignore, rules).unwrap();
+    assert!(run(root, &["check", "--staged"], 1).contains("overly broad"));
+    run(root, &["check"], 0);
+}
+
+/// Check every worker selection after adoption and refuse broad ignores.
+/// Mutation checked by omitting the methodology visibility query.
+#[test]
+fn shared_checks() {
+    let dir = tempfile::tempdir().unwrap();
+    run(dir.path(), &["init", "example"], 0);
+    let root = &dir.path().join("example");
+    setup(root, true, 0);
+    let path = root.join("knowledge-architect.toml");
+    let base = fs::read_to_string(&path).unwrap();
+    run(root, &["check"], 0);
+    for workers in [
+        r#"["claude"]"#,
+        r#"["codex"]"#,
+        r#"["claude","codex"]"#,
+        "[]",
+    ] {
+        fs::write(&path, format!("{base}\n[agents]\nharness = {workers}\n")).unwrap();
+        run(root, &["check"], 0);
+    }
+    fs::write(
+        &path,
+        format!("{base}\n[agents]\nharness = [\"unknown\"]\n"),
+    )
+    .unwrap();
+    assert!(run(root, &["check"], 1).contains("no harness this tool knows"));
+    fs::write(&path, base).unwrap();
+    let ignore = root.join(".gitignore");
+    let mut rules = fs::read_to_string(&ignore).unwrap();
+    rules.push_str("/.knowledge-architect/\n");
+    fs::write(ignore, rules).unwrap();
+    assert!(run(root, &["check"], 1).contains("overly broad"));
+}

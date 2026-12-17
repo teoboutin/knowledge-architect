@@ -66,6 +66,69 @@ fn on_file(kind: AgentsFinding, rel: &Path, fix: Option<Fix>) -> Finding {
     .into()
 }
 
+fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inputs: &Inputs) {
+    use knowledge_architect_methodology::{introduction, Introduction, Project};
+    let entry = Path::new("AGENTS.md");
+    let current = model
+        .documents()
+        .iter()
+        .find(|doc| doc.rel == entry)
+        .is_some_and(|doc| {
+            !inputs.compare_entry
+                || introduction(manifest.command(), &doc.text) == Ok(Introduction::Current)
+        });
+    if !current {
+        out.push(on_file(AgentsFinding::Introduction, entry, None));
+    }
+    let rules = inputs
+        .outside
+        .iter()
+        .find(|(path, _)| path == Path::new(".gitignore"))
+        .and_then(|(_, state)| state.text())
+        .unwrap_or_default()
+        .trim_start_matches('\u{feff}');
+    if inputs.local_document_ignored == Some(false)
+        || [
+            "/.knowledge-architect/state/",
+            "/.knowledge-architect/local.md",
+            "/.knowledge-architect/worktrees/",
+        ]
+        .iter()
+        .any(|rule| !rules.lines().any(|line| line == *rule))
+    {
+        out.push(on_file(
+            AgentsFinding::PrivateRules,
+            Path::new(".gitignore"),
+            None,
+        ));
+    }
+    for path in inputs.present {
+        if [
+            ".knowledge-architect/state",
+            ".knowledge-architect/local.md",
+            ".knowledge-architect/worktrees",
+        ]
+        .iter()
+        .any(|private| {
+            path.components()
+                .map(|p| p.as_os_str().to_ascii_lowercase())
+                .eq(Path::new(private).iter())
+        }) {
+            out.push(on_file(AgentsFinding::PrivatePath, path, None));
+        }
+    }
+    let source = Path::new(".knowledge-architect/methodology.toml");
+    if inputs.present.contains(source) {
+        let result = match inputs.outside.iter().find(|(p, _)| p == source) {
+            Some((_, Outside::Text(text))) => Project::parse(text).map(|_| ()),
+            _ => Err("expected a readable UTF-8 methodology source".into()),
+        };
+        if let Err(reason) = result {
+            out.push(on_file(AgentsFinding::Guidance(reason), source, None));
+        }
+    }
+}
+
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let mut out = Vec::new();
     if !inputs.worktrees_ignored {
@@ -74,6 +137,10 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             Path::new(".gitignore"),
             None,
         ));
+    }
+    if manifest.shared_entry() {
+        check_entry(&mut out, model, manifest, inputs);
+        return out;
     }
     if !manifest.installed_suite() {
         return out;
@@ -240,6 +307,7 @@ mod tests {
             worktrees_ignored: true,
             local_document_ignored: None,
             local_document_committed: false,
+            compare_entry: true,
         };
         check(&model, &manifest(""), &inputs)
             .iter()
@@ -411,6 +479,7 @@ mod tests {
             worktrees_ignored,
             local_document_ignored,
             local_document_committed,
+            compare_entry: true,
         };
         check(&model, manifest, &inputs)
     }

@@ -12,6 +12,7 @@ keywords.workspace = true
 include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
 
 [dependencies]
+knowledge-architect-methodology = { path = "../methodology", version = "=0.12.0" }
 serde = { version = "1", features = ["derive"] }
 toml = "1.1.4"
 knowledge-architect-agent-skills = { path = "../agent-skills", version = "=0.12.0" }

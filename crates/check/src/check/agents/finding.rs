@@ -17,6 +17,14 @@ use crate::CHECKER_VERSION;
 /// installer's namespace, the root CLAUDE.md, or the machine-local instruction file.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum AgentsFinding {
+    /// Missing, edited or ambiguous root introduction.
+    Introduction,
+    /// Private files must be kept out of the documentation tree.
+    PrivatePath,
+    /// Private paths need selective ignore rules.
+    PrivateRules,
+    /// Project guidance could not be assembled.
+    Guidance(String),
     /// A shipped file git lists, and the working tree does not hold: deleted by hand, the deletion
     /// unstaged. Its fix is the install's write.
     ShippedDeletedUnstaged {
@@ -84,6 +92,25 @@ impl AgentsFinding {
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         let install = format!("run `{} install-agent-skills`", context.command);
         match self {
+            AgentsFinding::Introduction => (
+                "missing, edited or ambiguous root introduction".into(),
+                format!(
+                    "preview `{} setup` and reconcile AGENTS.md",
+                    context.command
+                ),
+            ),
+            AgentsFinding::PrivatePath => (
+                "private project data in the tree".into(),
+                "preserve private work outside tracked files and remove it from the index".into(),
+            ),
+            AgentsFinding::PrivateRules => (
+                "ineffective or overly broad rules for machine information and Work state".into(),
+                format!(
+                    "preview `{} setup` and keep project methodology visible",
+                    context.command
+                ),
+            ),
+            AgentsFinding::Guidance(reason) => ("invalid project guidance".into(), reason.clone()),
             AgentsFinding::ShippedDeletedUnstaged { shipper } => (
                 format!(
                     "{shipper} ships this file, and git lists it while the working tree does not \

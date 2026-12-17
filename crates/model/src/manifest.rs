@@ -628,7 +628,13 @@ impl Manifest {
         let path = root.join(MANIFEST_NAME);
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        Self::parse(root, &text).map_err(|e| format!("{}: {e}", path.display()))
+        // During adoption keep the installed checkout usable until root activation.
+        let shared = match root.join("AGENTS.md").symlink_metadata() {
+            Ok(_) => true,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+            Err(e) => return Err(format!("cannot inspect root AGENTS.md: {e}")),
+        };
+        Self::parse_layout(root, &text, shared).map_err(|e| format!("{}: {e}", path.display()))
     }
 
     /// Parse a declaration from text, against a root that is not read.
@@ -654,6 +660,15 @@ impl Manifest {
     /// The same declaration errors as [`Self::parse`].
     pub fn parse_entry(root: &Path, text: &str) -> Result<Self, String> {
         Self::parse_layout(root, text, true)
+    }
+
+    /// Reparse a changed declaration for the same tree and instruction layout.
+    ///
+    /// # Errors
+    ///
+    /// The same declaration errors as [`Self::parse`].
+    pub fn reparse(&self, text: &str) -> Result<Self, String> {
+        Self::parse_layout(&self.root, text, self.shared_entry)
     }
 
     /// Whether retired instruction references need a migration finding.

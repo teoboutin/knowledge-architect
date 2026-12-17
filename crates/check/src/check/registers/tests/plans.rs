@@ -369,6 +369,7 @@ fn phases_pass(manifest: &Manifest, present: &[String]) -> bool {
         worktrees_ignored: true,
         local_document_ignored: None,
         local_document_committed: false,
+        compare_entry: true,
     };
     crate::check::foundation(&Model::from_documents(Vec::new()), manifest, &inputs).is_ok()
 }
