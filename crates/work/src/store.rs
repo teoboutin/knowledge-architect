@@ -1,6 +1,8 @@
 //! Transaction boundary for clone-local Work. Callers hold plain snapshots,
 //! never a transaction while a worker runs.
-use super::{Context, ProjectId, Work, WorkId};
+use super::{
+    Action, Context, Dispatch, Event, Observation, OperationId, ProjectId, Status, Work, WorkId,
+};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use std::path::{Path, PathBuf};
 
@@ -14,7 +16,7 @@ const SCHEMA: &str = "
         snapshot BLOB NOT NULL
     );
     PRAGMA application_id = 1263296850;
-    PRAGMA user_version = 1;
+    PRAGMA user_version = 2;
 ";
 
 /// A connection scoped to one project in a clone. Its database lives outside
@@ -147,6 +149,7 @@ impl Store {
             revision: 0,
             purpose,
             contexts: vec![context],
+            operations: Vec::new(),
         };
         self.db
             .execute(
@@ -191,6 +194,7 @@ impl Store {
             {
                 return Err("invalid or noncanonical Work snapshot".into());
             }
+            work.validate_operations()?;
             Ok(work)
         })
         .transpose()
@@ -230,9 +234,124 @@ impl Store {
         self.save(work, next)
     }
 
+    /// Allocate an identity before the first attempt so a lost reservation
+    /// response can be reconciled by the same identity.
+    ///
+    /// # Errors
+    ///
+    /// The database cannot allocate an id.
+    pub fn operation_id(&self) -> Result<OperationId, String> {
+        self.db
+            .query_row("SELECT lower(hex(randomblob(16)))", [], |row| {
+                row.get(0).map(OperationId)
+            })
+            .map_err(message)
+    }
+
+    /// Commit the complete set of requested actions without running any.
+    ///
+    /// # Errors
+    ///
+    /// A request is empty, conflicting, stale, or references missing input.
+    pub fn reserve(
+        &self,
+        work: &Work,
+        id: OperationId,
+        scope: String,
+        actions: Vec<Action>,
+    ) -> Result<Work, String> {
+        for action in &actions {
+            self.read(&action.input)?;
+        }
+        let current = self.for_replay(work)?;
+        let next = current.reserve(id, scope, actions)?;
+        self.save_or_replay(work, &current, next)
+    }
+
+    /// Persist dispatch intent before returning the action. Never claim an
+    /// uncertain launch or write twice.
+    ///
+    /// # Errors
+    ///
+    /// The claim is stale or unsafe, its input is damaged or persistence fails.
+    pub fn claim(
+        &self,
+        work: &Work,
+        id: &OperationId,
+        index: usize,
+    ) -> Result<(Work, Dispatch), String> {
+        work.validate_operations()?;
+        let (next, dispatch) = work.claim(id, index)?;
+        self.read(&dispatch.action.input)?;
+        if let Some(op) = work.operations().iter().find(|op| op.id() == id) {
+            for event in op.events().filter(|e| e.attempt.action == index) {
+                if let Observation::NotStarted(proof) = &event.observation {
+                    self.read(proof)?;
+                }
+            }
+        }
+        let saved = self.save(work, next)?;
+        Ok((saved, dispatch))
+    }
+
+    /// Record one observation and return its original outcome on exact replay.
+    ///
+    /// # Errors
+    ///
+    /// An identity conflicts, evidence is unavailable or the snapshot is stale.
+    pub fn observe(&self, work: &Work, event: Event) -> Result<(Work, Status), String> {
+        match &event.observation {
+            Observation::Started(_) => (),
+            Observation::NotStarted(a)
+            | Observation::Report(a)
+            | Observation::Failure(a)
+            | Observation::Stopped(a) => {
+                self.read(a)?;
+            }
+        }
+        let current = self.for_replay(work)?;
+        let (next, outcome) = current.observe(event)?;
+        Ok((self.save_or_replay(work, &current, next)?, outcome))
+    }
+
+    /// Stop new dispatch while retaining all unfinished attempts for reconciliation.
+    ///
+    /// # Errors
+    ///
+    /// The operation is unknown or the update cannot commit.
+    pub fn cancel(&self, work: &Work, id: &OperationId) -> Result<Work, String> {
+        self.save(work, work.cancel(id)?)
+    }
+
+    // A caller can retry with the snapshot it held before losing a response.
+    // Only an exact replay can succeed with that stale snapshot.
+    fn for_replay(&self, expected: &Work) -> Result<Work, String> {
+        if expected.project != self.project {
+            return Err("foreign project".into());
+        }
+        self.inspect(&expected.id)?
+            .ok_or_else(|| "unknown Work".into())
+    }
+
+    fn save_or_replay(&self, expected: &Work, current: &Work, next: Work) -> Result<Work, String> {
+        if next == *current {
+            return Ok(next);
+        }
+        if expected != current {
+            return Err("stale revision, inspect before retry".into());
+        }
+        self.save(current, next)
+    }
+
     fn save(&self, before: &Work, mut next: Work) -> Result<Work, String> {
         if self.project != next.project {
             return Err("foreign project".into());
+        }
+        if *before == next {
+            return self
+                .inspect(before.id())?
+                .filter(|current| current == before)
+                .ok_or_else(|| "unknown Work or stale revision, inspect before retry".into());
         }
         let previous = next.revision;
         next.revision = previous.checked_add(1).ok_or("revision exhausted")?;
@@ -306,6 +425,10 @@ fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(message)?;
     if (app, version) == (1263296850, 1) {
+        // Empty operation lists preserve the exact bytes of revision-one snapshots.
+        return tx.execute_batch("PRAGMA user_version = 2").map_err(message);
+    }
+    if (app, version) == (1263296850, 2) {
         return Ok(());
     }
     if (app, version) == (0, 0) {

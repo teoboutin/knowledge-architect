@@ -107,3 +107,15 @@ now guard those cases. A directory symlink test initially passed with the
 metadata guard disabled because Git had already refused the path. A separate
 fixture at the database file caught that mutation. Keep the fixture when
 the open path changes.
+
+### Interruption review
+
+Can a stored status authorize a duplicate effect? The reviewer found that
+changing an uncertain action to queued in a canonical snapshot left its
+ticket intact and enabled a second dispatch. Derive status from the ticket
+and receipts and validate those receipts. The reviewer also found that
+rewinding the schema number while constructing both versions with the same
+serializer could hide a compatibility failure. A frozen version-one row
+now catches an incompatible serialization change. The process fixture
+covers loss of the reply on either side of a simulated launch. The worker
+adapter still owes the live probe.

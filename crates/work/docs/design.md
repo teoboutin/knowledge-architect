@@ -54,3 +54,60 @@ content out. Decisions and unresolved matters that must survive this clone
 belong in the repository per `principle@the-record-lives-in-the-repository`.
 Local loss requires reconciling surviving effects against Git and session
 evidence. Automatic replay could launch a second worker or repeat a write.
+
+## Pending effects
+
+### Commit authorization before any effect `##dispatch-intent`
+
+A request reserves an operation with one or more immutable actions. Allocate the
+operation id before submitting the request. A retry reuses it and must match
+the scope and every input. An action identifies its input by content address
+and states whether it reads, writes or launches a worker. Verify input bytes
+again at claim under `design@work@immutable-artifacts`. Compute the transition
+on a snapshot under `design@work@revision-commit`. Return the dispatch only
+to the writer whose revision update commits the attempt. A database lock
+cannot cover a worker launch. Even holding one until a reply would leave the
+operation ambiguous if the caller died after the external effect.
+
+| Durable observation | Permitted recovery |
+| --- | --- |
+| Queued | Claim the action once. |
+| Intent committed, no reply | Reconcile against external evidence. A read may retry. |
+| Launch identified | Follow the recorded worker. |
+| No launch, confirmed by evidence | Claim a new attempt. |
+| Failure with diagnostics | Preserve affected resources. A read may retry. |
+| Report received | Check its contents before crediting any coverage. |
+| Cancellation requested | Stop new dispatch. Keep uncertain and running effects visible until accounted for. |
+
+A timeout or a missing reply establishes no absence. Evidence that an action
+never started must come from a backend or a reconciliation decision. The
+storage layer preserves the evidence and cannot decide its merits. The
+process interruption fixture exits without unwinding on either side of a
+simulated launch. The parent sees identical uncertainty in both databases.
+
+**Relies on:**
+
+- `design@work@revision-commit`
+- `design@work@immutable-artifacts`
+
+### Match each observation to a dispatch `##event-correlation`
+
+A ticket carries project, Work, operation, action index, attempt number and
+dispatch revision. Compare all fields. Another worker can advance the Work
+revision while this action is running. Using that global revision as the
+dispatch identity would discard valid sibling results. A retry replaces
+only its action's ticket.
+
+Within the operation, retain accepted event ids, contents and original outcomes.
+A repeated delivery with the same contents returns its receipt without advancing
+the revision, even if the caller lost the response and still has its original
+snapshot. A different payload at an existing id conflicts. Reject a stale
+snapshot for any new transition. Schema 2 adds operations. An empty list
+encodes by omission so upgrading a schema 1 database preserves snapshot bytes.
+
+Derive current status from the attempt list and receipts. A separate queued
+flag could contradict an outstanding authorization. Validate stored ticket
+identities, retry eligibility and the outcome of each receipt before acting.
+Recheck the artifact proving nonexecution before retrying. Missing proof
+requires reconciliation. This detects inconsistent data and assumes a trusted
+local writer.

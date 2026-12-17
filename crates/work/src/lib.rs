@@ -7,6 +7,10 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod artifact;
 pub use artifact::Artifact;
+mod operation;
+pub use operation::{
+    Action, Attempt, Dispatch, Effect, Event, Observation, Operation, OperationId, Status,
+};
 mod store;
 use serde::{Deserialize, Serialize};
 pub use store::Store;
@@ -41,6 +45,8 @@ pub struct Work {
     revision: i64,
     purpose: String,
     contexts: Vec<Context>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    operations: Vec<Operation>,
 }
 
 impl Work {

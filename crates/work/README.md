@@ -23,3 +23,10 @@ the repository while their evidence is available.
 The crate root defines `Work`, `ProjectId`, `WorkId` and `Context`, and exposes
 `Store` from `path@work@src/store.rs` and `Artifact` from `path@work@src/artifact.rs`.
 No consumer facade re-exports them. Adopting projects use the CLI package.
+
+The crate root also exposes `Operation`, `OperationId`, `Action`, `Effect`,
+`Attempt`, `Dispatch`, `Event`, `Observation` and `Status` from
+`path@work@src/operation.rs`. Allocate an operation id, reserve a request,
+then claim each action. Run only a returned dispatch. On restart inspect
+the affected actions and preserve uncertainty until the backend or the
+main session can reconcile them.
