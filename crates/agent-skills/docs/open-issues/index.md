@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-121 entries
+120 entries
 
 | kind | title |
 | --- | --- |
@@ -23,7 +23,6 @@
 | design | [A deferred issue's trigger, or a re-entry point, brings unrelated work into a design's scope at a bad moment](a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment.md) |
 | design | [A design audit's fit lines are committed twice, whole in its commit's message and as a file of the same commit](a-design-audit-s-fit-lines-are-committed-twice.md) |
 | design | [A gap met after a slice's design audit has two routes, the audit's sorts or the session's judgement](a-gap-met-after-a-slice-s-design-audit-has-two-routes.md) |
-| design | [A demand a light verdict of the record search makes on the work can be left unanswered, and no check reports it](a-light-verdict-s-demand-can-be-left-unanswered.md) |
 | design | [A member recorded directly, as covered by its head's argument, lay beyond that argument](a-member-recorded-directly-lies-beyond-its-head-s-argument.md) |
 | design | [A Migration entry whose act is due at a moment after the pin move is delivered by no text at that moment](a-migration-entry-due-after-the-pin-move-is-delivered-by-no-text.md) |
 | design | [A one-time technical setup that every target project would gain from has no worked-out place from which a project gets it](a-one-time-technical-setup-has-no-place-a-project-gets-it-from.md) |

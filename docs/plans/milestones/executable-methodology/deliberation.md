@@ -721,7 +721,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@agent-skills@docs/open-issues/a-gap-met-after-a-slice-s-design-audit-has-two-routes.md` | 13 |
 | `path@agent-skills@docs/open-issues/a-head-in-the-wrong-component-goes-to-the-owner-though-the-record-settles-the-component.md` | 13 |
 | `path@agent-skills@docs/open-issues/a-head-s-measurement-says-nothing-of-its-magnitude.md` | 5, 13 |
-| `path@agent-skills@docs/open-issues/a-light-verdict-s-demand-can-be-left-unanswered.md` | 13 |
 | `path@agent-skills@docs/open-issues/a-maintainer-only-comment-of-the-source-gets-two-verdicts.md` | 5, 13 |
 | `path@agent-skills@docs/open-issues/a-member-recorded-directly-lies-beyond-its-head-s-argument.md` | 13 |
 | `path@agent-skills@docs/open-issues/a-migration-entry-due-after-the-pin-move-is-delivered-by-no-text.md` | 5, 13 |
