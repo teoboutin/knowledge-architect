@@ -484,9 +484,8 @@ fn golden(name: &str, json: bool) -> String {
     })
 }
 
-/// The claim: without `--redact`, the output of `show` over a fixture is byte for byte what it was
-/// before `--redact` existed: with the subagents and the tools, in text and in `--json`, and with
-/// `--full`. The run with the subagents and the tools reaches every print site a plain run
+/// The claim: plain and JSON output with children and tools, and full text,
+/// match the captured fixtures including tool evidence on JSON rows. The run with the subagents and the tools reaches every print site a plain run
 /// reaches, so no plain run is compared. Mutation checked in `emit` of
 /// `path@transcript@src/command.rs`: the arm `None =>` printing a space after the line; caught.
 #[test]

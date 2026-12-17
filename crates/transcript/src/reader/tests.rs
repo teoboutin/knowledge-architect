@@ -483,7 +483,7 @@ fn only_an_injected_or_a_tool_text_is_cut() {
     }
     for label in [
         Label::Injected("meta".to_string()),
-        Label::Tool("Bash".to_string()),
+        Label::Tool("Bash".to_string(), ToolEvent::Call),
     ] {
         assert!(!label.never_cut(), "{label:?}");
     }

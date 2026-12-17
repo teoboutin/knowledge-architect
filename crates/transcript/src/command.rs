@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use crate::inventory::Inventory;
 use crate::output::outln;
 use crate::reader::claude::{project_files, transcript_dir, Corpus, Session};
-use crate::reader::{Entry, Label};
+use crate::reader::{Entry, Label, ToolEvent};
 use crate::redact::Redaction;
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
@@ -380,7 +380,7 @@ fn show_in(
     let mut entries: Vec<&Entry> = session
         .entries
         .iter()
-        .filter(|e| args.tools || !matches!(e.label, Label::Tool(_)))
+        .filter(|e| args.tools || !matches!(e.label, Label::Tool(..)))
         .collect();
     if let Some(from) = &args.from {
         match start(&entries, from) {
@@ -456,7 +456,7 @@ fn show_in(
             for e in agent
                 .entries
                 .iter()
-                .filter(|e| args.tools || !matches!(e.label, Label::Tool(_)))
+                .filter(|e| args.tools || !matches!(e.label, Label::Tool(..)))
             {
                 print_entry(&tag, e, args.full, args.json, r);
                 printed += 1;
@@ -499,13 +499,13 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
         }
         for (tag, entries) in units {
             for e in entries {
-                let is_tool = matches!(e.label, Label::Tool(_));
+                let is_tool = matches!(e.label, Label::Tool(..));
                 if is_tool {
                     let kept = match &args.tool {
                         Some(name) => {
                             // A tool result carries the name of the call it answers, per
                             // `crate::reader`'s labelling, so one test keeps both.
-                            matches!(&e.label, Label::Tool(n) if n == name)
+                            matches!(&e.label, Label::Tool(n, _) if n == name)
                         }
                         // `--role tool` names exactly these lines, so it keeps them, rather than
                         // keep nothing and read as an answer about the project.
@@ -532,16 +532,7 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
                 let matched = &e.text[start..end];
                 hits += 1;
                 if args.json {
-                    outln!(
-                        "{}",
-                        json!({
-                            "session": tag,
-                            "line": e.line,
-                            "label": e.label.display(),
-                            "timestamp": e.timestamp,
-                            "text": matched,
-                        })
-                    );
+                    outln!("{}", event_json(&tag, e, matched));
                 } else {
                     outln!(
                         "{tag} L{} {}  {}",
@@ -629,18 +620,27 @@ fn header(inventory: &Inventory, json: bool, r: &mut Option<Redaction>) {
     }
 }
 
+fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
+    let mut row = json!({
+        "session":tag, "line":e.line, "label":e.label.display(),
+        "timestamp":e.timestamp, "text":text,
+    });
+    if let Label::Tool(_, event) = e.label {
+        row["tool_id"] = json!(e.tool_use_id);
+        match event {
+            ToolEvent::Call => row["direction"] = json!("call"),
+            ToolEvent::Result { is_error } => {
+                row["direction"] = json!("result");
+                row["is_error"] = json!(is_error);
+            }
+        }
+    }
+    row
+}
+
 fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Redaction>) {
     if json {
-        emit_value(
-            r,
-            json!({
-                "session": tag,
-                "line": e.line,
-                "label": e.label.display(),
-                "timestamp": e.timestamp,
-                "text": e.text,
-            }),
-        );
+        emit_value(r, event_json(tag, e, &e.text));
         return;
     }
     // A subagent's line carries its agent's id, so a quotation of it is told from the session's own.
@@ -711,6 +711,34 @@ fn cut(text: &str, max: usize) -> String {
         s.push('…');
         s
     }
+}
+
+/// Only the result may report failure. Missing outcome evidence stays
+/// unknown and a call without a result has no outcome at all.
+/// Mutation probe replaces a missing error flag with false.
+#[test]
+fn action_evidence() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("test.jsonl");
+    std::fs::write(&path,concat!(
+        r#"{"type":"assistant","uuid":"a","sessionId":"s","message":{"content":[{"type":"tool_use","id":"1","name":"Read"},{"type":"tool_use","id":"2","name":"Read"},{"type":"tool_use","id":"3","name":"Read"}]}}"#, "\n",
+        r#"{"type":"user","uuid":"b","parentUuid":"a","sessionId":"s","message":{"content":[{"type":"tool_result","tool_use_id":"2","is_error":true,"content":"failed"},{"type":"tool_result","tool_use_id":"1","content":"partial"}]}}"#
+    )).unwrap();
+    let corpus = Corpus::read(dir.path(), &[path], false).unwrap();
+    let rows: Vec<_> = corpus.sessions[0]
+        .entries
+        .iter()
+        .map(|e| event_json("s", e, &e.text))
+        .collect();
+    assert_eq!(rows.len(), 5);
+    assert_eq!(rows[2]["tool_id"], "3");
+    assert_eq!(rows[2]["direction"], "call");
+    assert!(rows[2].get("is_error").is_none());
+    assert_eq!(rows[3]["tool_id"], "2");
+    assert_eq!(rows[3]["direction"], "result");
+    assert_eq!(rows[3]["is_error"], true);
+    assert_eq!(rows[4]["tool_id"], "1");
+    assert_eq!(rows[4].get("is_error"), Some(&Value::Null));
 }
 
 #[cfg(test)]
@@ -879,7 +907,7 @@ mod tests {
             Label::Agent,
             Label::Dispatch,
             Label::Injected(String::new()),
-            Label::Tool(String::new()),
+            Label::Tool(String::new(), ToolEvent::Call),
             Label::Unattributed,
             Label::Unlabelled,
         ];
@@ -894,7 +922,7 @@ mod tests {
                 | Label::Agent
                 | Label::Dispatch
                 | Label::Injected(_)
-                | Label::Tool(_)
+                | Label::Tool(..)
                 | Label::Unattributed
                 | Label::Unlabelled => {}
             }

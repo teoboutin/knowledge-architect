@@ -70,7 +70,7 @@ pub(crate) fn line_kinds(corpus: &Corpus) -> BTreeMap<(&'static str, String), Ki
                 // rows of their own.
                 Some("user") => match labels.get(&(i + 1)) {
                     None => "user (no entry)".to_string(),
-                    Some(Label::Tool(_)) => "user tool".to_string(),
+                    Some(Label::Tool(..)) => "user tool".to_string(),
                     Some(label) if carries_no_field(value) => {
                         format!("user {} (no field)", label.display())
                     }

@@ -266,7 +266,7 @@ pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<Pro
     Ok(kept)
 }
 
-use super::{Entry, Label};
+use super::{Entry, Label, ToolEvent};
 #[path = "corpus.rs"]
 mod corpus;
 pub(crate) use corpus::*;
@@ -470,7 +470,7 @@ impl Labelling<'_> {
                                 let input =
                                     item.get("input").map(Value::to_string).unwrap_or_default();
                                 entries.push(entry(
-                                    Label::Tool(name.clone()),
+                                    Label::Tool(name.clone(), ToolEvent::Call),
                                     format!("{name} {input}"),
                                     str_field(item, "id").map(str::to_string),
                                 ));
@@ -585,14 +585,16 @@ impl Labelling<'_> {
         let names: HashMap<String, String> = entries
             .iter()
             .filter_map(|e| match (&e.label, &e.tool_use_id) {
-                (Label::Tool(name), Some(id)) if !name.is_empty() => {
+                (Label::Tool(name, ToolEvent::Call), Some(id)) if !name.is_empty() => {
                     Some((id.clone(), name.clone()))
                 }
                 _ => None,
             })
             .collect();
         for e in &mut entries {
-            if let (Label::Tool(name), Some(id)) = (&mut e.label, &e.tool_use_id) {
+            if let (Label::Tool(name, ToolEvent::Result { .. }), Some(id)) =
+                (&mut e.label, &e.tool_use_id)
+            {
                 if name.is_empty() {
                     if let Some(called) = names.get(id) {
                         *name = called.clone();
@@ -606,7 +608,7 @@ impl Labelling<'_> {
             // holds what the owner's command printed, a cut marker among it included, and no cut of
             // the harness.
             let placed_by_fields = match &e.label {
-                Label::Tool(_) => true,
+                Label::Tool(..) => true,
                 Label::Injected(kind) => kind != "shell-output" && kind != "command-output",
                 _ => false,
             };
@@ -647,7 +649,12 @@ impl Labelling<'_> {
             } else {
                 for item in &results {
                     entries.push(entry(
-                        Label::Tool(String::new()),
+                        Label::Tool(
+                            String::new(),
+                            ToolEvent::Result {
+                                is_error: item.get("is_error").and_then(Value::as_bool),
+                            },
+                        ),
                         text_of(item.get("content")),
                         str_field(item, "tool_use_id").map(str::to_string),
                     ));

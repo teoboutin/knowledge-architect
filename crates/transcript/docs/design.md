@@ -214,6 +214,12 @@ field-less `user` line of a subagent file that no row above it places, the text 
 its workflow wrote; `tool` is a tool call or its result; a line no row places is `unlabelled`,
 printed and counted, in a file none of whose `user` lines carries a field as in any other.
 
+A tool request is evidence of an attempt. Only the result supplies an
+outcome, and only where the provider recorded one. Preserve the tool
+identifier and direction separately for each item, even on a shared line.
+A result alone cannot establish where an agent was dispatched. Use calls
+when connecting children to their dispatchers.
+
 A field-less `user` line, one that carries none of `isMeta`, `isCompactSummary` and `origin`, is
 read by its text in five rows, each before the `dispatch` row: its whole text equal to one of the
 interrupt texts the harness writes is `owner-interrupt`, where `interruptedMessageId` is absent; and,
