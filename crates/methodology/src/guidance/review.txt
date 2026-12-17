@@ -33,7 +33,7 @@ The current workers read only. For tests or mutations they cannot run, get their
 
 ## Decide and repair
 
-Verify each claim independently against the tree, messages, measurement or conversation before acting or rejecting it. Account for each part of compound findings, outside notes, pre-existing defects, promised repairs and unnumbered observations. Repair before merge, open a durable issue with re-entry, or explain why nothing is needed. Give checkable pre-existing fixes their own commit. Record missing durable outcomes directly unless they require reopening design. Reopen an unargued decision before recording it.
+Verify each claim independently against the tree, messages, measurement or conversation before acting or rejecting it. Account for each part of compound findings, outside notes, pre-existing defects, promised repairs and unnumbered observations. Repair before merge, open a durable issue with re-entry, or explain why nothing is needed. Give checkable pre-existing fixes their own commit. Before deciding how to repair a design, principle or rejected entry read guidance --activity recording. Record missing durable outcomes directly unless they require reopening design. Reopen an unargued decision before recording it.
 
 For adversarial failures verify that an exclusion still fits intended use before relying on it. Reverse a mistaken exclusion. Outside intended use, repair with one check at the existing site or document the exclusion. Inside intended use, repair single-site faults and open a design issue with a re-entry point for multi-site work.
 

@@ -5,7 +5,13 @@ kind: design
 
 ## Summary
 
-Check the three cases against delivery of recording guidance before edits to decision homes.
+Session guidance covers all writes. Bounded work, harvest and review repair also
+call for recording guidance at the act, under `design@methodology@one-home-for-head-rules`.
+The first case below concerns several missed loads. In the second and third,
+a ruling or the end of a discussion can still lead straight to a write after
+the session instruction has left context. Check these occasions and moves
+between homes when revisiting delivery. A test of the delivered words cannot
+establish whether a session follows them.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -83,9 +89,8 @@ primer.
 The three instances above wrote heads while the primer hosted the entry tests and the rules on a
 head's ground, so a copy of those rules in the primer does not prevent the miss.
 
-Re-entry point: the next change to the checks of decision “transcript-reviewer-agent”,
-to where decision “design-home-write-loads-recording” delivers the load of the skill, or
-to the primer's list of installed skills, or the design discussion of the agent-config entry above.
+Re-entry point: a change to the transcript review checks, session routing or
+delivery of recording guidance, or the design discussion of the agent-config entry above.
 A further instance is added here, as evidence, and reopens nothing by itself.
 
 ### Why it matters
@@ -98,6 +103,5 @@ branch.
 
 ### What would close it
 
-A decision under skill “knowledge-architect-design” that picks a delivery of the load at a write
-made inside another task, or a check that finds the miss before the merge, written in the
-installed text; or a ruling that none is worth its cost, with the reason.
+A decision and delivered prompt covering the remaining writes inside another task,
+a check that finds the miss before merge, or a reasoned ruling that neither merits its cost.

@@ -285,3 +285,34 @@ fn session_routes_retrospective() {
     assert!(session.contains("Defer the offer until the current task ends"));
     assert!(session.contains("Use retrospective only if the owner accepts"));
 }
+
+/// A session may reach a decision home during another task. Dropping
+/// the harvest or repair prompt leaves the general session rule intact.
+#[test]
+fn recording_at_the_write() {
+    for activity in [
+        Activity::Session,
+        Activity::Bounded,
+        Activity::Execution,
+        Activity::Review,
+    ] {
+        let body = main_guidance(activity);
+        assert!(
+            body.contains("guidance --activity recording"),
+            "{activity:?}"
+        );
+    }
+}
+
+/// A linked upgrade cannot move principal machine files. Treating every
+/// adoption as initial setup would also put tracked edits on main.
+#[test]
+fn upgrade_checkout() {
+    let session = main_guidance(Activity::Session);
+    assert!(session.contains("initial setup without a usable feature command"));
+    let setup = main_guidance(Activity::Setup);
+    assert!(setup.contains("on a setup branch"));
+    assert!(setup.contains("create the feature worktree with the existing pin"));
+    assert!(setup.contains("A linked migration leaves CLAUDE.local.md in place"));
+    assert!(setup.contains("preview setup --migrate again at the principal root"));
+}
