@@ -73,8 +73,9 @@ Call one function per verb with the project's root and its arguments; each print
   whose directory would be `@`, a branch that exists, a path that exists, and a `target/` no rule ignores, since
   `git worktree remove` refuses a worktree that holds an untracked build. Where `target/` is ignored in the worktree it runs
   in but not in the new worktree at its commit, where git fails after its checkout, as a failing `post-checkout` hook makes
-  it, or where its output cannot be written, it removes the worktree, and the branch while it still points at its commit,
-  and names anything a removal left. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
+  it, or where its output cannot be written, it attempts to remove the worktree and its unchanged branch.
+  It reports what remains. Inspect any checkout with hidden index entries, changed files, a different
+  branch or an unexpected commit before deciding what can be removed. No verb removes a feature worktree, nor lists, prunes or leases one: `git worktree remove`
   and `git branch -D` do, once its branch has landed.
 - `feature_path` returns the registered feature path or the proposed path for a
   new feature. It refuses ambiguous registrations or a conflicting branch.
