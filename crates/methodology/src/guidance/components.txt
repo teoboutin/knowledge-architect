@@ -1,6 +1,3 @@
-## During migration
-Check the pinned binary and project instructions before applying this target layout. Until activation supports the new layout, retain the installed entry files and use the existing setup procedure.
-
 ## Decide the boundary
 
 Ground a proposed creation or split in goals, principles, existing design including enclosing components, code and likely changes. At adoption propose the component map to the owner. Otherwise argue and report a cut settled by the record. Ask the owner when multiple cuts survive.

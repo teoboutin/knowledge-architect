@@ -630,7 +630,7 @@ fn home_text(register: &str, anchor: &str) -> String {
 /// The directory of the maintenance crate `--rust` writes, which is also a Component.
 const XTASK_DIR: &str = "xtask";
 
-/// The files `--rust` writes, each the setup skill's snippet with its placeholders filled: the
+/// The files `--rust` writes, each a scaffold template with its placeholders filled: the
 /// version this binary is, and the project's checkout variable. An existing one refuses the run,
 /// per `design@create@rust-scaffold`, and so does an unwritable one.
 fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
@@ -644,21 +644,17 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
             }
         })
         .collect::<String>();
-    let snippet = |file: &str| -> String {
-        knowledge_architect_agent_skills::SNIPPETS
-            .iter()
-            .find(|(n, _)| *n == file)
-            .map(|(_, text)| {
-                text.replace("<version>", crate::check::CHECKER_VERSION)
-                    .replace("<PROJECT>", &checkout)
-            })
-            .unwrap_or_else(|| panic!("the agent-skills crate ships the snippet {file}"))
-    };
     [
-        ("Cargo.toml", "workspace-cargo.toml"),
-        ("xtask/Cargo.toml", "xtask-cargo.toml"),
-        ("xtask/src/main.rs", "xtask-main.rs"),
-        (".cargo/config.toml", "cargo-config.toml"),
+        ("Cargo.toml", include_str!("scaffold/workspace-cargo.toml")),
+        (
+            "xtask/Cargo.toml",
+            include_str!("scaffold/xtask-cargo.toml"),
+        ),
+        ("xtask/src/main.rs", include_str!("scaffold/xtask-main.rs")),
+        (
+            ".cargo/config.toml",
+            include_str!("scaffold/cargo-config.toml"),
+        ),
     ]
     .into_iter()
     .map(|(rel, file)| {
@@ -676,7 +672,10 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
         }
         Ok(Document {
             rel: PathBuf::from(rel),
-            text: snippet(file),
+            text: file
+                .replace("\r\n", "\n")
+                .replace("<version>", crate::check::CHECKER_VERSION)
+                .replace("<PROJECT>", &checkout),
             kept: None,
         })
     })

@@ -1,6 +1,3 @@
-## During migration
-Check the pinned binary and project instructions before applying this target layout. Until activation supports the new layout, retain the installed entry files and use the existing setup procedure.
-
 ## Choose where guidance belongs
 
 Keep universal discovery and project-wide routing in root AGENTS.md, preserving its managed introduction. Give each project-only kind of knowledge a home, audience and occasion for updating it. Refine common rules without restating them. If two homes fit, pick one and explain. If none fits, ask the owner before writing and add the resulting routing rule. Put traps by the code, contracts on APIs, standing choices in design and unresolved work in issues. Preserve unique scoped instructions during migration. Replace routing to old shared sections with activity names and preserve reasons locally.
