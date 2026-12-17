@@ -29,7 +29,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::graph::{remainder_group, Graph, Group, GroupKind, Role};
+use crate::graph::{remainder_group, Entry, Graph, Group, GroupKind, Role};
+use crate::model::table::{EntryKey, Record};
 
 /// What a search asks of the selection: indices into the graph's entries, and Components and
 /// registers by name.
@@ -69,6 +70,67 @@ pub(crate) struct Selection {
     /// The heads no agent grades that an attached issue or tripwire cites, given whole to every
     /// agent whose graded entries cite one, the agent of that issue or tripwire among them.
     pub given_whole: BTreeSet<usize>,
+}
+
+/// A logical entry survives edits and moves within a project. A revision below
+/// also compares the source coordinates and the complete text, including supplements.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Identity<'a> {
+    pub project: &'a str,
+    pub key: &'a EntryKey,
+}
+
+impl Identity<'_> {
+    pub(crate) fn reference(self) -> String {
+        let (kind, anchor, id) = self.key;
+        crate::model::table::spelled(kind.name(), anchor, id)
+    }
+}
+
+/// Exact in-memory evidence for one entry, including unstaged edits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Revision<'a> {
+    pub identity: Identity<'a>,
+    pub record: &'a Record,
+}
+
+/// Coverage before packing. Omitted entries may still supply a title to a group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Coverage<'a> {
+    Graded(&'a Causes),
+    WholeContext,
+    Omitted,
+}
+
+impl Selection {
+    pub(crate) fn coverage(&self, index: usize) -> Coverage<'_> {
+        match self.graded.get(&index) {
+            Some(causes) => Coverage::Graded(causes),
+            None if self.given_whole.contains(&index) => Coverage::WholeContext,
+            None => Coverage::Omitted,
+        }
+    }
+
+    /// Resolve graph-local positions in record order without copying any bodies.
+    pub(crate) fn rows<'a>(
+        &'a self,
+        project: &'a str,
+        entries: &'a [Entry],
+    ) -> impl Iterator<Item = (Revision<'a>, Coverage<'a>)> {
+        entries.iter().enumerate().map(move |(i, entry)| {
+            let identity = Identity {
+                project,
+                key: &entry.key,
+            };
+            (
+                Revision {
+                    identity,
+                    record: &entry.record,
+                },
+                self.coverage(i),
+            )
+        })
+    }
 }
 
 /// The entries next to `i` in `map`, the graph's citations in one direction.

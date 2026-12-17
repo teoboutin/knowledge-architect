@@ -57,13 +57,13 @@ pub(super) fn titles(
     crate::model::foundation::complete_working_tree(manifest, &model)?;
     let (dir, root) = output_dir(manifest, dir)?;
     let record = Record::of(manifest, &model);
-    let scope = scope(manifest, &root, &record, asked, TITLES_FILE)?;
-    let text = listing(&record.graph, &scope);
+    let snapshot = scope(manifest, &root, &record, asked, TITLES_FILE)?;
+    let text = listing(snapshot.graph, &snapshot.scope);
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?;
     let path = dir.join(TITLES_FILE);
     std::fs::write(&path, &text).map_err(|e| format!("{}: {e}", path.display()))?;
-    for line in scope.summary(&record.graph) {
+    for line in snapshot.scope.summary(snapshot.graph) {
         outln!("{line}");
     }
     outln!(
@@ -134,7 +134,12 @@ pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
         }
         out.push('\n');
     }
-    let read = |i: usize| scope.selected.graded.contains_key(&i);
+    let read = |i: usize| {
+        matches!(
+            scope.selected.coverage(i),
+            crate::selection::Coverage::Graded(_)
+        )
+    };
     section(
         &mut out,
         graph,
