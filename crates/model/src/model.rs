@@ -25,6 +25,40 @@ pub struct Document {
 }
 
 impl Document {
+    /// All successful reads start from a project-relative path and the checker
+    /// directories relative to that same root. Parsing and scanning stay together.
+    fn scanned(rel: PathBuf, text: String, checker: &[&Path]) -> Self {
+        let literals = if rel.extension().is_some_and(|e| e == "rs")
+            && checker.iter().any(|dir| rel.starts_with(dir))
+        {
+            Literals::Data
+        } else {
+            Literals::Prose
+        };
+        let parsed = source::parse(&rel, &text, literals);
+        let observations = scan::scan(&parsed);
+        Self {
+            rel,
+            text,
+            parsed,
+            observations,
+            literals,
+        }
+    }
+
+    fn unreadable(rel: PathBuf, trouble: Trouble) -> Self {
+        Self {
+            rel,
+            text: String::new(),
+            parsed: Parsed {
+                trouble: Some(trouble),
+                ..Parsed::default()
+            },
+            observations: Vec::new(),
+            literals: Literals::Prose,
+        }
+    }
+
     /// Whether its path ends in `.md`.
     pub fn is_markdown(&self) -> bool {
         self.rel.extension().is_some_and(|e| e == "md")
@@ -112,17 +146,7 @@ pub struct Model {
 fn parsed_prose(files: Vec<(PathBuf, String)>) -> Vec<Document> {
     files
         .into_iter()
-        .map(|(rel, text)| {
-            let parsed = source::parse(&rel, &text, Literals::Prose);
-            let observations = scan::scan(&parsed);
-            Document {
-                rel,
-                text,
-                parsed,
-                observations,
-                literals: Literals::Prose,
-            }
-        })
+        .map(|(rel, text)| Document::scanned(rel, text, &[]))
         .collect()
 }
 
@@ -190,7 +214,7 @@ fn named_checker_sources(
         .collect()
 }
 
-/// The checker's directories for a model assembled from a snapshot: those inside the project,
+/// The checker's directories for a working tree or snapshot: those inside the project,
 /// project-relative, which [`Model::from_documents_under`] matches a document's path against,
 /// and every one as [`Model::build`] names it in the summary block, so `check --staged` prints
 /// the same `checker source:` line as `check`. A directory outside the project, such as the
@@ -243,16 +267,8 @@ impl Model {
     /// with no text, carrying the reason as its [`Trouble`], so a check reports it.
     pub fn build(manifest: &Manifest, checker_sources: &[&Path]) -> std::io::Result<Self> {
         let root = manifest.root();
-        let canonical_root = root.canonicalize()?;
-        let checkers: Vec<(&Path, Option<PathBuf>)> = checker_sources
-            .iter()
-            .map(|p| (*p, p.canonicalize().ok()))
-            .collect();
-        let inside: Vec<PathBuf> = checkers
-            .iter()
-            .filter_map(|(_, c)| c.clone())
-            .filter(|c| c.starts_with(&canonical_root))
-            .collect();
+        let (inside, checker_sources) = snapshot_checker_dirs(root, checker_sources)?;
+        let checker: Vec<_> = inside.iter().map(PathBuf::as_path).collect();
         let walk_config = manifest.walk();
         let mut docs = Vec::new();
         // Git is the walk. No `git` on the path and a directory outside a worktree are both
@@ -283,7 +299,7 @@ impl Model {
         // A frozen file leaves the walk by construction, as an installed one does.
         generated.extend(files.iter().filter(|f| frozen_file(manifest, f)).cloned());
         for path in walk::live_files(root, walk_config, &files, &generated) {
-            let rel_for_error = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
+            let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
             let text = match std::fs::read_to_string(&path) {
                 Ok(t) => t,
                 // **Not silence.** A file the walk cannot read leaves the model AND the
@@ -296,42 +312,12 @@ impl Model {
                     // than being dropped: dropping it would take a live document out of every
                     // check on the strength of a working-tree state, and the whole point of
                     // reading the listing from git is that nothing does that silently.
-                    docs.push(Document {
-                        rel: rel_for_error,
-                        text: String::new(),
-                        parsed: Parsed {
-                            trouble: Some(unread(&e)),
-                            ..Parsed::default()
-                        },
-                        observations: Vec::new(),
-                        literals: Literals::Prose,
-                    });
+                    docs.push(Document::unreadable(rel, unread(&e)));
                     continue;
                 }
             };
-            let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
-            let is_rust = rel.extension().is_some_and(|e| e == "rs");
-            let under = inside
-                .iter()
-                .any(|c| canonical_root.join(&rel).starts_with(c));
-            let literals = if is_rust && under {
-                Literals::Data
-            } else {
-                Literals::Prose
-            };
-            let parsed = source::parse(&rel, &text, literals);
-            let observations: Vec<Located> = scan::scan(&parsed);
-            docs.push(Document {
-                rel,
-                text,
-                parsed,
-                observations,
-                literals,
-            });
+            docs.push(Document::scanned(rel, text, &checker));
         }
-        // Named even when it does not exist: the summary line is how a binary compiled from
-        // a directory that is gone says so, and a missing line is the silent shape.
-        let checker_sources = named_checker_sources(&canonical_root, &checkers);
         let installed = files
             .iter()
             .filter(|f| manifest.owned(f) && f.extension().is_some_and(|e| e == "md"))
@@ -423,23 +409,7 @@ impl Model {
     pub fn from_documents_under(docs: Vec<(PathBuf, String)>, checker: &[&Path]) -> Self {
         let docs = docs
             .into_iter()
-            .map(|(rel, text)| {
-                let is_rust = rel.extension().is_some_and(|e| e == "rs");
-                let literals = if is_rust && checker.iter().any(|dir| rel.starts_with(dir)) {
-                    Literals::Data
-                } else {
-                    Literals::Prose
-                };
-                let parsed = source::parse(&rel, &text, literals);
-                let observations = scan::scan(&parsed);
-                Document {
-                    rel,
-                    text,
-                    parsed,
-                    observations,
-                    literals,
-                }
-            })
+            .map(|(rel, text)| Document::scanned(rel, text, checker))
             .collect();
         Self {
             root: PathBuf::new(),
@@ -505,16 +475,7 @@ impl Model {
     /// cause `build` gives such a file in the working tree, so a commit's blob and a checkout's
     /// file are told one repair. `trouble` is the cause of the finding `tree` reports.
     pub fn push_unreadable(&mut self, rel: PathBuf, trouble: Trouble) {
-        self.docs.push(Document {
-            rel,
-            text: String::new(),
-            parsed: Parsed {
-                trouble: Some(trouble),
-                ..Parsed::default()
-            },
-            observations: Vec::new(),
-            literals: Literals::Prose,
-        });
+        self.docs.push(Document::unreadable(rel, trouble));
     }
 
     /// The project's root, as the manifest gave it to [`Model::build`]; empty for a model
@@ -645,6 +606,75 @@ fn describe(what: &Observation) -> (&'static str, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two Components define the same local id and cite each other. Both readers must
+    /// retain the definitions and links in source order. The checker fixture is data,
+    /// while the same literal in a sibling crate supplies a second inbound site.
+    ///
+    /// Mutations caught: in `Inbound::build` of `path@model@src/records.rs`,
+    /// `.entry((kind, anchor.to_string(), id.to_string()))` made
+    /// `.entry((kind, String::new(), id.to_string()))` loses the anchor. In `Model::build`,
+    /// `Document::scanned(rel, text, &checker)` made `Document::scanned(rel, text, &[])`
+    /// makes a checker fixture a live citation only in the disk model.
+    #[test]
+    fn disk_and_memory_agree_on_scoped_records_and_citations() {
+        use crate::entity::{Anchors, Entities, Kind};
+        use crate::records::{records, Inbound};
+
+        let dir = tempfile::TempDir::with_prefix("klarch-records-").unwrap();
+        let root = dir.path();
+        crate::git::init_repository(root).unwrap();
+        let manifest = Manifest::parse(
+            root,
+            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+             components = [\"left\", \"right\"]\n[agents]\nharness = []\n\
+             [walk]\nskip-dirs = []\nskip-files = []\n",
+        )
+        .unwrap();
+        let design = |other: &str| {
+            format!("# Design\n\n## Links\n\n### Local `##same-name`\n\nSee `design@{other}@same-name`.\n")
+        };
+        let rust = "fn f() { report(\"see `design@left@same-name`\"); }\n";
+        let docs = vec![
+            (PathBuf::from("left/docs/design.md"), design("right")),
+            (PathBuf::from("left/src/lib.rs"), rust.to_string()),
+            (PathBuf::from("right/docs/design.md"), design("left")),
+            (PathBuf::from("right/src/lib.rs"), rust.to_string()),
+        ];
+        for (rel, text) in &docs {
+            let path = root.join(rel);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        let disk = Model::build(&manifest, &[&root.join("left")]).unwrap();
+        let memory = Model::from_documents_under(docs, &[Path::new("left")]);
+        assert_eq!(disk.canonical(), memory.canonical());
+        let kind = Kind::new("design");
+        let read = |model: &Model| {
+            let paths: Vec<_> = model.documents().iter().map(|d| d.rel.clone()).collect();
+            let anchors = Anchors::of(&manifest, &paths);
+            let entities = Entities::build(model, &anchors);
+            let inbound = Inbound::build(model, &anchors);
+            (
+                records(model, &anchors, &entities, &kind),
+                inbound.of(&kind, "left", "same-name"),
+                inbound.of(&kind, "right", "same-name"),
+            )
+        };
+        let observed = read(&disk);
+        assert_eq!(observed, read(&memory));
+        let (rows, left, right) = observed;
+        assert_eq!(rows.len(), 2);
+        for (row, anchor) in rows.iter().zip(["left", "right"]) {
+            assert_eq!(row.anchor, anchor);
+            assert_eq!(row.id, "same-name");
+        }
+        assert_eq!(left.len(), 2);
+        assert_eq!(left[0].file, Path::new("right/docs/design.md"));
+        assert_eq!(left[1].file, Path::new("right/src/lib.rs"));
+        assert_eq!(right.len(), 1);
+        assert_eq!(right[0].file, Path::new("left/docs/design.md"));
+    }
 
     /// The claim: an extension's row of the dump names the document the extension gave, spelled with
     /// `/`. Mutation checked, in `canonical_with`: `self.docs[row.doc]` made `self.docs[0]`; caught.
