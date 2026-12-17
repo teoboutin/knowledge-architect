@@ -448,7 +448,7 @@ stdout. Close stdin to end the session. A running operation can finish
 after disconnection. Inspect its evidence before starting new work.
 
 For a shell-only session, run `cargo klarch --help` and each command's
-`--help`. Use `--json` on any of these five commands to receive the same
+`--help`. Use `--json` on any of these commands to receive the same
 version 1 object as an MCP tool's structured result. The MCP text block
 also contains the object as JSON. Read either copy in full. Avoid piping
 through filters that can discard instructions.
@@ -459,11 +459,13 @@ through filters that can discard instructions.
 | `guidance` | purpose | cursor |
 | `inspect` | id | subject or source, cursor |
 | `ground` | purpose, work | seeds, pull_ins, planned, components, subjects, bound, since, seeds_from, worker, seed_worker, model, seed_model |
+| `review`, `audit` | scope | preview, cursor, worker, model |
+| `resolve` | id, concerns, disposition, reason, respondent, evidence | none |
 | `resume` | id | question, respondent, decision, drop_seeds, add_seeds, pull_ins |
 
-Omit absent inputs. Fields are strings except for positive integer
+Omit absent inputs. Fields are strings except for boolean `preview`, array of nonnegative integer indices `concerns`, positive integer
 `bound` and arrays of strings `work`, `seeds`, `pull_ins`, `planned`,
-`components`, `subjects`, `drop_seeds` and `add_seeds`. Supply at least
+`components`, `subjects`, `drop_seeds` and `add_seeds`. For a search supply at least
 one work file. Paths are relative to the launching directory or absolute.
 Use purpose `design`, `audit` or `intake`. Guidance gives main-session
 grounding instructions. For an answer give question, respondent and
@@ -483,9 +485,9 @@ tool arguments for a new search are
 
 A delivered view does not certify the work. Compare both page markers.
 Repeat the same view at `cursor` if truncated. Continue at `next` until
-null. For a search or resume result use `inspect` with its Work id to
+null. For any Work result use `inspect` with its Work id to
 fetch pages. On a stale cursor start reading the current view again.
-If the initial reply is lost use `orient` first. Never repeat `ground`
+If the initial reply is lost use `orient` first. Never repeat `ground`, `review` or `audit`
 to retrieve a missing page. A different project, branch, detached HEAD,
 manifest or executable requires a fresh server. Rebuild edited sources
 before relying on them. Stop the server first if the host locks the binary.
@@ -497,6 +499,76 @@ errors for invalid requests and marks a blocked tool result with
 worker receipts and pool state for additional warnings. Treat results
 as local project data. They can include paths, original discussion,
 decisions and worker reports.
+
+## `review`, `audit` and `resolve`
+
+Use a clean committed checkout at the repository root. Start with
+`cargo klarch review --scope target/review.json --preview` or
+`cargo klarch audit --scope target/audit.json --preview`. Inspect the
+assignment count and coverage. Omit `--preview` to dispatch paid workers.
+Use `--worker claude` or `--worker codex` and optionally `--model`.
+The same provider serves the pass. The default is Claude Code if enabled,
+otherwise Codex. Each attempt can incur a charge. Read the actual reports,
+including every outside note and missing check.
+
+The scope is a UTF-8 JSON file. Keep the file and attachments unchanged.
+Give a neutral task and tracked, checkout-relative standards. Workers
+need the actual standards. Exclude intended answers from these shared
+inputs. The following example asks for a checkpoint.
+
+```json
+{
+  "task": "Check the change to the input grammar.",
+  "standards": ["README.md"],
+  "baseline": "main",
+  "basis": {
+    "moment": "checkpoint",
+    "changes": ["code"],
+    "rationale": "Internal parser change with no new public interface.",
+    "boundaries": ["Quoted values crossing a line break"]
+  }
+}
+```
+
+Use a full commit id or unambiguous ref. Give the moment `planning`,
+`checkpoint` or `merge` and identify every applicable change. Supported
+values are `specification`, `relocation`, `durable-statement`, `agent-text`,
+`goals`, `decision`, `tripwire`, `plan`, `transcript-assembly`, `code-claims`,
+`interface`, `code`, `grounding` and `external-specification`. Supply
+`basis.additional` as a map from extra axis names to instructions where
+needed. For informed readers give `grounding`, an array of file paths
+relative to the scope file containing the original work, specification
+and search evidence. The journal keeps these inputs.
+
+For merge and transcript assembly include `sessions`, an array of objects
+like `{"handle":"codex:SESSION-ID","opening":"First words of the owner message"}`.
+Use the exact listed handle. Optional `from_line` and `through_line` bound
+the selection. Check the opening, continuations and forks. A closing
+reader sees the pinned excerpts plus earlier assessments and dispositions.
+Check for subsequent exchanges outside those ranges before integration.
+Repeat with updated evidence if needed. Review excerpts before sharing.
+Redaction is incomplete. Tool events and local instructions go to worker
+scratch and can remain there after release. Workers can quote their inputs
+in recorded reports.
+
+An audit instead takes `task`, `standards` and an `axis` of `design-record`,
+`tripwire` or `agentic-workflow`. Optional `exclusions` maps subject ids to
+reasons. Use `history` for paths relative to the scope file containing past
+reports and rulings. For workflow audits add other tracked instruction
+paths in `corpus`. Where the principal checkout has CLAUDE.local.md,
+review its contents before choosing `include_local: true` or excluding
+that path with grounds. For a separate record or watch repair check
+supply `history` and an `application` object with a `baseline` and arrays
+of `changed` and `deleted` subject ids. Check those lists against the diff.
+Then run the full audit again.
+
+Inspect the returned Work. Answer questions using `resume`. Account for
+each finding with `resolve ID --concern 0 --disposition resolved --reason
+TEXT --respondent SESSION --evidence FILE`. Repeat `--concern` for a
+shared disposition. Use `retired` for a finding that no longer applies or
+`reopened` to revisit a closed finding. Evidence is retained as UTF-8.
+Respondent attribution cannot grant owner approval. After editing, commit
+the repair and start a new pass. Old Work remains available for inspection.
 
 ## `orient`, `ground`, `inspect` and `resume`
 

@@ -41,6 +41,8 @@
 
 #### knowledge-architect
 
+- minor: preview and run independent `review` and `audit` passes, then
+  `resolve` findings and resume from the CLI or MCP.
 - minor: use `orient`, `guidance`, `ground`, `inspect` and `resume` directly or through `mcp` for recoverable searches with Claude Code, Codex or both.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and

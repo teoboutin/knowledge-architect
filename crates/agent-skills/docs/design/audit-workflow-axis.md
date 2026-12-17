@@ -4,6 +4,20 @@
 
 ### The agentic-workflow axis reads every text the harness delivers to a session as an instruction, and neither the scoped CLAUDE.md files nor the registers are in its corpus `##workflow-axis-corpus`
 
+In the executable workflow read the root entry instructions, authored
+methodology and project additions, including the code selecting and
+delivering them, alongside any installed copies in service. Supply
+project-specific tracked inputs outside the standard directories
+explicitly. An edit of a selector can omit an entire duty even when
+the authored words have stayed the same. Compare delivered instructions
+on the paths through that selector. Reconcile the inventory and any
+exclusions with the main session. A missing input limits the claim.
+Keep local text out of the committed report. Supply it to the workers
+in scratch only after examining what the provider would receive.
+
+During `milestone@plans@executable-methodology` the installed
+suite also retains the following definition for comparison.
+
 The corpus is the project's root `CLAUDE.md` and the primer it imports, every other text the
 harness delivers to a session as an instruction from the project's agent configuration directory,
 installed or the project's own, and the machine-local instruction file where the main worktree's

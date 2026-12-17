@@ -7,7 +7,7 @@ use knowledge_architect_work::{
     Action, Artifact, Attempt, Authority, Effect, Event, Observation, OperationId, Question,
     Status, Store, Work,
 };
-use knowledge_architect_worktree_pool::{lease, parse_agent, release_take, Taken};
+use knowledge_architect_worktree_pool::{lease, parse_agent, release_take, worker_leases, Taken};
 use serde::{Deserialize, Serialize};
 use std::{io::Write, path::Path, sync::atomic::AtomicBool, time::Duration};
 
@@ -89,10 +89,39 @@ impl Execution<'_> {
         scope: String,
         job: &Assignment,
     ) -> Result<Run, String> {
+        self.run_with_scratch(work, id, scope, job, &[])
+    }
+
+    /// Append scratch-only evidence after the assignment's regular materials.
+    /// Work binds each supplement by its label, SHA-256 and length. Use
+    /// non-sensitive labels. Scratch files survive release and any text a
+    /// worker quotes in its reply remains in the delivery.
+    ///
+    /// # Errors
+    ///
+    /// The same failures as [`Self::run`], including changed supplements
+    /// when replaying an existing operation.
+    pub fn run_with_scratch(
+        &mut self,
+        work: &Work,
+        id: OperationId,
+        scope: String,
+        job: &Assignment,
+        transient: &[(String, String)],
+    ) -> Result<Run, String> {
         let target = self.backend.target(&job.name);
-        let input = self
-            .store
-            .put(&serde_json::to_vec(&(&target, job)).map_err(|e| e.to_string())?)?;
+        let encoded = if transient.is_empty() {
+            // Preserve the original wire bytes of existing launch requests.
+            serde_json::to_vec(&(&target, job))
+        } else {
+            let supplements = transient
+                .iter()
+                .map(|(label, text)| (label, Artifact::of(text.as_bytes())))
+                .collect::<Vec<_>>();
+            serde_json::to_vec(&(&target, job, supplements))
+        }
+        .map_err(|e| e.to_string())?;
+        let input = self.store.put(&encoded)?;
         let work = self.store.reserve(
             work,
             id.clone(),
@@ -128,15 +157,23 @@ impl Execution<'_> {
         // correlation in the pool listing.
         let key = serde_json::to_value(&id).map_err(|e| e.to_string())?;
         let key = key.as_str().ok_or("missing operation key")?;
-        let outcome = lease(
-            self.root,
-            vec![parse_agent(&format!("worker-{key}"))?],
-            Some(job.commit.clone()),
-        );
+        let agent = parse_agent(&format!("worker-{key}"))?;
+        let held = worker_leases(self.root, &agent.name)?;
+        if !held.is_empty() {
+            return Err(format!("{} still holds take and slot pairs {held:?}. Inspect every checkout and scratch directory and establish whether a process is active before releasing or retrying.",agent.name));
+        }
+        let outcome = lease(self.root, vec![agent], Some(job.commit.clone()));
         let mut warnings = outcome.warnings;
         let taken = outcome.result.map_err(|e| format!("{e} {warnings:?}"))?;
         let mut safe = true;
-        let result = self.invoke(&work, &id, job, (&input, target), &taken, &mut safe);
+        let result = self.invoke(
+            &work,
+            &id,
+            (job, transient),
+            (&input, target),
+            &taken,
+            &mut safe,
+        );
         let location = format!(
             "take {} slot {} scratch {}",
             taken.take,
@@ -162,20 +199,20 @@ impl Execution<'_> {
         &mut self,
         work: &Work,
         id: &OperationId,
-        job: &Assignment,
+        (job, transient): (&Assignment, &[(String, String)]),
         (input, target): (&Artifact, Target),
         taken: &Taken,
         safe: &mut bool,
     ) -> Result<(Work, Option<String>), String> {
         let slot = &taken.slots[0];
-        if job.commit != taken.commit || job.materials.is_empty() {
+        if job.commit != taken.commit || (job.materials.is_empty() && transient.is_empty()) {
             return Err("missing materials or unpinned checkout".into());
         }
         let mut scope = format!(
             "Read each numbered file in full in this directory. The reference checkout is {}. Use it only for requested supplements.",
             slot.path.display()
         );
-        for (i, (label, text)) in job.materials.iter().enumerate() {
+        for (i, (label, text)) in job.materials.iter().chain(transient).enumerate() {
             let name = format!("material-{}.md", i + 1);
             let mut file =
                 std::fs::File::create_new(slot.scratch.join(&name)).map_err(|e| e.to_string())?;
@@ -287,7 +324,8 @@ fn observe(
 }
 
 /// Matching provider session strings confer no authority on a report.
-/// Catches dropping the target comparison from delivery replay.
+/// Catches dropping the target comparison from delivery replay or
+/// extending the original launch input with an empty supplemental list.
 #[test]
 fn same_native_session() {
     use knowledge_architect_agents::Scripted;
@@ -313,7 +351,12 @@ fn same_native_session() {
     }
     .run(&work, store.operation_id().unwrap(), "check".into(), &job)
     .unwrap();
-    let (_, ticket, _) = result.work.operations()[0].actions().next().unwrap();
+    let (action, ticket, _) = result.work.operations()[0].actions().next().unwrap();
+    let original = Scripted(vec![]).target(&job.name);
+    assert_eq!(
+        store.read(&action.input).unwrap(),
+        serde_json::to_vec(&(original, &job)).unwrap()
+    );
     let attempt = ticket.unwrap();
     let target = |name: &str| Target {
         harness: name.into(),
@@ -330,4 +373,139 @@ fn same_native_session() {
             harness == "claude"
         );
     }
+}
+
+/// Only labels and content addresses enter the assignment receipt.
+/// Equal-length edits prevent replay. Catches dropping the supplemental
+/// digest, embedding the raw content or skipping the scratch write.
+#[test]
+fn scratch_evidence() {
+    const SECRET: &str = "private evidence α";
+    struct Reader;
+    impl Backend for Reader {
+        fn target(&self, _: &str) -> Target {
+            Target {
+                harness: "reader".into(),
+                model: None,
+            }
+        }
+
+        fn run(
+            &mut self,
+            req: &WorkerRequest,
+            _: &AtomicBool,
+            emit: &mut dyn FnMut(Fact) -> Result<(), String>,
+        ) -> Result<(), String> {
+            let read = |name: &str| std::fs::read_to_string(req.directory.join(name)).unwrap();
+            assert_eq!(read("material-1.md"), "public");
+            assert_eq!(read("material-2.md"), SECRET);
+            assert!(req.scope.contains("material-2.md: \"tools\""));
+            assert!(!req.prompt().contains(SECRET));
+            emit(Fact::Started("local".into()))?;
+            emit(Fact::Reply(WorkerResponse::Report("read".into())))?;
+            emit(Fact::Exited(Some(0)))
+        }
+    }
+    let (dir, store, work) = crate::ground::tests::repository();
+    let job = Assignment {
+        name: "review".into(),
+        commit: knowledge_architect_git::commit_of(dir.path(), "HEAD").unwrap(),
+        instructions: "read".into(),
+        contract: "report".into(),
+        materials: vec![("source".into(), "public".into())],
+    };
+    let id = store.operation_id().unwrap();
+    let run = |label: &str, text: &str| {
+        Execution {
+            root: dir.path(),
+            store: &store,
+            backend: &mut Reader,
+            cancel: &AtomicBool::new(false),
+        }
+        .run_with_scratch(
+            &work,
+            id.clone(),
+            "test".into(),
+            &job,
+            &[(label.into(), text.into())],
+        )
+    };
+    let first = run("tools", SECRET).unwrap();
+    assert_eq!(first.report.as_deref(), Some("read"));
+    assert_eq!(run("tools", SECRET).unwrap().work, first.work);
+    assert!(run("tools", "private evidence β").is_err());
+    assert!(run("other", SECRET).is_err());
+    let (action, _, _) = first.work.operations()[0].actions().next().unwrap();
+    let stored = String::from_utf8(store.read(&action.input).unwrap()).unwrap();
+    assert!(!stored.contains(SECRET));
+    let input: serde_json::Value = serde_json::from_str(&stored).unwrap();
+    assert_eq!(
+        input[2],
+        serde_json::json!([["tools", Artifact::of(SECRET.as_bytes())]])
+    );
+}
+
+/// An interruption after taking a slot leaves no process receipt. A retry
+/// identifies every matching lease and preserves even unexpected files.
+/// Mutation skips reconciliation when two takes have the same worker name.
+#[test]
+fn interrupted_take() {
+    use knowledge_architect_agents::Scripted;
+    let (dir, store, work) = crate::ground::tests::repository();
+    let root = dir.path();
+    let job = Assignment {
+        name: "review".into(),
+        commit: knowledge_architect_git::rev_parse(root, "HEAD").unwrap(),
+        instructions: "read".into(),
+        contract: "report".into(),
+        materials: vec![("item".into(), "data".into())],
+    };
+    let mut backend = Scripted(vec![]);
+    let input = store
+        .put(&serde_json::to_vec(&(backend.target(&job.name), &job)).unwrap())
+        .unwrap();
+    let id = store.operation_id().unwrap();
+    let work = store
+        .reserve(
+            &work,
+            id.clone(),
+            "check".into(),
+            vec![Action {
+                effect: Effect::Launch,
+                input,
+            }],
+        )
+        .unwrap();
+    let name = format!(
+        "worker-{}",
+        serde_json::to_value(&id).unwrap().as_str().unwrap()
+    );
+    let take = || {
+        lease(
+            root,
+            vec![parse_agent(&name).unwrap()],
+            Some(job.commit.clone()),
+        )
+        .result
+        .unwrap()
+    };
+    let a = take();
+    let b = take();
+    let path = a.slots[0].scratch.join("unexpected");
+    std::fs::write(&path, "keep").unwrap();
+    let error = Execution {
+        root,
+        store: &store,
+        backend: &mut backend,
+        cancel: &AtomicBool::new(false),
+    }
+    .run(&work, id, "check".into(), &job)
+    .err()
+    .unwrap();
+    assert!(
+        error.contains(&a.take) && error.contains(&b.take),
+        "{error}"
+    );
+    assert_eq!(worker_leases(root, &name).unwrap().len(), 2);
+    assert_eq!(std::fs::read_to_string(path).unwrap(), "keep");
 }

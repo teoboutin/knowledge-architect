@@ -6,6 +6,9 @@ over the selection its seeds give, with the title listing its seed review reads,
 reports, and the changelogs of the project's dependencies over a range of versions,
 from the sources cargo fetched. They run no check, and this crate depends on nothing of the checks.
 
+For audit assignments, `audit_inventory` returns the complete design-record or tripwire list
+with reading locations, per `design@query@audit-inventory`.
+
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers these
 commands, and never names this crate; their usage is `path@cli@README.md`. It is internal, not intended for use outside knowledge-architect, per
 `design@knowledge-architect@this-repository-s-consumer-interface`; its API is at <https://docs.rs/knowledge-architect-query>.

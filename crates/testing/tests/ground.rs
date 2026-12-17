@@ -50,6 +50,8 @@ fn install(bin: &Path, provider: &str) {
     };
     let seed = encoded("## Seed doubts\nnone\n## Omissions\nnone\n## Outside findings\nnone");
     let search = encoded(REPORT);
+    let review = encoded("KEY\n## Coverage\n- consistency\n## Checks\nRead the changed record\n## Outside\nRead its callers\n## Findings\n- docs/goals.md | missing reason | new paragraph\n- docs/design.md | caller relies on goal | first head\n## Gaps\nnone\n## End review");
+    let (prefix, suffix) = review.split_once("KEY").unwrap();
     let script = format!(
         r#"#!/bin/sh
 set -eu
@@ -66,6 +68,10 @@ while read -r line; do :; done
 printf '%s %s %s\n' '{provider}' "$role" "$*" >>"$bin/launches"
 case "$role" in
     seed-review) reply='{seed}' ;;
+    consistency)
+        IFS= read -r line < material-1.md
+        key=${{line#Assignment key: }}
+        reply='{prefix}'"$key"'{suffix}' ;;
     *) reply='{search}' ;;
 esac
 if [ "{provider}" = claude ]; then
@@ -383,4 +389,161 @@ text = "Read all of this {}"
             .count(),
         2
     );
+}
+
+/// Resolve a pair of concerns together without answering the main
+/// session question. Exact replay through another transport preserves
+/// the revision. Mutations drop exact replay or accept duplicate indices.
+#[test]
+fn review_and_resolve() {
+    use serde_json::{json, Value};
+    use support::{klarch, mcp::Client};
+    let (repo, bin) = fixture("review", &["codex"]);
+    repo.git(&["branch", "fixture-base"]);
+    repo.write(
+        "docs/goals.md",
+        "# Goals\n\n## One goal `##top-goal`\n\nNew paragraph.\n",
+    );
+    repo.stage();
+    repo.git(&["commit", "-qm", "change the goal"]);
+    install(&bin, "codex");
+    let scope = repo.outside("review.json");
+    fs::write(&scope,json!({
+        "task":"Review the changed goal",
+        "standards":["docs/design.md"],
+        "baseline":"fixture-base",
+        "basis":{"moment":"checkpoint","changes":[],"rationale":"Only consistency in this fixture"},
+        "grounding":["project/discussion.txt"], "sessions":[]
+    }).to_string()).unwrap();
+    let cli = |args: &[&str]| -> Value {
+        let (output, err, code) = run_with_env(&repo.dir, args, &[("PATH", &bin)]);
+        assert_eq!(code, 0, "{output}{err}");
+        serde_json::from_str(&output).unwrap()
+    };
+    let mut client = Client::spawn(
+        std::process::Command::new(klarch()).env("PATH", &bin),
+        &repo.dir,
+    );
+    let preview = client.call("review", json!({"scope":scope,"preview":true}))["result"]
+        ["structuredContent"]
+        .clone();
+    assert_eq!(preview["status"], "ok", "{preview}");
+    assert!(preview["text"].as_str().unwrap().contains("consistency"));
+    assert!(!bin.join("launches").exists());
+    let review = cli(&["review", "--scope", scope.to_str().unwrap(), "--json"]);
+    assert_eq!(review["status"], "question", "{review}");
+    let page = review["text"].as_str().unwrap();
+    assert!(page.contains("2 open concerns"), "{page}");
+    let id = review["work"].as_str().unwrap();
+    let question = answer(page)[3];
+    let args = json!({"id":id,"disposition":"retired","reason":"both claims use outdated wording","respondent":"main","evidence":"discussion.txt","concerns":[1,0]});
+    let mut invalid = args.clone();
+    invalid["concerns"] = json!([0, 0]);
+    assert_eq!(
+        client.call("resolve", invalid.clone())["error"]["code"],
+        -32602
+    );
+    invalid["concerns"] = json!([0, 99]);
+    assert_eq!(
+        client.call("resolve", invalid)["result"]["structuredContent"]["status"],
+        "blocked"
+    );
+    assert_eq!(cli(&["inspect", id, "--json"]), review);
+    let retired = client.call("resolve", args.clone())["result"]["structuredContent"].clone();
+    assert_eq!(retired["status"], "question", "{retired}");
+    assert!(retired["text"]
+        .as_str()
+        .unwrap()
+        .contains("0 open concerns"));
+    assert_eq!(
+        cli(&[
+            "resolve",
+            id,
+            "--concern",
+            "0",
+            "--concern",
+            "1",
+            "--disposition",
+            "retired",
+            "--reason",
+            "both claims use outdated wording",
+            "--respondent",
+            "main",
+            "--evidence",
+            "discussion.txt",
+            "--json"
+        ]),
+        retired
+    );
+
+    let decision = "I checked both claims against the recorded goal";
+    let resumed = client.call(
+        "resume",
+        json!({"id":id,"question":question,"decision":decision,"respondent":"main"}),
+    )["result"]["structuredContent"]
+        .clone();
+    assert_eq!(resumed["status"], "ok", "{resumed}");
+    assert_eq!(cli(&["resume", id, "--json"]), resumed);
+    assert_eq!(
+        fs::read_to_string(bin.join("launches"))
+            .unwrap()
+            .lines()
+            .count(),
+        1
+    );
+    let mut reopen = args.clone();
+    reopen["disposition"] = json!("reopened");
+    reopen["reason"] = json!("new evidence concerns both claims");
+    let reopened = client.call("resolve", reopen)["result"]["structuredContent"].clone();
+    assert!(reopened["text"]
+        .as_str()
+        .unwrap()
+        .contains("2 open concerns"));
+    assert_eq!(
+        client.call("resolve", args)["result"]["structuredContent"]["status"],
+        "blocked"
+    );
+    assert_eq!(cli(&["inspect", id, "--json"]), reopened);
+}
+
+/// An audit can preview an unchanged checkout without reserving Work
+/// or dispatching a client. Mutation probe removes the preview branch.
+#[test]
+fn audit_without_change() {
+    use serde_json::json;
+    use support::{klarch, mcp::Client};
+    let (repo, bin) = fixture("audit", &["codex"]);
+    let scope = repo.outside("audit.json");
+    fs::write(&scope,json!({"task":"Audit the existing record","standards":["docs/goals.md"],"axis":"design-record"}).to_string()).unwrap();
+    let mut client = Client::spawn(
+        std::process::Command::new(klarch()).env("PATH", &bin),
+        &repo.dir,
+    );
+    let preview = client.call("audit", json!({"scope":scope,"preview":true}))["result"]
+        ["structuredContent"]
+        .clone();
+    assert_eq!(preview["status"], "ok", "{preview}");
+    let text = preview["text"].as_str().unwrap();
+    assert!(
+        text.contains("independent assignments") && text.contains("no workers launched"),
+        "{text}"
+    );
+    let (output, err, code) = run_with_env(
+        &repo.dir,
+        &[
+            "audit",
+            "--scope",
+            scope.to_str().unwrap(),
+            "--preview",
+            "--json",
+        ],
+        &[("PATH", &bin)],
+    );
+    assert_eq!(code, 0, "{output}{err}");
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&output).unwrap(),
+        preview
+    );
+    assert!(!repo.path(".knowledge-architect/state").exists());
+    assert!(!repo.path(".knowledge-architect/worktrees").exists());
 }
