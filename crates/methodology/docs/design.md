@@ -151,3 +151,18 @@ Reasoned arguments, primary external sources and direct observations
 can support a change without a prior incident. Separate the predicted
 consequence from an observed one. Retain the evidence on which a lasting
 decision depends.
+
+## Project entry
+
+### Own only an exact introduction at the root `##root-introduction`
+
+Agents need the project's command and the boundary of required work even before
+they know how to reach the tools. Put the entry instructions first in AGENTS.md.
+Give examples for discovery, activity guidance and recovery. Keep the procedures
+behind the command so each activity can select its own material.
+
+Share one comparison between setup and checking. Accept the exact opening block
+with LF or CRLF and preserve subsequent project bytes. A surviving marker elsewhere,
+including a duplicate or a block with an outdated command, requires investigation.
+The marker alone never grants permission to replace text. If both markers have
+disappeared, treat all text as project prose and propose a prefix in the preview.
