@@ -135,6 +135,43 @@ fn require_correlated_delivery() {
     }
 }
 
+/// A late notice of the assigned session leaves the reply as delivered. A late
+/// init, a row of any other type and a row of another session refuse the stream.
+/// Mutations caught by refusing every late row, and by accepting a late init,
+/// a late row of another type or a late row of another session.
+#[test]
+fn only_notices_follow_the_result() {
+    let complete = concat!(
+        r#"{"type":"system","subtype":"init","session_id":"a"}"#,
+        "\n",
+        r#"{"type":"result","subtype":"success","session_id":"a","is_error":false,"result":"{\"report\":\"sample\"}","usage":{}}"#,
+    );
+    let notice = r#"{"type":"system","subtype":"task_summary","detail":null,"session_id":"a"}"#;
+    let expected = wire::decode(complete.as_bytes(), "a").unwrap();
+    assert!(matches!(expected.last(), Some(Event::Reply(_))));
+    for late in [notice.to_owned(), format!("{notice}\n{notice}")] {
+        let stream = format!("{complete}\n{late}");
+        assert_eq!(wire::decode(stream.as_bytes(), "a").unwrap(), expected);
+    }
+    for (late, reason) in [
+        (
+            notice.replace("task_summary", "init"),
+            "after Claude result",
+        ),
+        (notice.replace("system", "assistant"), "after Claude result"),
+        (notice.replace("system", "user"), "after Claude result"),
+        (
+            notice.replace("system", "rate_limit_event"),
+            "after Claude result",
+        ),
+        (notice.replace(r#""a""#, r#""b""#), "foreign Claude session"),
+    ] {
+        let stream = format!("{complete}\n{notice}\n{late}");
+        let error = wire::decode(stream.as_bytes(), "a").unwrap_err();
+        assert!(error.contains(reason), "{late}: {error}");
+    }
+}
+
 /// A missing executable is distinguishable from a failed running process.
 /// Mutation caught by reporting launch failure as an ordinary failure.
 #[test]

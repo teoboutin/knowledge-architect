@@ -30,10 +30,11 @@ recovery. Reusing the main conversation would compromise independence.
 Emit the process id and requested session id together at launch. Include
 them even in the first sink error so a caller can locate surviving evidence.
 Confirm the session only after parsing its stream. Require the init
-and one final result to identify the assigned session. A result declaring
+and exactly one result to identify the assigned session. A result declaring
 success must also deliver a recognizable response. Keep process exit
 separate per `design@agents@worker-response`. Ignore unneeded event
-metadata. Reject a broken stream or trailing events. Inspect the session
+metadata. Reject a broken stream, and after the result any row but a
+late notice, as `path@claude@src/wire.rs` defines and argues. Inspect the session
 after failure instead of copying raw diagnostics into the project record.
 
 Pass the configured command and requested session id to the shared
