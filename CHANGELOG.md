@@ -9,7 +9,7 @@
 - minor: a project binary offering MCP hands `Command::Mcp` to `cli::mcp`
   with its build inventory and extensions before locating the project. Keep extension
   output off stdout and resolve configuration anew on each request.
-- major: add `/.knowledge-architect/worktrees/` to the root `.gitignore` of
+- major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
   directory ignored after all rules apply. For a nested project add the line at the
   repository root too. New slots, scratch directories and feature worktrees live under

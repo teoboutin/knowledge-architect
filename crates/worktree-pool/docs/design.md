@@ -48,7 +48,7 @@ wait on the build lock, where every target is tied to its checkout.
 The Git library supplies the principal checkout from the worktree registry and the
 common Git directory, `<common>`. Every caller in the clone uses the same two roots,
 including a session already working in a linked checkout. Use `<pool>` for
-`.knowledge-architect/worktrees/` at the principal checkout's root.
+`path@knowledge-architect@.knowledge-architect/worktrees/` at the principal checkout's root.
 
 | Purpose | Path |
 | --- | --- |
@@ -62,7 +62,7 @@ Deriving the first three paths from the caller's directory would split the pool.
 Two agents could then lease different slots with the same number against one state
 file. A failed lookup stops the operation, per `design@git@failed-git-is-an-error`.
 
-Allocation requires the exact line `/.knowledge-architect/worktrees/` in the
+Allocation requires the exact line /.knowledge-architect/worktrees/ in the
 principal checkout's `.gitignore` and effective coverage by the ignore files.
 Refuse tracked files under the pool and check coverage before creating working
 directories. Even a caller without a project manifest must protect the checkout

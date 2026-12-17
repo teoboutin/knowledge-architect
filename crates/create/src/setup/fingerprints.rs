@@ -68,6 +68,7 @@ pub(super) const FILES: &[(&str, &[Template])] = &[
     (".claude/knowledge-architect/PRIMER.md", &[
         Template { sha256: "e89f92994713e8bf3eb53fa4bace99dfa0dbc0f6479e4efec197a4b257c51271", literals: &[129, 11333, 1228, 11, 18, 452, 9526, 5157, 70, 14, 69, 632, 320, 344, 25, 49, 63, 240, 13554, 2688, 367, 1007, 821, 6001, 833, 2457] },
         Template { sha256: "2db69cb187424f8520e3cc0d4bc2d8ae349bcaf7d1dd1bff1b84c594d05cf3f0", literals: &[129, 11333, 1228, 11, 18, 452, 9526, 5157, 70, 14, 69, 632, 320, 344, 25, 49, 63, 82, 208, 13541, 2708, 395, 1011, 821, 6001, 833, 2457] },
+        Template { sha256: "6f07aeb248632dc9eabd15ccef33f9aed8eab0372b0c2a5706bf8da067b1f3c4", literals: &[129, 11333, 1228, 11, 18, 452, 9526, 5157, 70, 14, 69, 632, 320, 344, 25, 49, 63, 82, 208, 13541, 2706, 395, 1011, 821, 6001, 833, 2457] },
     ]),
     (".claude/skills/knowledge-architect-agent-configuration/SKILL.md", &[
         Template { sha256: "7b9c6a06419645530574b515f3a3a23faade9efb59df0be06fc431cccb7bdfcc", literals: &[1188, 18209, 905, 4251, 6774, 526] },
@@ -119,6 +120,7 @@ pub(super) const FILES: &[(&str, &[Template])] = &[
     (".claude/skills/knowledge-architect-setup/SKILL.md", &[
         Template { sha256: "bbd636b830cb536bd0ebc19f2f6533e63428589de57b49c1244104d5f388c224", literals: &[885, 1315, 1487, 1358, 210, 98, 407, 5672, 2652, 1155, 458, 5590, 3918, 725] },
         Template { sha256: "400422b66e70006c410f373894692798d158af0634ba0e17f1ece3d5d15852f5", literals: &[885, 1315, 1487, 1358, 210, 98, 407, 5730, 2652, 1155, 458, 5590, 3918, 725] },
+        Template { sha256: "fd206c8e3555838c53cf366d2ff1d7d3bd84a88bbaaadbf1ef0ca985fecee449", literals: &[885, 1315, 1487, 1358, 210, 98, 407, 5728, 2652, 1155, 458, 5590, 3918, 725] },
     ]),
     (".claude/workflows/knowledge-architect-agentic-workflow-audit.js", &[
         Template { sha256: "be7e8a2e947c34b3910f58630009bd2b505dfb3ed7bcd94f818562a29a5aa647", literals: &[2326, 651, 5449, 86] },

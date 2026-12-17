@@ -11,3 +11,6 @@ CLAUDE.local.md
 
 # Local operational records and evidence.
 /.knowledge-architect/state/
+
+# Machine facts read explicitly from the principal checkout.
+/.knowledge-architect/local.md

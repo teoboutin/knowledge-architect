@@ -331,8 +331,8 @@ klarch init my-project --rust       # also the maintenance crate, its workspace 
 - **It ends as `check --fix` does** after writing the documents. Outside
   Git, `--vcs none` stops before generating indexes or running the checks.
 - **Every project carries three anchored ignore rules** in the root
-  .gitignore. Keep `/.knowledge-architect/worktrees/`,
-  `/.knowledge-architect/state/` and `/.knowledge-architect/local.md`.
+  .gitignore. Keep /.knowledge-architect/worktrees/,
+  /.knowledge-architect/state/ and /.knowledge-architect/local.md.
   In a nested project also protect these paths at the repository root.
   Keep .knowledge-architect/methodology.toml visible to Git.
 - **The documents start without entries.** Supply the project's goals with
@@ -599,7 +599,7 @@ the repair and start a new pass. Old Work remains available for inspection.
 
 Grounding uses independently launched Claude Code or Codex workers. Run it from
 a Git checkout with a commit, the worktree pool's ignore rules and
-`/.knowledge-architect/state/` ignored in the principal checkout.
+/.knowledge-architect/state/ ignored in the principal checkout.
 Use `orient` to find previous Work without initializing storage.
 Each new `ground` starts a separate search and may incur provider usage.
 Supply only evidence appropriate to share with workers. Preserve the
@@ -979,7 +979,7 @@ root. `check --fix` leaves `.gitignore` alone. Where a project occupies a subdir
 both the project and the principal checkout need the line. The pool verifies the
 destination even when no project manifest is present.
 
-New working directories live under `.knowledge-architect/worktrees/` in the principal
+New working directories live under `path@knowledge-architect@.knowledge-architect/worktrees/` in the principal
 checkout. Detached slots live in `slots/`, scratch directories in `scratch/` and feature
 worktrees in `features/`. Slot state and take records stay under `klarch/` in Git's
 common directory. Use the paths the command prints. An existing worktree can still

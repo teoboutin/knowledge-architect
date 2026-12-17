@@ -912,7 +912,7 @@ take, per `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
 A test whose result depends on the Cargo configuration, such as a mutation of a configuration file,
 takes no slot: it runs in a worktree the dispatching session adds outside the main checkout
-and removes once the test is done. The ignored `.knowledge-architect/worktrees/slots/`
+and removes once the test is done. The ignored `path@knowledge-architect@.knowledge-architect/worktrees/slots/`
 directory still places the build below the main checkout, per
 `design@worktree-pool@pool-location`, and Cargo merges the configuration files of every parent
 directory, per Cargo's documentation of its hierarchical configuration, so the main checkout's file

@@ -11,7 +11,7 @@ Read `milestone@plans@executable-methodology` first. Follow its “How the work 
 2. Provide preview and explicit migration. Bootstrap one short managed root AGENTS.md
    introduction describing the command, mandatory use boundary and examples. Preserve project
    prose. Move unique scoped content to code or the relevant record. Move machine information to
-   ignored `.knowledge-architect/local.md` under the principal checkout, with explicit reads
+   ignored `path@knowledge-architect@.knowledge-architect/local.md` under the principal checkout, with explicit reads
    when applicable.
 3. Update init, Component creation, ignore checks, installation ownership and checker phases.
    Remove old managed files only after checking ownership and local changes. Keep user-owned
