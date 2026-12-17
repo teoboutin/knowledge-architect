@@ -3,7 +3,7 @@
 Workflow automation for this repository. One subcommand per workflow: `skill`, which prints the
 source of one shipped text with its fragments and snippets inlined and its comments kept; `mutate`, which
 runs the published hand mutation, per `design@knowledge-architect@mutation-command-host`;
-`transcript-kinds`, which counts the line kinds of Claude Code's transcripts before a value of their
+`transcript-kinds`, which counts the line kinds of Claude Code and Codex transcripts before a value of their
 format is classed; and `gates`, which runs this repository's gate list through the published gates
 library, `register@gates@design`. Which workflows belong here is
 `design@xtask@a-local-task-is-the-maintenance-tool-s`.

@@ -110,3 +110,39 @@ fn the_inventory_of_no_transcript_directory_exits_two() {
     let (stdout, code) = run(&missing, &[]);
     assert_eq!(code, 2, "{stdout}");
 }
+
+/// The first record establishes child identity even when a parent
+/// header follows it. A damaged last line remains visible. Mutation
+/// probe lets every session header change the file's identity.
+#[test]
+fn codex_child_inventory() {
+    let dir = tempfile::tempdir().unwrap();
+    let nested = dir.path().join("sessions/2026/10/04");
+    std::fs::create_dir_all(&nested).unwrap();
+    std::fs::write(nested.join("rollout-child.jsonl"),r#"{"type":"session_meta","payload":{"cli_version":"0.178.0","parent_thread_id":"p","id":"c"}}
+{"type":"session_meta","payload":{"cli_version":"0.177.4","id":"p"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":"private-marker"}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage"}}}
+{"type":"x""#).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
+        .args(["transcript-kinds", "--codex", "--json"])
+        .env("CODEX_HOME", dir.path())
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(!text.contains("private-marker"));
+    let rows: Vec<serde_json::Value> = text
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 4);
+    assert!(rows.iter().all(|r| r["place"] == "codex-child"));
+    assert!(rows.iter().any(|r| r["kind"] == "(not JSON)"));
+    assert!(rows
+        .iter()
+        .any(|r| r["kind"] == "response_item message user" && r["versions"][0] == "0.178.0"));
+    assert!(rows.iter().any(
+        |r| r["kind"] == "event_msg item_completed UserMessage" && r["keys"]["item.type"] == 1
+    ));
+}

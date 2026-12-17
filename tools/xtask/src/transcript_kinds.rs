@@ -15,7 +15,19 @@ use std::process::ExitCode;
 
 /// Print the header, then one row per place and kind; one JSON object per line under `json`. Exit 1
 /// when no line is read, 2 when the transcripts cannot be read.
-pub fn run(json: bool) -> ExitCode {
+pub fn run(json: bool, codex: bool) -> ExitCode {
+    if codex {
+        let result = codex::home()
+            .ok_or_else(|| "cannot determine Codex home".to_string())
+            .and_then(|home| codex_kinds(&home));
+        return match result {
+            Ok(rows) => print_rows(&rows, json),
+            Err(why) => {
+                complain(&format!("xtask: {why}"));
+                ExitCode::from(2)
+            }
+        };
+    }
     let corpus = match transcript_dir()
         .and_then(|dir| Ok((project_files(&dir, None)?, dir)))
         .and_then(|(found, dir)| Corpus::read(&dir, &found.files, true))
@@ -37,8 +49,14 @@ pub fn run(json: bool) -> ExitCode {
             if json { object.to_string() } else { text }
         ));
     }
-    let rows = line_kinds(&corpus);
-    for ((place, kind), row) in &rows {
+    print_rows(&line_kinds(&corpus), json)
+}
+
+fn print_rows(
+    rows: &std::collections::BTreeMap<(&str, String), crate::kinds::KindRow>,
+    json: bool,
+) -> ExitCode {
+    for ((place, kind), row) in rows {
         let versions: Vec<&str> = row.versions.iter().map(String::as_str).collect();
         let line = if json {
             serde_json::json!({
@@ -69,4 +87,66 @@ pub fn run(json: bool) -> ExitCode {
     } else {
         ExitCode::SUCCESS
     }
+}
+
+#[path = "../../../crates/transcript/src/reader/codex.rs"]
+mod codex;
+
+/// Count nested discriminants and key names only. Include incomplete
+/// lines and child sessions, even when the parent is unavailable.
+pub(crate) fn codex_kinds(
+    home: &std::path::Path,
+) -> Result<std::collections::BTreeMap<(&'static str, String), crate::kinds::KindRow>, String> {
+    use crate::kinds::KindRow;
+    use std::collections::BTreeMap;
+    let mut rows: BTreeMap<_, KindRow> = BTreeMap::new();
+    for path in codex::files(home)? {
+        let mut version = None;
+        let mut place = "codex-unknown";
+        for (index, record) in codex::records(&path)?.enumerate() {
+            let Some(v) = record? else {
+                rows.entry((place, "(not JSON)".to_string()))
+                    .or_default()
+                    .count += 1;
+                continue;
+            };
+            let mut kind = v["type"].as_str().unwrap_or("(unknown)").to_string();
+            let payload = &v["payload"];
+            if index == 0 && kind == "session_meta" {
+                version = payload["cli_version"].as_str().map(str::to_string);
+                place = if payload["parent_thread_id"].is_string()
+                    || payload["source"].get("subagent").is_some()
+                {
+                    "codex-child"
+                } else {
+                    "codex-top"
+                };
+            }
+            if matches!(kind.as_str(), "event_msg" | "response_item") {
+                for key in ["type", "role"] {
+                    if let Some(sub) = payload[key].as_str() {
+                        kind.push(' ');
+                        kind.push_str(sub);
+                    }
+                }
+                if let Some(sub) = payload["item"]["type"].as_str() {
+                    kind.push(' ');
+                    kind.push_str(sub);
+                }
+            }
+            let row = rows.entry((place, kind)).or_default();
+            row.count += 1;
+            if let Some(v) = &version {
+                row.versions.insert(v.clone());
+            }
+            for (prefix, object) in [("", &v), ("payload.", payload), ("item.", &payload["item"])] {
+                if let Some(obj) = object.as_object() {
+                    for k in obj.keys() {
+                        *row.keys.entry(format!("{prefix}{k}")).or_default() += 1;
+                    }
+                }
+            }
+        }
+    }
+    Ok(rows)
 }
