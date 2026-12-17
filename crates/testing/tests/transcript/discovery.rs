@@ -462,3 +462,53 @@ fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
         "{stderr}"
     );
 }
+
+/// Only the fork with a matching parent edge joins two handles. A
+/// repeated id cannot put inherited words in the continuation.
+/// Mutation probes ignore the edge or accept a clear as a fork.
+#[test]
+fn fork_continuation() {
+    let meta = r#"{"type":"derived-from","v":1,"sessionId":"bbbbbbbb","sessions":[{"type":"claude_code_session","via":"fork","id":"aaaaaaaa"}]}"#;
+    let chain = transcript_line("one", "bbbbbbbb", "earlier root")
+        + &transcript_line("two", "aaaaaaaa", "copied words")
+        + meta
+        + "\n"
+        + &transcript_line("three", "bbbbbbbb", "later words")
+            .replace(r#""parentUuid":null"#, r#""parentUuid":"two""#);
+    for (tag, history, linked) in [
+        ("fork-ok", chain.clone(), true),
+        ("fork-clear", chain.replace("fork", "clear"), false),
+        (
+            "fork-edge",
+            chain.replace(r#""parentUuid":"two""#, r#""parentUuid":"one""#),
+            false,
+        ),
+    ] {
+        let (sandbox, config) = transcript_config(tag, &[("projects/-p/fork.jsonl", &history)]);
+        let list = |words: &str, json: bool| {
+            let mut args = vec!["transcript", "list", "--containing", words];
+            if json {
+                args.push("--json");
+            }
+            let (out, err, code) =
+                run_with_env(&sandbox.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+            assert_eq!(code, 0, "{out}{err}");
+            out
+        };
+        let copied = list("copied words", false);
+        assert_eq!(
+            copied.contains("continued by bbbbbbbb#2"),
+            linked,
+            "{copied}"
+        );
+        assert!(!copied.contains("later words"));
+        let later = list("later words", true);
+        assert_eq!(
+            later.contains(r#""forked_from":"aaaaaaaa""#),
+            linked,
+            "{later}"
+        );
+        assert!(!later.contains("copied words"));
+        assert!(!list("earlier root", false).contains("forked from"));
+    }
+}

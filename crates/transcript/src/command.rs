@@ -289,24 +289,35 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
             .map(|e| one_line(&without_paste_tags(&e.text), LIST_EXCERPT))
             .unwrap_or_default();
         if args.json {
-            outln!(
-                "{}",
-                json!({
-                    "session": s.handle,
-                    "session_id": s.session_id,
-                    "file": corpus.name(&corpus.files[s.file].path),
-                    "started": s.first_timestamp,
-                    "ended": s.last_timestamp,
-                    "branches": s.branches,
-                    "owner_lines": owner,
-                    "compactions": s.compactions,
-                    "subagents": s.subagents.len(),
-                    "first_owner_message": first,
-                })
-            );
+            let mut row = json!({
+                "session": s.handle,
+                "session_id": s.session_id,
+                "file": corpus.name(&corpus.files[s.file].path),
+                "started": s.first_timestamp,
+                "ended": s.last_timestamp,
+                "branches": s.branches,
+                "owner_lines": owner,
+                "compactions": s.compactions,
+                "subagents": s.subagents.len(),
+                "first_owner_message": first,
+            });
+            if let Some(parent) = &s.forked_from {
+                row["forked_from"] = json!(parent);
+            }
+            if let Some(child) = &s.continued_by {
+                row["continued_by"] = json!(child);
+            }
+            outln!("{}", row);
         } else {
+            let mut links = String::new();
+            if let Some(parent) = &s.forked_from {
+                links.push_str(&format!("  forked from {parent}"));
+            }
+            if let Some(child) = &s.continued_by {
+                links.push_str(&format!("  continued by {child}"));
+            }
             outln!(
-                "{}  {}  {}  {}  owner {}  compactions {}  subagents {}  {}",
+                "{}  {}  {}  {}  owner {}  compactions {}  subagents {}{links}  {}",
                 s.handle,
                 clock(&s.first_timestamp, true),
                 clock(&s.last_timestamp, true),

@@ -129,7 +129,7 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
   origin identifies a known input channel but cannot identify its caller. Display an
   unattributed prompt without an unknown-format finding. Keep the warning for unknown
   shapes.
-- `issue@transcript@list-containing-misses-a-fork-s-continuation`. A shared opening
+- `design@transcript@transcript-session-split`. A shared opening
   message can lead to divergent outcomes. Show the related handles in both directions
   where the derivation is known. Merging would hide which branch received a later
   instruction. Keep the split and let the reader choose the continuation.
@@ -186,3 +186,22 @@ maintenance inventory over 4,862 files matched byte for byte. It reported
 31 top-level user lines with no field placing them, versions 2.1.337 and
 2.1.347, each carrying promptSource and turnOrigin. Presence alone
 does not identify the values or establish who sent the prompt.
+
+### Claude evidence after the split
+
+Harvested `thread@executable-methodology@transcript-model` in
+`design@transcript@transcript-command-reads-any-project`. The two live
+fork records both linked a copied run to the continuation by parent uuid.
+Listing all projects returned two links in each direction. The test
+keeps an earlier root of the same id separate. Mutation probes caught
+a clear treated as a fork, a wrong parent, a summary counted as an
+owner message, children attached to the wrong run and a suppressed
+malformed-line warning.
+
+The same 220 invocations now differ in tool JSON and cut notices.
+Known SDK input and linked forks have separate fixtures. The survey
+including children found 2,965 persisted previews. Of 84 older markers
+58 were retained and 26 indicated possible cuts. A first pass missed
+real report endings with usage and diagnostics after the result.
+Check the closing result tag inside task notifications even when
+those fields follow.

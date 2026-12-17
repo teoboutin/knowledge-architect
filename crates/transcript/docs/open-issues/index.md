@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-9 entries
+8 entries
 
 | kind | title |
 | --- | --- |
@@ -10,6 +10,5 @@
 | defect | [On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out](the-transcripts-of-a-windows-machine-can-be-missed.md) |
 | deferred | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
 | deferred | [`--redact` on `transcript list` and `transcript search`, if their output is ever committed](redact-on-list-and-search.md) |
-| design | [`transcript list --containing` does not list the session that continues a forked conversation](list-containing-misses-a-fork-s-continuation.md) |
 | todo | [A `session_cron_carry` line whose `tasks` is not empty is ignored, its content never measured](a-session-cron-carry-with-tasks-is-ignored-unread.md) |
 | todo | [The header's closing line, which names every line above it a gap of the command, follows the harness's cuts too](the-header-s-gap-line-reads-as-covering-the-harness-cuts.md) |

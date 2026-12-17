@@ -1061,7 +1061,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@transcript@docs/open-issues/a-session-cron-carry-with-tasks-is-ignored-unread.md` | 7 |
 | `path@transcript@docs/open-issues/list-branch-lists-a-session-that-did-no-work-on-the-branch.md` | 2, 8, 13 |
 | `path@transcript@docs/open-issues/list-branch-misses-a-session-that-worked-in-a-worktree.md` | 8, 13 |
-| `path@transcript@docs/open-issues/list-containing-misses-a-fork-s-continuation.md` | 7 |
 | `path@transcript@docs/open-issues/redact-on-list-and-search.md` | 5, 7 |
 | `path@transcript@docs/open-issues/show-s-header-counts-the-session-s-files-as-files-read.md` | 5, 10, 13 |
 | `path@transcript@docs/open-issues/the-transcripts-of-a-windows-machine-can-be-missed.md` | 8 |

@@ -12,6 +12,16 @@ reviewer, the assembly of a plan document and any survey of past sessions. It is
 `design@cli@the-commands-are-a-library-module`. Its function takes the project's root, and is this
 crate's public interface, per `design@knowledge-architect@transcript-crate`.
 
+Keep harness-specific discovery, chain construction and attribution
+behind the reader. Each session supplies ordered entries with source
+coordinates. List, show and search select from those entries. Match raw
+text before display, keeping tool inclusion independent of abbreviation.
+The reviewer needs to find overlooked work, check claims about the
+owner's words and identify actions the owner should know about. That
+requires distinguishing a request from a result and preserving evidence
+of omissions across providers. A planning excerpt may leave out tools.
+See `design@agent-skills@transcript-reviewer-agent`.
+
 It serves `goal@agents-get-a-complete-workflow`, since without it a session that
 consults a transcript writes its own script. `goal@tasks-a-tool-does-better-are-the-tool-s` has
 knowledge-architect provide the tool, so that each session of a target project gets the same
@@ -139,7 +149,7 @@ line the owner did not type, as `--from-line` starts at one.
 
 - `design@agent-skills@transcript-ends-at-the-last-checkpoint`
 
-### A transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `##transcript-session-split`
+### A Claude transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `##transcript-session-split`
 
 A session opens at the first chain line of a top-level `.jsonl` file, at a chain line whose
 `sessionId` differs from the previous one's, and at a chain line whose `parentUuid` is null or absent that
@@ -157,7 +167,16 @@ session per file, agrees with every file measured; the rule is kept because the 
 internal, per `design@transcript@transcript-format-tolerated-and-reported`, and a file holding two
 sessions would read as one with nothing reporting it.
 
-### A subagent file belongs to the session that dispatched it, found by its `sessionId` and the call its `meta.json` names `##subagent-file-attached-to-its-dispatcher`
+A fork can copy an earlier conversation and then continue under a
+different id. A reviewer looking up the opening message missed work in
+the continuation. Link both handles in the listing when a version one
+`derived-from` names a Claude session via `fork` and the continuation's
+first chain line points to the last copied uuid in that file. In both
+observed forks an earlier root also had the continuation's id. Ids alone
+would link the wrong run. Preserve the split and match each run's own
+words. Never treat a clear or compaction as evidence of a fork.
+
+### A Claude subagent file belongs to the session that dispatched it, found by its `sessionId` and the call its `meta.json` names `##subagent-file-attached-to-its-dispatcher`
 
 A subagent file, under the parent file's directory `subagents/`, is attached to the session of its
 parent file whose `sessionId` its lines carry, and where that id holds several sessions, to the one
