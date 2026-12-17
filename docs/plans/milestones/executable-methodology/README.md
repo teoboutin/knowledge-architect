@@ -124,7 +124,7 @@ use and update callers together. Convert each planned path as its file appears.
 `planned@knowledge-architect@crates/methodology/src/lib.rs`       Activity, Role, GuidanceRequest, Delivery, DeliveryBudget
 `path@work@src/lib.rs`              WorkId, OperationId, Obligation, Evidence, Resolution
 `path@work@src/store.rs`            SQLite state and artifact references
-`planned@knowledge-architect@crates/agents/src/lib.rs`            WorkerRequest, WorkerSession, WorkerResponse, Backend
+`path@agents@src/lib.rs`            WorkerRequest, WorkerSession, WorkerResponse, Backend
 `planned@knowledge-architect@crates/orchestration/src/lib.rs`     Action, Event, Transition, Operation
 `planned@knowledge-architect@crates/orchestration/src/ground.rs`  SearchState, SearchEvent
 `planned@knowledge-architect@crates/orchestration/src/review.rs`  ReviewScope, ReviewResult

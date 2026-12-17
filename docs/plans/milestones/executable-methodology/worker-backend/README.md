@@ -70,3 +70,23 @@ and 97.08%. The median first reviewer request read zero cached tokens and wrote 
 start followed by peers after cache creation. Put shared instructions before individual
 directories. Hold model, scope and tool definitions constant and compare time as well as
 reported usage. Preserve context independence. Treat missing counters as unknown.
+
+### First execution probe
+
+For `thread@executable-methodology@execution-contract`, can the owner's
+installed CLI run a directly requested local read and expose the result
+independently of process exit? Checked the installed help, Anthropic's
+[programmatic use guide](https://code.claude.com/docs/en/headless),
+[authentication rules](https://code.claude.com/docs/en/legal-and-compliance)
+and [plan usage guidance](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan).
+The user signs into the unmodified binary directly. Never collect credentials
+or route other users' traffic through that account. Recheck terms for a
+deployment or change of authentication method.
+
+Claude Code 2.1.347 in print mode received a fresh session id, a temporary
+directory, a Read-only tool list and one request. The JSON stream identified
+the session, the Read and its tool result, an assistant response and a
+successful result with cache counters. The result matched the fresh file
+contents, which the prompt omitted. Exit was zero. This checks transport
+and an observable action only. It establishes no task quality or cache hit
+guarantee. Keep the provider wire format out of the common worker contract.

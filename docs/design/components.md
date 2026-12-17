@@ -411,6 +411,18 @@ can leave callers alone and a new activity can reuse it without introducing a
 cycle. Its library is internal per
 `design@knowledge-architect@this-repository-s-consumer-interface`.
 
+### Agents defines independent execution `##agents-component`
+
+The `agents` Component and its crate `knowledge-architect-agents` own
+the request, observations and interpretation shared by worker adapters.
+A worker can deliver a report without proving any project claim. Keep
+that distinction in one place so a new provider cannot silently change
+the test for a complete delivery. The crate depends on neither Work
+storage nor a provider. The caller correlates the attempt with durable
+state. Scripted execution uses the same contract without needing a
+project or credentials. The library is internal per
+`design@knowledge-architect@this-repository-s-consumer-interface`.
+
 ### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
