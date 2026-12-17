@@ -447,6 +447,17 @@ would require other callers to reproduce its decisions. This library
 is internal per `design@knowledge-architect@this-repository-s-consumer-interface`.
 The existing skill installer serves the live suite during the transition.
 
+### Orchestration relates project evidence to worker results `##orchestration-component`
+
+The `orchestration` Component and `knowledge-architect-orchestration` crate
+own the consequences of activity-specific observations. Query can check
+an entry quotation but cannot decide when a search has covered its work.
+Work can preserve a concern without knowing which reports must arrive.
+Putting search policy in either would make that library depend on the
+other and on the worker protocol. Compose them here and leave provider
+selection to the application. This library is internal per
+`design@knowledge-architect@this-repository-s-consumer-interface`.
+
 ### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees

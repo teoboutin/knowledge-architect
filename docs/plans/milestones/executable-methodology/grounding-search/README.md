@@ -86,3 +86,20 @@ and returns the materials without filesystem writes. The title listing
 and the proposed assignments share an indexed record. Retain the text
 used to count the work's words so a later read cannot replace the
 original discussion. Recheck the revision before dispatch after a ruling.
+
+### Demand accounting review
+
+Can a shortened reply hide a requirement while still passing checks?
+Independent review dropped one of two demand lines. Requiring a single
+assessment for the partition let the omission through. Require the
+searcher to account for every graded identity, with an explicit empty
+assessment where applicable. No main-session reply is owed per entry.
+This checks structural coverage. Independent review must still look for
+requirements the searcher overlooked.
+
+The reviewer also removed a seed mark from the assignment while keeping
+the snapshot's seed. Check agreement before accepting either control text.
+The restart fixture publishes two verified reports, omits a light demand
+from every rendered file and still recovers it as an open obligation.
+Replay preserves its identity. The real search and user-facing inspection
+remain necessary before closing the light-verdict issue.

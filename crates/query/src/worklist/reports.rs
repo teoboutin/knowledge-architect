@@ -64,6 +64,15 @@ impl SearchSnapshot {
         if assigned != selected || selected.len() != searched.selected.len() {
             return Err("assignments disagree with selected entries".into());
         }
+        let seeds = searched.seeds.iter().collect::<BTreeSet<_>>();
+        if !seeds.is_subset(&assigned)
+            || parsed.by_agent.values().any(|rows| {
+                rows.iter()
+                    .any(|(r, entry)| entry.seed != seeds.contains(r))
+            })
+        {
+            return Err("seed marks disagree with the recorded selection".into());
+        }
         let mut snapshot = BTreeMap::new();
         for (reference, entry) in snapshot_entries(shown)? {
             if snapshot.insert(reference, entry).is_some() {
