@@ -13,7 +13,7 @@ asks git through it today, and it holds the operations the linked worktrees know
   rules also cover.
 - **The ignore rules**: one `git check-ignore` batch for every path a caller names; whether git
   ignores one path; and whether the `.gitignore` files alone cover one path, whatever the index,
-  the clone's exclude file and the clone's case folding say.
+  the clone's exclude file and the clone's case folding say. `anchored_ignore_rule` also checks for the exact rule in the local file.
 - **The dates of a listing's last change**: one `git log` over the directories named.
 - **History**: the revisions of a range, a revision's object name, a commit's message, the commit a
   revision names, the paths a commit and the work tree differ by, untracked ones included, the
