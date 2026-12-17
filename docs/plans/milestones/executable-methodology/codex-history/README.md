@@ -115,3 +115,36 @@ The probes for `thread@executable-methodology@transcript-access` and
 `path@transcript@docs/grounding/codex-history.md`. The two paginated
 views agreed for the measured thread. Neither established complete call
 identity. Use `design@transcript@codex-history-source` for the reader.
+
+### Mixed history checkpoint
+
+Can review recover an action while planning omits tools? In a disposable
+copy of the pinned core fixture, created a separate linked worktree and
+a branch with two sanitised histories sharing their first eight id
+characters. From that linked checkout, branch listing by opening words
+found both qualified handles. Each redacted excerpt included the
+checkpoint and omitted tools. Search found both owner checkpoints.
+The separate action query recovered both sides of the Codex call.
+This checks command behaviour only.
+
+The local command recovered all 53 completed user messages and 227
+agent messages in order in one live capture. With tools included, the
+JSON display exceeded 17 MB. Compare bounded ranges in scratch. The
+Claude control still has only the fourteen changed invocations from
+the intentional evidence changes in the preceding slice.
+
+An independent code review found stale registrations, orphan attribution,
+escaped command paths, duplicate ids and incomplete-store handling.
+The fixes and tests cover reused checkout paths, child task boundaries,
+linked root redaction, duplicate suppression and separate failure of a
+reader. Negative controls also removed qualification, required exact
+roots, mislabelled a peer, skipped a missing result and accepted a
+foreign task start. Each failed its test. The tests use local files
+because the app-server is a comparison source. Repeated ordinals exercise
+replay at that boundary. The installed protocol was paged in the live
+comparison. There is no runtime API pagination to retry.
+
+The host exercised Linux. Windows-target Clippy passed. Native Windows
+execution remains an integration check. History availability does not
+enable worker execution. The next slice owns that selection and its
+correlation with launch evidence.
