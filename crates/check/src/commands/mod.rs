@@ -155,7 +155,7 @@ pub fn index(
 /// `design@check@owned-namespace-check`.
 ///
 /// The outcome says what was written and deleted, by which the installed set becomes the shipped
-/// one, or that the project declares no harness and nothing is installed. It edits nothing outside the installer's namespace: a primer import line missing from
+/// one, or that the project disables Claude Code and nothing is installed. It edits nothing outside the installer's namespace: a primer import line missing from
 /// its first line is said, not written, because the root CLAUDE.md belongs to the project.
 /// A write or a deletion the filesystem refuses after another one was made is the outcome's
 /// `failure`, beside what was written and deleted before it, which stays in place, per

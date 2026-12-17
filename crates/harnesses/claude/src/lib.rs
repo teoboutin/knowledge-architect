@@ -29,6 +29,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 pub struct Claude {
     /// Absolute path or a command name resolved on the host PATH.
     pub executable: PathBuf,
+    /// Optional model chosen for this assignment.
+    pub model: Option<String>,
 }
 
 type Sink<'a> = dyn FnMut(Event) -> Result<(), String> + 'a;
@@ -58,6 +60,9 @@ fn command(backend: &Claude, request: &WorkerRequest, id: &str) -> Command {
             "--allowedTools",
             "Read,Glob,Grep",
         ]);
+    if let Some(model) = &backend.model {
+        command.arg(format!("--model={model}"));
+    }
     command
 }
 
@@ -81,6 +86,20 @@ fn execute(
 }
 
 impl Backend for Claude {
+    fn target(&self, _: &str) -> knowledge_architect_agents::Target {
+        knowledge_architect_agents::Target {
+            harness: "claude".into(),
+            model: self.model.clone(),
+        }
+    }
+
+    fn preflight(&self, _: &str) -> Result<(), String> {
+        knowledge_architect_agents::process::readiness(
+            Command::new(&self.executable).args(["auth", "status"]),
+            "claude",
+        )
+    }
+
     fn run(
         &mut self,
         request: &WorkerRequest,

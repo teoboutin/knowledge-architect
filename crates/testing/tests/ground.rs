@@ -1,29 +1,18 @@
 //! Exercise the real transport without authenticating or calling a provider.
 #![cfg(unix)]
 mod support;
-use std::{fs, os::unix::fs::PermissionsExt};
-use support::{run_with_env, worklist_project};
+use std::{
+    fs,
+    os::unix::fs::PermissionsExt,
+    path::{Path, PathBuf},
+};
+use support::{run_with_env, worklist_project, Sandbox, WORKLIST_MANIFEST};
 
-/// Only the local script and git are discoverable on this PATH.
-fn script(reply: &str) -> String {
-    let encoded = serde_json::to_string(&serde_json::json!({"report":reply}).to_string()).unwrap();
-    format!(
-        r#"#!/bin/sh
-set -eu
-while [ "$1" != "--session-id" ]; do shift; done
-while read -r line; do :; done
-printf '{{"type":"system","subtype":"init","session_id":"%s"}}\n' "$2"
-printf '{{"type":"result","subtype":"success","session_id":"%s","is_error":false,"result":%s}}\n' "$2" '{encoded}'
-"#
-    )
-}
+const REPORT:&str = "- goal@top-goal | verdict: constrains | against: - | action: none | owner-question: | quote: one two three four five six seven eight | reason: existing rule\n\n## Decided\n\n## Met outside the task\n\n## Demands\n- goal@top-goal | check source\n## End demands";
+const GROUND: &[&str] = &["ground", "--purpose", "design", "--work", "discussion.txt"];
 
-/// Main-only additions survive a restart and an oversized first page
-/// continues through inspect. Missing original input withdraws coverage.
-/// Mutation probe removes selection of the pending-decision condition.
-#[test]
-fn saved_guidance_and_search() {
-    let (repo, bin) = worklist_project("ground");
+fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
+    let (repo, bin) = worklist_project(tag);
     repo.write(
         ".gitignore",
         "/target/\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
@@ -32,6 +21,78 @@ fn saved_guidance_and_search() {
         "docs/goals.md",
         "# Goals\n\n## One goal `##top-goal`\n\none two three four five six seven eight\n",
     );
+
+    repo.write(
+        "knowledge-architect.toml",
+        &WORKLIST_MANIFEST.replace("harness = []", &format!("harness = {harnesses:?}")),
+    );
+    repo.write("discussion.txt", "grounding discussion");
+    if harnesses.contains(&"claude") {
+        repo.write("widget/CLAUDE.md", "# Widget\n");
+    }
+    repo.stage();
+    repo.git(&["commit", "-qm", "fixture"]);
+    fs::create_dir(&bin).unwrap();
+    let git = std::env::split_paths(&std::env::var_os("PATH").unwrap())
+        .map(|p| p.join("git"))
+        .find(|p| p.is_file())
+        .unwrap();
+    std::os::unix::fs::symlink(git.canonicalize().unwrap(), bin.join("git")).unwrap();
+
+    (repo, bin)
+}
+
+/// The PATH contains only the requested clients and git. Record launches
+/// separately from sign-in checks so a replay cannot hide another call.
+fn install(bin: &Path, provider: &str) {
+    let encoded = |reply: &str| {
+        serde_json::to_string(&serde_json::json!({"report":reply}).to_string()).unwrap()
+    };
+    let seed = encoded("## Seed doubts\nnone\n## Omissions\nnone\n## Outside findings\nnone");
+    let search = encoded(REPORT);
+    let script = format!(
+        r#"#!/bin/sh
+set -eu
+bin=${{0%/*}}
+case "$1 $2" in
+    "auth status"|"login status")
+        if [ -e "$bin/revoke" ]; then
+            while IFS= read -r line; do printf '%s\n' "$line"; done <"$bin/revoke" >knowledge-architect.toml
+        fi
+        test ! -f "$bin/signed-out"; exit ;;
+esac
+read -r role
+while read -r line; do :; done
+printf '%s %s %s\n' '{provider}' "$role" "$*" >>"$bin/launches"
+case "$role" in
+    seed-review) reply='{seed}' ;;
+    *) reply='{search}' ;;
+esac
+if [ "{provider}" = claude ]; then
+    while [ "$1" != "--session-id" ]; do shift; done
+    printf '%s\n' "$2" >"$bin/thread"
+    printf '{{"type":"system","subtype":"init","session_id":"%s"}}\n' "$2"
+    printf '{{"type":"result","subtype":"success","session_id":"%s","is_error":false,"result":%s}}\n' "$2" "$reply"
+else
+    id=local
+    if [ -f "$bin/thread" ]; then read -r id <"$bin/thread"; fi
+    printf '{{"type":"thread.started","thread_id":"%s"}}\n{{"type":"turn.started"}}\n' "$id"
+    printf '{{"type":"item.completed","item":{{"type":"agent_message","phase":"final_answer","text":%s}}}}\n' "$reply"
+    printf '{{"type":"turn.completed"}}\n'
+fi
+"#
+    );
+    let worker = bin.join(provider);
+    fs::write(&worker, script).unwrap();
+    fs::set_permissions(&worker, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+/// Main-only additions survive a restart and an oversized first page
+/// continues through inspect. Missing original input withdraws coverage.
+/// Mutation probe removes selection of the pending-decision condition.
+#[test]
+fn saved_guidance_and_search() {
+    let (repo, bin) = fixture("ground", &["claude"]);
     repo.write(
         ".knowledge-architect/methodology.toml",
         &format!(
@@ -50,26 +111,13 @@ text = "Pending ruling guidance {}"
     repo.git(&["commit", "-qm", "fixture"]);
     assert_eq!(repo.run(&["orient"]).2, 0);
     assert!(!repo.dir.join(".knowledge-architect/state").exists());
-    fs::create_dir(&bin).unwrap();
-    let git = std::env::split_paths(&std::env::var_os("PATH").unwrap())
-        .map(|p| p.join("git"))
-        .find(|p| p.is_file())
-        .unwrap();
-    std::os::unix::fs::symlink(git.canonicalize().unwrap(), bin.join("git")).unwrap();
-    let worker = bin.join("claude");
-    fs::write(
-        &worker,
-        script("## Seed doubts\nnone\n## Omissions\nnone\n## Outside findings\nnone"),
-    )
-    .unwrap();
-    fs::set_permissions(&worker, fs::Permissions::from_mode(0o755)).unwrap();
+    install(&bin, "claude");
     let run = |args: &[&str]| {
         let (output, err, code) = run_with_env(&repo.dir, args, &[("PATH", &bin)]);
         assert_eq!(code, 0, "{output}{err}");
         output
     };
-    repo.write("discussion.txt", "grounding discussion");
-    let page = run(&["ground", "--purpose", "design", "--work", "discussion.txt"]);
+    let page = run(GROUND);
     let id = page
         .split("Work \"")
         .nth(1)
@@ -97,7 +145,6 @@ text = "Pending ruling guidance {}"
         .split_whitespace()
         .next()
         .unwrap();
-    fs::write(&worker,script("- goal@top-goal | verdict: constrains | against: - | action: none | owner-question: | quote: one two three four five six seven eight | reason: existing rule\n\n## Decided\n\n## Met outside the task\n\n## Demands\n- goal@top-goal | check source\n## End demands")).unwrap();
     let args = [
         "resume",
         id,
@@ -112,10 +159,142 @@ text = "Pending ruling guidance {}"
     assert!(result.contains("Partition checks complete"), "{result}");
     assert!(result.contains("check source"));
     assert_eq!(result, run(&args));
+    repo.write("knowledge-architect.toml", WORKLIST_MANIFEST);
     repo.write("discussion.txt", "");
     assert_ne!(
         run_with_env(&repo.dir, &["resume", id], &[("PATH", &bin)]).2,
         0
     );
     assert!(run(&["inspect", id]).contains("Stale after"));
+}
+
+fn answer(page: &str) -> [&str; 8] {
+    let id = page
+        .split("Work \"")
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap();
+    let question = page
+        .split("Question ")
+        .nth(1)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap();
+    [
+        "resume",
+        id,
+        "--question",
+        question,
+        "--respondent",
+        "another-session",
+        "--decision",
+        "keep the goal",
+    ]
+}
+
+/// An absent or signed-out searcher leaves the seed review intact. The
+/// saved role choices including models survive a new invocation.
+/// Both clients issue the same native id. Mutations skip the Codex
+/// sign-in check or ignore withdrawal while checking readiness.
+#[test]
+fn mixed_resume() {
+    let (repo, bin) = fixture("mixed-resume", &["claude", "codex"]);
+    install(&bin, "claude");
+    let run = |args: &[&str]| run_with_env(&repo.dir, args, &[("PATH", &bin)]);
+    let mut args = GROUND.to_vec();
+    args.extend([
+        "--worker",
+        "codex",
+        "--seed-worker",
+        "claude",
+        "--model",
+        "search-model",
+        "--seed-model",
+        "review-model",
+    ]);
+    let (page, err, code) = run(&args);
+    assert_eq!(code, 0, "{page}{err}");
+    let decision = answer(&page);
+    let id = decision[1];
+    let blocked = |args: &[&str]| {
+        let (out, err, code) = run(args);
+        assert_ne!(code, 0, "{out}{err}");
+        assert!(
+            err.contains("codex") && err.contains(&format!("inspect \"{id}\"")),
+            "{out}{err}"
+        );
+        assert_eq!(
+            fs::read_to_string(bin.join("launches"))
+                .unwrap()
+                .lines()
+                .count(),
+            1
+        );
+    };
+    blocked(&decision);
+    install(&bin, "codex");
+    let signed_out = bin.join("signed-out");
+    fs::write(&signed_out, "").unwrap();
+    let resume = ["resume", id];
+    blocked(&resume);
+    fs::remove_file(signed_out).unwrap();
+    let revoke = bin.join("revoke");
+    let enabled = fs::read_to_string(repo.dir.join("knowledge-architect.toml")).unwrap();
+    fs::write(&revoke, enabled.replace("[\"claude\", \"codex\"]", "[]")).unwrap();
+    blocked(&resume);
+    fs::remove_file(revoke).unwrap();
+    // Revoking integration blocks even an already queued worker.
+    repo.write("knowledge-architect.toml", WORKLIST_MANIFEST);
+    blocked(&resume);
+    repo.write(
+        "knowledge-architect.toml",
+        &WORKLIST_MANIFEST.replace("harness = []", "harness = [\"codex\"]"),
+    );
+    let (out, err, code) = run(&resume);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("Partition checks complete"), "{out}");
+    assert_eq!(run(&resume).0, out);
+    let log = fs::read_to_string(bin.join("launches")).unwrap();
+    let launches: Vec<_> = log.lines().collect();
+    assert_eq!(launches.len(), 2, "{log}");
+    assert!(
+        launches[0].starts_with("claude seed-review ") && launches[0].contains("review-model"),
+        "{log}"
+    );
+    assert!(
+        launches[1].starts_with("codex ") && launches[1].contains("search-model"),
+        "{log}"
+    );
+}
+
+/// No provider means no Work or leases. A Codex-only checkout also
+/// rejects explicit Claude, and completes both roles without Claude.
+/// Mutation probe changes the Codex-only default to Claude.
+#[test]
+fn allowed_set() {
+    for harnesses in [vec![], vec!["codex"]] {
+        let (repo, bin) = fixture("allowed-set", &harnesses);
+        install(&bin, "codex");
+        let run = |args: &[&str]| run_with_env(&repo.dir, args, &[("PATH", &bin)]);
+        let mut disabled = GROUND.to_vec();
+        if !harnesses.is_empty() {
+            disabled.extend(["--worker", "claude"]);
+        }
+        let (out, err, code) = run(&disabled);
+        assert_ne!(code, 0, "{out}{err}");
+        assert!(!repo.dir.join(".knowledge-architect/state").exists());
+        assert!(!repo.dir.join(".knowledge-architect/worktrees").exists());
+        assert!(!bin.join("launches").exists());
+        assert_eq!(run(&["orient"]).2, 0);
+        if !harnesses.is_empty() {
+            let (page, err, code) = run(GROUND);
+            assert_eq!(code, 0, "{page}{err}");
+            let (out, err, code) = run(&answer(&page));
+            assert_eq!(code, 0, "{out}{err}");
+            assert!(out.contains("Partition checks complete"), "{out}");
+        }
+    }
 }

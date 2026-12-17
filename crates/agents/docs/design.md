@@ -54,3 +54,17 @@ An uncertain invocation requires investigation before another launch.
 **Relies on:**
 
 - `design@agents@worker-response`
+
+### Distinguish readiness from launch `##client-readiness`
+
+An adapter identifies the provider and requested model without starting
+a process. Check availability separately so a failure can block allocation
+without spending a worker attempt. Run a client's local status command
+under `design@agents@cli-supervision` with a short timeout and no input.
+Accept exactly a launch and successful exit. Keep account information
+out of the journal. This result can expire even before launch, so the
+normal delivery rules still apply.
+
+**Relies on:**
+
+- `design@agents@cli-supervision`

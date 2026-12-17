@@ -4,23 +4,26 @@
 
 ### The `[agents]` table declares which agent harnesses a project serves `##agents-table`
 
-`[agents] harness` lists the agent harnesses the project serves. The tool knows one, `claude`, and
-it is the default when the table is absent, because the tool is built for projects developed
-mostly by agents. Under `claude`, every component carries a CLAUDE.md, and the agent files this
-version ships must be installed, per `design@check@installed-files-compared-by-bytes`. An empty list declares
-no agent configuration. It requires no CLAUDE.md and skips installation and checks of harness files.
-The pool rule still applies, per `design@check@worktree-pool-ignored`. A value the
-tool does not know is refused in phase 1, and leaves the list.
+`[agents] harness` selects which workers a project enables. The recognised
+names are `claude` and `codex`. Either can be enabled alone or both together.
+Membership is independent of list order. An absent table preserves the
+Claude default of existing projects. An explicit empty list disables all
+workers. An unknown value leaves the list and produces a phase 1 finding.
+Reading prior sessions stays independent of this choice, per
+`design@transcript@transcript-runs-whatever-the-declared-harness`.
 
-Under `claude`, the four harness kinds exist, per `design@model@harness-kinds`; under an empty
-list, they do not.
-
-Under `claude`, the machine-local instruction file is kept out of every commit, per
+While the installed skills remain in use, enabling Claude, including in
+a mixed project, requires each component's CLAUDE.md and the shipped
+files per `design@check@installed-files-compared-by-bytes`. This activates
+the four harness kinds per `design@model@harness-kinds` and keeps the
+machine-local instruction file out of commits per
 `design@check@local-file-ignored` and `design@check@local-file-committed-is-a-finding`.
 
-Under an empty list, the files of the installer's namespace are walked as the project's own
-documents, like any others. The first additional harness and the installation for a mixed project are scheduled in
-`milestone@plans@executable-methodology` under `goal@supported-agent-harnesses`.
+A Codex-only selection and an empty list both leave the Claude files in
+the project's ordinary walk, without the installed-file checks, kinds or
+required CLAUDE.md. The pool rule still applies to every project per
+`design@check@worktree-pool-ignored`. Project adoption under
+`milestone@plans@executable-methodology` owns the switch to shared instructions.
 
 The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
 as the doc of `PLANTED` in `path@testing@tests/checks_over_mocks.rs` says, so that none changes with the shipped set; and a project that uses

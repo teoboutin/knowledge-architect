@@ -911,7 +911,7 @@ impl ManifestFinding {
             ManifestFinding::UnknownHarness { harness } => (
                 format!("[agents] harness `{harness}` is no harness this tool knows"),
                 format!(
-                    "declare one of {}, or an empty list for no agent configuration",
+                    "list any combination of {}, or an empty list for no agent configuration",
                     HARNESSES.join(", ")
                 ),
             ),

@@ -309,7 +309,7 @@ fn index(outcome: &IndexOutcome) -> ExitCode {
 fn install(outcome: &InstallOutcome) -> ExitCode {
     match outcome {
         InstallOutcome::NoHarness => {
-            outln!("the project declares no agent harness: nothing was installed");
+            outln!("Claude Code is disabled, nothing was installed");
         }
         InstallOutcome::Installed {
             written,

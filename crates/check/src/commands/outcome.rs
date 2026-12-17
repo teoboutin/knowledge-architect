@@ -210,7 +210,7 @@ impl IndexOutcome {
 /// What `install-agent-skills` did.
 #[derive(Debug, PartialEq, Eq)]
 pub enum InstallOutcome {
-    /// The project declares no harness, and nothing was installed.
+    /// The project disables Claude Code, and nothing was installed.
     NoHarness,
     /// The installed set is the shipped one afterwards, unless `failure` holds a write or a
     /// deletion that failed.

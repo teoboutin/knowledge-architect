@@ -333,6 +333,13 @@ fn resume_with_repair() {
         calls: usize,
     }
     impl Backend for Workers {
+        fn target(&self, _: &str) -> knowledge_architect_agents::Target {
+            knowledge_architect_agents::Target {
+                harness: "fixture".into(),
+                model: None,
+            }
+        }
+
         fn run(
             &mut self,
             req: &WorkerRequest,

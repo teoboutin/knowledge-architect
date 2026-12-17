@@ -178,8 +178,10 @@ What the rule admits today:
 
 - the asks the scope goal names: the project is a git repository, which the checker also runs; it
   uses both the workflow and the checker, the empty harness list keeping the checker's use without
-  the workflow possible, per `design@check@agents-table`; and its agents run under the `claude`
-  harness, which the installed text is written for. Their means are recorded decisions, not parts
+  the workflow possible, per `design@check@agents-table`; and its agents run under supported
+  harnesses. The legacy installed workflow still uses Claude Code. Executable
+  grounding needs access to the selected workers under
+  `design@harnesses@worker-selection`. Reading past sessions needs no such access. Their means are recorded decisions, not parts
   of the named asks: the repository found by git from the project's directory, per
   `design@git@repository-variables-dropped`, and git 2.40 or newer, per
   `design@git@merge-replay-needs-git-2-40`, are means of the git ask, and each rule of the checker

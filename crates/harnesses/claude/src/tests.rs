@@ -42,6 +42,7 @@ fn explicit_inputs_only() {
     let cmd = command(
         &Claude {
             executable: "claude".into(),
+            model: None,
         },
         &req,
         "session",
@@ -75,6 +76,7 @@ fn live_read() {
     let session = run(
         &mut Claude {
             executable: "claude".into(),
+            model: None,
         },
         &req,
     );
@@ -140,6 +142,7 @@ fn missing_executable() {
     let (_dir, req) = fixture();
     let mut relative = Claude {
         executable: PathBuf::from("child/claude"),
+        model: None,
     };
     assert!(relative
         .run(&req, &AtomicBool::new(false), &mut |_| panic!(
@@ -149,6 +152,7 @@ fn missing_executable() {
     let session = run(
         &mut Claude {
             executable: req.directory.join("missing"),
+            model: None,
         },
         &req,
     );

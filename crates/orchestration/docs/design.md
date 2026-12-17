@@ -46,6 +46,13 @@ and the identities of the concerns it answers.
 
 ### Reconcile each invocation by operation identity `##worker-invocation`
 
+Bind the provider and requested model of
+`design@harnesses@worker-selection` into both the immutable assignment
+and its delivery. Check them and the full committed attempt on replay.
+Native session ids are evidence within a provider. Different providers
+can issue the same id. Check `design@agents@client-readiness` only after
+looking for an existing outcome.
+
 Reserve one Launch per invocation before taking a slot. Use the
 operation identity in the pool name so an allocation interrupted before
 a process receipt can be found again. Write original evidence into new
@@ -63,6 +70,11 @@ exchange or before launch when preparation fails. Leave the scratch
 files for the existing pool retention policy. Report release problems
 alongside the result so cleanup cannot turn a delivered answer into a
 second paid request.
+
+**Relies on:**
+
+- `design@harnesses@worker-selection`
+- `design@agents@client-readiness`
 
 ### Separate selection and collection from launches `##grounding-recovery`
 
