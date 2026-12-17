@@ -1,7 +1,6 @@
 //! Use anonymous files for bounded reads without a blocked pipe if a
 //! descendant keeps a handle open. The caller retains its working directory.
-use super::{wire, Sink};
-use knowledge_architect_agents::Event;
+use crate::Event;
 use std::fs::File;
 use std::io::{self, Read, Seek, Write};
 use std::process::{Child, Command, ExitStatus};
@@ -46,25 +45,35 @@ fn capture(mut output: File) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     output.take(MAX_CAPTURE + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX_CAPTURE {
-        return Err(io::Error::other("Claude output too large"));
+        return Err(io::Error::other("worker output too large"));
     }
     Ok(bytes)
 }
 
-pub(super) fn execute(
+/// Run one configured CLI and deliver its observations in order.
+/// `launch_detail` is recorded alongside the process id and must be safe
+/// to persist. The adapter decodes bounded stdout after the child exits.
+/// A cancelled process may still yield evidence of a partial result.
+///
+/// # Errors
+///
+/// Returns a sink error if an observation could not be recorded. Failures
+/// of the worker itself are reported as events.
+pub fn execute(
     command: &mut Command,
     prompt: &str,
-    id: &str,
+    launch_detail: &str,
     timeout: Duration,
     cancel: &AtomicBool,
-    emit: &mut Sink<'_>,
+    emit: &mut dyn FnMut(Event) -> Result<(), String>,
+    decode: impl FnOnce(&[u8]) -> Result<Vec<Event>, String>,
 ) -> Result<(), String> {
     let start = Instant::now();
     let (mut child, output, diagnostic) = match launch(command, prompt) {
         Ok(pair) => pair,
         Err(e) => return emit(Event::NotStarted(e.to_string())),
     };
-    let launch = format!("pid={} requested-session={id}", child.id());
+    let launch = format!("pid={} {launch_detail}", child.id());
     if let Err(e) = emit(Event::Started(launch.clone())) {
         let e = format!("{e}, reconcile {launch}");
         return match stop(&mut child) {
@@ -81,7 +90,7 @@ pub(super) fn execute(
             .iter()
             .any(|f| f.metadata().is_ok_and(|m| m.len() > MAX_CAPTURE))
         {
-            Event::Failure("Claude output too large".into())
+            Event::Failure("worker output too large".into())
         } else {
             match child.try_wait() {
                 Ok(Some(status)) => break status,
@@ -101,7 +110,7 @@ pub(super) fn execute(
     };
     match capture(output)
         .map_err(|e| e.to_string())
-        .and_then(|bytes| wire::decode(&bytes, id))
+        .and_then(|bytes| decode(&bytes))
     {
         Ok(events) => {
             for event in events {
@@ -112,7 +121,7 @@ pub(super) fn execute(
             let hint = if diagnostic.metadata().is_ok_and(|m| m.len() > 0) {
                 "CLI wrote diagnostics, check installed options and sign-in locally"
             } else {
-                "inspect the requested session and installed CLI"
+                "inspect the worker launch and installed CLI"
             };
             emit(Event::Failure(format!("{e}, {hint}")))?;
         }
