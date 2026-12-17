@@ -733,3 +733,45 @@ fn transcript_redact_protects_transcript_directory_errors() {
     assert!(!stderr.is_empty(), "missing error");
     assert!(!stderr.contains("private-transcript-location"), "{stderr}");
 }
+
+/// Only the selected session's persisted result is named. Its preview
+/// needs --tools, its notice does not. Redaction covers both and the tool id.
+/// Mutation probes ignore the session in the path and suppress the notice.
+#[test]
+fn persisted_preview() {
+    let r = Redacting::new("redact-preview");
+    let id = REDACT_ID;
+    let mut records = String::new();
+    for (n, session) in [id, "elsewhere"].iter().enumerate() {
+        let text=format!("<persisted-output>\\nOutput too large (35.2KB). Full output saved to: {{{{home}}}}/{session}/tool-results/log.txt\\n\\nPreview (first 2KB):\\nretained preview\\n</persisted-output>");
+        records += &format!(
+            r#"{{"type":"user","uuid":"p{n}","sessionId":"{id}","parentUuid":null,"cwd":"{{{{root}}}}","message":{{"content":[{{"type":"tool_result","tool_use_id":"{{{{home}}}}/token","content":"{text}"}}]}}}}"#
+        );
+        records.push('\n');
+    }
+    r.write(&format!("projects/-p/{id}.jsonl"), &records);
+    let (hidden, _, _) = r.show(&[]);
+    assert_eq!(
+        hidden.matches("# cut by the harness").count(),
+        1,
+        "{hidden}"
+    );
+    assert!(hidden.contains("35.2KB") && hidden.contains("tool-results/log.txt"));
+    assert!(!hidden.contains("retained preview") && !hidden.contains("possible cut"));
+    let (other, _, _) = r.show_handle_in(&r.sandbox.dir, &["d0d0d0d0#2", "--tools"]);
+    assert!(
+        other.contains("# possible cut") && !other.contains("# cut by the harness"),
+        "{other}"
+    );
+    let (shown, _, code) = r.show(&["--tools", "--redact", "--json"]);
+    assert_eq!(code, 0, "{shown}");
+    assert!(
+        shown.contains("retained preview")
+            && shown.contains(&format!("~/{id}/tool-results/log.txt")),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("~/token") && !shown.contains(&json_text(&r.home())),
+        "{shown}"
+    );
+}

@@ -716,9 +716,11 @@ versions.** The command never fails on what it does not know: its header names, 
 every line type and every value it does not recognise, with its count and its first file and line,
 the count of lines it could not label, every line that is no JSON, and every file a run over one
 project leaves out because its first chain line holds no `cwd`. Each is a gap of this command, to
-report as a finding on the checker in the retrospective. The header also names each text the
-harness cut before writing it, with its file and line, the count of characters left out and the
-file the harness names as holding it whole, which the command does not read.
+report as a finding on the checker in the retrospective. The header names omissions in the selected
+sessions even when tools are hidden. It gives the location, a count of
+omitted characters or the size of the original output, and any path to
+the saved result. The command never opens that file. A possible cut
+means the output might simply quote a marker.
 
 **`show --redact` replaces the machine's private data in everything it prints**, the header, the
 lines, the subagents and the refusal messages, in text and in `--json`, by these rows, in this

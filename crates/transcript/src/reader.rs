@@ -104,6 +104,7 @@ impl Label {
 pub(crate) struct Entry {
     /// The line's number in its file, from 1.
     pub(crate) line: usize,
+    pub(crate) cuts: Vec<crate::inventory::Cut>,
     pub(crate) label: Label,
     pub(crate) timestamp: String,
     pub(crate) text: String,

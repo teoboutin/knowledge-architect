@@ -193,17 +193,50 @@ pub(crate) struct Inventory {
     pub(crate) unlabelled: usize,
     pub(crate) malformed: Vec<String>,
     pub(crate) repeated_uuids: usize,
-    /// Each text the harness cut before writing it, in reading order.
-    pub(crate) cuts: Vec<Cut>,
 }
 
-/// A text the harness cut before writing it into the transcript, found by the marker it writes at
-/// the cut: the location of its line, `file:line`, the count of characters left out, and the file
-/// the marker names as holding the whole, where it names one.
+/// Evidence retained on the entry so a session filter also selects notices.
+#[derive(Clone, Debug)]
 pub(crate) struct Cut {
     pub(crate) at: String,
-    pub(crate) chars: String,
-    pub(crate) whole_in: Option<String>,
+    pub(crate) evidence: CutEvidence,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) enum CutEvidence {
+    Marker {
+        chars: String,
+        whole_in: Option<String>,
+    },
+    Persisted {
+        size: String,
+        path: String,
+    },
+    Uncertain,
+}
+
+impl Cut {
+    fn notice(&self) -> (Value, String) {
+        let at = &self.at;
+        match &self.evidence {
+            CutEvidence::Marker { chars, whole_in } => {
+                let location = whole_in.as_ref().map_or_else(
+                    || "and no file named".to_string(),
+                    |path| format!("the whole in {path}"),
+                );
+                (json!({"header":"cut","at":at,"chars":chars,"whole_in":whole_in}),
+                format!("# cut by the harness: {at}, {chars} chars not in the transcript, {location}"))
+            }
+            CutEvidence::Persisted { size, path } => (
+                json!({"header":"cut","at":at,"size":size,"whole_in":path}),
+                format!("# cut by the harness: {at}, preview of {size}, saved to {path}"),
+            ),
+            CutEvidence::Uncertain => (
+                json!({"header":"possible-cut","at":at}),
+                format!("# possible cut: {at}, output may quote a marker"),
+            ),
+        }
+    }
 }
 
 impl Inventory {
@@ -241,7 +274,10 @@ impl Inventory {
     /// The header's lines, each as the JSON object `--json` prints and the text otherwise: what was
     /// read, each value not recognised, each text the harness cut, and, where any gap is named,
     /// the request to report it.
-    pub(crate) fn header_lines(&self) -> Vec<(Value, String)> {
+    pub(crate) fn header_lines<'a>(
+        &self,
+        cuts: impl Iterator<Item = &'a Cut>,
+    ) -> Vec<(Value, String)> {
         let versions: Vec<&str> = self.versions.iter().map(String::as_str).collect();
         let mut lines: Vec<(serde_json::Value, String)> = vec![(
             json!({"header": "read", "files": self.files, "versions": versions}),
@@ -282,21 +318,7 @@ impl Inventory {
                 ),
             ));
         }
-        for cut in &self.cuts {
-            lines.push((
-            json!({"header": "cut", "at": cut.at, "chars": cut.chars, "whole_in": cut.whole_in}),
-            match &cut.whole_in {
-                Some(path) => format!(
-                    "# cut by the harness: {}, {} chars not in the transcript, the whole in {path}",
-                    cut.at, cut.chars
-                ),
-                None => format!(
-                    "# cut by the harness: {}, {} chars not in the transcript, and no file named",
-                    cut.at, cut.chars
-                ),
-            },
-        ));
-        }
+        lines.extend(cuts.map(Cut::notice));
         if self.has_gap() {
             // The repeated uuids above are no gap, so the request names what it covers.
             let gap =

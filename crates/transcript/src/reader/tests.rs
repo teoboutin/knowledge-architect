@@ -247,7 +247,7 @@ fn a_command_s_echo_named_by_its_command_run_line_prints_once() {
 /// row places.
 #[test]
 fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
-    let notice = r#"{"type":"user","uuid":"n1","origin":{"kind":"task-notification"},"message":{"content":"report\n... (truncated 12 chars, full result in /t/w.output)"}}"#;
+    let notice = r#"{"type":"user","uuid":"n1","origin":{"kind":"task-notification"},"message":{"content":"<task-notification><result>report\n... (truncated 12 chars, full result in /t/w.output)</result>\n<usage>summary</usage>\n</task-notification>"}}"#;
     let result = r#"{"type":"user","uuid":"n2","parentUuid":"n1","message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"r\n... (truncated 7 chars)"}]}}"#;
     let shell = r#"{"type":"user","uuid":"n3","parentUuid":"n2","message":{"content":"<bash-input>cat x</bash-input>"}}"#;
     let printed = r#"{"type":"user","uuid":"n4","parentUuid":"n3","message":{"content":"<bash-stdout>head\n... (truncated 9 chars)</bash-stdout>"}}"#;
@@ -275,19 +275,15 @@ fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
         commands: HashSet::new(),
     };
     let all: Vec<usize> = (0..file.lines.len()).collect();
-    ctx.label(&all);
-    let cuts: Vec<(&str, &str, Option<&str>)> = inventory
-        .cuts
-        .iter()
-        .map(|c| (c.at.as_str(), c.chars.as_str(), c.whole_in.as_deref()))
-        .collect();
-    assert_eq!(
-        cuts,
-        [
-            ("t.jsonl:1", "12", Some("/t/w.output")),
-            ("t.jsonl:2", "7", None)
-        ]
+    let entries = ctx.label(&all);
+    let cuts: Vec<_> = entries.iter().flat_map(|e| &e.cuts).collect();
+    assert_eq!(cuts.len(), 2);
+    assert_eq!(cuts[0].at, "t.jsonl:1");
+    assert!(
+        matches!(&cuts[0].evidence,CutEvidence::Marker{chars,whole_in:Some(path)} if chars=="12" && path=="/t/w.output")
     );
+    assert_eq!(cuts[1].at, "t.jsonl:2");
+    assert!(matches!(cuts[1].evidence, CutEvidence::Uncertain));
 }
 
 /// The claim: a handle names one session, so two `sessionId`s sharing their first 8 characters,
