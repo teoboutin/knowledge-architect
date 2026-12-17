@@ -5,7 +5,10 @@ kind: design
 
 ## Summary
 
-Apply the recurrence threshold across separate caught-slip sections.
+The move to activity guidance asks who caught the slip. Keep the one
+observed instance below. A catcher belongs on the answer line and gives
+no reason for a separate numbered finding. Keep the existing observation
+period and reconsider on another instance.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -35,7 +38,7 @@ The suspected mechanism, in one sentence: the standing question names each slip 
 gives no place to an observation across the slips, such as a count by instruction, so the session
 wrote one as a finding while labelling it none.
 
-Re-entry point: the intake of a retrospective workflow file, skill “klarch-retrospective-intake”,
+Re-entry point: the intake of a retrospective workflow file under `path@agent-config@intake.md`,
 where a second instance joins this entry; and the decision on a proposal to reword the standing
 question on caught slips, which `issue@methodology@caught-slips-are-tallied-by-instruction` names
 as its trigger.
@@ -51,7 +54,7 @@ reach this repository, and a slip reported twice reaches it at the cost of the i
 ### What would close it
 
 A second instance makes the delivery of the slip rule a design question, decided under
-skill “knowledge-architect-design”: the standing question gives an observation across the slips a
+design guidance: the standing question gives an observation across the slips a
 place of its own, or the retrospective's read-back refuses a finding on caught slips; or three
 commits on the main branch that add an analysis under
 `path@knowledge-architect@docs/retrospective-reports/` of a workflow file whose version ships the
