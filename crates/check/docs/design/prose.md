@@ -23,7 +23,7 @@ brackets before its end, as a repair text's illustration does: such a span is no
 candidate, per `design@model@at-span-candidate-rule`, so it cites no rule:
 
 ```sh
-find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool,history,work,agents,methodology,orchestration,harnesses/claude}/src -name '*.rs' | sort | perl -e '
+find crates/{cli,check,git,cargo-reader,model,create,query,transcript,worktree-pool,history,work,agents,methodology,orchestration,harnesses/claude,harnesses/codex}/src -name '*.rs' | sort | perl -e '
 my @files = map { chomp; $_ } <STDIN>; my %test;
 for my $f (@files) { open my $h, "<", $f; local $/; my $t = <$h>; (my $d = $f) =~ s{(?:/(?:mod|lib|main))?\.rs$}{};
   while ($t =~ /#\[cfg\(test\)\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;/g) { $test{"$d/$1.rs"} = 1 } }

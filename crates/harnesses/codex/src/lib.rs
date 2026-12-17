@@ -1,0 +1,86 @@
+//! Local read-only worker adapter for the unmodified Codex CLI.
+//! The caller owns scratch, session evidence and any recovery decisions.
+#![warn(unreachable_pub)]
+
+const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
+
+/// The Component directory supplied to the checker under
+/// `design@check@checker-directories-are-compiled-in`.
+pub fn component_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(CRATE_DIR)
+}
+
+/// The crate directory at build time, used to detect a different checkout
+/// under `design@check@a-foreign-build-is-refused`.
+pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
+
+/// The package name declared by this crate.
+pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
+
+mod wire;
+
+use knowledge_architect_agents::{Backend, Event, WorkerRequest};
+use std::path::PathBuf;
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// A separately installed Codex executable. Authentication remains
+/// entirely within the CLI. This adapter does not read or forward tokens.
+pub struct Codex {
+    /// Absolute path or a command name resolved on the host PATH.
+    pub executable: PathBuf,
+    /// Optional model chosen for this assignment.
+    pub model: Option<String>,
+}
+
+type Sink<'a> = dyn FnMut(Event) -> Result<(), String> + 'a;
+
+fn command(backend: &Codex, request: &WorkerRequest) -> Command {
+    let mut command = Command::new(&backend.executable);
+    command.current_dir(&request.directory).args([
+        "exec",
+        "--json",
+        "--ignore-user-config",
+        "--sandbox",
+        "read-only",
+        "--skip-git-repo-check",
+        "-c",
+        "project_doc_max_bytes=0",
+    ]);
+    if let Some(model) = &backend.model {
+        command.arg(format!("--model={model}"));
+    }
+    command.arg("-");
+    command
+}
+
+impl Backend for Codex {
+    fn run(
+        &mut self,
+        request: &WorkerRequest,
+        cancel: &AtomicBool,
+        emit: &mut Sink<'_>,
+    ) -> Result<(), String> {
+        request.validate()?;
+        if !self.executable.is_absolute()
+            && self.executable.file_name() != Some(self.executable.as_os_str())
+        {
+            return Err("use a command name or absolute executable path".into());
+        }
+        if cancel.load(Ordering::Relaxed) {
+            return emit(Event::Cancelled);
+        }
+        knowledge_architect_agents::process::execute(
+            &mut command(self, request),
+            &request.prompt(),
+            "codex",
+            request.timeout,
+            cancel,
+            emit,
+            wire::decode,
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests;

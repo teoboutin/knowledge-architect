@@ -45,6 +45,7 @@ components = [
     "crates/agents",
     "crates/harnesses",
     "crates/harnesses/claude",
+    "crates/harnesses/codex",
     "crates/methodology",
     "crates/orchestration",
 ]
