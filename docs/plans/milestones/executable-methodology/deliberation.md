@@ -1044,7 +1044,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@testing@docs/open-issues/a-test-of-what-klarch-does-runs-the-built-binary.md` | 1, 13 |
 | `path@testing@docs/open-issues/binary-rs-is-past-one-read.md` | 11, 13 |
 | `path@testing@docs/open-issues/checks-over-mocks-rs-is-past-one-read.md` | 13 |
-| `path@testing@docs/open-issues/transcript-rs-is-past-one-read.md` | 13 |
 | `path@testing@src/lib.rs` | 10 |
 | `path@testing@tests/binary.rs` | 5, 10, 13 |
 | `path@testing@tests/check_outcome/commits_messages.rs` | 13 |
