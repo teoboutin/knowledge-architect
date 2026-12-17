@@ -36,9 +36,28 @@ tool result, a fork and a nested report. Use invented private terms for redactio
 Preserve existing CLI spelling and examples while only one reader is live.
 
 Split the tests in a move-only commit before changing fixtures. Keep cases spanning
-verbs together by behaviour. For `issue@transcript@a-persisted-tool-result-is-named-in-no-header`,
-warn for a selected session whose tool result is only a persisted preview. Redact the
-path on redacted output. Compare a preview with a complete result and a filtered session.
+verbs together by behaviour.
+
+### Persisted tool results
+
+Include a Claude tool result beginning with `<persisted-output>`, a size and a “Full output
+saved to” path under the session's tool-results directory, followed by “Preview (first 2KB):”
+and the preview. In every header for the selected sessions, name each such cut and its path
+under `design@transcript@cut-text-reported`, even when tool bodies are hidden. Redact the
+path on redacted output. Compare a complete result, an excluded session and a command that
+merely prints similar text. Keep the preview visible with tools enabled.
+
+At the 2026-11-14 intake, the full display of session 2a29314b named one ordinary truncation
+and omitted a persisted block from its header. The block itself appeared with tools enabled.
+A local scan of top-level Claude transcripts found 84 persisted results, 82 from Bash and
+two from WebFetch. All 106 path mentions pointed inside session directories. At the
+2026-11-07 intake, three reports reached the session as previews. The reviewer found a
+major finding in one full report. Which tool delivered those previews remains uncertain.
+
+Do not assume the full file survives as long as the transcript. Before considering automatic
+inclusion, measure retention and revisit the reading boundary in
+`design@transcript@transcript-directory-resolution`. Preserve the distinction between
+a missing file and a complete result.
 
 ## Audit subjects
 

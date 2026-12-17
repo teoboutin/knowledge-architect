@@ -68,8 +68,8 @@ The shapes: the header names the cuts of the listed sessions alone, the files' p
 change, since the notices are cheap, against which the run above carried 34 notices, every one
 about a session it excluded.
 
-The same discussion can settle `issue@transcript@a-persisted-tool-result-is-named-in-no-header`, a
-second kind of cut the head does not name, and
+Apply the same selection rule to the persisted previews scheduled in
+`milestone@plans@executable-methodology`. The same discussion can settle
 `issue@transcript@a-marker-a-command-prints-is-read-as-a-cut-by-the-harness`, a marker the head
 reads as a cut that is none.
 
