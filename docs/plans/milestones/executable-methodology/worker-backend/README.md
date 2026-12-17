@@ -60,3 +60,13 @@ caching. Measure reported usage where available and ensure a cold run still work
 Record `thread@executable-methodology@execution-contract`. Record backend support matrix, execution
 prerequisites and failure semantics. Recheck evidence for authentication and cache behaviour
 without promising provider policy.
+
+### Cache experiment
+
+Transcript 2 L102 reports historical Opus 5.5 cache reads as a share of input. Among 1,241 record searchers
+the initial and later shares were 14.81% and 91.15%. Among 960 reviewers they were 4.34%
+and 97.08%. The median first reviewer request read zero cached tokens and wrote roughly
+39,286. Separate first calls from follow-ups. Compare simultaneous starts with one early
+start followed by peers after cache creation. Put shared instructions before individual
+directories. Hold model, scope and tool definitions constant and compare time as well as
+reported usage. Preserve context independence. Treat missing counters as unknown.

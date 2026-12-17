@@ -368,7 +368,7 @@ Transcript 1, L1. The owner proposes shared filenames and directory links, selec
 
 ### Discovery depends on scope and other files `##arg-2`
 
-Transcript 1, L5. The session wrote “the presence of a `CLAUDE.md`, .claude/CLAUDE.md **or `CLAUDE.local.md`**”
+Transcript 1, L5. The session wrote “in the working directory or its ancestors disables AGENTS.md discovery.”
 
 `thread@executable-methodology@common-instructions`, `thread@executable-methodology@primer-loading`, `thread@executable-methodology@machine-local-instructions`.
 

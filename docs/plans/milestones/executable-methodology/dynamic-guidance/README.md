@@ -66,3 +66,16 @@ and recovery through inspect. Never infer receipt from delivery.
 Record `thread@executable-methodology@delivery-contract`. Document extension syntax, precedence against
 outside instructions, versioned extension targets and budget policy. Resolve the
 outside-instruction precedence issue against this contract.
+
+### Evidence for the budget
+
+Transcript 2 L128 used a simulated model with actual local harnesses. Both interfaces
+delivered the complete 8 and 30 KB samples. At 120 KB of 3,000 lines Claude Bash delivered
+the first 50 and Claude MCP none of the original lines. Codex shell delivered 996 and its
+programmatic MCP route 974. Recheck on the supported versions. These are sample sizes,
+not universal limits. Start with the 14,800-byte content allowance tried at L133 alongside
+the token estimate. Allow for the envelope and smaller configured limits.
+
+Test a missing middle with both boundary markers intact. Preserve numbered units, expected
+counts and retrieval by range. Make gaps visible and recoverable. Matching markers alone
+cannot certify receipt through an intermediary.
