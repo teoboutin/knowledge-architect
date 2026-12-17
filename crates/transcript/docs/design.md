@@ -40,6 +40,22 @@ The reader knows one harness's layout and fields, Claude Code's.
 `milestone@plans@executable-methodology` schedules shared queries and a second reader under
 `goal@supported-agent-harnesses`.
 
+### Resolve and display from one captured file `##session-snapshot`
+
+Resolve handles over the project, then compute the selected file's
+inventory from the bytes used in resolution. Preserve the handle from
+the project and select the session by its file-local ordinal. Read child
+files only when requested. A file can contain several roots with the
+same session id under `design@transcript@transcript-session-split`.
+Reopening the file can select another root or leave no session at the
+chosen position. A test replaced two sessions with one between resolution
+and display and caught the second read. This does not assume a provider
+normally rewrites its files.
+
+**Relies on:**
+
+- `design@transcript@transcript-session-split`
+
 ### The lists a session reads from a project's transcripts, for the workflow's procedures and for a survey of past sessions, are verbs of `transcript`, computed from the transcripts `##transcript-query-verbs`
 
 Three verbs are built. `list` prints one row per session of the project, oldest first, with its handle, its first and last
@@ -349,9 +365,13 @@ hostname, each by a placeholder of its own. The rows apply in that order, each o
 earlier rows left, so no row rewrites a placeholder an earlier row wrote, and each replacement is
 counted under the row that made it, per `design@transcript@redaction-counted-last`. The roots
 precede the home rows, per `design@transcript@home-paths-from-tilde`, and the e-mail addresses, the
-terms and the hostname apply last, per `design@transcript@email-then-terms-then-hostname`. An error
-`transcript` returns, which `klarch` prints to stderr, is outside the redaction: stderr is never
-committed. Without `--redact`, `show` prints what it prints with no redaction and reads no file of
+terms and the hostname apply last, per `design@transcript@email-then-terms-then-hostname`. Apply the same replacements to errors returned by the transcript
+command. The caller can capture both streams together. Load the rules
+before discovery. When the rules themselves cannot be loaded, give only
+the setting or file name and the reason. A TOML diagnostic can quote
+the private term and a failed read can expose the configuration path.
+Refuse a dangling configuration link because treating a missing target
+as absent configuration would drop the intended protections. Without `--redact`, `show` prints what it prints with no redaction and reads no file of
 the redaction.
 
 It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which gives a recurring task to a tool once

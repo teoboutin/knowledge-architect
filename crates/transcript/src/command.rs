@@ -187,53 +187,16 @@ const SEARCH_EXCERPT: usize = 200;
 /// Under [`TranscriptVerb::Show`], a `session` that resolves to no one session, a `from` that no
 /// kept line meets, and a `to` that reaches no line from the first line printed, are no `Err`: the
 /// run prints why and returns exit 1.
-///
-/// # Panics
-///
-/// Under [`TranscriptVerb::Show`], where the session's file, read a second time, no longer holds
-/// a session at the place the first read found it, as a file rewritten between the two reads
-/// would, per `issue@transcript@show-reads-the-session-s-file-twice-and-expects-the-session-again`.
 pub fn transcript(root: &Path, verb: &TranscriptVerb) -> Result<ExitCode, String> {
-    let dir = transcript_dir()?;
     match verb {
-        TranscriptVerb::List(a) => list(root, &dir, a),
-        TranscriptVerb::Show(a) => show(root, &dir, a),
-        TranscriptVerb::Search(a) => search(root, &dir, a),
+        TranscriptVerb::List(a) => list(root, &transcript_dir()?, a),
+        TranscriptVerb::Show(a) => show(root, a),
+        TranscriptVerb::Search(a) => search(root, &transcript_dir()?, a),
     }
 }
 
-/// The roots whose sessions are the project's: its own, and, from a linked worktree, the same path
-/// in the main checkout, where the sessions of the work under review ran, per
-/// `design@transcript@transcript-directory-resolution`; `None` for every project.
-fn root_filter(root: &Path, all_projects: bool) -> Option<Vec<std::path::PathBuf>> {
-    if all_projects {
-        return None;
-    }
-    let mut roots = vec![root.to_path_buf()];
-    roots.extend(knowledge_architect_git::main_worktree_path(root));
-    Some(roots)
-}
-
-/// The corpus of the project's files, or of every project's, with each file left out for want of a
-/// `cwd` counted in its header.
-fn read_project(
-    root: &Path,
-    dir: &Path,
-    all_projects: bool,
-    subagents: bool,
-) -> Result<Corpus, String> {
-    let found = project_files(dir, root_filter(root, all_projects).as_deref())?;
-    let mut corpus = Corpus::read(dir, &found.files, subagents)?;
-    note_no_cwd(&mut corpus, &found.no_cwd);
-    Ok(corpus)
-}
-
-fn note_no_cwd(corpus: &mut Corpus, no_cwd: &[(std::path::PathBuf, usize)]) {
-    for (path, line) in no_cwd {
-        let name = corpus.name(path);
-        corpus.inventory.note_no_cwd(&name, *line);
-    }
-}
+mod query;
+use query::*;
 
 /// Refuse a value of `since` that is no day of the calendar written `YYYY-MM-DD`, as
 /// [`ListOptions`] and [`SearchOptions`] take it; `Err` names the value. A binary's declaration of
@@ -299,58 +262,6 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
     }
 }
 
-/// Whether a session passes `--branch` and `--since`: one of its lines carries the branch, or has
-/// a `cwd` inside the branch's feature worktree. A timestamp is ISO 8601 in UTC, so its first ten
-/// characters compare as text with a `YYYY-MM-DD` date.
-fn session_kept(
-    session: &Session,
-    branch: &Option<String>,
-    worktrees: &[PathBuf],
-    since: &Option<String>,
-) -> bool {
-    branch.as_ref().is_none_or(|b| {
-        session.branches.iter().any(|x| x == b)
-            || worktrees
-                .iter()
-                .any(|w| session.cwds.iter().any(|c| cwd_inside(c, w)))
-    }) && since
-        .as_ref()
-        .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
-}
-
-/// Whether a `cwd` lies in `worktree` or below it, component by component, compared as written and,
-/// failing that, resolved: the harness writes the shell's spelling, git the resolved one, as `/var`
-/// and `/private/var` differ on macOS, or a checkout reached through a symbolic link. The file
-/// system is read here, and only where the spellings differ: a pure comparison would need every
-/// `cwd` of every session resolved before the filter, by the same reads, most of them for a `cwd`
-/// the comparison as written settles.
-fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
-    let cwd = Path::new(cwd);
-    if cwd.starts_with(worktree) {
-        return true;
-    }
-    match (resolved(cwd), resolved(worktree)) {
-        (Some(c), Some(w)) => c.starts_with(w),
-        _ => false,
-    }
-}
-
-/// `path` with its longest existing ancestor canonicalized and the rest kept as written, since a
-/// feature worktree removed once its branch landed exists no more while its clone does; `None` where
-/// no ancestor exists, or a missing component is `..`.
-fn resolved(path: &Path) -> Option<PathBuf> {
-    let mut missing = Vec::new();
-    let mut at = path;
-    loop {
-        if let Ok(mut found) = at.canonicalize() {
-            found.extend(missing.iter().rev());
-            return Some(found);
-        }
-        missing.push(at.file_name()?);
-        at = at.parent()?;
-    }
-}
-
 fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     check_date(&args.since)?;
     let corpus = read_project(root, dir, args.all_projects, true)?;
@@ -413,7 +324,7 @@ fn list(root: &Path, dir: &Path, args: &ListOptions) -> Result<ExitCode, String>
     })
 }
 
-fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
+fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
     // Read before anything is printed, so a refusal of `--redact` follows no output, per
     // `design@transcript@redaction-refuses-before-printing`. The project's roots are its own and,
     // from a linked worktree, the main checkout's, whatever `--all-projects` says, per
@@ -425,13 +336,23 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
     } else {
         None
     };
-    let r = &mut redaction;
+    let result = transcript_dir().and_then(|dir| show_in(root, &dir, args, &mut redaction));
+    result.map_err(|message| match redaction.as_mut() {
+        Some(r) => r.text(&message),
+        None => message,
+    })
+}
+
+fn show_in(
+    root: &Path,
+    dir: &Path,
+    args: &ShowOptions,
+    r: &mut Option<Redaction>,
+) -> Result<ExitCode, String> {
     // Resolution reads the files the handle may name, and a refusal of it prints their header; the
     // header of a session shown counts only the session's own file, and its subagent files under
     // `--subagents`, beside the files left out of the project.
-    let found = project_files(dir, root_filter(root, args.all_projects).as_deref())?;
-    let mut index = Corpus::read(dir, &found.files, false)?;
-    note_no_cwd(&mut index, &found.no_cwd);
+    let (index, omitted) = read_index(root, dir, args.all_projects, false)?;
     let chosen = match resolve(&index.sessions, &args.session) {
         Ok(s) => s,
         Err(message) => {
@@ -447,18 +368,14 @@ fn show(root: &Path, dir: &Path, args: &ShowOptions) -> Result<ExitCode, String>
             return Ok(ExitCode::from(1));
         }
     };
-    let file = index.files[index.sessions[chosen].file].path.clone();
     let handle = index.sessions[chosen].handle.clone();
     let ordinal = index.sessions[chosen].ordinal;
-    // Cut again from its file alone, the session is found by its place in the file: its handle's
-    // `#n` counts over every file read, which this second read does not see.
-    let mut corpus = Corpus::read(dir, &[file], args.subagents)?;
-    note_no_cwd(&mut corpus, &found.no_cwd);
+    let mut corpus = index.focus(chosen, args.subagents)?;
+    note_no_cwd(&mut corpus, &omitted);
     let session = corpus
         .sessions
-        .iter()
-        .find(|s| s.ordinal == ordinal)
-        .expect("the session is cut again from its file");
+        .get(ordinal)
+        .ok_or("missing selected session in captured input")?;
     let mut entries: Vec<&Entry> = session
         .entries
         .iter()
@@ -642,34 +559,6 @@ fn search(root: &Path, dir: &Path, args: &SearchOptions) -> Result<ExitCode, Str
     })
 }
 
-/// The index of the entry `show` starts at: the first line the owner typed holding the text, or the
-/// first kept line at the line number or after it; `None` where none is.
-fn start(entries: &[&Entry], from: &ShowFrom) -> Option<usize> {
-    match from {
-        ShowFrom::Text(text) => entries
-            .iter()
-            .position(|e| e.label.owner_typed() && contains_words(&e.text, text)),
-        ShowFrom::Line(line) => entries.iter().position(|e| e.line >= *line),
-    }
-}
-
-/// The count of entries `show` prints, from the first, where it ends: up to the first line the
-/// owner typed holding the text after the first entry, or up to the last kept line at the line
-/// number or before it; `None` where none is.
-fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
-    match to {
-        ShowTo::Text(text) => entries
-            .iter()
-            .skip(1)
-            .position(|e| e.label.owner_typed() && contains_words(&e.text, text))
-            .map(|i| i + 2),
-        ShowTo::Line(line) => match entries.iter().take_while(|e| e.line <= *line).count() {
-            0 => None,
-            n => Some(n),
-        },
-    }
-}
-
 /// The refusal of a start or an end that reaches no line: the header, as every run prints it,
 /// so what the reading did not know is reported beside it, then the message. A message quotes the
 /// text it looked for between plain quotes, never with `{:?}`, which writes each backslash of a
@@ -715,28 +604,6 @@ fn counts(r: &mut Option<Redaction>, json: bool) {
         } else {
             outln!("{text}");
         }
-    }
-}
-
-/// The session `arg` names: a handle exactly, or a prefix of a `sessionId` that names one session.
-fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> {
-    if let Some(i) = sessions.iter().position(|s| s.handle == arg) {
-        return Ok(i);
-    }
-    let candidates: Vec<usize> = (0..sessions.len())
-        .filter(|&i| sessions[i].session_id.starts_with(arg))
-        .collect();
-    match candidates.as_slice() {
-        [one] => Ok(*one),
-        [] => Err(format!("no session is named \"{arg}\"")),
-        many => Err(format!(
-            "\"{arg}\" names {} sessions: {}",
-            many.len(),
-            many.iter()
-                .map(|&i| sessions[i].handle.as_str())
-                .collect::<Vec<_>>()
-                .join(", ")
-        )),
     }
 }
 
@@ -814,23 +681,6 @@ fn clock(timestamp: &str, with_date: bool) -> String {
 
 fn short(id: &str) -> String {
     id.chars().take(8).collect()
-}
-
-/// Whether `text` contains `words`, every whitespace character but `\n` and `\r` read as a space on
-/// both sides: a message can hold a non-breaking space where the words searched for hold a typed one.
-fn contains_words(text: &str, words: &str) -> bool {
-    let spaced = |s: &str| -> String {
-        s.chars()
-            .map(|c| {
-                if c.is_whitespace() && c != '\n' && c != '\r' {
-                    ' '
-                } else {
-                    c
-                }
-            })
-            .collect()
-    };
-    spaced(text).contains(&spaced(words))
 }
 
 /// The text with the harness's pasted-content tags removed, `<pasted_content id="…">` and its

@@ -679,3 +679,58 @@ fn transcript_redact_refusal_messages_are_redacted_and_counted() {
         );
     }
 }
+
+/// Configuration failures cannot disclose the malformed private term or
+/// the path to the unreadable file before redaction is ready.
+/// Mutations restore the TOML diagnostic and the configuration path.
+#[test]
+fn transcript_redact_setup_keeps_terms_and_paths_private() {
+    let mut r = Redacting::new("redact-setup");
+    r.session("-p", &["words"]);
+    r.xdg.push("private-location");
+    r.appdata.push("private-location");
+    r.redact_toml("terms = [\"private-term\" INVALID]");
+    let check = |problem: &str| {
+        let (stdout, stderr, code) = r.show(&["--redact"]);
+        assert_eq!(code, 2, "{stdout}{stderr}");
+        assert!(stdout.is_empty(), "{stdout}");
+        assert!(stderr.contains(problem), "{stderr}");
+        assert!(!stderr.contains("private-term"), "{stderr}");
+        assert!(!stderr.contains("private-location"), "{stderr}");
+    };
+    check("no valid TOML");
+    for base in [&r.xdg, &r.appdata] {
+        let path = base.join("knowledge-architect/redact.toml");
+        std::fs::remove_file(&path).unwrap();
+        std::fs::create_dir(&path).unwrap();
+    }
+    check("cannot read redact.toml");
+    // A dangling configuration link names a file the owner meant to
+    // use. Dropping the metadata check would proceed with no terms.
+    #[cfg(unix)]
+    {
+        let path = r.xdg.join("knowledge-architect/redact.toml");
+        std::fs::remove_dir(&path).unwrap();
+        std::os::unix::fs::symlink("missing", path).unwrap();
+        check("cannot read redact.toml");
+    }
+}
+
+/// An error opening the transcript directory must honor configured
+/// private terms. The control confirms the diagnostic contains the term
+/// when requested without redaction.
+/// Mutation probe bypasses the command error redaction.
+#[test]
+fn transcript_redact_protects_transcript_directory_errors() {
+    let mut r = Redacting::new("redact-directory");
+    r.config.push("private-transcript-location");
+    r.redact_toml("terms = [\"private-transcript-location\"]");
+    let (_, stderr, code) = r.show(&[]);
+    assert_eq!(code, 2, "{stderr}");
+    assert!(stderr.contains("private-transcript-location"), "{stderr}");
+    let (stdout, stderr, code) = r.show(&["--redact"]);
+    assert_eq!(code, 2, "{stdout}{stderr}");
+    assert!(stdout.is_empty(), "{stdout}");
+    assert!(!stderr.is_empty(), "missing error");
+    assert!(!stderr.contains("private-transcript-location"), "{stderr}");
+}

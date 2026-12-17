@@ -792,3 +792,23 @@ fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
         ["injected task-notification", "unlabelled"]
     );
 }
+
+/// Replace the selected file after handle resolution. Its original
+/// ordinal still names the same text. Mutation probe reads the changed
+/// file again while focusing.
+#[test]
+fn focus_preserves_the_resolved_bytes() {
+    let scratch = tempfile::tempdir().unwrap();
+    let path = scratch.path().join("two.jsonl");
+    let row = |id: &str| {
+        json!({"type":"user","uuid":id,"sessionId":id,"parentUuid":null,
+        "message":{"content":id},"origin":{"kind":"human"}})
+        .to_string()
+    };
+    std::fs::write(&path, format!("{}\n{}", row("one"), row("two"))).unwrap();
+    let index = Corpus::read(scratch.path(), std::slice::from_ref(&path), false).unwrap();
+    let ordinal = index.sessions[1].ordinal;
+    std::fs::write(&path, row("replacement")).unwrap();
+    let focused = index.focus(1, false).unwrap();
+    assert_eq!(focused.sessions[ordinal].entries[0].text, "two");
+}

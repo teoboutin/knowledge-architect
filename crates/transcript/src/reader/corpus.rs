@@ -62,6 +62,22 @@ impl Corpus {
         Ok(corpus)
     }
 
+    /// Recompute the file-local inventory from the same bytes used to
+    /// resolve the handle. Only child files still need discovery.
+    pub(crate) fn focus(mut self, chosen: usize, children: bool) -> Result<Self, String> {
+        let file = self
+            .sessions
+            .get(chosen)
+            .ok_or("unknown session index")?
+            .file;
+        let captured = self.files.swap_remove(file);
+        let mut corpus = Self::of_files(&self.dir, vec![captured]);
+        if children {
+            corpus.attach_subagents()?;
+        }
+        Ok(corpus)
+    }
+
     /// The corpus of top-level files already read, under `dir`, each surveyed and cut into
     /// sessions in order, and no subagent file attached.
     pub(crate) fn of_files(dir: &Path, files: Vec<File>) -> Corpus {
