@@ -68,6 +68,55 @@ impl Store {
         Self::connect(root, &prefix)
     }
 
+    /// Discover an existing project for inspection without creating directories,
+    /// migrating the database or registering a new project prefix. The returned
+    /// connection is read-only. Use [`Self::open`] for changes.
+    ///
+    /// # Errors
+    ///
+    /// Location checks fail, state needs recovery or migration, or SQLite
+    /// cannot read the existing database.
+    pub fn existing(project: &Path) -> Result<Option<Self>, String> {
+        let principal = knowledge_architect_git::registered_worktrees(project)
+            .map_err(message)?
+            .principal;
+        let prefix = knowledge_architect_git::worktree_prefix(project).map_err(message)?;
+        let mut root = principal.clone();
+        for part in RULE.trim_matches('/').split('/') {
+            root.push(part);
+            let Some(meta) = plain(&root)? else {
+                return Ok(None);
+            };
+            if !meta.is_dir() {
+                return Err(format!("expected a plain directory at {}", root.display()));
+            }
+        }
+        Self::check_location(&principal)?;
+        if !Self::database_present(&root)? {
+            return Ok(None);
+        }
+        let db = Connection::open_with_flags(
+            root.join("work.sqlite"),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .map_err(message)?;
+        let (app, version) = format_version(&db)?;
+        if (app, version) != (1263296850, 5) {
+            return Err(incompatible(app, version));
+        }
+        let id: Option<String> = db
+            .query_row("SELECT id FROM projects WHERE prefix=?1", [prefix], |r| {
+                r.get(0)
+            })
+            .optional()
+            .map_err(message)?;
+        Ok(id.map(|id| Self {
+            db,
+            project: ProjectId(id),
+            root,
+        }))
+    }
+
     fn check_location(principal: &Path) -> Result<(), String> {
         use knowledge_architect_git::{anchored_ignore_rule, indexed_under};
         if !anchored_ignore_rule(principal, RULE).map_err(message)?
@@ -83,14 +132,14 @@ impl Store {
         Ok(())
     }
 
-    fn connect(root: PathBuf, prefix: &str) -> Result<Self, String> {
+    fn database_present(root: &Path) -> Result<bool, String> {
         let path = root.join("work.sqlite");
         let initialized = plain(&path)?.is_some_and(|m| m.len() > 0);
         for suffix in ["", "-journal", "-wal", "-shm"] {
             let file = root.join(format!("work.sqlite{suffix}"));
             if let Some(meta) = plain(&file)? {
                 if !initialized && !suffix.is_empty() {
-                    return Err(recover(&root));
+                    return Err(recover(root));
                 }
                 check_database_file(&file, &meta)?;
             }
@@ -99,9 +148,14 @@ impl Store {
             && (plain(&root.join("artifacts"))?.is_some()
                 || plain(&root.join("retained"))?.is_some())
         {
-            return Err(recover(&root));
+            return Err(recover(root));
         }
-        let mut db = Connection::open(path).map_err(message)?;
+        Ok(initialized)
+    }
+
+    fn connect(root: PathBuf, prefix: &str) -> Result<Self, String> {
+        Self::database_present(&root)?;
+        let mut db = Connection::open(root.join("work.sqlite")).map_err(message)?;
         let tx = db
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(message)?;
@@ -465,6 +519,11 @@ impl Store {
     }
 
     fn writer(&self) -> Result<rusqlite::Transaction<'_>, String> {
+        // SQLite can grant BEGIN IMMEDIATE on a read-only connection.
+        // Refuse before any artifact operation writes outside SQLite.
+        if self.db.is_readonly("main").map_err(message)? {
+            return Err("inspection connection cannot write Work".into());
+        }
         rusqlite::Transaction::new_unchecked(&self.db, TransactionBehavior::Immediate)
             .map_err(message)
     }
@@ -550,13 +609,18 @@ pub(super) fn plain(path: &Path) -> Result<Option<std::fs::Metadata>, String> {
     Ok(Some(meta))
 }
 
-fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
+fn format_version(tx: &Connection) -> Result<(i64, i64), String> {
     let app: i64 = tx
         .query_row("PRAGMA application_id", [], |r| r.get(0))
         .map_err(message)?;
     let version: i64 = tx
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(message)?;
+    Ok((app, version))
+}
+
+fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
+    let (app, version) = format_version(tx)?;
     if app == 1263296850 && matches!(version, 1..=4) {
         // Empty lists are omitted, preserving the bytes of earlier snapshots.
         return tx.execute_batch(OWNERSHIP).map_err(message);
@@ -575,10 +639,14 @@ fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
             return tx.execute_batch(OWNERSHIP).map_err(message);
         }
     }
-    Err(format!(
+    Err(incompatible(app, version))
+}
+
+fn incompatible(app: i64, version: i64) -> String {
+    format!(
         "incompatible Work database (application {app}, schema {version}). \
          Keep the state directory and reopen with a compatible binary."
-    ))
+    )
 }
 
 #[cfg(test)]

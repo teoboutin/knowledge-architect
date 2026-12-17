@@ -41,6 +41,26 @@ encoding before accepting a snapshot. A change of snapshot encoding needs a migr
 prior bytes participate in concurrency control. Bundle SQLite to use the
 same implementation on every host.
 
+### Discover existing Work without initializing it `##work-discovery`
+
+Orientation can precede adoption. If the state directory is absent, leave
+it absent. Check every existing path component for redirection. Where
+the state directory exists, enforce the placement and recovery checks
+of `design@work@work-identity` and `design@work@revision-commit` before
+opening the database. Read only the current schema. A project with no
+registered prefix has no candidates. Reserve registration and migration
+for explicit use of the writable store.
+
+A discovery fixture using a read-only SQLite connection still created
+an artifact before the database refused the ownership insert. SQLite
+accepted the immediate transaction. Check write access before entering
+a transaction that can change files.
+
+**Relies on:**
+
+- `design@work@work-identity`
+- `design@work@revision-commit`
+
 ### Publish immutable bytes before referencing them `##immutable-artifacts`
 
 Large material stays outside SQLite to bound the cost of rewriting a snapshot.

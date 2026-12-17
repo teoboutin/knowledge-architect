@@ -18,6 +18,11 @@ and surviving resources before starting new work. A lost operation cannot
 be presumed never to have run. Record decisions and unresolved matters in
 the repository while their evidence is available.
 
+Use `Store::existing` for discovery and inspection. An absent project
+returns `None` without creating files or registering a prefix. A present
+project requires a protected state directory and current database schema.
+Use `Store::open` to initialize, migrate or change Work.
+
 ## Interface map
 
 `path@work@src/lib.rs` exports `CRATE_DIR` and `PACKAGE` for the
