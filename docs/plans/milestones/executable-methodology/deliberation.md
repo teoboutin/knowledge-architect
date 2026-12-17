@@ -1084,7 +1084,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@worktree-pool@README.md` | 2 |
 | `register@worktree-pool@design` | 2, 5, 9, 10, 11, 13 |
 | `path@worktree-pool@docs/open-issues/a-free-slot-whose-tracked-files-differ-from-its-head-is-never-cleaned.md` | 2, 5, 13 |
-| `path@worktree-pool@docs/open-issues/the-pool-module-holds-an-agent-s-words-and-the-lease-text-beside-the-disk-layout.md` | 13 |
 | `path@worktree-pool@docs/open-issues/two-branch-names-share-one-feature-worktree-directory-once-the-first-is-removed.md` | 2, 8, 13 |
 | `register@worktree-pool@rejected` | 2, 13 |
 | `path@worktree-pool@src/feature.rs` | 2 |
