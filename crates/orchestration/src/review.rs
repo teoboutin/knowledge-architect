@@ -222,6 +222,62 @@ impl ReviewScope {
         Ok(steps)
     }
 
+    /// Return the number of planned worker calls and the units to preview.
+    /// Only show role names for reviews. Never include the transcript
+    /// identifiers, scratch contents, briefs or history in a preview.
+    ///
+    /// # Errors
+    ///
+    /// The same validation as dispatch rejects the proposed scope.
+    pub fn preview(&self) -> Result<(usize, Vec<String>), String> {
+        let steps = self.plan()?;
+        let mut units = Vec::new();
+        match &self.subject {
+            Subject::Audit {
+                inventory,
+                exclusions,
+                ..
+            } => {
+                units.push(format!(
+                    "{} subjects, {} excluded",
+                    inventory.len(),
+                    exclusions.len()
+                ));
+                for (id, location) in inventory {
+                    units.push(match exclusions.get(id) {
+                        Some(reason) => {
+                            format!("Excluded {id:?} at {location:?} because {reason:?}")
+                        }
+                        None => format!("Included {id:?} at {location:?}"),
+                    });
+                }
+            }
+            Subject::Application {
+                changed, deleted, ..
+            } => {
+                units.push(format!("Changed {changed:?}"));
+                units.push(format!("Deleted {deleted:?}"));
+            }
+            Subject::Review { .. } => {}
+        }
+        let mut calls = 0;
+        for step in steps.into_iter().filter(|s| s.access.is_some()) {
+            calls += 1;
+            units.push(match &self.subject {
+                Subject::Review { .. } => step.id,
+                // Every workflow lens and verifier reads the same full corpus.
+                Subject::Audit {
+                    axis: AuditAxis::AgenticWorkflow,
+                    ..
+                } => {
+                    format!("{} reads all included subjects", step.id)
+                }
+                _ => format!("{} subjects {:?}", step.id, step.subjects),
+            });
+        }
+        Ok((calls, units))
+    }
+
     /// The complete ordered set of paid worker roles, excluding main judgements.
     ///
     /// # Errors

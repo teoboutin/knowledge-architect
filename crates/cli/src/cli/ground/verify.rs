@@ -19,7 +19,7 @@ pub struct VerificationArgs {
     /// Model requested from that harness.
     #[arg(long)]
     pub model: Option<String>,
-    /// List assignments without starting Work or running workers.
+    /// Preview assignments and audit coverage without starting Work or running workers.
     #[arg(long)]
     #[serde(default)]
     pub preview: bool,
@@ -329,10 +329,21 @@ impl VerificationArgs {
             ends: vec![],
         };
         let Capture { scope, scratch } = request.capture(manifest, checker)?;
-        let units = scope.assignments()?;
         if self.preview {
-            return render(Document{revision:Artifact::of(json(&scope)?.as_bytes()).digest().into(),summary:format!("{} independent assignments at {}, no workers launched. Repairs may require additional calls.",units.len(),scope.snapshot.head),units},self.cursor.as_deref());
+            let (calls, units) = scope.preview()?;
+            return render(
+                Document {
+                    revision: Artifact::of(json(&scope)?.as_bytes()).digest().into(),
+                    summary: format!(
+                        "{calls} independent assignments at {}, no workers launched. Repairs may require additional calls.",
+                        scope.snapshot.head
+                    ),
+                    units,
+                },
+                self.cursor.as_deref(),
+            );
         }
+        scope.assignments()?;
         Workers::single(manifest, &request.worker, &request.model, true)?;
         let store = Store::open(root)?;
         let work = store.create(

@@ -545,6 +545,62 @@ fn audit_without_change() {
     assert!(!repo.path(".knowledge-architect/worktrees").exists());
 }
 
+/// A preview pages through the actual exclusions, groups and shared
+/// calibration sample. The number of workers excludes the main judgement.
+/// Mutations in ReviewScope::preview drop the assigned subjects or
+/// the reason and count inventory rows as calls.
+#[test]
+fn audit_preview_coverage() {
+    use serde_json::{json, Value};
+    let (repo, bin) = fixture("audit-preview", &["codex"]);
+    let mut design = String::from("# Design\n");
+    for i in 1..=62 {
+        design.push_str(&format!("\n### Decision {i} `##entry-{i}`\n\nArgument.\n"));
+    }
+    repo.write("docs/design.md", &design);
+    repo.stage();
+    repo.git(&["commit", "-qm", "two groups from one component"]);
+    let scope = repo.outside("audit.json");
+    fs::write(&scope,json!({
+        "task":"Audit the existing record",
+        "standards":["docs/goals.md"],
+        "axis":"design-record",
+        "exclusions":{"design@core-mock@entry-1":format!("Already checked {}end of reason", "a ".repeat(8000))}
+    }).to_string()).unwrap();
+    let mut text = String::new();
+    let mut next = None::<String>;
+    loop {
+        let mut args = vec![
+            "audit",
+            "--scope",
+            scope.to_str().unwrap(),
+            "--preview",
+            "--json",
+        ];
+        if let Some(cursor) = &next {
+            args.extend(["--cursor", cursor]);
+        }
+        let (output, err, code) = run_with_env(&repo.dir, &args, &[("PATH", &bin)]);
+        assert_eq!(code, 0, "{output}{err}");
+        let page: Value = serde_json::from_str(&output).unwrap();
+        text.push_str(page["text"].as_str().unwrap());
+        let Some(cursor) = page["next"].as_str() else {
+            break;
+        };
+        next = Some(cursor.to_owned());
+    }
+    assert!(text.contains("CONTINUE "));
+    assert!(text.contains("11 independent assignments"));
+    assert!(text.contains("Excluded \"design@core-mock@entry-1\""));
+    assert!(text.contains("Already checked") && text.contains("end of reason"));
+    assert!(text.contains("Included \"design@core-mock@entry-62\""));
+    assert!(text.contains("draft-1 subjects [\"design@core-mock@entry-2\""));
+    assert!(text.contains("draft-2 subjects [\"design@core-mock@entry-33\""));
+    assert!(text.contains("calibrate subjects [\"design@core-mock@entry-2\""));
+    assert!(text.contains("verify-2 subjects [\"design@core-mock@entry-33\""));
+    assert!(!repo.path(".knowledge-architect/state").exists());
+}
+
 /// Only an explicit choice can include private material in a workflow
 /// audit from a linked checkout. Preview never prints its bytes. Mutations
 /// checked by looking in the linked tree and by bypassing disclosure.
@@ -601,6 +657,7 @@ fn shared_local_audit() {
     ] {
         let (code, text) = preview(extra);
         assert_eq!(code, 0, "{text}");
+        assert!(text.contains("reads all included subjects"));
     }
     assert!(!repo.path(".knowledge-architect/state").exists());
 }
