@@ -31,8 +31,11 @@ The design this decision did not keep: `rejected@check@claude-md-in-every-compon
 The entry and additions do not supply documentation entities. Their
 absence or invalidity leaves the model usable. Check the managed block
 with `design@methodology@root-introduction` on disk and in the index.
-For an earlier commit require the root document without comparing its
-prose to the running binary. Parse the optional project source from the
+In history the managed opening line in the commit's own AGENTS.md
+identifies adoption. The filename alone can describe pre-existing project
+prose. Preserve installed definitions in that case. An absent marker
+cannot establish adoption from that snapshot alone. Never compare the
+historical prose with the current template. Parse the optional project source from the
 same tree, including for a staged check. Never load a working copy as
 a substitute for a missing or invalid blob.
 

@@ -204,12 +204,27 @@ fn read_tree(
     if !files.contains(&manifest_rel) {
         return Err(Unloadable::ManifestAbsent);
     }
-    let declaration = crate::git::blobs(root, source, std::slice::from_ref(&manifest_rel))
+    // A project could already have its own AGENTS.md before adoption.
+    // Read the historical discriminator in the same batch as the declaration.
+    let entry = PathBuf::from("AGENTS.md");
+    let mut paths = vec![manifest_rel.clone()];
+    let has_entry = files.contains(&entry);
+    if source != Source::Index && has_entry {
+        paths.push(entry.clone());
+    }
+    let declaration = crate::git::blobs(root, source, &paths)
         .map_err(|e| Unloadable::git(GitRead::Manifest, e))?;
     let Some(text) = declaration.get(&manifest_rel) else {
         return Err(Unloadable::ManifestAbsent);
     };
-    let mut manifest = if files.iter().any(|p| p == Path::new("AGENTS.md")) {
+    let shared = if source == Source::Index {
+        has_entry
+    } else {
+        declaration
+            .get(&entry)
+            .is_some_and(|doc| doc.lines().next() == Some("<!-- knowledge-architect:begin -->"))
+    };
+    let mut manifest = if shared {
         Manifest::parse_entry(root, text)
     } else {
         Manifest::parse(root, text)
