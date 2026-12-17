@@ -444,7 +444,11 @@ Never treat an unavailable session as an empty successful extraction.
 Preserve labels, source lines and full available text. Signal cuts,
 reader limitations and unmatched tool events. Keep file and discovery
 notices distinct from the rows used to compare a pinned range, since
-later writes can change the notices. Separate tool events from the
+later writes can change the notices. In particular the call reading a
+live Codex session has no result yet. Pair calls within the selected
+range and omit the duplicate whole-file pending count from review.
+A missing result within the range stays missing even after an appended
+reply. Keep other reader warnings visible. Separate tool events from the
 serialized messages for review guidance.
 A result can contain credentials. Apply configured redaction to text and
 keep the actions in scratch even after redaction. Matching a call with a

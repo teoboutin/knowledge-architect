@@ -9,6 +9,8 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
+pub(crate) const PENDING_CALL: &str = "call without recorded result";
+
 pub(crate) struct Thread {
     pub(crate) session: Session,
     pub(crate) parent: Option<String>,
@@ -393,7 +395,7 @@ pub(crate) fn read(
         }
     }
     for (_, (_, line)) in std::mem::take(&mut decoder.pending) {
-        decoder.gap(line, "call without recorded result");
+        decoder.gap(line, PENDING_CALL);
     }
     if decoder.child && !decoder.started {
         decoder.gap(1, "child without task boundary");
