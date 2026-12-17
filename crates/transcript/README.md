@@ -1,6 +1,6 @@
 # knowledge-architect-transcript
 
-List, show and search recorded sessions. The Claude Code reader decodes local
+List, show and search recorded sessions. The Claude Code and Codex readers decode local
 files into ordered events. The queries keep source locations, distinguish
 calls from results and report gaps in what the reader could recover.
 

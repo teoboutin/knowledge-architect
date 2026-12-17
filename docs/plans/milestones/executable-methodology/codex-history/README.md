@@ -63,7 +63,7 @@ unclassified event. Disclosure of a gap does not satisfy a missing mandatory cap
 
 ## What is already decided
 
-Replace `design@transcript@transcript-reads-claude-code-alone`. Rewrite
+Extend `design@transcript@transcript-runs-whatever-the-declared-harness`. Rewrite
 `design@transcript@transcript-directory-resolution`, `design@transcript@one-handle-per-session`
 and `design@transcript@branch-sessions-by-git-branch-or-worktree` for multiple sources.
 Update the library README, CLI help, inventory, planning, review and retrospective consumers.
@@ -77,7 +77,7 @@ in the scanned Markdown outside issue records and indexes. Repeat the lookup at 
 
 | Record | Change to assess | Sites |
 | --- | --- | --- |
-| `design@transcript@transcript-reads-claude-code-alone` | Adding a Codex reader widens the explicit Claude-only decision. | 1 |
+| `design@transcript@transcript-runs-whatever-the-declared-harness` | Adding a Codex reader widens the explicit Claude-only decision. | 1 |
 | `design@transcript@branch-sessions-by-git-branch-or-worktree` | Multiple pool locations and differing branch evidence widen the single caller-supplied feature path and Claude field rule for both verbs. | 1 |
 | `design@transcript@transcript-directory-resolution` | Codex adds another store and project evidence. Include main and linked checkout histories across the pool move. | 1 |
 

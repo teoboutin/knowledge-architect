@@ -48,8 +48,8 @@ pub struct TranscriptListArgs {
 /// The arguments of `transcript show`.
 #[derive(Args)]
 pub struct TranscriptShowArgs {
-    /// A session's handle, as `list` prints it, or a prefix of a `sessionId` that names one
-    /// session.
+    /// A handle from list or a unique session id prefix. Qualify a collision
+    /// with claude: or codex:.
     #[arg(value_name = "SESSION")]
     pub session: String,
     /// Start at the first line the owner typed whose text contains TEXT.

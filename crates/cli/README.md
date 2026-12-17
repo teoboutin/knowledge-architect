@@ -78,7 +78,7 @@ cargo klarch worklist --verify <dir>   check the reports, and write the verdicts
 cargo klarch worklist --check <dir>/agent-<n>
                                        check one agent's report alone, writing nothing
 cargo klarch transcript list [--branch b] [--containing t] [--since d] [--all-projects]
-                                       the sessions of Claude Code's transcripts that ran in the project
+                                       local Claude Code and Codex sessions in the project
 cargo klarch transcript show <session> [--from t | --from-line n] [--to t | --to-line n]
                          [--subagents] [--tools] [--full] [--all-projects] [--redact]
                                        one session's lines, each labelled by what the harness recorded
@@ -658,13 +658,25 @@ does, since an entity an unread file defines would read as free.
 
 ## `transcript`
 
-The sessions of Claude Code's transcripts that ran in the project, for the transcript reviewer, the
-assembly of a plan document and any survey of past sessions. It reads only the harness Claude Code
-writes, under `$CLAUDE_CONFIG_DIR/projects/`, or `~/.claude/projects/` where the variable is unset.
-A session belongs to the project when the `cwd` of its first chain line is the project's root or a path
-under it, as a worktree under the root is; `--all-projects` reads every project's.
+Read local Claude Code and Codex history for this project and its verified
+worktrees, including sessions started below a checkout. `--all-projects`
+widens discovery to every project. Neither command execution settings nor
+the installed harnesses control which histories are searched.
 
-- **A session** is a run of a transcript file cut where its `sessionId` changes or where a new root
+Claude Code uses `$CLAUDE_CONFIG_DIR/projects` or `~/.claude/projects`.
+Codex uses `sessions` and `archived_sessions` under `$CODEX_HOME` or
+`~/.codex`. No model runs. Use the handle from `list`. A Codex handle
+is `codex:<thread-id>`. If short ids collide across providers, use
+`claude:<handle>` or `codex:<prefix>`. Check the opening message before
+extracting a discussion. A gap in the header means a negative result
+can be incomplete.
+
+- **A Codex session** follows a thread. Completed user messages in interactive
+  sessions provide owner input. A user role alone can also carry context.
+  Programmatic prompts are unattributed. Children attach by parent id.
+  Lines are physical file positions. A compaction marks a boundary in the
+  same thread. Tool output can contain private information.
+- **A Claude Code session** is a run of a transcript file cut where its `sessionId` changes or where a new root
   opens, with the subagent files it dispatched. A compaction and a resumed session stay in their
   session; `/clear` starts a new one. Its handle is its `sessionId`'s first 8 characters, with `#2`
   and on for a later session whose handle those characters already give, of the same id or of

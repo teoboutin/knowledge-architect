@@ -775,3 +775,61 @@ fn persisted_preview() {
         "{shown}"
     );
 }
+
+/// Matching and redaction cover separate linked roots, command
+/// outcomes and damaged input. Mutation probe limits redaction roots
+/// to the current checkout.
+#[test]
+fn codex_linked_redaction() {
+    let r = Redacting::new("codex-linked");
+    r.sandbox.git(&["commit", "-q", "-m", "fixture"]);
+    let linked = r.sandbox.outside("separate-linked-checkout");
+    r.sandbox
+        .git(&["worktree", "add", "--detach", linked.to_str().unwrap()]);
+    let history=r#"{"type":"session_meta","payload":{"id":"codex-example","source":"cli","cwd":"@linked@"}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","id":"one","content":[{"type":"text","text":"start private-marker"}]}}}
+{"type":"event_msg","payload":{"type":"item_completed","item":{"type":"CommandExecution","id":"cmd","cwd":"@linked@","command":["list","{{home}}/data"],"exit_code":1,"aggregated_output":"private-marker"}}}
+{"private-marker":"@linked@""#.replace("@linked@",&json_text(&spelled(&linked)));
+    r.write("sessions/rollout-sample.jsonl", &history);
+    r.redact_toml("terms = ['private-marker']");
+    for json in [true, false] {
+        let mut args = vec![
+            "transcript",
+            "show",
+            "codex:codex-example",
+            "--from",
+            "start private-marker",
+            "--redact",
+            "--tools",
+        ];
+        if json {
+            args.push("--json");
+        }
+        let (out, err, code) = run_with_env(
+            &r.sandbox.dir,
+            &args,
+            &[
+                ("CODEX_HOME", &r.config),
+                ("CLAUDE_CONFIG_DIR", &r.config),
+                ("HOME", &r.home),
+                ("USERPROFILE", &r.home),
+                ("XDG_CONFIG_HOME", &r.xdg),
+                ("APPDATA", &r.appdata),
+            ],
+        );
+        assert_eq!(code, 0, "{out}{err}");
+        for forbidden in ["private-marker", "separate-linked-checkout"] {
+            assert!(
+                !out.contains(forbidden) && !err.contains(forbidden),
+                "{out}{err}"
+            );
+        }
+        assert!(
+            out.contains("<project>") && out.contains("~/data") && out.contains("exit_code 1"),
+            "{out}"
+        );
+        if json {
+            assert!(out.contains(r#""is_error":true"#));
+        }
+    }
+}

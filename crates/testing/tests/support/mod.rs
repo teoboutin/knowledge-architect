@@ -103,6 +103,9 @@ fn recorded(out: std::process::Output) -> (String, String, i32) {
 pub fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String, String, i32) {
     let mut command = Command::new(klarch());
     command.args(args).current_dir(dir);
+    if args.first() == Some(&"transcript") {
+        command.env("CODEX_HOME", dir.join("absent-codex-store"));
+    }
     for (name, value) in env {
         command.env(name, value);
     }

@@ -52,6 +52,10 @@ const SKILL_BODY_PREFIX: &str = "Base directory for this skill:";
 ///
 /// `Err` when neither variable is set, or the directory cannot be read: the command could not run.
 pub(crate) fn transcript_dir() -> Result<PathBuf, String> {
+    projects_dir(&config_dir()?)
+}
+
+pub(crate) fn config_dir() -> Result<PathBuf, String> {
     let config =
         match std::env::var_os("CLAUDE_CONFIG_DIR") {
             Some(dir) if !dir.is_empty() => PathBuf::from(dir),
@@ -64,7 +68,7 @@ pub(crate) fn transcript_dir() -> Result<PathBuf, String> {
                 ),
             },
         };
-    projects_dir(&config)
+    Ok(config)
 }
 
 /// The `projects` directory under `config`, the harness's configuration directory.
@@ -258,6 +262,12 @@ pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<Pro
             }
             FirstCwd::Cwd(cwd) => PathBuf::from(cwd),
         };
+        if cwd
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
+            continue;
+        }
         let cwd = cwd.canonicalize().unwrap_or(cwd);
         if roots.iter().any(|root| cwd.starts_with(root)) {
             kept.files.push(path);
@@ -434,6 +444,7 @@ fn fork_context(agent: &File, parent: &File) -> Option<Entry> {
         .to_string();
     Some(Entry {
         line: index + 1,
+        event_id: None,
         cuts: Vec::new(),
         label: Label::Injected("fork-context".to_string()),
         timestamp,
@@ -513,6 +524,7 @@ impl Labelling<'_> {
             let timestamp = str_field(value, "timestamp").unwrap_or("").to_string();
             let entry = |label: Label, text: String, tool_use_id: Option<String>| Entry {
                 line,
+                event_id: None,
                 cuts: Vec::new(),
                 label,
                 timestamp: timestamp.clone(),

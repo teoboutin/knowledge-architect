@@ -1,6 +1,6 @@
 # knowledge-architect-transcript
 
-The reader of the session transcripts Claude Code writes on disk: a project's sessions listed, shown or searched, each line labelled by what the harness recorded of it.
+List, show and search a project's local Claude Code and Codex sessions. The reader preserves attribution, source locations and evidence of gaps.
 
 This crate is one of the crates knowledge-architect's own tools are built from.
 

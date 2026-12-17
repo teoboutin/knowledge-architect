@@ -41,14 +41,12 @@ never published, so a project that adopts the workflow, such as thaum, would hav
 `klarch transcript` runs inside a project, after the version refusal of
 `design@check@installed-binary-version-check`, whatever the project's `[agents] harness`, per
 `design@check@agents-table`: the transcripts are the harness's own, whether or not the project
-installs the workflow. Which harness's transcripts it reads is
-`design@transcript@transcript-reads-claude-code-alone`.
-
-### The transcript command reads Claude Code's transcripts, and no other harness's `##transcript-reads-claude-code-alone`
-
-The reader knows one harness's layout and fields, Claude Code's.
-`milestone@plans@executable-methodology` schedules shared queries and a second reader under
-`goal@supported-agent-harnesses`.
+installs the workflow. A project can change execution settings or uninstall a harness
+without losing the need to review prior decisions. Search the available
+Claude Code and Codex stores together, even with no configured harness.
+A failed store leaves a visible gap when another can answer. A missing
+store contributes no evidence. An existing empty store can answer an
+empty query. Refuse when neither source can be read.
 
 ### Read local Codex events for action evidence and child discovery `##codex-history-source`
 
@@ -66,6 +64,22 @@ next line can be the parent's metadata followed by inherited events.
 Do not attribute that prefix to the child. Keep unknown records and
 partial writes visible as gaps. Exclude private reasoning and never
 emit raw metadata or parse diagnostics containing user content.
+
+An interactive CLI or editor thread's completed UserMessage supplies
+owner text. Its user-role messages alone also carry environment context.
+Use completed AgentMessage items for agent text. A noninteractive
+prompt remains unattributed. Keep messages between agents as dispatch
+or peer evidence and never read encrypted content. Attach children by
+parent id, keeping the immediate parent when displaying a nested report.
+Ignore a child's inherited prefix before its own first task start.
+Report unresolved parentage and mismatched thread ids.
+
+Preserve Codex physical lines, completed item ids and call ids. Keep
+the local request and result separate. An execution inside a tool can
+have an exit code independent of the outer response. Preserve these
+outcomes separately. A repeated ordinal or completed id cannot add
+a second owner instruction. Missing ordinals and unmatched calls
+raise warnings. The local reader never requests another API page.
 
 ### Resolve and display from one captured file `##session-snapshot`
 
@@ -125,10 +139,12 @@ and not a verb.
 
 - `design@xtask@a-local-task-is-the-maintenance-tool-s`
 
-### `list --branch` and `search --branch` find a branch's sessions by the `gitBranch` field of their lines, or by a `cwd` inside the branch's feature worktree `##branch-sessions-by-git-branch-or-worktree`
+### Select branch candidates from recorded branches and feature paths `##branch-sessions-by-git-branch-or-worktree`
 
-`list --branch`, and `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain
-line carries, or from a `cwd` inside the branch's feature worktree, whose path the caller computes
+Use the recorded Git branch and working directories in Codex history.
+Report absent branch evidence on a filtered query. In Claude Code,
+`list --branch` and `search --branch` take the `gitBranch` field a chain
+line carries, or a `cwd` inside the branch's feature worktree, whose path the caller computes
 through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
 crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
 moved there by `cd`, per `design@agent-skills@session-moves-in-by-cd`, can carry on its lines a
@@ -217,9 +233,15 @@ dispatched.
 
 - `design@transcript@transcript-session-split`
 
-### A session's handle is its `sessionId`'s first 8 characters, numbered from `#2` so that every handle names one session `##one-handle-per-session`
+### Preserve unambiguous Claude handles and qualify provider collisions `##one-handle-per-session`
 
-A session's handle is its `sessionId`'s first 8 characters, with `#2` and on for a later session
+Use the full Codex thread id with a `codex:` prefix. A duplicate id across
+active and archived files gives no basis to choose one. Exclude both and
+report the ambiguity. If a Claude handle matches a Codex prefix, qualify
+that handle with `claude:` before filtering. The unqualified prefix must
+leave the caller a choice.
+
+A Claude session's handle is its `sessionId`'s first 8 characters, with `#2` and on for a later session
 whose handle those characters already give, of the same id or of another sharing them, and a number
 already given, as by a `sessionId` that holds `#`, is passed over. The count runs over every file
 the run reads, so every handle `list` prints names one session, which `show` resolves, and the
@@ -393,7 +415,15 @@ the path, the reviewer reads the file where it exists.
 
 ### A project's transcripts are the files whose first line ran in the project's root or under it `##transcript-directory-resolution`
 
-The transcript directory is `$CLAUDE_CONFIG_DIR/projects/`, or `~/.claude/projects/` where the
+Include the principal checkout and verified live linked worktrees.
+A registration alone can survive a removed checkout and name a directory
+another project now occupies. Reject traversal in recorded directories.
+For Codex, check the opening metadata's working directory before decoding
+the body. Walk rollout files in sessions and archived_sessions under
+CODEX_HOME or the home directory's .codex. The common query checks
+descendants because a session can start inside a crate.
+
+The Claude Code transcript directory is `$CLAUDE_CONFIG_DIR/projects/`, or `~/.claude/projects/` where the
 variable is unset. A top-level file belongs to the project when the `cwd` of its first chain line is
 the project's root or a path under it, both canonicalised where they exist, so a session started in
 a worktree under the root is the project's; from a linked worktree, the same path in the

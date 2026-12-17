@@ -41,7 +41,11 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
     let events = corpus
         .sessions
         .iter()
-        .flat_map(|s| s.events())
+        .flat_map(|s| {
+            s.entries
+                .iter()
+                .chain(s.subagents.iter().flat_map(|a| &a.entries))
+        })
         .chain(corpus.unattached.iter().flat_map(|a| &a.entries));
     for (object, text) in corpus.inventory.header_lines(events.flat_map(|e| &e.cuts)) {
         say(&format!(
@@ -89,8 +93,7 @@ fn print_rows(
     }
 }
 
-#[path = "../../../crates/transcript/src/reader/codex.rs"]
-mod codex;
+use crate::reader::codex::store as codex;
 
 /// Count nested discriminants and key names only. Include incomplete
 /// lines and child sessions, even when the parent is unavailable.
@@ -100,7 +103,7 @@ pub(crate) fn codex_kinds(
     use crate::kinds::KindRow;
     use std::collections::BTreeMap;
     let mut rows: BTreeMap<_, KindRow> = BTreeMap::new();
-    for path in codex::files(home)? {
+    for path in codex::files(home)?.ok_or("no Codex history store")? {
         let mut version = None;
         let mut place = "codex-unknown";
         for (index, record) in codex::records(&path)?.enumerate() {

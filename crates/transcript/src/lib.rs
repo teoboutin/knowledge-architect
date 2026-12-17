@@ -1,6 +1,5 @@
-//! The reader of the session transcripts an agent harness writes on disk, Claude Code's and no other
-//! harness's, as a library: the logic of the command `klarch transcript`, behind one typed function
-//! with no argument parser in it.
+//! Local Claude Code and Codex history for `klarch transcript`.
+//! The query entry point takes typed arguments.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
@@ -11,14 +10,13 @@
 //! diverges from `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
 //! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a
 //! closed stdout ends the process with exit 2. It reads under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME` where that is
-//! unset or empty; under `show --redact`, it also reads the environment, the hostname and the
+//! unset or empty. Codex storage uses `CODEX_HOME` or `~/.codex`. Under `show --redact`, it also reads the environment, the hostname and the
 //! user-level file `redact.toml`, under `$XDG_CONFIG_HOME/knowledge-architect`, or
 //! `~/.config/knowledge-architect` where that is unset, empty or relative, and
 //! `%APPDATA%\knowledge-architect` on Windows, per `design@transcript@user-level-redaction-file`;
 //! [`ShowOptions::redact`] says what it reads and replaces.
-//! Its caller gives it the project's root; from a linked worktree, it also reads the sessions of the
-//! same path in the main checkout. Every line is labelled by what the harness recorded of it, never by
-//! a substring of its text, and every line or value the reader does not know is counted and reported, never a failure.
+//! Queries include verified checkouts of the caller's repository.
+//! Each reader reports incomplete evidence and preserves source locations.
 //! [`check_since`] and [`check_pattern`] are the rules [`transcript`] applies to a date and to a
 //! pattern, for a binary's declaration of those arguments to call while parsing.
 //!
