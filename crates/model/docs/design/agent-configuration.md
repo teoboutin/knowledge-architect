@@ -35,23 +35,29 @@ directory is loaded only when a session reads a file there, and is no entity her
 directory is scanned "recursively"; a file there with no `name` is treated "as documentation kept
 beside your agents", so it is no agent, and no README or index is owed there.
 
-Under `harness = []` none of the four kinds exists, a span headed by one is silent, and installed
-copies a project kept are its own documents, whose slugs are misplaced definitions. Serves
-`goal@records-reach-their-reader`: a citation of a skill, an agent or a section is checked,
-and `show` lists every one.
+In a historical tree without the shared introduction, `harness = []`
+leaves those kinds inactive. An otherwise unrecognised span headed
+by one stays silent. The files are ordinary documents and a section
+slug in one can be a misplaced definition. With the installed suite
+enabled, the model checks references against the historical definitions
+under `goal@records-reach-their-reader`. The current `show` command
+has no installed sections to list.
 
 **Relies on:**
 
 - `design@check@agents-table`
 
-### Under the `claude` harness, the root CLAUDE.md is modelled and no scoped CLAUDE.md is `##root-instructions-alone-modelled`
+### Only the root CLAUDE.md defines instruction sections in an installed historical tree `##root-instructions-alone-modelled`
 
-The root CLAUDE.md alone is modelled, over modelling none now, which no goal ranks: the owner's
-ranking. A scoped CLAUDE.md is not modelled: the owner reported that the harness delivers a scoped
-CLAUDE.md unreliably, and what such a file holds is the subject of
-`milestone@plans@executable-methodology`.
+Preserve the root section definitions for citations in installed
+Claude snapshots. A walk exclusion or generated declaration hiding
+that root file prevents a complete entity table and fails phase 2.
+Scoped files in these trees are Component documents
+without a section namespace. The owner reported unreliable delivery
+of scoped instructions. The shared entry has no such requirement
+or section namespace, per `design@check@shared-entry`.
 
-### Under the `claude` harness, a skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `##harness-entity-names`
+### In historical Claude snapshots a project skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `##harness-entity-names`
 
 "The directory name also invokes the skill", in the harness's documentation of skills, even where a
 frontmatter `name` sets a second command. An agent's "identity comes only from the `name`
@@ -61,20 +67,20 @@ uses are one. The match is kept over the frontmatter `name` alone as an agent's 
 keeps the workflow simpler, and the owner reported doubting that the installed workflow would work
 properly without the match. Its cost: the harness documents a skill whose `name` differs from its
 directory as a second command for it, which is a finding here, so a project that wants a short alias
-renames the directory. The `name:` line is read alone, as YAML reads it, so frontmatter the harness
-reads and the checker's own frontmatter subset refuses, a list or a multi-line description, causes
-no finding.
+renames the directory. Read only the unindented `name:` lines of the opening frontmatter
+block. Other fields, including multiline descriptions, supply no names
+and cause no finding under this rule.
 
-### Under the `claude` harness, a skill or an agent whose name a reference cannot spell, or that the harness does not load, is a finding `##unusable-harness-name-is-a-finding`
+### Reject unspellable skill and agent names and reserved skill names in installed Claude snapshots `##unusable-harness-name-is-a-finding`
 
 A skill or an agent named outside the id grammar of `design@model@two-segment-ids` could not be
 cited. The harness's documentation of skills says a skill folder is not named "`synced`, in any
 capitalization", and that one named `anthropic-skills` or beginning `anthropic-skills:` does not
 load. So a skill whose directory begins `anthropic-skills` is a finding, and one named `synced` is
 one under the grammar, which refuses a name of one segment. The rival, recording the
-documentation with no check, would pass a skill no session can use. An agent's `name` is, in the
-documentation of subagents, "at most 256 characters", holds no `:` and does not start with `-`; the
-id grammar is stricter, and stands as its own requirement.
+documentation with no check, would pass a skill no session can use. This check enforces the historical name rules above.
+It cannot establish that an agent loads or that a current client
+accepts a given name.
 
 **Relies on:**
 

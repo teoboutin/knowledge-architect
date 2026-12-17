@@ -27,7 +27,6 @@ document; the procedure that edits it is planning guidance.
 - `issue@methodology@a-head-s-measurement-says-nothing-of-its-magnitude`
 - `issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review`
 - `issue@methodology@a-pointer-that-applies-a-whole-standard-without-asking-to-read-it-whole-was-not-searched`
-- `issue@methodology@heads-argued-from-another-harness`
 - `issue@methodology@installed-text-assumes-pull-requests-and-ci`
 - `issue@methodology@the-upstream-set-omits-the-published-libraries`
 - `issue@orchestration@the-agentic-workflow-audit-s-repair-agents-read-the-admission-standard-by-a-pointer`

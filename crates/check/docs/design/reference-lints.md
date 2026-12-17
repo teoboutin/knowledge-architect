@@ -152,11 +152,10 @@ goal-setting, since a goal changes only through the owner, per `goal@the-owner-d
 no reason to be used as an ordinary word, and that is the only way the lint reports a wrong use
 reliably. In a file a glob of `[walk.citation-free]` matches, at either level, the repair names a
 rewrite in words in place of the reference, and adds the same rename, per
-`design@check@citation-free-repairs-name-admitted-forms`. The rule covers the slugs of the installed text too, which a
-consuming project cannot
-rename: such a slug met there as an ordinary word is reported upstream, by the project's
-retrospective, since an exemption would leave a wrong use of such a slug unreported, which is the
-reliability the rule rests on.
+`design@check@citation-free-repairs-name-admitted-forms`. For historical installations the
+table also contains the installed section slugs. A reference can
+dangle there just as in a project document. Under the shared
+entry, those slugs supply no identifiers.
 
 A word meant as an ordinary term probably shows a slug wrongly chosen and not specific enough. The
 census of the design discussion, kept in its spec,
@@ -168,7 +167,7 @@ another project's at its upgrade, sorting this lint's findings; a finding on a w
 pointer and whose slug names no subject reopens the repair that renames the entry. The rival, a
 listing of such words in `show`, would
 leave those pointers unchecked: `rejected@check@plain-word-mention`. A slug kept as a concept index,
-so that a term's mentions read as its pointers, buys little: the primer asks a pointer to be a
+so that a term's mentions read as its pointers, buys little: a pointer should be a
 reference, and `show` lists every citation of an entry. Its cost is bounded by
 `design@check@id-lints-cost-bound`.
 
@@ -258,9 +257,9 @@ other checks name their repair in such a file is
 
 **The declaration adds obligations and removes none**, so it is a member of
 `design@check@the-regime-has-no-opt-out`: a matched file that passes would pass unmatched. This serves `goal@documentation-stays-consistent`: a file a project
-holds free of citations is held so by the check, not by a reading. The nearest rival, one level that
-refuses every reference, would refuse the citations the installed copies hold on purpose, so that no
-installed copy could be declared.
+holds free of citations is held so by the check, not by a reading. One level refusing every reference would also reject
+portable references such as the goals home and, in historical snapshots,
+citations between the installed copies.
 
 ### A finding raised in a citation-free file names no repair that the file's level refuses `##citation-free-repairs-name-admitted-forms`
 

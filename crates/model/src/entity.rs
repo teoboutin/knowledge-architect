@@ -5,7 +5,7 @@
 //! it. Before this table five checks held five notions of a name; the argument is
 //! `design@model@one-entity-table`.
 //!
-//! **A kind is a register's name, `path`, `planned`, `register`, or, under the `claude` harness,
+//! **A kind is a register's name, `path`, `planned`, `register`, or, in a historical Claude snapshot,
 //! one of the four harness kinds.** Twelve registers are compiled in and a project declares the rest, so the
 //! kind set is data rather than an enum — `path@model@src/manifest/registers.rs` owns what a register is,
 //! and this module owns what naming one means. A harness kind, `skill`, `agent`, `primer` or

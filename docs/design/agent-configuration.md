@@ -70,3 +70,33 @@ names, since a workflow file names no main commit, per
 the retrospective report format. An issue that already records the
 instruction's delivery, or collects instances of its act, is the one home of that evidence, so a
 row goes there.
+
+### Support Claude Code and Codex through the same project operations `##supported-clients`
+
+The supported main sessions are Claude Code and Codex. Maintain each alone
+and together under `goal@supported-agent-harnesses`. Only the owner initiates
+work to support another harness. A client that can run the CLI can try the
+operations without creating a support commitment.
+
+A main session must receive project instructions, run the pinned command,
+read project files, obtain independent workers and bring judgements back
+to the owner. The shared entry and operations supply discovery, guidance,
+execution and recovery. Independently installed native skills, nested agent
+dispatch, remote control and host-specific orchestration are unnecessary.
+Keep CLI and MCP as equal routes. A shell alone reaches all operations,
+and direct calls let a session continue when an MCP client cannot start
+a server or obtain permission. MCP avoids shell pipelines and can convey
+typed arguments. Neither route prevents truncation.
+
+Keep the ordinary interactive client. Requiring a replacement host would
+couple use of the project's knowledge to another UI, sign-in path and
+remote access story. Use the provider's own local session and credentials.
+Worker selection controls launches, independently of the main client and
+the transcript reader. Never infer authority to use a provider or to spend
+quota from the presence of its transcript. Follow
+`design@harnesses@worker-selection` and `design@harnesses@adapter-boundary`.
+
+**Relies on:**
+
+- `design@harnesses@worker-selection`
+- `design@harnesses@adapter-boundary`

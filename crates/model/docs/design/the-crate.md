@@ -28,7 +28,7 @@ texts need. A site renderer needs the resolution and no finding, per
 `goal@documents-render-as-a-linked-site`, and the lints of `check` need a finding at a site, so they write
 one from `Cause::texts_at`, or from `Cause::texts` where the goals home gives its own repair, and
 this crate writes none, per `goal@documentation-has-a-structure-and-a-model`. `reference` takes a
-candidate of an anchored kind to the function of its kind, and `harness` takes one of a harness kind.
+candidate of an anchored kind to the function of its kind, and `harness` takes one of a historical harness kind.
 
 ### The words of a cause, and the two texts of every finding of phases 1 to 3, are `model`'s, so a tool that links no check prints them `##cause-words-in-the-resolver`
 

@@ -64,7 +64,13 @@ removes nothing, so conformance of a document means the same thing in every tree
 There is no flag, no list and no severity that holds a rule back: a rule either holds over a
 document or the run fails. The constraint derives
 from `goal@documentation-stays-consistent`: a tree that passes the checker conforms to every rule
-`check` compiles in, and no project holds back any of them beyond the paths its manifest leaves out of the walk, which the checker does not read, and the agent configuration's documents an empty list of harnesses removes, which a paragraph below says are documents the project owes, not rules over the documents it has. The files the tool itself leaves out of the walk by construction are each judged where they are written, the installed agent files in the shipped text, per `design@check@installed-files-outside-the-walk`, and a harvested slice's files while the slice was live, per `design@model@a-harvested-slice-is-frozen`, after which the review before a merge judges a change of them, per `design@check@a-frozen-file-is-guarded-by-the-review`; the assembled changelog, where two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`, is a generated file, held to the bytes rendered from the crates' changelogs, which are walked, per `design@model@assembled-changelog-location`.
+`check` compiles in for the documents it reads. Walk declarations
+select files. They cannot suppress a rule for a selected document.
+The historical installer namespace is outside that walk per
+`design@check@installed-files-outside-the-walk`. Judge a slice while
+live under `design@model@a-harvested-slice-is-frozen` and review any
+later change under `design@check@a-frozen-file-is-guarded-by-the-review`.
+The assembled changelog, where two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`, is a generated file, held to the bytes rendered from the crates' changelogs, which are walked, per `design@model@assembled-changelog-location`.
 
 **A declared register adds obligations and removes none**, which is what keeps
 `design@model@registers-are-declared` inside this head rather than an exception to it. Declaring one

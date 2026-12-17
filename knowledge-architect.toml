@@ -49,6 +49,11 @@ components = [
     "crates/orchestration",
 ]
 
+# Either adapter can carry a review or search here. A missing provider
+# never implies permission to substitute the other.
+[agents]
+harness = ["claude", "codex"]
+
 # This repository's own agent configuration carries an issue register, for defects of the
 # configuration itself.
 [locations.agent-config]

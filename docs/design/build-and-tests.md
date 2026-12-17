@@ -123,7 +123,7 @@ diff. An upgrade is a one-line commit of that file, and the gates judge it like 
 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
-the review assumptions about unsafe code, the documentation lints, and the lint that refuses
+`design@methodology@no-security-axis`, the documentation lints, and the lint that refuses
 `eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
 takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
 documentation lints too, and its public items are documented as a published crate's are: the session
@@ -131,7 +131,7 @@ ranked documenting `xtask`'s public items below a second copy of every other lin
 no goal ranks. One table is what every crate shares, so a lint the table gains reaches every
 crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
 of the documentation lints, at the cost of a second copy of every other lint of the table,
-`unsafe_code`, which the review assumptions about unsafe code asks of every crate, among them, and of
+`unsafe_code`, which setup requires of every crate, among them, and of
 a lint the workspace's table gains later not reaching it unless that copy is edited too.
 
 The nearest rival, a table of the documentation lints in the manifest of each crate that warns on
@@ -144,21 +144,19 @@ to load the member's manifest, with "cannot override `workspace.lints` in `lints
 
 ### The documentation lints are on every crate, not on the crates the setup's ask covers alone `##documentation-lints-on-every-crate`
 
-The setup asks
-the documentation lints of the crates
-the documentation lint requirement covers, and recommends them on
-every other published crate; this
-repository puts them on every crate, meeting the ask and the recommendation alike, `xtask` included
-as `design@knowledge-architect@doc-lints-table` says. A public item's doc comment states what a
+Setup requires documentation lints on consumer-facing crates and crates
+defining items they re-export, per
+`design@methodology@documentation-lints-asked-where-the-review-relies`.
+This repository applies them to every crate, including `xtask`, under
+`design@knowledge-architect@doc-lints-table`. A public item's doc comment states what a
 caller must respect, per development guidance, and an internal
 crate's public items have callers too: the crates of this workspace that depend on it, whose
 developers read that statement as an extension's author reads it on an item of the consumer
 interface, so the lints report each undocumented public item in every crate alike.
 
-The rival puts the documentation lints on the crates the setup's ask covers alone: `cli`,
-`testing`, `gates` and `mutate`, the crates whose library
-`design@knowledge-architect@this-repository-s-consumer-interface` puts in the consumer interface, with `check`, `model` and
-`git`, which define the items `cli` and `testing` re-export. It leaves the public items of the
+The rival covers only crates serving consumers under
+`design@knowledge-architect@this-repository-s-consumer-interface` and those
+defining re-exported items. It leaves the public items of the
 other crates undocumented, and takes one of two placements: the workspace's table without the
 documentation lints and a table in each covered crate's manifest, the nearest rival of
 `design@knowledge-architect@doc-lints-table`, which cargo's refusal of a crate's `[lints]` that

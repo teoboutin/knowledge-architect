@@ -165,10 +165,13 @@ knowledge-architect's decision; how one project meets the rest is its own.
 What the rule admits today:
 
 - the asks the scope goal names: the project is a git repository, which the checker also runs; it
-  adopts the workflow and checker. An empty harness list disables independent workers. Executable
-  grounding needs access to the selected workers under
-  `design@harnesses@worker-selection`. Reading past sessions needs no such access. Their means are recorded decisions, not parts
-  of the named asks: the repository found by git from the project's directory, per
+  adopts the workflow and checker and uses supported harnesses. The scope goal
+  keeps checker-only use possible at the project’s own risk. An empty worker
+  selection disables dispatch while retaining the shared entry and checks,
+  per `design@check@agents-table`. New grounding launches need access to selected
+  workers under `design@harnesses@worker-selection`. Reading past sessions
+  needs no such access. The means of meeting these asks are recorded decisions.
+  The repository found by git from the project's directory, per
   `design@git@repository-variables-dropped`, and git 2.40 or newer, per
   `design@git@merge-replay-needs-git-2-40`, are means of the git ask, and each rule of the checker
   is a means of using the checker;
@@ -189,10 +192,10 @@ commands and the gates library's gate `clean` rely, per
   alone, on which the default commit of `klarch worktree feature` and the exit of a feature worktree
   rely.
 
-The recommendation to run the `doc` gate and the option of `cross_clippy` in
-`design@gates@recommended-gate-list` and `design@gates@cross-clippy-gate`,
-additional documentation lints and the optional diff mutation sweep carry no
-such reliance. The setup guidance states prerequisites. Whether the checker checks an ask is
+Setup requires a documentation build with rustdoc warnings denied. The
+specific runner in `design@gates@recommended-gate-list` is a recommendation.
+The optional `cross_clippy` in `design@gates@cross-clippy-gate`, additional
+documentation lints and the optional diff mutation sweep carry no such reliance. The setup guidance states prerequisites. Whether the checker checks an ask is
 `principle@ask-checked-where-cheaper`, and when an ask it does not check is read is
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 
@@ -235,8 +238,8 @@ The constraint derives from `goal@tasks-a-tool-does-better-are-the-tool-s`: a re
 to a tool where the tool does it at a lower cost to the agent than the agent's own means, so a
 complete check that costs less than a reading is the checker's.
 
-The nearest rival makes every ask a rule of the checker. The hand mutation,
-the requirement for hand mutation, defeats it: a project can wire `cargo x mutate` in many
+The nearest rival makes every ask a rule of the checker. The requirement for hand mutation
+defeats it: a project can wire `cargo x mutate` in many
 shapes, and a check of one shape is passed by another that does not run the mutation, so no
 mechanical check of it is complete, while an agent verifies it by reading the maintenance crate's
 main, one file.
@@ -598,8 +601,9 @@ Setup assumes an owner present to rule on what it proposes, per
 existing document that no row of the knowledge table settles, and each choice that changes the
 project's build or a file it already has.
 
-What degrades where it does not hold: a run without an owner, such as a trial, makes alone the
-choices the owner would rule, the goals excepted, as the setup guidance says, so a gap it reports in such a choice is not a defect of the procedure.
+An unattended trial can propose choices but cannot supply an owner’s
+ruling. Leave goals and the consumer interface pending. A gap that needs
+such a ruling does not establish a defect in the procedure.
 
 **Constrains:**
 

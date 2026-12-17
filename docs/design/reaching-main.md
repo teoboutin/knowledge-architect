@@ -219,8 +219,8 @@ run, follows a run of another commit. The rival lookup of the head's run,
 `gh run list --workflow ci.yml --commit <head>`, can list no run for minutes after the run exists, as
 that head records of pull request 97, and a watch that waits on it waits for the filter, not for
 the run. `gh run watch` with no run id prints "run ID required when not running interactively" and
-exits 1 in a shell with no terminal, as `gh run watch </dev/null` shows. The harness this repository
-runs in refuses a foreground `sleep`, so the session runs the watch as a background command. Two
+exits 1 in a shell with no terminal, as `gh run watch </dev/null` shows. A harness used here
+refused a foreground `sleep`. In that case run the watch in the background. Two
 states give no verdict, and the watch leaves each by its own exit: a pull request that conflicts
 with main gets no run, as GitHub's documentation says, read in
 `path@knowledge-architect@docs/grounding/github-actions.md`, so a wait for the check stops while
@@ -354,9 +354,9 @@ and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-file
 A commit is pushed only after `commits` has passed on it, since a failing message on the remote
 branch is what a later fetch or review reads. The push runs in a command of its own, or behind
 `&&` on the bare check: after `;`, or after a pipe in a shell without `pipefail`, the shell runs it
-whatever the check found. This repository's harness settings set the option, per
-the shell convention, and the rule stands for `;` and for a shell
-started elsewhere.
+whatever the check found. This repository’s Claude Code settings request
+`pipefail` through `SHELLOPTS`. Other shells need not inherit that setting,
+and it cannot protect a push after `;`.
 
 ### No text cites the SHA of a commit of its own branch `##no-branch-sha-is-cited`
 

@@ -10,7 +10,7 @@ reference to a home of the root. A refused reference gets a finding of its own, 
 its resolution gives, except a `path` or a `planned` reference, which is judged by this finding
 alone, since its own repairs name forms refused here: a register's home of another Component,
 every other kind, `design`, `issue`, `rejected`, `tripwire` and `path` among them, and every
-harness reference, which names a skill, an agent or a section. The finding names the repair: a goal
+historical harness reference, which names a skill, an agent or a section. The finding names the repair: a goal
 or a register's home of the root, or the sentence rewritten so it names no entry,
 never the span with its backticks removed, per `principle@plain-text-is-no-repair`. Every
 other finding of the reference check that would name a reference form refused in a goals home
@@ -27,7 +27,7 @@ there, and otherwise asks for the backticks. Every other document cites in whate
 subject asks.
 
 A goal is the owner's statement and changes only through the owner, per `goal@the-owner-decides`,
-while agents write, move and close design heads, issues and skill sections on their own. A goal that
+while agents write, move and close design heads and issues on their own. A goal that
 cites one of them is touched when it moves, and a goal tied to a Component is tied to a shape of the
 project: the Component can be split or replaced while the purpose stays. No goal refines another,
 per goals guidance, so a goal cites another only where its own words

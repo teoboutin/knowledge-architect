@@ -23,8 +23,8 @@ every citation of a plan unchecked and every plan document unlisted.
 A component gets its register homes at paths the tool fixes, and a built-in register refuses a
 `dir` key, so a declared plans directory would be the only declared path in that family. The tool
 fixing it costs a project whose plans sit elsewhere one move, and guidance written against the fixed
-path can be followed in every project that installs it, as
-`principle@installed-text-works-with-what-an-installing-project-holds` has shared guidance be. A fixed path is the tool's convention, not a project compiled in, per
+path works across projects per
+`principle@installed-text-works-with-what-an-installing-project-holds`. A fixed path is the tool's convention, not a project compiled in, per
 `principle@nothing-of-a-project-is-compiled-in`.
 
 **Relies on:**
@@ -243,11 +243,9 @@ harvest wrote into the design homes, and the later slices of its milestone go on
 entries it cites. Judged against the tree of each later day, it would fail, and a session would edit
 it to pass, rewriting the record of what was decided. Under `goal@documentation-stays-consistent`, a
 tree that passes conforms in the texts the checker reads; a frozen file is read for its definitions
-alone, as an installed file is that no glob of `[walk.citation-free]` matches, and is none of those
-texts. The two classes differ in one respect, which the reading accepts: an installed file's source
-is judged on every run, and so are its own references where the project declares it at the level
-`entries`, per `design@check@installed-copies-read-at-the-level-entries`, where a frozen file's citations are judged on
-none. The exemption names a location whose files leave the tree with their
+alone. Unlike a historical copy selected under
+`design@check@installed-copies-read-at-the-level-entries`, it receives
+no citation check. The exemption names a location whose files leave the tree with their
 milestone, the case `design@check@the-regime-has-no-opt-out` admits: an exemption that names files
 leaving the tree expires with its subject. The generated lines of a search and the transcript are
 records of their time in the same way; being `.txt` files, the walk never parses them, and they need

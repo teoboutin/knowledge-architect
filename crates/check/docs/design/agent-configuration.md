@@ -2,7 +2,7 @@
 
 ## The agent configuration
 
-### The `[agents]` table declares which agent harnesses a project serves `##agents-table`
+### The `[agents]` table selects worker harnesses `##agents-table`
 
 `[agents] harness` selects which workers a project enables. The recognised
 names are `claude` and `codex`. Either can be enabled alone or both together.
@@ -14,15 +14,13 @@ Reading prior sessions stays independent of this choice, per
 
 The shared root entry applies to every selection, including an empty
 list. It lets the main session discover commands even when dispatch is
-disabled. A historical installed tree keeps its original rules. There
-the Claude selection owns the installed namespace and activates the
+disabled. For a commit without the managed opening line, the Claude
+selection identifies historical copies for reading and activates the
 four section kinds per `design@model@harness-kinds`.
 
-The empty list serves the checker's mock projects, every one of which but `unsound` declares it,
-as the doc of `PLANTED` in `path@testing@tests/checks_over_mocks.rs` says, so that none changes with the shipped set; and a project that uses
-the checker without the workflow, a use `goal@serves-one-kind-of-project` keeps possible at the
-project's own risk, with nothing else built for it but what helps the project come to use the
-workflow.
+An empty selection lets a project run checks independently of worker
+execution. It does not remove any current documentation requirement,
+per `goal@serves-one-kind-of-project`.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
 
@@ -31,17 +29,18 @@ The design this decision did not keep: `rejected@check@claude-md-in-every-compon
 The entry and additions do not supply documentation entities. Their
 absence or invalidity leaves the model usable. Check the managed block
 with `design@methodology@root-introduction` on disk and in the index.
-In history the managed opening line in the commit's own AGENTS.md
-identifies adoption. The filename alone can describe pre-existing project
+For a commit the exact first line `<!-- knowledge-architect:begin -->`
+in its own AGENTS.md identifies adoption. The filename alone can describe pre-existing project
 prose. Preserve installed definitions in that case. An absent marker
 cannot establish adoption from that snapshot alone. Never compare the
 historical prose with the current template. Parse the optional project source from the
 same tree, including for a staged check. Never load a working copy as
 a substitute for a missing or invalid blob.
 
-Use the judged tree's literal ignore rules for the local file, Work
-state and worktree pool. Also ask Git for effective coverage on disk,
-including visibility of the optional tracked source. As for other
+Require literal /.knowledge-architect/local.md, /.knowledge-architect/state/
+and /.knowledge-architect/worktrees/ rules in the judged tree’s root
+.gitignore. Also ask Git for effective coverage on disk and verify that
+.knowledge-architect/methodology.toml remains visible even if absent. As for other
 path checks, Git answers effective coverage from the working tree.
 Refuse listed private paths even in historical trees with no index.
 Repairs need judgements about ownership. Keep them out of automatic

@@ -112,8 +112,7 @@ library is met two ways. Three kinds of intended consumer meet it through `cli`'
 re-exports: a binary that registers an extension, the extension, and the extension's tests. Three
 dependents of this project name it directly: `cli`, which names `commands` for the command line;
 `testing`, which publishes `run`; and `create`, the crate above it whose runs end as `check --fix`
-ends, which names `commands` too. `create` also takes the install from it, since `init` installs the shipped set,
-and `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it, since `create` needs only whether the fix stops. **Driving a run over a mock project is part of what the library
+ends, which names `commands` too. `create` takes `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it, since `create` needs only whether the fix stops. **Driving a run over a mock project is part of what the library
 publishes**, because a project that adopts the tool with a subject of its own, per
 `goal@every-target-project-can-adopt-it`, has to test that subject as `check` tests
 its own. `design@check@a-foreign-build-is-refused` already requires every extension binary to test
@@ -126,7 +125,7 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
 
 | module | what it serves |
 | --- | --- |
-| `commands` | `cli`'s command line, and `create`: the logic of the commands of this crate behind a typed function, what `create` takes of the install, refusing a foreign build or another version, gathering a run's inputs |
+| `commands` | `cli`'s command line, and `create`: the logic of the commands of this crate behind a typed function, refusing a foreign build or another version, gathering a run's inputs |
 | `extension` | writing an extension: its two traits, what `check` hands them, what they return |
 | `document` | reading a document's parse, per `design@check@an-extension-builds-its-own-model` |
 | `run` | driving a run's phases and reading what the last one reports, as the binary does |

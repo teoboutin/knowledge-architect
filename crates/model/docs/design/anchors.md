@@ -25,13 +25,14 @@ the four built-in component registers and the root's registers `goal` and `princ
 no project, they are what the word
 _component_ means here. A project adds to that set, per
 `design@model@a-component-carries-what-a-project-attaches`, and, by declaring `[changelog]`, a
-`CHANGELOG.md` in each changelog crate, per `design@check@changelog-opt-in`, and removes nothing from it but the agent
-document, below: a project free to declare its own set would be conformant with whatever it
-declared, which is the same as being checked against nothing, against
-`goal@documentation-stays-consistent`: a tree that passes the checker conforms to the rules the checker compiles in, and no project holds back any of them beyond what a declaration of its manifest
-switches off. The one declaration that changes the set is the agent harness, and it removes only the
-agent document. The flaw this leaves, that a developer's contracts lose their required home in a
-project that declares no harness, is `milestone@plans@executable-methodology`.
+`CHANGELOG.md` in each changelog crate, per `design@check@changelog-opt-in`.
+The common minimum is independent of worker selection. A project
+free to remove required documents could always conform by declaring
+only what it already carries, against `goal@documentation-stays-consistent`.
+The shared introduction belongs at the root and is checked separately
+under `design@check@shared-entry`. Component contracts remain available
+through source documentation and the governing records even when
+no worker is enabled.
 
 **A directory that carries outstanding state without being a component is a location**, per
 `design@model@anchors-are-components-and-locations`.
@@ -165,9 +166,9 @@ phase-1 finding, and that Component does not carry it.
 and a project may add any kind of register to any Component, the root included. Under
 `goal@documentation-has-a-structure-and-a-model` a project declares kinds of entries of its own, to
 record the knowledge of its domain, which the workflow's registers do not hold; where such a
-register's home sits is argued below, on cost. The floor holds for every project, one that installs
-no agent harness included, on the owner's report that such a project is still supposed, in most
-cases, to have people working by the workflow, without which the checker has little use. Which
+register's home sits is argued below, on cost. The floor holds even for a project with
+no enabled workers. The owner expected most projects without an agent harness
+to have people following the workflow. Which
 registers can be attached is an argued limit within that rule: a register the project declares,
 since a built-in component register is carried by every Component already, `goal` and `principle` by
 the root alone, per `design@model@goal-register-carried-by-the-root-alone` and
