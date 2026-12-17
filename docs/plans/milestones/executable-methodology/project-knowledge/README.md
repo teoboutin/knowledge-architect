@@ -112,6 +112,26 @@ Reconstructing a prototype index from existing observations took about 18 ms. Re
 Revisit persistent caching only if measured reuse warrants handling invalidation across
 edits and worktree changes. The prototype timing excludes observation collection.
 
+### Investigation during construction
+
+What distinguishes two revisions of the same selected entry in a working tree?
+The two writers in `path@query@src/worklist/titles.rs` and
+`path@query@src/worklist/write.rs` read live files. The latter uses a git revision
+only for change marks. A commit misses uncommitted edits. The canonical dump in
+`path@model@src/model.rs` records observations and can miss prose edits.
+The display in `path@query@src/show.rs` can hide a changed issue supplement.
+
+Keep the declared project name and the scoped entry key as identity. Compare the
+borrowed complete record, including its site, for in-memory revision equality.
+This covers the wrong-entry claim even when the displayed words stay the same.
+A saved search will also need its checkout, configured rules and input fingerprints
+when Work binds the operation. Two checkouts can declare the same project name.
+
+The first comparison of worklists before and after the writer edits showed four
+moved source lines in the snapshot. Running both binaries against identical sources
+gave byte-identical titles and worklists across all twelve files. Hold the input
+tree fixed when testing changes to commands that list their own source citations.
+
 ## Harvest
 
 Record `thread@executable-methodology@structure-contract`. Update model and query design, builder

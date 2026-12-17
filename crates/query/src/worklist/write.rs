@@ -52,7 +52,7 @@ pub(super) fn write(
     let (dir, root) = output_dir(manifest, dir)?;
 
     let record = Record::of(manifest, &model);
-    let scope = scope(
+    let search = scope(
         manifest,
         &root,
         &record,
@@ -65,7 +65,8 @@ pub(super) fn write(
         },
         SHOWN_FILE,
     )?;
-    let whole = &record.graph;
+    let whole = search.graph;
+    let scope = &search.scope;
     let Scope {
         seeds,
         pull_ins,
@@ -73,7 +74,7 @@ pub(super) fn write(
         audit,
         selected,
         ..
-    } = &scope;
+    } = scope;
 
     // The grouping restricted to the selection.
     let mut graph = selection::restrict(whole, selected);
@@ -116,7 +117,11 @@ pub(super) fn write(
         components: named_components.to_vec(),
         seeds: by_index(seeds),
         pull_ins: by_index(pull_ins),
-        selected: by_index(&graph.held),
+        selected: search
+            .rows()
+            .filter(|(_, coverage)| matches!(coverage, selection::Coverage::Graded(_)))
+            .map(|(revision, _)| revision.identity.reference())
+            .collect(),
     };
     files.push((
         PathBuf::from(SHOWN_FILE),

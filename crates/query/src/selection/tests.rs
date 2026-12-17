@@ -526,3 +526,50 @@ fn shared_causes_survive_dropping_one_seed() {
     );
     assert_eq!(remaining.given_whole, set(&g, &[CONTEXT]));
 }
+
+/// A supplement edit can preserve the entire displayed text. The identity survives
+/// that edit within one project, while the source revision changes.
+/// Mutation caught in `rows` of `path@query@src/selection.rs` by replacing the project
+/// with an empty string.
+#[test]
+fn revision_includes_hidden_text_and_project_scope() {
+    let path = "docs/open-issues/on-work.md";
+    let build =
+        |word: &str| graph_over(&[(path, format!("{}\n## Supplement\n\n{word}\n", issue("x")))]);
+    let first = build("Before");
+    let second = build("After");
+    assert_eq!(first.entries[0].given, second.entries[0].given);
+    let name = "issue@a-project@on-work";
+    let a = selected(&first, &[name], &[], &[]);
+    let b = selected(&second, &[name], &[], &[]);
+    let (old, coverage) = a.rows("a-project", &first.entries).next().unwrap();
+    let (new, _) = b.rows("a-project", &second.entries).next().unwrap();
+    assert_eq!(old.identity.reference(), name);
+    assert_eq!(old.record.site.file, Path::new(path));
+    assert_eq!(old.identity, new.identity);
+    assert_ne!(old, new);
+    assert_eq!(coverage, Coverage::Graded(&a.graded[&0]));
+    let (other, _) = a.rows("other-project", &first.entries).next().unwrap();
+    assert_ne!(old.identity, other.identity);
+}
+
+/// Context supplied whole and entries outside grading retain distinct coverage
+/// beside the graded rows, in the same order as the record.
+/// Mutation caught in `coverage` of `path@query@src/selection.rs` by returning
+/// `Coverage::Omitted` in place of `Coverage::WholeContext`.
+#[test]
+fn rows_distinguish_context_and_omissions() {
+    let g = wide();
+    let result = selected(&g, &["design@a-project@head-q"], &[], &[]);
+    let rows: Vec<_> = result.rows("a-project", &g.entries).collect();
+    assert_eq!(rows.len(), g.entries.len());
+    for ((revision, _), entry) in rows.iter().zip(&g.entries) {
+        assert_eq!(revision.identity.reference(), entry.reference());
+        assert_eq!(revision.record, &entry.record);
+    }
+    assert_eq!(
+        rows[at(&g, "design@a-project@head-s")].1,
+        Coverage::WholeContext
+    );
+    assert_eq!(rows[at(&g, "design@a-project@head-u")].1, Coverage::Omitted);
+}

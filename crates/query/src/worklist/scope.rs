@@ -131,18 +131,33 @@ pub(super) struct Audit {
     pub(super) taken: usize,
 }
 
+/// Keep the selection with the exact source graph that gave its indices meaning.
+pub(super) struct Snapshot<'a> {
+    pub(super) graph: &'a Graph,
+    pub(super) scope: Scope,
+    project: &'a str,
+}
+
+impl Snapshot<'_> {
+    pub(super) fn rows(
+        &self,
+    ) -> impl Iterator<Item = (selection::Revision<'_>, selection::Coverage<'_>)> {
+        self.scope.selected.rows(self.project, &self.graph.entries)
+    }
+}
+
 /// The scope `asked` gives over `record`, of the project whose real root is `root`; or `Err`
 /// refusing a seed or a pull-in that names no entry of the record, a Component named that is none,
 /// a planned file outside the project or whose path holds a line break, which `listing`, the file
 /// that lists each planned file on a line, cannot hold, and a `seeds_from` that is no plan
 /// document, is a harvested slice, or whose path holds a line break.
-pub(super) fn scope(
+pub(super) fn scope<'a>(
     manifest: &Manifest,
     root: &Path,
-    record: &Record,
+    record: &'a Record,
     asked: &ScopeAsked,
     listing: &str,
-) -> Result<Scope, String> {
+) -> Result<Snapshot<'a>, String> {
     let named = |given, what| named_entries(given, what, &record.index, &record.anchors, manifest);
     let mut seeds = named(asked.seeds, "seed")?;
     let pull_ins = named(asked.pull_ins, "pull-in")?;
@@ -226,13 +241,17 @@ pub(super) fn scope(
             whole_for: &whole_for,
         },
     );
-    Ok(Scope {
-        seeds,
-        pull_ins,
-        planned,
-        touched,
-        audit,
-        selected,
+    Ok(Snapshot {
+        graph: &record.graph,
+        project: record.anchors.root_name(),
+        scope: Scope {
+            seeds,
+            pull_ins,
+            planned,
+            touched,
+            audit,
+            selected,
+        },
     })
 }
 
