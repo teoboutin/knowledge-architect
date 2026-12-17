@@ -4,7 +4,7 @@
 //! a path, the dates of a listing's last change, the revisions of a range, the paths a commit and
 //! the work tree differ by, and the trees, blobs and messages of a commit or of the tree git's
 //! index would commit; and the operations the linked worktrees knowledge-architect's tools keep need:
-//! the repository's common directory, a directory's path from its worktree's top, a detached worktree
+//! the repository's common directory, its registered worktrees, a directory's path from its worktree's top, a detached worktree
 //! added, a worktree added on a new branch, detached at a commit, brought from one commit's tree to
 //! another's, asked whether its tracked files differ from HEAD, a commit its HEAD reaches past a given one that no ref reaches, cleaned of the untracked files no ignore rule
 //! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
@@ -107,6 +107,7 @@ pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_generated,
     unmerged, SnapshotEntry, Source,
 };
+pub use worktree::registry::{registered_worktrees, Registration, Worktrees};
 pub use worktree::{
     add_branch_worktree, add_detached_worktree, clean_untracked, common_dir, detach_at, git_path,
     lock_worktree, prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,

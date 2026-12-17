@@ -22,7 +22,7 @@ asks git through it today, and it holds the operations the linked worktrees know
   index would commit, read from git objects alone.
 - **The index**: whether it differs from HEAD, its unmerged paths, and the one locked write that
   stages generated files.
-- **The worktrees**: the repository's common directory, which fails with git's reason where git
+- **The worktrees**: the verified principal checkout and linked registrations, including locked and prunable entries, through `registered_worktrees`; the repository's common directory, which fails with git's reason where git
   cannot say; a directory's path from its worktree's top; a linked worktree added detached at a commit, detached at another, asked whether its
   tracked files differ from HEAD in its work tree or its index, asked for a commit its HEAD
   reaches past a given commit that no ref reaches, and cleaned of the untracked files no ignore rule covers; the paths of a worktree that are not clean, as `git status` lists them, and its index entries marked assume-unchanged or skip-worktree, which `git status` does not report; a path in its git directory; its lock, an exclusive create of the

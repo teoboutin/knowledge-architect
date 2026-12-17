@@ -20,6 +20,8 @@
 //! `design@git@a-path-is-bytes`; outside Unix that decoder decodes, per
 //! `issue@git@paths-are-decoded-outside-the-listings`.
 
+pub(crate) mod registry;
+
 use crate::invocation::{as_path, git, Invocation};
 use crate::objects::ObjectId;
 use crate::repository::commit_of;
