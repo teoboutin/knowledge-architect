@@ -87,6 +87,8 @@ pub enum Round {
 pub enum Access {
     /// Read the plan and project standards without the discussion or patch.
     Cold,
+    /// Original external standard without discussion, findings or the diff.
+    Specification,
     /// Inspect the change independently, with no proposed conclusions.
     Change,
     /// Compare the change with original inputs and search evidence.
@@ -197,7 +199,7 @@ impl Basis {
                 add(&format!("adversarial-{}",index+1),Access::Change,&format!("Attack the boundary {boundary}. Establish operating conditions and choose independent counterexamples. Mark any needed test you cannot run as missing coverage."));
             }
             if has(ExternalSpecification) {
-                add("spec-first",Access::Cold,"Read the external specification first and derive independent cases before examining the implementation. Compare observed behavior with each case and expose untested cases.");
+                add("spec-first",Access::Specification,"Read the external specification first and derive independent cases before examining the implementation. Compare observed behavior with each case and expose untested cases.");
             }
         } else if !self.boundaries.is_empty() {
             return Err("adversarial boundaries require a code checkpoint".into());
@@ -340,7 +342,7 @@ fn independent_boundaries() {
             "spec-first"
         ]
     );
-    assert_eq!(jobs.last().unwrap().access, Access::Cold);
+    assert_eq!(jobs.last().unwrap().access, Access::Specification);
     assert!(jobs[1].brief.contains("mutation runner"));
     assert!(!jobs[3].brief.contains("mutation runner"));
 }

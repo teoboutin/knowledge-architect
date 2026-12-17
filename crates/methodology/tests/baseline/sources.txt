@@ -1,3 +1,4 @@
+4c8304ba80cde85770f51cf64da1f96f4592d159cd54f6a95ff5ec40d37c48bf  .claude/agents/klarch-changelog-reviewer.md
 40d652bcd163161d40e3afbc7d1933757f87ce5bef358a1301d121356a89662b  .claude/skills/klarch-development/SKILL.md
 c13b3ad55a546b0438a2c8f85acda1b444b8c5ac77b93091b5f7f119fed0bddb  .claude/skills/klarch-release/SKILL.md
 3231dd181eece7819bed581a6d9659de93eaae8a2540e585ef60a8679412a6f5  .claude/skills/klarch-retrospective-intake/SKILL.md

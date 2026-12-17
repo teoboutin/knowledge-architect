@@ -178,8 +178,8 @@ impl Operation {
         &self.id
     }
 
-    /// Earlier schemas predate input changes and have no reservation revision.
-    pub(crate) fn reserved_at(&self) -> i64 {
+    /// Journal revision at reservation. Earlier schemas without this field return zero.
+    pub fn reserved_at(&self) -> i64 {
         self.reserved_at.unwrap_or(0)
     }
 

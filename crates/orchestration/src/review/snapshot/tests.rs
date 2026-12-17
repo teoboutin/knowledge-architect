@@ -70,6 +70,27 @@ fn branch_evidence() {
     );
 }
 
+/// A baseline can advance independently without changing the merge base.
+/// Mutation records the merge base in place of the resolved baseline tip.
+#[test]
+fn advancing_baseline() {
+    let dir = fixture();
+    let root = dir.path();
+    run(root, &["branch", "baseline"]);
+    fs::write(root.join("topic"), "change").unwrap();
+    commit(root, "topic");
+    let before = capture(root, Some("baseline")).unwrap();
+    run(root, &["switch", "-q", "baseline"]);
+    fs::write(root.join("upstream"), "independent").unwrap();
+    let tip = commit(root, "upstream");
+    run(root, &["switch", "-q", "topic"]);
+    let after = capture(root, Some("baseline")).unwrap();
+    assert_ne!(before, after);
+    let mut expected = before;
+    expected.range.as_mut().unwrap().baseline = tip;
+    assert_eq!(expected, after);
+}
+
 /// Auditing an unchanged tree is meaningful. A dirty, hidden or nested
 /// surface is never a clean audit. Mutation omits hidden index checks.
 #[test]

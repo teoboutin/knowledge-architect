@@ -569,6 +569,10 @@ values are `specification`, `relocation`, `durable-statement`, `agent-text`,
 needed. For informed readers give `grounding`, an array of file paths
 relative to the scope file containing the original work, specification
 and search evidence. The journal keeps these inputs.
+For an external-specification checkpoint also supply `specifications`,
+an array of file paths relative to the scope file holding the original
+standards alone. The independent case reader receives those standards
+without the patch, discussion or search results.
 
 For merge and transcript assembly include `sessions`, an array of objects
 like `{"handle":"codex:SESSION-ID","opening":"First words of the owner message"}`.

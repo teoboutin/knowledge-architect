@@ -58,6 +58,7 @@ fn review(root: &Path, assembled: bool) -> ReviewScope {
                 boundaries: vec![],
                 additional: Default::default(),
             },
+            specifications: vec![],
             grounding: vec![("proposal".into(), "grounding-marker".into())],
             sessions: if assembled {
                 transcript()
@@ -101,6 +102,7 @@ fn answer(store: &Store, work: &Work) -> Work {
 struct Workers {
     calls: Vec<(String, String, String)>,
     first_partial: bool,
+    malformed: bool,
     gap: bool,
 }
 
@@ -144,6 +146,8 @@ impl Backend for Workers {
             .push((req.role.clone(), req.attempt.clone(), files.join("\n")));
         let reply = if self.first_partial && self.calls.len() == 1 {
             WorkerResponse::Partial("partial-marker".into())
+        } else if self.malformed {
+            WorkerResponse::Report("bad format".into())
         } else {
             let gaps = if self.gap {
                 "- missing evidence"
@@ -508,4 +512,106 @@ fn application_evidence() {
     assert!(inputs.contains("Subjects:\nold-watch"));
     assert!(inputs.contains("decision-marker"));
     assert!(inputs.contains("diff --git"));
+}
+
+/// A cold reader gets the source needed to derive cases and no hints
+/// from the patch or discussion. Mutation omits its specification.
+#[test]
+fn independent_cases() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let mut scope = review(root, false);
+    if let Subject::Review { basis, .. } = &mut scope.subject {
+        basis.changes.insert(Change::ExternalSpecification);
+        basis.boundaries.push("parser".into());
+    }
+    assert!(scope.assignments().is_err());
+    if let Subject::Review { specifications, .. } = &mut scope.subject {
+        specifications.push(("grammar".into(), "standard-marker".into()));
+    }
+    let mut workers = Workers::default();
+    advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    let (name, _, data) = workers.calls.last().unwrap();
+    assert_eq!(name, "spec-first");
+    assert!(data.contains("standard-marker"));
+    assert!(!data.contains("grounding-marker") && !data.contains("patch-marker"));
+}
+
+/// A disposition made during transcript repair does not rewrite the
+/// earlier assignment. Mutation includes every later decision.
+#[test]
+fn transcript_retry() {
+    use knowledge_architect_work::{Disposition, Record, Resolution};
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, true);
+    let mut workers = Workers {
+        gap: true,
+        ..Default::default()
+    };
+    let gap = advance(
+        root,
+        &store,
+        begin(&store, &work, &scope),
+        &scope,
+        &mut workers,
+    );
+    let checked = store
+        .record(
+            &gap.work,
+            Record::Decide(Resolution {
+                concerns: vec![gap.work.assessment().unwrap().obligations[0].id.clone()],
+                reason: "later-disposition".into(),
+                source: store.put(b"evidence").unwrap(),
+                disposition: Disposition::Retired,
+            }),
+        )
+        .unwrap();
+    workers.gap = false;
+    let repaired = advance(root, &store, answer(&store, &checked), &scope, &mut workers);
+    assert_eq!(workers.calls.len(), 2);
+    assert!(!workers.calls[1].2.contains("later-disposition"));
+    assert_eq!(repaired.work.assessment().unwrap().evidence.len(), 1);
+}
+
+/// A malformed response can trigger repair only while the original
+/// inputs hold. Mutation skips rechecking the first retry.
+#[test]
+fn changed_before_retry() {
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let scope = review(root, false);
+    let mut workers = Workers {
+        malformed: true,
+        ..Default::default()
+    };
+    let work = begin(&store, &work, &scope);
+    let mut calls = 0;
+    let pass = Pass::load(&store, &work).unwrap();
+    let result = pass.advance(
+        &mut Execution {
+            root,
+            store: &store,
+            backend: &mut workers,
+            cancel: &AtomicBool::new(false),
+        },
+        work,
+        &[],
+        || {
+            calls += 1;
+            let mut current = scope.clone();
+            if calls > 1 {
+                current.task = "changed".into();
+            }
+            Ok(current)
+        },
+    );
+    assert!(result.is_err());
+    assert_eq!(workers.calls.len(), 1);
 }

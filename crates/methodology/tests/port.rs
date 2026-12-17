@@ -38,12 +38,13 @@ fn baseline() {
             &mut files,
         );
     }
-    for extension in ["development", "release", "retrospective-intake"] {
-        inventory(
-            root,
-            Path::new(&format!(".claude/skills/klarch-{extension}/SKILL.md")),
-            &mut files,
-        );
+    for dir in [".claude/skills", ".claude/agents", ".claude/workflows"] {
+        for entry in root.join(dir).read_dir().unwrap() {
+            let name = entry.unwrap().file_name();
+            if name.to_str().unwrap().starts_with("klarch-") {
+                inventory(root, &Path::new(dir).join(name), &mut files);
+            }
+        }
     }
     let baseline = root.join("crates/methodology/tests/baseline");
     let mut mapped = String::new();

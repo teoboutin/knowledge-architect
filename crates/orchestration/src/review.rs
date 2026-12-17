@@ -21,6 +21,9 @@ pub enum Subject {
         basis: Basis,
         /// Original proposal and search material, restricted to informed readers.
         grounding: Vec<(String, String)>,
+        /// External specification sources for independent case derivation.
+        #[serde(default)]
+        specifications: Vec<(String, String)>,
         /// Session labels and digests of the scratch-only excerpts.
         sessions: Vec<(String, Artifact)>,
     },
@@ -105,6 +108,7 @@ impl ReviewScope {
                 Subject::Review {
                     basis,
                     grounding,
+                    specifications,
                     sessions,
                 },
                 Some(_),
@@ -114,6 +118,15 @@ impl ReviewScope {
                     && (grounding.is_empty() || grounding.iter().any(|(_, v)| v.trim().is_empty()))
                 {
                     return Err("supply the specification, original work and applicable search evidence for informed reviewers".into());
+                }
+                if axes.iter().any(|a| a.access == Access::Specification)
+                    && (specifications.is_empty()
+                        || specifications.iter().any(|(_, v)| v.trim().is_empty()))
+                {
+                    return Err(
+                        "supply the external standard in specifications, separate from discussion"
+                            .into(),
+                    );
                 }
                 let names: Vec<_> = sessions.iter().map(|(s, _)| s.clone()).collect();
                 if names.iter().any(|s| s.trim().is_empty())
