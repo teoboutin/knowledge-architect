@@ -41,6 +41,8 @@
 
 #### knowledge-architect
 
+- minor: open obligations with `record` and retain the working check
+  and its findings with `verify` through the CLI or MCP.
 - minor: use `guidance --activity session` and the activity names from
   `orient` for task-specific instructions with project additions.
 - minor: preview and run independent `review` and `audit` passes, then

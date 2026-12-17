@@ -1,11 +1,15 @@
 //! Shared request validation and results. Neither transport parses prose to
 //! identify a Work, a pending question or a continuation.
 mod server;
+use crate::extension::Extension;
 pub use server::mcp;
+pub(super) fn build() -> Result<String, String> {
+    server::build()
+}
 
 use super::{
-    output, GroundArgs, GuidanceArgs, InspectArgs, Manifest, OrientArgs, ResolveArgs, ResumeArgs,
-    VerificationArgs,
+    output, GroundArgs, GuidanceArgs, InspectArgs, Manifest, OrientArgs, RecordArgs, ResolveArgs,
+    ResumeArgs, VerificationArgs, VerifyArgs,
 };
 use knowledge_architect_methodology::{Cursor, Delivery};
 use knowledge_architect_work::{Work, WorkId};
@@ -18,6 +22,8 @@ use std::process::ExitCode;
 #[derive(Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum Request {
+    Record(RecordArgs),
+    Verify(VerifyArgs),
     Review(VerificationArgs),
     Audit(VerificationArgs),
     Resolve(ResolveArgs),
@@ -31,6 +37,7 @@ pub(super) enum Request {
 pub(super) struct Page {
     pub delivery: Delivery,
     pub question: bool,
+    pub check_passed: Option<bool>,
     pub warnings: Vec<String>,
 }
 
@@ -66,7 +73,13 @@ pub(super) fn diagnostic(message: &str) -> String {
 }
 
 impl Response {
+    fn failed_check(&self) -> bool {
+        self.outcome
+            .as_ref()
+            .is_ok_and(|page| page.check_passed == Some(false))
+    }
     fn envelope(&self, build: &str) -> Value {
+        let check_passed = self.outcome.as_ref().ok().and_then(|p| p.check_passed);
         let (status, text, cursor, next, warnings) = match &self.outcome {
             Ok(p) => (
                 if p.question { "question" } else { "ok" },
@@ -88,7 +101,7 @@ impl Response {
                 warnings.len() - bounded.len()
             ));
         }
-        json!({"version":1,"status":status,"text":text,"cursor":cursor,"next":next,"build":build,"work":self.work,"warnings":bounded})
+        json!({"version":1,"status":status,"text":text,"cursor":cursor,"next":next,"build":build,"work":self.work,"warnings":bounded,"check_passed":check_passed})
     }
 }
 
@@ -96,6 +109,8 @@ impl Request {
     pub(super) fn validate(&self) -> Result<(), String> {
         match self {
             Self::Review(a) | Self::Audit(a) => a.validate(),
+            Self::Record(a) => a.validate(),
+            Self::Verify(a) => a.validate(),
             Self::Resolve(a) => a.validate(),
             Self::Orient(a) => a.validate(),
             Self::Inspect(a) => a.validate(),
@@ -105,11 +120,18 @@ impl Request {
         }
     }
 
-    fn execute(self, manifest: &Manifest, checker: &[&Path]) -> Response {
+    fn execute(
+        self,
+        manifest: &Manifest,
+        checker: &[&Path],
+        extensions: &mut [Box<dyn Extension>],
+    ) -> Response {
         let mut work = None;
         let outcome = match self {
             Self::Review(a) => a.run(manifest, checker, &mut work, false),
             Self::Audit(a) => a.run(manifest, checker, &mut work, true),
+            Self::Record(a) => a.run(manifest.root(), &mut work),
+            Self::Verify(a) => a.run(manifest, checker, extensions, &mut work),
             Self::Resolve(a) => a.run(manifest.root(), &mut work),
             Self::Orient(a) => a.run(manifest.root()),
             Self::Inspect(a) => a.run(manifest.root(), &mut work),
@@ -120,9 +142,16 @@ impl Request {
         Response { work, outcome }
     }
 
-    pub(super) fn cli(self, manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
+    pub(super) fn cli(
+        self,
+        manifest: &Manifest,
+        checker: &[&Path],
+        extensions: &mut [Box<dyn Extension>],
+    ) -> Result<ExitCode, String> {
         let machine = match &self {
             Self::Review(a) | Self::Audit(a) => a.json,
+            Self::Record(a) => a.json,
+            Self::Verify(a) => a.json,
             Self::Resolve(a) => a.json,
             Self::Orient(a) => a.json,
             Self::Inspect(a) => a.json,
@@ -131,11 +160,16 @@ impl Request {
             Self::Resume(a) => a.json,
         };
         let build = machine.then(server::build).transpose()?;
-        let response = self.execute(manifest, checker);
+        let response = self.execute(manifest, checker, extensions);
+        let exit = if response.failed_check() {
+            ExitCode::from(1)
+        } else {
+            ExitCode::SUCCESS
+        };
         if let Some(build) = build {
             output::write(format_args!("{}\n", response.envelope(&build)));
             return Ok(if response.outcome.is_ok() {
-                ExitCode::SUCCESS
+                exit
             } else {
                 ExitCode::from(2)
             });
@@ -145,6 +179,6 @@ impl Request {
             let _ = writeln!(std::io::stderr(), "warning: {warning}");
         }
         output::write(format_args!("{}\n", page.delivery.text));
-        Ok(ExitCode::SUCCESS)
+        Ok(exit)
     }
 }

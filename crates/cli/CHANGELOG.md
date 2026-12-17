@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: open obligations with `record` and retain the working check
+  and its findings with `verify` through the CLI or MCP.
 - New features, minor: use `guidance --activity session` and the activity names from
   `orient` for task-specific instructions with project additions.
 - New features, minor: preview and run independent `review` and `audit` passes, then
