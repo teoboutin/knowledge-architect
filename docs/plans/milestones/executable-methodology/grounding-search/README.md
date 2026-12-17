@@ -64,3 +64,14 @@ separate outcomes with actionable recovery.
 Record `thread@executable-methodology@state-contract`. Record the transition table and search outcome
 contract. Resolve the light-verdict issue by tracking substantive demands independently of
 verdict weight. Demonstrate a full search before widening coverage.
+
+### Verification investigation
+
+Can the worker route keep the file verifier's quotation checks and
+recover demands from its output files? Inspection of
+`path@query@src/worklist/judge.rs` found a subjectless verdict can carry
+a reason absent from every output file. Use the checked rows before
+projection. The two-partition fixture compares every file against direct
+verification and exercises that case. The legacy output format stays
+unchanged. A row is evidence for judging a demand. The orchestration
+step still owes that judgement and its persistence across summary loss.

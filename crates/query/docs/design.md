@@ -622,6 +622,29 @@ takes over a passing search's directory.
 
 - `design@query@verdicts-split-by-action`
 
+### Preserve the checked rows before grouping by subject `##checked-search`
+
+For a programmatic search, bind the original assignment, work and
+snapshot texts together. Check the assignment set against the recorded
+selection and reject repeated identities before converting reports to
+maps. Require exactly one delivery per assigned partition. Validate each
+reply and the final set with the same report judge used by the file
+commands. The final set must stand on its own even if individual reports
+passed earlier checks.
+
+Keep each checked verdict in assignment order, including its quotation,
+reason, question and action. The files of `design@query@occasion-shaped-output`
+serve different readers. A verdict with a dash in the subject field
+appears in no subject file. One against several subjects appears several
+times. The generated lines omit reasons. Deriving obligations from those
+files can lose or multiply a demand. Projecting the files and complete
+rows from the same checked values also preserves the existing record
+format for callers that need it.
+
+**Relies on:**
+
+- `design@query@occasion-shaped-output`
+
 ### A passing `worklist --verify` gathers every report's closing sections into `closing-sections.md`, which the dispatching session reads in place of each report `##closing-sections-file`
 
 At every occasion, `closing-sections.md`, one of the files of
