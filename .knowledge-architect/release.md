@@ -74,7 +74,10 @@ guidance for any code repair.
    generated .cargo_vcs_info.json, Cargo.lock and Cargo.toml.orig. Check for omissions
    and report every extra file to the owner. The owner may inspect the lists at leisure.
 8. Require `cargo publish --workspace --dry-run` to pass, skipping xtask and placing
-   each dependency before its consumers. Compare both ordered crate lists in
+   each dependency before its consumers. When repeating the dry run for
+   changed sources at the same version, use a fresh CARGO_TARGET_DIR for
+   packaging. A repeat at integration picked up an earlier local package of
+   the same version and failed to find a method in the new source. Compare both ordered crate lists in
    `path@knowledge-architect@.github/workflows/release.yml` with the inventory and
    dependency constraints. A warning about an ignored test is expected for integration
    tests excluded by the whitelist. Check names against

@@ -405,8 +405,10 @@ impl VerificationArgs {
             },
         )?;
         *loaded = Some(work.id().clone());
-        let work = Pass::begin(&store, &work, json(&request)?, scope)?;
-        request.drive(manifest, checker, &store, work, &scratch)
+        let id = json(work.id())?;
+        Pass::begin(&store, &work, json(&request)?, scope)
+            .and_then(|work| request.drive(manifest, checker, &store, work, &scratch))
+            .map_err(|e| format!("inspect {id} before resuming. {e}"))
     }
 }
 pub(super) fn resume(
