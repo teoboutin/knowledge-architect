@@ -18,3 +18,6 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// The package name declared by this crate.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
+
+mod worker;
+pub use worker::{Assignment, Execution, Run};

@@ -22,3 +22,12 @@ the existing verifier.
 
 `path@orchestration@src/lib.rs` exports `CRATE_DIR`, `PACKAGE` and
 `component_dir` for the binary's build and source checks.
+
+## Worker execution
+
+`path@orchestration@src/worker.rs` supplies `Assignment`, `Execution` and
+`Run`. Use a stable operation id with the same assignment on retry.
+Check warnings even when a report arrived. Inspect suspended operations
+and their source material before continuing. For uncertain launches
+match the pool's worker name to the operation id and check the recorded
+process identity before releasing any slot.

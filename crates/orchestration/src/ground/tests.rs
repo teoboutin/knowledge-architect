@@ -41,7 +41,11 @@ fn report(which: &str, demands: &str) -> String {
 fn repository() -> (TempDir, Store, Work) {
     let temp = TempDir::with_prefix("klarch-ground-").unwrap();
     let root = temp.path();
-    std::fs::write(root.join(".gitignore"), "/.knowledge-architect/state/\n").unwrap();
+    std::fs::write(
+        root.join(".gitignore"),
+        "/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n/target/\n",
+    )
+    .unwrap();
     for args in [
         &["init", "-q"][..],
         &["add", ".gitignore"],
@@ -210,4 +214,87 @@ fn account_for_each_graded_identity() {
     assert!(s.check("agent-1", &full).is_ok());
     let duplicate = full.replace("## Demands", "## Demands  \n- first | hidden\n## Demands");
     assert!(s.check("agent-1", &duplicate).is_err());
+}
+
+/// Only an explicit absence permits a second launch. A clean question
+/// preserves its source. Uncertain termination keeps the lease.
+/// Mutation probe removes the release guard after a timeout.
+#[test]
+fn recover_invocations() {
+    use crate::{Assignment, Execution};
+    use knowledge_architect_agents::{Event as Fact, Scripted, WorkerResponse};
+    use std::sync::atomic::AtomicBool;
+
+    let (dir, store, work) = repository();
+    let root = dir.path();
+    let mut job = Assignment {
+        name: "review".into(),
+        commit: knowledge_architect_git::rev_parse(root, "HEAD").unwrap(),
+        instructions: "review".into(),
+        contract: "give concerns".into(),
+        materials: vec![("../original".into(), "exact".into())],
+    };
+    let invoke = |work: &Work, id: &OperationId, events: Vec<Fact>| {
+        Execution {
+            root,
+            store: &store,
+            backend: &mut Scripted(events),
+            cancel: &AtomicBool::new(false),
+        }
+        .run(work, id.clone(), "test".into(), &job)
+        .unwrap()
+    };
+    let id = store.operation_id().unwrap();
+    let absent = invoke(&work, &id, vec![Fact::NotStarted("missing".into())]);
+    assert!(absent.report.is_none());
+    let start = Fact::Started("pid=42".into());
+    let done = invoke(
+        &absent.work,
+        &id,
+        vec![
+            start.clone(),
+            Fact::Reply(WorkerResponse::Report("complete".into())),
+            Fact::Exited(Some(0)),
+        ],
+    );
+    assert_eq!(
+        store.read(done.report.as_ref().unwrap()).unwrap(),
+        b"complete"
+    );
+    let replay = invoke(&work, &id, vec![]);
+    assert_eq!(replay.work, done.work);
+    assert_eq!(replay.report, done.report);
+    let id = store.operation_id().unwrap();
+    let asked = invoke(
+        &done.work,
+        &id,
+        vec![
+            start.clone(),
+            Fact::Reply(WorkerResponse::Question {
+                question: "which?".into(),
+                alternatives: vec![],
+                evidence: "two".into(),
+            }),
+            Fact::Exited(Some(0)),
+        ],
+    );
+    assert!(asked.report.is_none());
+    let (_, q) = asked.work.operations()[1].questions().next().unwrap();
+    assert_eq!(q.text, "which?");
+    assert!(String::from_utf8(store.read(&q.source).unwrap())
+        .unwrap()
+        .contains("two"));
+    let id = store.operation_id().unwrap();
+    let failed = invoke(&asked.work, &id, vec![start, Fact::Timeout]);
+    assert!(failed.warnings.iter().any(|w| w.contains("retained")));
+    assert_eq!(invoke(&failed.work, &id, vec![]).work, failed.work);
+    job.contract.push('!');
+    assert!(Execution {
+        root,
+        store: &store,
+        backend: &mut Scripted(vec![]),
+        cancel: &AtomicBool::new(false)
+    }
+    .run(&failed.work, id, "test".into(), &job)
+    .is_err());
 }
