@@ -103,6 +103,15 @@ both directions when adding or moving an export. Compare the map with the consum
 crate's generated API and exercise a downstream import. Carry the rule into development
 guidance when the old suite retires.
 
+### Retrieval cost
+
+Transcript 2 L133 reports release model walks of 405, 403 and 407 ms on this repository.
+Reconstructing a prototype index from existing observations took about 18 ms. Reading
+115 records with individual show commands and eight concurrent processes took about
+6.7 seconds. Batch requested records in one model walk. Count walks on the fixture.
+Revisit persistent caching only if measured reuse warrants handling invalidation across
+edits and worktree changes. The prototype timing excludes observation collection.
+
 ## Harvest
 
 Record `thread@executable-methodology@structure-contract`. Update model and query design, builder

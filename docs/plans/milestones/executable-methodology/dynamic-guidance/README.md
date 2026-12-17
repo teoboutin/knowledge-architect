@@ -84,3 +84,9 @@ Replace `design@agent-skills@installed-skill-takes-precedence` with the requirem
 the configured project methodology and its applicable additions. External instructions
 cannot silently displace these. Reassess `design@agent-skills@shared-text-fragment` for
 runtime assembly.
+
+At L133, four manually chosen groups of complete records fit the provisional byte allowance.
+Orientation took 13,771 bytes, interface design 11,985, worker orchestration 13,844 and
+transcript integration 11,788. The 24 records occupied 51,388 bytes in total. Assembly was
+mechanical. The exercise demonstrates feasibility for those groups. It establishes neither
+completeness of selection nor a bound for another project.
