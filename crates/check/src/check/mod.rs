@@ -273,7 +273,7 @@ pub(crate) fn run(
             .filter(|c| *c != "changelog" || manifest.changelog().is_some())
             .collect(),
         // A project that serves no harness gives the family nothing to read.
-        not_run: if manifest.serves_claude() {
+        not_run: if manifest.installed_suite() {
             Vec::new()
         } else {
             vec!["agents"]

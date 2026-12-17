@@ -525,6 +525,8 @@ fn holds_no_manifest(path: &Path, error: &std::io::Error) -> bool {
 /// A project: where its root is, and what it declares.
 #[derive(Debug, Clone)]
 pub struct Manifest {
+    /// Whether this tree uses the shared root entry instead of an installed suite.
+    shared_entry: bool,
     root: PathBuf,
     declared: Declared,
     registers: Registers,
@@ -641,6 +643,30 @@ impl Manifest {
     /// that refuses one. A declaration that deserialises and is then refused is no error: it is
     /// held as a complaint, which [`Manifest::complaints`] returns.
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
+        Self::parse_layout(root, text, false)
+    }
+
+    /// Parse a tree that uses the shared root instructions. Worker selection
+    /// does not grant ownership of any harness-specific files.
+    ///
+    /// # Errors
+    ///
+    /// The same declaration errors as [`Self::parse`].
+    pub fn parse_entry(root: &Path, text: &str) -> Result<Self, String> {
+        Self::parse_layout(root, text, true)
+    }
+
+    /// Whether retired instruction references need a migration finding.
+    pub fn shared_entry(&self) -> bool {
+        self.shared_entry
+    }
+
+    /// Whether this tree declares the historical installed Claude suite.
+    pub fn installed_suite(&self) -> bool {
+        !self.shared_entry && self.serves_claude()
+    }
+
+    fn parse_layout(root: &Path, text: &str, shared_entry: bool) -> Result<Self, String> {
         let mut declared: Declared = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut complaints = Vec::new();
         let mut registers = build_registers(&declared.registers, &mut complaints);
@@ -661,6 +687,7 @@ impl Manifest {
             crate::changelogs::resolve(table, &component_names(&declared), &mut complaints)
         });
         let mut manifest = Self {
+            shared_entry,
             root: root.to_path_buf(),
             declared,
             registers,
@@ -782,14 +809,14 @@ impl Manifest {
         COMPONENT_DOCUMENTS
             .iter()
             .copied()
-            .filter(|d| *d != AGENT_DOCUMENT || self.serves_claude())
+            .filter(|d| *d != AGENT_DOCUMENT || self.installed_suite())
             .collect()
     }
 
     /// Whether a project-relative path belongs to the installer's namespace, per
     /// `design@check@owned-namespace-check`. Nothing does when the project serves no harness.
     pub fn owned(&self, rel: &Path) -> bool {
-        self.serves_claude() && owned_path(rel)
+        self.installed_suite() && owned_path(rel)
     }
 
     /// A top-level table that is not a built-in one, as written, for the extension that claims it.

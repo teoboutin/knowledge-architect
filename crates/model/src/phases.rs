@@ -236,7 +236,7 @@ pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
 ///
 /// The reason as text, could-not-run, where git refuses the question.
 pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, String> {
-    if !manifest.serves_claude() {
+    if !manifest.installed_suite() {
         return Ok(None);
     }
     crate::git::gitignore_files_cover(manifest.root(), crate::manifest::LOCAL_AGENT_DOCUMENT)
