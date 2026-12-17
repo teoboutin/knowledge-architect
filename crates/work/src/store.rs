@@ -16,7 +16,7 @@ const SCHEMA: &str = "
         snapshot BLOB NOT NULL
     );
     PRAGMA application_id = 1263296850;
-    PRAGMA user_version = 3;
+    PRAGMA user_version = 4;
 ";
 
 /// A connection scoped to one project in a clone. Its database lives outside
@@ -150,6 +150,7 @@ impl Store {
             purpose,
             contexts: vec![context],
             operations: Vec::new(),
+            records: Vec::new(),
         };
         self.db
             .execute(
@@ -195,6 +196,7 @@ impl Store {
                 return Err("invalid or noncanonical Work snapshot".into());
             }
             work.validate_operations()?;
+            work.assessment()?;
             Ok(work)
         })
         .transpose()
@@ -231,6 +233,32 @@ impl Store {
         if !next.contexts.contains(&context) {
             next.contexts.push(context);
         }
+        self.save(work, next)
+    }
+
+    /// Record a verification, input change, explicit concern or disposition.
+    /// A caller must first store the material it cites.
+    ///
+    /// # Errors
+    ///
+    /// A source is unavailable, the transition is invalid or the snapshot is stale.
+    pub fn record(&self, work: &Work, record: crate::Record) -> Result<Work, String> {
+        for artifact in record.sources() {
+            self.read(artifact)?;
+        }
+        if let crate::Record::Verify(v) = &record {
+            let (action, _, _) = work
+                .operations()
+                .iter()
+                .find(|op| op.id() == &v.attempt.operation)
+                .and_then(|op| op.actions().nth(v.attempt.action))
+                .ok_or("unknown action")?;
+            self.read(&action.input)?;
+        }
+        let mut next = work.clone();
+        let revision = work.revision.checked_add(1).ok_or("revision exhausted")?;
+        next.records
+            .push(crate::evidence::Entry { revision, record });
         self.save(work, next)
     }
 
@@ -390,6 +418,7 @@ impl Store {
         }
         let previous = next.revision;
         next.revision = previous.checked_add(1).ok_or("revision exhausted")?;
+        next.assessment()?;
         let updated = self
             .db
             .execute(
@@ -459,11 +488,11 @@ fn migrate(tx: &rusqlite::Transaction<'_>, schema: &str) -> Result<(), String> {
     let version: i64 = tx
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(message)?;
-    if app == 1263296850 && matches!(version, 1 | 2) {
-        // Empty operation lists preserve the exact bytes of revision-one snapshots.
-        return tx.execute_batch("PRAGMA user_version = 3").map_err(message);
+    if app == 1263296850 && matches!(version, 1..=3) {
+        // Empty lists are omitted, preserving the bytes of earlier snapshots.
+        return tx.execute_batch("PRAGMA user_version = 4").map_err(message);
     }
-    if (app, version) == (1263296850, 3) {
+    if (app, version) == (1263296850, 4) {
         return Ok(());
     }
     if (app, version) == (0, 0) {

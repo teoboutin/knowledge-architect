@@ -35,3 +35,9 @@ main session can reconcile them.
 Inspect `Operation::questions` for unanswered requests. Pass the original
 attempt and an attributed decision to `Store::resume`. Recording an answer
 does not send it to a backend.
+
+`path@work@src/evidence.rs` defines the crate root's `Record`, `Verification`,
+`Resolution`, `Disposition`, `Assessment`, `Evidence`, `Obligation` and
+`ObligationId`. Use `Store::record` for sourced changes and `Work::assessment`
+to derive coverage and open concerns. The assessment describes recorded
+evidence. Read the underlying artifacts to verify their continued availability.
