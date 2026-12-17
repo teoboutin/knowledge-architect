@@ -69,8 +69,8 @@ that no text gives is no prediction. A finding that predicts a behaviour is park
 which states what a real session would have to show. Published literature and synthetic scenarios
 originate no edit, a written example of divergent verdicts among them, and no run is built to
 observe how an agent follows the workflow's instructions, per
-`design@agent-skills@synthetic-evidence-not-built`. The rule derives from
-`goal@the-workflow-improves-through-real-use`, which is stated for the whole workflow, so it covers
+`design@agent-skills@synthetic-evidence-not-built`. The installed workflow applies this admission rule more broadly
+than `goal@the-workflow-improves-through-real-use` requires. It covers
 every installed skill and every installed agent, a reviewer agent growing the same way, one
 predicted check at a time, and a project's own agent-facing text alike: neither part of its
 argument, that a predicted behaviour is unreliable evidence and that rules grow one per interaction,
@@ -123,9 +123,9 @@ one does would take the repeated runs this rule refuses.
   work acts on is real use, and the count is a sample of one that reads the agent's silence as a
   verdict.
 
-The rule derives from `goal@the-workflow-improves-through-real-use`, under
-which real use is the test of how an agent behaves under the workflow: a run built to observe an
-agent is no real use. Synthetic evidence is too unreliable: reading it soundly would need at least a
+Under `goal@the-workflow-improves-through-real-use`, the quality of an agent's work is
+judged through real project work. The installed workflow extends that restriction to observing
+individual actions. Interpreting synthetic task scores reliably would need at least a
 statistical analysis, which costs too much, and a proper mock task needs a design and a test of its
 own, so it cannot be created on demand. One run of an agent is a sample of one. The
 evidence the rule gives up is supplied otherwise: retrospectives of real work reach this repository,
