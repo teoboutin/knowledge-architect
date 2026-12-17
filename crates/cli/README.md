@@ -301,26 +301,21 @@ project still owes, each with its repair.
 
 ## `init` and `new-component`
 
-**`init` creates a project, before any agent session**, so the session starts with the workflow
-installed. It runs from a binary its user installed, such as
-`cargo install --locked knowledge-architect`; the project then runs the version that binary pinned,
-as the setup skill says. Like `cargo init`, per `design@create@init-follows-cargo-init`, it takes a PATH, `.` by default, created when missing,
+**`init` creates a project before the first agent session.** Install the
+binary with `cargo install --locked knowledge-architect` and use the version
+it pins in the new manifest. Like `cargo init`, per `design@create@init-follows-cargo-init`, it takes a PATH, `.` by default, created when missing,
 names the project after its basename unless `--name` is given, and asks nothing:
 
 ```sh
-klarch init my-project              # the manifest, the agent files, every document and home
+klarch init my-project              # the manifest, root introduction and record homes
 klarch init . --component crates/check --component tools/xtask
 klarch init my-project --rust       # also the maintenance crate, its workspace and aliases
 ```
 
-- **It overwrites no hand-written file outside the installer's namespace**, per
-  `design@create@init-keeps-existing-files`. An
-  existing README.md, CLAUDE.md or register home is kept and listed as `kept`; the check then
-  reports what it lacks, such as the primer's import. The agent files are the install's, and it
-  writes them inside a worktree as `check --fix` repairs them, and outside one as
-  `install-agent-skills` does. Every refusal comes before its first write, exit 2,
-  each listed in the table of exit codes above, per `design@create@init-asks-no-confirmation`. Each
-  file is created only if nothing is there, so one that appears during the run is kept too. A manifest above PATH does not refuse
+- **Project prose is preserved** under `design@create@init-keeps-existing-files`.
+  An existing root AGENTS.md gains the introduction before its own text.
+  Ambiguous markers require reconciliation before a retry. Harness files
+  and existing record homes stay intact. A manifest above PATH does not refuse
   it: a project nested in another is legal, and the run notes that the outer project walks it
   unless its `[walk] exclude` names it. A run stopped after its first write, such as by a stdout
   closed early, which exits 2 as every command does, is completed by `check --fix`.
@@ -333,24 +328,19 @@ klarch init my-project --rust       # also the maintenance crate, its workspace 
   PATH before anything is written, so a git that cannot answer, such as one refusing a repository
   owned by another user, refuses the run, and so does `GIT_INDEX_FILE` set, through which git
   would stage the new project into an index no commit of it records.
-- **It ends as `check --fix` does**: once the first three phases find nothing, it installs the agent
-  files and writes the indexes, then runs the check, whose verdict is its exit code. Under `--vcs none`
-  outside a worktree it installs the agent files and stops before the indexes, and says so.
-- **Every project gets the line `/.knowledge-architect/worktrees/` in its root
-  `.gitignore`.** Inside a repository, `init` appends the line if it is missing or
-  the directory is still visible to Git. Outside a repository, `--vcs none` checks
-  only for the exact line. For a project below the repository root, `init` writes
-  only inside PATH. Add the same rule at the repository root before using the pool.
-- **`.gitignore` ignores the machine-local instruction file**, `CLAUDE.local.md`, under the
-  `claude` harness its manifest declares, as the check requires: an existing file keeps every line
-  and gains the line under `# Added by klarch`, and a missing one is written holding it, unless
-  the rules already cover the file. Inside a repository, git decides whether the repository's
-  `.gitignore` files cover it, the clone's `.git/info/exclude` covering nothing; outside one, a
-  line `CLAUDE.local.md` or `/CLAUDE.local.md` of the existing file does.
-- **The documents hold no entry.** Each opens with a title and a line on what it holds, or that
-  it holds no entry yet. No goal is written: the goals are stated with the owner. The root CLAUDE.md is the
-  primer's import line, on its first line, then its title.
-- **`--rust`** writes the blocks the setup skill shows: a virtual workspace, the maintenance crate
+- **It ends as `check --fix` does** after writing the documents. Outside
+  Git, `--vcs none` stops before generating indexes or running the checks.
+- **Every project carries three anchored ignore rules** in the root
+  .gitignore. Keep `/.knowledge-architect/worktrees/`,
+  `/.knowledge-architect/state/` and `/.knowledge-architect/local.md`.
+  In a nested project also protect these paths at the repository root.
+  Keep .knowledge-architect/methodology.toml visible to Git.
+- **The documents start without entries.** Supply the project's goals with
+  the owner. Check that the enabled harnesses discover the root instructions.
+  If Claude loads a separate CLAUDE.md, import AGENTS.md from it. Check for
+  AGENTS.override.md in Codex and verify that the introduction fits the
+  configured project instruction budget.
+- **`--rust`** adds a virtual workspace, the maintenance crate
   `xtask/`, pinned to this version, and the cargo aliases, declares `cargo klarch` as the command,
   and makes `.gitignore` ignore `/target` the same way, a line `/target`, `/target/`, `target` or
   `target/` deciding outside a repository. It writes no CI workflow, per `design@create@init-writes-no-ci-workflow`. Its refusals

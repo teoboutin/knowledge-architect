@@ -4,7 +4,7 @@ mod links;
 use std::{fs, path::Path, process::Command};
 
 fn project() -> tempfile::TempDir {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     let root = dir.path();
     assert!(Command::new("git")
         .args(["init", "-q"])
@@ -98,7 +98,7 @@ fn preview_then_migrate() {
 fn refuse_before_writing() {
     let dir = project();
     let root = dir.path();
-    let outside = tempfile::tempdir().unwrap();
+    let outside = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     let path = root.join(PRIMER);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let (_, template) = knowledge_architect_agent_skills::FILES
@@ -232,9 +232,26 @@ fn git(root: &Path, args: &[&str]) {
 /// and by skipping entry and project source checks.
 #[test]
 fn old_and_new() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     run(dir.path(), &["init", "example"], 0);
     let root = &dir.path().join("example");
+    fs::remove_file(root.join("AGENTS.md")).unwrap();
+    fs::write(root.join("CLAUDE.md"), format!("@{PRIMER}\n")).unwrap();
+    fs::write(
+        root.join(".gitignore"),
+        "CLAUDE.local.md\n/.knowledge-architect/worktrees/\n",
+    )
+    .unwrap();
+    fs::create_dir_all(root.join(PRIMER).parent().unwrap()).unwrap();
+    let (_, template) = knowledge_architect_agent_skills::FILES
+        .iter()
+        .find(|(path, _)| *path == PRIMER)
+        .unwrap();
+    fs::write(
+        root.join(PRIMER),
+        knowledge_architect_agent_skills::render(PRIMER, template, "klarch"),
+    )
+    .unwrap();
     let skill = ".claude/skills/knowledge-architect-example/SKILL.md";
     fs::create_dir_all(root.join(skill).parent().unwrap()).unwrap();
     fs::write(root.join(skill), "# Example\n\n## Old `##same-name`\n").unwrap();
@@ -293,7 +310,7 @@ fn old_and_new() {
 /// Mutation checked by omitting the methodology visibility query.
 #[test]
 fn shared_checks() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     run(dir.path(), &["init", "example"], 0);
     let root = &dir.path().join("example");
     setup(root, true, 0);

@@ -160,20 +160,23 @@ fn a_manifest_at_path_refuses_and_one_above_does_not() {
         .is_file());
 }
 
-/// The claim: a name the manifest refuses, or one inside the installer's namespace, refuses the
-/// run, exit 2, and PATH is not even created, whether given by `--name` or taken from PATH. The
-/// installer's namespace without its hyphen is accepted. Mutation checked: the call of
-/// `check_name` in `init` of `path@create@src/command.rs` removed; caught.
+/// Refused names leave PATH untouched whether parsed from an option or inferred.
+/// Project names may begin with the workflow's prefix.
+/// Mutation caught by restoring the former prefix refusal.
 #[test]
 fn a_refused_name_writes_nothing() {
     let scratch = Scratch::new("names");
-    for name in ["design", "plans", "elsewhere", "knowledge-architect-x"] {
+    for name in ["design", "plans", "elsewhere"] {
         let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--name", name]);
         assert_eq!(code, 2, "{name}: {out}{err}");
         assert!(!scratch.path("p").exists(), "{name}: PATH was created");
     }
+    assert_eq!(
+        klarch(scratch.dir(), &["init", "knowledge-architect-x"]).2,
+        0
+    );
     // A name taken from PATH reaches no declaration, so `init` refuses it itself.
-    for path in ["knowledge-architect-x", "plans"] {
+    for path in ["elsewhere", "plans"] {
         let (out, err, code) = klarch(scratch.dir(), &["init", path]);
         assert_eq!(code, 2, "{path}: {out}{err}");
         assert!(!scratch.path(path).exists(), "{path}: PATH was created");
@@ -185,7 +188,7 @@ fn a_refused_name_writes_nothing() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: a `--name` refused by its form, inside the installer's namespace, unspellable in a
+/// The claim: a `--name` refused by its form, unspellable in a
 /// reference or a reserved word, is refused while parsing, per
 /// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`:
 /// exit 2 with clap's refusal of the value, where a check after parsing would first refuse the
@@ -196,7 +199,7 @@ fn a_name_refused_by_its_form_is_refused_while_parsing() {
     let scratch = Scratch::new("name-parse");
     scratch.write("knowledge-architect.toml", "held\n");
     let before = listing(scratch.dir());
-    for name in ["knowledge-architect-x", "*", "plans"] {
+    for name in ["*", "plans"] {
         let (out, err, code) = klarch(scratch.dir(), &["init", ".", "--name", name]);
         assert_eq!(code, 2, "{name}: {out}{err}");
         assert!(err.starts_with("error: invalid value"), "{name}: {err}");
@@ -280,13 +283,9 @@ fn init_then_check_passes_at_the_root() {
     );
 }
 
-/// The claims: `init` without `--rust`, under the `claude` harness its manifest declares, makes
-/// `.gitignore` ignore the machine-local instruction file, which the check requires: a new file
-/// holds that line and the worktree rule, an existing one gains missing rules under the line that
-/// names the writer, and one covering both is kept. Each project passes the check. A
-/// `.gitignore` that is a symbolic link refuses the run, writing nothing. Mutation checked: the push
-/// of `LOCAL_DOCUMENT_RULE` in `init` of `path@create@src/command.rs` removed, so no line is
-/// written, and the check run by `init` reports the file; caught.
+/// A fresh project ignores local information, Work and the pool. Existing
+/// rules and unrelated text survive. A linked ignore file blocks every write.
+/// Mutation caught by omitting the state rule.
 #[test]
 fn init_makes_gitignore_ignore_the_local_instruction_file() {
     let scratch = Scratch::new("local-file");
@@ -296,7 +295,7 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("fresh").unwrap(),
-        "CLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("mine/.gitignore", "build/\n!keep\nno-newline");
@@ -305,19 +304,19 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("mine").unwrap(),
-        "build/\n!keep\nno-newline\n\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "build/\n!keep\nno-newline\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write(
         "covered/.gitignore",
-        "*.local.md\n/.knowledge-architect/worktrees/\n",
+        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(scratch.dir(), &["init", "covered", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
     assert_eq!(
         gitignore("covered").unwrap(),
-        "*.local.md\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
     assert_eq!(klarch(&scratch.path("covered"), &["check"]).2, 0);
 
@@ -398,23 +397,23 @@ fn init_writes_a_plans_directory_a_first_spec_leaves_true() {
     );
 }
 
-/// The claim: an existing README.md and CLAUDE.md are kept byte for byte and listed as kept;
-/// a kept CLAUDE.md that lacks the primer's import makes the run exit 1 with the check's
-/// finding, since files were written.
+/// The managed entry precedes the project's own instructions. README.md
+/// and harness-specific files keep every byte.
+/// Mutation caught by planning the introduction from empty text.
 #[test]
 fn existing_documents_are_kept() {
     let scratch = Scratch::new("kept");
     git(scratch.dir(), &["init", "-q"]);
     scratch.write("README.md", "# Mine\n\nMy own words.\n");
     scratch.write("CLAUDE.md", "# Mine\n\nMy own instructions.\n");
+    let prose = "# Mine\r\n\r\nInstructions for this project.";
+    scratch.write("AGENTS.md", prose);
     let (out, err, code) = klarch(scratch.dir(), &["init", "--name", "mine"]);
-    assert_eq!(code, 1, "{out}{err}");
+    assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("kept     README.md"), "{out}");
-    assert!(out.contains("kept     CLAUDE.md"), "{out}");
-    assert!(
-        out.contains("the root CLAUDE.md does not import the installed primer"),
-        "{out}"
-    );
+    let entry = std::fs::read_to_string(scratch.path("AGENTS.md")).unwrap();
+    assert!(entry.starts_with("<!-- knowledge-architect:begin -->"));
+    assert!(entry.ends_with(prose));
     assert_eq!(
         std::fs::read_to_string(scratch.path("README.md")).unwrap(),
         "# Mine\n\nMy own words.\n"
@@ -456,7 +455,7 @@ fn an_unwritable_destination_refuses_before_any_write() {
     );
 }
 
-/// The claim: under `--vcs none` outside every worktree, the documents and the agent files are
+/// The claim: under `--vcs none` outside every worktree, the documents and the root introduction are
 /// written, no index and no check run, and the run exits 0 saying what comes next.
 #[test]
 fn outside_a_worktree_the_run_stops_before_the_indexes() {
@@ -465,46 +464,37 @@ fn outside_a_worktree_the_run_stops_before_the_indexes() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("git init"), "{out}");
     assert!(scratch.path("p/docs/goals.md").is_file());
-    assert!(scratch
-        .path("p/.claude/knowledge-architect/PRIMER.md")
-        .is_file());
+    let entry = std::fs::read_to_string(scratch.path("p/AGENTS.md")).unwrap();
+    assert!(entry.contains("`klarch orient`"));
+    assert!(!scratch.path("p/CLAUDE.md").exists());
+    assert!(!scratch.path("p/.claude").exists());
     assert!(!scratch.path("p/docs/open-issues/index.md").exists());
 }
 
-/// The claim: outside every worktree, a file of the installer's namespace the install removes is
-/// named in the output, since no git holds a copy of it, per
-/// `issue@create@init-outside-a-worktree-deletes-an-owned-file-silently`.
+/// Without Git there is no recovery through history. Even a name that
+/// matches a shipped agent belongs to the project.
+/// Mutation caught by refusing an existing harness directory.
 #[test]
-fn outside_a_worktree_a_removed_namespace_file_is_listed() {
-    let scratch = Scratch::new("no-vcs-removed");
-    scratch.write(".claude/agents/knowledge-architect-mine.md", "mine\n");
+fn outside_a_worktree_harness_files_are_preserved() {
+    let scratch = Scratch::new("no-vcs-owned");
+    let file = ".claude/agents/knowledge-architect-goal-reviewer.md";
+    scratch.write(file, "mine\n");
     let (out, err, code) = klarch(
         scratch.dir(),
         &["init", ".", "--name", "p", "--vcs", "none"],
     );
     assert_eq!(code, 0, "{out}{err}");
-    assert!(
-        !scratch
-            .path(".claude/agents/knowledge-architect-mine.md")
-            .exists(),
-        "the install removes an unshipped file of its namespace"
+    assert_eq!(
+        std::fs::read_to_string(scratch.path(file)).unwrap(),
+        "mine\n"
     );
-    assert!(
-        out.contains("fixed: removed .claude/agents/knowledge-architect-mine.md (installed)"),
-        "{out}"
-    );
-    assert!(
-        out.contains("fixed: wrote .claude/knowledge-architect/PRIMER.md (installed)"),
-        "{out}"
-    );
+    assert!(!out.contains("(installed)"), "{out}");
 }
 
-/// The claim: outside every worktree, an install refused over a symbolic link on an owned path is exit 1,
-/// since `init` wrote its documents and exit 2 promises an untouched tree, per
-/// `design@create@init-asks-no-confirmation`; the install refuses the link before its first write, so
-/// it writes nothing through it and lists nothing. Mutation checked: exit 0 from that arm.
+/// An unrelated harness link is left alone, including its target.
+/// Mutation caught by refusing an existing harness directory.
 #[test]
-fn outside_a_worktree_an_install_refused_over_a_link_exits_one() {
+fn outside_a_worktree_harness_links_are_preserved() {
     let scratch = Scratch::new("no-vcs-link");
     scratch.write("target.md", "elsewhere\n");
     std::fs::create_dir_all(scratch.path(".claude/agents")).unwrap();
@@ -516,8 +506,10 @@ fn outside_a_worktree_an_install_refused_over_a_link_exits_one() {
         scratch.dir(),
         &["init", ".", "--name", "p", "--vcs", "none"],
     );
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(err.contains("symbolic link"), "{err}");
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(scratch
+        .path(".claude/agents/knowledge-architect-mine.md")
+        .is_symlink());
     assert!(!out.contains("fixed:"), "{out}");
     assert!(!scratch
         .path(".claude/knowledge-architect/PRIMER.md")
@@ -732,6 +724,16 @@ fn a_component_added_either_way_passes_the_check() {
     let manifest = std::fs::read_to_string(scratch.path("q/knowledge-architect.toml")).unwrap();
     assert_eq!(manifest.matches("\"svc\"").count(), 1, "{manifest}");
     assert!(scratch.path("q/svc/README.md").is_file());
+    for project in ["p", "q"] {
+        let root = scratch.path(project);
+        assert!(root.join("AGENTS.md").is_file());
+        assert!(!root.join(".claude").exists());
+        assert!(!root.join("CLAUDE.md").exists());
+    }
+    for component in ["p/crates/check", "q/svc"] {
+        assert!(!scratch.path(component).join("CLAUDE.md").exists());
+        assert!(!scratch.path(component).join("AGENTS.md").exists());
+    }
 }
 
 /// The claims: over a tree phases 1 to 3 find incomplete, `new-component` refuses, exit 2,
@@ -791,7 +793,7 @@ fn init_rust_then_check_passes() {
     assert!(read("xtask/src/main.rs").contains("option_env!(\"MY_PROJ_CHECKOUT\")"));
     assert_eq!(
         read(".gitignore"),
-        "/target\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -806,18 +808,18 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("a/.gitignore")).unwrap(),
-        "mine\n\n# Added by klarch\n/target\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "mine\n\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write(
         "b/.gitignore",
-        "target/\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n",
+        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(scratch.dir(), &["init", "b", "--rust", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("b/.gitignore")).unwrap(),
-        "target/\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("d/.gitignore", "target/\n");
@@ -825,7 +827,7 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("d/.gitignore")).unwrap(),
-        "target/\n\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "target/\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("c/Cargo.toml", "[package]\nname = \"c\"\n");
@@ -1032,42 +1034,38 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     );
 }
 
-/// The claims: inside an existing repository, where no `.gitignore` stands at PATH, `init` asks
-/// the repository's `.gitignore` files as the check asks them. An ancestor can cover the local
-/// instruction file. The worktree rule belongs at PATH even where an ancestor ignores worktrees.
-/// The clone's exclude file alone covers nothing. Mutations checked, in
-/// `path@create@src/command.rs`: `gitignore_files_cover` in `write_ignore_rules` made `ignores`,
-/// caught by the second case; an absent file taken as missing every rule, `!answers[*i]` in
-/// `ignore_file_text` made `existing.is_none() || !answers[*i]`, caught by the first.
+/// Every project carries all three anchored rules even under broader
+/// ancestor rules and a clone's excludes.
+/// Mutation caught by accepting ancestor coverage alone.
 #[test]
 fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     let scratch = Scratch::new("absent-ignore");
     let host = scratch.path("host");
     std::fs::create_dir_all(&host).unwrap();
     git(&host, &["init", "-q"]);
-    scratch.write("host/.gitignore", "CLAUDE.local.md\nworktrees/\n");
+    scratch.write("host/.gitignore", "local.md\nstate/\nworktrees/\n");
     let (out, err, code) = klarch(&host, &["init", "covered"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/covered/.gitignore")).unwrap(),
-        "/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
     assert_eq!(
         std::fs::read_to_string(host.join(".gitignore")).unwrap(),
-        "CLAUDE.local.md\nworktrees/\n"
+        "local.md\nstate/\nworktrees/\n"
     );
 
     let other = scratch.path("other");
     std::fs::create_dir_all(&other).unwrap();
     git(&other, &["init", "-q"]);
-    std::fs::write(other.join(".git/info/exclude"), "CLAUDE.local.md\n").unwrap();
+    std::fs::write(other.join(".git/info/exclude"), "local.md\nstate/\n").unwrap();
     let (out, err, code) = klarch(&other, &["init", "excluded"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("other/excluded/.gitignore")).unwrap(),
-        "CLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -1075,7 +1073,7 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
 /// ignored, so each usual spelling is kept and a negated or indented one is not taken for it;
 /// outside every repository, a line holding one of the four spellings is; an empty file gains
 /// the rule. Inside an existing worktree git decides too. Each file gains the missing
-/// local instruction and worktree rules. The worktree line must be exact and, inside git,
+/// local information, state and worktree rules. The worktree line must be exact and, inside git,
 /// effective even after a negation.
 /// Mutation caught by returning `Ok(true)` for anchored coverage.
 #[test]
@@ -1093,13 +1091,13 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     {
         let given = format!("{spelling}\n");
         let local = format!(
-            "{given}\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+            "{given}\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
         );
         assert_eq!(after(&format!("kept{i}"), &given, "git"), local);
         assert_eq!(after(&format!("bare{i}"), &given, "none"), local);
     }
     let appended =
-        "\n# Added by klarch\n/target\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n";
+        "\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n";
     assert_eq!(
         after("negated", "target/\n!target/\n", "git"),
         format!("target/\n!target/\n{appended}")
@@ -1111,14 +1109,16 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     assert_eq!(after("empty", "", "git"), appended);
 
     let anchored = "/.knowledge-architect/worktrees/\n";
-    let present = format!("/target\nCLAUDE.local.md\n{anchored}");
+    let present = format!(
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n{anchored}"
+    );
     let negated = format!("{present}!{anchored}");
     assert_eq!(
         after("pool-negated", &negated, "git"),
         format!("{negated}\n# Added by klarch\n{anchored}")
     );
     assert_eq!(after("pool-present", &present, "none"), present);
-    let loose = "/target\nCLAUDE.local.md\n.knowledge-architect/worktrees/\n";
+    let loose = "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n.knowledge-architect/worktrees/\n";
     for vcs in ["git", "none"] {
         assert_eq!(
             after(&format!("pool-loose-{vcs}"), loose, vcs),
@@ -1134,18 +1134,18 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/inner/.gitignore")).unwrap(),
-        "/target*\n\n# Added by klarch\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n"
+        "/target*\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
     );
 }
 
-/// The claims: a file where the agent configuration's directory is due refuses the run before
+/// A directory where the managed entry belongs refuses the run before
 /// its first write; a failure only the write itself meets, here a read-only `docs/`, comes after
 /// the manifest is written, and makes the run exit 1, never 2.
 #[test]
 fn a_failure_after_the_first_write_exits_one() {
     let scratch = Scratch::new("late-failure");
     git(scratch.dir(), &["init", "-q"]);
-    scratch.write("a/.claude", "a file where a directory is due");
+    std::fs::create_dir_all(scratch.path("a/AGENTS.md")).unwrap();
     let (out, err, code) = klarch(scratch.dir(), &["init", "a"]);
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("a/knowledge-architect.toml").exists());
@@ -1202,21 +1202,15 @@ fn a_failure_after_the_first_write_exits_one() {
         assert_eq!(code, 1, "{out}{err}");
         assert!(scratch.path("b/knowledge-architect.toml").is_file());
 
-        // The install, run by the code `check --fix` runs, fails having written nothing of its own,
-        // which `--fix` reports as 2; this run had written, so it exits 1.
-        std::fs::create_dir_all(scratch.path("c/.claude")).unwrap();
-        std::fs::set_permissions(
-            scratch.path("c/.claude"),
-            std::fs::Permissions::from_mode(0o555),
-        )
-        .unwrap();
+        // A read-only directory for the generated index fails only after
+        // the manifest and documents are written.
+        let issues = scratch.path("c/docs/open-issues");
+        scratch.write("c/docs/open-issues/README.md", "# Open issues\n");
+        std::fs::set_permissions(&issues, std::fs::Permissions::from_mode(0o555)).unwrap();
         let (out, err, code) = klarch(scratch.dir(), &["init", "c"]);
-        std::fs::set_permissions(
-            scratch.path("c/.claude"),
-            std::fs::Permissions::from_mode(0o755),
-        )
-        .unwrap();
+        std::fs::set_permissions(&issues, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(code, 1, "{out}{err}");
+        assert!(scratch.path("c/knowledge-architect.toml").is_file());
 
         // `new-component` writes the manifest, then fails on a read-only Component directory.
         assert_eq!(klarch(scratch.dir(), &["init", "d"]).2, 0);
@@ -1239,10 +1233,11 @@ fn a_failure_after_the_first_write_exits_one() {
 /// The claims of the destination check, each a refusal before the first write, exit 2: a
 /// dangling symlink at the manifest's path; an `index.md` this tool did not write at a generated
 /// path; a FIFO at a destination; a file where a directory is due; a `--component` that overlaps
-/// a file the run writes; a Component in a `.git` directory or in the installer's namespace; a
+/// a file the run writes; a Component in a `.git` directory; a
 /// git that cannot run; the index of a directory register; a symlink where `--rust` writes; a
 /// PATH that is a file, lies under one, is a dangling symlink or lies in `.git`; a PATH or a
 /// Component git ignores. And: a home kept in its other shape is named as it stands.
+/// Mutation caught by planning the introduction from empty text.
 #[test]
 fn init_refuses_every_destination_it_cannot_write_safely() {
     let scratch = Scratch::new("destinations");
@@ -1282,15 +1277,19 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
 
     refused(&["init", "ov", "--component", "README.md"], "ov");
     refused(&["init", "g1", "--component", ".git/c"], "g1");
-    refused(
-        &[
-            "init",
-            "ns",
-            "--component",
-            ".claude/skills/knowledge-architect-x",
-        ],
-        "ns",
+    scratch.write("ambiguous/AGENTS.md", "<!-- knowledge-architect:end -->");
+    refused(&["init", "ambiguous"], "ambiguous");
+    assert_eq!(
+        std::fs::read_to_string(scratch.path("ambiguous/AGENTS.md")).unwrap(),
+        "<!-- knowledge-architect:end -->"
     );
+    std::fs::create_dir_all(scratch.path("entry-link")).unwrap();
+    link_file(
+        scratch.path("outside.md"),
+        scratch.path("entry-link/AGENTS.md"),
+    );
+    refused(&["init", "entry-link"], "entry-link");
+    assert!(!scratch.path("outside.md").exists());
 
     let nogit = scratch.path("no-git-bin");
     std::fs::create_dir_all(&nogit).unwrap();
@@ -1434,33 +1433,23 @@ fn a_closed_stdout_leaves_every_document_written() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: a Component that would hold a file where the install writes one of its own is
-/// refused before the first write, as one overlapping a document is: the installed files are in
-/// the list of destinations judged for overlaps. An agent's file, or a saved workflow's, is where
-/// such a Component can sit, since a Component whose README.md would lie in the installer's
-/// namespace is refused, and the namespace holds every other installed path. Mutation checked in `init` of `path@create@src/command.rs`:
-/// `destinations.push(rel);` of the shipped files removed; caught.
+/// A Component may occupy a harness directory. The managed root file
+/// still conflicts with a Component at the same path.
+/// Mutation caught by omitting the entry from destination checks.
 #[test]
-fn a_component_over_an_installed_file_refuses_before_any_write() {
-    let scratch = Scratch::new("over-installed");
-    let (out, err, code) = klarch(
-        scratch.dir(),
-        &[
-            "init",
-            "p",
-            "--component",
-            ".claude/agents/knowledge-architect-goal-reviewer.md",
-        ],
-    );
+fn a_component_cannot_overlap_the_root_entry() {
+    let scratch = Scratch::new("over-entry");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", "AGENTS.md"]);
     assert_eq!(code, 2, "{out}{err}");
-    let file = ".claude/agents/knowledge-architect-goal-reviewer.md";
-    assert!(
-        err.contains(&format!(
-            "{file}/README.md and {file} would both be written"
-        )),
-        "{err}"
-    );
-    assert!(!scratch.path("p").exists(), "nothing is written");
+    assert!(!scratch.path("p").exists());
+    let component = ".claude/skills/knowledge-architect-x";
+    let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", component]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(scratch
+        .path("p")
+        .join(component)
+        .join("README.md")
+        .is_file());
 }
 
 /// The claim: `init` lists the repository it creates and a `.gitignore` it keeps, and notes a
@@ -1497,7 +1486,7 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
 
     scratch.write(
         "r/.gitignore",
-        "target/\nCLAUDE.local.md\n/.knowledge-architect/worktrees/\n",
+        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(scratch.dir(), &["init", "r", "--rust", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
