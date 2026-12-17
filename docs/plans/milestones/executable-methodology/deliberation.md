@@ -900,7 +900,6 @@ leaves, recording the outcome in the same commit. Refresh paths on moves.
 | `path@check@docs/open-issues/no-head-argues-that-the-checker-runs-from-a-pre-commit-hook.md` | 13 |
 | `path@check@docs/open-issues/no-opt-out-reads-the-consistency-goal-more-narrowly-than-its-words.md` | 13 |
 | `path@check@docs/open-issues/no-suggestion-is-carried-beside-a-fix.md` | 10 |
-| `path@check@docs/open-issues/references-rs-is-past-one-read.md` | 13 |
 | `path@check@docs/open-issues/texts-citing-the-relocation-goal-state-its-old-measure.md` | 13 |
 | `path@check@docs/open-issues/the-batch-reader-rule-for-an-extension-names-no-rival.md` | 13 |
 | `path@check@docs/open-issues/the-cost-of-a-relocation-is-bounded-by-no-argued-head.md` | 5, 13 |
