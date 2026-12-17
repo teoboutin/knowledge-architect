@@ -79,11 +79,10 @@ bounded route. Exercise a project with no configured agent.
 
 ### Migration prerequisites and declaration matrix
 
-Before changing entity code, resolve `issue@model@entity-rs-is-past-one-read` by a
-move-only commit separating section-home recognition from entity lookup. Keep public
-paths through reexports. Characterise the existing lookup before and after the move.
-The historical recognizer and current rules then change separately. Split reference
-checking by rule family before editing its oversized module. Keep plans layout separate
+Separate move-only commits isolated section homes from entity lookup and split reference
+checking into goals, id and path rules. Both comparisons preserved every test name and
+outcome (58 entity and 108 reference tests). Existing public paths still work.
+The historical recognizer and current rules then change separately. Keep plans layout separate
 from declared paths if changing tree discovery. Test removed references with same-named
 survivors so automatic repair never silently retargets a citation.
 
@@ -94,3 +93,11 @@ the implicit default, Claude, Codex, both, neither and an unknown name. Preserve
 rejection of the unknown name. Verify repeat installation and transitions between sets.
 Check both staged and committed historical inputs. Capture one-time prerequisites in setup
 and in the root discovery instructions where needed before first use.
+
+### Discovery trial
+
+In a disposable Git root with only AGENTS.md as project instructions, Claude Code
+2.1.347 and Codex 0.177.4 each returned the exact random marker supplied only there.
+The Claude run had tools disabled and the Codex run used read-only mode without user
+configuration. This exercises root discovery in those configurations. It says nothing
+about quality of work or the effect of competing local instructions.
