@@ -62,6 +62,29 @@ exposes evidence, open matters, last actions and ways forward. Require durable d
 unresolved matters to have repository outcomes before discarding their only local copy. Clean
 only owned, unreferenced resources and report leftovers.
 
+### Minimum transition cases
+
+Apply these cases to grounding first. Validate project, Work, operation, revision and
+attempt before applying an event. Report foreign events without advancing anything.
+A request can carry several workers. Suspend only the affected work when safe.
+
+| Observation | Durable consequence | What the main session sees |
+| --- | --- | --- |
+| New request | Bind scope and input fingerprints, reserve operation | Identity and next action |
+| Worker needs judgement | Keep its question, alternatives, source and blocked continuation | A question with enough context to answer or ask the owner |
+| Mechanical failure | Preserve evidence and affected resources | Cause, safe recovery and known side effects |
+| Matching answer | Record respondent, authority, evidence and decision linked to the question | Work enabled by the answer |
+| Duplicate event | Keep prior outcome, reject different content under the same identity | Prior result or conflict |
+| Input changed | Invalidate dependent evidence, retain its provenance | Which checks need repeating and why |
+| Interrupted effect | Reconcile a known external ID or keep the uncertainty open | Evidence needed before another attempt |
+| Reports verified | Retain coverage, findings and their outstanding obligations | Result and still-open matters |
+| Cancellation | Stop new dispatch, account for active workers and release safe resources | Outstanding effects and artifacts |
+
+Test the interruption case by recording intent, simulating a successful launch with a lost
+reply and then reopening the database from another process. Exercise both a discoverable
+worker and a backend that cannot establish launch. A lease's age alone never proves that
+a resource can be reclaimed. Keep cleanup explicit at first.
+
 ## Harvest
 
 Record `thread@executable-methodology@state-contract`. Define state schema policy, interruption table,

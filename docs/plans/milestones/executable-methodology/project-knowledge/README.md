@@ -12,7 +12,7 @@ Read `milestone@plans@executable-methodology` first. Follow its “How the work 
    duplicate identities and unresolved edges with locations. Preserve partial evidence needed by
    checker diagnostics.
 3. Provide typed selection over the smallest needed view. Given seeds, explicit additions and
-   exclusions return ordered entries, reasons for inclusion, omitted scope and source revision.
+   scope rules, return ordered entries, reasons for inclusion, omitted scope and source revision.
    Adapt existing query and worklist callers. Move names and publish dependencies together when
    callers can follow.
 
@@ -20,7 +20,7 @@ Read `milestone@plans@executable-methodology` first. Follow its “How the work 
 
 - The same project built in memory and scanned has identical identities, edges and source order
   after normalizing paths. Drop the Component from an index key to make the test fail.
-- A cycle terminates with each record once. Remove visited tracking under a bounded test. A
+- When two seeds select C, retain both causes. Replace union with last-writer wins. A
   missing target produces a located diagnostic even beside a valid edge.
 - Compare real search selection with the existing command at the same revision. Ordinary
   citations cannot confer the meaning of an explicit reliance.
@@ -72,8 +72,8 @@ pull-in E citing F. Absent another rule, C must retain both causes, E cannot bri
 and dropping A removes B while retaining C. Add one attached issue, a scoped principle,
 a goal and a register selected by Component. Compare the graded set, per-seed causes,
 always-in-scope entries and context-only entries separately. Retain
-`design@query@seeded-selection`. Exclusions explain omitted scope and cannot suppress a
-required entry.
+`design@query@seeded-selection`. Exclusions are output only. Reject an exclusion input even for a
+pull-in. An explicit pull-in always contributes its entry.
 
 Use the existing checked spelling plus project scope as the logical key. Resolve it to
 graph-local indices only within one snapshot. Keep the revision and source coordinates
@@ -83,8 +83,33 @@ body and references. Derive indexes and back-links from those inputs. Exercise t
 graph directly before comparing the real loader with the builder. Keep extensions supplied
 through the configured manifest. Move packages only with a tested downstream build.
 
+### Joining the workspace
+
+Before the first published crate addition, handle `issue@knowledge-architect@the-sites-a-new-published-crate-joins-are-listed-in-no-text`
+on its own branch. Put the checklist in the project's development skill so the next
+crate author has one inventory. Before the first edit to `path@testing@tests/binary.rs`, split
+by command in a move-only commit with shared support. Include directory counts and
+foreign builds alongside the clean build in the subsequent crate inventory checks. Trace the
+workspace members, version, package include and repository metadata, seed documents and
+root instructions. Check `linked` in `path@cli@src/main.rs`, the clean build in `path@testing@tests/binary.rs`,
+the package inventory in `path@testing@tests/package_include.rs` and both verification and publication
+order in `path@knowledge-architect@.github/workflows/release.yml`. Update comments that enumerate the graph. Exercise
+packaging from the published inputs before relying on a workspace build.
+
+For `issue@agent-skills@re-exported-interface-items-are-hard-to-see-from-the-defining-crate`,
+keep an interface map in each defining Component's README. Show every public facade and
+its path to the definition, including feature conditions. Require tracing public uses in
+both directions when adding or moving an export. Compare the map with the consuming
+crate's generated API and exercise a downstream import. Carry the rule into development
+guidance when the old suite retires.
+
 ## Harvest
 
 Record `thread@executable-methodology@structure-contract`. Update model and query design, builder
 invariants, README examples, crate topology, publication order and extension tests. Record any
 counterexample to the proposed code design method.
+
+The knowledge Component owns constructor and index invariants. Exploration owns selection
+and evidence of inclusion. The root design owns domain boundaries and crate dependencies.
+Keep the method itself in the open experiment. The CLI owns composition of configured
+dependencies. Give the crate checklist to project-specific development guidance.

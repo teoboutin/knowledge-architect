@@ -26,6 +26,10 @@ Merge the plan separately. L135–138 authorize this experiment for implementati
    questions. Map the next change to its affected decisions, premises and code. Run a focused
    investigation where an assumption changed, a conflict surfaced or the plan leaves a gap.
    Reuse applicable evidence. The usual full design audit before every slice is waived.
+   For a focused investigation with no new search, put the question, checked sources,
+   answer and affected claims in the slice and name them at checkpoint. Omit the fit
+   and search files in that case. When running a design audit, keep both artifacts as
+   usual. A focused check cannot settle a new owner choice.
 2. Keep commits reviewable by subject. Write the reasoning while it is available. For every
    deliberate inconsistency name the two sides, the risk, the next check and the slice
    responsible for reconciling them. Carry this list in the checkpoint commit message until
@@ -59,10 +63,13 @@ Use the command the project declares, here `cargo klarch`. The interface names b
 
 ## What the work is
 
-Today `path@agent-skills@content/` supplies a primer, 15 skills, 18 agent definitions and four
-Claude workflows. `path@check@src/agents.rs` checks and installs them. The current model
-identifies instructions by path. The CLI dispatches commands, the worklist already partitions
-and verifies record searches, and the transcript reader knows Claude. The main agent carries
+Today `path@agent-skills@content/` supplies the primer, skills, agent definitions and Claude
+workflows. In `path@check@src/agents.rs`, shipped and install_into render and install the
+bundle. The check function in `path@check@src/check/agents.rs` compares installed files.
+SectionHome::of in `path@model@src/entity.rs` recognizes the root instructions by path.
+Follow run in `path@cli@src/cli/mod.rs`, write in `path@query@src/worklist/write.rs`,
+verify in `path@query@src/worklist/judge.rs` and Corpus in `path@transcript@src/reader.rs`
+for dispatch, partition, verification and Claude evidence. The main agent carries
 control flow, file transport and much of the recovery by following prose.
 
 Move repeatable coordination into typed Rust operations. Leave investigation, choice,
@@ -81,6 +88,8 @@ supported harness. Read the [original search](search/discussion-1.txt) for the i
 alternatives and the [second search](search/discussion-2.txt) for the revised scope. A prior
 verdict on installing native files supplies history only.
 
+Start with the baseline inventory at the end of the deliberation.
+The inventory records files to inspect, including matches that may need no change.
 Before replacing any head, use its inbound list and a wording search over documentation,
 comments, README files, authored text, tests and issues. Assign every dependent statement to
 the same repair or to a named cutover change. Regenerate installed copies while still active.
@@ -108,23 +117,24 @@ work and its evidence. Durable knowledge remains in Git after cleanup.
 ## New names, in one place
 
 Provisional implementation names below identify ownership. Refine spellings at the first
-use and update callers together. File locations are relative to the future crates.
+use and update callers together. Convert each planned path as its file appears.
 
 ```text
-knowledge/src/lib.rs         ProjectBuilder, ProjectKnowledge, RecordId
-methodology/src/lib.rs       Activity, Role, GuidanceRequest, Delivery, DeliveryBudget
-work/src/lib.rs              WorkId, OperationId, Obligation, Evidence, Resolution
-work/src/store.rs            SQLite state and artifact references
-agents/src/lib.rs            WorkerRequest, WorkerSession, WorkerResponse, Backend
-orchestration/src/lib.rs     Action, Event, Transition, Operation
-orchestration/src/ground.rs  SearchState, SearchEvent
-orchestration/src/review.rs  ReviewScope, ReviewResult
-exploration/src/lib.rs       KnowledgeSelection
-harnesses/{claude,codex}/src/lib.rs    provider execution and transcript adapters
-transcript/src/lib.rs        common evidence queries, existing crate
-cli/src/cli/mod.rs           orient, inspect, guidance, explore, ground, resume, review,
+`planned@knowledge-architect@crates/knowledge/src/lib.rs`         ProjectBuilder, ProjectKnowledge, RecordId
+`planned@knowledge-architect@crates/methodology/src/lib.rs`       Activity, Role, GuidanceRequest, Delivery, DeliveryBudget
+`planned@knowledge-architect@crates/work/src/lib.rs`              WorkId, OperationId, Obligation, Evidence, Resolution
+`planned@knowledge-architect@crates/work/src/store.rs`            SQLite state and artifact references
+`planned@knowledge-architect@crates/agents/src/lib.rs`            WorkerRequest, WorkerSession, WorkerResponse, Backend
+`planned@knowledge-architect@crates/orchestration/src/lib.rs`     Action, Event, Transition, Operation
+`planned@knowledge-architect@crates/orchestration/src/ground.rs`  SearchState, SearchEvent
+`planned@knowledge-architect@crates/orchestration/src/review.rs`  ReviewScope, ReviewResult
+`planned@knowledge-architect@crates/exploration/src/lib.rs`       KnowledgeSelection
+`planned@knowledge-architect@crates/harnesses/claude/src/lib.rs`    Claude adapter
+`planned@knowledge-architect@crates/harnesses/codex/src/lib.rs`     Codex adapter
+`path@transcript@src/lib.rs`        common evidence queries, existing crate
+`path@cli@src/cli/mod.rs`           orient, inspect, guidance, explore, ground, resume, review,
                             audit, verify, record, resolve, mcp
-mcp/src/lib.rs               MCP request conversion and response rendering
+`planned@knowledge-architect@crates/mcp/src/lib.rs`               MCP request conversion and response rendering
 ```
 
 ## Decided design
@@ -162,6 +172,24 @@ selection missed, and inward review for application of delivered knowledge. Keep
 and evidence accessible when a tool fails. A successful call proves neither receipt of every
 word nor correct application. An agent's account of an owner ruling remains open to comparison
 with the actual conversation. Never promote a default to owner intent by recording it.
+
+### Dependency direction and the first usable path
+
+Start with the knowledge needed for the search. Keep project reading and reference
+resolution independent of methodology. Exploration consumes knowledge. Methodology can use
+selected knowledge and role information without knowing which process or protocol delivers
+it. Work retains domain-neutral identities and evidence. Orchestration composes these and
+requests effects through the common worker contracts. The harness adapters implement
+execution and transcript access independently. An interactive transcript can exist without
+a worker. Compose configured adapters in the application. Neither the checker nor common
+operations must link both provider implementations just to read a project.
+
+Orient identifies the project and possible Work. Inspect shows what is known and missing.
+Guidance and exploration answer direct questions. Ground, review and audit can suspend.
+Resume supplies a matching answer or new evidence. Verify records checks against a scope.
+Record and resolve attach evidence and dispositions without granting authority. These are
+capability names. Stabilize the actual arguments and schemas at the interface checkpoint.
+A narrow command can serve several activities. Avoid a command for every former skill.
 
 ## Mapping tables
 

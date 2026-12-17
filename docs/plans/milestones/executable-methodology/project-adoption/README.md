@@ -76,3 +76,21 @@ each unique point accessible even with an empty harness selection. Remove scaffo
 routing requirements for scoped files. Update the knowledge table, independent reviewer
 inputs and `principle@reviews-judge-by-the-writer-s-criteria`. Check grounding before the
 bounded route. Exercise a project with no configured agent.
+
+### Migration prerequisites and declaration matrix
+
+Before changing entity code, resolve `issue@model@entity-rs-is-past-one-read` by a
+move-only commit separating section-home recognition from entity lookup. Keep public
+paths through reexports. Characterise the existing lookup before and after the move.
+The historical recognizer and current rules then change separately. Split reference
+checking by rule family before editing its oversized module. Keep plans layout separate
+from declared paths if changing tree discovery. Test removed references with same-named
+survivors so automatic repair never silently retargets a citation.
+
+Rewrite `design@check@agents-table`, `design@model@harness-kinds`,
+`design@model@harness-kinds-cited-without-anchor`, `design@create@init-command` and
+`design@knowledge-architect@binary-bundles-workflow`. Test both setup and checking with
+the implicit default, Claude, Codex, both, neither and an unknown name. Preserve phase 1
+rejection of the unknown name. Verify repeat installation and transitions between sets.
+Check both staged and committed historical inputs. Capture one-time prerequisites in setup
+and in the root discovery instructions where needed before first use.
