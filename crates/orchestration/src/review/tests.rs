@@ -60,6 +60,7 @@ fn review(root: &Path, assembled: bool) -> ReviewScope {
             },
             specifications: vec![],
             grounding: vec![("proposal".into(), "grounding-marker".into())],
+            local_instructions: vec![],
             sessions: if assembled {
                 transcript()
                     .into_iter()
@@ -177,10 +178,20 @@ fn advance(
     scope: &ReviewScope,
     workers: &mut Workers,
 ) -> ReviewResult {
-    let extra = match &scope.subject {
-        Subject::Review { sessions, .. } if !sessions.is_empty() => transcript(),
-        _ => vec![],
-    };
+    let mut extra = vec![];
+    if let Subject::Review {
+        sessions,
+        local_instructions,
+        ..
+    } = &scope.subject
+    {
+        if !sessions.is_empty() {
+            extra.extend(transcript());
+        }
+        if !local_instructions.is_empty() {
+            extra.extend(local_pair());
+        }
+    }
     Pass::load(store, &work)
         .unwrap()
         .advance(
@@ -221,14 +232,37 @@ fn changed_transcript() {
     assert!(workers.calls.is_empty());
 }
 
+fn local_pair() -> Vec<(String, String)> {
+    vec![
+        ("before".into(), "private-old".into()),
+        ("after".into(), "private-new".into()),
+    ]
+}
+
 /// Assembly and closing read transcript evidence on opposite sides of
 /// committed judgements. Cold and peer briefs cannot see privileged inputs.
-/// Mutation gives every worker the patch and commit messages.
+/// Mutations give every worker the patch and commit messages, leak local
+/// copies to transcript readers, or omit them from the instruction review.
 #[test]
 fn isolated_rounds() {
     let (dir, store, work) = repository();
     let root = dir.path();
-    let scope = review(root, true);
+    let mut scope = review(root, true);
+    let Subject::Review {
+        local_instructions, ..
+    } = &mut scope.subject
+    else {
+        unreachable!()
+    };
+    *local_instructions = local_pair()
+        .into_iter()
+        .map(|(label, text)| (label, Artifact::of(text.as_bytes())))
+        .collect();
+    assert!(scope.plan().is_err());
+    let Subject::Review { basis, .. } = &mut scope.subject else {
+        unreachable!()
+    };
+    basis.changes.insert(Change::AgentText);
     let work = begin(&store, &work, &scope);
     let mut workers = Workers::default();
     let first = advance(root, &store, work, &scope, &mut workers);
@@ -274,6 +308,15 @@ fn isolated_rounds() {
     assert!(!closing.complete);
     let (name, _, data) = workers.calls.last().unwrap();
     assert_eq!(name, "transcript-last");
+    assert!(workers
+        .calls
+        .iter()
+        .any(|(name, _, _)| name == "agent-text"));
+    for (role, _, data) in &workers.calls {
+        for (_, text) in local_pair() {
+            assert_eq!(data.contains(&text), role == "agent-text", "{role}");
+        }
+    }
     assert!(data.contains("transcript-marker") && data.contains("peer-marker cold-implementer"));
     let done = advance(
         root,

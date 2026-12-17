@@ -64,6 +64,11 @@ read -r role
 while read -r line; do :; done
 printf '%s %s %s\n' '{provider}' "$role" "$*" >>"$bin/launches"
 case "$role" in
+    draft-l1-1)
+        for file in material-*.md; do
+            while IFS= read -r line || [ -n "$line" ]; do printf '%s\n' "$line"; done <"$file"
+        done >"$bin/delivered"
+        reply='{search}' ;;
     seed-review) reply='{seed}' ;;
     consistency)
         IFS= read -r line < material-1.md
@@ -660,4 +665,74 @@ fn shared_local_audit() {
         assert!(text.contains("reads all included subjects"));
     }
     assert!(!repo.path(".knowledge-architect/state").exists());
+}
+
+/// An adopting project needs no copy of the producer's source tree.
+/// Inspect the frozen files the first workflow worker actually receives,
+/// including inactive additions and worker standards. An excluded activity
+/// stays out. Probes drop an activity, checkpoint briefs, first audit
+/// jobs or expansion, or bypass the exclusion.
+#[test]
+fn workflow_bundle() {
+    use serde_json::json;
+    let (repo, bin) = fixture("workflow-bundle", &["codex"]);
+    repo.write(
+        ".knowledge-architect/methodology.toml",
+        r#"version = 1
+[fragments]
+body = "expanded project instruction"
+[[addition]]
+id = "extra"
+activity = "ground"
+role = "searcher"
+when = ["report-rejected"]
+text = """%% suppressed marker
+{{fragment:body}}"""
+"#,
+    );
+    repo.stage();
+    repo.git(&["commit", "-qm", "conditional guidance"]);
+    install(&bin, "codex");
+    let scope = repo.outside("workflow.json");
+    fs::write(
+        &scope,
+        json!({
+            "task":"Audit","standards":["docs/goals.md"],"axis":"agentic-workflow",
+            "exclusions":{"bundle:guidance:Development":"excluded for this pass"}
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let args = ["audit", "--scope", scope.to_str().unwrap()];
+    let (preview, err, code) = run_with_env(
+        &repo.dir,
+        &[args.as_slice(), &["--preview"]].concat(),
+        &[("PATH", &bin)],
+    );
+    assert_eq!(code, 0, "{preview}{err}");
+    assert!(preview.contains("Included \"bundle:review-briefs\""));
+    assert!(preview.contains("Excluded \"bundle:guidance:Development\""));
+    assert!(!preview.contains("expanded project instruction"));
+    // The test client gives a malformed report. Stop at the resulting
+    // question after verifying the delivered material, without a paid run.
+    let (out, err, code) = run_with_env(&repo.dir, &args, &[("PATH", &bin)]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("Question "), "{out}{err}");
+    let delivered = fs::read_to_string(bin.join("delivered")).unwrap();
+    for marker in [
+        "Establish what is owed",
+        "Doubt seeds",
+        "Recheck diagnosed lines",
+        "## spec-first",
+        "Read each guarded entry whole and history for owner grounds",
+        "## transcript-last",
+        "Compare every group's verdict",
+        "Find incompatible instructions or terms",
+        "expanded project instruction",
+        "ReportRejected",
+    ] {
+        assert!(delivered.contains(marker), "missing {marker}");
+    }
+    assert!(!delivered.contains("suppressed marker"));
+    assert!(!delivered.contains("Ground and define the claims"));
 }

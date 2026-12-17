@@ -190,15 +190,19 @@ impl Pass {
             }
         };
         check(&work, current())?;
-        let expected = match &self.scope.subject {
-            Subject::Review { sessions, .. } => sessions.as_slice(),
-            Subject::Audit { local, .. } => local.as_slice(),
-            Subject::Application { .. } => &[],
+        let (shared, private) = match &self.scope.subject {
+            Subject::Review {
+                sessions,
+                local_instructions,
+                ..
+            } => (sessions.as_slice(), local_instructions.as_slice()),
+            Subject::Audit { local, .. } => (local.as_slice(), &[][..]),
+            Subject::Application { .. } => (&[][..], &[][..]),
         };
         if !transient
             .iter()
             .map(|(name, data)| (name.clone(), Artifact::of(data.as_bytes())))
-            .eq(expected.iter().cloned())
+            .eq(shared.iter().chain(private).cloned())
         {
             return Err("missing or changed transcript evidence or local instructions".into());
         }
@@ -256,7 +260,9 @@ impl Pass {
                         let extra = if step.access == Some(Access::Transcript)
                             || matches!(self.scope.subject, Subject::Audit { .. })
                         {
-                            transient
+                            &transient[..shared.len()]
+                        } else if step.id == "agent-text" {
+                            &transient[shared.len()..]
                         } else {
                             &[]
                         };

@@ -312,3 +312,46 @@ impl Activity {
         })
     }
 }
+
+impl Project {
+    /// Expanded project contributions in delivery order, including conditional
+    /// rules whose trigger has not occurred in the auditing session.
+    pub fn audit_additions(&self) -> String {
+        self.additions
+            .iter()
+            .map(|rule| {
+                format!(
+                    "Project / {} ({:?}, {:?}, triggers {:?})\n{}",
+                    rule.id, rule.activity, rule.role, rule.when, rule.text
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n\n")
+    }
+}
+
+/// Shipped instructions indexed by delivery occasion. Select the same
+/// sources as assembly without treating an inactive rule as absent from
+/// the workflow. Project contributions are a separate audit subject.
+///
+/// # Errors
+///
+/// An activity in the public list lacks its source.
+pub fn audit_guidance() -> Result<Vec<(String, String)>, String> {
+    let mut result = Vec::new();
+    for &activity in Activity::MAIN {
+        let text = activity.instructions().ok_or("missing activity guidance")?;
+        result.push((format!("bundle:guidance:{activity:?}"), text.into()));
+    }
+    for purpose in [Purpose::Design, Purpose::Audit, Purpose::Intake] {
+        let text = ground::builtin(purpose)
+            .into_iter()
+            .map(|(role, topic, when, body)| {
+                format!("Grounding / {topic} ({role:?}, triggers {when:?})\n{body}")
+            })
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        result.push((format!("bundle:ground:{purpose:?}"), text));
+    }
+    Ok(result)
+}
