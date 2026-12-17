@@ -54,6 +54,10 @@ nothing.
 %% `goal@only-needed-instructions`. The scope is wider than the installed
 %% text because a project's problems may come from its own instructions and their interaction with
 %% the installed ones, per `goal@the-workflow-improves-through-real-use`.
+For a transcript gap identified during the work, name the harness, the
+missing evidence and what it prevented you from checking. Leave out
+private paths, session ids and raw transcripts.
+
 Then read back over the session: the instructions that were followed, where they were followed with
 difficulty, where they were not followed, and what the owner corrected. Then, for each of the four
 subjects below, list what was unclear, missing, wrong or needless:

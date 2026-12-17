@@ -38,7 +38,9 @@ Confirm each with `cargo klarch transcript list --containing "<opening words>"`,
 lists, with its handle, each session holding those words in a message the owner typed: **a session the brief names
 that does not hold that message is reported at once, and not read**: it is another session's. Never
 find a session by a session identifier: after `/clear`, the harness keeps the earlier session's
-identifier in its paths.
+identifier in its paths. Use the complete listed handle, including any
+harness prefix. Check linked continuations separately. Report any
+unavailable history that limits the review.
 
 Extract each session, in the order the brief gives, with
 `cargo klarch transcript show <session> --from "<opening words>" --full`, or with
@@ -55,6 +57,11 @@ recorded of it: its fields, or, on a line no field places, a text or a tag the h
 - **A line labelled `injected` carries what the harness or another agent delivered**: a skill, a
   reviewer's or a peer agent's report, a task's notification, a compaction's summary. It is part of
   what the session established.
+- **An `unattributed` prompt** can come from automation. It cannot establish approval.
+- For an action the owner may have needed to hear about, check the relevant range
+  with `--tools --json` in scratch. Match a call to its result by tool id and session.
+  A request alone leaves the outcome unknown. Check what the agent reported and
+  flag any missing disclosure or evidence you need to decide.
 - **A line labelled `unlabelled` is one the command could not place**: read it,
   judge whose it is, and say how you judged.
 - **Where the header names anything the command did not recognise**, list what it names under "Met

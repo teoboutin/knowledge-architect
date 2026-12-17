@@ -47,6 +47,10 @@ the command run on it names the merged result, a commit a rebase merge can repla
 branch itself is not named: a merge that rewrites the branch's commits leaves it pointing at
 nothing.
 
+For a transcript gap identified during the work, name the harness, the
+missing evidence and what it prevented you from checking. Leave out
+private paths, session ids and raw transcripts.
+
 Then read back over the session: the instructions that were followed, where they were followed with
 difficulty, where they were not followed, and what the owner corrected. Then, for each of the four
 subjects below, list what was unclear, missing, wrong or needless:

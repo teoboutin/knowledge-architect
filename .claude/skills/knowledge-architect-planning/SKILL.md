@@ -495,6 +495,10 @@ design skill, `skill@knowledge-architect-design`, before its text is written.
   words, so choose words that occur only in that message, or give `--to-line <n>`, `<n>` the line
   number `cargo klarch transcript search` prints for it. A report of an agent that an item uses
   reaches the discussion through the session's message that relays it, which `show` prints whole.
+  Confirm each session by its opening words and use the exact listed
+  handle, including any harness prefix. Check that the redacted excerpt
+  contains the checkpoint before relying on it. Keep tool evidence out
+  of the committed discussion.
   The file goes in that commit. The discussion that produced the document is one; a later one that
   reaches a checkpoint, such as a design session opened at a slice's or a spec's design audit or a
   rediscussion of a milestone before a slice's turn, is another. A discussion the harness kept no

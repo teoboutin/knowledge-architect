@@ -85,7 +85,9 @@ the sessions the assembly read, as `skill@knowledge-architect-planning@plan-revi
 **Find each session with `{{command}} transcript list`, never by a session identifier**: after
 `/clear`, the harness keeps the earlier session's identifier in its paths. `--branch <branch>` lists
 the sessions that worked on the branch, and `--containing "<opening words>"` the session holding the
-message of the owner the brief names.
+message of the owner the brief names. Branch evidence can be missing.
+Keep each handle's harness prefix. Inspect linked continuations for work
+in scope and identify each by its own opening words.
 
 ## The invariants {{slug:review-invariants}}
 
