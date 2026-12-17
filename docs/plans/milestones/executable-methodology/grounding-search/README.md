@@ -103,3 +103,27 @@ The restart fixture publishes two verified reports, omits a light demand
 from every rendered file and still recovers it as an open obligation.
 Replay preserves its identity. The real search and user-facing inspection
 remain necessary before closing the light-verdict issue.
+
+### Search recovery transitions
+
+| Observation | Next operation |
+| --- | --- |
+| New request | Save the proposal and reserve independent review |
+| No slot | Keep the launch queued |
+| Explicit absence | Retry that operation on continuation |
+| Unknown launch or uncertain termination | Preserve evidence and investigate |
+| Worker question or incomplete response | Return the source for main-session judgement |
+| First rejected report | Reserve a repair with original evidence and diagnostics |
+| Further rejection | Await explicit direction |
+| Complete seed review | Request a justified ruling on selection |
+| Selection settled | Collect each partition in assignment order |
+| Complete checked set | Publish coverage, files and obligations |
+| Changed evidence | Invalidate derived checks and require new selection |
+
+A scripted run with real slots removed the ignore rules between a bad
+quotation and its repair. The repair resumed from a reopened journal
+after restoring the rules. Replaying the ruling caused no additional
+launch. A mutation bypassing initial proposal validation survived a
+test that changed the discussion after publication because the later
+partition check caught it too. Changing the discussion during seed
+review isolated the earlier guard and caught the mutation.

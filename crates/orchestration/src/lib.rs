@@ -4,7 +4,7 @@
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod ground;
-pub use ground::{Grounded, SearchReport, SearchState};
+pub use ground::{Grounded, Grounding, Progress, SearchReport, SearchState, Selection};
 
 /// The Component directory supplied to the checker under
 /// `design@check@checker-directories-are-compiled-in`.
@@ -21,3 +21,6 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
 mod worker;
 pub use worker::{Assignment, Execution, Run};
+
+mod inspect;
+pub use inspect::{candidates, inspect};

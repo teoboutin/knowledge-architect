@@ -204,7 +204,7 @@ impl SearchState {
         let input = store.put(&self.bytes()?)?;
         let actions = vec![
             Action {
-                effect: Effect::Launch,
+                effect: Effect::Read,
                 input
             };
             self.agents.len()
@@ -308,7 +308,7 @@ impl SearchState {
         }
         let mut delivered = Vec::new();
         for (action, ticket, status) in operation.actions() {
-            if action.effect != Effect::Launch || action.input != first.input {
+            if action.effect != Effect::Read || action.input != first.input {
                 return Err("different search inputs".into());
             }
             let (Some(ticket), Status::Reported(report)) = (ticket, status) else {
@@ -365,5 +365,7 @@ fn verification(
     }
 }
 
+mod drive;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
+pub use drive::{Grounding, Progress, Selection};
