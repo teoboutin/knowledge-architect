@@ -13,12 +13,30 @@ use serde_json::{json, Value};
 use std::io;
 use std::path::{Path, PathBuf};
 
+/// Working files have a placement independent of the slot and take records.
+struct WorkingPaths {
+    slots: PathBuf,
+    features: PathBuf,
+    scratch: PathBuf,
+}
+
+impl WorkingPaths {
+    fn legacy(metadata: &Path) -> Self {
+        Self {
+            slots: metadata.join("worktrees"),
+            features: metadata.join("features"),
+            scratch: metadata.join("scratch"),
+        }
+    }
+}
+
 /// The pool of the clone a project's root lies in.
 pub(crate) struct Pool {
     /// The project's root, where git is asked.
     pub(crate) root: PathBuf,
     /// `<common>/klarch`.
     pub(crate) dir: PathBuf,
+    working: WorkingPaths,
 }
 
 impl Pool {
@@ -30,20 +48,22 @@ impl Pool {
                 root.display()
             )
         })?;
+        let dir = common.join("klarch");
         Ok(Pool {
             root: root.to_path_buf(),
-            dir: common.join("klarch"),
+            working: WorkingPaths::legacy(&dir),
+            dir,
         })
     }
 
     pub(crate) fn worktrees(&self) -> PathBuf {
-        self.dir.join("worktrees")
+        self.working.slots.clone()
     }
 
     /// `<common>/klarch/features`, where `feature` makes the feature worktrees: no slot, so no
     /// verb that reads `worktrees/` sees one.
     pub(crate) fn features(&self) -> PathBuf {
-        self.dir.join("features")
+        self.working.features.clone()
     }
 
     pub(crate) fn slot_path(&self, n: u32) -> PathBuf {
@@ -59,7 +79,7 @@ impl Pool {
     }
 
     pub(crate) fn scratch_root(&self) -> PathBuf {
-        self.dir.join("scratch")
+        self.working.scratch.clone()
     }
 
     pub(crate) fn scratch_of(&self, take: &str) -> PathBuf {
@@ -270,6 +290,55 @@ impl TakeRecord {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One checkout can take a slot and another list and release it. The scratch
+    /// directory still belongs to the take after release.
+    /// Mutation caught in `Pool::open` by giving `WorkingPaths::legacy` the caller’s
+    /// root instead of the shared metadata directory.
+    #[test]
+    fn linked_take_and_principal_release_share_the_pool() {
+        use crate::list::listing;
+        use crate::release::{release_leases, ReleaseArgs};
+        use crate::take::take_slots;
+        use crate::test_support::{holder, Repo, NOW};
+        use knowledge_architect_git::add_branch_worktree;
+
+        let repo = Repo::new("one-pool");
+        let outside = tempfile::TempDir::with_prefix("klarch-linked-").unwrap();
+        let linked = outside.path().join("feature");
+        add_branch_worktree(&repo.root(), &linked, "a-feature", &repo.head()).unwrap();
+        let taken = take_slots(
+            &linked,
+            &repo.args(&["reader"], None),
+            NOW,
+            1,
+            &mut Vec::new(),
+        )
+        .unwrap();
+        let (metadata, slots, takes) = listing(&repo.root(), NOW).unwrap();
+        assert_eq!(slots.len(), 1);
+        assert_eq!(takes.len(), 1);
+        assert_eq!(
+            metadata.canonicalize().unwrap(),
+            repo.pool_dir().canonicalize().unwrap()
+        );
+        assert_eq!(slots[0].path, metadata.join("worktrees/1"));
+        assert_eq!(slots[0].path, taken.slots[0].path);
+        assert_eq!(takes[0].scratch, metadata.join("scratch").join(&taken.take));
+        assert_eq!(taken.slots[0].scratch, takes[0].scratch.join("reader"));
+        assert_eq!(holder(&slots[0].path).unwrap().take, taken.take);
+        assert_eq!(
+            Pool::open(&linked).unwrap().features(),
+            metadata.join("features")
+        );
+        let args = ReleaseArgs::Take {
+            take: taken.take,
+            slots: Vec::new(),
+        };
+        assert_eq!(release_leases(&repo.root(), &args, NOW).unwrap().len(), 1);
+        assert!(holder(&slots[0].path).is_none());
+        assert!(taken.slots[0].scratch.is_dir());
+    }
 
     /// The claim: a slot whose lease cannot be read counts as held by any take, so `prune`, which
     /// deletes a take directory on the answer, deletes none it cannot judge. The lease is made
