@@ -45,17 +45,27 @@ pub(crate) struct Asked<'a> {
     pub whole_for: &'a BTreeMap<String, Vec<String>>,
 }
 
-/// The entries a search's agents grade, and those they are given whole beside them.
+/// Why an entry is graded independently of the seed list and explicit pull-ins.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ScopeReason {
+    Goal,
+    Principle,
+    WholeRegister,
+}
+
+/// Independent causes accumulate even when they lead to the same entry.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Causes {
+    pub through: BTreeSet<usize>,
+    pub pulled_in: bool,
+    pub in_scope: Option<ScopeReason>,
+}
+
+/// Graph indices stay local to the graph used to compute this selection.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Selection {
-    /// Every entry an agent grades: those of `through`, the pull-ins and those of `in_scope`.
-    pub graded: BTreeSet<usize>,
-    /// Each entry the seeds select, a seed included, with every seed that selects it: the entries a
-    /// dropped seed would leave out are those it alone selects, which the title listing shows.
-    pub through: BTreeMap<usize, BTreeSet<usize>>,
-    /// The entries selected whatever the seeds: every goal, every principle whose list names `*` or
-    /// a touched Component, and every entry a `search-whole-for` rule selects.
-    pub in_scope: BTreeSet<usize>,
+    /// An entry is graded exactly when it has a row, ordered by graph index.
+    pub graded: BTreeMap<usize, Causes>,
     /// The heads no agent grades that an attached issue or tripwire cites, given whole to every
     /// agent whose graded entries cite one, the agent of that issue or tripwire among them.
     pub given_whole: BTreeSet<usize>,
@@ -89,51 +99,54 @@ fn reach(graph: &Graph, seed: usize) -> (BTreeSet<usize>, BTreeSet<usize>) {
     (v1, attached)
 }
 
+fn scope_reason(entry: &crate::graph::Entry, asked: &Asked) -> Option<ScopeReason> {
+    let applies = |component: &String| asked.touched.contains(component);
+    match entry.role {
+        Role::Goal => Some(ScopeReason::Goal),
+        Role::Principle if entry.constrains.iter().any(|c| c == "*" || applies(c)) => {
+            Some(ScopeReason::Principle)
+        }
+        _ if asked
+            .whole_for
+            .get(entry.key.0.name())
+            .is_some_and(|named| named.iter().any(applies)) =>
+        {
+            Some(ScopeReason::WholeRegister)
+        }
+        _ => None,
+    }
+}
+
 /// The selection of `graph` that `asked` gives, as the module's documentation states it.
 pub(crate) fn select(graph: &Graph, asked: &Asked) -> Selection {
     let role = |i: usize| graph.entries[i].role;
-    let mut through: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    let mut graded: BTreeMap<usize, Causes> = BTreeMap::new();
     let mut attached: BTreeSet<usize> = BTreeSet::new();
     for &seed in asked.seeds {
         let (v1, standing) = reach(graph, seed);
         for &i in v1.union(&standing) {
-            through.entry(i).or_default().insert(seed);
+            graded.entry(i).or_default().through.insert(seed);
         }
         attached.extend(standing);
     }
-    let in_scope: BTreeSet<usize> = graph
-        .entries
-        .iter()
-        .enumerate()
-        .filter(|(_, entry)| {
-            let whole_register = asked
-                .whole_for
-                .get(entry.key.0.name())
-                .is_some_and(|named| named.iter().any(|c| asked.touched.contains(c)));
-            let constrains = entry.role == Role::Principle
-                && entry
-                    .constrains
-                    .iter()
-                    .any(|c| c == "*" || asked.touched.contains(c));
-            whole_register || constrains || entry.role == Role::Goal
-        })
-        .map(|(i, _)| i)
-        .collect();
-    let mut graded: BTreeSet<usize> = through.keys().copied().collect();
-    graded.extend(asked.pull_ins);
-    graded.extend(&in_scope);
+    for &i in asked.pull_ins {
+        graded.entry(i).or_default().pulled_in = true;
+    }
+    for (i, entry) in graph.entries.iter().enumerate() {
+        if let Some(reason) = scope_reason(entry, asked) {
+            graded.entry(i).or_default().in_scope = Some(reason);
+        }
+    }
     // Every head an attached issue or tripwire cites stays readable beside it, whole, where no
     // agent grades it: the attached entry is judged beside the heads it strains.
     let given_whole: BTreeSet<usize> = attached
         .iter()
         .filter(|&&a| matches!(role(a), Role::Issue | Role::Tripwire))
         .flat_map(|&a| near(&graph.cites, a))
-        .filter(|&c| role(c) == Role::Unit && !graded.contains(&c))
+        .filter(|&c| role(c) == Role::Unit && !graded.contains_key(&c))
         .collect();
     Selection {
         graded,
-        through,
-        in_scope,
         given_whole,
     }
 }
@@ -151,7 +164,7 @@ pub(crate) fn restrict(graph: &Graph, selection: &Selection) -> Graph {
             .entries
             .iter()
             .copied()
-            .filter(|i| selection.graded.contains(i))
+            .filter(|i| selection.graded.contains_key(i))
             .collect()
     };
     let mut groups: Vec<Group> = Vec::new();

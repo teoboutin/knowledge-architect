@@ -93,7 +93,7 @@ impl Scope {
             "the selection holds {} of the record's {} entries, {} of its {} words",
             self.selected.graded.len(),
             graph.entries.len(),
-            words(&mut self.selected.graded.iter().copied()),
+            words(&mut self.selected.graded.keys().copied()),
             words(&mut (0..graph.entries.len()))
         )];
         if !self.touched.is_empty() {

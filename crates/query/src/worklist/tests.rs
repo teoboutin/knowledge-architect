@@ -1742,8 +1742,8 @@ fn the_title_listing_marks_what_each_seed_selects() {
 /// The claim: an entry a seed selects that the search also reads whatever the seeds, as a rule of a
 /// register read whole for a touched Component is, shows the seed's number and `in scope` both, so
 /// the reviewer does not take it for an entry the search loses with that seed. Mutation checked,
-/// caught: in `listing`, `if scope.selected.in_scope.contains(&i) {` made
-/// `if scope.selected.in_scope.contains(&i) && by.is_empty() {`.
+/// caught: in `listing`, `if causes.in_scope.is_some() {` made
+/// `if causes.in_scope.is_some() && by.is_empty() {`.
 #[test]
 fn the_title_listing_marks_in_scope_beside_a_seed_s_number() {
     let g = crate::selection::tests::project();

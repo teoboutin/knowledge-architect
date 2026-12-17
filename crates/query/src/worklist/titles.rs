@@ -95,16 +95,14 @@ pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
     // The seeds that select `i`, but `i` itself, then `in scope`, in brackets; empty where neither
     // does, as for a seed no other seed selects.
     let selected_by = |i: usize| -> String {
-        let mut by: Vec<String> = scope
-            .selected
+        let causes = &scope.selected.graded[&i];
+        let mut by: Vec<String> = causes
             .through
-            .get(&i)
-            .into_iter()
-            .flatten()
+            .iter()
             .filter(|&&seed| seed != i)
             .map(|seed| numbers[seed].to_string())
             .collect();
-        if scope.selected.in_scope.contains(&i) {
+        if causes.in_scope.is_some() {
             by.push("in scope".to_string());
         }
         if by.is_empty() {
@@ -136,7 +134,7 @@ pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
         }
         out.push('\n');
     }
-    let read = |i: usize| scope.selected.graded.contains(&i);
+    let read = |i: usize| scope.selected.graded.contains_key(&i);
     section(
         &mut out,
         graph,
