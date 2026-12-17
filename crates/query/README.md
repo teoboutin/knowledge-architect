@@ -36,3 +36,12 @@ binary that registers the extension reads it only where the caller has called `e
 the extension's generated files in its walk, and `id` and `worklist --out` refuse its table.
 
 Why it is shaped this way is `register@query@design`.
+
+## Programmatic verification
+
+`path@query@src/worklist/reports.rs` defines `SearchSnapshot`,
+`CheckedSearch` and `CheckedVerdict`, re-exported by the crate root.
+Bind the original assignment list, work description and shown entries
+to one revision. Use `check` for repair and `verify` for a whole set of
+identified reports. Use the resulting rows to account for demands.
+A subject file can omit a verdict that names no subject.

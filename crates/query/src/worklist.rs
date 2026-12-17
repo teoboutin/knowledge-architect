@@ -19,7 +19,9 @@ mod format;
 mod inputs;
 mod judge;
 mod left_out;
+mod reports;
 mod scope;
+pub use reports::{CheckedSearch, CheckedVerdict, SearchSnapshot};
 mod titles;
 mod write;
 
