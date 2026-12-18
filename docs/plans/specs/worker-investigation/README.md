@@ -5,7 +5,7 @@
 Standalone specification for the session implementing the change and its independent
 reviewers. Start from the reviewed plan on main. The design baseline is 867887013.
 Reconcile later changes before relying on file or function names. The owner agreed
-to the three stages in one implementation branch through Q152. This work precedes
+to the three stages in one implementation branch at L34640. This work precedes
 the integration review of Stage I of `milestone@plans@project-foundations`.
 
 ## How the work is done
@@ -110,7 +110,7 @@ against these delivery sites before closing it.
 
 ### Independent inquiry `##independent-inquiry`
 
-Owner purpose, Q115–121. Each supported worker can explore, run proportionate
+Owner purpose, Q115–116 and Q119–121. Each supported worker can explore, run proportionate
 experiments and retrieve assigned evidence while protecting independent readings.
 
 ### Disposable experiments `##disposable-experiments`
@@ -215,7 +215,8 @@ Rebuild through Cargo before interpreting a binary as evidence for this lease.
   The consumer provides environmental isolation. Explain shell execution,
   checkout disposal and costs at adoption and dispatch. Mark every CLI and MCP
   route capable of launching paid agents, including resume. Additional dispatch
-  or disproportionate computation normally goes to main unless delegated.
+  normally goes to main unless delegated (Q121). Apply the same judgement
+  to disproportionate computation as proposed by the agent at L32585.
 - Finish commands before returning. Add an explicit unfinished-work response
   with details of ongoing effects. Persist it as a handover requiring inspection,
   retain the lease and display the take, slot and scratch. A question alone
@@ -245,10 +246,12 @@ Staging and detached commits are disposable too where the host permits them.
 Use a temporary repository in scratch for experiments requiring unavailable Git
 metadata writes. Give that repository its own target. In a Linux probe Codex
 built and ran a locked offline test with the assigned job count and target in
-both layouts. It could not create the linked index lock. The private directory
+both layouts using a dependency-free crate. A separate staging probe in
+the layout outside the common Git directory failed because the linked
+index lock was on a read-only filesystem. The private directory
 that contains the mutation record also contains the lease. A new repository
 in scratch supported staging and the real mutation library applied, detected
-and restored a test change there. Exercise recovery after interruption too. Report unavailable dependencies or host restrictions as limitations.
+and restored a change checked with grep there. Exercise recovery after interruption too. Report unavailable dependencies or host restrictions as limitations.
 Keep changes to shared configuration, stash, remotes or refs
 and pushing outside the investigative assignment. Check the shared state before
 and after the integration probe. Report capability failure through the existing
@@ -286,6 +289,16 @@ after machine instructions. Main judgements never delegate the ruling.
 Use the frozen head for cold readers too. Instruct them to avoid adjacent
 discussion files, search reports and reconstructive Git history even when
 present in the checkout. This boundary relies on the reader's conduct.
+
+### Backup reachability
+
+Keep `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
+A slot may still point at the old branch tip after a rewrite. In a
+temporary repository, the backup command accepted a drop at that point.
+The next take moved the slot and the old commit left the set reachable
+from refs. At L35582 the owner sees little value in extending backup retention to
+cover later reuse. The command already checks the moment of deletion.
+No change to backup selection follows from this work.
 
 ## Mapping tables
 
@@ -325,8 +338,9 @@ information beyond a catalogue.
 
 No external specification defines the investigation. In a Linux probe both clients wrote a tracked sample and read Git history from
 separate scratch in both checkout layouts. Neither reported the distinctive
-marker placed in the scratch startup instructions. This tests those invocations
-only. Verify installed provider
+marker placed in the scratch startup instructions. The probe set
+`CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` with empty setting sources for Claude
+and `project_doc_max_bytes=0` for Codex. This tests those invocations only. Verify installed provider
 behaviour in stage 2. Record client versions, flags, inherited instructions and
 limitations in the respective adapter decisions. Test Git behaviour in temporary
 repositories. A forced checkout in the design probe left a modified skip-worktree
@@ -427,14 +441,6 @@ against actual probes. Preserve unresolved cases as issues. Retire this spec
 after integration with the checks and remaining limitations in branch history.
 
 ## Later consequences
-
-Keep `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
-A slot may still point at an ordinary branch tip after a rewrite. In a
-temporary repository, the backup command accepted a drop at that point.
-The next take moved the slot and the old commit left the set reachable
-from refs. At L35582 the owner sees little value in extending backup retention to
-cover later reuse. The command already checks the moment of deletion.
-No change to backup selection follows from this work.
 
 Reconcile the foundations branch with the landed worker changes before its
 integration review. Keep the journal, review scheduling and follow-up designs
