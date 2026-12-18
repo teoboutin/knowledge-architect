@@ -103,8 +103,9 @@ to the registered worktree, per `design@worktree-pool@slot-lease`.
 Cargo reads configuration files above the slot, including those of the principal
 checkout. If the commit in a slot omits a key, the checkout's configuration can
 supply it. Reproduce a claim that depends on Cargo configuration in a separate
-temporary repository outside those parent directories, or state the limit, per
-session guidance. Cargo also looks for
+temporary repository outside those parent directories, or state the limit.
+The adversarial reviewer receives this instruction because scratch also lies
+under the principal checkout. Cargo also looks for
 a workspace in the parent directories. The project supplies its own manifest in a
 slot or feature worktree. Each agent's scratch directory gets its own workspace, per
 `design@worktree-pool@scratch-holds-a-workspace-of-its-own`.
@@ -655,8 +656,8 @@ alone can match two branches, as recorded in
 
 The session accepted the cost of inheriting Cargo configuration from the principal
 checkout to avoid those prompts. A branch that removes a key can still build with
-that key locally. A clean checkout in CI tests the branch in isolation, per
-session guidance.
+that key locally. A clean checkout in CI tests the branch without the
+principal checkout's configuration.
 
 **Relies on:**
 
