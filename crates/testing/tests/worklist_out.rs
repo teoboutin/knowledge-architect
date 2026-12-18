@@ -1468,3 +1468,237 @@ fn run_hands_worklist_the_checker_directories() {
     let live = shown(&live_dir, &[]);
     assert!(live.contains("tool/src/lib.rs:2"), "{live}");
 }
+
+/// Universal principles and assumptions of the root, two of them sharing the slug `shared-slug`,
+/// so a run with no planned file selects all four.
+const MIXED_PRINCIPLES: &str = "# Principles — core-mock\n\nThe principles' own prose.\n\n\
+    ### A shared rule `##shared-slug`\n\nRule one two three.\n\n**Applies to:**\n\n- `*`\n\n\
+    ### Another rule `##another-rule`\n\nRule four five six.\n\n**Applies to:**\n\n- `*`\n";
+
+const MIXED_ASSUMPTIONS: &str = "# Assumptions — core-mock\n\nThe assumptions' own prose.\n\n\
+    ### A shared premise `##shared-slug`\n\nPremise one two three.\n\n**Applies to:**\n\n- `*`\n\n\
+    ### Another premise `##another-premise`\n\nPremise four five.\n\n**Applies to:**\n\n- `*`\n";
+
+/// The scoped identities the mixed fixture selects, written out apart from the selection.
+const MIXED_SCOPED: &[&str] = &[
+    "assumption@another-premise",
+    "assumption@shared-slug",
+    "principle@another-rule",
+    "principle@shared-slug",
+];
+
+/// Each agent of a work list with the principles and assumptions it grades, agents grading
+/// neither left out.
+fn scoped_agents(out: &Path) -> std::collections::BTreeMap<String, Vec<String>> {
+    worklist_agents(out)
+        .into_iter()
+        .map(|(agent, refs)| {
+            let scoped: Vec<String> = refs
+                .into_iter()
+                .filter(|r| r.starts_with("principle@") || r.starts_with("assumption@"))
+                .collect();
+            (agent, scoped)
+        })
+        .filter(|(_, refs)| !refs.is_empty())
+        .collect()
+}
+
+/// The claim: under the default bound one foundations agent grades both scoped kinds, each file
+/// under its own heading with its own prose once, its load the sum of the two files' loads; under
+/// a bound each file fits alone but not both, the files go to two agents, each with its own
+/// heading and prose alone and its load its file's; under a bound neither fits, each file gets a
+/// notice. In every run each selected identity is graded on exactly one line, the set the fixture
+/// expects, and no cluster or goal agent grades one. Plausible wrong implementations this
+/// catches: assumptions packed in a family of their own, a file's heading or prose given to the
+/// agent of the other file, the two `shared-slug` identities merged, and a load counting a file
+/// twice or not at all.
+#[test]
+fn worklist_packs_principles_and_assumptions_into_one_family() {
+    let (sandbox, _) = worklist_project("worklist-mixed-packing");
+    sandbox.write("docs/principles.md", MIXED_PRINCIPLES);
+    sandbox.write("docs/assumptions.md", MIXED_ASSUMPTIONS);
+    sandbox.stage();
+    let run = |name: &str, bound: Option<usize>| -> (PathBuf, String) {
+        let dir = sandbox.outside(name);
+        let dir_text = dir.to_string_lossy().into_owned();
+        let bound_text = bound.map(|b| b.to_string());
+        let mut args = vec!["worklist", "--out", dir_text.as_str()];
+        if let Some(b) = &bound_text {
+            args.extend(["--bound", b.as_str()]);
+        }
+        let (stdout, stderr, code) = sandbox.run(&args);
+        assert_eq!(code, 0, "{name}: {stdout}{stderr}");
+        let mut graded: Vec<String> = scoped_agents(&dir).into_values().flatten().collect();
+        graded.sort();
+        assert_eq!(graded, MIXED_SCOPED, "{name}: {stdout}");
+        (dir, stdout)
+    };
+    let principles = "## Principles: core-mock :: docs/principles.md";
+    let assumptions = "## Assumptions: core-mock :: docs/assumptions.md";
+    let group_load = |stdout: &str, file: &str| -> usize {
+        worklist_lines(stdout)
+            .into_iter()
+            .flat_map(|(_, _, items)| items)
+            .find(|(n, _)| n == &format!("core-mock :: {file}"))
+            .unwrap_or_else(|| panic!("no item of {file}: {stdout}"))
+            .1
+    };
+
+    // A bound no file fits: each file alone, each with its notice, which gives the files' loads.
+    let (_, tiny) = run("mixed-tiny", Some(1));
+    let (lp, la) = (
+        group_load(&tiny, "docs/principles.md"),
+        group_load(&tiny, "docs/assumptions.md"),
+    );
+    for file in ["docs/principles.md", "docs/assumptions.md"] {
+        assert!(
+            tiny.lines()
+                .any(|l| l.starts_with("notice: ") && l.contains(&format!("core-mock :: {file}"))),
+            "no notice of {file}: {tiny}"
+        );
+    }
+
+    // The default bound: one agent grades all four, with both headings and both proses once.
+    let (whole, stdout) = run("mixed-whole", None);
+    let agents = scoped_agents(&whole);
+    assert_eq!(agents.len(), 1, "{agents:?}");
+    let (agent, _) = agents.into_iter().next().expect("one agent");
+    let entries = std::fs::read_to_string(whole.join(&agent).join("entries.md")).expect("entries");
+    for text in [
+        principles,
+        assumptions,
+        "The principles' own prose.",
+        "The assumptions' own prose.",
+    ] {
+        assert_eq!(entries.matches(text).count(), 1, "{text}: {entries}");
+    }
+    let report = std::fs::read_to_string(whole.join(&agent).join("report.md")).expect("report");
+    assert!(
+        report.contains(principles) && report.contains(assumptions),
+        "{report}"
+    );
+    let (_, load, _) = worklist_lines(&stdout)
+        .into_iter()
+        .find(|(a, _, _)| a == &agent)
+        .unwrap_or_else(|| panic!("no line of {agent}: {stdout}"));
+    assert_eq!(load, lp + la, "{stdout}");
+
+    // A bound each file fits alone and both together do not: two agents, one file each.
+    let bound = lp.max(la);
+    assert!(lp + la > bound);
+    let (split, stdout) = run("mixed-split", Some(bound));
+    let agents = scoped_agents(&split);
+    assert_eq!(agents.len(), 2, "{agents:?}: {stdout}");
+    for (agent, refs) in agents {
+        let entries =
+            std::fs::read_to_string(split.join(&agent).join("entries.md")).expect("entries");
+        let kind = refs[0].split('@').next().expect("a kind");
+        assert!(refs.iter().all(|r| r.starts_with(kind)), "{refs:?}");
+        let (own, other, prose, other_prose, file_load) = if kind == "principle" {
+            (
+                principles,
+                assumptions,
+                "The principles' own",
+                "The assumptions' own",
+                lp,
+            )
+        } else {
+            (
+                assumptions,
+                principles,
+                "The assumptions' own",
+                "The principles' own",
+                la,
+            )
+        };
+        assert!(
+            entries.contains(own) && entries.contains(prose),
+            "{agent}: {entries}"
+        );
+        assert!(
+            !entries.contains(other) && !entries.contains(other_prose),
+            "{agent}: {entries}"
+        );
+        let (_, load, _) = worklist_lines(&stdout)
+            .into_iter()
+            .find(|(a, _, _)| a == &agent)
+            .unwrap_or_else(|| panic!("no line of {agent}: {stdout}"));
+        assert_eq!(load, file_load, "{agent}: {stdout}");
+    }
+    assert!(
+        !stdout.lines().any(|l| l.starts_with("notice: ")
+            && l.contains("core-mock :: docs/")
+            && !l.contains("goals")),
+        "a file within the bound got a notice: {stdout}"
+    );
+}
+
+/// The claim: where both scoped homes are directories, the agent grading both kinds is given each
+/// home's `README.md`, its words charged once per home, even where the two hold the same text: with
+/// identical introductions the text is delivered twice and the agent's load equals that of a run
+/// whose introductions differ in one word. A plausible wrong implementation this targets, no
+/// mutation recorded yet: introductions deduplicated by their text, which delivers or charges one
+/// of two sources.
+#[test]
+fn worklist_gives_each_scoped_home_s_readme_once_by_its_source() {
+    let readme = "# Foundations\n\n- [Foundations](foundations.md)\n\n\
+                  A wug is the unit every foundation counts.\n";
+    let run = |tag: &str, assumptions_readme: &str| -> (String, usize) {
+        let (sandbox, out) = worklist_project(tag);
+        for home in ["docs/principles.md", "docs/assumptions.md"] {
+            std::fs::remove_file(sandbox.path(home)).expect("the file home removed");
+        }
+        sandbox.write("docs/principles/README.md", readme);
+        sandbox.write(
+            "docs/principles/foundations.md",
+            "# Foundations\n\n### A rule `##a-rule`\n\nRule.\n\n**Applies to:**\n\n- `*`\n",
+        );
+        sandbox.write("docs/assumptions/README.md", assumptions_readme);
+        sandbox.write(
+            "docs/assumptions/foundations.md",
+            "# Foundations\n\n### A premise `##a-premise`\n\nPremise.\n\n\
+             **Applies to:**\n\n- `*`\n",
+        );
+        sandbox.stage();
+        let out_text = out.to_string_lossy().into_owned();
+        let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+        assert_eq!(code, 0, "{tag}: {stdout}{stderr}");
+        let (entries, references) = worklist_entries_of(&out, "principle@a-rule");
+        assert!(
+            references.contains(&"assumption@a-premise".to_string()),
+            "{tag}: one agent grades both kinds: {references:?}"
+        );
+        let agent = worklist_agents(&out)
+            .into_iter()
+            .find(|(_, r)| r.iter().any(|r| r == "principle@a-rule"))
+            .expect("its agent")
+            .0;
+        let (_, load, _) = worklist_lines(&stdout)
+            .into_iter()
+            .find(|(a, _, _)| a == &agent)
+            .unwrap_or_else(|| panic!("no line of {agent}: {stdout}"));
+        (entries, load)
+    };
+    let (same, same_load) = run("worklist-scoped-homes-same", readme);
+    assert_eq!(
+        same.matches("A wug is the unit every foundation counts.")
+            .count(),
+        2,
+        "{same}"
+    );
+    let (distinct, distinct_load) = run(
+        "worklist-scoped-homes-distinct",
+        &readme.replace("wug", "zog"),
+    );
+    assert_eq!(
+        distinct.matches("A wug is the unit").count(),
+        1,
+        "{distinct}"
+    );
+    assert_eq!(
+        distinct.matches("A zog is the unit").count(),
+        1,
+        "{distinct}"
+    );
+    assert_eq!(same_load, distinct_load);
+}

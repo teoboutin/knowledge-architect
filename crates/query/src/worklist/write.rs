@@ -227,8 +227,8 @@ pub(super) fn assemble(
 /// subject answers the bound of a search that reaches it whole, whatever this one reached, and a
 /// subject the selection reaches through an issue or a `rejected` entry alone is reached by no head
 /// of it. A cluster above the bound in the selection is that subject in part, so its notice is the
-/// whole one's and it gets none of its own. The other groups, a remainder, a goals file and a
-/// principles file, are weighed as they are packed.
+/// whole one's and it gets none of its own. The other groups, a remainder and a goals, principles
+/// or assumptions file, are weighed as they are packed.
 pub(super) fn notices(whole: &Graph, graph: &Graph, above: &[usize], bound: usize) -> Vec<String> {
     let mut out = Vec::new();
     for (g, group) in whole.groups.iter().enumerate() {
@@ -281,6 +281,11 @@ pub(super) fn notice(group: &graph::Group, own: usize, bound: usize) -> Option<S
              split the principles home into subdocuments",
             group.name,
         ),
+        graph::GroupKind::Assumptions => format!(
+            "notice: the assumptions of \"{}\" hold {own} words, above the {bound}-word bound: \
+             split the assumptions home into subdocuments",
+            group.name,
+        ),
     })
 }
 
@@ -331,10 +336,10 @@ pub(super) fn entry_block(entry: &graph::Entry, changed: bool) -> String {
 
 /// Every file of the work list, by path under its directory.
 ///
-/// Each agent's `entries.md` holds, group by group, the entries it grades; a goals or a principles
-/// file's group opens with the file's prose above its first entry, and the first goals group of an
-/// agent opens, under its heading and before that prose, with the goals home's `README.md`, where the
-/// home is a directory. An agent's file then holds its
+/// Each agent's `entries.md` holds, group by group, the entries it grades; a goals, principles or
+/// assumptions file's group opens with the file's prose above its first entry, and the first group
+/// of each such register in an agent opens, under its heading and before that prose, with its
+/// home's `README.md`, labelled by the register, where the home is a directory. An agent's file then holds its
 /// context entries whole, under `## Context entries`, the title lines of the other entries its
 /// graded entries cite, under `## Cited titles`, and, for a cluster agent, the goals' title lines,
 /// under `## Goal titles`, each title line the entry's reference and its title: all are read only,
@@ -366,38 +371,39 @@ pub(super) fn render(
              the subjects the verdict is against, comma-separated, or `-`; after `action:`, one\n\
              action the verdict admits; after `owner-question:`, what only the owner can answer,\n\
              or nothing; after `quote:`, at least {QUOTE_WORDS} words copied verbatim from the entry's\n\
-             own text, or the whole of a shorter one; after `reason:`, one line. Under\n\
+             own text, or the whole of a shorter one; after `reason:`, one line. `conflicts` on a\n\
+             goal calls for goal-setting; on a design entry, a principle or an assumption, it calls\n\
+             for `check-reversal`, examining the choice or the premise and what relies on it. A\n\
+             case outside a principle's or an assumption's applicability is `unrelated`, not a\n\
+             conflict. Under\n\
              `{DECIDED}`, the decisions the owner could have made, and under\n\
              `{MET_OUTSIDE}`, what was met outside the task, each empty where\n\
              there is none.\n",
             named.join(", ")
         );
         let mut given: BTreeSet<usize> = BTreeSet::new();
-        let mut home_given = false;
+        // Each home by its source, the register the group's kind names, never by its text.
+        let mut homes_given: BTreeSet<graph::GroupKind> = BTreeSet::new();
         for &g in groups {
             let group = &graph.groups[g];
-            let heading = match group.kind {
-                graph::GroupKind::Goals => "Goals",
-                graph::GroupKind::Principles => "Principles",
-                _ => "Cluster",
-            };
+            let heading = group.kind.heading();
             entries.push_str(&format!("\n## {heading}: {}\n", group.name));
             report.push_str(&format!("\n## {heading}: {}\n\n", group.name));
             let home = group.home_prose.trim();
-            if !home.is_empty() && !home_given {
-                home_given = true;
+            let (plural, singular) = match group.kind {
+                graph::GroupKind::Principles => ("principles", "principle"),
+                graph::GroupKind::Assumptions => ("assumptions", "assumption"),
+                _ => ("goals", "goal"),
+            };
+            if !home.is_empty() && homes_given.insert(group.kind) {
                 entries.push_str(&format!(
-                    "\nThe goals home's README.md, which every goals file shares:\n\n{}",
+                    "\nThe {plural} home's README.md, which every {plural} file shares:\n\n{}",
                     fenced("markdown", home)
                 ));
             }
             let prose = group.prose.trim();
             if !prose.is_empty() {
-                let file = if group.kind == graph::GroupKind::Principles {
-                    "The principles file above its first principle"
-                } else {
-                    "The goals file above its first goal"
-                };
+                let file = format!("The {plural} file above its first {singular}");
                 entries.push_str(&format!("\n{file}:\n\n{}", fenced("markdown", prose)));
             }
             for &i in &group.entries {
@@ -455,7 +461,7 @@ pub(super) fn render(
         if !cited.is_empty() {
             entries.push_str(
                 "\n## Cited titles\n\nCited by an entry above, and given by its title alone: a \
-                 principle, or an entry no agent of this search grades. Read only, and named in no \
+                 principle, an assumption, or an entry no agent of this search grades. Read only, and named in no \
                  line of the report.\n\n",
             );
             for &i in &cited {

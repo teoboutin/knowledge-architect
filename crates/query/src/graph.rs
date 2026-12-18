@@ -10,17 +10,18 @@
 //! project declares: a unit holds the entries a piece of work reads together, a level-two subject
 //! of a design home, or a group of a file register. A cluster adds to its unit the `rejected`
 //! entries of its search unit that the unit's entries cite, and the issues and tripwires of its
-//! search unit that cite them. What no cluster holds, its goals and its principles apart, is the
-//! search unit's remainder, one group. The goals are grouped apart, one group per goals file of a
+//! search unit that cite them. What no cluster holds, its goals, principles and assumptions apart,
+//! is the search unit's remainder, one group. The goals are grouped apart, one group per goals file of a
 //! search unit, with the file's prose above its first goal and, where the goals home is a
 //! directory, the home's `README.md`, given once per agent, and read by goal agents; the
-//! principles likewise, one group per principles file, read by principle agents.
+//! principles and the assumptions likewise, one group per file, each kind under its own heading
+//! and with its own home's introduction, both packed into one family of foundations agents.
 //!
 //! A cluster agent is given, beside the entries it grades, what it reads and does not grade: the
 //! **context entries**, every head, entry of a declared register or `rejected` entry an entry it
 //! grades cites, that it does not grade itself and that another agent grades or the selection
 //! gives whole, per `design@query@context-entries-given-whole`; the **title lines** of the other
-//! entries its graded entries cite, a principle or an entry no agent grades; and the title lines
+//! entries its graded entries cite, a principle, an assumption or an entry no agent grades; and the title lines
 //! of the goals, which the project's root alone carries.
 //!
 //! The groups are then packed into agents under a bound in words, by search unit, as [`plan`]
@@ -32,21 +33,22 @@ use std::path::Path;
 use std::sync::Arc;
 
 use crate::model::declared::{
-    Registers, Shape, GOAL_REGISTER, ISSUE_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER,
-    TRIPWIRE_REGISTER,
+    Registers, Shape, ASSUMPTION_REGISTER, GOAL_REGISTER, ISSUE_REGISTER, PRINCIPLE_REGISTER,
+    REJECTED_REGISTER, TRIPWIRE_REGISTER,
 };
 use crate::model::document::Observation;
 use crate::model::table::{self, EntryKey, Record};
-use crate::model::table::{Anchors, Entities, Kind};
+use crate::model::table::{Anchors, Applicability, Entities, Kind, ScopeProblem};
 use crate::model::{slashed, Document, Model};
 
 /// What an entry is in a search: a member of a unit, one of the three kinds a cluster gathers
-/// around its unit, or a goal or a principle, which a cluster never holds.
+/// around its unit, or a goal, a principle or an assumption, which a cluster never holds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Role {
     Unit,
     Goal,
     Principle,
+    Assumption,
     Rejected,
     Issue,
     Tripwire,
@@ -59,6 +61,7 @@ impl Role {
             Role::Unit => "unit",
             Role::Goal => "goal",
             Role::Principle => "principle",
+            Role::Assumption => "assumption",
             Role::Rejected => "rejected",
             Role::Issue => "issue",
             Role::Tripwire => "tripwire",
@@ -69,6 +72,7 @@ impl Role {
         match kind.name() {
             GOAL_REGISTER => Role::Goal,
             PRINCIPLE_REGISTER => Role::Principle,
+            ASSUMPTION_REGISTER => Role::Assumption,
             REJECTED_REGISTER => Role::Rejected,
             ISSUE_REGISTER => Role::Issue,
             TRIPWIRE_REGISTER => Role::Tripwire,
@@ -78,7 +82,7 @@ impl Role {
 
     /// Whether an entry of this role is given whole as a context entry where an entry an agent
     /// grades cites it and another agent grades it: a head, an entry of a declared register, or a
-    /// `rejected` entry. A principle is given by its title line, as a goal is.
+    /// `rejected` entry. A principle or an assumption is given by its title line, as a goal is.
     fn is_context(self) -> bool {
         matches!(self, Role::Unit | Role::Rejected)
     }
@@ -97,9 +101,22 @@ pub(crate) struct Entry {
     pub words: usize,
     /// The search unit the entry belongs to, by its anchor's name.
     pub unit: String,
-    /// A principle's `**Applies to:**` list, each item's text inside its backticks, `*` for every
-    /// Component, as the model's parse reads it; empty for every other entry.
-    pub constrains: Vec<String>,
+    /// A principle's or an assumption's typed applicability, as the model reads it, with every
+    /// problem that made it uncertain; `None` for every other entry.
+    pub applicability: Option<Result<Applicability, Vec<ScopeProblem>>>,
+}
+
+impl Role {
+    /// Whether the role is one of the two scoped foundational kinds, graded whole by a
+    /// foundations agent where its applicability selects it, and never reached by a hop.
+    pub(crate) fn is_scoped(self) -> bool {
+        matches!(self, Role::Principle | Role::Assumption)
+    }
+
+    /// Whether a hop never reaches or leaves an entry of the role: a goal or a scoped kind.
+    pub(crate) fn is_foundational(self) -> bool {
+        self == Role::Goal || self.is_scoped()
+    }
 }
 
 /// The same borrowed key for a definition and a reference. A record supplies its
@@ -142,8 +159,8 @@ impl Entry {
     }
 }
 
-/// What a group is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a group is. Ordered so a set of homes can be keyed by the kind that names their source.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum GroupKind {
     /// A unit with what it gathers.
     Cluster,
@@ -154,6 +171,29 @@ pub(crate) enum GroupKind {
     /// The principles of one principles file, the root's, graded whole by a principle agent and
     /// packed as the goals are.
     Principles,
+    /// The assumptions of one assumptions file, the root's, packed in the principles' family, so
+    /// one reader may grade both scoped kinds under the bound.
+    Assumptions,
+}
+
+impl GroupKind {
+    /// The heading a reader is given for a group of the kind.
+    pub(crate) fn heading(self) -> &'static str {
+        match self {
+            GroupKind::Cluster | GroupKind::Remainder => "Cluster",
+            GroupKind::Goals => "Goals",
+            GroupKind::Principles => "Principles",
+            GroupKind::Assumptions => "Assumptions",
+        }
+    }
+
+    /// Whether the group is a file of a root foundational register, graded whole.
+    pub(crate) fn is_foundational(self) -> bool {
+        matches!(
+            self,
+            GroupKind::Goals | GroupKind::Principles | GroupKind::Assumptions
+        )
+    }
 }
 
 /// A cluster, the remainder of a search unit, or a file of its goals or of its principles.
@@ -179,9 +219,11 @@ pub(crate) struct Group {
     /// For a goals or a principles file, its text above its first entry; empty for the other
     /// kinds.
     pub prose: String,
-    /// For a goals file in a goals home of the directory shape, the text of the home's
-    /// `README.md`, which holds what the goals share and no goal; empty otherwise. Every goals
-    /// group holds the same text, which an agent reads, and its load counts, once.
+    /// For a file of a goals, principles or assumptions home of the directory shape, the text of
+    /// the home's `README.md`, which holds what the entries share and no entry; empty otherwise.
+    /// The home is the root's one home of the group's register, so the group's kind names its
+    /// source: an agent reads, and its load counts, each home once, even where two homes hold the
+    /// same text.
     pub home_prose: String,
 }
 
@@ -246,7 +288,7 @@ impl Graph {
             .cited_outside(&graded)
             .filter(|&c| match self.entries[c].role {
                 Role::Goal => false,
-                Role::Principle => true,
+                Role::Principle | Role::Assumption => true,
                 _ => !self.held.contains(&c) && !self.given_whole.contains(&c),
             })
             .collect();
@@ -273,7 +315,7 @@ impl Graph {
         let mut out = Vec::new();
         for &g in groups {
             let group = &self.groups[g];
-            if matches!(group.kind, GroupKind::Goals | GroupKind::Principles) {
+            if group.kind.is_foundational() {
                 continue;
             }
             for &goal in self.titles.get(&group.unit).into_iter().flatten() {
@@ -311,11 +353,16 @@ impl Graph {
             .iter()
             .map(|&g| self.groups[g].prose.split_whitespace().count())
             .sum();
-        let homes: BTreeSet<&str> = distinct
+        // By source, the home of the group's register, never by text: two homes holding the same
+        // text are both delivered, so both are charged.
+        let homes: BTreeSet<(GroupKind, &str)> = distinct
             .iter()
-            .map(|&g| self.groups[g].home_prose.as_str())
+            .map(|&g| (self.groups[g].kind, self.groups[g].home_prose.as_str()))
             .collect();
-        let home_prose: usize = homes.iter().map(|t| t.split_whitespace().count()).sum();
+        let home_prose: usize = homes
+            .iter()
+            .map(|(_, t)| t.split_whitespace().count())
+            .sum();
         graded + context + titles + prose + home_prose
     }
 
@@ -356,17 +403,11 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
             let words = given.split_whitespace().count();
             let unit = search_unit(anchors, &record.anchor);
             let role = Role::of(kind);
-            // The model's parse of the list, so the selection reads the Components the check of
-            // the list judges; a malformed item is that check's finding, and names nothing here.
-            let constrains = if role == Role::Principle {
-                table::labelled_lists(model, &record.site, table::APPLIES_TO_LABEL)
-                    .iter()
-                    .flat_map(|list| list.items.iter())
-                    .filter_map(|item| item.backticked().map(str::to_string))
-                    .collect()
-            } else {
-                Vec::new()
-            };
+            // The model's typed reading, so the selection reads the Components the check of the
+            // declaration judges, and keeps its problems to include the entry conservatively.
+            let applicability = role
+                .is_scoped()
+                .then(|| Applicability::read(model, anchors, &record.site));
             entries.push(Entry {
                 kind: kind.clone(),
                 role,
@@ -374,7 +415,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
                 given,
                 words,
                 unit,
-                constrains,
+                applicability,
             });
         }
     }
@@ -462,7 +503,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
     let mut remainder: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     let mut files: BTreeMap<(Role, String, String), Vec<usize>> = BTreeMap::new();
     for (i, entry) in entries.iter().enumerate() {
-        if matches!(entry.role, Role::Goal | Role::Principle) {
+        if entry.role.is_foundational() {
             files
                 .entry((
                     entry.role,
@@ -478,21 +519,23 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
     for (unit, members) in remainder {
         groups.push(remainder_group(unit, members, &entries));
     }
-    // The goals home's `README.md` where the home is a directory: what the goals share, such as
-    // the definitions of their terms, which no goals file's text above its first goal holds, per
-    // `design@query@goal-context-once`.
-    let goals_readme: String = anchors
-        .instances()
-        .into_iter()
-        .find(|(anchor, register, _)| {
-            anchor.name == anchors.root_name() && register.name == Role::Goal.word()
-        })
-        .and_then(|(_, _, home)| {
-            by_path
-                .get(home.readme.as_path())
-                .map(|d| d.text.trim().to_string())
-        })
-        .unwrap_or_default();
+    // Each root foundational home's `README.md` where the home is a directory: what its entries
+    // share, such as the definitions of their terms, which no file's text above its first entry
+    // holds, per `design@query@goal-context-once`.
+    let home_readme = |role: Role| -> String {
+        anchors
+            .instances()
+            .into_iter()
+            .find(|(anchor, register, _)| {
+                anchor.name == anchors.root_name() && register.name == role.word()
+            })
+            .and_then(|(_, _, home)| {
+                by_path
+                    .get(home.readme.as_path())
+                    .map(|d| d.text.trim().to_string())
+            })
+            .unwrap_or_default()
+    };
     let mut titles: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     for ((role, unit, file), mut members) in files {
         members.sort_by_key(|&i| entries[i].record.site.line);
@@ -505,18 +548,14 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
             name: format!("{unit} :: {file}"),
             key: (unit.clone(), file, String::new()),
             unit,
-            kind: if role == Role::Goal {
-                GroupKind::Goals
-            } else {
-                GroupKind::Principles
+            kind: match role {
+                Role::Goal => GroupKind::Goals,
+                Role::Assumption => GroupKind::Assumptions,
+                _ => GroupKind::Principles,
             },
             entries: members,
             prose,
-            home_prose: if role == Role::Goal {
-                goals_readme.clone()
-            } else {
-                String::new()
-            },
+            home_prose: home_readme(role),
         });
     }
     // The goals are the root's alone, per `design@query@goal-context-once`, so every search unit
@@ -689,7 +728,7 @@ pub(crate) struct Agent {
 /// Which agent reads which groups.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Plan {
-    /// The cluster agents, then the goal agents, then the principle agents, numbered from 1 in
+    /// The cluster agents, then the goal agents, then the foundations agents, numbered from 1 in
     /// this order.
     pub agents: Vec<Agent>,
     /// The groups of a split search unit whose load is above the bound, each on an agent alone.
@@ -697,8 +736,8 @@ pub(crate) struct Plan {
 }
 
 /// Packs the groups into agents under `bound`, the bound left once the work's words are counted,
-/// clusters and remainders into cluster agents, goals files into goal agents and principles files
-/// into principle agents, by search unit.
+/// clusters and remainders into cluster agents, goals files into goal agents and principles and
+/// assumptions files together into foundations agents, by search unit.
 ///
 /// A search unit's load is [`Graph::load`] of all its groups of one family. A search unit whose
 /// load exceeds half the bound gets agents of its own: one where its load fits the bound, else its
@@ -712,11 +751,11 @@ pub(crate) fn plan(graph: &mut Graph, bound: usize) -> Plan {
     let mut agents: Vec<Agent> = Vec::new();
     let mut above: Vec<usize> = Vec::new();
     // The three families of agents, each packed apart: the cluster agents, then the goal agents,
-    // then the principle agents.
+    // then the foundations agents, which read principles and assumptions together.
     let families: [fn(GroupKind) -> bool; 3] = [
         |k| matches!(k, GroupKind::Cluster | GroupKind::Remainder),
         |k| k == GroupKind::Goals,
-        |k| k == GroupKind::Principles,
+        |k| matches!(k, GroupKind::Principles | GroupKind::Assumptions),
     ];
     for family in families {
         let mut by_unit: BTreeMap<String, Vec<usize>> = BTreeMap::new();

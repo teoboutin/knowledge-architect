@@ -5,18 +5,21 @@
 //! - **V1**: the seeds, every entry that cites a seed and every entry a seed cites, one hop in
 //!   both directions over every citation, since reliance sometimes runs against the citation. A
 //!   `**Relies on:**` list narrows nothing: every item it holds is cited in the body, so following
-//!   the lists alone could only drop an edge. A goal seed and a principle seed are not expanded,
-//!   and no goal or principle is selected through a hop: goals are graded whole by the goal agents
-//!   whatever the selection, and principles by the principle agents where in scope.
+//!   the lists alone could only drop an edge. A goal, principle or assumption seed is not
+//!   expanded, and none of them is selected through a hop or a reliance declaration: goals are
+//!   graded whole by the goal agents whatever the selection, and principles and assumptions by
+//!   the foundations agents where their applicability selects them.
 //! - **The attached standing entries**: the `rejected` entries a unit entry of V1 cites, and the
 //!   issues and tripwires that cite one, whatever their search unit.
 //! - **The pull-ins**, each selected alone: no hop from it, and no entry attached through it.
 //! - **A declared register's `search-whole-for` rule**: every entry of the register where the work
 //!   touches a Component the rule names, each selected alone, as a pull-in is, since a hop from
 //!   every entry of a register would grow the selection with the register's size.
-//! - **Every goal**, and **every principle in scope**: one whose `**Constrains:**` list names `*`
-//!   or a Component the work touches, a principle seed, and a principle pull-in, which is read
-//!   whole as every pull-in is, and only a principle agent reads a principle whole.
+//! - **Every goal**, and **every principle and assumption in scope**: one whose applicability is
+//!   universal or names a Component the work touches, a seed, and a pull-in, which is read whole
+//!   as every pull-in is, and only a foundations agent reads one whole. One whose applicability
+//!   the model cannot read is selected conservatively, and [`uncertain_notices`] names it, its
+//!   site and each problem, so that no malformed declaration silently drops it.
 //!
 //! The restriction keeps the grouping: each cluster keeps its selected entries, and a selected
 //! entry whose cluster keeps no unit entry goes to its search unit's remainder. A head that no
@@ -51,6 +54,10 @@ pub(crate) struct Asked<'a> {
 pub(crate) enum ScopeReason {
     Goal,
     Principle,
+    Assumption,
+    /// A principle or an assumption whose applicability could not be read, selected
+    /// conservatively whatever the touched Components.
+    Uncertain,
     WholeRegister,
 }
 
@@ -143,11 +150,11 @@ fn near(map: &BTreeMap<usize, BTreeSet<usize>>, i: usize) -> impl Iterator<Item 
 fn reach(graph: &Graph, seed: usize) -> (BTreeSet<usize>, BTreeSet<usize>) {
     let role = |i: usize| graph.entries[i].role;
     let mut v1: BTreeSet<usize> = [seed].into();
-    if !matches!(role(seed), Role::Goal | Role::Principle) {
+    if !role(seed).is_foundational() {
         v1.extend(
             near(&graph.cites, seed)
                 .chain(near(&graph.cited_by, seed))
-                .filter(|&n| !matches!(role(n), Role::Goal | Role::Principle)),
+                .filter(|&n| !role(n).is_foundational()),
         );
     }
     let mut attached: BTreeSet<usize> = BTreeSet::new();
@@ -162,11 +169,17 @@ fn reach(graph: &Graph, seed: usize) -> (BTreeSet<usize>, BTreeSet<usize>) {
 
 fn scope_reason(entry: &crate::graph::Entry, asked: &Asked) -> Option<ScopeReason> {
     let applies = |component: &String| asked.touched.contains(component);
+    let scoped = |reason: ScopeReason| match &entry.applicability {
+        Some(Ok(scope)) => (scope.is_universal()
+            || asked.touched.iter().any(|c| scope.includes(c)))
+        .then_some(reason),
+        Some(Err(_)) => Some(ScopeReason::Uncertain),
+        None => None,
+    };
     match entry.role {
         Role::Goal => Some(ScopeReason::Goal),
-        Role::Principle if entry.constrains.iter().any(|c| c == "*" || applies(c)) => {
-            Some(ScopeReason::Principle)
-        }
+        Role::Principle => scoped(ScopeReason::Principle),
+        Role::Assumption => scoped(ScopeReason::Assumption),
         _ if asked
             .whole_for
             .get(entry.kind.name())
@@ -212,11 +225,54 @@ pub(crate) fn select(graph: &Graph, asked: &Asked) -> Selection {
     }
 }
 
+/// One line per principle or assumption of `graph` whose applicability the model cannot read,
+/// in record order: the entry, its site and each problem, and that it was selected
+/// conservatively. Each line opens with [`UNCERTAIN_PREFIX`], so a caller can recognize and
+/// deliver it apart from the other summary lines.
+pub(crate) fn uncertain_notices(graph: &Graph) -> Vec<String> {
+    graph
+        .entries
+        .iter()
+        .filter_map(|entry| {
+            let Some(Err(problems)) = &entry.applicability else {
+                return None;
+            };
+            let found: Vec<String> = problems
+                .iter()
+                .map(|p| format!("line {}: {}", p.line, problem(&p.reason)))
+                .collect();
+            Some(format!(
+                "{UNCERTAIN_PREFIX} {} at {}: {}; selected conservatively",
+                entry.reference(),
+                entry.record.site,
+                found.join("; ")
+            ))
+        })
+        .collect()
+}
+
+/// Prefix of each applicability warning in a prepared search summary.
+pub const UNCERTAIN_PREFIX: &str = "uncertain applicability:";
+
+/// What a reader is told of one problem of an applicability declaration.
+fn problem(reason: &crate::model::table::ScopeReason) -> String {
+    use crate::model::table::ScopeReason as Why;
+    match reason {
+        Why::Missing => "no applicability declaration".to_string(),
+        Why::NearLabel => "a label misspelling the applicability label".to_string(),
+        Why::RetiredLabel => "a declaration under the retired label".to_string(),
+        Why::Repeated(first) => format!("a second declaration, the first at line {first}"),
+        Why::Empty => "a declaration listing nothing".to_string(),
+        Why::WildcardWithOthers => "`*` beside other items".to_string(),
+        Why::InvalidComponent(text) => format!("{text} names no Component"),
+    }
+}
+
 /// `graph` with its groups restricted to the entries `selection` grades.
 ///
 /// A cluster keeps its selected entries where one of them is a unit entry; where none is, its
 /// selected entries go to the remainder of its search unit, but those a kept cluster holds. A
-/// remainder, a goals file and a principles file keep their selected entries. A group left with
+/// remainder and a goals, principles or assumptions file keep their selected entries. A group left with
 /// no entry is dropped. The entries, the citations and the goals' title lines are the whole
 /// record's, so an index names the same entry in both graphs.
 pub(crate) fn restrict(graph: &Graph, selection: &Selection) -> Graph {
@@ -243,11 +299,14 @@ pub(crate) fn restrict(graph: &Graph, selection: &Selection) -> Graph {
             GroupKind::Cluster | GroupKind::Remainder => {
                 moved.entry(group.unit.clone()).or_default().extend(entries)
             }
-            GroupKind::Goals | GroupKind::Principles if !entries.is_empty() => files.push(Group {
-                entries,
-                ..group.clone()
-            }),
-            GroupKind::Goals | GroupKind::Principles => {}
+            GroupKind::Goals | GroupKind::Principles | GroupKind::Assumptions => {
+                if !entries.is_empty() {
+                    files.push(Group {
+                        entries,
+                        ..group.clone()
+                    })
+                }
+            }
         }
     }
     let in_clusters: BTreeSet<usize> = groups

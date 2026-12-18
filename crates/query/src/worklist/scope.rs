@@ -83,8 +83,9 @@ impl Scope {
     /// `graph`, the whole record, in entries and in the words a searcher is given of them, an issue
     /// counted up to its supplement with the line that stands for the rest, so that a seed list
     /// that inflates it is seen at once, per
-    /// `design@query@seeded-selection`; the Components the work touches; and the seeds a design
-    /// audit's plan document gave.
+    /// `design@query@seeded-selection`; the Components the work touches; the seeds a design
+    /// audit's plan document gave; and each principle or assumption selected because its
+    /// applicability could not be read, as `selection::uncertain_notices` names it.
     pub(super) fn summary(&self, graph: &Graph) -> Vec<String> {
         let words = |set: &mut dyn Iterator<Item = usize>| -> usize {
             set.map(|i| graph.entries[i].words).sum()
@@ -116,6 +117,7 @@ impl Scope {
                 format!("{citation}: no section \"{DECIDED_SECTION}\", so no seed from it")
             });
         }
+        lines.extend(selection::uncertain_notices(graph));
         lines
     }
 }

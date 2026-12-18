@@ -942,3 +942,146 @@ fn worklist_left_out_lists_what_the_selection_did_not_hold_and_no_pull_in() {
         )
     );
 }
+
+/// The claim: a report grading a principle and an assumption sharing the slug `shared-slug`
+/// round-trips through `--check` of its agent and `--verify` of the whole list; each of an omitted,
+/// a duplicated, a wrong-role and a wrong-action line on the assumption fails both, naming the
+/// assumption and not the principle; and a conflict routes by role: on the assumption to
+/// `check-reversal`, on a goal to `goal-setting`, each refusing the other's action. The graded
+/// identities are compared first with the set the fixture expects, so a pass over an incomplete
+/// selection is not taken for one. Plausible wrong implementations this targets, no mutation
+/// recorded yet: the two `shared-slug` identities read as one, so a line on one satisfies the
+/// other; an assumption given a goal's actions or a tripwire's verdicts; and a goal conflict routed
+/// as a premise's.
+#[test]
+fn worklist_verify_judges_assumption_lines_by_their_own_role_and_route() {
+    let (sandbox, out) = worklist_project("worklist-verify-assumption");
+    sandbox.write(
+        "docs/principles.md",
+        "# Principles — core-mock\n\nProse.\n\n\
+         ### A shared rule `##shared-slug`\n\nRule one two three.\n\n**Applies to:**\n\n- `*`\n",
+    );
+    sandbox.write(
+        "docs/assumptions.md",
+        "# Assumptions — core-mock\n\nProse.\n\n\
+         ### A shared premise `##shared-slug`\n\nPremise one two three.\n\n\
+         **Applies to:**\n\n- `*`\n",
+    );
+    sandbox.stage();
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let scoped: Vec<(String, Vec<String>)> = worklist_marks(&out)
+        .into_iter()
+        .filter(|(r, _)| !r.starts_with("goal@"))
+        .collect();
+    assert_eq!(
+        scoped.iter().map(|(r, _)| r.as_str()).collect::<Vec<_>>(),
+        ["assumption@shared-slug", "principle@shared-slug"]
+    );
+    let list = std::fs::read_to_string(out.join("agents.txt")).expect("agents.txt");
+    assert!(
+        list.lines()
+            .any(|l| l.ends_with(" assumption assumption@shared-slug")),
+        "{list}"
+    );
+    fill_unrelated(&out);
+    let target = "assumption@shared-slug";
+    let (path, text) = report_with(&out, target);
+    let agent_text = path
+        .parent()
+        .expect("its agent")
+        .to_string_lossy()
+        .into_owned();
+    let judge = |args: &[&str]| -> (String, i32) {
+        let (stdout, stderr, code) = sandbox.run(args);
+        (format!("{stdout}{stderr}"), code)
+    };
+    for args in [
+        ["worklist", "--check", agent_text.as_str()],
+        ["worklist", "--verify", out_text.as_str()],
+    ] {
+        let (said, code) = judge(&args);
+        assert_eq!(code, 0, "{args:?}: {said}");
+    }
+
+    let line = report_line(&text, target);
+    let quote = worklist_quotes(&out)[target].clone();
+    // A conflict names what it is against, the whole work where no subject is given.
+    let with = |verdict: &str, action: &str| {
+        let against = if verdict == "conflicts" {
+            "whole-work"
+        } else {
+            "-"
+        };
+        text.replace(
+            &line,
+            &format!(
+                "- {target} | verdict: {verdict} | against: {against} | action: {action} | \
+                 owner-question: | quote: {quote} | reason: r"
+            ),
+        )
+    };
+    let cases: Vec<(String, &str)> = vec![
+        (text.replace(&format!("{line}\n"), ""), "has no verdict"),
+        (
+            text.replace(&line, &format!("{line}\n{line}")),
+            "is given 2 verdicts",
+        ),
+        (
+            with("fires", "rule-before-work"),
+            "`fires` is no verdict for the role `assumption`",
+        ),
+        (
+            with("conflicts", "goal-setting"),
+            "`goal-setting` is no action for the verdict `conflicts`",
+        ),
+    ];
+    for (edited, expected) in cases {
+        std::fs::write(&path, &edited).expect("an edited report");
+        for args in [
+            ["worklist", "--check", agent_text.as_str()],
+            ["worklist", "--verify", out_text.as_str()],
+        ] {
+            let (said, code) = judge(&args);
+            assert_eq!(code, 1, "{expected}: {args:?}: {said}");
+            assert!(
+                said.lines()
+                    .any(|l| l.contains(expected) && l.contains(target)),
+                "{expected} does not name {target}: {said}"
+            );
+            assert!(
+                !said.contains("principle@shared-slug"),
+                "the principle is blamed: {said}"
+            );
+        }
+    }
+    std::fs::write(&path, with("conflicts", "check-reversal")).expect("a premise conflict");
+    let (said, code) = judge(&["worklist", "--verify", &out_text]);
+    assert_eq!(code, 0, "{said}");
+
+    // The goal's line: a conflict there goes to goal-setting and refuses the reversal check.
+    let goal = "goal@top-goal";
+    let (goal_path, goal_text) = report_with(&out, goal);
+    let goal_line = report_line(&goal_text, goal);
+    let goal_quote = worklist_quotes(&out)[goal].clone();
+    let goal_with = |action: &str| {
+        goal_text.replace(
+            &goal_line,
+            &format!(
+                "- {goal} | verdict: conflicts | against: whole-work | action: {action} | \
+                 owner-question: | quote: {goal_quote} | reason: r"
+            ),
+        )
+    };
+    std::fs::write(&goal_path, goal_with("check-reversal")).expect("a misrouted goal");
+    let (said, code) = judge(&["worklist", "--verify", &out_text]);
+    assert_eq!(code, 1, "{said}");
+    assert!(
+        said.contains("`check-reversal` is no action for the verdict `conflicts`"),
+        "{said}"
+    );
+    std::fs::write(&goal_path, goal_with("goal-setting")).expect("a goal conflict");
+    let (said, code) = judge(&["worklist", "--verify", &out_text]);
+    assert_eq!(code, 0, "{said}");
+}

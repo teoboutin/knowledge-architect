@@ -8,8 +8,8 @@
 //! - **The seeds**, numbered, each with its title.
 //! - **The entries the search reads**, each with its title and, in brackets, the numbers of the
 //!   seeds that select it, and `in scope` where the search reads it whatever the seeds: a goal, a
-//!   principle whose list names `*` or a Component the work touches, or an entry of a register read
-//!   whole for a touched Component. An entry whose brackets hold one number alone is what the
+//!   principle or an assumption whose applicability is universal, names a Component the work
+//!   touches or cannot be read, or an entry of a register read whole for a touched Component. An entry whose brackets hold one number alone is what the
 //!   search loses with that seed. A title, not a slug alone, because the reviewer names which of
 //!   them still bear on the work once the seed is dropped.
 //! - **The entries it does not read**, each with its title and what a title does not show: an
@@ -123,8 +123,9 @@ pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
     out.push_str(
         "In the first two lists below, the brackets after a title hold the numbers of the seeds \
          that select the entry, other than itself, and `in scope` where the search reads it \
-         whatever the seeds: a goal, a principle whose list names `*` or a Component the work \
-         touches, or an entry of a register read whole for a touched Component. An entry of the \
+         whatever the seeds: a goal, a principle or an assumption whose applicability is universal, \
+         names a Component the work touches or cannot be read, or an entry of a register read \
+         whole for a touched Component. An entry of the \
          second list whose brackets hold one number alone leaves the search with that seed.\n\n",
     );
     if !numbers.is_empty() {
@@ -159,7 +160,7 @@ pub(super) fn listing(graph: &Graph, scope: &Scope) -> String {
 
 /// Append to `out` the section `heading`: the entries `held` admits, but the goals, by search unit,
 /// each as `written` gives it; a head or an entry of a declared register first, then the
-/// principles, the `rejected` entries, the issues and the tripwires, each role in the graph's
+/// principles, the assumptions, the `rejected` entries, the issues and the tripwires, each role in the graph's
 /// order. Nothing is appended where it holds no entry.
 fn section(
     out: &mut String,
