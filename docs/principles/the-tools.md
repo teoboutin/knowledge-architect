@@ -145,7 +145,10 @@ keeps what stands and reports it. Treat each byte as the project's except for th
 the files on the generated list under `principle@safe-fix-definition`, what the run
 itself wrote; and the bytes an earlier run of a tool left in a directory the tool keeps for its own
 reuse across runs, apart from the project's working copy, which the tool's next run resets,
-outside the copy of the project the tool put there.
+outside the copy of the project the tool put there. Where the tool's contract has a holder release
+such a directory, the third kind also covers what the holder changed within the released copy
+itself, its edits and commits included, once the tool has verified that the directory is its own
+disposable one and that no one holds it.
 
 What the rule admits today:
 
@@ -161,9 +164,12 @@ What the rule admits today:
 - the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
   `design@mutate@restore-by-comparison`;
 - a detached slot in `worktree-pool` is such a directory wherever it is registered, per
-  `design@worktree-pool@pool-location`. `take` deletes in a slot only bytes of the third kind.
-  `prune` removes only a free slot, its copy of the project and bytes of the third kind.
-  Both skip a slot that may hold what the project records nowhere else, per `design@worktree-pool@take-resets-slot`,
+  `design@worktree-pool@pool-location`, and its release relinquishes the whole copy, per
+  `design@worktree-pool@release-relinquishes-the-slot`. `take` discards in a released slot only
+  bytes of the third kind, keeping the assigned target directory as a cache. `prune` removes only
+  a free slot and bytes of the third kind. Both skip a slot whose ownership, identity or lease
+  they cannot verify, and neither reaches a ref, a feature worktree or a scratch directory, per
+  `design@worktree-pool@take-resets-slot`,
   `design@worktree-pool@take-deletes-unignored-untracked-files`,
   `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
   and `design@worktree-pool@slot-pruning`;
@@ -186,11 +192,15 @@ nothing.
 
 The third kind holds because such a directory holds no work of the project: what the tool put
 there is a copy of the project that a commit or the working copy holds, and what an earlier run
-left beside that copy is that run's own output, since the project's work is done in its working
-copy. The cost of the third kind: the rule gains an exception, and a file written into such a
-directory by mistake is lost at the tool's next run. A tool that keeps such a directory states, in
-a head of its own, what keeps the project's work out of it, its rival and its cost, as
-`design@worktree-pool@take-deletes-unignored-untracked-files` does for a slot.
+left in that copy is that run's own output, since the project's work is done in its working copy
+or on a branch. A release makes the boundary explicit: what its holder did not keep elsewhere
+before releasing is relinquished. The owner chose that boundary for the pool's slots, per
+`goal@the-owner-decides`. The cost of the third kind: the rule gains an exception, and a file
+written into such a directory by mistake, or an edit kept there past the release, is lost at the
+tool's next run. A tool that keeps such a directory states, in a head of its own, what keeps the
+project's work out of it, its rival and its cost, as
+`design@worktree-pool@release-relinquishes-the-slot` and
+`design@worktree-pool@take-deletes-unignored-untracked-files` do for a slot.
 
 A harness path or prefix cannot show who wrote the bytes it contains.
 If evidence is insufficient, keep them and ask for investigation. The main

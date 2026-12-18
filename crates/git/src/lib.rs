@@ -110,6 +110,7 @@ pub use snapshot::{
     unmerged, SnapshotEntry, Source,
 };
 pub use worktree::registry::{registered_worktrees, Registration, Worktrees};
+pub use worktree::slot::{clean_slot, remove_slot, reset_detached_slot, slot_admin};
 pub use worktree::{
     add_branch_worktree, add_detached_worktree, clean_untracked, common_dir, detach_at, git_path,
     lock_worktree, prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,

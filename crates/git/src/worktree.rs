@@ -21,6 +21,7 @@
 //! `issue@git@paths-are-decoded-outside-the-listings`.
 
 pub(crate) mod registry;
+pub(crate) mod slot;
 
 use crate::invocation::{as_path, git, Invocation};
 use crate::objects::ObjectId;
@@ -298,9 +299,8 @@ pub fn clean_untracked(worktree: &Path) -> io::Result<()> {
     // The pathspec `:/` is this function's own, and means the whole worktree only under git's
     // default pathspec magic: under `GIT_LITERAL_PATHSPECS` git reads it as a file named `:/`,
     // matches nothing, deletes nothing and exits 0, so a caller reads a slot as cleaned that was
-    // not. The four variables that change how git reads a pathspec are removed here, for this
-    // invocation alone: it is the one invocation of the library that deletes on a pathspec, and
-    // the one whose pathspec is magic. The others pass a caller's path, whose matching under
+    // not. The four variables that change how git reads a pathspec are removed here, for both
+    // this invocation and the disposable slot clean, which share that pathspec. The others pass a caller's path, whose matching under
     // these variables is a question of their own, which this invocation does not settle.
     for variable in PATHSPEC_VARIABLES {
         clean = clean.env_remove(variable);

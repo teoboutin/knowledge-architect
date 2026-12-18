@@ -258,7 +258,12 @@ edited, with uncommitted work in the tree or not, is
 `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 
 The rule binds a checkout that holds work, and a scratch worktree is outside it, per
-`design@knowledge-architect@scratch-worktree-outside-git-rules`.
+`design@knowledge-architect@scratch-worktree-outside-git-rules`. A slot of the pool holds no work
+by contract: its release relinquishes everything in it, edits and commits made on its detached HEAD
+included, per `design@worktree-pool@release-relinquishes-the-slot`, so the pool's reclamation of a
+released slot loses no content in this rule's sense. Only verified pool ownership and a release
+authorize that disposal; the age or the location of a checkout establishes neither. Work worth
+keeping moves to a branch, or into the report or the take's scratch, before the release.
 
 ### The branch's own history is edited only with a clean tree, unless the edit changes no tree and checks none out `##history-edited-only-with-a-clean-tree`
 
@@ -338,10 +343,16 @@ holds, the hazard `design@knowledge-architect@no-operation-loses-content` names,
 rule alone would refuse is several mutations reverted in one worktree, whose rival, one worktree per
 mutation, keeps the rule's letter at the cost of a full build per mutation.
 
-A slot is within that scope: its next `take` deletes the untracked files that no ignore rule covers,
-bytes that `principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project
-wrote. A feature worktree is outside that scope, and inside every Git rule: it carries a branch's
-durable work, per the feature worktree procedure. Why, against a `take` that skips such a slot, what reusing a slot after throwaway work gains,
+A slot is within that scope while leased, and its release relinquishes it whole: its next `take`
+discards tracked and staged edits, commits made on its detached HEAD, a mutation record, and every
+untracked or ignored file but its assigned target directory, bytes that
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, per
+`design@worktree-pool@release-relinquishes-the-slot`. An experiment may therefore edit, stage and
+commit on the slot's detached HEAD, where the host permits it. Two limits stay: durable work never
+goes in a slot, and an experiment writes no shared state of the clone, its refs, branches, stash,
+remotes or configuration, which the release does not reclaim and other checkouts read. A feature
+worktree is outside that scope, and inside every Git rule: it carries a branch's durable work, per
+the feature worktree procedure. Why reusing a released slot gains over skipping or recreating it,
 and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
 **Relies on:**

@@ -1,17 +1,9 @@
 //! `take`: one slot leased per agent named, at one commit, each reset to that commit, with a
 //! scratch directory per agent and a build job count.
 //!
-//! The order is fixed by what each step may lose. Every refusal that needs no slot comes before
-//! the first write: the arguments, `GIT_INDEX_FILE`, the commit, and whether `target/` is ignored
-//! in the worktree the take runs in. Then, for each agent, a slot is leased before anything is
-//! read or written in it, so two takes never reset one slot; a slot whose tracked files differ
-//! from its HEAD, that holds a mutation record, or that holds a commit no ref reaches past the
-//! commit its last take detached it at, is released and
-//! skipped, since its reset could lose work the project records nowhere else, as
-//! `path@worktree-pool@src/unrecorded.rs` judges it, a slot the take itself makes, which holds
-//! nothing of an earlier lease, excepted; the detach comes before the second ignore question, since the rules
-//! that count are those of the commit taken; and the clean comes last, so a refusal at the second
-//! question deletes nothing.
+//! Check the target ignore rule before allocation. Hold a Git lock while
+//! replacing a verified slot's disposable contents. Recheck after checkout
+//! hooks and refuse any uncertainty before delivery.
 //!
 //! Why: `design@worktree-pool@take-resets-slot`,
 //! `design@worktree-pool@take-deletes-unignored-untracked-files`,
@@ -29,10 +21,10 @@ use crate::output::{exit_on, try_write};
 use crate::pool::{Pool, SlotState, TakeRecord};
 use crate::target_rule::{require_target_ignored, target_refusal};
 use crate::time::{now, take_id_base};
-use crate::unrecorded::unrecorded_work;
+use crate::unrecorded::{verify_cache, verify_slot};
 use knowledge_architect_git::{
-    add_detached_worktree, clean_untracked, commit_of, detach_at, ignores, lock_worktree,
-    prune_worktrees, unlock_worktree,
+    add_detached_worktree, clean_slot, commit_of, ignores, lock_worktree, prune_worktrees,
+    reset_detached_slot, unlock_worktree,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -125,19 +117,10 @@ fn allocate(root: &Path, args: &TakeArgs, now: u64) -> LeaseOutcome {
 /// Every path printed is absolute, as the system writes it.
 ///
 /// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
-/// than 24 hours, with its holder, and each slot skipped, with why. A slot is skipped where its
-/// index hides entries, where tracked files differ from HEAD, where its git directory holds a mutation record of
-/// `cargo x mutate`, where its HEAD reaches a commit that no ref reaches and that the commit its
-/// last take detached it at does not reach, such as one an agent made in it, which a detach would
-/// leave to the slot's reflog alone, or where git cannot detach or clean it; another free slot is
-/// taken, or a new one made. A slot at its last take's commit is never skipped on that ground,
-/// whether a ref reaches that commit or not, so a reword or a rebase of the branch it was taken at
-/// skips no slot. A legacy slot without readable state and a current slot missing its own
-/// Git administration marker are skipped. A slot whose state or take record is missing has no such commit, and is skipped
-/// where its HEAD itself is a commit no ref reaches. Every slot taken is detached at the commit and cleaned of its untracked files that no
-/// ignore rule covers, under the project's ignore files and the clone's `.git/info/exclude`; every
-/// ignored file stays, unless the commit tracks its path: the detach then writes the commit's file
-/// over it, as `git checkout` treats an ignored file as one it may overwrite. Each scratch directory
+/// than 24 hours, with its holder, and each slot skipped, with why.
+/// Releasing a verified slot makes its edits, detached commits, ignored files
+/// and mutation records disposable. Only the assigned target cache survives
+/// ordinary reuse. A failed reset skips the slot.  Each scratch directory
 /// is new, and holds one file, a `Cargo.toml` that holds `[workspace]` and `resolver = "2"` alone, so
 /// a package made under it joins that workspace rather than one Cargo finds above it, and a cargo
 /// command run there that names a package of the project refuses. No scratch directory of any take
@@ -158,8 +141,8 @@ fn allocate(root: &Path, args: &TakeArgs, now: u64) -> LeaseOutcome {
 /// And where, after its first write, a slot it took at the commit leaves `target/` unignored, a new
 /// slot it made is skipped, as its warning says, a directory of the pool cannot be read, a file of
 /// the pool cannot be written, or git cannot add a new slot: the take's leases are then removed,
-/// its record written with its end, and nothing is deleted but a worktree git made at a new slot's
-/// path before it failed, as a failing `post-checkout` hook makes it, which holds no slot state. A stdout that cannot be written ends
+/// its record written with its end. Discarded experiments cannot be restored.
+/// A stdout that cannot be written ends
 /// the take the same way, then the process with exit 2, since the caller never receives the take
 /// id.
 pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
@@ -234,7 +217,7 @@ fn taken_json(taken: &Taken) -> Value {
 const SCRATCH_WORKSPACE: &str = "[workspace]\nresolver = \"2\"\n";
 
 /// What a `target/` left unignored breaks for a take.
-const SLOT_CLEAN_WOULD_DELETE: &str = "the clean of a slot would delete its build";
+const BUILD_VISIBLE: &str = "build output could be tracked as project work";
 
 /// The take itself, at `now`, with `parallelism` the machine's: what [`take`] prints, and each
 /// warning pushed onto `warnings`, those before a refusal included.
@@ -274,7 +257,7 @@ pub(crate) fn take_slots(
     let pool = Pool::open(root)?;
     // A project can lie in a subdirectory of its repository: its build's `target/` is then under
     // that directory, in `root` and in each slot alike, and the question names that path.
-    let prefix = require_target_ignored(root, SLOT_CLEAN_WOULD_DELETE)?;
+    let prefix = require_target_ignored(root, BUILD_VISIBLE)?;
     pool.require_allocation()?;
     pool.takes()?;
     let jobs = jobs(parallelism, args.agents.len());
@@ -449,12 +432,7 @@ fn lease_all(
     leased: &mut Vec<(AgentEntry, u32)>,
     warnings: &mut Vec<String>,
 ) -> Result<(), String> {
-    // The slots this take skipped, each judged and warned on once. What skips a slot is either
-    // what `unrecorded_work` finds, work no commit holds, a mutation record or a commit no ref
-    // reaches, which stays for the length of one take, or a failure of git on the slot: its lock, a
-    // detach, a question or a clean. A judgement again for the next agent would ask git the same
-    // question and print the same warning. The cost, for a failure that ends within the take, is
-    // one new slot for each later agent that would have taken this one.
+    // Warn once per skipped slot, even in a multi-agent allocation.
     let mut skipped = HashSet::new();
     for entry in lease_order(agents).into_iter().map(|i| &agents[i]) {
         let holder = Holder {
@@ -525,13 +503,8 @@ struct ResetTo<'a> {
 /// Who made the slot [`reset_slot`] is given.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Made {
-    /// An earlier take: the slot may hold what an earlier lease left, and is judged by
-    /// [`unrecorded_work`] before it is reset.
     Earlier,
-    /// This take, by [`new_slot`], detached at the take's own commit: the slot holds nothing of an
-    /// earlier lease, and is never judged against an earlier take. Its state names this take,
-    /// whose record is written only once every slot is leased, so the judgement would find no
-    /// last take's commit, and would skip it wherever no ref reaches the commit `--at` names.
+    /// Check the fresh checkout for hook changes before resetting it.
     ByThisTake,
 }
 
@@ -635,9 +608,7 @@ fn made_then_failed(pool: &Pool, path: &Path, commit: &str, e: &io::Error) -> Op
     ))
 }
 
-/// Lease slot `n` for `holder` and reset it to `to`'s commit, as [`Reset`] says; `Err`, the slot
-/// unleased and nothing deleted, where the project's `target/` is not ignored at that commit. A
-/// slot `made` by an earlier take is first judged by [`unrecorded_work`], as [`Made`] says.
+/// Reclaim only a verified slot under this take's lock.
 fn reset_slot(
     pool: &Pool,
     n: u32,
@@ -657,23 +628,34 @@ fn reset_slot(
         }
     }
     let mut skip = |why: String| {
-        let _ = unlock_worktree(&path);
+        if pool.lease(n).ok().flatten() == Some(Lease::Pool(holder.clone())) {
+            let _ = unlock_worktree(&path);
+        }
         warnings.push(format!("slot {n} is skipped: {why}"));
         Ok(Reset::Skipped)
     };
-    if made == Made::Earlier {
-        if let Some(why) = unrecorded_work(pool, n) {
-            return skip(why);
+    let prepare = || -> Result<(), String> {
+        let record = verify_slot(pool, n)?;
+        verify_cache(&path, prefix)?;
+        if made == Made::ByThisTake {
+            crate::unrecorded::check_checkout(&path, commit, None).map_err(|e| e.to_string())?;
         }
-    } else if let Err(e) = crate::unrecorded::check_checkout(&path, commit, None) {
-        return skip(e.to_string());
-    }
-    if let Err(e) = detach_at(&path, commit) {
-        return skip(format!("git cannot detach it at {commit}: {e}"));
-    }
-    // A hook can change files or the index on checkout, even in a new slot.
-    if let Err(e) = crate::unrecorded::check_checkout(&path, commit, None) {
-        return skip(e.to_string());
+        if crate::pool::plain_directory(&record)? {
+            std::fs::remove_dir_all(&record).map_err(|e| e.to_string())?;
+        }
+        reset_detached_slot(&path, commit).map_err(|e| e.to_string())?;
+        // A post-checkout hook can alter the index, checkout or private state.
+        if verify_slot(pool, n)? != record
+            || crate::pool::plain_directory(&record)?
+            || pool.lease(n)? != Some(Lease::Pool(holder.clone()))
+        {
+            return Err("unexpected slot state after checkout".into());
+        }
+        verify_cache(&path, prefix)?;
+        crate::unrecorded::check_checkout(&path, commit, None).map_err(|e| e.to_string())
+    };
+    if let Err(why) = prepare() {
+        return skip(why);
     }
     // Asked from the slot's top, where the directory of a project in a subdirectory may not exist
     // at `commit`, of the path that directory's `target/` has there.
@@ -684,13 +666,13 @@ fn reset_slot(
             return Err(target_refusal(
                 &format!("in slot {n}, {}, at commit {commit},", path.display()),
                 prefix,
-                SLOT_CLEAN_WOULD_DELETE,
-                "The take's leases were removed, and nothing was deleted.",
+                BUILD_VISIBLE,
+                "The take's leases were removed.",
             ));
         }
         Err(e) => return skip(e.to_string()),
     }
-    if let Err(e) = clean_untracked(&path) {
+    if let Err(e) = clean_slot(&path, prefix) {
         return skip(format!("git cannot clean it: {e}"));
     }
     Ok(Reset::Taken)
@@ -814,32 +796,53 @@ mod tests {
         }
     }
 
-    /// The claim: a free slot whose tracked file is modified is skipped, its change kept, and
-    /// reported; another slot is taken. Mutation checked, in `unrecorded_work` of
-    /// `path@worktree-pool@src/unrecorded.rs`: the tracked-changes match's `Ok(false) => {}` made
-    /// `Ok(_) => {}`; caught.
     #[test]
-    fn a_slot_with_a_modified_tracked_file_is_skipped_and_reported() {
+    fn released_experiments_leave_only_the_assigned_cache() {
         let repo = Repo::new("dirty");
-        let first = repo.take(&["a"], NOW).expect("a take");
-        repo.release_all(&first);
-        let slot = &first.slots[0].path;
-        std::fs::write(slot.join("README.md"), "a change no commit holds\n").expect("a change");
-        let mut warnings = Vec::new();
-        let second = repo
-            .take_warned(&["a"], NOW + 10, &mut warnings)
-            .expect("a take");
-        assert_eq!(slot_numbers(&second), vec![2]);
+        let taken = repo.take(&["a", "b"], NOW).unwrap();
+        let slot = &taken.slots[0].path;
+        let other = &taken.slots[1].path;
+        write(&repo.root(), "README.md", "principal");
+        write(other, "README.md", "other");
+        commit_in(slot, "local commit");
+        write(slot, "README.md", "staged");
+        git(slot).args(["add", "README.md"]).output().unwrap();
+        write(slot, "README.md", "unstaged");
+        write(slot, ".gitignore", "/.env\n/target/\n");
+        write(slot, ".env", "ignored");
+        write(slot, "target/debug/cached", "warm");
+        write(slot, "elsewhere/target/debug/cached", "unrelated");
+        write(slot, "nested/readme", "nested");
+        git(&slot.join("nested"))
+            .args(["init", "-q"])
+            .output()
+            .unwrap();
+        let record = mutation_record(slot);
+        let outside = mutation_record(&repo.root());
+        repo.release_all(&taken);
+        let next = repo.take(&["a"], NOW + 1).unwrap();
+        assert_eq!(slot_numbers(&next), [1]);
+        assert_eq!(commit_of(slot, "HEAD").unwrap(), repo.head());
         assert_eq!(
-            std::fs::read_to_string(slot.join("README.md")).expect("the file"),
-            "a change no commit holds\n"
+            std::fs::read_to_string(slot.join("README.md")).unwrap(),
+            "# R\n"
         );
-        assert!(holder(slot).is_none(), "the skipped slot is left unleased");
-        assert!(
-            warnings
-                .iter()
-                .any(|w| w.starts_with("slot 1 is skipped: its tracked files differ")),
-            "{warnings:?}"
+        assert!(!record.exists());
+        assert!(outside.join("pre-image").exists());
+        for name in [".env", "nested", "elsewhere"] {
+            assert!(!slot.join(name).exists(), "{name}");
+        }
+        assert_eq!(
+            std::fs::read_to_string(next.slots[0].target.join("debug/cached")).unwrap(),
+            "warm"
+        );
+        assert_eq!(
+            std::fs::read_to_string(repo.root().join("README.md")).unwrap(),
+            "principal"
+        );
+        assert_eq!(
+            std::fs::read_to_string(other.join("README.md")).unwrap(),
+            "other"
         );
     }
 
@@ -852,7 +855,11 @@ mod tests {
         let first = repo.take(&["a"], NOW).expect("a take");
         repo.release_all(&first);
         let slot = &first.slots[0].path;
-        std::fs::write(slot.join("README.md"), "a change no commit holds\n").expect("a change");
+        std::fs::write(
+            knowledge_architect_git::git_path(slot, "config.worktree").unwrap(),
+            "",
+        )
+        .unwrap();
         let mut warnings = Vec::new();
         let second = repo
             .take_warned(&["a", "b", "c"], NOW + 10, &mut warnings)
@@ -865,67 +872,6 @@ mod tests {
         assert_eq!(skips, 1, "{warnings:?}");
     }
 
-    /// The claim: a free slot whose git directory holds a mutation record is skipped and reported,
-    /// the record kept. Mutation checked, in `unrecorded_work`: `Ok(record) if record.exists()`
-    /// made `Ok(record) if !record.exists()`; caught.
-    #[test]
-    fn a_slot_with_a_mutation_record_is_skipped_and_reported() {
-        let repo = Repo::new("record");
-        let first = repo.take(&["a"], NOW).expect("a take");
-        repo.release_all(&first);
-        let record = mutation_record(&first.slots[0].path);
-        let mut warnings = Vec::new();
-        let second = repo
-            .take_warned(&["a"], NOW + 10, &mut warnings)
-            .expect("a take");
-        assert_eq!(slot_numbers(&second), vec![2]);
-        assert!(record.join("pre-image").is_file(), "the record is kept");
-        assert!(
-            warnings
-                .iter()
-                .any(|w| w.starts_with("slot 1 is skipped: its git directory holds the record")),
-            "{warnings:?}"
-        );
-    }
-
-    /// The claim: a free slot holding a commit made in it past its last take's commit, which no
-    /// ref reaches, is skipped and reported, its HEAD kept; another slot is taken. Mutation
-    /// checked, in `unrecorded_work` of `path@worktree-pool@src/unrecorded.rs`:
-    /// `Ok(None) => None,` made `Ok(_) => None,`; caught.
-    #[test]
-    fn a_slot_holding_a_commit_no_ref_reaches_is_skipped_and_reported() {
-        let repo = Repo::new("unreached");
-        let first = repo.take(&["a"], NOW).expect("a take");
-        repo.release_all(&first);
-        let slot = &first.slots[0].path;
-        let made = commit_in(slot, "an agent's commit");
-        let mut warnings = Vec::new();
-        let second = repo
-            .take_warned(&["a"], NOW + 10, &mut warnings)
-            .expect("a take");
-        assert_eq!(slot_numbers(&second), vec![2]);
-        assert_eq!(
-            commit_of(slot, "HEAD").expect("HEAD"),
-            made,
-            "its HEAD is kept"
-        );
-        assert!(holder(slot).is_none(), "the skipped slot is left unleased");
-        let expected = format!(
-            "slot 1 is skipped: it holds {made}, a commit no ref reaches, such as one made in the \
-             slot, past {}",
-            first.commit
-        );
-        assert!(
-            warnings.iter().any(|w| w.starts_with(&expected)),
-            "{warnings:?}"
-        );
-    }
-
-    /// The claim: a free slot detached at its last take's commit is taken where no ref reaches
-    /// that commit any longer, the branch that held it rewritten as a reword or a rebase rewrites
-    /// it. Mutation checked, in `unrecorded_work`:
-    /// `.map(|record| record.commit);` made `.map(|record| record.commit).filter(|_| false);`,
-    /// which judges every slot as one with no record of its last take; caught.
     #[test]
     fn a_slot_at_its_last_take_s_commit_that_no_ref_reaches_is_taken() {
         let repo = Repo::new("rewritten");
@@ -978,14 +924,8 @@ mod tests {
         assert_eq!(slot_numbers(&second), vec![1], "{warnings:?}");
     }
 
-    /// The claim: a free slot whose last take has no record, at a commit no ref reaches any
-    /// longer, is skipped and reported, since the pool cannot tell that commit from one made in
-    /// the slot. Mutation checked, in `unrecorded_work`:
-    /// `unreached_commit_since(path, since.as_deref())` made
-    /// `unreached_commit_since(path, Some(since.as_deref().unwrap_or("HEAD")))`, which reads a
-    /// missing record as the slot's HEAD; caught.
     #[test]
-    fn a_slot_with_no_record_of_its_last_take_at_a_commit_no_ref_reaches_is_skipped() {
+    fn ownership_survives_expiry_of_the_take_record() {
         let repo = Repo::new("no-record");
         let first = repo.take(&["a"], NOW).expect("a take");
         repo.release_all(&first);
@@ -1006,20 +946,9 @@ mod tests {
         let second = repo
             .take_warned(&["a"], NOW + 10, &mut warnings)
             .expect("a take");
-        assert_eq!(slot_numbers(&second), vec![2]);
-        assert!(
-            warnings
-                .iter()
-                .any(|w| w.starts_with("slot 1 is skipped: it holds")
-                    && w.contains("the pool holds no record")),
-            "{warnings:?}"
-        );
+        assert_eq!(slot_numbers(&second), [1], "{warnings:?}");
     }
 
-    /// The claim: a take whose `--at` names a commit no ref reaches takes the new slots it makes,
-    /// each detached at that commit, since a slot the take itself made is never judged against an
-    /// earlier take. Mutation checked, in `reset_slot`: `if made == Made::Earlier {` made
-    /// `if true {`, which judges a new slot whose state names a take with no record yet; caught.
     #[test]
     fn a_take_at_a_commit_no_ref_reaches_takes_the_slots_it_makes() {
         let repo = Repo::new("unreached-at");
@@ -1061,12 +990,12 @@ mod tests {
     /// The claim: a take at a commit whose rules leave `target/` unignored, refused in the slot
     /// after the detach, deletes nothing of the slot, its untracked file and its build included,
     /// and leaves the slot unleased (P6). Mutations checked, in `reset_slot`: the refusal's
-    /// `let _ = unlock_worktree(&path);` made `let _ = clean_untracked(&path);`, which deletes and
+    /// `let _ = unlock_worktree(&path);` made `let _ = clean_slot(&path,prefix);`, which deletes and
     /// keeps the lease; caught. The refusal comes in the first agent's slot, since every slot of
     /// one take is detached at one commit, whose rules decide alike, so no test reaches the removal
     /// of an earlier slot's lease in `take_slots`.
     #[test]
-    fn a_refusal_in_a_slot_after_the_detach_deletes_nothing() {
+    fn a_late_ignore_refusal_precedes_untracked_cleanup() {
         let repo = Repo::new("late-refusal");
         let first = repo.take(&["a", "b"], NOW).expect("a take");
         repo.release_all(&first);
@@ -1082,7 +1011,7 @@ mod tests {
             .take_at(&["a", "b"], &old, NOW + 10)
             .expect_err("refused in a slot");
         assert!(why.contains("in slot 1"), "{why}");
-        assert!(why.contains("nothing was deleted"), "{why}");
+        assert!(why.contains("leases were removed"), "{why}");
         for s in &first.slots {
             assert!(s.path.join("target/debug/build.txt").is_file());
             assert!(s.path.join("notes.txt").is_file());
@@ -1315,15 +1244,55 @@ mod tests {
         assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
+    #[test]
+    fn only_the_nested_projects_target_is_cached() {
+        let repo = Repo::with_files("nested-project", &[("project[1]/.gitignore", "/target/\n")]);
+        let project = repo.root().join("project[1]");
+        let args = repo.args(&["one"], None);
+        let taken = take_slots(&project, &args, NOW, 2, &mut Vec::new()).unwrap();
+        let slot = &taken.slots[0];
+        write(&slot.target, "kept", "cache");
+        write(&slot.path, "project1/target/not-kept", "experiment");
+        write(&slot.path, "target/unassigned", "experiment");
+        repo.release_all(&taken);
+        let next = take_slots(&project, &args, NOW + 1, 2, &mut Vec::new()).unwrap();
+        assert_eq!(next.slots[0].path, slot.path);
+        assert!(slot.target.join("kept").exists());
+        assert!(!slot.path.join("project1").exists());
+        assert!(!slot.path.join("target").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn redirected_recovery_and_cache_paths_cannot_delete_external_content() {
+        let repo = Repo::new("redirected");
+        let taken = repo.take(&["one", "two"], NOW).unwrap();
+        let outside = repo.root().join("preserve");
+        write(&outside, "valuable", "keep");
+        for path in [
+            taken.slots[0].target.clone(),
+            knowledge_architect_git::git_path(&taken.slots[1].path, crate::MUTATE_RECORD).unwrap(),
+        ] {
+            std::os::unix::fs::symlink(&outside, path).unwrap();
+        }
+        repo.release_all(&taken);
+        let next = repo.take(&["next"], NOW + 1).unwrap();
+        assert_eq!(slot_numbers(&next), [3]);
+        assert_eq!(
+            std::fs::read_to_string(outside.join("valuable")).unwrap(),
+            "keep"
+        );
+    }
+
     /// The claim: a take deletes no scratch directory of an earlier take, and the clean of a slot
     /// reaches no scratch directory, while it deletes a file left in the slot under the earlier
     /// lease and keeps the slot's ignored `target/`. Mutations checked: in `reset_slot`,
-    /// `clean_untracked(&path)` made `Ok::<(), io::Error>(())`, so the left file stays; caught. In
+    /// `clean_slot(&path,prefix)` made `Ok::<(), io::Error>(())`, so the left file stays; caught. In
     /// `take_slots`, the scratch's `std::fs::create_dir(&scratch)` preceded by
     /// `let _ = std::fs::remove_dir_all(pool.scratch_root());`, a take that empties the scratch of
     /// earlier takes; caught.
     #[test]
-    fn a_take_deletes_no_earlier_scratch_and_cleans_only_the_slot_s_unignored_files() {
+    fn a_take_preserves_earlier_scratch_and_its_build_cache() {
         let repo = Repo::new("scratch");
         let first = repo.take(&["a"], NOW).expect("a take");
         let report = first.slots[0].scratch.join("report.md");

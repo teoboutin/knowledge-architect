@@ -45,15 +45,19 @@ impl Registration {
             return Err(invalid("unexpected repository at a registered path"));
         }
         let admin = super::rev_parse_path(&self.path, &["--git-dir"])?;
-        let bytes = std::fs::read(admin.join("gitdir"))?;
-        let path = bytes.strip_suffix(b"\n").unwrap_or(&bytes);
-        #[cfg(windows)]
-        let path = path.strip_suffix(b"\r").unwrap_or(path);
-        if admin.join(registry_path(path)?).canonicalize()? != marker.canonicalize()? {
-            return Err(invalid("the registration points back to another worktree"));
-        }
-        Ok(())
+        verify_backlink(&admin, &marker)
     }
+}
+
+pub(super) fn verify_backlink(admin: &Path, marker: &Path) -> io::Result<()> {
+    let bytes = std::fs::read(admin.join("gitdir"))?;
+    let path = bytes.strip_suffix(b"\n").unwrap_or(&bytes);
+    #[cfg(windows)]
+    let path = path.strip_suffix(b"\r").unwrap_or(path);
+    if admin.join(registry_path(path)?).canonicalize()? != marker.canonicalize()? {
+        return Err(invalid("the registration points back to another worktree"));
+    }
+    Ok(())
 }
 
 fn registry_path(bytes: &[u8]) -> io::Result<PathBuf> {

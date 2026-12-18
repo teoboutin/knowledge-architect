@@ -23,16 +23,18 @@ pay a full cold build of the workspace, on the mid-work case the tool exists for
 dispatching an agent into an isolated worktree and reading `git status`, `git rev-parse HEAD` and
 `ls -d target` inside it. Build cost is the whole of the reason: that a worktree cannot see
 uncommitted work is not, since a tool can copy the modified files in. A shape that removed the cost
-reopens the entry. The worktrees an isolated reviewer runs
-in are outside this entry: each is a slot of the pool of `worktree-pool`, but that of a test whose
-result depends on the Cargo configuration, which runs in a worktree made at a commit outside the
-main checkout and removed once the test is done, per
-session guidance, so that
-commit holds every file a mutation there overwrites. A slot holds committed work and persists between leases, and a mutation run there is restored by the run, or, where the run was
-killed, its record stays in the slot's git directory, per
-`design@mutate@record-lives-in-the-git-directory`, and the pool's `take` and `prune` skip a slot
-whose tracked files differ from its HEAD or that holds such a record, per
-`design@worktree-pool@take-resets-slot`, so no mutation's only copy is lost.
+reopens the entry. The decision about a standalone mutation stands on the cold build alone.
+
+The worktrees an isolated reviewer runs in are outside this entry: each is a slot of the pool of
+`worktree-pool`, or, for a claim that depends on the Cargo configuration, a separate temporary
+repository outside the parent directories whose configuration Cargo reads, per session guidance.
+A slot holds a commit's files and persists between leases with its build. A mutation run there is
+restored by the run, or, where the run was killed, its record stays in the slot's private Git
+directory while the lease holds, per `design@mutate@record-lives-in-the-git-directory`. The
+release relinquishes the slot, its edits and its record included, and the pool's next take or an
+age-eligible prune discards them, per `design@worktree-pool@release-relinquishes-the-slot`. The
+loss is bounded by the release, and the pool applies it only to a slot it has verified as its own,
+disposable and free, per `design@worktree-pool@take-resets-slot`.
 
 ### cargo-mutants instead of a tool that applies the caller's mutation `##cargo-mutants-instrument`
 

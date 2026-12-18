@@ -22,7 +22,7 @@ fn old_slot(repo: &Repo, n: u32) -> PathBuf {
 /// An old live lease, dirty free slot and absent registered slot each keep
 /// their number. Release preserves the old scratch. New names must also
 /// be unavailable to a binary that reserves names by creating old directories.
-/// Mutation caught by discarding the unrecorded work warning before reset.
+/// The released legacy experiment is disposable on first reuse.
 #[test]
 fn leases_survive_the_move() {
     let repo = Repo::new("legacy");
@@ -52,10 +52,12 @@ fn leases_survive_the_move() {
     };
     assert!(lock_worktree(&old, &lease.text()).unwrap());
     let mut warnings = Vec::new();
-    let new = repo.take_warned(&["another"], NOW, &mut warnings).unwrap();
-    assert_eq!(slot_numbers(&new), [4]);
-    assert!(warnings.iter().any(|w| w.contains("slot 2")));
-    assert_eq!(std::fs::read_to_string(dirty).unwrap(), "in progress");
+    let new = repo
+        .take_warned(&["another", "new"], NOW, &mut warnings)
+        .unwrap();
+    assert_eq!(slot_numbers(&new), [2, 4]);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(std::fs::read_to_string(dirty).unwrap(), "# R\n");
     assert_eq!(holder(&old), Some(lease));
     assert_ne!(new.take, take);
     for path in [
@@ -218,10 +220,9 @@ fn replacing_a_slot_does_not_transfer_ownership() {
     assert_eq!(slot_numbers(&other), [2]);
 }
 
-/// Both index flags can hide edits from status. Reuse must skip both slots
-/// before checkout, and pruning must preserve their only copies too.
+/// Checkout alone can leave a hidden edit in place.
 #[test]
-fn hidden_slots_survive_reuse_and_prune() {
+fn reset_clears_hidden_edits_and_index_flags() {
     let repo = Repo::new("hidden");
     let first = repo.take(&["a", "b"], NOW).unwrap();
     for (slot, flag) in first
@@ -240,21 +241,17 @@ fn hidden_slots_survive_reuse_and_prune() {
     let next = repo
         .take_warned(&["reader"], NOW + 1, &mut warnings)
         .unwrap();
-    assert_eq!(slot_numbers(&next), [3]);
-    assert_eq!(
-        warnings
-            .iter()
-            .filter(|w| w.contains("hidden index"))
-            .count(),
-        2
-    );
-    let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 2).unwrap();
-    assert_eq!(pruned.skipped.len(), 2);
+    assert_eq!(slot_numbers(&next), [1]);
+    let second = repo.take(&["next"], NOW + 2).unwrap();
+    assert_eq!(slot_numbers(&second), [2]);
     for slot in first.slots {
         assert_eq!(
             std::fs::read_to_string(slot.path.join("README.md")).unwrap(),
-            "keep"
+            "# R\n"
         );
+        assert!(knowledge_architect_git::hidden_index_entries(&slot.path)
+            .unwrap()
+            .is_empty());
     }
 }
 
@@ -385,7 +382,7 @@ fn attached_slot_is_not_delivered() {
     assert!(
         warnings
             .iter()
-            .any(|w| w.contains("unexpected HEAD target")),
+            .any(|w| w.contains("detached linked checkout")),
         "{warnings:?}"
     );
 }
