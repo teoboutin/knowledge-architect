@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-30 entries
+31 entries
 
 | kind | title |
 | --- | --- |
@@ -17,6 +17,7 @@
 | question | [Do the heads that argue a Component's existence argue its interface by a second reason to change, which the criteria do not admit?](component-heads-may-argue-a-criterion-by-a-second-reason-to-change.md) |
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
+| question | [When would sharing tentative observations between sessions justify the risk of stale guidance?](sharing-tentative-observations.md) |
 | question | [The rule that a command exits 2 only while it has written nothing has its home in `check`, while other Components follow it or depart from it](the-exit-code-after-a-partial-write-has-its-home-in-one-component.md) |
 | question | [When should several implementation slices share one branch?](when-should-a-refactor-share-one-branch.md) |
 | question | [Which checks of a branch's history should every target project run?](which-historical-checks-justify-their-cost.md) |
