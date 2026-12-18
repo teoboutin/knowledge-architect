@@ -487,3 +487,43 @@ fn work_budget_and_delivery_agree() {
     p.work.push(("draft".into(), "different".into()));
     assert!(SearchState::freeze("head".into(), p).is_err());
 }
+
+/// The ordinary inspection path used by resume must show the exact direct notice,
+/// even on a later page. Dropping the frozen summary loses it on restart.
+#[test]
+fn applicability_notice_survives_reopen_and_paging() {
+    let (dir, store, work) = repository();
+    let mut request = prepared();
+    let notice = "uncertain applicability: assumption@memory at docs/assumptions.md:3: line 5: unknown component; selected conservatively";
+    request.summary = vec!["private counts".into(), notice.into()];
+    let search = SearchState::freeze("head".into(), request).unwrap();
+    search
+        .reserve(&store, &work, store.operation_id().unwrap())
+        .unwrap();
+    drop(store);
+    let reopened = Store::open(dir.path()).unwrap();
+    let saved = reopened.inspect(work.id()).unwrap().unwrap();
+    let doc = crate::inspect(&reopened, &saved, None, None).unwrap();
+    let mut cursor = None;
+    let mut pages = Vec::new();
+    loop {
+        let page = doc
+            .page(
+                cursor.as_ref(),
+                knowledge_architect_methodology::DeliveryBudget {
+                    bytes: 900,
+                    tokens: 500,
+                },
+            )
+            .unwrap();
+        pages.push(page.text);
+        cursor = page.next;
+        if cursor.is_none() {
+            break;
+        }
+    }
+    assert!(pages.len() > 1);
+    let delivered = pages.join("\n");
+    assert_eq!(delivered.matches(notice).count(), 1);
+    assert!(!delivered.contains("private counts"));
+}

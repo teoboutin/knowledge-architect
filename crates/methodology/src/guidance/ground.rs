@@ -98,9 +98,12 @@ pub(super) fn builtin(purpose: Purpose) -> Vec<Builtin> {
             Searcher,
             "verdicts",
             &[],
-            "Use constrains for a binding rule, respect when it limits the work and none \
+            "Use constrains for a relevant rule, guiding principle or premise. Use \
+            respect when it limits the work and none \
             otherwise. Use conflicts for threatened goals (goal-setting) or other \
-            reversals (check-reversal), brings-back for revived rejected designs \
+            reversals (check-reversal). For a conflict explain which choice, guidance or \
+            premise to revisit. If evidence challenges a premise, identify its dependants. \
+            A case outside its scope alone leaves it intact. Use brings-back for revived rejected designs \
             (new-argument-needed). Issues can be closes (close-with-the-work), touches \
             or worsens (respect or none), depends-on or trigger-met (rule-before-work). \
             Use fires with rule-before-work for a triggered tripwire. Use unrelated \
