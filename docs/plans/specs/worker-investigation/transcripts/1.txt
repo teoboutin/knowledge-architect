@@ -135,7 +135,32 @@ But that independence can often be achieved through **the order of examination**
 
 I would preserve the ability to impose stronger isolation where its purpose genuinely requires it.
 
-[Journal discussion omitted]
+[Sections 3–7 omitted]
+
+## 8. What this changes in our roadmap
+
+I now think restoring reviewer capabilities and improving evidence access are particularly good candidates for early work.
+
+They would improve our ability to carry out the subsequent redesign itself.
+
+I would tentatively divide the investigation and implementation into these subjects:
+
+| Subject | Intended result |
+|---|---|
+| Worker capabilities | Restore autonomous investigation, Git access and targeted experiments. |
+| Evidence discovery | Allow readers to find and retrieve existing evidence without manual forwarding. |
+| Passive activity collection | Establish reliable associations and preserve observations currently lost. |
+| Human and agent discovery | Make the methodology and capabilities readily understandable and accessible. |
+| Orchestration simplification | Remove unnecessary declarations, suspensions, obligations and report processing. |
+| Methodology redesign | Apply the distinction between expectations, methods, capabilities and references. |
+
+There are dependencies between them, but the first two in particular might be useful before we settle the entire journal design.
+
+I would also reconsider what the current smoke-test branch needs for integration. It contains two implementation repairs and fourteen issues. The latter are valuable real-use evidence for the redesign. Its current incomplete review is itself a particularly good illustration of the deficiencies we are trying to address.
+
+I haven't modified that branch.
+
+---
 
 ## Questions for the next discussion
 
@@ -662,3 +687,8 @@ I don't currently see a reason to expand this into another large milestone.
 q151 agreed on these conditions
 q152 yes I think
 agreed on the planning shape.
+
+[Intervening planning and investigation omitted]
+
+[L35582 owner]
+backups are not worth preserving on time scales where such a thing truly matters either. And backups pointing to a commit from a slot seems like a weird situation

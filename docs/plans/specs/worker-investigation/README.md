@@ -45,8 +45,8 @@ Existing design governs except where explicitly reversed below. The first
 [search](search/discussion-1.txt) assumed workers restored edits. Q145–148 and
 Q152 supersede that assumption. The [supplement](search/discussion-2.txt)
 examines the disposal dependencies. See [discussion excerpts](transcripts/1.txt)
-for the owner's qualifications. The two ranges omit intervening work on the journal
-and foundations. The search results are judgements against the proposals at the
+for the owner's qualifications. The two discussion ranges and backup follow-up
+omit intervening work on the journal and foundations. The search results are judgements against the proposals at the
 time, including the earlier preservation policy.
 
 | Stage | Dependency or reversal |
@@ -72,6 +72,12 @@ only after verifying that it is a disposable pool slot. Keep the standalone muta
 about cold builds. Align review guidance on project edits and intentional
 experiments. An explicit prune can also delete scratch and still needs the
 owner under the current review guidance.
+
+In stage 1 reconcile “Never commit in a slot” in `path@agent-config@guide.md`
+with disposable detached commits during experiments. Keep durable work out of
+slots and protect shared refs. Clarify the discard rule in session guidance.
+Only verified pool ownership and release authorize disposal of the slot contents.
+Age and location alone establish neither.
 
 Revise the slot paragraph of `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 In `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`
@@ -403,10 +409,9 @@ None. Response spelling, replay diagnostics and upgrade notices are implementati
 
 The plan absorbs the free-slot cleanup issue. Its proposed manual diff-saving
 verb assumed every abandoned experiment needed preservation. Automatic reuse
-supersedes it. The original observation also described a warning repeated
-once per agent for the same skipped slot. Recheck multi-agent output for
-unverifiable slots in stage 1 and retain the observation as an issue if it
-persists. Per-take job counts do not bound simultaneous builds across sessions.
+supersedes it. The pool already warns once per skipped slot across agents.
+Keep that regression covered in `a_take_of_several_agents_warns_once_on_a_skipped_slot`
+by using a slot that still warrants skipping, such as one with unverifiable ownership. Per-take job counts do not bound simultaneous builds across sessions.
 Leave the pool job-count issue open pending evidence of overload.
 
 Keep the separate hand-dispatch issue open despite the first
@@ -427,7 +432,7 @@ Keep `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
 A slot may still point at an ordinary branch tip after a rewrite. In a
 temporary repository, the backup command accepted a drop at that point.
 The next take moved the slot and the old commit left the set reachable
-from refs. The owner sees little value in extending backup retention to
+from refs. At L35582 the owner sees little value in extending backup retention to
 cover later reuse. The command already checks the moment of deletion.
 No change to backup selection follows from this work.
 
