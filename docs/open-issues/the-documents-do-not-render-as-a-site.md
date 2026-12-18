@@ -15,6 +15,13 @@ alone. Nothing builds it yet.
 
 ### What
 
+The owner also suggested a read-only explorer over the project model. Consider
+keyword and slug search, direct navigation to decisions and source, citation
+previews and interactive graph views. A WebAssembly build with a bundled model
+could publish an interactive static site. Examine developer knowledge and
+user-facing explanations separately, including scientific software whose users
+need to understand what is implemented. These are leads for design.
+
 A preprocessing pass that rewrites each reference into a link to its entry, and a build of the
 result, which a target project runs over its own documents and can host when it releases. The owner
 reported mdbook as a lead, a design lead the goal does not name; nothing about the shape is
