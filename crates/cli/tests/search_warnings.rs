@@ -9,7 +9,7 @@ use std::process::Command;
 /// by the time the main session next inspects the search.
 #[test]
 fn direct_and_frozen_scope_warnings_agree() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-search-warnings-").unwrap();
     let root = dir.path();
     let cli = |args: &[&str]| {
         let out = Command::new(env!("CARGO_BIN_EXE_klarch"))
@@ -24,7 +24,7 @@ fn direct_and_frozen_scope_warnings_agree() {
     let path = root.join("docs/assumptions.md");
     let text = "# Assumptions\n\n### Memory `##memory-budget`\n\n**Applies to:**\n- `widged`\n";
     std::fs::write(&path, text).unwrap();
-    let listing = tempfile::tempdir().unwrap();
+    let listing = tempfile::TempDir::with_prefix("klarch-search-warnings-").unwrap();
     let direct = cli(&[
         "worklist",
         "--component",

@@ -360,6 +360,17 @@ fn an_existing_assumptions_home_is_kept_and_never_doubled() {
     assert!(!scratch.path("bare/docs/assumptions.md").exists(), "{out}");
     assert!(out.contains("PASSED: no findings"), "{out}");
 
+    // Existing subject prose must survive even when init supplies the introduction.
+    scratch.write("notes/docs/assumptions/notes.md", prose);
+    let (out, err, code) = klarch(scratch.dir(), &["init", "notes", "--vcs", "git"]);
+    assert_ne!(code, 2, "{out}{err}");
+    assert!(out.contains("wrote    docs/assumptions/README.md"), "{out}");
+    assert!(!scratch.path("notes/docs/assumptions.md").exists());
+    assert_eq!(
+        read("notes/docs/assumptions/notes.md").unwrap(),
+        prose.as_bytes()
+    );
+
     // Both shapes: both kept, whatever the check says of them.
     scratch.write("both/docs/assumptions.md", prose);
     scratch.write("both/docs/assumptions/README.md", "# Mine too\n");
