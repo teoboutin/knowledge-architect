@@ -119,10 +119,10 @@ fn a_location_that_declares_the_principle_register_is_refused() {
 
 /// The claim: a principle with no `**Applies to:**` list, with a list holding no item, or with an
 /// item naming no Component is a finding, each at its line; `*` and a Component's name, each in
-/// backticks, are admitted. Mutations checked, each caught: in `run` of
+/// backticks, are admitted. Mutation caught in `run` of
 /// `path@check@src/check/mod.rs`, `findings.extend(lists::check(model, manifest, inputs));`
-/// removed, the check removed; and in `constrains` of `path@check@src/check/lists.rs`,
-/// `name == "*" ||` removed, which refuses `*`.
+/// removed. The earlier wildcard mutation targeted the former checker parser.
+/// The typed scope reading now handles wildcards in `path@model@src/foundations.rs`.
 #[test]
 fn a_principle_owes_an_applies_to_list_of_components_or_the_star() {
     let principles = "# Principles — core-mock\n\n\

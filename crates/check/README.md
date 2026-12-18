@@ -234,8 +234,8 @@ of these registers, is refused. A goal is cited `goal@<id>`, its home `register@
 `principle@<id>`, its home `register@principle`, and an assumption `assumption@<id>`, its home
 `register@assumption`, with no anchor. The principles home, docs/principles.md or a docs/principles/
 directory, holds defeasible guidance for design decisions on its subject. The assumptions home,
-docs/assumptions.md or a docs/assumptions/ directory, holds the premises decisions rest on without
-having verified them. Each principle and each assumption is a level-three heading whose body carries
+docs/assumptions.md or a docs/assumptions/ directory, holds the operating premises shared by
+several decisions. Each principle and each assumption is a level-three heading whose body carries
 one `**Applies to:**` bullet list, one or more Component names in backticks, or `*` in backticks
 alone, for every Component. The `lists` check reports a principle or an assumption with no such
 list, a second list, a list with no item, an item that is not one Component's name or `*` in

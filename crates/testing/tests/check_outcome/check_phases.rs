@@ -995,10 +995,10 @@ fn foreign_goals_home(home: &str, holds_entries: bool) -> Finding {
 }
 
 /// The claim: a goals home in a Component other than the root is refused, at phase 2, with the
-/// repair of its case, which `holds_entries` chooses: deleted where it holds no goal, its goals
+/// repair of its case, which `holds_entries` chooses: inspect for useful prose before removal where it holds no goal, its goals
 /// moved where it holds one; and the same Component with no goals home passes. Mutations checked,
 /// in `foreign_root_homes` of `path@model@src/tree.rs`: the presence test made `if true {`, which
-/// reports nothing; and `holds_entries` made `false`, which names the deletion for a home holding
+/// reports nothing; and `holds_entries` made `false`, which misses the move for a home holding
 /// a goal; each caught.
 #[test]
 fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
@@ -1028,7 +1028,7 @@ fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
         vec![foreign_goals_home("part/docs/goals.md", true)]
     );
 
-    // A heading with no slug defines no goal, so its home is deleted like an empty one.
+    // A heading with no slug defines no goal, so its prose needs inspection before removal.
     let unslugged = core_with_a_part(
         "goals-home-unslugged",
         &[(

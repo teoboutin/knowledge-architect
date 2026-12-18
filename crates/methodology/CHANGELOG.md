@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: inspect shared assumptions alongside applicable principles. Follow a
+  challenged premise to the decisions that rely on it. Search reports distinguish an
+  out-of-scope case from evidence against the premise.
+
 - Workflow, major: use session and activity guidance and request independent searches,
   reviews and audits through the CLI or MCP. Read the stored evidence before answering
   pending questions. A project can add targeted instructions in its tracked configuration.

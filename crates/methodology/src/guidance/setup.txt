@@ -18,7 +18,7 @@ Check for project data under target before ignoring it. Plain init leaves this c
 
 ## Build the record
 
-The root and every component need user documentation, design, rejected alternatives, tripwires and open issues. Introduce each home and mark empty ones. Use new-component for declared directories. Root alone holds goals, principles and docs/plans with specs and milestones, each collection with README and generated index. Add a roadmap only for owner-requested ordering. Record component purposes and argue the consumer interface from the intended consumers in root design.
+The root and every component need user documentation, design, rejected alternatives, tripwires and open issues. Introduce each home and mark empty ones. Use new-component for declared directories. Root alone holds goals, principles, assumptions and docs/plans with specs and milestones, each collection with README and generated index. Add a roadmap only for owner-requested ordering. Record component purposes and argue the consumer interface from the intended consumers in root design.
 
 Use [locations.NAME] with path and registers for non-component records. Declare additional [registers.NAME] with scope component or opt-in, listing opted-in components. Choose heading with level, file with sections and metadata values, or directory with carries naming one opt-in heading or file register. Reserve dir = "." for a sole opt-in register at a location. Under [walk] explain skip-dirs, skip-files and nested project exclude entries. Name tracked paths exactly.
 

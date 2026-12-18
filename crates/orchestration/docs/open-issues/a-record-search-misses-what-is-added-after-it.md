@@ -222,3 +222,36 @@ new site may suffice, at the cost of one sentence.
   `knowledge-architect-record-search`, per decision “search-runs-a-saved-workflow”, so a
   search after a new thread, or after a shape changes, is one run of it with the extended draft as
   its `work`.
+
+### Project foundations, Stage I
+
+The implementation used local fit checks with the planning search available.
+Each worklist used the milestone and slice READMEs with the slice's decided
+seeds. The checkpoint messages preserve the method and
+findings. Counts below describe the inputs to judgement. They measure
+neither time saved nor the quality of that judgement.
+
+| Slice | Initial entries | Initial assignments | Refreshed entries | Refreshed selected words | Refreshed assignments |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Typed foundations | 92 | 3 | 96 | 29,337 | 4 |
+| Register validation | 93 | 4 | 96 | 29,123 | 4 |
+| Exploration and selection | 124 | 4 | 126 | 36,063 | 5 |
+| Structural migration | 83 | 3 | 83 | 18,987 | 3 |
+
+The refresh after “[plans] Keep the owner participation and worker roadmap
+discussion with the milestone” repeated the planned paths. It yielded 401
+requests for judgement across 202 distinct entries. No additional search workers were
+dispatched for these lists. New neighbours included the decisions on
+typed entries, assumptions, anchored root references and frozen search
+inputs. Rechecking them confirmed the spelling and warning requirements.
+
+An independent reader compared changed paths with the three available
+original lists for validation, selection and migration (179 distinct
+entries), using the checkpoint message for the first slice. Of 37 open
+issues citing changed paths, 28 were outside those three lists. The large
+mock test file was one such case. The plan had already called out its
+split question. This comparison found no missed constraint changing a
+decision. It could miss subjects connected only by meaning. The reader
+also found incomplete evidence about collisions. Subsequent exercises
+confirmed refusal in the working tree, index and history for both a
+custom register name and a shared directory, with existing prose intact.

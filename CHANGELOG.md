@@ -93,8 +93,9 @@
   way.
 - minor: record assumptions as level-three entries of the root assumptions home, each
   with one `**Applies to:**` list naming Components or `*` alone. `init` writes the empty home
-  docs/assumptions.md, keeping an existing docs/assumptions/ directory as the home, and describes
-  principles as defeasible guidance.
+  docs/assumptions.md and describes principles as defeasible guidance. For every heading register,
+  an existing directory now receives a missing README.md when there is no single file, avoiding
+  creation of a second home.
 - minor: a design head, a principle or an assumption may list a design head, a
   principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
   supports a `rejected` entry.
@@ -109,6 +110,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: inspect shared assumptions alongside applicable principles. Follow a
+  challenged premise to the decisions that rely on it. Search reports distinguish an
+  out-of-scope case from evidence against the premise.
 - major: use session and activity guidance and request independent searches,
   reviews and audits through the CLI or MCP. Read the stored evidence before answering
   pending questions. A project can add targeted instructions in its tracked configuration.

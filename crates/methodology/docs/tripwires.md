@@ -269,13 +269,13 @@ writes this line.
 
 ## Guarding `design@methodology@expectation-set-bounds-scope`: an expectation that constrains too few Components `##expectation-constrains-too-few-components`
 
-The decision rests on the premise that each expectation's principle names in its `**Constrains:**`
+The decision rests on the premise that each expectation's principle names in its `**Applies to:**`
 list every Component whose design it bounds, so that a record search on work in those Components
 reads it.
 
 **Fires when:** a later procedure, such as the review of a branch, an audit or a retrospective file
 the intake receives, finds on the main branch a decision that serves a situation an expectation
-rules out, in a Component that expectation's `**Constrains:**` list does not name, whose record
+rules out, in a Component that expectation's `**Applies to:**` list does not name, whose record
 search therefore did not read it.
 **Response:** reopen `design@methodology@expectation-set-bounds-scope` on whether the expectations
 should constrain every Component, with the lists of the expectations' principles.

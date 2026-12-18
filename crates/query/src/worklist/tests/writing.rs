@@ -104,9 +104,8 @@ fn a_commit_s_subject_is_its_first_paragraph() {
 
 /// The claim: `render` writes a directory goals home's `README.md` once in a goal agent's
 /// `entries.md`, under its first goals heading, though the agent grades two goals files, and gives
-/// it to no principle agent. Mutations checked: in `render`, `if !home.is_empty() && !home_given {`
-/// made `if !home.is_empty() {`; in `graph`, the goals group's `home_prose: if role == Role::Goal {`
-/// made `home_prose: if true {`; each caught.
+/// it to no foundations agent. Removing the per-kind deduplication in `render`
+/// would deliver the same introduction for both goal files.
 #[test]
 fn a_goals_home_s_readme_is_written_once_for_a_goal_agent_and_never_for_a_principle_agent() {
     let (model, anchors, entities) = table_of(&[
@@ -124,7 +123,7 @@ fn a_goals_home_s_readme_is_written_once_for_a_goal_agent_and_never_for_a_princi
         ),
         (
             "docs/principles.md",
-            "# Principles\n\n### A principle `##a-principle`\n\n**Constrains:**\n\n- `*`\n",
+            "# Principles\n\n### A principle `##a-principle`\n\n**Applies to:**\n\n- `*`\n",
         ),
     ]);
     let graph = graph::graph(&model, &anchors, &entities, "cargo klarch");

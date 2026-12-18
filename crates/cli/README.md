@@ -355,9 +355,11 @@ klarch init my-project --rust       # also the maintenance crate, its workspace 
   Keep .knowledge-architect/methodology.toml visible to Git.
 - **The documents start without entries.** Supply the project's goals with
   the owner. The root assumptions home, docs/assumptions.md, starts empty.
-  Record an assumption there when a decision comes to rely on one. Where a
-  docs/assumptions/ directory already exists, it stays the home and gains its
-  README.md where missing. Check that the enabled harnesses discover the root instructions.
+  Record premises shared by several decisions there. For any heading
+  register, an existing home directory takes priority over creating a
+  new single file. Where neither a README.md nor the single file exists,
+  the directory gains its README.md. Inspect any existing material before
+  adopting it. Check that the enabled harnesses discover the root instructions.
   If Claude loads a separate CLAUDE.md, import AGENTS.md from it. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the
   configured project instruction budget.
