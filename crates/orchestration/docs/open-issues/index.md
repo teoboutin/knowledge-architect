@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-13 entries
+14 entries
 
 | kind | title |
 | --- | --- |
@@ -12,6 +12,7 @@
 | design | [A full branch patch can exceed the context available to each reviewer](review-input-can-exceed-a-workers-context.md) |
 | observation | [Can an agent hand back a worktree while its descendants still use it?](a-dispatched-agent-can-hand-back-while-its-own-agents-run.md) |
 | question | [Can a project attach investigation questions to a record search?](additional-investigation-questions.md) |
+| question | [How can a session follow up with one reviewer after the branch moves?](following-up-with-one-reviewer.md) |
 | todo | [Do transcript reviewers see all independent reports and dispositions?](a-review-run-by-a-workflow-keeps-no-report-in-the-transcript.md) |
 | todo | [No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not](no-check-reports-a-duplicated-workflow-lens-whose-other-agents-found-nothing.md) |
 | todo | [Which audit counts need tests beyond assignment planning?](no-test-runs-a-saved-workflow-s-logic.md) |
