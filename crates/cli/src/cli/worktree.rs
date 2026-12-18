@@ -23,16 +23,21 @@ pub struct WorktreeArgs {
 #[derive(Subcommand)]
 pub enum WorktreeVerb {
     /// Lease one slot per agent, at one commit, and print the take id, then each agent's slot, its
-    /// path, its target directory, its scratch directory and its build job count.
+    /// path, its target directory, its scratch directory and its build job count. A free slot is
+    /// reset first: its edits, staging, detached commits, mutation records and untracked or
+    /// ignored files are discarded, its target directory alone kept as a build cache. A slot
+    /// holds no durable work: keep findings in the take's scratch and project work on a branch.
     Take(WorktreeTakeArgs),
-    /// End the leases of one take, or of named slots of it; the slots and the scratch directories
-    /// stay.
+    /// End the leases of one take, or of named slots of it. Release relinquishes each slot's
+    /// whole contents to the next take or prune, which discards them unrecoverably; the scratch
+    /// directories stay. Release only once every command started in the slot has stopped.
     Release(WorktreeReleaseArgs),
     /// Each slot, its lease, its last take, kind and use, and the size of its target directory;
     /// each take directory and its age.
     List(WorktreeListArgs),
-    /// Remove the free slots and the take directories unused for a number of days. A take
-    /// directory can hold a report's only copy: the owner decides it.
+    /// Remove the free slots and the take directories unused for a number of days, a slot with
+    /// whatever a released lease left in it. A take directory can hold a report's only copy: the
+    /// owner decides it.
     Prune(WorktreePruneArgs),
     /// Make a feature worktree for a session's branch: a linked worktree under
     /// .knowledge-architect/worktrees/features/, on a new branch, no slot of the pool. Print its absolute path
@@ -77,7 +82,8 @@ pub struct WorktreeReleaseArgs {
     #[arg(value_name = "SLOT")]
     pub slots: Vec<u32>,
     /// End the leases of these slots, whatever take holds them. The holder may still run, and the
-    /// next take resets the slot under it, which cannot be undone: the owner decides it.
+    /// next take discards the slot's contents under it, which cannot be undone: the owner decides
+    /// it.
     #[arg(long, value_name = "SLOT", num_args = 1..)]
     pub force: Vec<u32>,
 }

@@ -181,9 +181,9 @@ What the rule admits today:
   and a ban on unsafe code or a denial with documented exceptions;
 - selective ignores for local facts, worktrees and private state so a checkout can expose
   tracked additions without exposing machine-specific material;
-- the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the clean of
-  a slot by `klarch worktree take`, the removal of a feature worktree, the tree-changing history
-commands and the gates library's gate `clean` rely, per
+- the project's ignore files, or the clone's exclude file, ignoring `target/`, on which the take
+  of a slot by `klarch worktree take`, the removal of a feature worktree, the tree-changing history
+  commands and the gates library's gate `clean` rely, per
   `design@worktree-pool@clean-under-the-pin`;
 - the design heads recording the project's consumer interface, one in its root listing the
   Components in it, argued from goals that name its intended consumers, on which the code-claims

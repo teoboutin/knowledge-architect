@@ -218,7 +218,10 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   worktree other than the one that rewrites it is rewritten only after that worktree is removed.
 - To test a previous state of the project, take a slot of the pool at its commit,
   `cargo klarch worktree take --at <commit> --agent <name>`, and run
-  `cargo klarch worktree release <take id>` once done. Never commit in a slot.
+  `cargo klarch worktree release <take id>` once done. An experiment may edit, stage or make
+  detached commits in its slot: release relinquishes all of them, and the next take or prune
+  discards them. Keep durable work on a branch in a feature worktree, and leave branches, other
+  shared refs, the stash and remotes untouched from a slot.
 - **Confirm that what you committed is what you wrote** before moving on. A file reverted to an
   earlier state passes every check it passed then, so only this comparison finds it.
 

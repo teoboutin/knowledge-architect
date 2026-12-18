@@ -1,5 +1,5 @@
 //! The rule that `target/` is ignored, which `take` and `feature` ask, per
-//! `design@worktree-pool@clean-under-the-pin`: a take's clean would otherwise delete a slot's
+//! `design@worktree-pool@clean-under-the-pin`: a project might otherwise track its generated
 //! build, and `git worktree remove` would refuse a feature worktree holding its build.
 
 use knowledge_architect_git::{ignores, worktree_prefix};

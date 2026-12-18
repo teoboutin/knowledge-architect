@@ -18,12 +18,9 @@
 //! older working files that still have their original paths.
 //!
 //! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
-//!   target directory, its scratch directory and a build job count. A slot whose tracked files
-//!   differ from its HEAD, whose git directory holds a mutation record of `cargo x mutate`, or
-//!   that holds a commit no ref reaches past the commit its last take detached it at, is skipped
-//!   and reported; every other slot is detached at the commit, and its untracked files that
-//!   no ignore rule covers are deleted, while every ignored file stays, its `target/` among them,
-//!   unless the commit taken tracks its path, which the detach then writes.
+//!   target directory, its scratch directory and a build job count.
+//!   A lease protects a checkout until release. Reuse discards experiments,
+//!   including ignored files and mutation records, keeping its build cache.
 //! - [`release`] ends the leases of one take, or of named slots, and leaves the slots and the
 //!   scratch directories as they are.
 //! - [`list`] shows each slot and each take directory.
@@ -44,7 +41,7 @@
 //!
 //! Allocation requires the literal /.knowledge-architect/worktrees/ rule in the
 //! principal checkout and effective coverage. The project or the clone also ignores
-//! `target/`. [`take`] refuses otherwise, since its clean would delete a slot's build, and so does
+//! `target/`. [`take`] refuses otherwise, to keep generated outputs out of the index, and so does
 //! [`feature`], since `git worktree remove` would refuse a feature worktree holding its build.
 //!
 //! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
@@ -98,12 +95,8 @@ pub use time::parse_take_id;
 
 /// The name of the recovery record of `cargo x mutate` in a worktree's git directory, which
 /// `git rev-parse --git-path` resolves there, per `design@mutate@record-lives-in-the-git-directory`:
-/// a run killed between its mutation and its restore leaves the only copy of the pre-image there,
-/// and `git worktree remove` deletes it with the worktree, so `take` and `prune` skip a slot that
-/// holds one. It must stay equal to the literal `record_dir` of `path@mutate@src/harness.rs` asks
-/// git for: a rename at one site alone would blind the skip. This crate does not depend on
-/// `mutate`, which the maintenance tool alone links, so the name is spelled at both sites, and a
-/// test reads the other site's source.
+/// the record belongs to the lease and must be cleared on reuse.
+/// Keep this name aligned with `record_dir` of `path@mutate@src/harness.rs`.
 const MUTATE_RECORD: &str = "knowledge-architect-mutate";
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at

@@ -8,6 +8,13 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: before upgrading, coordinate all users of the clone.
+  Move any valuable slot contents to a feature branch or save them outside
+  the pool. Releasing a slot makes all experiments disposable, including
+  detached commits, staged files, ignored files and mutation recovery data.
+  This applies immediately to existing free slots. The next take keeps only
+  the assigned build cache. Pruning can discard that too.
+
 - Migration, major: replace `install-agent-skills` with `setup --migrate`.
   Preview first and add `--apply` after reviewing ownership. Commit the
   managed AGENTS.md introduction and ignore rules for machine facts,

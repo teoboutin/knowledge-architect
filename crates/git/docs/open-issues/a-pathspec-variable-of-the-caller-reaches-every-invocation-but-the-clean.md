@@ -7,7 +7,7 @@ kind: defect
 
 `Invocation::run` keeps the four variables that change how git reads a pathspec,
 `GIT_LITERAL_PATHSPECS`, `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and `GIT_ICASE_PATHSPECS`,
-for every invocation but `clean_untracked`, which removes them. With any of the four set, the
+for every invocation but `clean_untracked` and `clean_slot`, which remove them. With any of the four set, the
 batch `git check-ignore` the checker reads fails, so `klarch check` exits 2 before its first check;
 with two of them measured, the `git check-ignore` of a take fails too, before its first write; two
 of them fail the staging of generated files, and one widens the paths `last_changed` reads.
@@ -25,6 +25,7 @@ The invocations of `path@git@src/` that pass a pathspec, outside its tests:
 | `ignored` | `path@git@src/listing.rs` | `git check-ignore -z --stdin` | the caller's queries, on stdin |
 | `stage_generated` | `path@git@src/snapshot.rs` | `git --literal-pathspecs ls-files -s -z -- <paths>`, then the same with `-v` | the generated files' paths |
 | `last_changed` | `path@git@src/history.rs` | `git log --format=%cs --name-only --relative -- <dirs>` | the caller's directories |
+| `clean_slot` | `path@git@src/worktree/slot.rs` | `git clean -ffdx` with the build exclusion and its dry run | the same protected `:/` |
 | `clean_untracked` | `path@git@src/worktree.rs` | `git clean -f -d --quiet -- :/` | the library's own `:/`, under none of the four variables |
 
 `add_detached_worktree` and `remove_worktree` pass a path after `--` too, which `git worktree`
@@ -49,7 +50,7 @@ Through the binary, in this repository: `GIT_LITERAL_PATHSPECS=1 cargo klarch ch
 ``error: `git check-ignore -z --stdin` failed in <root>: fatal: .cargo/config.toml: pathspec magic
 not supported by this command: 'literal'``.
 
-Ruled out: the clean, which `clean_untracked` runs with the four variables removed through
+Ruled out: both cleans, which the library runs with the four variables removed through
 `Invocation::env_remove`, and which the test `the_clean_deletes_an_untracked_file_under_literal_pathspecs`
 of `path@git@tests/clean_pathspec.rs` holds.
 

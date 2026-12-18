@@ -172,6 +172,17 @@ the tree. A test that answers "somewhere in this file" where the question is "at
 clears a record over a live mutation, and the record is the only copy of the pre-image:
 `rejected@mutate@forward-apply-check-proof`.
 
+The rule binds this crate. Outside it, one boundary applies: a slot of `worktree-pool` that its
+holder released. The release relinquishes the slot's whole contents, its mutation record and the
+mutant included, per `design@worktree-pool@release-relinquishes-the-slot`, and the pool's next take
+removes the record in the slot's own private Git directory before it resets the slot, per
+`design@worktree-pool@take-resets-slot`. That removal is no discharge by this crate: the release
+is the caller's word, given for the whole slot, and the reset discards the mutated file with its
+record, so no mutant outlives the record that describes it in the slot's tracked files. The
+target directory may still hold the mutant's build, per
+`issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`. While a lease holds the slot, and in every other checkout, a feature worktree and the
+principal checkout among them, the record stands until `restore` or `--discard`.
+
 ### The recovery record is written whole before the target is touched, and kept while the target may lack its content `##record-survives-the-run`
 
 The pre-image, the mutant and the patch are written, complete, before the target is written. A hard
@@ -180,6 +191,11 @@ itself present always carries its pre-image. A write of the mutant that fails af
 opened has truncated it, so the record stays unless the file still holds its pre-image. The record
 is where the content is kept when the crate cannot put it back, so that the crate's own writes lose
 none of it, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+
+The guarantee holds for live work: in a feature worktree, in the principal checkout, and in a slot
+while its lease holds. A released slot's record is relinquished with the slot, per
+`design@mutate@discard-is-the-callers-word`, so a session that needs the pre-image restores before
+it releases. The crate's own writes are the same everywhere; only the pool's reclamation differs.
 
 **Relies on:**
 

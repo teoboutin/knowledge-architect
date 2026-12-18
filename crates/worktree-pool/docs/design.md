@@ -21,7 +21,9 @@ the same kind: each of the checks can change with no change there.
 ### A slot outlives its lease, with its build, so its next take builds incrementally `##slot-persistence`
 
 A slot is a linked worktree that no verb but `prune` removes: `release` ends its lease and leaves
-the slot, its `target/` and the scratch directories of its take. A slot exists once git has added
+the slot, its `target/` and the scratch directories of its take. The release relinquishes every
+other byte of the slot, per `design@worktree-pool@release-relinquishes-the-slot`, and the slot keeps
+its assigned target directory as a cache alone. A slot exists once git has added
 its worktree and the take has written its state: a worktree git made before it failed, as a
 `post-checkout` hook that fails makes it, holds no state, no lease and no build, and is no slot. The next take of the slot, at
 another commit, detaches it there and builds over the target directory the earlier lease left, so
@@ -88,8 +90,9 @@ alone could belong to someone else. A legacy record can outlive its old scratch.
 A number reservation survives removal of a worktree. Require a second marker,
 `klarch-slot-<n>`, in the linked worktree's own Git directory before resetting
 or pruning a current slot. Git removes this marker with the registration.
-Without it, a checkout recreated at the same path could lose its untracked
-files. For a legacy slot, require readable slot state before reuse. Check
+Without it, a checkout recreated at the same path could lose everything it holds,
+since a take discards a released slot's contents, per
+`design@worktree-pool@take-resets-slot`. For a legacy slot, require readable slot state before reuse. Check
 the principal index before pruning too, even if the ignore rule has gone away. Allow release without a scratch check so the holder can relinquish
 the lease without deleting anything.
 
@@ -99,7 +102,8 @@ to the registered worktree, per `design@worktree-pool@slot-lease`.
 
 Cargo reads configuration files above the slot, including those of the principal
 checkout. If the commit in a slot omits a key, the checkout's configuration can
-supply it. Run tests that depend on Cargo configuration outside the pool, per
+supply it. Reproduce a claim that depends on Cargo configuration in a separate
+temporary repository outside those parent directories, or state the limit, per
 session guidance. Cargo also looks for
 a workspace in the parent directories. The project supplies its own manifest in a
 slot or feature worktree. Each agent's scratch directory gets its own workspace, per
@@ -193,6 +197,51 @@ The nearest rival, a release named by slot alone, could not tell its own take's 
 another's. The take id given as an option, `--take <take id>`, adds one word to every release that
 names its take.
 
+### A release relinquishes everything the slot holds, and its holder keeps what matters elsewhere first `##release-relinquishes-the-slot`
+
+A slot is a disposable experimental checkout. Its release, by its holder, by a
+dispatcher or forced on the owner's word, relinquishes the slot's contents:
+
+| Relinquished at release | Kept by the pool |
+| --- | --- |
+| Tracked edits, staged content and entries hidden by `assume-unchanged` or `skip-worktree` | The checkout itself, reset by the next take |
+| Commits made on the slot's detached HEAD | The assigned target directory, as a cache only |
+| The record of a mutation run in the slot's private Git directory | Every ref, branch and the shared object store |
+| Untracked and ignored files, nested repositories included | The take's scratch directories, per `design@worktree-pool@take-deletes-no-scratch` |
+
+The rule holds for every slot, those made before it included, whether a managed
+dispatch or a manual `take` leased it. No age substitutes for a release, per
+`design@worktree-pool@no-timeout-frees-a-lease`, and no location does either: only
+a verified pool slot that no lease holds is reclaimed, per
+`design@worktree-pool@take-resets-slot`. A holder keeps its findings in its report
+or in its take's scratch before it returns. Durable work belongs on a branch, in a
+feature worktree, per `design@worktree-pool@feature-worktree-verb`. A transcript
+can help rebuild a file an agent wrote, but it cannot guarantee a result that
+depended on external inputs or a nondeterministic command, so the release is the
+boundary, not a recovery path. What the release relinquishes is the third kind of
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote`: no byte the project wrote.
+
+The owner chose this contract for managed and manual slots alike and applied it
+to the existing slots, with no migration flag or grace lease: those slots had served
+as throwaway checkouts. The first take or age-eligible prune can discard an old
+slot's changes at once. A lease taken by an older binary protects its slot only
+until it ends, and a caller still on an older binary meets the new reclamation once
+any session of the clone runs the new one, so a user moves valuable work to a branch
+before upgrading.
+
+The rival, a slot skipped while it holds tracked edits, a mutation record or a
+commit no ref reaches, left every forgotten edit to exclude its slot until a hand
+freed it, each skip costing a cold build in a new slot. The other rival, asking
+each worker to restore its edits before returning, adds a procedural step to every
+experiment and a new way to fail at it. A slot recreated at each take keeps every
+guarantee and loses the incremental build, per
+`rejected@worktree-pool@worktree-made-and-removed-per-review`.
+
+**Relies on:**
+
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@worktree-pool@no-timeout-frees-a-lease`
+
 ### No timeout frees a lease: a take skips a held slot and reports a lease older than 24 hours with its holder `##no-timeout-frees-a-lease`
 
 A lease left by a session that ended without its release is never taken by a timeout. A take skips
@@ -200,162 +249,205 @@ it and takes or makes another slot, `list` shows it with its holder and its age,
 on stderr each lease of the pool older than 24 hours, with its holder, aged by the time the holder's
 text holds. `release --force <slot>...` ends the named slots' leases whatever take holds them; it is
 run by the owner or on the owner's word, per `goal@the-owner-decides`, since the holder may still
-run and the next take resets the slot under it, which cannot be undone.
+run and the next take discards the slot's contents under it, which cannot be undone.
 
 24 hours is longer than any review or audit pass the issue named in
 `design@worktree-pool@slot-persistence` described, each held within one session, so a lease printed is one no running batch holds; a bound
 of one working day, 8 hours, is passed by a long audit pass while its leases are live.
 
 The nearest rival, a lease stolen after a timeout, takes a slow agent's live lease, and the next
-take resets the slot under it; a stale lease costs one slot's disk, which `list` and the warning
+take discards the slot's contents under it; a stale lease costs one slot's disk, which `list` and the warning
 show.
 
 ## Taking a slot
 
-### A take skips a slot holding what the project records nowhere else, and detaches the others at its commit `##take-resets-slot`
+### A take reclaims a released slot whole, once it has established that the pool owns it and no one uses it `##take-resets-slot`
 
 A take checks its arguments and `GIT_INDEX_FILE`, resolves `--at` to one commit with `commit_of`,
 and asks the ignore question of `design@worktree-pool@clean-under-the-pin` in the worktree it runs
-in, each before any write. Then, for each slot it leases, in this order: where the slot's index hides entries, its tracked
-files differ from its HEAD, its git directory holds a mutation record, or its HEAD reaches a commit
-that no ref of the repository reaches and that the commit its last take detached it at does not
-reach, the take removes its lease, skips the slot, reports it on stderr, and takes or
-makes another; otherwise it detaches the slot at the commit, asks the ignore question again in the
-slot, and cleans it, per `design@worktree-pool@take-deletes-unignored-untracked-files`. A slot the
-take makes, detached at the take's commit, holds nothing of an earlier lease, so the take resets it
-without looking for earlier work. Verify the requested commit, tracked edits and hidden
-entries after adding a slot and after detaching any slot, before cleaning.
-A checkout hook can leave its own commit behind or change the files a worker
-would read even in a new slot. Check the symbolic target too. Attaching
-a slot to a branch at the same commit would leave it outside the detached
-pool's inventory and could send later commits to the wrong branch.
+in, each before any write. Then it takes three steps in order for each slot it leases. A slot that
+fails any of them is never returned: the take removes its lease, reports the slot on stderr and
+takes or makes another.
 
-Git status and ordinary worktree removal can overlook changes to entries marked
-`assume-unchanged` or `skip-worktree`. Leave those entries and flags intact
-for investigation. Apply the same guard when a failed add leaves a new
-worktree to remove, since the failing hook itself can have hidden an edit
-or moved HEAD to an unrecorded commit. Keep a changed HEAD too.
+1. **Identity and exclusive use.** The slot is a registered detached worktree at its exact
+   numbered path, with the reservation and the `klarch-slot-<n>` marker of
+   `design@worktree-pool@pool-location`, or, for a legacy slot, readable slot state. Its common
+   directory and the return link of its private Git directory agree, and neither its root, its
+   private Git directory nor its state files are redirected. The take holds the slot's lease, per
+   `design@worktree-pool@slot-lease`. Missing or unreadable ownership or lease information, an
+   ambiguous identity, a slot attached to a branch and a competing lease each refuse the slot.
+   `verify_slot` of `path@worktree-pool@src/unrecorded.rs` asks these questions.
+2. **Private Git state.** Before the checkout, `slot_admin` of the `git` library reads the slot's
+   private Git directory. It refuses an unfinished Git operation, a sparse checkout, and
+   per-worktree configuration, any of which could change the next assignment. A Git lock, such as
+   an index lock, refuses the slot: no step forces past one. These checks guard the next
+   assignment and stay separate from the deliberate discard of the third step, which they never
+   widen. The assigned target directory is checked too, per
+   `design@worktree-pool@clean-keeps-ignored-paths`.
+3. **Discard and reset.** The take removes the slot's mutation record, the path
+   `git rev-parse --git-path knowledge-architect-mutate` names in the slot, `MUTATE_RECORD` of
+   `path@worktree-pool@src/lib.rs`, after checking that the path lies in the slot's registered
+   private Git directory, per `design@mutate@record-lives-in-the-git-directory`. The removal follows
+   no link. It then resets the slot with `reset_detached_slot` of the `git` library, per
+   `design@git@slot-operations`, which resets the index's hidden entries, those marked
+   `assume-unchanged` or `skip-worktree`, and checks the commit out detached with force, so the
+   index and every tracked file match the commit.
 
-A mutation record is the path `git rev-parse --git-path knowledge-architect-mutate` names in the
-slot, `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs`: a run killed between its mutation and
-its restore leaves there the only copy of the pre-image, per
-`design@mutate@record-lives-in-the-git-directory`, and the reset would run over the mutant. A
-tracked change is work no commit holds. A commit the slot's HEAD reaches that no ref reaches and
-that its last take's commit does not reach, asked with `unreached_commit_since` of the `git`
-library, is a commit made in the slot, which the detach leaves to the slot's reflog alone and the
-removal of the slot drops, after which `git gc` can delete it. The last take's commit is the
-`commit` of the take record the slot's state names. That commit and its ancestors are never such a
-commit, whether a ref reaches them or not: a reword, a rebase or a rebase merge gives a branch's
-commits new object names, after which no ref reaches the commit of a take made before it, so the
-rival that skips every slot whose HEAD no ref reaches skips every slot of the pool after each such
-rewrite, for good. A slot whose state or take record is missing or unreadable has no last take's
-commit, and every commit its HEAD reaches that no ref reaches, its HEAD included, is then a reason
-to skip it: the pool cannot tell the commit a take detached it at from a commit made in it, and a
-reset or a removal that drops the only copy of a commit cannot be undone, where a skip costs one
-slot, which a branch made at its HEAD frees. None is a byte of the kind the clean may delete, which
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, so
-a reset over it would lose a byte the project wrote.
+A checkout runs the `post-checkout` hook, which can change the index, the files or the private Git
+state, so the take checks the result before it hands the slot on: the identity and private state of
+the first two steps again, the lease still its own, no mutation record, a detached HEAD at exactly
+the requested commit, no hidden index entry and tracked files equal to HEAD. A hook can move HEAD,
+or attach the slot to a branch at the same commit, which would leave the slot outside the detached
+pool's inventory and could send later commits to the wrong branch, so the symbolic target is
+checked as well as the commit. The take then asks the ignore question again in the slot and runs
+the clean of `design@worktree-pool@take-deletes-unignored-untracked-files`, which removes whatever
+untracked file the hook left and checks that only the target directory remains. An error in any
+check fails closed: the slot is skipped as above, and a later take reclaims it again.
+
+A slot the take makes is added detached at the take's commit and holds nothing of an earlier lease,
+but its checkout hook has run, so the same clean and verification follow. A worktree git added
+before failing holds no slot state, and no release relinquished it. The take removes it only while
+its index hides no entry, its tracked files match the commit and its HEAD is the requested commit,
+detached; otherwise it keeps the worktree and reports it, since the failing hook itself can have
+hidden an edit or moved HEAD to an unrecorded commit.
+
+The third step discards what `design@worktree-pool@release-relinquishes-the-slot` lists: tracked
+and staged edits, hidden entries, a mutation record, and commits that only the slot's HEAD reached,
+whose objects git may keep for a while after. It moves only the slot's own HEAD, and touches no
+branch or other shared ref, no other worktree and no scratch directory. The retained target directory may hold a mutant's build, per
+`issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`, so a binary is
+evidence for a new lease only once Cargo has rebuilt it there. The Git operations are the
+library's, per `principle@an-operation-in-git-s-terms-is-the-library-s`; the choice to apply them
+to a slot, and every check before it, are the pool's.
+
+The nearest rival keeps the earlier policy, a skip of every slot whose index hides entries, whose
+tracked files differ from HEAD, or that holds a mutation record or a commit no ref reaches past its
+last take's commit. It loses to the release contract, per
+`design@worktree-pool@release-relinquishes-the-slot`. A rival that reclaims a directory by its age
+or its location loses too: neither establishes that the pool owns it or that no one uses it.
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@worktree-pool@release-relinquishes-the-slot`
+- `design@worktree-pool@slot-lease`
 - `design@mutate@record-lives-in-the-git-directory`
+- `principle@an-operation-in-git-s-terms-is-the-library-s`
 
-### A take deletes, in each slot it detaches, the untracked files no ignore rule that counts under the pin covers `##take-deletes-unignored-untracked-files`
+### A take deletes, in each slot it reclaims, every untracked and ignored path but the slot's assigned target directory `##take-deletes-unignored-untracked-files`
 
-After it detaches a slot at the take's commit and asks the ignore question again there, a take
-runs the clean of `design@worktree-pool@clean-keeps-ignored-paths` in the slot, through the `git`
-library, under the per-user ignore file pinned away. The clean deletes the bytes an earlier lease
-left in the slot outside the commit taken, which
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, a
-slot being a directory the pool keeps for its own reuse across takes and the next take resets,
-apart from the project's working copy; it deletes those alone, since a take skips a slot holding
-what the project records nowhere else, per `design@worktree-pool@take-resets-slot`.
+After the reset and the second ignore question, a take runs `clean_slot` of the `git` library in
+the slot: `git clean -ffdx` over the whole worktree, with the assigned target directory as its one
+exclusion, per `design@worktree-pool@clean-keeps-ignored-paths`. `-x` reaches ignored files and the
+second `-f` reaches nested repositories, so no experiment's output survives to the next lease. The
+clean keeps the library's protections: the per-user ignore file pinned away, per
+`design@git@per-user-ignore-file-pinned`, and the variables that change how git reads a pathspec
+removed for it. The library then lists what remains untracked or ignored, and the take refuses the
+slot where anything but the target directory is left, per `design@worktree-pool@take-resets-slot`.
 
-A slot is such a directory because no one keeps work in it. The review's invariants send every
-agent's working files to its scratch directory, which sits outside every slot and which `take`
-never deletes, and durable branch work, where commits are made, takes no slot, per
-session guidance, so the untracked bytes of a slot outside its commit are what a
-throwaway run left. The pool serves every worktree an agent needs, throwaway work included, per
-session guidance, but that of a test whose result depends on the Cargo
-configuration, which runs in no slot,
-so that a slot with a warm build is reused after throwaway work
-too: each agent then builds over the target directory an earlier lease left rather than cold, and
-the dispatching session spends no action and no choice on making and removing a worktree for that
-work.
+The bytes it deletes are those a release relinquished, per
+`design@worktree-pool@release-relinquishes-the-slot`, which
+`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote: a
+slot is a directory the pool keeps for its own reuse across takes, apart from the project's
+working copy, and the next take resets it. The project's work stays out of it by contract. Durable
+work is done on a branch in a feature worktree, per session guidance, and an agent keeps its
+findings in its report or in its scratch directory, which sits outside every slot and which `take`
+never deletes, per `design@worktree-pool@take-deletes-no-scratch`.
 
-The rival of the clean keeps those files: `take` skips a slot that holds an untracked file no
-ignore rule covers, and reports it, such a slot removed only by `prune` on the owner's word. Every
-throwaway run that leaves a file then takes its slot out of reuse, and where no other warm slot is
-free the next `take` makes a new one that builds cold. The clean over that rival, which no goal
-ranks: the session ranked a slot taken out of reuse until a hand frees it, with the cold build of
-the slot made in its place, above a file an agent wrote into a slot by mistake, a write the
-review's invariants already forbid, lost at the slot's next `take`.
+The rival that keeps every ignored path, `git clean -fd` alone, carries an experiment's ignored
+files, a local configuration file or an ignored output among them, into the next and independent
+investigation in that slot. The rival that recreates each slot keeps nothing of an earlier lease
+and builds cold at each take, per `rejected@worktree-pool@worktree-made-and-removed-per-review`.
+The cost: a file written into a slot by mistake, or kept there past the release, is lost at the
+slot's next take.
 
 **Relies on:**
 
 - `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@worktree-pool@release-relinquishes-the-slot`
 - `design@worktree-pool@take-resets-slot`
 
-### The take's clean runs with no word of the owner `##clean-needs-no-owner-word`
+### The take's reclamation runs with no word of the owner `##clean-needs-no-owner-word`
 
-The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` runs at each take with
-no word of the owner. `goal@the-owner-decides` reserves to the owner every action that cannot be
-undone; read so that deleting what a tool's earlier run left in a directory the tool keeps for its
-own reuse is no such action, over the reading by which every deletion that cannot be undone is the
-owner's, which would hold every take that finds such a file for a word of the owner: the owner
-chose among the readings the goal admits. Such a deletion is that of a scratch directory emptied on
-a timer, which needs no word of the owner either: what it deletes was never work of the project, so
-nothing the project holds is lost.
+The discard, the reset and the clean of `design@worktree-pool@take-resets-slot` and
+`design@worktree-pool@take-deletes-unignored-untracked-files` run at each take with no word of the
+owner, and no file of a slot asks for a decision of its own. `goal@the-owner-decides` reserves to
+the owner every action that cannot be undone. The owner's decision here is the release contract,
+taken once for every slot, managed or manual, old or new, per
+`design@worktree-pool@release-relinquishes-the-slot`. A release then applies it. Its rival
+reading, by which each irreversible deletion is the owner's to take, would hold every take that
+finds an edit in a released slot for a word of the owner, which is the skipped slot that contract
+replaced.
+
+What stays the owner's is unchanged: `release --force`, since the holder may still run, per
+`design@worktree-pool@no-timeout-frees-a-lease`, and `prune`, since it deletes scratch directories
+that can hold a report's only copy, per `design@worktree-pool@slot-pruning`.
 
 **Relies on:**
 
+- `design@worktree-pool@release-relinquishes-the-slot`
+
+### The take's clean keeps one ignored path, the target directory its lease assigns `##clean-keeps-ignored-paths`
+
+The path kept is the target the take prints for the slot and the dispatch exports as
+`CARGO_TARGET_DIR`, per `design@worktree-pool@take-output`: the project's `target/` in the slot,
+under the project's path from the worktree's top where the project lies in a subdirectory of its
+repository. The pool assigns it, so the clean needs no read of Cargo's configuration, and a
+`build.target-dir` set elsewhere changes nothing of what it keeps. The library spells the
+exclusion as a pattern anchored at the worktree's top, with every character git reads as a glob or
+as a pattern prefix escaped, so it matches that one directory alone, and then checks the
+leftovers: an unanchored `target` would keep every directory of that name at any depth, an
+experiment's own among them.
+
+The target is a cache only where it is the slot's own directory. `verify_cache` of
+`path@worktree-pool@src/unrecorded.rs` checks, before the reset and after it, that each component
+of its path from the slot's top is a plain directory or absent, never a link, and that the index
+tracks nothing under it; a project prefix that git cannot spell as a plain relative path is refused
+by the clean. A slot whose target fails is refused, per `design@worktree-pool@take-resets-slot`,
+rather than cleaned through a link or past a tracked path. A build kept there is a cache, never
+evidence.
+
+The nearest rival keeps every ignored path, which loses to the contamination of
+`design@worktree-pool@take-deletes-unignored-untracked-files`. The rival that reads Cargo's
+configuration for the target's name reads a value the lease already holds, and a configuration an
+experiment changed could name another directory.
+
+**Relies on:**
+
+- `design@worktree-pool@take-output`
 - `design@worktree-pool@take-deletes-unignored-untracked-files`
-
-### The take's clean deletes no path the ignore rules that count under the pin cover, so it needs no target directory's name `##clean-keeps-ignored-paths`
-
-The clean of `design@worktree-pool@take-deletes-unignored-untracked-files` is `git clean -fd`, run
-under the per-user ignore file pinned away, per `design@git@per-user-ignore-file-pinned`, so it reads only the ignore rules that count under the
-pin: the project's ignore files and the clone's `.git/info/exclude`. It deletes no path those rules
-ignore, `target/` among them, since a take refuses a slot whose `target/` they do not ignore, per
-`design@worktree-pool@clean-under-the-pin`, so it never needs the target directory's name, which
-`build.target-dir` can change; an ignored file whose path the commit taken tracks is written over
-by the detach, since `git checkout` treats an ignored file as one it may overwrite.
-
-The nearest rival, `git clean -fdx -e target`, deletes ignored build inputs, and must read Cargo's
-configuration for the target directory's name.
-
-**Relies on:**
-
-- `design@worktree-pool@clean-under-the-pin`
-- `design@git@per-user-ignore-file-pinned`
 
 ### A take refuses a slot whose `target/` the project's ignore rules, or the clone's exclude file, do not ignore `##clean-under-the-pin`
 
 Every git invocation of the library runs with the per-user ignore file pinned away, per
-`design@git@per-user-ignore-file-pinned`, so under the clean a `target/` that only a user's global
-excludes file ignores counts as untracked and not ignored, and the clean would delete its build at
-each take. A take therefore asks, with `ignores` of the library, whether `target/`, spelled with its
-trailing slash, is ignored by the rules that count under the pin: the project's ignore files and the
-clone's `.git/info/exclude`. The slash is needed since git matches a directory rule against a
-spelling with no slash only where the directory exists, per
-`issue@model@an-ignored-path-with-no-slash-passes-by-build-state`, and a new slot holds no
-`target/` yet. Where it is not ignored, the take refuses and names the rule to add: `/target/` in
-the project's `.gitignore`, the line `cargo new` writes as `/target`, or in `.git/info/exclude`.
-The review's invariants ask a reviewer for a target directory the project's ignore rules cover, so
-the ask is one workflow guidance makes of a review's build.
+`design@git@per-user-ignore-file-pinned`, so a `target/` that only a user's global excludes file
+ignores counts as untracked and not ignored for every tool of the library. A take therefore asks,
+with `ignores` of the library, whether `target/`, spelled with its trailing slash, is ignored by the
+rules that count under the pin: the project's ignore files and the clone's `.git/info/exclude`. The
+slash is needed since git matches a directory rule against a spelling with no slash only where the
+directory exists, per `issue@model@an-ignored-path-with-no-slash-passes-by-build-state`, and a new
+slot holds no `target/` yet. Where it is not ignored, the take refuses and names the rule to add:
+`/target/` in the project's `.gitignore`, the line `cargo new` writes as `/target`, or in
+`.git/info/exclude`.
+
+The take's clean keeps the assigned target by its own exclusion, per
+`design@worktree-pool@clean-keeps-ignored-paths`, so the refusal no longer protects the build from
+the clean. It protects the generated build output from being tracked, and the commands a slot's
+user runs in the assigned checkout: the tree-changing history commands and the gate `clean` judge a
+checkout clean after a build only where its build output is ignored. The review's invariants ask a
+reviewer for a target directory the project's ignore rules cover, so the ask is one workflow
+guidance makes of a review's build.
 
 It asks twice: before any write, in the worktree it runs in, so the common refusal writes nothing;
-and in each slot after the detach and before the clean, since the rules that count are those of the
-commit taken, so a refusal there deletes nothing and removes the take's leases. For a project that
+and in each slot after the reset and before the clean, since the rules that count are those of the
+commit taken, so a refusal there runs no clean and removes the take's leases. For a project that
 lies in a subdirectory of its repository, the `target/` asked of, and printed, is the one under the
 project's directory, at the same path from the top in each slot, since that is where the project's
 build writes, and the rule named goes in that directory's `.gitignore`.
 
-**This is an ask of a target project**, per `principle@ask-by-reliance`: the take relies on it, and
-knowledge-architect ships no other mode that serves its absence, so this head states the ask and
-holds it on this argument, setup guidance lists it, and the crate's README states it. **The take's
-refusal holds the ask, not a rule of the checker**, a departure from
+**This is an ask of a target project**, per `principle@ask-by-reliance`: the take and the commands
+run in its slots rely on it, and knowledge-architect ships no other mode that serves its absence, so
+this head states the ask and holds it on this argument, setup guidance lists it, and the crate's
+README states it. **The take's refusal holds the ask, not a rule of the checker**, a departure from
 `principle@ask-checked-where-cheaper`: the take asks the question mechanically, under the rules
 that count, at each use and before any write, and names the rule to add, so each tool that relies
 on the ask checks it where it relies on it, and a project that never takes a slot meets no finding.
@@ -371,8 +463,10 @@ add where a path it lists lies there.
 The checker does not check it, so a Migration entry names it, per
 `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move`.
 
-The nearest rival, a clean past the library that honours the global excludes file, is a new
-instance of `issue@git@tools-run-git-past-the-wrapper`.
+The nearest rival drops the take's refusal now that the clean names the target itself: a slot's
+build would then read as untracked to the history commands and the gate `clean` run there, and
+could be committed by an experiment. A check past the library that honours the global excludes
+file is a new instance of `issue@git@tools-run-git-past-the-wrapper`.
 
 **Relies on:**
 
@@ -516,15 +610,22 @@ with its holder and its age shows a lease left by a holder that no longer runs, 
 `release --force` ends; the last take and kind show what a slot last built, which a kind word
 prefers. The rival, a slot's path and lease alone, leaves each of those choices to a guess. `prune --unused-for <days>` removes,
 through the `git` library, each free slot whose last use, the later of the two times of its state,
-is older, by `git worktree remove` without `--force`, then `git worktree prune`; and each take
-directory with its record whose take ended its last lease that long ago, aged by the take's record,
-not the directory's modification time. It never removes a leased slot, nor a take directory whose
-take still holds a lease. It skips a free slot whose index hides entries, whose tracked files differ from its HEAD, whose git
-directory holds a mutation record, or that holds a commit no ref reaches past its last take's
-commit, as a take does, per
-`design@worktree-pool@take-resets-slot`, and reports it, exiting 1, so `git worktree remove`
-deletes no only copy of a pre-image or of a commit; git itself
-refuses a slot that holds an untracked file no ignore rule covers.
+is older, then `git worktree prune`; and each take directory with its record whose take ended its
+last lease that long ago, aged by the take's record, not the directory's modification time. It
+never removes a leased slot, nor a take directory whose take still holds a lease.
+
+A slot's removal is `remove_slot` of the `git` library, per `design@git@slot-operations`:
+`git worktree remove` with `--force` given once, which removes the whole checkout whatever it holds,
+its target directory, its private Git directory and a mutation record there included. It removes a
+dirty free slot under the age rule, commits only its detached HEAD reached among them, since the
+release relinquished them, per `design@worktree-pool@release-relinquishes-the-slot`; git may keep
+their objects after the last reference to them is gone. Before it, `prune` establishes the slot's
+identity as a take does, per `design@worktree-pool@take-resets-slot`, and skips a leased,
+unidentified or unverifiable slot, a slot with missing or unreadable ownership or lease
+information among them, and reports it, exiting 1. A single `--force` leaves git's lock standing:
+git removes a locked worktree only under two, so a take that leases the slot between the check and
+the removal still wins, and the removal fails. Scratch pruning stays separate: a take directory is
+judged by its own age and lease, never by whether its slot was removed.
 
 Nothing runs automatically: a stale slot costs disk alone, which `list` shows, and a command needs
 no scheduler. `prune` deletes take directories that can hold a report's only copy, which cannot be
@@ -638,8 +739,9 @@ in leaves unignored, and which git cannot tell before the checkout exists; and a
 be written. On each it attempts to remove the worktree and the branch while it still points at the commit it
 made it at, since a branch moved since then holds commits the run did not write, per
 `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
-removal left. Keep a worktree with hidden index entries or a changed HEAD and its branch for inspection
-under the same rule as `design@worktree-pool@take-resets-slot`. The rival, keeping what git made and
+removal left. Keep a worktree with hidden index entries, tracked changes or a changed HEAD, and its
+branch, for inspection: a feature worktree is no slot and no release relinquished what it holds,
+so the disposal of `design@worktree-pool@release-relinquishes-the-slot` never reaches it. The rival, keeping what git made and
 naming it in the error, loses: the next run under the same name is refused by the branch and the
 path it left, and a session would then need `git worktree remove` and `git branch -D`, which would require establishing that the branch has no work to lose.
 
@@ -678,14 +780,18 @@ keeping the builds of a user who sets that variable apart, which no goal ranks.
 No file of the pool states the version of the format it was written in, and no binary checks one,
 though binaries of two versions of knowledge-architect may act on one pool at once, as sessions
 running in their own feature worktrees, each with the binary its branch builds, do. A binary that
-cannot read a file of the pool degrades to a skip: a slot state or a take record it cannot read
-counts as missing, so `take` skips the slot wherever its HEAD reaches a commit no ref reaches, as
-the comment of `path@worktree-pool@src/unrecorded.rs` says, per
-`design@worktree-pool@take-resets-slot`; a lease whose text it cannot parse reads as held by another
-tool, which no take resets. The nearest rival writes a version into the pool and has every binary
-check it; it loses because the behaviour above costs at most a skipped slot, never a commit and
-never a lease.
+cannot read a file of the pool degrades to a skip: missing or unreadable ownership or lease
+information precludes reclamation, so `take` and `prune` skip a slot whose state, take record or
+marker they cannot read, per `design@worktree-pool@take-resets-slot`; a lease whose text it cannot
+parse reads as held by another tool, which no take resets. The pool no longer asks which commits
+only a slot's HEAD reaches, since a release relinquishes them, per
+`design@worktree-pool@release-relinquishes-the-slot`, so an unreadable record no longer guards a
+commit. An older binary that still skips dirty slots keeps more than the contract asks, and loses
+nothing. The nearest rival writes a version into the pool and has every binary check it; it loses
+because the behaviour above costs at most a skipped slot, never a lease, and never a byte a release
+did not relinquish.
 
 **Relies on:**
 
 - `design@worktree-pool@take-resets-slot`
+- `design@worktree-pool@release-relinquishes-the-slot`

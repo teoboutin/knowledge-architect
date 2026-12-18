@@ -1,19 +1,15 @@
 //! `prune`: the free slots and the take directories unused for a number of days removed.
 //!
-//! A slot is removed through `git worktree remove` without `--force`, so git itself refuses a slot
-//! that holds a change, an untracked file no ignore rule covers, or a lock taken between the
-//! judgement and the removal. Before it, a slot whose tracked files differ from its HEAD, whose
-//! git directory holds a mutation record, or that holds a commit no ref reaches past its last
-//! take's commit, is skipped, as `take` skips
-//! it, so no only copy of a pre-image or of a commit is deleted. A take directory can hold a report's only copy, so the take's record, not
+//! One force flag discards experiments while respecting a racing Git lock.
+//! Scratch can hold a report's only copy, so the take record, independent of
 //! the directory's modification time, gives its age, and a take that holds a lease keeps it, per
 //! `design@worktree-pool@slot-pruning`.
 
 use crate::output::outln;
 use crate::pool::Pool;
 use crate::time::now;
-use crate::unrecorded::unrecorded_work;
-use knowledge_architect_git::{prune_worktrees, remove_worktree};
+use crate::unrecorded::verify_slot;
+use knowledge_architect_git::{prune_worktrees, remove_slot};
 use std::process::ExitCode;
 
 /// What `worktree prune` removes.
@@ -38,11 +34,8 @@ pub(crate) struct Pruned {
 /// print one line per removal and per slot skipped. A slot's last use is the later of its last take
 /// and its last release; a take directory's age counts from the end of its take's last lease.
 ///
-/// It never removes a leased slot, nor a take directory whose take holds a lease. It skips, and
-/// prints, a free slot whose index hides entries, whose tracked files differ from HEAD, whose git directory holds a
-/// mutation record of `cargo x mutate`, that holds a commit no ref reaches past the commit its
-/// last take detached it at, that git refuses to remove without `--force`, such as one
-/// holding an untracked file no ignore rule covers, or that holds no slot state; it keeps a take
+/// It never removes a leased slot, nor a take directory whose take holds a lease. It skips
+/// unverifiable slots and keeps a take
 /// directory with no record. Deleting a take directory cannot be undone, and it can hold a report's
 /// only copy.
 ///
@@ -112,11 +105,11 @@ pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<
             continue;
         }
         let path = pool.slot_path(n);
-        if let Some(why) = unrecorded_work(&pool, n) {
+        if let Err(why) = verify_slot(&pool, n) {
             pruned.skipped.push((n, why));
             continue;
         }
-        if let Err(e) = remove_worktree(&pool.root, &path) {
+        if let Err(e) = remove_slot(&pool.root, &path) {
             pruned
                 .skipped
                 .push((n, format!("git refuses to remove it: {e}")));
@@ -252,55 +245,33 @@ mod tests {
         assert!(taken.slots[0].path.join(".git").is_file());
     }
 
-    /// The claim: `prune` skips, and reports, a free slot past its age whose tracked files differ
-    /// from its HEAD, whose git directory holds a mutation record, or that holds a commit no ref
-    /// reaches past its last take's commit, and keeps all three. The judgement is `unrecorded_work` of
-    /// `path@worktree-pool@src/unrecorded.rs`, which `take` calls too. Mutations checked, in
-    /// `prune_pool`: `if let Some(why) = unrecorded_work(&pool, n) {` made
-    /// `if let Some(why) = None::<String> {`; caught. In `unrecorded_work`: `Ok(None) => None,`
-    /// made `Ok(_) => None,`; caught, `git worktree remove` deleting the slot of the commit.
     #[test]
-    fn prune_skips_a_slot_with_tracked_changes_a_mutation_record_or_an_unreached_commit() {
-        let repo = Repo::new("prune-skips");
-        let taken = repo.take(&["a", "b", "c"], NOW).expect("a take");
+    fn prune_discards_released_experiments_and_cache() {
+        let repo = Repo::new("prune-experiments");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        let slot = &taken.slots[0].path;
+        commit_in(slot, "an experiment");
+        write(slot, "README.md", "edited");
+        write(slot, "target/build", "warm");
+        write(slot, "notes", "untracked");
+        let record = mutation_record(slot);
         release(&repo, &taken.take, NOW);
-        std::fs::write(taken.slots[0].path.join("README.md"), "a change\n").expect("a change");
-        let record = mutation_record(&taken.slots[1].path);
-        let made = commit_in(&taken.slots[2].path, "an agent's commit");
-        let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).expect("pruned");
-        assert!(pruned.slots.is_empty(), "{:?}", pruned.slots);
-        let reasons: Vec<&str> = pruned.skipped.iter().map(|(_, w)| w.as_str()).collect();
-        assert_eq!(pruned.skipped.len(), 3, "{reasons:?}");
-        assert!(
-            reasons[0].starts_with("its tracked files differ"),
-            "{reasons:?}"
-        );
-        assert!(
-            reasons[1].starts_with("its git directory holds the record"),
-            "{reasons:?}"
-        );
-        assert!(reasons[2].starts_with("it holds"), "{reasons:?}");
-        assert!(record.join("pre-image").is_file());
-        assert!(taken.slots[0].path.join("README.md").is_file());
-        assert_eq!(
-            knowledge_architect_git::commit_of(&taken.slots[2].path, "HEAD").expect("HEAD"),
-            made
-        );
+        let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).unwrap();
+        assert_eq!(pruned.slots, [1]);
+        assert!(!slot.exists());
+        assert!(!record.exists());
     }
 
-    /// The claim: a free slot past its age that holds an untracked file no ignore rule covers is
-    /// skipped and reported, the file kept, since `git worktree remove` without `--force` refuses
-    /// it.
     #[test]
-    fn prune_skips_a_slot_holding_an_untracked_unignored_file() {
-        let repo = Repo::new("prune-untracked");
-        let taken = repo.take(&["a"], NOW).expect("a take");
+    fn a_lock_after_verification_still_defeats_removal() {
+        let repo = Repo::new("late-lock");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        let slot = &taken.slots[0].path;
         release(&repo, &taken.take, NOW);
-        write(&taken.slots[0].path, "notes.txt", "kept\n");
-        let pruned = prune_pool(&repo.root(), 1, NOW + 10 * DAY).expect("pruned");
-        assert_eq!(pruned.skipped.len(), 1, "{:?}", pruned.skipped);
-        assert!(pruned.skipped[0].1.starts_with("git refuses to remove it"));
-        assert!(taken.slots[0].path.join("notes.txt").is_file());
+        verify_slot(&Pool::open(&repo.root()).unwrap(), 1).unwrap();
+        assert!(knowledge_architect_git::lock_worktree(slot, "another user").unwrap());
+        assert!(remove_slot(&repo.root(), slot).is_err());
+        assert!(slot.join("README.md").is_file());
     }
 
     /// The claim: `prune` prints one line per slot removed, per slot skipped with why, and per

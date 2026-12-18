@@ -405,7 +405,7 @@ fn legacy_directory(path: &Path) -> Result<bool, String> {
 }
 
 /// A missing directory can be created. Never follow a redirected working root.
-fn plain_directory(path: &Path) -> Result<bool, String> {
+pub(crate) fn plain_directory(path: &Path) -> Result<bool, String> {
     match unredirected(path)? {
         None => Ok(false),
         Some(meta) if meta.is_dir() => Ok(true),

@@ -47,4 +47,11 @@ fn the_clean_deletes_an_untracked_file_under_literal_pathspecs() {
         "the untracked file is deleted"
     );
     assert!(slot.join("a.md").is_file());
+    std::fs::write(slot.join("experiment"), "discard").unwrap();
+    std::env::set_var("GIT_LITERAL_PATHSPECS", "1");
+    let result = knowledge_architect_git::clean_slot(&slot, "");
+    std::env::remove_var("GIT_LITERAL_PATHSPECS");
+    result.unwrap();
+    assert!(!slot.join("experiment").exists());
+    assert!(slot.join("a.md").is_file());
 }
