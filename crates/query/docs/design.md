@@ -418,6 +418,13 @@ the reversal check, which examines the choice or the premise and what relies on 
 it calls for goal-setting. When every report passes, it writes the files of
 `design@query@occasion-shaped-output`.
 
+The verifier reserves `unrelated` for entries outside the seed and its citers.
+For an otherwise unrelated scoped entry in that group, `constrains` with
+`action: none` and `against: -` records only the seed connection. Read the
+reason before applying it. The verdict alone cannot establish applicability.
+The shared vocabulary conflates a link with an actual constraint here.
+Revisit that distinction when redesigning search and review.
+
 It serves `goal@records-reach-their-reader`, from which the constraint derives that each entry the
 search selects reaches the session once, with one verdict, and
 `goal@tasks-a-tool-does-better-are-the-tool-s`, under which, on the owner's word, the owner took the record search's tasks in: an instruction to

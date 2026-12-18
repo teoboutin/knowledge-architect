@@ -12,6 +12,10 @@ for cross-slice decisions, review and final reconciliation.
    owner evidence. Show the consequence of a disputed reading. Challenge departures
    from principles on their merits. Distinguish an exceptional case from evidence
    against an assumption. Follow uncertain selections back to the source.
+   Try a seed outside the applicable components. The current report can
+   say `constrains` with no action or affected subject solely because
+   the verifier requires a seed connection. Check whether a later reader
+   can distinguish that link from a constraint that applies to the work.
 2. Give the record reviewer both directions of examination. Recover missing knowledge
    from the work independently of the author's list. For suggested pruning show what
    a future reader could recover and what would disappear. Check organization,
