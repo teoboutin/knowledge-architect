@@ -85,9 +85,11 @@ pub enum Command {
     Record(RecordArgs),
     /// Check the committed checkout and retain the actual outcome.
     Verify(VerifyArgs),
-    /// Review a committed change using the scope file.
+    /// Review a committed change using the scope file. Without `--preview` it launches paid
+    /// workers that run shell commands and edit their leased checkout, which release discards.
     Review(VerificationArgs),
-    /// Audit an existing surface independently of a change.
+    /// Audit an existing surface independently of a change. Without `--preview` it launches paid
+    /// workers that run shell commands and edit their leased checkout, which release discards.
     Audit(VerificationArgs),
     /// Record a main-session disposition for one or more concerns.
     Resolve(ResolveArgs),
@@ -99,9 +101,11 @@ pub enum Command {
     Orient(OrientArgs),
     /// Inspect evidence, obligations and pending questions.
     Inspect(InspectArgs),
-    /// Start a search with independent workers.
+    /// Start a search with paid independent workers that run shell commands and edit their leased
+    /// checkout, which release discards.
     Ground(GroundArgs),
-    /// Resume a search, review or audit, optionally answering a question.
+    /// Resume a search, review or audit, optionally answering a question. It can launch paid
+    /// workers that run shell commands and edit their leased checkout, which release discards.
     Resume(ResumeArgs),
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),

@@ -187,6 +187,30 @@ stops listening. A cancellation notification cannot prove absence.
 
 - `design@cli@grounding-pages`
 
+### Name a worker's cost and access on every route that can launch one `##launching-routes-say-so`
+
+The help of `review`, `audit`, `ground` and `resume` and the descriptions of
+the matching MCP tools state that the call can launch paid workers that run
+shell commands and edit a leased slot, which release discards. A client
+approving a tool call sees its description, and a shell user sees the help.
+Both surfaces carry one request per `design@cli@workflow-interface`, so
+both carry the notice.
+Tool access cannot establish authority to incur a particular cost, so the
+rival, a permission system or a mechanical block on nested dispatch, is
+declined and the consumer provides isolation, per
+`design@methodology@routine-tool-permissions`. Adoption guidance explains
+the same costs under `design@methodology@worker-lifetime-delivery`. The help of `worktree take`,
+`release` and `prune` states that a released slot's contents are discarded,
+since the first take or eligible prune after an upgrade can discard old
+work immediately. One constant appends the notice to the launching tools,
+and a test compares both surfaces with an independently written list.
+
+**Relies on:**
+
+- `design@cli@workflow-interface`
+- `design@methodology@routine-tool-permissions`
+- `design@methodology@worker-lifetime-delivery`
+
 ### Revalidate a live server before each operation `##server-binding`
 
 A binary forwards its complete library, package, checker and extension

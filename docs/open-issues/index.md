@@ -1,10 +1,9 @@
 **Generated — do not edit.** `cargo klarch index`
 
-31 entries
+30 entries
 
 | kind | title |
 | --- | --- |
-| deferred | [An operating condition of a shipped tool has no installed text that delivers it to the agents that run the tool](a-shipped-tool-s-operating-condition-reaches-no-agent-yet.md) |
 | deferred | [The head on a refused combination of arguments names no nearest rival](the-head-on-a-refused-argument-combination-names-no-nearest-rival.md) |
 | design | [A `rejected` entry could sit, with its slug, under the design head it lost to](a-rejected-entry-could-sit-under-the-head-it-lost-to.md) |
 | design | [A test left out on a system is held to the two kinds that the head on platform skips admits by a review alone, and one reached main](a-test-left-out-on-a-system-is-held-by-review-alone.md) |

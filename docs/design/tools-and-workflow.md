@@ -96,11 +96,16 @@ is no ground to hold it outside, per the goal's last paragraph.
 
 The rival that reserves each such condition to the owner's word, as an addition to the asks
 `goal@serves-one-kind-of-project` names, needs a change of `goal@the-owner-decides` or a reversal of
-`principle@ask-by-reliance`, which no argument for this case supports. Two questions stay open
-until the design that writes the first operating conditions head of a shipped tool, which
-`issue@knowledge-architect@a-shipped-tool-s-operating-condition-reaches-no-agent-yet` records: how
-the setup guidance reads such an ask, which no check at adoption verifies, and which shared guidance
-delivers it to the agents that run the tool.
+`principle@ask-by-reliance`, which no argument for this case supports.
+
+For a condition that only the caller can satisfy at run time, setup explains
+how to provide it and what remains unchecked. Deliver the action again at
+the point where that caller controls it. For example, setup can explain
+process isolation, but cannot check that a future investigation has finished.
+The brief asks each worker to finish its commands or report unfinished activity
+under `design@agents@worker-conditions`. Grounding and review tell the caller
+how to inspect a retained lease before release. The risks and cost are visible
+before dispatch under `design@cli@launching-routes-say-so`.
 
 **Relies on:**
 

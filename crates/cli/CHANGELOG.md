@@ -14,6 +14,11 @@ Versions with no category and no class: 0.1.0.
   detached commits, staged files, ignored files and mutation recovery data.
   This applies immediately to existing free slots. The next take keeps only
   the assigned build cache. Pruning can discard that too.
+- Migration, major: managed Claude and Codex workers can run commands and
+  edit their assigned checkouts. Provide the isolation you need before
+  dispatch. End ongoing commands before releasing a retained slot.
+  Inspect unfinished work from the previous launch contract before
+  starting a fresh search or review. Its receipts remain inspectable.
 
 - Migration, major: replace `install-agent-skills` with `setup --migrate`.
   Preview first and add `--apply` after reviewing ownership. Commit the

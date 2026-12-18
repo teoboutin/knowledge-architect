@@ -2,7 +2,7 @@
 use super::*;
 use engine::review::{audit::AuditAxis, snapshot, Pass, ReviewScope, Subject};
 use knowledge_architect_methodology::review::Basis;
-use knowledge_architect_transcript::{review_evidence, ReviewSource};
+use knowledge_architect_transcript::{review_evidence, ReviewEvidence, ReviewSource};
 use knowledge_architect_work::Artifact;
 use std::collections::BTreeMap;
 
@@ -289,10 +289,7 @@ impl Request {
                 let e = e?;
                 ends.push(e.through_line);
                 let label = format!("{} L{}-{}", e.handle, e.from_line, e.through_line);
-                scratch.push((
-                    label,
-                    format!("{}\nScratch tool events\n{}", json(&e)?, e.tools),
-                ));
+                scratch.push((label, session_file(&e)?));
             }
             self.ends = ends;
             let sessions = digests(&scratch);
@@ -433,4 +430,46 @@ pub(super) fn resume(
     pass.recheck(&store, &work, &capture.scope)?;
     let work = args.answer(&store, work)?;
     request.drive(manifest, checker, &store, work, &capture.scratch)
+}
+
+/// Keep each redacted event on its own line. Serializing the whole
+/// evidence object would turn the message stream into one escaped string.
+fn session_file(e: &ReviewEvidence) -> Result<String, String> {
+    let header = json(&serde_json::json!({
+        "handle": e.handle, "from_line": e.from_line, "through_line": e.through_line,
+        "forked_from": e.forked_from, "continued_by": e.continued_by, "gaps": e.gaps,
+    }))?;
+    Ok(format!(
+        "{header}\nMessages\n{}Scratch tool events\n{}",
+        e.messages, e.tools
+    ))
+}
+
+#[test]
+fn scratch_session_keeps_individually_searchable_events() {
+    let evidence = ReviewEvidence {
+        handle: "trial".into(),
+        from_line: 12,
+        through_line: 14,
+        forked_from: None,
+        continued_by: None,
+        gaps: vec!["missing call".into()],
+        messages: "{\"line\":12}\n{\"line\":13}\n".into(),
+        tools: "{\"line\":14}\n".into(),
+    };
+    let file = session_file(&evidence).unwrap();
+    let mut lines = file.lines();
+    let header: serde_json::Value = serde_json::from_str(lines.next().unwrap()).unwrap();
+    assert_eq!(header["gaps"][0], "missing call");
+    assert_eq!(header["through_line"], 14);
+    assert_eq!(
+        lines.collect::<Vec<_>>(),
+        [
+            "Messages",
+            r#"{"line":12}"#,
+            r#"{"line":13}"#,
+            "Scratch tool events",
+            r#"{"line":14}"#
+        ]
+    );
 }
