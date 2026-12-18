@@ -14,6 +14,11 @@ second real use, which this is, so the choice reopens.
 
 ### What
 
+Consider keeping selected mutations alongside the tests expected to detect
+them. A project could then run an occasional unattended batch, checking which
+expected failures occurred. Distinguish stale mutations and missing tests from
+a surviving change. The project still chooses the mutations.
+
 - `design@mutate@mutation-command`: one mutation per run over a recorded list of mutations, the
   sweep generalised, which no goal ranks: the owner's ranking; the list waits for a second real use.
   `run` takes one `--replace` or one `--patch`, per `path@mutate@README.md`, "The two input

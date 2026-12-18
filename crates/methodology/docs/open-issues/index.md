@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-89 entries
+91 entries
 
 | kind | title |
 | --- | --- |
@@ -60,6 +60,7 @@
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [What rechecks local procedures and reloads changed guidance on a pin upgrade?](an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md) |
 | question | [How should the workflow teach the design of pure operations around typed values?](designing-pure-operations-around-typed-values.md) |
+| question | [Which work evidence should survive in history?](preserving-work-evidence-in-history.md) |
 | question | [Test 2 keeps entries whose second site is a restatement no one has judged justified](test-2-counts-restatements-not-yet-judged.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [What justifies the limits and premortem triggers of bounded work?](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
@@ -67,6 +68,7 @@
 | question | [The retrospective intake's searches of the history assume a full clone](the-intake-s-history-searches-assume-a-full-clone.md) |
 | question | [The rule on a measurement admits no form for a count that agents judge item by item](the-rule-on-a-measurement-admits-no-count-judged-item-by-item.md) |
 | question | [Does upstream reporting cover published libraries?](the-upstream-set-omits-the-published-libraries.md) |
+| question | [When would a detailed specification be useful?](when-to-write-a-detailed-specification.md) |
 | question | [Whether a premortem cause still reopens a decided thread, which is why the premortem runs before convergence](whether-a-premortem-cause-still-reopens-a-decided-thread.md) |
 | todo | [How does an audit find implicit duties to apply a whole standard?](a-pointer-that-applies-a-whole-standard-without-asking-to-read-it-whole-was-not-searched.md) |
 | todo | [A retrospective's version line names no harness and no version of it, which a finding on the harness's behaviour needs](a-retrospective-s-version-line-names-no-harness.md) |
