@@ -196,6 +196,17 @@ fn size_of(dir: &Path) -> u64 {
         .sum()
 }
 
+/// Locations for reconciling an interrupted launch, even before a receipt.
+#[derive(Debug)]
+pub struct WorkerLease {
+    /// Take identifier for release after reconciliation.
+    pub take: String,
+    /// Number of the leased checkout.
+    pub slot: u32,
+    /// Scratch directory of this worker within the take.
+    pub scratch: PathBuf,
+}
+
 /// Find all active pool leases for an exact worker name, including a
 /// checkout allocated before the worker could report its process id.
 /// A match alone supplies no authority to release or reuse the slot.
@@ -203,13 +214,17 @@ fn size_of(dir: &Path) -> u64 {
 /// # Errors
 ///
 /// The registry or a lease cannot be read.
-pub fn worker_leases(root: &Path, worker: &str) -> Result<Vec<(String, u32)>, String> {
+pub fn worker_leases(root: &Path, worker: &str) -> Result<Vec<WorkerLease>, String> {
     let pool = Pool::open(root)?;
     let mut found = Vec::new();
     for slot in pool.slots()? {
         if let Some(Lease::Pool(holder)) = pool.lease(slot)? {
             if holder.agent == worker {
-                found.push((holder.take, slot));
+                found.push(WorkerLease {
+                    scratch: pool.scratch_of(&holder.take).join(worker),
+                    take: holder.take,
+                    slot,
+                });
             }
         }
     }

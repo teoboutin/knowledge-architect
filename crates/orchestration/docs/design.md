@@ -78,10 +78,14 @@ nothing started permits a second launch of that operation. Preserve a
 worker's question, refusal or partial result for the main session and
 release its checkout. A question alone implies no live process. Under
 `design@agents@worker-response` no reply accompanies a failure. Record
-an unfinished reply, a surviving descendant, a timeout, a cancellation
+an unfinished reply, a surviving descendant, a timeout, a cancellation after possible launch
 or any other failure as a failure without a report. Keep the lease and
 name the take, slot, scratch and diagnostic in the warnings of the run.
-A replay names the recorded launch identity and the diagnostic. Callers
+Check cancellation before allocation. The adapter can still report
+that cancellation prevented spawning. Only a definite absence of launch
+allows another attempt. A replay names the recorded launch identity and
+diagnostic and looks up remaining leases by the operation key even if
+the caller disappeared before recording the process identity. Callers
 repeat them when they refuse the missing report.
 The main session inspects the attempt, waits for or stops its activity
 as authorised and then releases the matching take. A new investigation
@@ -112,7 +116,10 @@ input. Transcripts and local instructions stay scratch-only. Bind every
 label, the order, the handling and every digest into the launch input.
 Recapture scratch-only sources from their originals on resume. A missing
 original or a changed digest prevents reuse. Never depend on surviving
-scratch to reconstruct a report.
+scratch to reconstruct a report. A worker reply itself persists, including
+a rejected answer sent to a repair attempt. Instruct workers to leave
+private details out of replies. Scratch-only delivery cannot redact what
+a worker quotes.
 
 Write numbered ordinary files in the worker's scratch with generated
 names. Escape labels in a short catalogue that lists required reads apart

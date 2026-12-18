@@ -123,6 +123,12 @@ impl Backend for Workers {
         _: &AtomicBool,
         emit: &mut dyn FnMut(Event) -> Result<(), String>,
     ) -> Result<(), String> {
+        if matches!(req.role.as_str(), "cold-implementer" | "spec-first") {
+            let prompt = req.prompt();
+            assert!(prompt.contains("history that reconstructs"));
+            assert!(!prompt.contains("Choose proportionate history"));
+            assert!(!prompt.contains("dependencies outside the selection"));
+        }
         let optional_names = req
             .scope
             .split_once("Optional sources")
@@ -909,4 +915,61 @@ fn evidence_table() {
         &transient
     )
     .is_err());
+}
+
+/// Local audit originals must stay in scratch. Application checks receive
+/// the committed change and ruling without the audit's local attachments.
+#[test]
+fn audit_and_application_materials() {
+    use crate::MaterialUse::Required;
+    let (dir, _, _) = repository();
+    let mut scope = review(dir.path(), false);
+    let history = vec![("ruling".into(), "decision-marker".into())];
+    let step = Step {
+        id: "review".into(),
+        brief: String::new(),
+        access: Some(Access::Change),
+        subjects: vec!["selected".into()],
+        requires: vec![],
+    };
+    let local = vec![("machine".into(), "local-marker".to_string())];
+    scope.subject = Subject::Audit {
+        axis: AuditAxis::AgenticWorkflow,
+        local: vec![("machine".into(), Artifact::of(b"local-marker"))],
+        inventory: vec![
+            ("selected".into(), "selected-marker".into()),
+            ("other".into(), "unselected-marker".into()),
+        ],
+        exclusions: Default::default(),
+        history: history.clone(),
+    };
+    let (durable, extra) =
+        drive::select_evidence(&scope, &step, "key", &BTreeMap::new(), None, &local).unwrap();
+    let text = serde_json::to_string(&durable).unwrap();
+    assert!(text.contains("selected-marker") && text.contains("decision-marker"));
+    for omit in ["local-marker", "unselected-marker", "patch-marker"] {
+        assert!(!text.contains(omit));
+    }
+    assert_eq!(extra.len(), 1);
+    assert!(extra[0].scratch_only && extra[0].content == "local-marker");
+    assert_eq!(extra[0].handling, Required);
+    scope.subject = Subject::Application {
+        axis: AuditAxis::Tripwire,
+        history,
+        changed: vec!["changed-marker".into()],
+        deleted: vec!["deleted-marker".into()],
+    };
+    let (durable, extra) =
+        drive::select_evidence(&scope, &step, "key", &BTreeMap::new(), None, &[]).unwrap();
+    assert!(extra.is_empty());
+    let text = serde_json::to_string(&durable).unwrap();
+    for marker in [
+        "changed-marker",
+        "deleted-marker",
+        "message-marker",
+        "patch-marker",
+        "decision-marker",
+    ] {
+        assert!(text.contains(marker));
+    }
 }

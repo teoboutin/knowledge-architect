@@ -359,11 +359,27 @@ impl Pass {
         };
         let (materials, extra) =
             select_evidence(&self.scope, step, key, reports, history, transient)?;
-        Ok((Assignment{
-            name:step.id.clone(),commit:self.scope.snapshot.head.clone(),materials,
-            instructions:format!("{} Read the standards and relevant files in the assigned checkout at the frozen head. Establish the facts yourself. The implementer ran the routine verification. Choose the history lookups and targeted experiments your judgement needs, in proportion to the claim. Reproduce claims relevant to your assignment and give locations. Look both for violations of delivered requirements and for missed dependencies outside the selection. Report every concern separately. Do not certify unobserved evidence. Report unverified requirements under Gaps and other limitations under Outside. Experimental edits stay in the disposable checkout and never repair the change under review. Omit private details.",step.brief),
-            contract:report::CONTRACT.into(),
-        }, extra))
+        let investigate = match step.access {
+            Some(Access::Cold | Access::Specification) => "Respect the independent reading boundary above throughout the investigation.",
+            _ => "Choose proportionate history lookups and targeted experiments. Check for missed dependencies outside the selection.",
+        };
+        let instructions = format!(
+            "{}\n\nRead the standards and relevant files at the frozen head. {investigate}\n\n\
+             The implementer handles routine verification. Reproduce relevant claims and give locations. \
+             Keep experiments in the disposable checkout. Never repair the change under review.\n\n\
+             Report each concern separately. Put unverified requirements under Gaps and other limitations under Outside. Omit private details.",
+            step.brief
+        );
+        Ok((
+            Assignment {
+                name: step.id.clone(),
+                commit: self.scope.snapshot.head.clone(),
+                materials,
+                instructions,
+                contract: report::CONTRACT.into(),
+            },
+            extra,
+        ))
     }
 }
 
