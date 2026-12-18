@@ -1,0 +1,94 @@
+- `design@methodology@guidance-selection` (pull-in): constrains, respect.
+- `design@methodology@review-axes` (seed): constrains, respect.
+- `design@methodology@routine-tool-permissions` (seed): constrains, respect.
+- `design@methodology@at-least-one-independent-verification` (pull-in): constrains, respect.
+- `design@methodology@reviewer-reads-touched-texts-whole` (pull-in): constrains, respect.
+- `design@methodology@session-carries-its-own-work` (pull-in): constrains, respect.
+- `design@methodology@search-reads-the-draft` (pull-in): constrains, respect.
+- `design@methodology@verdicts-reach-the-conformance-review`: constrains, none.
+- `issue@methodology@a-review-is-sent-with-no-gate-required-to-pass` (pull-in): touches, none.
+- `issue@methodology@instruction-economy-across-the-installed-suite`: touches, respect.
+- `issue@methodology@preserving-work-evidence-in-history` (pull-in): touches, respect.
+- `issue@methodology@startup-instructions-by-role` (seed): trigger-met, rule-before-work.
+- `design@knowledge-architect@supported-clients` (pull-in): constrains, respect.
+- `design@knowledge-architect@a-build-is-tied-to-its-checkout` (pull-in): constrains, respect.
+- `design@knowledge-architect@agents-component` (pull-in): constrains, respect.
+- `design@knowledge-architect@harnesses-component` (pull-in): constrains, respect.
+- `design@knowledge-architect@orchestration-component` (pull-in): constrains, respect.
+- `design@knowledge-architect@pool-component` (pull-in): constrains, respect.
+- `design@knowledge-architect@no-operation-loses-content` (pull-in): constrains, respect.
+- `design@knowledge-architect@scratch-worktree-outside-git-rules` (pull-in): constrains, respect.
+- `design@mutate@discard-is-the-callers-word` (pull-in): constrains, respect.
+- `design@mutate@record-lives-in-the-git-directory`: constrains, respect.
+- `rejected@mutate@worktree-holds-the-mutation`: constrains, none.
+- `design@agents@worker-request` (seed): constrains, respect.
+- `design@agents@worker-response`: constrains, respect.
+- `design@agents@cli-supervision`: constrains, respect.
+- `issue@agents@a-subagent-hung-on-a-command-reading-stdin-with-nothing-feeding-it` (pull-in): touches, respect.
+- `design@claude@independent-print` (seed): conflicts, check-reversal.
+- `design@claude@process-evidence` (pull-in): constrains, respect.
+- `design@codex@independent-exec` (seed): conflicts, check-reversal.
+- `design@worktree-pool@slot-persistence` (pull-in): constrains, respect.
+- `rejected@worktree-pool@worktree-made-and-removed-per-review` (pull-in): constrains, respect.
+- `issue@worktree-pool@a-free-slot-whose-tracked-files-differ-from-its-head-is-never-cleaned`: worsens, respect.
+- `design@worktree-pool@take-resets-slot` (seed): constrains, respect.
+- `design@worktree-pool@take-deletes-unignored-untracked-files`: constrains, respect.
+- `design@worktree-pool@build-jobs-bound` (pull-in): constrains, respect.
+- `issue@worktree-pool@the-job-count-divides-the-machine-among-one-take-not-among-every-live-lease` (pull-in): worsens, respect.
+- `design@worktree-pool@take-deletes-no-scratch` (pull-in): constrains, respect.
+- `design@worktree-pool@slot-pruning`: constrains, respect.
+- `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`: constrains, none.
+- `design@worktree-pool@pool-holds-no-format-version`: constrains, none.
+- `issue@worktree-pool@a-session-whose-agents-work-in-slots-lists-every-skill-again` (pull-in): touches, respect.
+- `design@orchestration@worker-invocation` (seed): conflicts, check-reversal.
+- `design@orchestration@grounding-recovery`: constrains, none.
+- `design@orchestration@review-scope`: constrains, respect.
+- `design@orchestration@audit-scope`: constrains, none.
+- `design@orchestration@verification-pass` (seed): constrains, respect.
+- `issue@orchestration@review-input-can-exceed-a-workers-context`: touches, respect.
+- `issue@orchestration@a-dispatched-agent-can-hand-back-while-its-own-agents-run` (pull-in): worsens, respect.
+- `issue@orchestration@a-record-search-owed-inside-an-agent-is-dispatched-by-hand` (pull-in): closes, close-with-the-work.
+- `issue@orchestration@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript`: touches, none.
+- `issue@orchestration@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list` (pull-in): worsens, respect.
+- `issue@orchestration@dispatched-agents-write-their-report-as-they-work` (pull-in): touches, none.
+- `design@transcript@transcript-command-reads-any-project` (pull-in): constrains, none.
+- `design@transcript@transcript-query-verbs` (pull-in): constrains, none.
+- `design@transcript@transcript-directory-resolution` (pull-in): constrains, respect.
+- `design@transcript@review-evidence` (pull-in): constrains, respect.
+- `issue@transcript@list-branch-misses-a-session-that-worked-in-a-worktree` (pull-in): touches, none.
+- `design@cli@grounding-pages` (pull-in): constrains, respect.
+- `design@cli@workflow-interface` (pull-in): constrains, none.
+- `design@harnesses@adapter-boundary`: constrains, respect.
+- `design@harnesses@worker-selection`: constrains, respect.
+- `design@work@dispatch-intent` (pull-in): constrains, none.
+- `goal@serves-one-kind-of-project`: constrains, none.
+- `goal@supported-agent-harnesses`: constrains, respect.
+- `goal@every-target-project-can-adopt-it`: constrains, respect.
+- `goal@adoption-is-easy`: constrains, respect.
+- `goal@documentation-stays-consistent`: constrains, none.
+- `goal@tasks-a-tool-does-better-are-the-tool-s`: constrains, respect.
+- `goal@design-is-recorded-with-its-arguments`: constrains, respect.
+- `goal@only-what-a-developer-needs-is-written`: constrains, respect.
+- `goal@each-statement-once-for-each-reader`: constrains, respect.
+- `goal@records-reach-their-reader`: constrains, respect.
+- `goal@the-owner-decides`: constrains, respect.
+- `goal@the-owner-s-word-is-verified`: constrains, respect.
+- `goal@design-with-agents-as-counterparts`: constrains, respect.
+- `goal@agents-work-without-drift`: constrains, respect.
+- `goal@generic-tools-and-procedures-are-shipped`: constrains, none.
+- `goal@agents-get-a-complete-workflow`: constrains, respect.
+- `goal@only-needed-instructions`: constrains, respect.
+- `goal@the-workflow-leads-to-better-code`: constrains, none.
+- `goal@the-workflow-improves-through-real-use`: constrains, none.
+- `goal@branch-work-shaped-for-review`: constrains, respect.
+- `principle@installed-text-works-with-what-an-installing-project-holds`: constrains, respect.
+- `principle@reviews-judge-by-the-writer-s-criteria`: constrains, respect.
+- `principle@ask-by-reliance`: constrains, respect.
+- `principle@no-system-a-target-project-uses-is-excluded`: constrains, respect.
+- `principle@workflow-designed-within-expectations`: constrains, respect.
+- `principle@branch-spans-one-session`: constrains, none.
+- `principle@one-question-one-command`: constrains, none.
+- `principle@judgement-at-uncertainty`: constrains, respect.
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`: constrains, respect.
+- `principle@integrated-test-through-public-api`: constrains, respect.
+- `principle@code-designed-for-its-operating-conditions`: constrains, respect.

@@ -1,0 +1,664 @@
+[L32240 owner]
+Oh so our current implementation of our own harness agnostic subagents cannot themselves execute tool calls and read files then ? This is quite bad I think. I guess this is hard to implement. What I meant above is that performing the mechanical checks that are easy to carry and that CI itself enforces holds little value fo a reviewer. Asking for a review over such a state is not very good practice, you could consider that to be unfinished work. But a reviewer choosing which files to inspect, or git history, or other things, and with flexibility (all reviewers might want access to transcript for some elements at some times) is quite important. And having the main session answer such requests is certainly a waste. This is a significant loss of capability over the old system, that had the issue of being very harness dependent sadly.
+
+Q112 yes, I lean toward this direction too
+
+Q113 yes
+
+Q114 yes I have little new insights to bring here for now.
+
+[L32425 agent]
+The situation is considerably better than it initially sounded. **We've deliberately restricted capabilities that the underlying harnesses already provide.** Restoring much of the lost flexibility appears quite feasible.
+
+I've completed the first investigations using four Claude workers, two direct harness experiments and examination of the actual session transcripts and local database. There are several encouraging findings.
+
+## 1. What our subagents can actually do
+
+The current restrictions differ between harnesses.
+
+| Capability | Managed Claude | Managed Codex |
+|---|---|---|
+| Choose files to read | Yes | Yes |
+| Search file contents | Yes | Yes |
+| Explore directory structure | Yes | Yes |
+| Execute shell commands | No | Within the read-only sandbox |
+| Examine Git history directly | No | Technically possible |
+| Run arbitrary experiments | No | Limited by sandbox |
+| Request additional transcript material directly | No dedicated capability | No dedicated capability |
+
+There are two separate restrictions.
+
+**The harness adapters.** In `crates/harnesses/claude/src/lib.rs`, we explicitly launch Claude with:
+
+```text
+--tools Read,Glob,Grep
+--allowedTools Read,Glob,Grep
+--permission-mode dontAsk
+```
+
+In `crates/harnesses/codex/src/lib.rs`, we use:
+
+```text
+--sandbox read-only
+```
+
+**The orchestration instructions.** In `crates/orchestration/src/worker.rs`, we explicitly tell workers:
+
+> Use its tracked files only for requested supplements. Limit all searches and listings to these files and that checkout. Do not follow references outside them, including command paths, parent directories or sibling checkouts. Request missing evidence from the main session.
+
+The latter restricts even what an otherwise capable agent is instructed to do.
+
+### I tested both harnesses
+
+I launched an independent Claude session with the existing adapter's configuration, adding Bash to its available tools. I also launched Codex with the current adapter's sandbox configuration.
+
+Both successfully executed:
+
+```sh
+git log -1 --format=%s
+git show HEAD:crates/work/README.md | head -3
+```
+
+Both returned the correct results.
+
+This was a bounded capability experiment in the feature checkout. I haven't yet tested the complete managed execution environment with its separate scratch directory, worktree slot, Cargo configuration and evidence storage.
+
+Nevertheless, **there is no apparent need to implement our own shell execution or file exploration tools for these harnesses.** They already have them.
+
+The restrictions were a design choice.
+
+### The agents really are exploring files today
+
+I also recovered the actual tool usage of the ten managed Claude review attempts during the smoke test.
+
+| Tool | Calls |
+|---|---:|
+| Read | 421 |
+| Grep | 227 |
+| Glob | 49 |
+| **Total** | **697** |
+
+So the workers are already exercising substantial autonomy over file exploration. The main missing capabilities are shell access, access to additional evidence and conducting their own experiments.
+
+I think we should restore those capabilities early in the redesign.
+
+---
+
+## 2. What the smoke test tells us about evidence access
+
+There's a particularly good illustration on `claude-trailing-events`.
+
+The recorded review of the small decoder change describes the following sequence:
+
+- The standing-state reviewer needed three attempts to establish historical facts.
+- The code-claims reviewer exhausted its three attempts requesting evidence.
+- The decision-record reviewer needed a second attempt.
+- The code-shape and transcript reviewers never ran because an earlier assignment blocked the pass.
+
+Some of the evidence requested was already available to the system.
+
+In fact, the current orchestration divides the input material among reviewers according to their designated access category. The implementation in `crates/orchestration/src/review/drive.rs` selectively provides:
+
+- Commit messages and patches.
+- External specifications.
+- Grounding evidence.
+- Transcript material.
+- Previous findings and dispositions.
+
+This was designed partly to support independent examination. However, it has a consequence we should reconsider.
+
+**The system decides in advance which information the reviewer will need to conduct its investigation.**
+
+That is a particularly difficult prediction to make when we are asking reviewers to discover things we haven't anticipated.
+
+I would consider reversing the approach.
+
+### Initial context and available evidence
+
+A reviewer would receive:
+
+1. Its assignment and the purpose of its examination.
+2. The relevant operating conditions.
+3. A small amount of initial context appropriate to that assignment.
+4. Access to a catalogue of additional available evidence.
+5. The ordinary tools for investigating the project and conducting experiments.
+
+The reviewer decides what else to consult.
+
+This might even be more economical than the current approach. Some reviewers receive considerable quantities of material that they might never have chosen to read.
+
+There remains an important exception concerning deliberate independence.
+
+For instance, a reviewer asked to derive test cases independently from an external specification should do so before examining the implementation. A cold reader should attempt to understand the plan before consulting the discussion that produced it.
+
+But that independence can often be achieved through **the order of examination**. Once the independent judgement has been established, the reviewer can consult additional material to investigate discrepancies.
+
+I would preserve the ability to impose stronger isolation where its purpose genuinely requires it.
+
+[Journal discussion omitted]
+
+## Questions for the next discussion
+
+### Q115. Should workers normally have the same investigative capabilities as the main agent?
+
+My preference is yes.
+
+Give workers ordinary shell, file exploration and project tooling capabilities, subject to the environment established by the consumer and the purpose of the assignment.
+
+A reviewer should ordinarily leave the reviewed tree unchanged. It can still use its isolated checkout for temporary experiments where helpful, preserving the original state and relevant evidence.
+
+I would avoid a complex system of individual tool permissions defined by knowledge-architect.
+
+### Q116. Should reviewers have access to all relevant development evidence by default?
+
+I would distinguish between access and initial delivery.
+
+Give them the evidence catalogue and the means to investigate further, while selecting initial material according to the purpose of their assignment. Preserve specific independence requirements where necessary, including cold reading.
+
+I think this could significantly improve their effectiveness while reducing the size of their initial context.
+
+### Q117. Do you favour the journal as a view over existing sources, initially?
+
+That is my preference. Start by establishing which associations and observations are missing, then add collection where it demonstrably improves recovery or review.
+
+This would also let us investigate how much of the review experience could be improved without requiring agents to explicitly declare or maintain anything.
+
+### Q118. Should we address worker capabilities and evidence access before finishing Stage I?
+
+This is the first point where I would seriously consider changing our implementation sequence.
+
+We have a working, independently reviewed initial model checkpoint. The remaining Stage I work will require changes across several crates, considerable testing and a substantial integration review.
+
+Improving the means of conducting that review beforehand might already pay for itself. On the other hand, we risk expanding our current undertaking indefinitely by discovering more valuable preliminary improvements.
+
+My current inclination is to **finish the bounded Stage I implementation first, while designing the worker and evidence improvements in parallel with our discussion**, then decide whether those improvements should land before its integration review.
+
+No implementation decision depends on this yet. The `foundations-model` branch remains at its pushed checkpoint, with only our earlier Q101–102 discussion notes uncommitted.
+
+[L32432 owner]
+Q115 yes certainly. An asymmetry in capabilities undermines the value of the review I believe, in addition to creating excessive busywork.
+Q116 yes
+Q117 yes
+Q118 agreed on the direction
+
+[L32573 agent]
+I've recorded our conclusions through Q118 in the milestone's working notes. The documentation checks pass.
+
+I've also performed one further experiment and two Claude investigations.
+
+## 1. Restoring reviewer capabilities looks straightforward
+
+I launched Claude from an actual leased review scratch directory, with a separate reference checkout and its assigned Cargo target directory, adding Bash to the available tools.
+
+| Operation | Result |
+|---|---|
+| Read a source file in the reference checkout | Passed |
+| Inspect Git history | Passed |
+| Retrieve a historical file through Git | Passed |
+| Build and execute a specific Rust test | Passed |
+| Preserve the checkout's tracked contents | Passed |
+
+I verified the tool results directly and released the slot.
+
+This establishes that our existing worktree infrastructure already accommodates significantly more capable workers. The experiment used a modified invocation outside the managed orchestration, so integration remains to be tested.
+
+## 2. Stage I remains viable
+
+The Claude inventories confirmed two important dependencies.
+
+- **Register validation and query must transition together.** Changing the applicability label without updating the query's interpretation could silently exclude entries from searches.
+- **Uncertainty reporting needs additional delivery work.** The current managed grounding implementation stores the search summary but doesn't subsequently expose that field through inspection.
+
+Neither requires reopening the foundations design.
+
+I've preserved the migration baseline of 24 goals, 40 principles with their exact applicability sets, and 350 reliance declarations.
+
+## 3. Next design subject — worker capabilities
+
+I would approach this before the detailed journal design because it might substantially simplify what the journal needs to provide.
+
+My proposed direction is:
+
+- Workers have ordinary investigative capabilities, including shell commands, Git, filesystem exploration and project tooling.
+- Reviewers may conduct temporary experiments in their isolated checkout.
+- Reviewers may independently retrieve relevant evidence, including transcripts.
+- The assignment describes their responsibilities and intended scope.
+- The consumer controls environmental isolation and trust.
+- The orchestration manages resources, execution, recovery and results.
+- The main session retains responsibility for consequential decisions and integration.
+
+There are three questions worth settling early.
+
+**Q119. Should we remove the read-only restriction for all investigative workers, including searchers?**
+
+I lean towards yes. A searcher investigating whether a documented implementation constraint still applies might benefit from conducting an experiment just as much as a reviewer.
+
+**Q120. Should workers be able to modify their isolated checkout freely for investigation?**
+
+I lean towards yes, with responsibility for preserving relevant findings and identifying temporary changes. Their checkout remains disposable once the operation is reconciled. This would require revisiting how our worktree pool currently treats unexpected files and modifications.
+
+**Q121. Should workers have access to knowledge-architect's own complete CLI capabilities?**
+
+I would favour broad access to exploration, evidence and verification tools. I would initially leave orchestration of other agents to the main session, primarily to keep resource consumption and coordination understandable. We could revisit nested dispatch when we identify a useful application.
+
+One particularly interesting consequence is that a reviewer could investigate its own suspicions using precisely the same tools available to an implementer. That would make the quality of our exploration capabilities directly beneficial to both sides of development.
+
+[L32580 owner]
+q119 yes
+q120 yes, in particular code related reviewers like adversarial.
+q121 I lean yes, with the bound that reviewers themselves carrying operations that orchestrates subagents is not really the intended use case in principle. It is not a "hard" bound, just arguing that this is not how they should carry their investigation I believe. If the scope of one review  becomes large, maybe it can be allowed.
+I mean most of our CLI is essentially "free", but those that dispatch subagents cost real money. They can't be launched as ordinary operations.
+
+[L32585 agent]
+Agreed. I think the right distinction here is between **access to a capability and authority to incur its costs**.
+
+A reviewer should have access to the same tools as the main session. Its assignment determines what it is expected to do with them.
+
+| Activity | Ordinary reviewer discretion |
+|---|---|
+| Read files, documentation and Git history | Unrestricted within the investigation |
+| Explore the project through `klarch` | Yes |
+| Retrieve relevant transcripts and evidence | Yes |
+| Modify the isolated checkout for experiments | Yes |
+| Run targeted tests, mutations and other investigations | Yes |
+| Dispatch additional agents | Normally outside the assignment |
+| Integrate changes into the project | Outside the reviewer's responsibility |
+
+I wouldn't implement a mechanical prohibition against nested dispatch.
+
+Instead, I would make its cost apparent in the CLI itself. Commands that launch agents should clearly advertise that property in their help and documentation, including when a seemingly ordinary operation can launch further agents.
+
+A reviewer that discovers its investigation would benefit substantially from additional independent agents could recommend expanding the review to the main session. An assignment could also explicitly delegate that discretion from the outset.
+
+This generalizes beyond nested dispatch. A reviewer launching a six-hour computational experiment or downloading several hundred gigabytes of scientific data raises essentially the same question.
+
+**The relevant consideration is whether the operation consumes resources disproportionate to the assignment.** The expense can be financial, computational, temporal or otherwise.
+
+This fits our earlier position on trusting capable agents. We explain the responsibility and provide enough information to exercise judgement.
+
+## Another consequence for the implementation
+
+I would now reconsider what we mean by an agent execution backend.
+
+Rather than asking each backend to implement a restricted set of investigative capabilities, the common expectation could be considerably simpler:
+
+- Start an independent agent with its own context.
+- Supply its assignment and working environment.
+- Make the harness's ordinary investigative tools available.
+- Capture execution identity, progress and response.
+- Allow cancellation and recovery.
+- Preserve access to its transcript.
+
+The harness supplies the actual investigative tools. Knowledge-architect provides additional domain-specific capabilities through its CLI or MCP.
+
+This further reduces our dependence on harness-specific behaviour.
+
+[Journal discussion and intervening work omitted]
+
+[L34063 owner]
+The review command expects to be resumed only on the same tree ? I think having more flexible resume, and also being able to resume a single reviewer, for instance to ask clarification, could be useful capabilities
+
+[L34162 agent]
+Yes. The current review requires **the exact original scope** to resume. Even rewording a commit or moving the baseline can invalidate it. Once invalidated, the pass stays invalidated.
+
+I think we should distinguish three operations in the redesign.
+
+| Operation | Purpose |
+|---|---|
+| Resume | Finish an interrupted investigation against its original inputs. |
+| Follow up | Ask a particular reviewer for clarification, additional investigation or reconsideration. |
+| Recheck | Examine repairs against a newer revision, with access to previous findings. |
+
+Following up with the original reviewer seems particularly valuable. They already have the investigative context, and a conversation could resolve misunderstandings cheaply.
+
+I've [recorded this as an open issue](https://github.com/teoboutin/knowledge-architect/blob/foundations-model/crates/orchestration/docs/open-issues/following-up-with-one-reviewer.md).
+
+**Stage I status:** Implementation and checkpoint repairs are complete and pushed. All nine commits pass historical checking. All merge-ready gates passed before the final issue-only commit, which also passed the checker.
+
+The managed review remains incomplete. Independent Claude readers covered the outstanding subjects separately.
+
+**My recommendation is to address worker capabilities before Stage I integration review.** We've now encountered the exact limitation we anticipated, on real work. I'd keep the broader journal redesign for afterwards.
+
+Would you agree with that sequencing?
+
+[L34169 owner]
+agreed on this sequencing
+
+[L34390 agent]
+I've started the worker capability work on a separate `worker-investigation` branch. Stage I remains safely pushed at its existing checkpoint.
+
+The first Claude investigation has confirmed that this touches several existing design decisions, particularly around worktree ownership, independent review and worker startup. The wider record search is underway.
+
+## 1. Worker execution environment
+
+I would establish the following common contract across harnesses.
+
+| Capability | Proposed behaviour |
+|---|---|
+| Filesystem exploration | Ordinary access within the investigation |
+| Git history | Available directly |
+| Shell commands | Available directly |
+| Temporary modifications | Allowed in the worker's isolated checkout |
+| Builds and experiments | Use the assigned checkout's target directory and job allocation |
+| Knowledge-architect commands | Available directly |
+| Additional agent dispatch | Requires an assignment that warrants its cost |
+| Integration into the project | Remains the main session's responsibility |
+
+The harness supplies the investigative tools. Knowledge-architect supplies the assignment, working environment, resources and execution tracking.
+
+Our existing Claude experiment demonstrated that most of this is already technically achievable.
+
+### Q142. Should we make this the ordinary behaviour of managed workers?
+
+I favour yes, without introducing another permission configuration system.
+
+This would be a meaningful change in the trust assumptions of the product. We should document it prominently for consumers, including the responsibility for establishing an appropriate execution environment.
+
+## 2. Temporary modifications and worktree reuse
+
+The existing pool already handles unexpected modifications conservatively. It declines to reuse a slot containing tracked modifications, unresolved mutations or potentially lost commits.
+
+I would retain those protections.
+
+A worker conducting an experiment should restore its own temporary modifications when it can confidently identify them. Otherwise, it should leave them in place and explain what remains.
+
+The orchestration can report that the slot needs attention. The main session can investigate, possibly with another agent, and involve the owner when an irreversible decision is needed.
+
+This also avoids introducing a second kind of disposable checkout.
+
+### Q143. Is this sufficient for the first implementation?
+
+I favour yes. We can reconsider automatic reclamation if actual usage demonstrates that abandoned experimental modifications frequently exhaust the pool.
+
+## 3. Evidence access and independence
+
+The current implementation distinguishes several kinds of review access. This distinction remains useful, although I would change what it governs.
+
+| Reader | Initial material | Further investigation |
+|---|---|---|
+| Cold implementer | Plan and applicable standards | Project exploration without consulting the design discussion |
+| Specification-first reviewer | External specification | Derive cases independently before examining implementation |
+| Adversarial reviewer | Change and assigned boundary | Relevant project and development evidence |
+| Code-claims reviewer | Change and claims | Implementation, history, experiments and supporting evidence |
+| Design-conformance reviewer | Original work and grounding | Wider record and supporting evidence |
+| Transcript reviewer | Discussions, findings and dispositions | All relevant supporting evidence |
+
+The distinction is between **what a reader must establish independently and what information it can subsequently consult**.
+
+There are also genuine privacy boundaries. For example, machine-specific instructions deliberately supplied for an agent-text review should retain their restricted distribution.
+
+### Q144. Should evidence discovery initially cover the material already associated with the review?
+
+I would start there, including transcripts, grounding material, specifications and relevant reports. Give workers a concise catalogue and a means of retrieving individual sources.
+
+This would address much of the observed busywork without requiring the journal redesign first.
+
+A reviewer could still investigate elsewhere when appropriate. For example, it could independently reproduce a claimed behaviour, while consulting the original experiment report to establish what the implementer actually tested.
+
+## 4. Preserving the scope of this intervention
+
+I would deliberately leave the following for subsequent work.
+
+- Redesigning the review axes and their scheduling.
+- Replacing the current evidence and obligation machinery.
+- Supporting follow-up conversations with individual reviewers.
+- Designing the activity journal.
+- Revising how search coverage is established.
+
+The immediate objective is to restore **the ability of an independent agent to conduct its own investigation**.
+
+That gives us an opportunity to use the improved workers during Stage I integration review, observe what difficulties remain, and bring those observations into the broader redesign.
+
+[L34397 owner]
+q142 yes.
+q143 I think so. But TBH I am a bit in favor of considering such worktrees as fully throwable, as soon as they get unlocked. All of the current conservativeness was argued on relatively wrong premises IMO. Which were that these slots can hold valuable content and that deletion is an irreversible action that must go to the owner
+q144 yes
+
+agreed on current scope and sequencing
+
+[L34432 agent]
+I think your objection to the existing conservatism is well founded. We've been treating the potential value of a file as an intrinsic property of its contents, when it also depends on **the purpose of the location in which it was created**.
+
+The pool already applies this reasoning to untracked files. Extending it to tracked modifications would actually make its contract more coherent.
+
+## Proposed ownership model
+
+| Location | Preservation contract |
+|---|---|
+| Principal checkout | Project work. Preserve changes. |
+| Feature worktree | Project work. Preserve changes. |
+| Leased worker slot | Temporary workspace belonging to its current assignment. |
+| Released worker slot | Entirely disposable workspace, available for reuse. |
+| Assignment scratch directory | Temporary evidence, preserved independently of slot reuse until pruning. |
+| Recorded worker report | Preserved as part of the operation. |
+
+Under this model, a worker conducting an experiment doesn't even need to restore its modifications before finishing. It needs to preserve whatever is worth communicating or retaining.
+
+There's considerable value in that simplification. Asking agents to clean up experiments is itself procedural overhead, and introduces opportunities for mistakes during cleanup.
+
+## One distinction I would retain
+
+Looking at the implementation, an unlocked slot can currently result from several circumstances.
+
+- A successfully completed assignment.
+- A worker returning a question or incomplete response.
+- An explicit release by its holder.
+- A forced release during recovery.
+- An internal allocation failure.
+
+We should make the meaning of release explicit. **Relinquishing a slot means relinquishing any expectation that its contents will survive.**
+
+We should still verify that the directory actually belongs to the pool, that checkout operations succeeded, and that no active lease is being displaced. These checks serve different purposes from preserving experimental modifications.
+
+Similarly, we can retain ignored build artifacts for incremental compilation as an optimization, without promising their preservation.
+
+## Q145. Should we adopt this stronger disposable-workspace contract now?
+
+I lean towards yes, including tracked modifications and commits created exclusively within the detached slot.
+
+This would simplify the worker instructions and make experimentation considerably more natural. It would also require revisiting the pool's reset and pruning implementations.
+
+## Q146. Should the same contract apply to manually allocated slots?
+
+I favour yes. A single meaning for a worker slot is easier to explain and maintain. Anyone needing a persistent workspace already has the feature worktree facility.
+
+I'd retain the existing caution around forcibly releasing a potentially active worker. The concern there is interrupting ongoing work and allowing concurrent access to the same checkout.
+
+The broader principle might be worth carrying forward too. **Define preservation guarantees when assigning storage a purpose.** That gives mechanical tools enough information to perform routine cleanup without repeatedly requiring judgement about individual files.
+
+[L34439 owner]
+q145 I lean yes, this simplifies many things. Another argument, if an agent changes something in there, the changes are also recoverable in the transcript. I have already applied this method earlier today actually, for a file built over several days, compaction and subagents, that I mistakenly deleted. The order of tool calls as write, edits and even bash commands could fairly easily be recovered from transcripts and reapplied to recover the exact same file. This truly defeats the whole premise IMO. It can be slightly costly, but the need for that would be a fairly rare occurence in any case.
+q146 yes too.
+
+[L34497 agent]
+Agreed. I'll adopt a single disposable-workspace contract for both managed and manually allocated slots.
+
+Your experience recovering a deleted file from the transcript strengthens the argument. I'd retain it as an additional recovery possibility, with the preservation contract itself sufficient to justify disposal. Some operations involve external inputs or nondeterministic commands that a transcript cannot necessarily reproduce.
+
+## One additional consequence of disposable slots
+
+I've tested resetting experimental modifications in a temporary Git repository. This surfaced two considerations.
+
+- A forced checkout can leave modifications hidden by Git's `skip-worktree` flag intact.
+- Ignored files survive ordinary cleanup, including experimental configuration files that could affect subsequent investigations.
+
+The second is particularly interesting. Our existing pool deliberately preserves ignored files to retain incremental builds. With workers now conducting arbitrary experiments, that also creates a potential source of contamination between independent investigations.
+
+### Q147. Should we preserve only the assigned build directory between leases?
+
+I favour yes.
+
+The pool already knows the Cargo target directory it assigns, and we will explicitly supply it to workers. We can retain that directory for performance while discarding other experimental files, including ignored ones.
+
+We should also verify the resulting checkout before handing it to the next worker.
+
+### Q148. Should the new disposal contract apply retroactively?
+
+I lean towards **applying it to new leases only**.
+
+Existing slots containing modifications would receive the previous conservative treatment until successfully leased under the new contract. This avoids silently destroying something a previous caller had reason to expect would survive.
+
+The slot state already stores information about its last lease, so distinguishing the two contracts should be relatively inexpensive.
+
+## Implementation direction
+
+I would separate three responsibilities.
+
+| Component | Responsibility |
+|---|---|
+| Worktree pool | Deliver a verified checkout and reclaim disposable workspaces. |
+| Orchestration | Assemble the assignment, evidence catalogue and execution environment. |
+| Harness adapters | Make ordinary investigative tools available and apply the supplied environment. |
+
+This also gives us a clean testing boundary. We can test workspace reclamation against real Git repositories, evidence selection through typed inputs, and harness invocation through controlled execution tests.
+
+The Claude record investigation is still underway. Once these remaining workspace questions are settled, I'll turn to the detailed evidence delivery design.
+
+[L34504 owner]
+q147 yes, q148 tbh these slots have only been used as throwable, I would not bother.
+
+[L34534 agent]
+Settled on disposable slots, including existing ones. Only the assigned build directory will be retained for reuse. Feature worktrees and assignment scratch directories retain their separate preservation contracts.
+
+## Evidence delivery
+
+I've traced the current implementation. We already have most of the infrastructure needed.
+
+The orchestration captures transcripts with exact line boundaries, separates tool events from persistently stored evidence, and associates grounding documents and specifications with a review.
+
+The main limitation is that each worker receives a selection of numbered files with an instruction to read **every file in full**. Everything else is effectively unavailable to it.
+
+I propose distinguishing three categories.
+
+| Category | Worker responsibility |
+|---|---|
+| Required material | Read in full before completing the assignment. |
+| Available evidence | Consult selectively whenever useful. |
+| Restricted material | Excluded from the assignment to preserve independence or privacy. |
+
+For instance, a code-claims reviewer investigating a statement about a mutation test could consult the relevant transcript tool events, inspect the test implementation and reproduce the mutation independently. It wouldn't need to read the entire design discussion.
+
+### Q149. Should available evidence initially be delivered through ordinary files?
+
+I favour yes.
+
+Each worker would receive a short catalogue identifying available sources, their nature, scope and location. The worker could use its ordinary filesystem and search tools to explore them.
+
+This avoids introducing a dedicated evidence retrieval protocol before we understand what the future journal needs to provide.
+
+### Q150. Should evidence include reports from other independent reviewers?
+
+I would preserve independence between reviewers examining the same work. Their reports would become available to subsequent reviewers whose assignment depends on them, including the transcript reviewer.
+
+Reports from earlier investigations and development activities could be available more generally.
+
+## Another inconsistency uncovered
+
+The current code-claims reviewer is explicitly instructed to examine the implementation **without running the project**. The common review instructions also prohibit edits.
+
+Both restrictions would undermine the capabilities we're restoring.
+
+I'd replace them with guidance to choose the investigation appropriate to the claim, including targeted experiments, while avoiding routine repetition of mechanical verification already performed by the implementer.
+
+This is another example of the principle we discussed earlier. We should specify what judgement the reviewer is responsible for exercising and give it the means to exercise that judgement.
+
+[L34544 owner]
+q149 agreed
+q150 agreed
+
+Agreed on the direction on instructions about edits
+
+[L34628 agent]
+The first Claude record search is complete. Its findings support the direction we've agreed on, with one important complication concerning worker lifetime.
+
+I've started a supplementary search covering the revised disposal contract, since the original search began before we settled that question.
+
+## 1. When is a worker actually finished?
+
+There is an existing [open issue](crates/orchestration/docs/open-issues/a-dispatched-agent-can-hand-back-while-its-own-agents-run.md) documenting several incidents from real work.
+
+- Agents returned while their own subagents were still investigating.
+- A main session removed worktrees belonging to agents that were still running.
+- A reviewer left six background shell loops running for more than an hour.
+- One session repeated approximately 2.1 million tokens of investigation because it believed previous investigators had stopped.
+
+The current execution supervisor handles cancellation and timeouts, including process-group termination on Unix. A successful harness exit, however, doesn't establish that every descendant has terminated.
+
+This becomes more consequential with disposable workspaces.
+
+### Q151. How far should we take responsibility for background processes?
+
+I would establish the following operating conditions.
+
+- Workers finish their experiments before returning.
+- Background operations that outlive the assignment are outside ordinary investigative work.
+- Cancellation, uncertain termination and reported unfinished operations retain the lease for reconciliation.
+- The harness adapter uses available process supervision mechanisms to detect outstanding processes where practical.
+
+I would avoid building a general cross-platform process containment system. That belongs to environmental isolation, and would considerably expand our undertaking.
+
+The distinction from our previous situation is that we now control the worker's invocation and supervision directly. We can do more mechanically than we could with harness-native subagents.
+
+## 2. Proposed implementation architecture
+
+I think this work fits our Model, Logic, Input and Render concepts particularly well.
+
+| Component | New or revised responsibility | Principal tests |
+|---|---|---|
+| `worktree-pool` | Reclaim disposable workspaces and verify their initial state | Real Git repositories |
+| `agents` | Represent the execution environment and investigative assignment | Typed request and process supervision tests |
+| `orchestration` | Select required and available evidence according to the assignment | Pure selection tests and integrated dispatch tests |
+| `claude`, `codex` | Translate the execution environment into harness invocations | Invocation tests and real harness probes |
+| `methodology` | Define investigative responsibilities and independence | Delivered instruction inspection |
+| `cli` | Expose resource implications and explain the trust contract | Public interface tests |
+
+In particular, I would introduce a typed representation of evidence delivery, separating the selection logic from writing files into scratch.
+
+```text
+Review scope + assignment + available evidence
+                    │
+                    ▼
+            Select evidence
+                    │
+                    ▼
+          Evidence delivery
+          ├── Required
+          └── Available
+                    │
+                    ▼
+           Prepare workspace
+                    │
+                    ▼
+             Launch worker
+```
+
+Restricted evidence would be absent from the delivery entirely. A selection test could therefore establish that a cold reader receives neither the design discussion nor its catalogue entry, without launching a harness or constructing a filesystem.
+
+## 3. Mutation recovery
+
+One existing contract needs explicit reconciliation. `mutate` stores recovery material inside the worktree's Git metadata, where ordinary checkout cleanup cannot reach it.
+
+### Q152. Should mutation recovery records also be disposable within released slots?
+
+I favour yes. A new lease should never inherit a mutation recovery record belonging to a previous experiment.
+
+The ordinary mutation recovery guarantees would remain unchanged everywhere else, including feature worktrees. Within a leased slot, they would remain available for the duration of the lease.
+
+## 4. Planning
+
+I would classify this as full design work. It changes observable contracts concerning worker capabilities, workspace ownership and evidence delivery.
+
+My current preference is a single implementation branch with three coherent stages.
+
+1. **Disposable investigative workspaces.**
+2. **Worker execution capabilities and supervision.**
+3. **Evidence delivery and investigative methodology.**
+
+Then an integration review using the resulting capabilities, followed by the Stage I foundations integration review.
+
+I don't currently see a reason to expand this into another large milestone.
+
+[L34638 owner]
+q151 agreed on these conditions
+q152 yes I think
+agreed on the planning shape.
