@@ -87,7 +87,7 @@ mod unrecorded;
 
 pub use agent::{parse_agent, AgentEntry};
 pub use feature::{feature, feature_path, feature_paths, FeatureArgs};
-pub use list::{list, worker_leases, ListArgs};
+pub use list::{list, worker_leases, ListArgs, WorkerLease};
 pub use prune::{prune, PruneArgs};
 pub use release::{release, release_take, ReleaseArgs};
 pub use take::{lease, take, LeaseOutcome, Leased, TakeArgs, Taken};

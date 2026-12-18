@@ -117,7 +117,7 @@ impl Backend for Claude {
             return Err("use a command name or absolute executable path".into());
         }
         if cancel.load(Ordering::Relaxed) {
-            return emit(Event::Cancelled);
+            return emit(Event::NotStarted("cancelled before spawn".into()));
         }
         let id = uuid::Uuid::new_v4().to_string();
         let mut cmd = command(self, request, &id);

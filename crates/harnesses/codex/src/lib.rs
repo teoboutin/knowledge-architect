@@ -86,7 +86,7 @@ impl Backend for Codex {
             return Err("use a command name or absolute executable path".into());
         }
         if cancel.load(Ordering::Relaxed) {
-            return emit(Event::Cancelled);
+            return emit(Event::NotStarted("cancelled before spawn".into()));
         }
         knowledge_architect_agents::process::execute(
             &mut command(self, request),
