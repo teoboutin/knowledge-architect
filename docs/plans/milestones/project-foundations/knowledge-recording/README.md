@@ -66,6 +66,20 @@ for cross-slice decisions, review and final reconciliation.
 
 ## Fixtures
 
+Include this choice of form as a worked example in the preservation reference.
+Select by the reader's task. Splitting a causal explanation can obscure its logic.
+
+| Reader needs to | Try |
+| --- | --- |
+| Identify independent properties | Bullets |
+| Follow an ordered procedure | Numbered steps |
+| Compare subjects along common dimensions | A table |
+| Trace relationships and flow | A diagram |
+| Weigh alternatives | A comparison with accompanying reasons |
+| Follow a causal argument | Connected prose |
+| Recognize a difficult distinction | An example and counterexample |
+
+
 Use current decisions and their cited sources as paired readings. Recheck paths against
 the integration branch. Keep explanatory examples independent of private transcripts.
 Measure the ordinary recording answer separately from the optional document.
