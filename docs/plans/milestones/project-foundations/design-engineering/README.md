@@ -35,6 +35,12 @@ for cross-slice decisions, review and final reconciliation.
 
 ## Claims
 
+- During discussion, surface a possible principle while its rationale is fresh.
+  Try another plausible use and identify the limit. The first occurrence can be
+  enough. Avoid a compulsory ledger or a quota of candidates. Check what happens
+  when a design description is stale versus a commitment the code violates.
+  Open a discrepancy for judgement before deciding which side to repair.
+
 - Deliver design in a project with no local additions. The activity must ask for testing
   architecture without requiring the optional example. Retrieve the example independently
   and verify it against the implementation. A generic injunction to write good code

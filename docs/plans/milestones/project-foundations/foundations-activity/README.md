@@ -38,6 +38,16 @@ for cross-slice decisions, review and final reconciliation.
 
 ## Claims
 
+- Take a principle observed once. Try its reasoning against a second plausible
+  decision. State the reason, method, direction and limits when it transfers.
+  Distinguish an inapplicable case, a justified exception, a recurring class needing
+  a narrower rule and a false premise requiring revision. Use ordinary authority
+  and reporting for revision. Test whether prior approval biases the comparison.
+- A discussion usually fitting one session can justify a lighter working note.
+  Show what supports the expectation, what it enables, how recovery works if it
+  fails and which observations would undermine future reliance. Distinguish a
+  required condition from an ordinary case.
+
 - Retain the report action `goal-setting` for conflicting goals. It signals the need
   to settle owner intent. Replace the old `goals` activity in instructions and
   dispatch. Route an individual conflict to design with the owner and a broad

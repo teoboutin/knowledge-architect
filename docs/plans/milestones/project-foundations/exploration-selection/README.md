@@ -32,6 +32,11 @@ Include the affected test, audit and documentation files in the planned paths.
 
 ## Claims
 
+- Teach what the shared search vocabulary means for defeasible advice and
+  ordinary reliance. The current binding-rule explanation alone cannot do this.
+  A case outside applicability need not undermine a premise. Evidence against the
+  premise calls for identifying and revisiting dependants.
+
 - Unit tests vary touched components, explicit selection and citation direction.
   A valid out-of-scope entry is absent until explicitly selected. Select that entry
   by several routes and assert exactly one assignment. Repeat with a malformed

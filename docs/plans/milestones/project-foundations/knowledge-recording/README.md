@@ -26,8 +26,9 @@ for cross-slice decisions, review and final reconciliation.
 4. Add the `knowledge-preservation` reference. Show worked examples of hard-to-discover
    facts that take one command to verify, local comments versus design, preserving a
    costly investigation with limits and reconsidering earlier choices. Show three ways
-   to economize in order of risk. Avoid unnecessary work or delivery, consolidate copies,
-   then shorten language carefully. Use a table or list when dense prose obscures choices.
+   to economize in order of risk. Ask what omission costs, select what this reader needs,
+   then shorten language carefully. Distinguish saving operations from deciding
+   what merits preservation. Use a table or list when dense prose obscures choices.
 5. Update the routes from design, bounded work and issue intake. Capture useful knowledge
    as it arises. Keep the closing reconciliation and review of significant removals.
    Preserve safeguards for attribution, challenged premises, rejected alternatives and
@@ -35,8 +36,22 @@ for cross-slice decisions, review and final reconciliation.
 
 ## Claims
 
+- Distinguish a present defence of a choice from an unknown original motive.
+  Explain an unusual consequential omission or removal and report changed readings.
+  Preserve testimony that costly checks seemed to catch speculative reasons during
+  implementation without inferring the prevalence of false records.
+- Ask what a competent newcomer might wrongly infer about compatibility,
+  robustness, performance, correctness, maintainability or scope. For instance,
+  would a plausible numerical fallback be preferable to rejecting invalid results
+  in this domain? Use these as examples, never a compulsory questionnaire.
+- An index can make frequent lookup affordable. Record the expectation if other
+  work relies on it. Keep an actual performance guarantee with its design.
+  An assumption can sustain a rejection when adopting the premise itself
+  excludes a rival. A structurally valid citation alone cannot prove that case.
+
 - Use the literal matching and case folding entries of `register@transcript@design`
-  as a consolidation case. Compare with the distinct recovery question answered by
+  as a consolidation case. Each singleton seed missed its sibling in the
+  exploratory search despite shared neighbours. Recheck that observation. Compare with the distinct recovery question answered by
   `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`. Inspect delivered
   instructions for a method to decide either case. Counting arguments alone would split
   the first pair and miss how the reader approaches them.

@@ -126,6 +126,11 @@ Owner L29806 and L29943, after convergence. Retain the cold reader. Limit repeat
 dispatch to unresolved needs under How the work is done. The particular fit check
 is an execution choice proposed by the agent. See `argument@project-foundations@arg-30`.
 
+### Explicit presentation `##explicit-presentation`
+
+Owner L27730 and L27742, agent L27733. Settled in the economy table and recording
+reference. See `argument@project-foundations@arg-31`.
+
 ## Arguments
 
 ### Recover reasoning `##arg-1`
@@ -196,7 +201,7 @@ Ruling and reasoning, owner L27730 · A solo owner can direct a large project. T
 
 Agent L27733 on `thread@project-foundations@independent-products`
 
-> On the form of the record
+> Q21. Which parts of knowledge-architect should be independently useful?
 
 Ruling and reasoning, owner L27742 · Gates make verification discoverable even without agents. Mutation and history tools serve independent users. No comparable case requires a standalone knowledge framework or a platform for arbitrary methods. The owner clarified release platforms at L27754. Main may fail platform checks that must pass for release. Existing paths do not preclude required new homes.
 
@@ -222,7 +227,7 @@ Agent L27797 on `thread@project-foundations@lasting-value`
 
 > Q31. Should the goal cover the preservation of independently valuable knowledge beyond what is needed to understand or reconsider existing design decisions?
 
-Ruling and reasoning, owner L27806 · Bound investigations by purpose but retain valuable incidental findings. Independent copies can drift even with links. Prefer shared sources and retain audience-specific help when its value warrants upkeep.
+Ruling and reasoning, owner L27806 · Include assisted discovery and adopter-built mechanical uses. Bound investigations by purpose but retain valuable incidental findings. Independent copies can drift even with links. Prefer shared sources and retain audience-specific help when its value warrants upkeep.
 
 ### Software quality `##arg-13`
 
@@ -278,7 +283,7 @@ Agent L28595 on `thread@project-foundations@retention-order`
 
 > Q55. Do you agree with the distinction between classification, retention and scope as three independent judgements?
 
-Ruling and reasoning, owner L28608 · Asking about storage first biases retention. Classify, assess future value, then locate. Separate adopter asks from environment assumptions. Verify independent tools and expose incomplete verification.
+Ruling and reasoning, owner L28608 · The owner reports reluctance to omit material once recording is raised and variable selection otherwise. The agent suspects a retention bias. Classify, assess future value, then locate. Separate adopter asks from environment assumptions. Verify independent tools and expose incomplete verification.
 
 ### Candidate inventory `##arg-20`
 
@@ -294,7 +299,7 @@ Agent L28750 on `thread@project-foundations@technical-context`
 
 > Q64. Is storing the authoritative record in the repository itself an independent commitment for you?
 
-Ruling and reasoning, owner L28759 · Repository storage travels with code, supports local search and offline checks and avoids another service. PR cost is acceptable. Component selection tolerates some overdelivery. Ordinary bounds leave room for deliberate historical work.
+Ruling and reasoning, owner L28759 · Repository storage travels with code, supports local search and offline checks and avoids another service. Opening an issue through a PR is a drawback. The strongest reason is avoiding a second service. Component selection tolerates some overdelivery. Ordinary bounds leave room for deliberate historical work.
 
 ### Common selection `##arg-22`
 
@@ -326,7 +331,9 @@ Agent L28908 on `thread@project-foundations@truth-at-merge`
 
 > Q80. Would you retain a dedicated `deliberation.md` with a somewhat freer organization, preserving the substance and traceability of the discussion?
 
-Ruling and reasoning, owner L28917 · A settled principle can guide immediately. A false existing claim needs investigation. A planned behaviour needs implementation before merging a claim that it exists. Reconcile at completion.
+> Q81. Would you agree to keeping active plans as the ordinary home of unimplemented design, while allowing the permanent record to describe established intentions that the implementation is known to violate?
+
+Ruling and reasoning, owner L28917 · Preserve deliberation and reconcile later development separately. A settled principle can guide immediately. A false existing claim needs investigation. A planned behaviour needs implementation before merging a claim that it exists. Reconcile at completion.
 
 ### Typed foundations `##arg-26`
 
@@ -366,3 +373,15 @@ For `thread@project-foundations@search-scope`, agent L29811 said “The cold rev
 The owner at L29943 values the small slices and questions the repeated search cost.
 The worklist rehearsal measures overlap. Retain local verification because the
 same dependency can have different consequences in two slices.
+
+The agent described the local alternative at L29976 and its guard at L30086.
+The owner at L30143 authorized a separate plan merge followed by implementation
+if nothing major reopens. This leaves general methodology for later judgement.
+
+### Choose a form for the reader `##arg-31`
+
+For `thread@project-foundations@explicit-presentation`, owner L27730 asked to
+keep explicit structure. Agent L27733 distinguished “Economy of knowledge”,
+“Economy of delivery” and “Economy of expression”. Owner L27742 gave the first
+two priority. Use a table to compare choices or a list to separate conditions.
+Shortening wording can destroy the distinctions the reader needs.

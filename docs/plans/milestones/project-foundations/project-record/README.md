@@ -33,6 +33,15 @@ Correct instructions that send the work in the wrong direction and recheck affec
 
 ## Claims
 
+- Preserve the feedback between methods and project knowledge. A passive catalogue
+  alone would miss assisted discovery of relevant material the contributor did not
+  know to ask for. Allow adopters to build mechanical uses of the model without
+  promising exhaustive discovery, a particular extension API or a general platform.
+- Examine how much discretion an instruction removes and why, the cost of verifying
+  output separately from producing it, selection limits and expected agent fallibility.
+  Treat these as candidates. Preserve the owner's tentative observation that agents
+  sometimes charge for reversal itself, particularly during implementation.
+
 - Distinguish the existing owner ranking in
   `design@knowledge-architect@capability-cost-before-migration` from the treatment
   of documentation effort during design. Examine loss of a consumer capability,

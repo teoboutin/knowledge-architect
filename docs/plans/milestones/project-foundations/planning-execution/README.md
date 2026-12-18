@@ -21,7 +21,8 @@ for cross-slice decisions, review and final reconciliation.
    that would require accounting for every thread or every possible implementation choice.
 3. In `path@methodology@src/guidance/execution.txt` apply the revised discretion and
    recording method at implementation time. Write established knowledge progressively.
-   Keep future behaviour in live plans until implemented at integration. For a discrepancy
+   Keep future behaviour in live plans across merges. A record edit may precede
+   the code within one branch. Verify the claim before merging. For a discrepancy
    in an existing record open an issue to determine which side needs correction.
    Leave the original deliberation intact through technical revisions, except to correct
    errors of extraction. Record later developments separately and update affected work.

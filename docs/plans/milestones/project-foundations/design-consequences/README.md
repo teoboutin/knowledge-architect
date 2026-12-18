@@ -32,6 +32,11 @@ Keep the work on the coordinated branch.
 
 ## Claims
 
+- Follow the Git operation boundary through `path@work@src/store.rs` and
+  `path@orchestration@src/review/snapshot.rs`. Check that both consumers can find
+  the rule even though the old principle's component list omits them. A valid
+  declaration can still be incomplete.
+
 - Check the documented public surface against `path@cli@tests/public_paths.rs`, the crate
   documentation and a consumer build. A checker dependency hidden by the workspace
   should fail the independent consumption test below.
