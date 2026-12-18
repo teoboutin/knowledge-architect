@@ -10,8 +10,8 @@
 //! rather than two: a directory either declares itself a project or it does not, and the tool
 //! refuses to run outside one instead of guessing a root from its own location.
 //!
-//! **Twelve registers are compiled in and the rest are declared.** `design`, `tripwire`,
-//! `rejected` and `issue` are what the word component means here, and `goal` and `principle` are
+//! **Thirteen registers are compiled in and the rest are declared.** `design`, `tripwire`,
+//! `rejected` and `issue` are what the word component means here, and `goal`, `principle` and `assumption` are
 //! the root's alone, so a project neither adds nor removes them; `spec` and `milestone` are the plan documents, carried by the plan anchors,
 //! which the tool constructs at [`PLANS_DIR`]. `[registers.<name>]` declares further ones, and
 //! `[locations.<name>]` names a directory that carries a subset of them. The argument is
@@ -85,8 +85,7 @@ pub const ISSUE_REGISTER: &str = "issue";
 /// and cited with no anchor, per `design@model@goal-register-carried-by-the-root-alone`.
 pub const GOAL_REGISTER: &str = "goal";
 
-/// The built-in heading register of the rules every future design decision on their subject
-/// follows, carried by the project's root alone and cited with no anchor, as [`GOAL_REGISTER`] is.
+/// The built-in heading register of design guidance, carried by the project's root alone and cited with no anchor, as [`GOAL_REGISTER`] is.
 pub const PRINCIPLE_REGISTER: &str = "principle";
 
 /// Root register of operating premises shared across decisions.

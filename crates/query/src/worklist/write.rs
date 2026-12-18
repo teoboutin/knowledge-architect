@@ -373,9 +373,10 @@ pub(super) fn render(
              or nothing; after `quote:`, at least {QUOTE_WORDS} words copied verbatim from the entry's\n\
              own text, or the whole of a shorter one; after `reason:`, one line. `conflicts` on a\n\
              goal calls for goal-setting; on a design entry, a principle or an assumption, it calls\n\
-             for `check-reversal`, examining the choice or the premise and what relies on it. A\n\
-             case outside a principle's or an assumption's applicability is `unrelated`, not a\n\
-             conflict. Under\n\
+             for `check-reversal`, examining the choice or the premise and what relies on it. If\n\
+             a principle or assumption is outside scope and otherwise unrelated, use\n\
+             `unrelated` except for seeds and entries citing a seed. For those give\n\
+             `constrains`, action `none` and `against: -`. Explain the connection. Under\n\
              `{DECIDED}`, the decisions the owner could have made, and under\n\
              `{MET_OUTSIDE}`, what was met outside the task, each empty where\n\
              there is none.\n",

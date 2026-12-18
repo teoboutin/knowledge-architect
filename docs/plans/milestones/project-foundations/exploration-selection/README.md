@@ -77,7 +77,7 @@ worklist responsibility in a passing move-only commit. Preserve shared helpers
 in the parent. Verify test discovery before and after the move. If no edit to
 that file is needed, keep the separate new module and defer the unrelated move.
 
-Address `issue@query@worklist-tests-rs-is-past-one-read` by putting the mixed
+The test split is complete. Keep the mixed
 assignment cases in a focused test module. Review
 `design@query@record-is-every-register-entry` and
 `design@query@context-entries-given-whole` with the audit inventory so literal

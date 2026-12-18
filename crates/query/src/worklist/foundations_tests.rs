@@ -1,6 +1,5 @@
 //! The tests of how a search selects, packs, renders and routes the scoped foundational kinds,
-//! principles and assumptions, apart from the older tests of `worklist`, per
-//! `issue@query@worklist-tests-rs-is-past-one-read`.
+//! principles and assumptions.
 
 use super::format::{actions, agents_line, parse_agents, verdicts, Listed};
 use super::write::{notice, render};
@@ -225,6 +224,9 @@ fn both_scoped_kinds_share_one_family_of_readers_and_split_under_a_small_bound()
         [GroupKind::Principles, GroupKind::Assumptions].into()
     );
     let n = plan.agents.iter().position(|a| a == shared[0]).unwrap() + 1;
+    let report = file(&files, &format!("agent-{n}/report.md"));
+    assert!(report.contains("except for seeds and entries citing a seed"));
+    assert!(report.contains("`constrains`, action `none` and `against: -`"));
     let entries = file(&files, &format!("agent-{n}/entries.md"));
     for text in [
         "## Principles: a-project :: docs/principles/rules.md",

@@ -164,11 +164,11 @@ impl Entry {
 pub(crate) enum GroupKind {
     /// A unit with what it gathers.
     Cluster,
-    /// What no cluster of a search unit holds, its goals and its principles apart.
+    /// What no cluster of a search unit holds, its goals, principles and assumptions apart.
     Remainder,
     /// The goals of one goals file of a search unit.
     Goals,
-    /// The principles of one principles file, the root's, graded whole by a principle agent and
+    /// The principles of one principles file, the root's, graded whole by a foundations agent and
     /// packed as the goals are.
     Principles,
     /// The assumptions of one assumptions file, the root's, packed in the principles' family, so
@@ -196,16 +196,16 @@ impl GroupKind {
     }
 }
 
-/// A cluster, the remainder of a search unit, or a file of its goals or of its principles.
+/// A cluster, the remainder of a search unit, or a file of foundational entries.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Group {
     /// What a reader is told the group is: for a cluster, `<anchor> :: <heading>`, or
-    /// `<anchor> :: <path>` for a unit with no heading, the anchor being its unit's; for a goals or
-    /// a principles file, `<search unit> :: <path>`; for a remainder, `<search unit> ::
+    /// `<anchor> :: <path>` for a unit with no heading, the anchor being its unit's; for a
+    /// foundational file, `<search unit> :: <path>`; for a remainder, `<search unit> ::
     /// (remainder)`.
     pub name: String,
     /// The order of two groups of one load, each part compared as bytes: for a cluster, its unit's
-    /// anchor, path and heading; for a goals or a principles file, its search unit and its path;
+    /// anchor, path and heading; for a foundational file, its search unit and its path;
     /// for a remainder, its search unit and `(remainder)`.
     pub key: (String, String, String),
     /// The search unit the group belongs to.
@@ -213,10 +213,10 @@ pub(crate) struct Group {
     pub kind: GroupKind,
     /// The entries the group's agent grades, indices into [`Graph::entries`]: a cluster's unit
     /// entries in the order they are written, then its `rejected` entries, its issues and its
-    /// tripwires, each by reference; a remainder's by role, then by reference; a goals or a
-    /// principles file's in the order they are written.
+    /// tripwires, each by reference; a remainder's by role, then by reference; a foundational
+    /// file's in the order they are written.
     pub entries: Vec<usize>,
-    /// For a goals or a principles file, its text above its first entry; empty for the other
+    /// For a foundational file, its text above its first entry; empty for the other
     /// kinds.
     pub prose: String,
     /// For a file of a goals, principles or assumptions home of the directory shape, the text of
@@ -278,9 +278,9 @@ impl Graph {
     /// The entries an agent given `groups` holds by their title line alone, per
     /// `design@query@context-entries-given-whole`: every entry but a goal that an
     /// entry they grade cites, that none of them grades, and that is no context entry: a
-    /// principle, whatever grades it, and an entry no group grades and the graph does not give
+    /// principle or assumption, whatever grades it, and an entry no group grades and the graph does not give
     /// whole. An issue or a tripwire another group grades is given nothing, as a context entry
-    /// never is one. Empty over the whole record but for the principles, since every entry is
+    /// never is one. Empty over the whole record but for the principles and assumptions, since every entry is
     /// graded there.
     pub(crate) fn cited_titles(&self, groups: &[usize]) -> Vec<usize> {
         let graded = self.graded(groups);
@@ -308,7 +308,7 @@ impl Graph {
 
     /// The goals whose title lines an agent given `groups` holds: those of the search unit of
     /// each cluster and remainder among them, each once, in the order of the groups. A goal
-    /// agent holds none, since it reads its goals whole, and neither does a principle agent,
+    /// agent holds none, since it reads its goals whole, and neither does a foundations agent,
     /// packed as a goal agent is.
     pub(crate) fn title_lines(&self, groups: &[usize]) -> Vec<usize> {
         let mut seen: BTreeSet<usize> = BTreeSet::new();
@@ -329,7 +329,7 @@ impl Graph {
 
     /// The load of one agent given `groups`, as if they were one group: the words of the entries
     /// it grades, of its context entries, of its goals' title lines and of the title lines of the
-    /// entries it cites, each once, the prose of each goals or principles file among them, and the
+    /// entries it cites, each once, the prose of each foundational file among them, and the
     /// goals home's `README.md` once where a goals group among them holds it.
     pub(crate) fn load(&self, groups: &[usize]) -> usize {
         let graded: usize = self

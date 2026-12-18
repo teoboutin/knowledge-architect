@@ -1,6 +1,6 @@
 ## Decide the boundary
 
-Ground a proposed creation or split in goals, principles, existing design including enclosing components, code and likely changes. At adoption propose the component map to the owner. Otherwise argue and report a cut settled by the record. Ask the owner when multiple cuts survive.
+Ground a proposed creation or split in goals, principles, assumptions, existing design including enclosing components, code and likely changes. At adoption propose the component map to the owner. Otherwise argue and report a cut settled by the record. Ask the owner when multiple cuts survive.
 
 A component normally serves one purpose, has its own tests and makes decisions about one main domain. Small side domains are fine. Look for an independent reason to separate it. Its subject falls outside the holder's purpose, another component or intended consumer needs it alone, or a crate boundary must exclude a dependency. Count consumers predicted by goals or named in the record. A single user alone gives no reuse argument. Keep code with its domain. Another reason to change may warrant a module. It cannot alone justify another component.
 
@@ -8,7 +8,7 @@ Weigh new dependencies, cycles and whether nearly every expected change crosses 
 
 ## Place shared responsibilities
 
-A directory of components can carry common decisions without code of its own. Put shared implementation decisions in the lowest enclosing component. Read its design when grounding any child. Record component existence and dependency decisions constraining several components in root design. Constraints on one belong there. Keep project-wide principles applicable across locations at root.
+A directory of components can carry common decisions without code of its own. Put shared implementation decisions in the lowest enclosing component. Read its design when grounding any child. Record component existence and dependency decisions constraining several components in root design. Constraints on one belong there. Keep principles and shared assumptions at the root. Declare their scope there.
 
 Keep pure logic and output with the data they serve unless the output has its own decisions. Place a multi-component binary and its interface above the contributing crates. Parse and validate arguments as close to the binaries as all binaries offering that command share, then call typed logic.
 

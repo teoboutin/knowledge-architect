@@ -33,14 +33,13 @@ skill “knowledge-architect-issue-tracking / trigger-test” fails on it: the o
 work, does not include the work it names.
 
 A second instance: the branch of the release's quick fixes, bounded work, changed the code of
-`path@query@src/worklist/tests.rs`, whose split `issue@query@worklist-tests-rs-is-past-one-read`
-records, adding a field to a test helper and a test of `render`; its standing-state reviewer
+`path@query@src/worklist/tests.rs`, then subject to a split issue, adding a field to a test helper and a test of `render`; its standing-state reviewer
 reported the re-entry point met with no work weighing the split, and the branch kept the issue open.
 
 A third instance: the branch that let an issue entry end with `## Supplement`, bounded work, changed
 the code of `path@query@src/worklist/tests.rs`, `path@testing@tests/binary.rs` and
 `path@testing@tests/checks_over_mocks.rs`; its record search graded
-`issue@query@worklist-tests-rs-is-past-one-read`, `issue@testing@binary-rs-is-past-one-read` and
+the same split issue (since resolved), `issue@testing@binary-rs-is-past-one-read` and
 `issue@testing@checks-over-mocks-rs-is-past-one-read` `trigger-met`, and the branch kept the three
 open.
 

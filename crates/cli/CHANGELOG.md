@@ -92,8 +92,9 @@ Versions with no category and no class: 0.1.0.
   run `check --staged` before committing it.
 - New features, minor: record assumptions as level-three entries of the root assumptions home, each
   with one `**Applies to:**` list naming Components or `*` alone. `init` writes the empty home
-  docs/assumptions.md, keeping an existing docs/assumptions/ directory as the home, and describes
-  principles as defeasible guidance.
+  docs/assumptions.md and describes principles as defeasible guidance. For every heading register,
+  an existing directory now receives a missing README.md when there is no single file, avoiding
+  creation of a second home.
 - New features, minor: a design head, a principle or an assumption may list a design head, a
   principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
   supports a `rejected` entry.

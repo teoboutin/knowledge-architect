@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-22 entries
+21 entries
 
 | kind | title |
 | --- | --- |
@@ -11,7 +11,6 @@
 | design | [An entry added to the record after a search ran is neither graded by it nor listed as left out](an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out.md) |
 | design | [No line of `generated-lines.md` tells an act verdict from a light one](no-generated-line-tells-an-act-verdict-from-a-light-one.md) |
 | design | [The rejected entries a selected head cites yield few act verdicts, and stay in the selection on their small size](the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts.md) |
-| design | [`worklist/tests.rs`, the unit tests of `worklist`, is past one read](worklist-tests-rs-is-past-one-read.md) |
 | question | [When does grounding find pending reports outside the registers?](a-pending-ruled-file-is-reached-by-no-installed-search.md) |
 | question | [A slice audit's work may stay above half the bound of `worklist` once the milestone holds only what crosses slices](a-slice-audit-s-work-may-stay-above-half-the-worklist-bound.md) |
 | todo | [A record searcher fills its report by a script or a whole rewrite of its own](a-searcher-fills-its-report-by-a-script-of-its-own.md) |
