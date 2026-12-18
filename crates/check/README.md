@@ -110,8 +110,8 @@ entries = ["templates/*.md"]
   files the walk reads.
 - **`entries`**: the file holds no reference to an entry or to an anchor of the project. It may
   cite a path under the anchor `*`, `plans` or
-  `elsewhere`, a register's home under `*` or `plans`, the goals home, `register@goal`, and the
-  principles home, `register@principle`; a
+  `elsewhere`, a register's home under `*` or `plans`, the goals home, `register@goal`, the
+  principles home, `register@principle`, and the assumptions home, `register@assumption`; a
   reference to an entry of any register, a `path` or `register` reference under an anchor the
   project declares or constructs, a `planned` reference and an `instructions` reference are
   findings. A refused span is not resolved; an admitted one is resolved as anywhere else. Every
@@ -227,27 +227,33 @@ Review other findings before changing any project input.
 
 ## Registers
 
-**Twelve registers are compiled in.** `design`, `tripwire`, `rejected` and `issue` are what the
-word component means to this tool. `goal` and `principle` are the root's alone: a goals or a
-principles home in any other Component, and a location that declares either register, is refused,
-and a goal is cited `goal@<id>`, its home `register@goal`, a principle `principle@<id>`, its home
-`register@principle`, with no anchor. The principles home, docs/principles.md or a docs/principles/
-directory, holds the rules every future design decision on their subject follows, each a
-level-three heading whose body carries a `**Constrains:**` bullet list: one or more Component
-names in backticks, or `*`, in backticks, for every Component. The `lists` check reports a
-principle with no such list, a list with no item, and an item that is not one Component's name or
-`*` in backticks. A design head or a principle may end with a `**Relies on:**` bullet list, the
-label alone on its line, naming the design heads and principles it stands on, each also cited in
-the entry's body above the label; the `lists` check reports an item that is not one reference to a
-design head or a principle, an item the body does not cite, an item naming the entry itself or named
+**Thirteen registers are compiled in.** `design`, `tripwire`, `rejected` and `issue` are what the
+word component means to this tool. `goal`, `principle` and `assumption` are the root's alone: a
+goals, a principles or an assumptions home in any other Component, and a location that declares any
+of these registers, is refused. A goal is cited `goal@<id>`, its home `register@goal`, a principle
+`principle@<id>`, its home `register@principle`, and an assumption `assumption@<id>`, its home
+`register@assumption`, with no anchor. The principles home, docs/principles.md or a docs/principles/
+directory, holds defeasible guidance for design decisions on its subject. The assumptions home,
+docs/assumptions.md or a docs/assumptions/ directory, holds the premises decisions rest on without
+having verified them. Each principle and each assumption is a level-three heading whose body carries
+one `**Applies to:**` bullet list, one or more Component names in backticks, or `*` in backticks
+alone, for every Component. The `lists` check reports a principle or an assumption with no such
+list, a second list, a list with no item, an item that is not one Component's name or `*` in
+backticks, and `*` beside another item. The label `**Constrains:**` is retired. The `lists` check
+reports it, or a near spelling of it, wherever it stands, with the repair of replacing it by
+`**Applies to:**` alone on its line and keeping its items. A design head, a principle or an
+assumption may end with a `**Relies on:**` bullet list, the label alone on its line, naming the
+design heads, principles and assumptions it stands on, each also cited in the entry's body above
+the label. The `lists` check reports an item that is not one reference to a design head, a
+principle or an assumption, an item the body does not cite, an item naming the entry itself or named
 a second time, a list with no item, a list that is not the entry's last block, and a list on an
-entry of any other register; and it reports a `**Constrains:**` list on an entry of any register but
-`principle`. For both labels, it also reports a list outside every entry, and a
+entry of any other register. It reports an `**Applies to:**` list on an entry of any register but
+`principle` and `assumption`. For both labels, it also reports a list outside every entry, and a
 line a reader takes for the label that is none, such as `**Relies on**:`, a label in a block quote or
-a label with text after it on its line; a label followed on its line by an HTML comment alone is the
+a label with text after it on its line. A label followed on its line by an HTML comment alone is the
 label. `rejected` holds the designs a Component did not keep,
-per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry no design entry and no principle cites is a
-finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
+per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry that no design entry, no
+principle and no assumption cites is a finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
 `argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its
 `knowledge-architect.toml`. The first two tables are from thaum, whose `rules` location carries
 an `interpretation` register:
@@ -298,7 +304,7 @@ a `README.md` that links every subdocument. It declares `level`, from 2 to 6: ev
 level in its home is an entry and carries a slug, per
 `design@model@an-entry-is-a-heading-at-the-register-level`, and a slug at any other level defines
 nothing, per `design@model@a-slug-elsewhere-defines-nothing`. The built-in levels are 3 for
-`design`, `principle` and `rejected`, and 2 for `goal` and `tripwire`. A heading is a line that opens with `#` marks, at most
+`design`, `principle`, `assumption` and `rejected`, and 2 for `goal` and `tripwire`. A heading is a line that opens with `#` marks, at most
 three spaces in, followed by a space or a tab and text. A setext heading, a heading after a list or
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
@@ -344,8 +350,8 @@ included, or the Component itself by `--component`. Without it,
 the register's entries are selected as design heads are, through the seeds. An empty list and a
 name that is no Component are each a finding.
 
-`[registers.issue]` accepts `kinds` and nothing else; the design, goal, principle, tripwire and
-rejected registers accept nothing, `level`, `carries`, `components` and `search-whole-for`
+`[registers.issue]` accepts `kinds` and nothing else; the design, goal, principle, assumption,
+tripwire and rejected registers accept nothing, `level`, `carries`, `components` and `search-whole-for`
 included, and a table for a plan register or an
 item register is refused whole. The
 arguments are `design@model@registers-are-declared` and

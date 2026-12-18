@@ -12,6 +12,13 @@ partition in assignment order. Keep the full set in the journal. Give
 each worker only its assignment and the evidence it needs. A new search
 after a changed selection gets a new input.
 
+Ordinary inspection includes the applicability warnings from the frozen
+selection once per active search, even before a worker replies. A reader
+needs to know where a damaged declaration forced conservative selection
+(`design@query@seeded-selection`). Recomputing against the current tree
+could hide a warning after a repair and misrepresent the assignments.
+Both inspection and resume page these warnings with the rest of the Work.
+
 Require successful checks against the complete frozen assignment before
 publishing any verification. Record the derived files as one artifact
 and bind each verification to the original dispatch and report. Check

@@ -114,8 +114,8 @@ through phase 3, as a writer does per `design@knowledge-architect@a-writer-refus
 It runs no checks. It returns each subject's reference and
 checkout-relative reading location before the caller applies any exclusions.
 
-The design-record pass follows component declaration order and reads design, principles and
-rejected entries wherever each register has a home. Within a register the first README link to
+The design-record pass follows component declaration order and reads design, principles,
+assumptions and rejected entries wherever each register has a home. Within a register the first README link to
 each file sets its place, then entries follow line order. An unlinked file still contributes its
 entries after the linked files in path order. Using the links alone would hide just the entries
 a reader might miss.
@@ -135,11 +135,11 @@ explicitly. Dropping such rows would hide candidates for retirement.
 
 ### The record `klarch worklist` selects from is every entry of every register but the plan registers, and its edges are the references written inside an entry `##record-is-every-register-entry`
 
-The record holds every entry of `goal`, `principle`, `design`, `rejected`, `issue`, `tripwire` and of
+The record holds every entry of `goal`, `principle`, `assumption`, `design`, `rejected`, `issue`, `tripwire` and of
 every register a project declares, in every anchor, a location's included. A search reads the
 selection of it its seeds give, per `design@query@seeded-selection`; the groups are built over the
-whole record, and a subject's notice is weighed over the whole record, while a remainder's, a goals
-file's and a principles file's are weighed over the groups as packed, per
+whole record, and a subject's notice is weighed over the whole record, while a remainder's and a goals,
+principles or assumptions file's are weighed over the groups as packed, per
 `design@query@clusters-packed-under-a-word-bound`. An edge is a reference written
 inside an entry's own text, the section of a heading entry or the file of a file entry, to another
 entry; a home's prose outside every entry yields none, and membership reads an edge either way. Plan
@@ -152,7 +152,7 @@ per `design@methodology@guidance-selection`. The standing decisions
 that justify that guidance participate like other entries. The command relies on the checker working as intended: the edges are the references the
 checker resolves. It serves `goal@records-reach-their-reader`, a listing computed from the tree.
 
-### A search reads its seeds, the entries that cite a seed and those a seed cites, one hop over every citation, with their standing entries, its pull-ins, every goal and the principles in its scope `##seeded-selection`
+### A search reads its seeds, the entries that cite a seed and those a seed cites, one hop over every citation, with their standing entries, its pull-ins, every goal and the principles and assumptions in its scope `##seeded-selection`
 
 `klarch worklist --out` computes, from the record and the search's inputs, the selection its agents
 grade, in `path@query@src/selection.rs`, and `--titles` computes the same from the same inputs:
@@ -171,12 +171,22 @@ grade, in `path@query@src/selection.rs`, and `--titles` computes the same from t
   alone as a pull-in is, since a hop from every entry of a register would grow the selection with
   the register's size;
 - every goal, graded whole by the goal agents, per `design@query@goal-context-once`; and every
-  principle in scope, one whose `**Constrains:**` list names `*` or a Component the work touches, a
-  principle seed or a principle pulled in, graded whole by principle agents, one group per
-  principles file, packed as the goal agents are. A goal seed or a principle seed is not expanded,
-  and no goal or principle is selected through a hop, per the decision to keep goals out of the seeds and
-  `rejected@query@goals-pull-their-citers`; a principle out of scope reaches a cluster agent by its
-  title line where an entry it grades cites it, and is not graded.
+  principle and assumption in scope, one whose applicability, as the model reads it per
+  `design@model@foundations-read-typed`, is universal or names a Component the work touches, a
+  seed or one pulled in. Both kinds are graded whole by one family of foundations agents, one group
+  per file, each kind under its own heading with its own file's prose, packed as the goal agents
+  are, so one agent may grade both kinds under the bound. Where a home is a directory, an agent is
+  given its `README.md` once, under the first group of that register, and its words are charged by
+  the home it comes from, so two homes holding the same text are both given and both charged. A
+  goal, principle or assumption seed is not expanded, and none of them is selected through a hop or
+  through a `**Relies on:**` list, per the decision to keep goals out of the seeds and
+  `rejected@query@goals-pull-their-citers`; one out of scope reaches a cluster agent by its title
+  line where an entry it grades cites it, and is not graded. A principle or an assumption whose
+  applicability the model cannot read is selected whatever the work touches, with a line of the summary `--out` and `--titles` print naming the entry, its site and each
+  problem. Leaving it out would let a misspelled Component name drop it silently from an otherwise
+  successful worklist, as `milestone@plans@project-foundations` reports of the earlier selection, while the
+  checker reports the same problem as a finding. Including it costs one entry's reading per
+  malformed declaration.
 
 The Components a work touches are, for each planned file, the deepest Component whose directory
 holds it and every Component enclosing that one, the root included, since a Component is bound by
@@ -290,8 +300,8 @@ entries under its title; a heading register at level 2 by file; a file register 
 subdirectories, per `design@check@groups-are-subdirectories`, and the top of its home; a Directory
 register by the anchor that carries it. A cluster is a unit with the `rejected` entries of its search
 unit that its entries cite, and the issues and tripwires of its search unit that cite them; it holds
-no goal, per `design@query@goal-context-once`, and no principle, which is graded in a principle
-agent or given by its title line, per `design@query@seeded-selection`. The clusters are built over
+no goal, per `design@query@goal-context-once`, and no principle or assumption, each graded in a
+foundations agent or given by its title line, per `design@query@seeded-selection`. The clusters are built over
 the whole record, and a search restricts each to the entries its selection holds, so a subject is
 read in part where the selection holds part of it: what the search reads follows the work's scope,
 not the subject's size, which is the point of the selection.
@@ -402,7 +412,10 @@ given a verdict nowhere or twice, a reference the report's own agent was not giv
 set, an action outside its verdict's, an `against` naming no subject of `work.txt`, a quotation it
 does not find as a run of whole words of the entry's own text, or shorter than the length the code
 asks, a missing reason, an entry that is or cites a seed given `unrelated`, and a report missing its
-closing sections; a line it cannot parse stops it. Keep the verdicts and their actions aligned with grounding guidance. When every report passes, it writes the files of
+closing sections; a line it cannot parse stops it. Keep the verdicts and their actions aligned with grounding guidance. A principle and an
+assumption take a head's verdicts under their own role words, and `conflicts` on either calls for
+the reversal check, which examines the choice or the premise and what relies on it, while on a goal
+it calls for goal-setting. When every report passes, it writes the files of
 `design@query@occasion-shaped-output`.
 
 It serves `goal@records-reach-their-reader`, from which the constraint derives that each entry the

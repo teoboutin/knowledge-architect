@@ -44,6 +44,11 @@ let entities = table::Entities::build(&model, &anchors);
   pins is the binary's to refuse, not this library's.
 - [`resolve`](https://docs.rs/knowledge-architect-model/latest/knowledge_architect_model/resolve/) says
   what a reference names, or why it names nothing, with the words of each cause and no finding attached.
+- `table::FoundationKind` names the root's goal, principle and assumption registers.
+  `table::Applicability::read` reads the `**Applies to:**` list of a principle or an assumption as
+  every Component or a nonempty set of Components, or as the problems that leave it uncertain, each
+  at its line. `table::reliance` reads the `**Relies on:**` list of a design head, a principle or an
+  assumption the same way. The checker and the record search use these readings alone.
 - `foundation::Gathered` reads what phases 1 to 3 and the resolver read: one survey and the two git batches.
 - [`changelog`](https://docs.rs/knowledge-architect-model/latest/knowledge_architect_model/changelog/)
   parses a crate's changelog, renders the preamble the manifest determines and the assembled file of

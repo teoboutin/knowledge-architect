@@ -72,6 +72,37 @@ Versions with no category and no class: 0.1.0.
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 - Migration, major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
   by a literal adds `without_supplement: false`.
+- Migration, major: `check` reads the scope of a principle from an `**Applies to:**` list and
+  reports the retired `**Constrains:**` label, or a near spelling of it, wherever it stands. Replace
+  each `**Constrains:**` label with `**Applies to:**` alone on its line and keep its items. A list
+  that repeats `*` or puts `*` beside a Component name is a finding. Such a list selected every
+  Component before this version. Check the other names, resolve any problem they show,
+  then replace the whole list with the single item `*` to keep that scope.
+- Migration, major: `assumption` is a built-in register of the root. An assumption is cited
+  `assumption@<id>`, and the assumptions home by a `register` reference that names the register
+  `assumption` and no anchor. Before upgrading, rename a register the manifest declares as
+  `assumption`, and an anchor, Component or location of that name, and repair every reference to
+  it. Move any prose already at docs/assumptions.md or under docs/assumptions/ elsewhere unless it
+  is meant as the home. Then add the empty home at the root, either docs/assumptions.md holding a
+  level-one `# Assumptions` title and an introduction, or a docs/assumptions/ directory whose
+  README.md holds them and links each subject file. Run `index`, then `check`.
+- Migration, major: `commits` judges every commit of its range with the current checker, so a commit
+  that still spells `**Constrains:**` or lacks the assumptions home is a finding. Put the version
+  pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and
+  run `check --staged` before committing it.
+- New features, minor: record assumptions as level-three entries of the root assumptions home, each
+  with one `**Applies to:**` list naming Components or `*` alone. `init` writes the empty home
+  docs/assumptions.md, keeping an existing docs/assumptions/ directory as the home, and describes
+  principles as defeasible guidance.
+- New features, minor: a design head, a principle or an assumption may list a design head, a
+  principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
+  supports a `rejected` entry.
+- New features, minor: `worklist` selects every principle and assumption whose `**Applies to:**`
+  list names `*` or a touched Component, and grades both kinds together in foundations agents, each
+  file under its own heading with its home's introduction. A principle or an assumption whose list
+  cannot be read is selected whatever the Components touched, and `worklist --out` prints a line
+  for it opening with `uncertain applicability:`. In a report, `conflicts` on an assumption takes
+  the action `check-reversal`, and on a goal `goal-setting`.
 
 ## 0.12.0
 

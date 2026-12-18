@@ -7,7 +7,7 @@
 **A kind is a register's name, or `path`, or `planned`, or `register`, or, in an installed Claude
 snapshot, a harness kind**: `skill`, `agent`, `primer` or `instructions`, which is no register and takes no anchor, per
 `design@model@harness-kinds`. The built-in registers give the kinds `design`,
-`goal`, `principle`, `tripwire`, `rejected`, `issue`, `spec`, `milestone`, `thread`, `argument`, `criterion` and
+`goal`, `principle`, `assumption`, `tripwire`, `rejected`, `issue`, `spec`, `milestone`, `thread`, `argument`, `criterion` and
 `acceptance`, and a project's own declarations give the rest, so the kind set is
 data rather than a compiled enumeration. A heading register's entities are slugs defined in the
 register's home under an anchor, per `design@model@an-entry-is-a-heading-at-the-register-level`; a file register's are the
@@ -36,8 +36,8 @@ printed or rewritten.
 
 ### Each heading register declares the one heading level its entries sit at, and every heading at that level in its home carries a slug `##an-entry-is-a-heading-at-the-register-level`
 
-**The level is part of the register.** `design` and `rejected` sit at level three, `goal` and
-`tripwire` at level two, compiled in; a declared heading register states its level with the `level` key of its
+**The level is part of the register.** `design`, `rejected`, `principle` and `assumption` sit at level
+three, `goal` and `tripwire` at level two, compiled in; a declared heading register states its level with the `level` key of its
 `[registers.<name>]` table, from 2 to 6, and a file register takes none. Level one is the
 document's title. With a declared level, "every heading at level N is an entry, and only those"
 is a checked invariant, so the tool can tell a heading that is no entry from an entry whose slug
@@ -47,7 +47,7 @@ and reported by nothing.
 A heading at another level is section text and owes nothing: a design home groups its
 level-three decisions under level-two subjects.
 
-**The homes are the design, rejected, goals and tripwires homes of the owning anchor**, and the home of
+**The homes are the design, rejected, goals, principles, assumptions and tripwires homes of the owning anchor**, and the home of
 any heading register the project declares, each in either shape of
 `design@check@heading-register-two-shapes`: the single file, or a subdocument of the directory.
 The directory's `README.md` is the head: it defines nothing and owes no slug, for every register

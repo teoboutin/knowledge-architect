@@ -139,8 +139,9 @@ The design this decision did not keep: `rejected@model@section-kind`.
 A register the project's root alone carries, by a rule compiled into the tool that no declaration
 changes, is cited `<kind>@<id>` for an entry and `register@<register>` for its home: today the
 registers `goal`, as `goal@<id>` and `register@goal`, per
-`design@model@goal-register-carried-by-the-root-alone`, and `principle`, as `principle@<id>` and
-`register@principle`, per `design@model@design-principles`. The reference is read at the root's
+`design@model@goal-register-carried-by-the-root-alone`, `principle`, as `principle@<id>` and
+`register@principle`, per `design@model@design-principles`, and `assumption`, as
+`assumption@<id>` and `register@assumption`, per `design@model@assumption-register`. The reference is read at the root's
 anchor. The candidate rule reads the arity from the kind and the register, never from the segment
 count alone, so a declared register, a component-scoped one and every other kind keep
 `<kind>@<anchor>@<id>`. What becomes of the same reference written with an anchor is
