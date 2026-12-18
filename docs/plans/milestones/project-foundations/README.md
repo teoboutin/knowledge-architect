@@ -19,6 +19,10 @@ and compare the actual tree with the plan. Keep a short
 handoff in branch history at each checkpoint. Identify what was checked, what is
 provisional, what changed and which dependent work needs another look.
 
+Merge the plan separately first. If a substantial question reopens, the owner
+also permits starting unaffected work on a separate branch while it is settled.
+Keep disputed decisions and dependent implementation pending.
+
 Use two implementation integrations. Merge I after its own review. Iterate II and
 III on one branch. The owner approved this exception to separate slice landings.
 During transition the agreed redesign takes precedence over conflicting legacy
@@ -48,7 +52,7 @@ independent cold reading of the plan and the reviews at the checkpoints below.
    owner. Preserve coverage gaps and repairs for the next checkpoint.
 4. For a newly introduced subject or changed premise check the relevant record
    before deciding, even where an earlier search judged the same entries unrelated.
-   Two misses after scope expansion are recorded in
+   Two initial misses and 23 further instances are recorded in
    `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
    Log the cost and any misses here for later consideration of general policy.
    This execution experiment leaves that broader question open.
@@ -122,6 +126,7 @@ flowchart TD
 Use the [exchange](transcripts/1.txt), [deliberation](deliberation.md) and
 [design inventory](search/discussion-1.txt) and
 [focused search](search/discussion-2.txt). The [execution clarification](transcripts/2.txt) omits worker events.
+The excerpts skip eight progress messages between L29142 and L29806.
 The exchange preserves message numbers
 through compaction. Session identifiers, machine paths and quota details are omitted.
 The exploratory inventory covered 636 design heads and 64 foundations across twelve
@@ -201,8 +206,8 @@ with linear history is a working condition. A record of successful single-sessio
 discussions can support an expectation. It cannot prove the next discussion will fit.
 Keep an expectation local when a single design accounts for all reliance.
 
-Prefer repository storage. Avoiding a second service is the strongest reason. It travels with the code, works
-offline and avoids a second service. Revisit for large artifacts. Opening an issue can require a PR. The owner sees drawbacks and regards the other reasons individually as modest. Keep portability,
+Prefer repository storage. Avoiding a second service is the strongest reason. The record travels with the code and works
+offline. Revisit for large artifacts. Opening an issue can require a PR. The owner sees drawbacks and regards the other reasons individually as modest. Keep portability,
 with specific platforms and release checks in design. Main can tolerate a platform
 failure outside the release guarantee. Existing projects reconcile path conflicts
 and recover undocumented knowledge themselves. Allow incomplete starts. The mere possibility that an adopter already uses a path cannot veto a useful
@@ -561,7 +566,11 @@ Keep these leads outside this implementation. Carry further discoveries to the o
   with a bundled model and distinct user documentation.
 - Consider a separate detailed specification activity, broader preservation of work
   evidence in history, implementation delegation costs and testing infrastructure
-  material when those activities are reopened.
+  material when those activities are reopened. See
+  `issue@methodology@when-to-write-a-detailed-specification`,
+  `issue@methodology@preserving-work-evidence-in-history`,
+  `issue@methodology@cost-of-implementation-delegation` and
+  `issue@methodology@testing-infrastructure-guidance`.
 - See `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`.
   Consider storing targeted mutations with expected failing tests for an occasional
   unattended run. Keep this independent of the methodology.

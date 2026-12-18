@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-91 entries
+93 entries
 
 | kind | title |
 | --- | --- |
@@ -59,9 +59,11 @@
 | question | [An issue on a split of code that bounded work changes is met at its re-entry point and weighed by no work](a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md) |
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [What rechecks local procedures and reloads changed guidance on a pin upgrade?](an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md) |
+| question | [When does delegating implementation pay?](cost-of-implementation-delegation.md) |
 | question | [How should the workflow teach the design of pure operations around typed values?](designing-pure-operations-around-typed-values.md) |
 | question | [Which work evidence should survive in history?](preserving-work-evidence-in-history.md) |
 | question | [Test 2 keeps entries whose second site is a restatement no one has judged justified](test-2-counts-restatements-not-yet-judged.md) |
+| question | [Which guidance helps design testing infrastructure?](testing-infrastructure-guidance.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
 | question | [What justifies the limits and premortem triggers of bounded work?](the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued.md) |
 | question | [The audit that ends the move of an adopting project's documents is stated where the move's sessions do not read](the-closing-audit-of-a-move-reaches-no-planning-text.md) |

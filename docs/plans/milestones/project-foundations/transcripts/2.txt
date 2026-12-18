@@ -14,7 +14,7 @@ All 15 slice plans now produce the expected design seeds in a real `worklist --s
 TBH I think the slice record search on every slice of this plan might not be warranted to be applied.
 I think you have also been splitting slices in more fine grained ways than the past workflow hinted at. This is good overall I think, but if the current methodology is applied the cost of searches can become prohibitive for instance.
 
-[L29948agent 2026-12-18 07:56]
+[L29948 agent 2026-12-18 07:56]
 The dry runs support that concern. Following the current rule would schedule 51 search assignments before retries or review. I’ll measure how much they overlap and use that to propose where a fresh search earns its cost.
 
 [L29976 agent 2026-12-18 07:57]
