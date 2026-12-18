@@ -36,8 +36,8 @@ See `argument@worker-investigation@arg-4`.
 
 Agent L32425 proposed separating initial context from access. Owner L32434
 and L34399 approved. Agent L34534 proposed ordinary files and withholding
-peer reports. Owner L34546 agreed on both and on removing the edit and execution
-restrictions. Settled in Evidence and judgement and Mapping tables.
+peer reports. Owner L34546 agreed on both and on the direction for edits.
+Execution access follows from Q119–120. Settled in Evidence and judgement and Mapping tables.
 See `argument@worker-investigation@arg-5`.
 
 ### Active descendants `##worker-lifetime`
@@ -58,8 +58,9 @@ Settled in Implementation sequence. See `argument@worker-investigation@arg-7`.
 The agent tested a backup pointing at a pre-rewrite tip in a temporary
 repository using a synthetic backup ref. A released slot still held that
 tip when the backup was dropped. Its next use removed the last holder.
-Given owner L35582, the agent judged the existing check at deletion sufficient.
-See Later consequences and `argument@worker-investigation@arg-8`.
+Agent L35482 reported the trial. Given owner L35582, the agent judged
+the existing check at deletion sufficient. Settled in Backup reachability.
+See `argument@worker-investigation@arg-8`.
 
 ## Arguments
 
@@ -81,8 +82,8 @@ Agent L34432 on `thread@worker-investigation@slot-ownership`
 
 > Relinquishing a slot means relinquishing any expectation that its contents will survive.
 
-The owner also reported successful reconstruction of a deleted file from tool
-calls at L34441 and considered that experience decisive against routine preservation, even allowing for occasional recovery cost. The agent at L34497 distinguished that experience from guaranteed replay.
+Agent L34497 distinguished the recovery in `argument@worker-investigation@arg-9`
+from guaranteed replay.
 
 ### Experimental residue `##arg-4`
 
@@ -113,3 +114,9 @@ Agent L34628 on `thread@worker-investigation@worker-stages`
 Owner L35582 on `thread@worker-investigation@backup-retention`
 
 > backups are not worth preserving on time scales where such a thing truly matters either. And backups pointing to a commit from a slot seems like a weird situation
+
+### Reconstruction cost `##arg-9`
+
+Owner L34441 on `thread@worker-investigation@slot-ownership`
+
+> The order of tool calls as write, edits and even bash commands could fairly easily be recovered from transcripts and reapplied to recover the exact same file. This truly defeats the whole premise IMO. It can be slightly costly, but the need for that would be a fairly rare occurence in any case.
