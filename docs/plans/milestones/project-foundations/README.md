@@ -21,7 +21,14 @@ provisional, what changed and which dependent work needs another look.
 
 Merge the reviewed plan separately first if nothing major reopens. If a substantial question reopens, the owner
 also permits starting unaffected work on a separate branch while it is settled.
-Keep disputed decisions and dependent implementation pending.
+Keep disputed decisions and dependent implementation pending. A major reopening
+defeats a load-bearing reason, premise or acceptance criterion, or requires a
+reserved ruling. Hold the plan merge until settled. For unaffected work start
+from current main and read the exact unmerged plan revision separately. Identify
+the revision and why the affected premise cannot change that work in its handoff.
+Once the reviewed plan lands, inspect the history move onto updated main, reconcile
+the implementation against the landed text and repeat affected checks and review
+before its own merge.
 
 Use two implementation integrations. Merge I after its own review. Iterate II and
 III on one branch. The owner approved this exception to separate slice landings.
@@ -32,7 +39,15 @@ consistency from a deliberately partial draft.
 
 ### Reuse the search across slices
 
-The slice is a unit of implementation and testing. For this milestone, replace the
+The slice is a unit of implementation and testing. Keep a fit examination before
+each slice even in the originating session. In
+`issue@methodology@a-spec-worked-without-its-design-audit-missed-a-critical-gap`
+the tree already contradicted a premise about what a reader would see. The earlier
+review missed it. Before building, trace consequential assumptions to actual
+callers and what each receives. Require a second reader or a focused search where
+that trace leaves a consequential doubt. The case supports doing this even on an
+unchanged tree. Whether fresh dispatch would have caught it remains unknown.
+ For this milestone, replace the
 usual fresh dispatched audit per slice with the following fit check. Preserve the
 independent cold reading of the plan and the reviews at the checkpoints below.
 
@@ -56,7 +71,8 @@ independent cold reading of the plan and the reviews at the checkpoints below.
    `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
    The first case already supplied the work to the reader. Contrary to the
    description at L30086, later expansion is not established as its cause.
-   Log the cost and any misses here for later consideration of general policy.
+   Log cost and any misses in checkpoint commits for the integration reviews
+   and the issue identified under Harvest.
    This execution experiment leaves that broader question open. The
    owner has not scheduled reconsideration of the general search policy.
    Preserve that boundary when examining methodology in slice 12.
@@ -158,6 +174,7 @@ dependencies in the slice audits.
 
 | Current choice | Reconsider when |
 | --- | --- |
+| `design@methodology@search-record-kept-per-occasion` and `path@methodology@src/guidance/execution.txt` | For this milestone only, local fit checks replace routine dispatch and its generated files. Record subjects, inputs, gaps and judgements in checkpoint commits. A new search still uses current work alone and preserves generated fit lines beside its slice and in the audit commit. Keep independent split checks, review and escalation. |
 | `design@model@design-principles`, `design@model@relies-on-list`, `design@check@labelled-lists-checked` | I extends root ownership and replaces the applicability spelling and allowed reliance cases. |
 | `design@query@seeded-selection`, `design@check@orphan-rejected-entry` | I joins assignment of applicable kinds and admits assumptions supporting rejections. |
 | `design@methodology@guidance-selection`, `design@methodology@goal-review-stops-on-old-wording` | II adds optional retrieval and replaces specification-oriented goal work. |
@@ -229,8 +246,9 @@ migrations can require work without permitting destruction of existing data.
 
 Use structure when a declared distinction enables checking, selection or composition.
 Give agents a method for judging questions the tool cannot resolve. For example, on
-ambiguous file ownership gather evidence and ask the main session, reserving irreversible
-choices to the owner absent delegation. Consumers arrange trust and sandboxing.
+ambiguous file ownership gather evidence and ask the main session, leaving irreversible
+choices to the owner unless they explicitly authorized the action or its defined
+class. General technical discretion does not authorize an irreversible correction. Consumers arrange trust and sandboxing.
 Execution permission alone establishes no authority over project direction.
 
 Design behaviour and implementation in dialogue. Use lightweight evolving notes when
@@ -459,6 +477,15 @@ against actual uses. Preserve these baseline mappings as historical text when re
 
 ## Losing alternatives
 
+- This changes the search assignments used to prepare a slice. Keep the
+  independent review checkpoints. The time series in
+  `issue@methodology@the-review-cost-counts-are-not-compared-yet` measures
+  review rounds, repair commits and owner corrections. None measures repeated
+  search assignments. No decision here turns on a reduction in review cost.
+- Fresh dispatch for every slice would repeatedly assign a large shared set.
+  The measured overlap warrants testing local checks with independent verification
+  at integration. Reopen this experiment if readers miss applicable constraints.
+
 - Universal specifications would freeze proposed means. The old satisfaction
   clauses pushed goal reviews toward prescribing solutions. Test owner meaning
   instead and retain specification writing as a separate possible activity.
@@ -489,6 +516,13 @@ The informal comparison does not establish a general model ranking.
 | A plan claim crosses the merge boundary before its implementation. | Truth at merge. Reconcile against the actual tree in 4 and 15. |
 
 ## Acceptance criteria
+
+### Detect missed dependencies `##fit-coverage`
+
+At slices 4 and 15 have an independent reader compare actual changed subjects
+against the fit checks, including new work and previously unrelated neighbours.
+A missed applicable constraint invalidates the affected judgement. Refresh that
+selection, revisit dependent decisions and reconsider reuse for similar work.
 
 ### Recovery under damage `##visible-uncertainty`
 
@@ -548,8 +582,7 @@ causes a revision.
 ## Defaults awaiting the owner
 
 No unresolved product default. The agent chose the local fit check in response
-to the owner's concern about repeated searches. It is an execution experiment for this milestone. The owner authorized proceeding
-after hearing that proposal, without ruling on the method as a general policy. Bring proposed commitments and material conflicts back during
+to the owner's concern about repeated searches. It is an execution experiment for this milestone. The owner ruled on merge timing. The fit check is the agent’s proposal. Bring proposed commitments and material conflicts back during
 the work. The inventory is a starting point for that examination.
 
 ## Harvest
@@ -561,6 +594,8 @@ the work. The inventory is a starting point for that examination.
 | Usable methods, implementation, engineering quality and delivery | Methodology and CLI design with 5–7 and 10, references available independently. |
 | Honest reasons, lasting value, balanced search, retention, coherent design and recording timing | Recording, planning and review in II. Verify against actual subjects in III. |
 | Dual knowledge, intended users, products, inventory and technical context | README, goals, principles, assumptions and affected technical decisions with 11–13. |
+| Search scope and cold reading | At 4 and 15 preserve cost, coverage and misses in the supplement of `issue@orchestration@a-record-search-misses-what-is-added-after-it` for later policy work. |
+| Explicit presentation | Carry the examples and economy distinctions into the preservation reference in 8. |
 | Local migration and integration | Repair live uses as they change. Reconcile history and outstanding issues in 14–15. Preserve experience of this refactor for later evaluation. |
 
 ## Later consequences

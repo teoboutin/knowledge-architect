@@ -70,7 +70,9 @@ integration state must distinguish these failures.
 ## Premises that expire
 
 This milestone's permission to combine slices is specific to its integration boundaries.
-The broader redesign of plan execution and work evidence remains deferred. Reopen
+Carry experience and later planning questions into
+`issue@knowledge-architect@when-should-a-refactor-share-one-branch`. Preserve
+review and evidence questions in `issue@methodology@preserving-work-evidence-in-history`. Reopen
 layout decisions if an existing required section prevents faithful recording.
 
 ## What is already decided

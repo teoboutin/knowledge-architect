@@ -30,7 +30,10 @@ Include the affected test, audit and documentation files in the planned paths.
 4. Document consumer migration, including custom register or path collisions,
    both home layouts, the new label, changes to accepted reliance and the effect
    on checking historical ranges. Explain where to place an empty register and
-   how to validate the result. Update creation, checker and query documentation,
+   how to validate the result. The old checker accepts repeated wildcards and
+   wildcards mixed with valid names. Selection then covers every component.
+   Check the other names and resolve any independent problems before replacing
+   the whole list with a single wildcard to preserve that scope. Update creation, checker and query documentation,
    release notes and generated indexes. Recheck the project additions and shared
    instructions for obsolete structural requirements.
 5. Run clean initialization and upgrade exercises, the pinned working checker,

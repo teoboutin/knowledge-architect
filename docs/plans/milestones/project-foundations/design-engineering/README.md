@@ -52,7 +52,9 @@ for cross-slice decisions, review and final reconciliation.
 - Trace a reversal through design, session and bounded guidance. Reuse an old argument
   with no new consideration, then identify a previously overlooked consequence. Only the
   latter adds a reason for reconsideration. Recheck an explicit owner reservation,
-  a technical tie, a consequential departure to report and an irreversible action.
+  a technical tie, a consequential departure to report and the same irreversible
+  correction inside and outside an explicit standing authorization. General
+  discretion alone must leave the correction pending.
 
 ## Fixtures
 
@@ -61,6 +63,10 @@ the before and after guidance for the same project and role. Record delivered si
 which examples were retrieved separately.
 
 ## Audit subjects
+
+Check `issue@methodology@texts-send-the-owner-more-than-the-closed-list`
+across all surviving activities. Replace obsolete routing where necessary.
+Confirm both delegation and reporting through review and audit before closure.
 
 Inspect `design@methodology@structure-the-flow`, `design@methodology@fork-choice-in-weak-form`,
 `design@methodology@bounded-path-in-design` and session authority. Check how a decision

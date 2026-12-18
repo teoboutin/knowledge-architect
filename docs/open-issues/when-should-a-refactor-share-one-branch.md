@@ -12,6 +12,12 @@ an execution method for refactors whose intermediate states are costly to make m
 
 ### What
 
+Use the project foundations work as a second experience report. Examine
+how much advance planning helps, how small the units should be, what can
+be harvested progressively, and when shared investigation or local fit checks
+miss work. Consider broader planning and execution changes separately from the
+choice of branch boundaries.
+
 Compare targeted investigation, intermediate code and record review, periodic transcript
 review and one final integration review with the usual slice process. Track actual handoffs,
 deliberate inconsistencies and their lifetimes, review effort, findings that would have been

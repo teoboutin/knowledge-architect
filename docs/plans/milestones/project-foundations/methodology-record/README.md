@@ -6,6 +6,11 @@ foundation citations. The resulting edits may be selective.
 
 ## Builds
 
+Examine the search subjects for changed terminology and dependencies. Keep
+the general search policy and the question of searcher count open for their
+owner-scheduled discussion. The local execution experiment establishes no
+general rule.
+
 1. Enumerate the live headings in `register@methodology@design`. Assign one level-two
    subject at a time, splitting a long subject by reader question. For each group read
    its full arguments, neighbouring context, linked alternatives, issues and watches and
