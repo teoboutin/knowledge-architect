@@ -173,10 +173,10 @@ impl Basis {
             add("standing-state",Access::Change,"Check every standing tripwire and deferred trigger against the current tree. Reproduce the condition and identify what must reopen.");
         }
         if plan {
-            add("cold-implementer",Access::Cold,"Read the plan and standards from the checkout. Do not read the conversation or reconstructed discussion. Test readiness as an implementer. Locate undefined names, incomplete decisions, missing procedures, ambiguities, contradictions and assumptions requiring reconstruction.");
+            add("cold-implementer",Access::Cold,"Read the plan and standards from the checkout. Do not read the conversation or reconstructed discussion, including adjacent discussion files, search reports, deliberation and history that reconstructs the solution, even when present in the checkout. Test readiness as an implementer. Locate undefined names, incomplete decisions, missing procedures, ambiguities, contradictions and assumptions requiring reconstruction.");
         }
         if plan || (merge && (has(CodeClaims) || has(Interface) || code)) {
-            add("code-claims",Access::Change,"Check claims against the implementation. For public items verify that documentation states what callers must respect.");
+            add("code-claims",Access::Change,"Check claims against the implementation, its history and targeted experiments. For public items verify that documentation states what callers must respect.");
         }
         if merge && code {
             add("code-shape",Access::Change,"Inspect edited code for cohesion, module boundaries and split signals. Check that tests name claims and supply the required evidence.");
@@ -196,10 +196,10 @@ impl Basis {
                 if boundary.trim().is_empty() {
                     return Err("empty adversarial boundary".into());
                 }
-                add(&format!("adversarial-{}",index+1),Access::Change,&format!("Attack the boundary {boundary}. Establish operating conditions and choose independent counterexamples. Mark any needed test you cannot run as missing coverage."));
+                add(&format!("adversarial-{}",index+1),Access::Change,&format!("Attack the boundary {boundary}. Establish operating conditions and choose independent counterexamples. Run your own probes in the assigned checkout. Mark any needed test the host prevents as missing coverage."));
             }
             if has(ExternalSpecification) {
-                add("spec-first",Access::Specification,"Read the external specification first and derive independent cases before examining the implementation. Compare observed behavior with each case and expose untested cases.");
+                add("spec-first",Access::Specification,"Read the external specification first and derive independent cases before examining the implementation. Avoid discussion files, search reports, findings and history that reconstructs the solution. Compare observed behavior with each case and expose untested cases.");
             }
         } else if !self.boundaries.is_empty() {
             return Err("adversarial boundaries require a code checkpoint".into());
@@ -242,11 +242,11 @@ fn standard(name: &str) -> Result<&'static str, String> {
         "decision-record"=>"Find choices in work, plans and messages even where nothing was recorded. Test enduring reasons against a plausible rival. A head needs a reason worth retaining and a changed function or contract on reversal, or one argument binding multiple sites or no site. For combined decisions return every proposed group and its entry test. Check titles, attribution, evidence, ownership, losing alternatives, deliberation, dependencies and reversal effects. A tripwire needs a silent failure, observable evidence reaching review, the actual forbidden outcome and grounds for each numerical bound.",
         "standing-state"=>"Enumerate all register homes, including empty ones, and undeclared issue locations. Read every firing clause and deferred trigger. Count each horizon since its introduction, excluding pure moves. Report incomplete history without fetching. Check whether each trigger names work that inherently needs the action. Find displaced live knowledge, duplicate scheduling or closure without delivery. Check every landing criterion including non-firings and recurring checks at plan retirement. Inspect each commit touching frozen plans for edits or additions differing from the live parent copy. A deletion alone is allowed.",
         "cold-implementer"=>"Act as first implementer without reconstructing the conversation. Return separate evidence for undefined names, incomplete decisions, missing procedures, ambiguity or contradiction and other required reconstruction. Check required sections, total mappings, stated decision conditions, expressible fixtures, execution route, measured or marked default numbers, guarded expiring premises, file and function names, criterion decision and observable with judging step, thread and harvest coverage and every inbound dependency of reversed decisions. Give pass or fail per check.",
-        "code-claims"=>"Read the deciding code without running the project. Enumerate statements about existing code, tests, counts and tools, excluding changelog entries and unbuilt proposals. Expand shorthand. Mark each confirmed, wrong or imprecise with file, item and lines even when correct. For changed consumer-facing items including re-exports also mark incomplete documentation when callers need omitted conditions, errors or panics. Public visibility alone does not establish a consumer contract.",
+        "code-claims"=>"Read the deciding code. Where reading cannot settle a claim, consult Git history or run a focused test or experiment in the assigned checkout. A passing test today cannot show that an earlier run happened. Consult that run's evidence for a claim about it. Enumerate statements about existing code, tests, counts and tools, excluding changelog entries and unbuilt proposals. Expand shorthand. Mark each confirmed, wrong or imprecise with file, item and lines even when correct. For changed consumer-facing items including re-exports also mark incomplete documentation when callers need omitted conditions, errors or panics. Public visibility alone does not establish a consumer contract.",
         "code-shape"=>"Look for unrelated reasons to change in one unit, pointless fragmentation, decisions entangled with effects, and missing pure or public-interface tests. Check exceptions against their arguments. Require claims and discriminating evidence appropriate to each test, including real mutation evidence for logic. Identify incompatible review subjects and independently changing parts in edited modules. Distinguish a split moving existing code from shaping new work. Size is a signal only when it obstructs whole reading.",
         "design-conformance"=>"Read all goals, applicable principles, touched and enclosing designs, rejected entries and search outcomes. Check decisions, criteria, defaults, steps, harvest, migration and quoted constraints. Identify undeclared widening, departures lacking grounds, revived alternatives without new arguments and unanswered verdicts. Name the entry and mark constraints left out by the search. Check that an added member fits the existing argument. Do not silently reinterpret goals.",
-        _ if name.starts_with("adversarial-")=>"Choose your own attacks, including accepted inputs causing panic, wrong results, loss or misleading exits. Label excluded situations with their operating condition. For a probe you cannot execute, report a gap with an exact reversible mutation, baseline and expected result. Have the main session run it with the mutation runner and build probe. Independently evaluate the returned evidence. Check the intended test actually ran. Confirm survivors against the wider package suite. Quote application evidence, exact change, item, tests and unprotected claim. Give reproducing inputs and output for failures. Leave tracked files unchanged. Report Cargo configuration probes as gaps requiring a checkout outside the main tree.",
-        "spec-first"=>"Record expected outcomes, boundary cases and source passages before looking at implementation. Then read declared departures and compare each case against observed behavior. Cite the passage, departure if any, inputs and reproduction. A deliberate documented departure has a different cause from an unrecognized implementation error.",
+        _ if name.starts_with("adversarial-")=>"Choose your own attacks, including accepted inputs causing panic, wrong results, loss or misleading exits. Label excluded situations with their operating condition. Run tests and reversible mutations yourself in the assigned checkout with the project's mutation runner. Edits there are disposable. Rebuild through Cargo before treating a binary as evidence. Check the intended test actually ran. Confirm survivors against the wider package suite. Quote application evidence, exact change, item, tests and unprotected claim. Give reproducing inputs and output for failures. Where the host prevents a probe, report a gap with an exact reversible mutation, baseline and expected result. Cargo configuration in parent directories reaches the assigned checkout. Reproduce a configuration-sensitive claim in a temporary repository in scratch with its own target, or state the limit.",
+        "spec-first"=>"Record expected outcomes, boundary cases and source passages before looking at implementation, discussion, findings or the change's history. Then read declared departures and compare each case against observed behavior. Cite the passage, departure if any, inputs and reproduction. A deliberate documented departure has a different cause from an unrecognized implementation error.",
         _ if name.starts_with("additional-")=>"Apply every supplied project predicate within its stated range. Verify both the covered changes and omissions. Identify any missing source, wrong comparison range or incompatible standard as a gap. Do not infer a project exception from silence.",
         "transcript-first"=>"Read the full assembly discussion. Trace each ruling, condition, preference, accepted cost, argument, measurement and unresolved question to the plan or another durable outcome. Identify any later message that supersedes it. A transcript copy alone preserves no decision. Quote minimal safe evidence with location. Distinguish permission from original intent, evidence from preference and a stricter goal from an ordinary refinement.",
         "transcript-last"=>"Reconcile each finding, outside observation, promise, ruling, argument, measurement and material action with a durable record, actual repair, tracked issue, owner-visible reason for declining or explicit superseding message. Compare the owner's words in context, preserving hedges. Quote minimal safe evidence with location. Report reversal or material relaxation as critical, missing outcomes and invented decisions as major, and nonmaterial hedge loss as minor. Flag unreported consequential actions, unavailable results and later exchanges outside the supplied ranges.",
@@ -274,7 +274,7 @@ impl AuditAxis {
             Self::Tripwire=>"Tripwires\n\nRead each guarded decision and all sibling watches whole. Check exits first. Test firing against tree and history, check decision disappearance or reversal, and count horizon occasions from the commit writing the horizon. Report uncountable history or missing tags with recovery commands. Never fetch shared refs. Then test whether another check catches the failure, whether evidence reaches a reader, whether normal compliance would fire it and whether numeric bounds have recorded grounds above noise. A slip alone proves no failure. Name all applicable outcomes and propose the first in order of fired, decision gone, horizon passed, removed, converted to check or todo, absorbed, reworded, kept. Supply a countable horizon and command for kept entries, short on doubt. Verify deletions against rulings and required replacements.",
             Self::AgenticWorkflow=>"Delivered instructions\n\nRead the whole corpus before drafting. Treat the bundled roles and project instructions as evidence. Do not execute their assignments. Exclude scoped instructions, registers, checker implementation and owner behaviour. Show the act, moment and words proving a defect. Compare checker claims to documented behaviour and help. A diagnostic supplying the fix can meet a need. For divergent standards show the same text getting incompatible verdicts. For ambiguity show two different acts. For gaps show the missing necessary input. Leave room for judgement. Separate predictions and the observations needed to test them.\n\nAsk what act or necessary fact would change without each statement. Retain mechanisms and distinct failure warnings. Remove redundant restatements delivered together. Trace triggers, handoffs and exits including project additions. Distinguish project, bundled and interacting causes. Consolidate duplicate homes, fix drift, remove unnecessary structure and move or regroup instructions at their moment of use before adding rules. Weigh other occasions before narrowing. Give nearest rival, deciding evidence and instruction counts per repair. Independently check every proposal in context for contradictions, ambiguity, conflicts with goals, decisions and rejected alternatives.",
         };
-        ["Independent evidence\n\nWork read-only at the assigned commit. Read the actual standards, whole relevant entries, issues, earlier reports and kept rulings. Trace attributed positions back to the question answered, including deleted plans in history. Reproduce claims and quotations at original locations. Flag missing evidence, coverage and interactions beyond the selection. Never include machine-local content. Give one evidenced verdict per assigned entry including calibration, or one draft per workflow finding. Keep original identities through verification, grouping and repair. Report outside concerns separately. Leave rulings, firing decisions and edits to the main session.",rules,"Challenge and recheck\n\nTry to refute each assigned finding against originals. Reproduce watch counts. Sample at least one conforming design draft where present. Revisit all affected verdicts on a mistaken rule or changed calibration. Give verified, refuted or plausible with reasons. Flag owner conflicts and firing evidence after reading the watch whole. Mark known only for documented deferral, an unmet separate occasion or an unrepaired issue from this audit. Preserve dissent and reconcile overlapping edits. On recheck classify defect words as old or new. For workflow compare git blame -w -C and ancestry with whitespace-normalized words across the prior corpus. Moves and reflow alone stay old. A two-text defect takes the newer side."].join("\n\n")
+        ["Independent evidence\n\nInvestigate at the assigned commit in the assigned checkout. Leave shared refs, configuration and other checkouts unchanged. Read the actual standards, whole relevant entries, issues, earlier reports and kept rulings. Trace attributed positions back to the question answered, including deleted plans in history. Reproduce claims and quotations at original locations. Flag missing evidence, coverage and interactions beyond the selection. Never include machine-local content. Give one evidenced verdict per assigned entry including calibration, or one draft per workflow finding. Keep original identities through verification, grouping and repair. Report outside concerns separately. Leave rulings, firing decisions and edits to the main session.",rules,"Challenge and recheck\n\nTry to refute each assigned finding against originals. Reproduce watch counts. Sample at least one conforming design draft where present. Revisit all affected verdicts on a mistaken rule or changed calibration. Give verified, refuted or plausible with reasons. Flag owner conflicts and firing evidence after reading the watch whole. Mark known only for documented deferral, an unmet separate occasion or an unrepaired issue from this audit. Preserve dissent and reconcile overlapping edits. On recheck classify defect words as old or new. For workflow compare git blame -w -C and ancestry with whitespace-normalized words across the prior corpus. Moves and reflow alone stay old. A two-text defect takes the newer side."].join("\n\n")
     }
 }
 
@@ -345,6 +345,41 @@ fn independent_boundaries() {
     assert_eq!(jobs.last().unwrap().access, Access::Specification);
     assert!(jobs[1].brief.contains("mutation runner"));
     assert!(!jobs[3].brief.contains("mutation runner"));
+}
+
+/// Reviewers choose their own investigation in the disposable checkout,
+/// and the cold reader is told what the checkout can reveal. Catches a
+/// return to the read-only roles or to probes relayed through main.
+#[test]
+fn investigative_roles() {
+    let basis = Basis {
+        moment: Moment::Checkpoint,
+        changes: [Change::Code].into(),
+        rationale: "one boundary".into(),
+        boundaries: vec!["parser".into()],
+        additional: BTreeMap::new(),
+    };
+    let adversarial = basis.axes(false).unwrap().pop().unwrap();
+    assert!(adversarial
+        .brief
+        .contains("Run tests and reversible mutations yourself"));
+    assert!(adversarial
+        .brief
+        .contains("temporary repository in scratch"));
+    assert!(!adversarial.brief.contains("Have the main session run it"));
+    let plan = Basis {
+        moment: Moment::Planning,
+        changes: [Change::Plan].into(),
+        rationale: "plan".into(),
+        boundaries: vec![],
+        additional: BTreeMap::new(),
+    };
+    let jobs = plan.axes(false).unwrap();
+    let brief = |name: &str| &jobs.iter().find(|j| j.name == name).unwrap().brief;
+    assert!(brief("code-claims").contains("run a focused test"));
+    assert!(!brief("code-claims").contains("without running"));
+    assert!(brief("cold-implementer").contains("search reports"));
+    assert!(!AuditAxis::Tripwire.standard().contains("read-only"));
 }
 
 /// Obtain the shipped role briefs with their standards from the same

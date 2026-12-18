@@ -1,4 +1,4 @@
-//! Local read-only worker adapter for the unmodified Claude Code CLI.
+//! Local investigative worker adapter for the unmodified Claude Code CLI.
 //! The caller owns scratch, session evidence and any recovery decisions.
 #![warn(unreachable_pub)]
 
@@ -35,31 +35,35 @@ pub struct Claude {
 
 type Sink<'a> = dyn FnMut(Event) -> Result<(), String> + 'a;
 
+/// File, search, edit and shell tools, both offered and allowed.
+const TOOLS: &str = "Read,Glob,Grep,Bash,Edit,Write";
+
 fn command(backend: &Claude, request: &WorkerRequest, id: &str) -> Command {
     let mut command = Command::new(&backend.executable);
-    command
-        .current_dir(&request.directory)
-        .env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1")
-        .args([
-            "-p",
-            "--verbose",
-            "--system-prompt",
-            "You are an independent worker. Follow the provided assignment and reply format.",
-            "--output-format",
-            "stream-json",
-            "--session-id",
-            id,
-            "--strict-mcp-config",
-            "--disable-slash-commands",
-            "--setting-sources",
-            "",
-            "--permission-mode",
-            "dontAsk",
-            "--tools",
-            "Read,Glob,Grep",
-            "--allowedTools",
-            "Read,Glob,Grep",
-        ]);
+    request.environment.apply(&mut command);
+    command.env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1").args([
+        "-p",
+        "--verbose",
+        "--system-prompt",
+        "You are an independent worker. Follow the provided assignment and reply format.",
+        "--output-format",
+        "stream-json",
+        "--session-id",
+        id,
+        "--strict-mcp-config",
+        "--disable-slash-commands",
+        "--setting-sources",
+        "",
+        "--permission-mode",
+        "dontAsk",
+        "--tools",
+        TOOLS,
+        "--allowedTools",
+        TOOLS,
+    ]);
+    for dir in request.environment.writable() {
+        command.arg("--add-dir").arg(dir);
+    }
     if let Some(model) = &backend.model {
         command.arg(format!("--model={model}"));
     }

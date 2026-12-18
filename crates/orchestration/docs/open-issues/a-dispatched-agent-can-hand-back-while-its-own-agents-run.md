@@ -5,7 +5,7 @@ kind: observation
 
 ## Summary
 
-Distinguish handoffs by ordinary agents from supervised read-only workers. Account for live descendants and background effects.
+Distinguish handoffs by ordinary agents from supervised managed workers. Account for live descendants and background effects.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -83,6 +83,11 @@ foreground is ruled out.
   another agent wrote, and nothing more is known to tell it. The analysis of the record-search
   workflow's file, section child-agents-outlive-parent-hand-back, under
   `path@knowledge-architect@docs/retrospective-reports/`, held that rival.
+
+- Managed workers launched by orchestration answer this for their own launches: a worker that
+  cannot finish replies unfinished, the supervisor reports group members surviving its exit, and
+  either keeps the lease, per `design@orchestration@worker-invocation`. Neither reaches an agent
+  the harness dispatches, nor a descendant that left the process group.
 
 ### Why it matters
 

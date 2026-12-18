@@ -308,6 +308,7 @@ impl Grounding<'_> {
             let child = identity(store, &progress.work, &launch)?;
             let result = execution.run(&progress.work, child, launch.clone(), &job)?;
             progress.work = result.work;
+            let retained = format!("{:?}", result.warnings);
             progress.warnings.extend(result.warnings);
             let Some(raw) = result.report else {
                 let op = operation(&progress.work, &launch).ok_or("missing worker")?;
@@ -317,7 +318,7 @@ impl Grounding<'_> {
                             return Err(format!(
                                 "{launch} has an unresolved launch. Inspect the worker identity, \
                                  evidence and pool before any replacement search. \
-                                 Resume cannot repeat this launch."
+                                 Resume cannot repeat this launch. {retained}"
                             ));
                         }
                         Status::Absent => {

@@ -50,7 +50,10 @@ pub(super) fn builtin(purpose: Purpose) -> Vec<Builtin> {
             "Check conclusions independently or delegate that check. Read entries \
             needing action whole. Inspect lighter verdicts for hidden demands and \
             reopen doubtful downgrades. Carry decisions, search evidence and outside \
-            findings into the durable record.",
+            findings into the durable record. An unfinished reply, timeout or \
+            cancellation keeps the worker's lease. Inspect the take, slot and \
+            scratch, establish that its activity stopped, then release the take. \
+            Continue with a fresh operation, never a replayed launch.",
         ),
         (
             Main,
@@ -87,7 +90,9 @@ pub(super) fn builtin(purpose: Purpose) -> Vec<Builtin> {
             "Read the work and every assigned entry with its context. Recover missing \
             ranges before grading. Read a title-only source or an omitted supplement \
             whole before relying on it. Grade each assigned identity once. Give context \
-            and repeated entries no extra verdict. Leave project files unchanged.",
+            and repeated entries no extra verdict. Use the assigned checkout, Git \
+            history and project tools as the assignment needs. Leave shared refs, \
+            configuration and other checkouts unchanged.",
         ),
         (
             Searcher,

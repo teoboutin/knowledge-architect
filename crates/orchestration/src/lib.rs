@@ -22,7 +22,7 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
 mod worker;
-pub use worker::{Assignment, Execution, Run};
+pub use worker::{Assignment, EvidenceDelivery, Execution, Material, MaterialUse, Run};
 
 mod inspect;
 pub use inspect::{candidates, inspect};

@@ -7,10 +7,20 @@
 Give a backend the explicit assignment and an opaque attempt identity.
 Keep the parent conversation, peer assignments, project database and
 decision authority outside this interface. The orchestrator owns the
-mapping to durable attempts. It prepares the directory and scope for the
-worker. A blind assignment can omit the proposed answer. Passing an
+mapping to durable attempts. It prepares the scope for the worker.
+A blind assignment can omit the proposed answer. Passing an
 entire session to an adapter would require every adapter to filter it
 correctly.
+
+Carry the lease's scratch, checkout, target and build job count together
+as one `WorkerEnvironment`. Every path is absolute and the job count is
+positive. The worker starts in scratch and runs project commands in the
+checkout. Children receive `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` and
+no inherited Git location variable, so Git finds the repository from the
+directory of each command. The checkout and a target outside it are the
+directories an adapter must make writable besides scratch. The paths
+change between launches. Name them in the brief after the shared text
+and keep them out of the replay identity.
 
 Deliver observations to a fallible sink during execution so launch identity
 can survive interruption before the result. A sink failure stops further
@@ -24,9 +34,18 @@ Keep launch, provider session, cache observations, response and process
 exit distinct. A successful process can omit a result. A failed one can
 leave valuable evidence. Offer a response only for a single valid reply
 between launch and clean exit with no contrary observations. Retain the
-events in all cases. Questions, partial coverage and refusals do not
-satisfy a report contract. The caller judges content and coverage even
-after a successful delivery.
+events in all cases. Questions, partial coverage, refusals and unfinished
+work do not satisfy a report contract. The caller judges content and
+coverage even after a successful delivery.
+
+A worker that cannot finish what it started replies
+`{"unfinished":"what is still running and where"}` with a nonempty
+string. List it ahead of questions and partial replies in the brief. It
+announces live effects, unlike a question, which implies none. The
+caller keeps the checkout leased until the activity is inspected and
+stopped. A surviving descendant observed by the supervisor ends the
+observations with `Surviving`, which withholds the response even after
+a clean exit and a reply.
 
 ### Supervise a single local worker process `##cli-supervision`
 
@@ -51,6 +70,15 @@ the child. Wait for the process and keep scratch. Neither exit nor a
 successful kill proves all descendants stopped or all effects vanished.
 An uncertain invocation requires investigation before another launch.
 
+On Unix, once the leader is reaped, probe its process group with signal 0
+for up to half a second. A member still present after a clean exit or a
+stop is reported as `Surviving` after `Exited`, or appended to the error
+of a lost sink. The supervisor leaves a survivor running after a clean
+exit because stopping it is the caller's decision. A descendant that left
+the group, a detached service or a process on another host goes
+unnoticed. Elsewhere no check runs. A missing `Surviving` therefore never
+proves termination: `rejected@agents@exit-establishes-completion`.
+
 **Relies on:**
 
 - `design@agents@worker-response`
@@ -68,3 +96,28 @@ normal delivery rules still apply.
 **Relies on:**
 
 - `design@agents@cli-supervision`
+
+### State the working conditions in every brief `##worker-conditions`
+
+Deliver the conditions every worker shares in `WorkerRequest::prompt`,
+before revision and scope, in shell-neutral words. They govern the
+environment of `design@agents@worker-request` and lead to the unfinished
+reply of `design@agents@worker-response`:
+
+| Condition | Reason |
+| --- | --- |
+| Start in scratch, run project commands in the checkout | The checkout is the assigned revision. Scratch survives reclamation |
+| Edits, staging and commits in the checkout are disposable | Release reclaims the checkout except its build output |
+| Keep findings in the reply or in scratch | Nothing else of the checkout outlives the lease |
+| Never change shared Git configuration, stashes, remotes or references, never push | The object store and references are shared with every checkout of the clone |
+| Use a repository in scratch with its own target where Git metadata writes are refused | Write access to the whole Git directory is never granted |
+| Require explicit delegation for additional agents or paid services and ask before disproportionate work | Tool access cannot establish authority to incur a cost |
+| Finish or stop every command before replying, otherwise reply unfinished | Another lease can destroy live work in a reclaimed checkout |
+
+The consumer provides isolation. These conditions rely on the worker's
+conduct. Role guidance supplies independence rules and evidence.
+
+**Relies on:**
+
+- `design@agents@worker-request`
+- `design@agents@worker-response`

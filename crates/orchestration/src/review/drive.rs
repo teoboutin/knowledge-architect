@@ -1,7 +1,7 @@
 //! One parent read per required assessment or main ruling. Every actual
 //! worker (even a repair) has a separate, recoverable launch operation.
 use super::{report, Access, ReviewScope, Step, Subject};
-use crate::{Assignment, Execution};
+use crate::{Assignment, Execution, Material, MaterialUse};
 use knowledge_architect_work::{
     Action, Artifact, Authority, Effect, Event, Observation, Operation, Question, Record, Status,
     Store, Verification, Work,
@@ -256,16 +256,8 @@ impl Pass {
                             })
                         }
                     } else {
-                        let assignment = self.brief(step, &key, &reports, &result.work)?;
-                        let extra = if step.access == Some(Access::Transcript)
-                            || matches!(self.scope.subject, Subject::Audit { .. })
-                        {
-                            &transient[..shared.len()]
-                        } else if step.id == "agent-text" {
-                            &transient[shared.len()..]
-                        } else {
-                            &[]
-                        };
+                        let (assignment, extra) =
+                            self.brief(step, &key, &reports, &result.work, transient)?;
                         let Some(observation) = collect(
                             execution,
                             &mut result,
@@ -358,131 +350,209 @@ impl Pass {
         key: &str,
         reports: &BTreeMap<String, String>,
         work: &Work,
-    ) -> Result<Assignment, String> {
-        let scope = &self.scope;
-        let mut materials = vec![(
-            "scope".into(),
-            format!(
-                "Assignment key: {key}\nTask: {}\nHead: {}{}\nStandards: {:?}\nSubjects:\n{}",
-                scope.task,
-                scope.snapshot.head,
-                scope
-                    .snapshot
-                    .range
-                    .as_ref()
-                    .map(|r| format!("\nBase: {}", r.base))
-                    .unwrap_or_default(),
-                scope.standards,
-                step.subjects.join("\n")
-            ),
-        )];
-        match &scope.subject {
-            Subject::Review {
-                grounding,
-                specifications,
-                ..
-            } => {
-                let range = scope
-                    .snapshot
-                    .range
-                    .as_ref()
-                    .ok_or("missing review range")?;
+        transient: &[(String, String)],
+    ) -> Result<(Assignment, Vec<Material>), String> {
+        let history = if step.access == Some(Access::Transcript) {
+            Some(transcript_history(step, work)?)
+        } else {
+            None
+        };
+        let (materials, extra) =
+            select_evidence(&self.scope, step, key, reports, history, transient)?;
+        Ok((Assignment{
+            name:step.id.clone(),commit:self.scope.snapshot.head.clone(),materials,
+            instructions:format!("{} Read the standards and relevant files in the assigned checkout at the frozen head. Establish the facts yourself. The implementer ran the routine verification. Choose the history lookups and targeted experiments your judgement needs, in proportion to the claim. Reproduce claims relevant to your assignment and give locations. Look both for violations of delivered requirements and for missed dependencies outside the selection. Report every concern separately. Do not certify unobserved evidence. Report unverified requirements under Gaps and other limitations under Outside. Experimental edits stay in the disposable checkout and never repair the change under review. Omit private details.",step.brief),
+            contract:report::CONTRACT.into(),
+        }, extra))
+    }
+}
 
-                if !matches!(step.access, Some(Access::Cold | Access::Specification)) {
-                    materials.push(("commit messages".into(), range.messages.clone()));
-                    materials.push(("patch".into(), range.diff.clone()));
-                }
-                if matches!(step.access, Some(Access::Specification | Access::Grounding)) {
-                    materials.extend(specifications.clone());
-                }
-                if step.access == Some(Access::Grounding) {
-                    materials.extend(grounding.clone())
-                }
-                if step.access == Some(Access::Transcript) {
-                    // Freeze each transcript step separately. A ruling made
-                    // during repair must not change its earlier launch input.
-                    let first = worker_scope(step, 0);
-                    let cutoff = work
-                        .operations()
-                        .iter()
-                        .find(|op| op.scope() == first)
-                        .map(Operation::reserved_at);
-                    // A retry can leave findings in the journal that no
-                    // final report mentions. Bind their ids to the exact
-                    // originating record, even for equal records. Preserve
-                    // artifact references without reading private sources.
-                    let assessment = work.assessment()?;
-                    let mut concerns = assessment.obligations.iter().peekable();
-                    let mut history = Vec::new();
-                    for (revision, record) in work
-                        .records()
-                        .take_while(|(rev, _)| cutoff.is_none_or(|end| *rev < end))
-                    {
-                        let mut raised = Vec::new();
-                        while let Some(item) = concerns.next_if(|o| std::ptr::eq(o.source, record))
-                        {
-                            raised.push(&item.id);
-                        }
-                        history.push(serde_json::json!({
-                            "revision": revision,
-                            "record": record,
-                            "raised": raised,
-                        }));
+/// Freeze each transcript step separately. A ruling made during repair
+/// must not change its earlier launch input.
+fn transcript_history(step: &Step, work: &Work) -> Result<String, String> {
+    let first = worker_scope(step, 0);
+    let cutoff = work
+        .operations()
+        .iter()
+        .find(|op| op.scope() == first)
+        .map(Operation::reserved_at);
+    // A retry can leave findings in the journal that no final report
+    // mentions. Bind their ids to the exact originating record, even for
+    // equal records. Preserve artifact references without reading private
+    // sources.
+    let assessment = work.assessment()?;
+    let mut concerns = assessment.obligations.iter().peekable();
+    let mut history = Vec::new();
+    for (revision, record) in work
+        .records()
+        .take_while(|(rev, _)| cutoff.is_none_or(|end| *rev < end))
+    {
+        let mut raised = Vec::new();
+        while let Some(item) = concerns.next_if(|o| std::ptr::eq(o.source, record)) {
+            raised.push(&item.id);
+        }
+        history.push(serde_json::json!({
+            "revision": revision,
+            "record": record,
+            "raised": raised,
+        }));
+    }
+    serde_json::to_string(&history).map_err(|e| e.to_string())
+}
+
+/// Required durable materials in reading order, then further sources.
+pub(crate) type Selected = (Vec<(String, String)>, Vec<Material>);
+
+/// Select what one worker receives from the subject, then its access,
+/// then the agent-text step id. Pure: the frozen scope, the step's declared
+/// prerequisite reports, the transcript step's frozen history and the
+/// recaptured scratch-only sources (sessions, then local instructions or
+/// audit materials) decide it. Returns the required durable materials in
+/// reading order and the further sources. Emits only available items.
+/// Main judgements launch no worker and receive nothing here.
+///
+/// # Errors
+///
+/// A review without a range, or a missing prerequisite report.
+pub(crate) fn select_evidence(
+    scope: &ReviewScope,
+    step: &Step,
+    key: &str,
+    reports: &BTreeMap<String, String>,
+    history: Option<String>,
+    transient: &[(String, String)],
+) -> Result<Selected, String> {
+    let durable = |items: &[(String, String)], handling| {
+        items
+            .iter()
+            .map(|(label, content)| Material {
+                label: label.clone(),
+                content: content.clone(),
+                handling,
+                scratch_only: false,
+            })
+            .collect::<Vec<_>>()
+    };
+    let private = |items: &[(String, String)], handling| {
+        items
+            .iter()
+            .map(|(label, content)| Material {
+                label: label.clone(),
+                content: content.clone(),
+                handling,
+                scratch_only: true,
+            })
+            .collect::<Vec<_>>()
+    };
+    let mut materials = vec![(
+        "scope".into(),
+        format!(
+            "Assignment key: {key}\nTask: {}\nHead: {}{}\nStandards: {:?}\nSubjects:\n{}",
+            scope.task,
+            scope.snapshot.head,
+            scope
+                .snapshot
+                .range
+                .as_ref()
+                .map(|r| format!("\nBase: {}", r.base))
+                .unwrap_or_default(),
+            scope.standards,
+            step.subjects.join("\n")
+        ),
+    )];
+    let mut extra = Vec::new();
+    match &scope.subject {
+        Subject::Review {
+            grounding,
+            specifications,
+            sessions,
+            ..
+        } => {
+            let range = scope
+                .snapshot
+                .range
+                .as_ref()
+                .ok_or("missing review range")?;
+            let (shared, local) = transient.split_at(sessions.len().min(transient.len()));
+            let change = [
+                ("commit messages".to_string(), range.messages.clone()),
+                ("patch".to_string(), range.diff.clone()),
+            ];
+            use MaterialUse::{Optional, Required};
+            match step.access {
+                Some(Access::Cold) | None => {}
+                Some(Access::Specification) => materials.extend(specifications.clone()),
+                Some(Access::Change) => {
+                    materials.extend(change);
+                    if step.id == "agent-text" {
+                        extra.extend(private(local, Required));
                     }
+                    extra.extend(durable(specifications, Optional));
+                    extra.extend(durable(grounding, Optional));
+                    extra.extend(private(shared, Optional));
+                }
+                Some(Access::Grounding) => {
+                    materials.extend(change);
+                    materials.extend(specifications.clone());
+                    materials.extend(grounding.clone());
+                    extra.extend(private(shared, Optional));
+                }
+                Some(Access::Transcript) => {
+                    materials.extend(change);
                     materials.push((
                         "independent findings and dispositions".into(),
-                        serde_json::to_string(&history).map_err(|e| e.to_string())?,
+                        history.ok_or("missing transcript history")?,
                     ));
+                    extra.extend(private(shared, Required));
+                    extra.extend(durable(specifications, Optional));
+                    extra.extend(durable(grounding, Optional));
                 }
             }
-            Subject::Application {
-                history,
-                changed,
-                deleted,
-                ..
-            } => {
-                let range = scope
-                    .snapshot
-                    .range
-                    .as_ref()
-                    .ok_or("missing application range")?;
-                materials.push(("commit messages".into(), range.messages.clone()));
-                materials.push(("patch".into(), range.diff.clone()));
-                materials.push((
-                    "changed and removed subjects".into(),
-                    serde_json::to_string(&(changed, deleted)).map_err(|e| e.to_string())?,
-                ));
-                materials.extend(history.clone());
-            }
-            Subject::Audit {
-                inventory,
-                exclusions,
-                history,
-                ..
-            } => {
-                let selected = inventory
-                    .iter()
-                    .filter(|(k, _)| step.subjects.contains(k))
-                    .collect::<Vec<_>>();
-                materials.push((
-                    "inventory and exclusions".into(),
-                    serde_json::to_string(&(selected, exclusions)).map_err(|e| e.to_string())?,
-                ));
-                materials.extend(history.clone());
-            }
         }
-        for prior in &step.requires {
+        Subject::Application {
+            history,
+            changed,
+            deleted,
+            ..
+        } => {
+            let range = scope
+                .snapshot
+                .range
+                .as_ref()
+                .ok_or("missing application range")?;
+            materials.push(("commit messages".into(), range.messages.clone()));
+            materials.push(("patch".into(), range.diff.clone()));
             materials.push((
-                format!("prerequisite {prior}"),
-                reports.get(prior).ok_or("missing prior report")?.clone(),
+                "changed and removed subjects".into(),
+                serde_json::to_string(&(changed, deleted)).map_err(|e| e.to_string())?,
             ));
+            materials.extend(history.clone());
         }
-        Ok(Assignment{
-            name:step.id.clone(),commit:scope.snapshot.head.clone(),materials,
-            instructions:format!("{} Read the standards and relevant files at the reference checkout. Establish the facts yourself. Reproduce claims relevant to your assignment and give locations. Look both for violations of delivered requirements and for missed dependencies outside the selection. Report every concern separately. Do not certify unobserved evidence. Report unverified requirements under Gaps and other limitations under Outside. No edits. Omit private details.",step.brief),
-            contract:report::CONTRACT.into(),
-        })
+        Subject::Audit {
+            inventory,
+            exclusions,
+            history,
+            ..
+        } => {
+            let selected = inventory
+                .iter()
+                .filter(|(k, _)| step.subjects.contains(k))
+                .collect::<Vec<_>>();
+            materials.push((
+                "inventory and exclusions".into(),
+                serde_json::to_string(&(selected, exclusions)).map_err(|e| e.to_string())?,
+            ));
+            materials.extend(history.clone());
+            extra.extend(private(transient, MaterialUse::Required));
+        }
     }
+    for prior in &step.requires {
+        materials.push((
+            format!("prerequisite {prior}"),
+            reports.get(prior).ok_or("missing prior report")?.clone(),
+        ));
+    }
+    Ok((materials, extra))
 }
 
 fn worker_scope(step: &Step, round: usize) -> String {
@@ -495,7 +565,7 @@ fn collect(
     (index, step): (usize, &Step),
     key: &str,
     mut job: Assignment,
-    extra: &[(String, String)],
+    extra: Vec<Material>,
     mut recheck: impl FnMut(&Work) -> Result<(), String>,
 ) -> Result<Option<Observation>, String> {
     let store = execution.store;
@@ -514,9 +584,12 @@ fn collect(
             Some(op) => op.id().clone(),
             None => store.operation_id()?,
         };
-        let delivery = execution.run_with_scratch(&result.work, id.clone(), scope, &job, extra)?;
+        let delivery =
+            execution.run_with_evidence(&result.work, id.clone(), scope, &job, extra.clone())?;
         result.work = delivery.work;
-        result.warnings.extend(delivery.warnings);
+        // The current launch diagnostic must precede routine allocation warnings
+        // from earlier reviews in the bounded CLI and MCP response.
+        result.warnings.splice(..0, delivery.warnings);
         let Some(raw) = delivery.report else {
             let op = result
                 .work
@@ -546,7 +619,7 @@ fn collect(
             if op.questions().next().is_some() {
                 return Ok(None);
             }
-            return Err(format!("{} did not deliver a report. Inspect worker receipts, launch status and leases before retrying.",step.id));
+            return Err(format!("{} did not deliver a report. Inspect worker receipts, launch status and leases before retrying. {:?}",step.id,result.warnings));
         };
         let problem = match report::check(step, key, &raw) {
             Ok(checked) if checked.gaps.is_empty() => {

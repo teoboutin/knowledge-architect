@@ -55,24 +55,39 @@ looking for an existing outcome.
 
 Reserve one Launch per invocation before taking a slot. Use the
 operation identity in the pool name so an allocation interrupted before
-a process receipt can be found again. Write original evidence into new
-numbered files in the take's scratch directory. The supplied labels
-are data. A checkout at the pinned commit supplies supplementary context.
-Restrict the brief to those inputs and the reference checkout even when
-a tracked file names another path. A reader in a disposable trial reported
-listing the parent directory and another searched an external executable
-named in the manifest. Restricting available tools to reads still permits
-unintended disclosure. Keep access control with the host and require
-isolation where the consequences demand it.
-Claim the launch after preparation. Keep the take and slot with the
-process identity on the first observation.
+a process receipt can be found again. Bind the launch contract version,
+the assignment and the receipts of `design@orchestration@evidence-selection`
+into the launch input. Keep the lease's paths out of it. Refuse to resume
+an operation reserved under an earlier contract and explain why. Its Work
+stays inspectable. Resuming it would silently grant new tools and evidence.
+Claim the launch after writing the evidence files. Keep the take and slot
+with the process identity on the first observation.
+
+Hand the adapter the lease's scratch, checkout, target and job count as
+the environment of `design@agents@worker-request`. The worker investigates
+in the checkout with ordinary tools: history, edits, builds and targeted
+runs. Its edits are disposable. Main relays no lookup:
+`rejected@orchestration@main-relays-lookups`. Shell access reaches beyond
+the catalogue. A reader in a disposable trial listed the parent directory
+and another searched an external executable named in the manifest.
+Keep access control with the host and require isolation where the
+consequences demand it.
 
 A lost caller can reconnect to the recorded outcome. Only proof that
 nothing started permits a second launch of that operation. Preserve a
-worker's question, refusal or partial result for the main session.
-After uncertain termination keep the slot for investigation. Even a
-timeout can leave a descendant running. Release after a complete protocol
-exchange or before launch when preparation fails. Leave the scratch
+worker's question, refusal or partial result for the main session and
+release its checkout. A question alone implies no live process. Under
+`design@agents@worker-response` no reply accompanies a failure. Record
+an unfinished reply, a surviving descendant, a timeout, a cancellation
+or any other failure as a failure without a report. Keep the lease and
+name the take, slot, scratch and diagnostic in the warnings of the run.
+A replay names the recorded launch identity and the diagnostic. Callers
+repeat them when they refuse the missing report.
+The main session inspects the attempt, waits for or stops its activity
+as authorised and then releases the matching take. A new investigation
+needs a fresh operation. Never replay a paid launch to recover a report.
+Release after a report, question, partial or refusal ends a complete
+exchange, or before launch when preparation fails. Leave the scratch
 files for the existing pool retention policy. Report release problems
 alongside the result so cleanup cannot turn a delivered answer into a
 second paid request.
@@ -81,6 +96,53 @@ second paid request.
 
 - `design@harnesses@worker-selection`
 - `design@agents@client-readiness`
+- `design@agents@worker-request`
+- `design@agents@worker-response`
+- `design@orchestration@evidence-selection`
+
+### Deliver required reads and a catalogue of sources `##evidence-selection`
+
+Select what a worker receives in pure logic from its role, the frozen
+inputs and its declared report dependencies. Emit only required and
+available items. Each has a label, a content digest as stable identity,
+its content and a handling rule: required reads in full, or optional
+sources consulted selectively. Reading obligation and persistence are
+independent. The assignment's own materials are the required durable
+input. Transcripts and local instructions stay scratch-only. Bind every
+label, the order, the handling and every digest into the launch input.
+Recapture scratch-only sources from their originals on resume. A missing
+original or a changed digest prevents reuse. Never depend on surviving
+scratch to reconstruct a report.
+
+Write numbered ordinary files in the worker's scratch with generated
+names. Escape labels in a short catalogue that lists required reads apart
+from optional sources. Name the pinned commit and warn that a retained
+build may hold an earlier experiment. Leave the shared working conditions
+and paths to `design@agents@worker-conditions`. Injecting every source
+burdens unrelated readers and leaks hints:
+`rejected@orchestration@every-source-in-the-brief`.
+
+| Assignment | Required | Optional |
+| --- | --- | --- |
+| Seed review and search | Every assignment material | None |
+| Cold reader | Scope with task and standards | None |
+| Specification first | Scope and external originals | None |
+| Change | Scope, messages and patch | Specifications, grounding, sessions |
+| Agent text | Change inputs and the local pair | As for change |
+| Grounding | Change inputs, specifications and grounding | Sessions |
+| Transcript | Change inputs, frozen findings and dispositions, sessions | Specifications and grounding |
+| Audit and application | Scope, inventory or changed subjects, history, local corpus | None |
+
+Select a review step by its subject first, then its access of
+`design@orchestration@review-scope`, then the agent-text step id. Give prerequisite reports only to their declared
+dependants. Main judgements launch no worker. Cold and specification
+readers are told to avoid discussion, reports and Git history that
+reconstructs the solution even when present in the checkout. This
+boundary relies on the reader's conduct.
+
+**Relies on:**
+
+- `design@orchestration@review-scope`
 
 ### Separate selection and collection from launches `##grounding-recovery`
 
@@ -207,7 +269,8 @@ would require knowing that the repair changed none of its premises,
 including those the reader found outside the assignment.
 
 Give each dispatch a separate recoverable launch under
-`design@orchestration@worker-invocation`. Before another allocation look
+`design@orchestration@worker-invocation` with the evidence of
+`design@orchestration@evidence-selection`. Before another allocation look
 for leases bearing its name. An interrupted take may have no process
 receipt. Report all matches and leave the checkouts and scratch for
 investigation. A matching name proves neither ownership of every file
@@ -221,9 +284,11 @@ outside investigation, findings and explicit gaps. A missing required check
 or evidence that could change the verdict suspends the assignment. Keep
 other limits visible in the outside report. In a documentation trial both
 worker adapters returned the absence of a runtime trial as missing coverage
-of textual consistency. A new read with the same access cannot demonstrate
-runtime behaviour. The main session still examines these limits and can
-require a separate check when the change makes an operational claim.
+of textual consistency. A reader chooses the history lookups and targeted
+experiments its judgement needs. The implementer owns routine verification.
+A passing test today cannot prove an earlier run happened. The main session
+still examines these limits and can require a separate check when the
+change makes an operational claim.
 
 Retry a formatting
 failure once with the report and diagnostic. A partial reply, question
@@ -262,5 +327,6 @@ Check scope again before every repair, even an automatic format retry.
 **Relies on:**
 
 - `design@orchestration@worker-invocation`
+- `design@orchestration@evidence-selection`
 - `design@orchestration@review-scope`
 - `design@orchestration@audit-scope`
