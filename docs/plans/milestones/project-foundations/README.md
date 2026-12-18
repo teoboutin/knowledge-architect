@@ -57,7 +57,9 @@ independent cold reading of the plan and the reviews at the checkpoints below.
    The first case already supplied the work to the reader. Contrary to the
    description at L30086, later expansion is not established as its cause.
    Log the cost and any misses here for later consideration of general policy.
-   This execution experiment leaves that broader question open.
+   This execution experiment leaves that broader question open. The
+   owner has not scheduled reconsideration of the general search policy.
+   Preserve that boundary when examining methodology in slice 12.
 5. Reconcile cross-component effects at integration. Repeat examination when facts
    change. Do not treat a repeated identity alone as proof that a judgement transfers.
 
@@ -134,6 +136,10 @@ Use the [exchange](transcripts/1.txt), [deliberation](deliberation.md) and
 The excerpts skip eight progress messages between L29142 and L29806.
 The exchange preserves message numbers
 through compaction. Session identifiers, machine paths and quota details are omitted.
+The generated discussion lines omit unrelated verdicts. Only the 505 and 363 listed
+identities document prior judgements here. Treat an absent identity
+or an unrecoverable judgement as uncovered. Reassess the live subject.
+
 The exploratory inventory covered 636 design heads and 64 foundations across twelve
 assignments. Its supplementary judgements are leads. One comparison on the same
 57 entries found both readers considered pruning and loss. This gives no estimate
