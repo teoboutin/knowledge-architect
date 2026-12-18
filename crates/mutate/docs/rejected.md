@@ -27,7 +27,8 @@ reopens the entry. The decision about a standalone mutation stands on the cold b
 
 The worktrees an isolated reviewer runs in are outside this entry: each is a slot of the pool of
 `worktree-pool`, or, for a claim that depends on the Cargo configuration, a separate temporary
-repository outside the parent directories whose configuration Cargo reads, per session guidance.
+repository outside the parent directories whose configuration Cargo reads, as the adversarial
+reviewer's brief explains.
 A slot holds a commit's files and persists between leases with its build. A mutation run there is
 restored by the run, or, where the run was killed, its record stays in the slot's private Git
 directory while the lease holds, per `design@mutate@record-lives-in-the-git-directory`. The

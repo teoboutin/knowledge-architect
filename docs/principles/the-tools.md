@@ -166,9 +166,11 @@ What the rule admits today:
 - a detached slot in `worktree-pool` is such a directory wherever it is registered, per
   `design@worktree-pool@pool-location`, and its release relinquishes the whole copy, per
   `design@worktree-pool@release-relinquishes-the-slot`. `take` discards in a released slot only
-  bytes of the third kind, keeping the assigned target directory as a cache. `prune` removes only
-  a free slot and bytes of the third kind. Both skip a slot whose ownership, identity or lease
-  they cannot verify, and neither reaches a ref, a feature worktree or a scratch directory, per
+  bytes of the third kind, keeping the assigned target directory as a cache. It leaves scratch
+  intact. Both `take` and `prune` skip slots whose ownership, identity or lease they cannot
+  verify. Neither reclaims feature worktrees or deletes branch refs. Only the owner can
+  authorize `prune`. Besides removing eligible free slots it deletes scratch for takes at or
+  before the age cutoff that hold no leases. Scratch can hold the only copy of a report, per
   `design@worktree-pool@take-resets-slot`,
   `design@worktree-pool@take-deletes-unignored-untracked-files`,
   `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
