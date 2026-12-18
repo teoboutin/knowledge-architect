@@ -122,9 +122,10 @@ Investigation · Foundations. Agent L27346, owner L27355. Settled. See `argument
 
 ### Search scope and cold reading `##search-scope`
 
-Owner L29806 and L29943, after convergence. Retain the cold reader. Limit repeated
-dispatch to unresolved needs under How the work is done. The particular fit check
-is an execution choice proposed by the agent. See `argument@project-foundations@arg-30`.
+Settled for this execution. Owner L29806 retained cold reading. At L29943 the
+owner suggested a new search per slice “might not be warranted”. The agent
+proposed limiting repeated dispatch in How the work is done. The owner left
+execution to the session at L30143. General policy remains open. See `argument@project-foundations@arg-30`.
 
 ### Explicit presentation `##explicit-presentation`
 
@@ -371,10 +372,11 @@ Ruling and reasoning, owner L29142 · A global rewrite risks missing local meani
 
 For `thread@project-foundations@search-scope`, agent L29811 said “The cold reviewer will get the plan and repository without our discussion or proposed answers.”
 The owner at L29943 values the small slices and questions the repeated search cost.
-The worklist rehearsal measures overlap. Retain local verification because the
-same dependency can have different consequences in two slices.
+The worklist rehearsal measures overlap. The agent retains local verification
+because the same dependency can have different consequences in two slices.
 
-The agent described the local alternative at L29976 and its guard at L30086.
+Agent L29976 proposed “a local check of the affected decisions, uncovered entries and changes since planning.”
+Agent L30086 added “When scope changes, we’ll check the new subjects against the record before relying on the old results.”
 The owner at L30143 authorized a separate plan merge followed by implementation
 if nothing major reopens. If something reopens, L30143 permits starting the
 unaffected part on a separate branch. This leaves general methodology for later judgement.
