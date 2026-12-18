@@ -71,7 +71,7 @@ Correct instructions that send the work in the wrong direction and recheck affec
 ## Audit subjects
 
 If a new condition is actually an obligation of a shipped tool's caller, check
-`issue@knowledge-architect@a-shipped-tool-s-operating-condition-reaches-no-agent-yet`
+`design@knowledge-architect@shipped-tool-operating-condition-is-an-ask`
 before adopting it. Verify delivery to the agent running that tool as well as setup.
 
 Read the root README, the homes of `register@goal` and `register@principle`, the Stage I

@@ -94,9 +94,11 @@ cargo klarch transcript search <regex> [--role r]… [--tool n] [--tools] [--bra
                          [--subagents] [--all-projects]
                                        every line whose text matches
 cargo klarch worktree take --agent <name>[=<kind>]… [--at <commit>] [--json]
-                                       lease one slot per agent at one commit, and print each slot, target, scratch, job count
+                                       lease one slot per agent at one commit, and print each slot, target, scratch, job count;
+                                       a reused slot's contents are discarded, its target kept
 cargo klarch worktree release <take id> [<slot>…]
-                                       end the leases of that take, or of the named slots of it
+                                       end the leases of that take, or of the named slots of it; the next take or prune
+                                       discards everything in a released slot
 cargo klarch worktree release --force <slot>…
                                        end the named slots' leases, whatever take holds them; the owner's
 cargo klarch worktree list [--json]    each slot, its lease and last use, and each take directory
@@ -266,6 +268,22 @@ principal checkout. Never stage machine data or recovery files. Inspect the
 diff, stage the intended changes, verify discovery and repeat the preview.
 
 Set the worker selection independently of instruction discovery and transcript access.
+Each worker launch is paid. A worker runs shell commands, writes to its
+scratch directory and its leased pool slot, builds into the slot's target
+and can read whatever the host lets its process read. The harness flags
+give no containment: provide the isolation that access needs on the host.
+The tools watch a worker's process group where the platform supports it.
+A detached process can outlive it, and adoption cannot establish how long
+later commands run. Check both on the host directly.
+
+A released pool slot holds no durable work. The next take or an
+age-eligible prune discards its edits, staging, detached commits, mutation
+records and untracked or ignored files, keeping only its target directory
+as a build cache. Keep findings in reports or the take's scratch and project
+work on a branch. Before upgrading to a binary that reclaims slots this way,
+move valuable slot work to a branch and warn every user of the clone,
+including callers of older binaries. A lease from an older binary protects
+its slot only until it ends.
 
 ```toml
 [agents]
@@ -540,8 +558,9 @@ Use a clean committed checkout at the repository root. Start with
 assignment count and coverage. Omit `--preview` to dispatch paid workers.
 Use `--worker claude` or `--worker codex` and optionally `--model`.
 The same provider serves the pass. The default is Claude Code if enabled,
-otherwise Codex. Each attempt can incur a charge. Read the actual reports,
-including every outside note and missing check.
+otherwise Codex. Each attempt can incur a charge. Workers run shell
+commands in their leased slot, which release discards. Read the actual
+reports, including every outside note and missing check.
 
 The scope is a UTF-8 JSON file. Keep the file and attachments unchanged.
 Give a neutral task and tracked, checkout-relative standards. Workers
@@ -646,17 +665,24 @@ A failed `claude auth status` or `codex login status` blocks that launch.
 Restore access and resume the same Work. A disabled or missing worker
 never causes automatic substitution. History remains readable separately.
 
-Worker briefs limit reading to the supplied materials and project checkout.
-A read-only tool can still expose unrelated files accessible to the process.
-Use an isolated environment when other data must remain inaccessible.
+Workers start in their scratch directory with the materials it lists and
+run project commands in their leased slot, with `CARGO_TARGET_DIR` and
+`CARGO_BUILD_JOBS` set from the take. Their shell can reach any file the
+process can read, so independence from other evidence relies on the brief
+and the reader's conduct. Use an isolated environment when other data must
+remain inaccessible.
 
 Use the Work id and question id from the overview. Read the source
 of a pending question before answering. A selection ruling can include
 `--add-seed`, `--drop-seed` for explicit seeds and `--pull-in` for an
 entry alone. Repeat a lost answer exactly or continue with `resume WORK`.
 An unresolved launch requires investigation before a new search.
+A worker reply naming unfinished work, a timeout, a cancellation or a
+surviving process keeps the lease and shows the take, slot and scratch.
 Do not release a slot until the worker and any descendants are accounted
-for. Route irreversible decisions to the owner.
+for. Then run `worktree release` with that take and start a fresh operation.
+Never repeat a launch to recover a report. Route irreversible decisions to
+the owner.
 
 For a page marked `CONTINUE`, take the digest after `BEGIN` and the
 position after `CONTINUE`. Use `--cursor DIGEST:UNIT@BYTE` with the same

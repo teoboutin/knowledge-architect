@@ -1,12 +1,24 @@
 //! Task-oriented tools. The same envelope describes every response.
 use serde_json::{json, Value};
 
+/// Every tool that can launch a worker ends its description with this notice, so a client
+/// approving a call sees the cost and the access the worker receives.
+const LAUNCH: &str = " Launches paid workers that run shell commands and edit their leased checkout, which release discards.";
+
+/// The tools whose description carries [`LAUNCH`].
+const LAUNCHING: [&str; 4] = ["review", "audit", "ground", "resume"];
+
 pub(super) fn tools() -> Value {
     let text = json!({"type":"string"});
     let list = json!({"type":"array","items":text});
     let purpose = json!({"type":"string","enum":["design","audit","intake"]});
     let provider = json!({"type":"string","enum":["claude","codex"]});
     let tool = |name: &str, description: &str, properties: Value, required: &[&str]| {
+        let description = if LAUNCHING.contains(&name) {
+            format!("{description}{LAUNCH}")
+        } else {
+            description.to_owned()
+        };
         json!({
             "name":name, "description":description,
             "inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":false},
@@ -22,16 +34,35 @@ pub(super) fn tools() -> Value {
     json!([
         tool("record","Open a concern. Give an existing id or a purpose in start. Supply the respondent and a UTF-8 evidence path.",json!({"id":text,"start":text,"reason":text,"respondent":text,"evidence":text}),&["reason","respondent","evidence"]),
         tool("verify","Run the working checker on the clean committed checkout and record findings in Work.",json!({"id":text}),&["id"]),
-        tool("review","Review a committed change. Provide a JSON scope file. Preview before launching paid workers.",pass.clone(),&["scope"]),
-        tool("audit","Audit an existing corpus. Provide a JSON scope file. Preview before launching paid workers.",pass,&["scope"]),
+        tool("review","Review a committed change. Provide a JSON scope file. Preview first: without preview true it dispatches.",pass.clone(),&["scope"]),
+        tool("audit","Audit an existing corpus. Provide a JSON scope file. Preview first: without preview true it dispatches.",pass,&["scope"]),
         tool("resolve","Record an independently grounded disposition. Give zero-based concern indices, respondent and evidence file.",json!({"id":text,"concerns":{"type":"array","minItems":1,"items":{"type":"integer","minimum":0}},"disposition":{"type":"string","enum":["resolved","retired","reopened"]},"reason":text,"evidence":text,"respondent":text}),&["id","concerns","disposition","reason","evidence","respondent"]),
         tool("orient","Discover the project and saved Work before choosing a task.",json!({"cursor":text}),&[]),
         tool("guidance","Read instructions for one activity or one grounding purpose without creating Work.",json!({"activity":{"type":"string","enum":knowledge_architect_methodology::Activity::MAIN},"purpose":purpose,"cursor":text,"observed":list,"topics":list}),&[]),
         tool("inspect","Read Work, optionally selecting a subject or reachable source digest. Follow next via cursor.",json!({"id":text,"cursor":text,"subject":text,"source":text}),&["id"]),
-        tool("ground","Start a new search with paid independent workers. Give original discussion file paths in work. Continue via inspect and resume.",json!({
+        tool("ground","Start a new search with independent workers. Give original discussion file paths in work. Continue via inspect and resume.",json!({
             "purpose":purpose,"work":{"type":"array","items":text,"minItems":1},"seeds":list,"pull_ins":list,"planned":list,"components":list,"subjects":list,
             "bound":{"type":"integer","minimum":1},"since":text,"seeds_from":text,"worker":provider,"seed_worker":provider,"model":text,"seed_model":text}),&["work","purpose"]),
-        tool("resume","Continue saved Work. To answer a pending question supply question, respondent and reasoned decision together. Can launch workers.",json!({
+        tool("resume","Continue saved Work. To answer a pending question supply question, respondent and reasoned decision together.",json!({
             "id":text,"question":text,"respondent":text,"decision":text,"drop_seeds":list,"add_seeds":list,"pull_ins":list}),&["id"])
     ])
+}
+
+#[cfg(test)]
+mod tests {
+    /// The claim: every route that can launch a worker names its cost and access, and no other
+    /// tool does. Mutation checked: `"resume"` removed from `LAUNCHING`; caught.
+    #[test]
+    fn launching_tools_name_cost_and_access() {
+        let tools = super::tools();
+        let tools = tools.as_array().expect("a list of tools");
+        for tool in tools {
+            let name = tool["name"].as_str().expect("a name");
+            let description = tool["description"].as_str().expect("a description");
+            let launches = ["review", "audit", "ground", "resume"].contains(&name);
+            assert_eq!(description.contains("paid workers"), launches, "{name}");
+            assert_eq!(description.contains("shell commands"), launches, "{name}");
+            assert_eq!(description.contains("release discards"), launches, "{name}");
+        }
+    }
 }

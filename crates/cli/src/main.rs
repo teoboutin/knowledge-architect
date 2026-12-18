@@ -401,6 +401,39 @@ mod tests {
         assert!(backups(&["--older-than", "30"]).is_err());
     }
 
+    /// The claim: the help of every command that can launch a worker names the cost, shell
+    /// access and disposal, and the help of `worktree take`, `release` and `prune` names the
+    /// discard of a slot's contents. Mutation checked: the sentence of `Resume` naming paid
+    /// workers removed from `path@cli@src/cli/mod.rs`; caught.
+    #[test]
+    fn launching_and_discarding_commands_warn_in_their_help() {
+        use clap::CommandFactory;
+        let cli = Cli::command();
+        let about = |path: &[&str]| {
+            let mut command = &cli;
+            for name in path {
+                command = command.find_subcommand(name).expect("a declared command");
+            }
+            command
+                .get_long_about()
+                .or(command.get_about())
+                .map(ToString::to_string)
+                .unwrap_or_default()
+        };
+        for name in ["review", "audit", "ground", "resume"] {
+            let text = about(&[name]);
+            assert!(text.contains("paid"), "{name}: {text}");
+            assert!(text.contains("shell commands"), "{name}: {text}");
+            assert!(text.contains("release discards"), "{name}: {text}");
+        }
+        for name in ["orient", "inspect", "verify", "guidance"] {
+            assert!(!about(&[name]).contains("paid"), "{name}");
+        }
+        assert!(about(&["worktree", "take"]).contains("discarded"));
+        assert!(about(&["worktree", "release"]).contains("discards them unrecoverably"));
+        assert!(about(&["worktree", "prune"]).contains("whatever a released lease left"));
+    }
+
     /// The claim: `--fix` and `--staged` are refused together while parsing, since `--fix`
     /// repairs the working tree and `--staged` judges the index.
     #[test]
