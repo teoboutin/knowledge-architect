@@ -281,6 +281,125 @@ fn init_then_check_passes_at_the_root() {
         !principles.contains("\n### "),
         "no principle is written: {principles}"
     );
+    // Principles are defeasible guidance scoped by an Applies to list, and the retired label is
+    // gone. The empty assumptions home says what it is for and holds no assumption.
+    assert!(principles.contains("Defeasible guidance"), "{principles}");
+    assert!(principles.contains("Applies to"), "{principles}");
+    assert!(!principles.contains("Constrains"), "{principles}");
+    let assumptions =
+        std::fs::read_to_string(scratch.path("probe/docs/assumptions.md")).expect("written");
+    assert!(assumptions.starts_with("# Assumptions\n"), "{assumptions}");
+    assert!(assumptions.contains("Applies to"), "{assumptions}");
+    assert!(
+        !assumptions.contains("\n### "),
+        "no assumption is written: {assumptions}"
+    );
+}
+
+/// Every file under `dir` with its bytes, `.git` left out.
+fn snapshot(dir: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+    listing(dir)
+        .into_iter()
+        .map(|rel| {
+            let bytes = std::fs::read(dir.join(&rel)).ok();
+            (rel, bytes)
+        })
+        .collect()
+}
+
+/// The claims on the assumptions home, per `design@create@init-keeps-existing-files`: prose
+/// already at either shape of the home is kept byte for byte and listed as kept, never converted
+/// or joined by the other shape; a directory already there takes its README and never the single
+/// file, which would be a second home; where both shapes stand, both are kept. A second `init`
+/// refuses at the manifest and leaves every byte. Mutation checked: the guard
+/// `Shape::Heading if root.join(&home.dir).is_dir()` in `owed_documents` of
+/// `path@create@src/command.rs` removed, which writes the single file beside the directory;
+/// caught.
+#[test]
+fn an_existing_assumptions_home_is_kept_and_never_doubled() {
+    let scratch = Scratch::new("assumptions-kept");
+    let prose = "# Our assumptions\r\n\r\nWritten by hand, kept as written.";
+    let read = |rel: &str| std::fs::read(scratch.path(rel)).ok();
+
+    // The single file.
+    scratch.write("file/docs/assumptions.md", prose);
+    let (out, err, code) = klarch(scratch.dir(), &["init", "file", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("kept     docs/assumptions.md"), "{out}");
+    assert_eq!(read("file/docs/assumptions.md").unwrap(), prose.as_bytes());
+    assert!(!scratch.path("file/docs/assumptions").exists(), "{out}");
+    let before = snapshot(&scratch.path("file"));
+    let (out, err, code) = klarch(scratch.dir(), &["init", "file"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(
+        err.contains("already holds knowledge-architect.toml"),
+        "{err}"
+    );
+    assert_eq!(
+        snapshot(&scratch.path("file")),
+        before,
+        "a refused run writes nothing"
+    );
+
+    // The directory, with its README.
+    scratch.write("dir/docs/assumptions/README.md", prose);
+    let (out, err, code) = klarch(scratch.dir(), &["init", "dir", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("kept     docs/assumptions/README.md"), "{out}");
+    assert_eq!(
+        read("dir/docs/assumptions/README.md").unwrap(),
+        prose.as_bytes()
+    );
+    assert!(!scratch.path("dir/docs/assumptions.md").exists(), "{out}");
+
+    // The directory without its README gains one, and no single file.
+    std::fs::create_dir_all(scratch.path("bare/docs/assumptions")).unwrap();
+    let (out, err, code) = klarch(scratch.dir(), &["init", "bare", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("wrote    docs/assumptions/README.md"), "{out}");
+    assert!(!scratch.path("bare/docs/assumptions.md").exists(), "{out}");
+    assert!(out.contains("PASSED: no findings"), "{out}");
+
+    // Both shapes: both kept, whatever the check says of them.
+    scratch.write("both/docs/assumptions.md", prose);
+    scratch.write("both/docs/assumptions/README.md", "# Mine too\n");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "both", "--vcs", "git"]);
+    assert_ne!(code, 2, "{out}{err}");
+    assert_eq!(read("both/docs/assumptions.md").unwrap(), prose.as_bytes());
+    assert_eq!(
+        read("both/docs/assumptions/README.md").unwrap(),
+        b"# Mine too\n"
+    );
+}
+
+/// The claims: `assumption` is a kind, so it is refused as a project name, given or taken from
+/// PATH, and as a Component's name, with nothing written; and a project declaring a register of
+/// that name is refused, so `new-component` over it writes nothing.
+#[test]
+fn the_assumption_kind_is_no_name_and_no_custom_register() {
+    let scratch = Scratch::new("assumption-word");
+    for args in [
+        &["init", "p", "--name", "assumption"][..],
+        &["init", "assumption"],
+        &["init", "q", "--component", "assumption"],
+    ] {
+        let (out, err, code) = klarch(scratch.dir(), args);
+        assert_eq!(code, 2, "{args:?}: {out}{err}");
+        assert_eq!(listing(scratch.dir()), Vec::<PathBuf>::new(), "{args:?}");
+    }
+
+    assert_eq!(klarch(scratch.dir(), &["init", "own"]).2, 0);
+    let manifest = scratch.path("own/knowledge-architect.toml");
+    let declared = format!(
+        "{}\n[registers.assumption]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\
+         dir = \"assumptions\"\n",
+        std::fs::read_to_string(&manifest).unwrap()
+    );
+    std::fs::write(&manifest, &declared).unwrap();
+    let before = snapshot(&scratch.path("own"));
+    let (out, err, code) = klarch(&scratch.path("own"), &["new-component", "svc"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert_eq!(snapshot(&scratch.path("own")), before);
 }
 
 /// A fresh project ignores local information, Work and the pool. Existing
@@ -728,6 +847,11 @@ fn a_component_added_either_way_passes_the_check() {
     // homes and none of the register `goal`, and the tree it leaves passes.
     assert!(scratch.path("p/crates/check/docs/design.md").is_file());
     assert!(!scratch.path("p/crates/check/docs/goals.md").exists());
+    // Nor any assumptions home: the root's is the only one.
+    assert!(!scratch.path("p/crates/check/docs/assumptions.md").exists());
+    assert!(!scratch.path("p/crates/check/docs/assumptions").exists());
+    assert!(scratch.path("p/docs/assumptions.md").is_file());
+    assert!(!scratch.path("p/docs/assumptions").exists());
     assert_eq!(klarch(&scratch.path("p"), &["check"]).2, 0);
 
     let (out, err, code) = klarch(scratch.dir(), &["init", "q", "--component", "svc"]);
@@ -802,6 +926,9 @@ fn init_rust_then_check_passes() {
     )));
     assert!(read(".cargo/config.toml").contains("\nMY_PROJ_CHECKOUT = {"));
     assert!(read("xtask/src/main.rs").contains("option_env!(\"MY_PROJ_CHECKOUT\")"));
+    // The maintenance crate is a Component, and the root alone carries the assumptions home.
+    assert!(read("docs/assumptions.md").starts_with("# Assumptions\n"));
+    assert!(!scratch.path("my-proj/xtask/docs/assumptions.md").exists());
     assert_eq!(
         read(".gitignore"),
         "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"

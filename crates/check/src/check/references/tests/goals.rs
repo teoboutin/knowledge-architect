@@ -398,7 +398,7 @@ fn a_rejected_entry_a_principle_cites_is_no_orphan() {
             (
                 "docs/principles.md",
                 "# Principles\n\n### A rule `##a-rule`\n\nIt did not keep \
-                     `rejected@a-project@not-kept`.\n\n**Constrains:**\n\n- `*`\n",
+                     `rejected@a-project@not-kept`.\n\n**Applies to:**\n\n- `*`\n",
             ),
         ],
         &[],
@@ -407,7 +407,7 @@ fn a_rejected_entry_a_principle_cites_is_no_orphan() {
     assert!(
         found[0].starts_with(
             "docs/rejected.md:7  the `rejected` entry `also-not-kept` of `a-project` is cited by \
-                 no design entry and no principle"
+                 no design entry, no principle and no assumption"
         ),
         "{found:#?}"
     );
@@ -484,4 +484,24 @@ fn a_planned_path_in_a_goals_home_gets_the_citation_finding_alone() {
         found[0].contains("is cited in the goals home"),
         "{found:#?}"
     );
+}
+
+/// The claim: a goal may cite the root's assumptions home, as it cites any register's home of the
+/// root, and may not cite an individual assumption, an entry of a register other than `goal`.
+#[test]
+fn the_goals_home_cites_the_assumptions_home_and_no_assumption() {
+    let found = goals_home_findings(vec![
+        (
+            "docs/goals.md",
+            "# Goals\n\n## The root goal `##root-goal`\n\nIt rests on what \
+                 `register@assumption` records, not on `assumption@a-premise`.\n\n\
+                 ## The other goal `##other-goal`\n\nIt.\n",
+        ),
+        (
+            "docs/assumptions.md",
+            "# Assumptions\n\n### A premise `##a-premise`\n\nIt.\n\n**Applies to:**\n\n- `*`\n",
+        ),
+    ]);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].contains("`assumption@a-premise`"), "{found:#?}");
 }

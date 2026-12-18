@@ -373,10 +373,13 @@ pub fn cited_within(
     out
 }
 
-/// The label of the list of Components a principle constrains, alone on its line.
-pub const CONSTRAINS_LABEL: &str = "**Constrains:**";
+/// The scope of a principle or assumption, alone on its line.
+pub const APPLIES_TO_LABEL: &str = "**Applies to:**";
 
-/// The label of the list of the design heads and principles a head or a principle stands on,
+/// Former scope label, recognized only to report migration errors.
+pub const RETIRED_CONSTRAINS_LABEL: &str = "**Constrains:**";
+
+/// The label of the list of premises a decision stands on,
 /// alone on its line.
 pub const RELIES_ON_LABEL: &str = "**Relies on:**";
 
@@ -405,7 +408,7 @@ pub struct ListItem {
 
 impl ListItem {
     /// The text inside the item's backticks, where the item is one backticked span and nothing
-    /// else, as a Component's name or `*` is written in a `**Constrains:**` list.
+    /// else, as a Component's name or `*` is written in a `**Applies to:**` list.
     pub fn backticked(&self) -> Option<&str> {
         let inner = self.text.strip_prefix('`')?.strip_suffix('`')?;
         (!inner.is_empty() && !inner.contains('`')).then_some(inner)
@@ -717,7 +720,7 @@ pub(crate) fn edges_with_missing(
 ///
 /// An entry is its heading and the body under it, so the section rather than the line is what
 /// a reader is shown.
-fn section(doc: &Document, line: u32) -> (u32, u32) {
+pub(crate) fn section(doc: &Document, line: u32) -> (u32, u32) {
     let mut headings: Vec<(u32, u8)> = doc
         .observations
         .iter()
@@ -1097,17 +1100,17 @@ mod tests {
         let text = "# Principles\n\n\
                     ### One rule `##one-rule`\n\n\
                     Its argument.\n\n\
-                    **Constrains:**\n\n\
+                    **Applies to:**\n\n\
                     - `check`\n\n\
                     \x20\x20\x20- `model`,\n\
                     \x20\x20\x20\x20\x20continued\n\n\
                     A paragraph that ends it.\n\n\
                     - `after`\n\n\
-                    **Constrains:**\n\n\
+                    **Applies to:**\n\n\
                     More prose.\n\n\
-                    ```markdown\n**Constrains:**\n- `fenced`\n```\n\n\
+                    ```markdown\n**Applies to:**\n- `fenced`\n```\n\n\
                     ### Another rule `##another-rule`\n\n\
-                    **Constrains:**\n\n\
+                    **Applies to:**\n\n\
                     - `*`\n";
         let model = Model::from_documents(vec![(
             PathBuf::from("docs/principles.md"),
@@ -1117,7 +1120,7 @@ mod tests {
             file: PathBuf::from("docs/principles.md"),
             line: 3,
         };
-        let found = labelled_lists(&model, &site, CONSTRAINS_LABEL);
+        let found = labelled_lists(&model, &site, APPLIES_TO_LABEL);
         let items: Vec<Vec<(u32, &str)>> = found
             .iter()
             .map(|l| l.items.iter().map(|i| (i.line, i.text.as_str())).collect())
@@ -1146,7 +1149,7 @@ mod tests {
             file: PathBuf::from("docs/principles.md"),
             line: 3,
         };
-        labelled_lists(&model, &site, CONSTRAINS_LABEL)
+        labelled_lists(&model, &site, APPLIES_TO_LABEL)
     }
 
     /// The items of each list, as their texts.
@@ -1166,18 +1169,18 @@ mod tests {
     /// `if thematic_break(text) {` made `if false {`, which reads `* * *` and `- - -` as items.
     #[test]
     fn a_labelled_list_ends_at_a_fence_a_comment_and_a_thematic_break() {
-        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n\n\
                      ```rust\nfn x() {}\n```\n\n- a second list\n";
         assert_eq!(texts(&lists_of(fence)), vec![vec!["`part`"]]);
         for rule in ["* * *", "- - -", "___", "  * * *"] {
             let text = format!(
-                "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n{rule}\n\
+                "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n{rule}\n\
                  - after the break\n"
             );
             assert_eq!(texts(&lists_of(&text)), vec![vec!["`part`"]], "{rule}");
         }
         let comment = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n<!--\n\
-                       **Constrains:**\n\n- `part`\n-->\n";
+                       **Applies to:**\n\n- `part`\n-->\n";
         assert_eq!(lists_of(comment), Vec::new());
     }
 
@@ -1188,7 +1191,7 @@ mod tests {
     /// the list at the two-space continuation.
     #[test]
     fn a_labelled_list_takes_each_bullet_marker_and_a_two_space_continuation() {
-        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
+        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `one`\n\
                     * `two`,\n  continued\n+ `three`\n";
         assert_eq!(
             texts(&lists_of(text)),
@@ -1202,8 +1205,8 @@ mod tests {
     /// which reads both; caught.
     #[test]
     fn a_label_is_a_line_holding_it_alone() {
-        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** `part`\n\n\
-                    Its **Constrains:** list is below.\n\n- `part`\n";
+        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:** `part`\n\n\
+                    Its **Applies to:** list is below.\n\n- `part`\n";
         assert_eq!(lists_of(text), Vec::new());
     }
 
@@ -1218,19 +1221,19 @@ mod tests {
         let followed = |text: &str| -> Vec<Option<u32>> {
             lists_of(text).iter().map(|l| l.followed_by).collect()
         };
-        let last = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n**Constrains:**\n\n\
+        let last = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n**Applies to:**\n\n\
                     - `part`\n\n   \n\n### The next rule `##next-rule`\n\nIts body.\n";
         assert_eq!(followed(last), vec![None]);
-        let paragraph = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+        let paragraph = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n\n\
                          More argument.\n";
         assert_eq!(followed(paragraph), vec![Some(9)]);
-        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n\n\
                      ```text\nfenced\n```\n";
         assert_eq!(followed(fence), vec![Some(9)]);
-        let comment = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
+        let comment = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n\n\
                        <!-- a note -->\n";
         assert_eq!(followed(comment), vec![Some(9)]);
-        let empty = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n";
+        let empty = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n";
         assert_eq!(followed(empty), vec![None]);
     }
 
@@ -1240,10 +1243,10 @@ mod tests {
     /// `thematic_break`, the same, which ends the list at the four-space break.
     #[test]
     fn a_bullet_and_a_thematic_break_open_at_most_three_spaces_in() {
-        let bullet = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
+        let bullet = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `one`\n\
                       \x20\x20\x20\x20- `two`\n";
         assert_eq!(texts(&lists_of(bullet)), vec![vec!["`one` - `two`"]]);
-        let rule = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\
+        let rule = "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n\
                     \x20\x20\x20\x20* * *\n";
         assert_eq!(texts(&lists_of(rule)), vec![vec!["`part` * * *"]]);
     }
@@ -1259,7 +1262,7 @@ mod tests {
     fn a_line_right_after_an_item_continues_it_unless_it_opens_a_block() {
         let lists = |after: &str| {
             let text = format!(
-                "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n{after}"
+                "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:**\n\n- `part`\n{after}"
             );
             lists_of(&text)
                 .iter()
@@ -1291,7 +1294,7 @@ mod tests {
     #[test]
     fn a_label_followed_by_a_comment_alone_is_the_label() {
         let text =
-            "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** <!-- the parts -->\n\n\
+            "# Principles\n\n### A rule `##a-rule`\n\n**Applies to:** <!-- the parts -->\n\n\
                     - `part`\n";
         assert_eq!(texts(&lists_of(text)), vec![vec!["`part`"]]);
     }

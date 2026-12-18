@@ -1,0 +1,619 @@
+//! The root register `assumption` beside `principle`, run through `klarch` as a caller runs it:
+//! carried by the project's root alone in a file or a directory home, cited with no anchor,
+//! reserved against declarations, each entry carrying one `**Applies to:**` list, and both kinds
+//! standing on either side of `**Relies on:**` with designs.
+//!
+//! Each test runs in a copy of the mock `core` with a Component `part`, and with both root homes
+//! written, so a missing home is the test's own case and never the mock's.
+
+mod support;
+
+use support::{core_with_a_part, run_in, source, Sandbox};
+
+/// The empty homes every sandbox here starts from, before the test's own files.
+const HOMES: [(&str, &str); 2] = [
+    (
+        "docs/principles.md",
+        "# Principles — core-mock\n\nNo principle.\n",
+    ),
+    (
+        "docs/assumptions.md",
+        "# Assumptions — core-mock\n\nNo assumption.\n",
+    ),
+];
+
+/// `core_with_a_part` holding both root homes, then `extra`, which overrides them.
+fn sandbox(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
+    let mut files: Vec<(&str, &str)> = HOMES.to_vec();
+    files.extend_from_slice(extra);
+    core_with_a_part(tag, &files)
+}
+
+/// The line of `out` reporting at `site`, which is `<file>:<line>`, that holds every fragment.
+fn reported(out: &str, site: &str, fragments: &[&str]) -> bool {
+    let prefix = format!("{site}  ");
+    out.lines()
+        .any(|l| l.starts_with(&prefix) && fragments.iter().all(|f| l.contains(f)))
+}
+
+/// The line that follows the finding at `site` holding `fragment`: its repair.
+fn repair_of<'a>(out: &'a str, site: &str, fragment: &str) -> &'a str {
+    let prefix = format!("{site}  ");
+    let mut lines = out.lines();
+    while let Some(line) = lines.next() {
+        if line.starts_with(&prefix) && line.contains(fragment) {
+            return lines.next().unwrap_or("");
+        }
+    }
+    panic!("no finding at {site} holding {fragment}\n{out}")
+}
+
+/// An assumption `id` applying to every Component, its body `body`.
+fn assumption(title: &str, id: &str, body: &str) -> String {
+    format!("### {title} `##{id}`\n\n{body}\n\n**Applies to:**\n\n- `*`\n")
+}
+
+/// The claim: an assumptions home of the root, a Markdown file or an indexed directory of
+/// subject files, passes; an assumption and its home are cited `assumption@<id>` and
+/// `register@assumption`, and resolve beside a principle of the same slug; an anchored
+/// `assumption` span is malformed, its repair the form with no anchor.
+#[test]
+fn the_assumption_register_is_the_root_s_in_either_home_shape() {
+    let same_slug = "# Principles — core-mock\n\n### A shared slug `##shared-premise`\n\n\
+         Its argument.\n\n**Applies to:**\n\n- `*`\n";
+    let citing = "# part — design\n\n### A part decision `##part-decision`\n\n\
+         It holds while `assumption@shared-premise`, in `register@assumption`, beside \
+         `principle@shared-premise`.\n";
+    let file = sandbox(
+        "assumption-file-home",
+        &[
+            ("docs/principles.md", same_slug),
+            (
+                "docs/assumptions.md",
+                &format!(
+                    "# Assumptions — core-mock\n\n{}",
+                    assumption("A shared slug", "shared-premise", "Its premise.")
+                ),
+            ),
+            ("part/docs/design.md", citing),
+        ],
+    );
+    let (out, err, code) = file.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    let directory = sandbox(
+        "assumption-directory-home",
+        &[
+            ("docs/principles.md", same_slug),
+            ("docs/assumptions.md", ""),
+            (
+                "docs/assumptions/README.md",
+                "# Assumptions — core-mock\n\n- [Operating](operating.md)\n",
+            ),
+            (
+                "docs/assumptions/operating.md",
+                &format!(
+                    "# Operating\n\n{}",
+                    assumption("A shared slug", "shared-premise", "Its premise.")
+                ),
+            ),
+            ("part/docs/design.md", citing),
+        ],
+    );
+    std::fs::remove_file(directory.path("docs/assumptions.md")).expect("the file home");
+    directory.stage();
+    let (out, err, code) = directory.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    let anchored = sandbox(
+        "assumption-anchored",
+        &[
+            (
+                "docs/assumptions.md",
+                &format!(
+                    "# Assumptions — core-mock\n\n{}",
+                    assumption("A premise", "a-premise", "Its premise.")
+                ),
+            ),
+            (
+                "part/docs/design.md",
+                "# part — design\n\nIt holds while `assumption@core-mock@a-premise`.\n",
+            ),
+        ],
+    );
+    let (out, err, code) = anchored.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("`assumption@core-mock@a-premise` is malformed")
+            && out.contains("write `<kind>@<id>` with no anchor"),
+        "{out}"
+    );
+}
+
+/// The claim: a root with no assumptions home, or with both a file and a directory home, is a
+/// phase-2 finding naming the register.
+#[test]
+fn a_missing_or_doubled_assumptions_home_is_a_finding() {
+    let missing = sandbox("assumption-home-missing", &[]);
+    std::fs::remove_file(missing.path("docs/assumptions.md")).expect("the home");
+    missing.stage();
+    let (out, err, code) = missing.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        reported(
+            &out,
+            "docs/assumptions.md",
+            &["the anchor `core-mock` carries no assumption home"]
+        ),
+        "{out}"
+    );
+
+    let doubled = sandbox(
+        "assumption-home-doubled",
+        &[(
+            "docs/assumptions/README.md",
+            "# Assumptions — core-mock\n\nOne file per subject.\n",
+        )],
+    );
+    let (out, err, code) = doubled.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        reported(
+            &out,
+            "docs/assumptions",
+            &["carries both `docs/assumptions.md` and `docs/assumptions`"]
+        ),
+        "{out}"
+    );
+}
+
+/// The claim: an assumptions home in a Component is refused, and its repair moves each entry
+/// as an assumption, never through goal-setting.
+#[test]
+fn an_assumptions_home_in_a_component_is_refused_with_its_own_repair() {
+    let foreign = sandbox(
+        "assumption-home-in-a-part",
+        &[(
+            "part/docs/assumptions.md",
+            "# Assumptions — part\n\n### A premise of the part `##part-premise`\n\nIt.\n",
+        )],
+    );
+    let (out, err, code) = foreign.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    let what = "`part/docs/assumptions.md` is a home of the assumption register in the component \
+                `part`";
+    assert!(out.contains(what), "{out}");
+    let repair = repair_of(&out, "part/docs/assumptions.md", what);
+    assert!(
+        repair.contains("assumption") && !repair.contains("goal-setting"),
+        "{repair}"
+    );
+}
+
+/// The claim: the name `assumption` is reserved: a location carrying it and a custom register
+/// table declaring its storage are refused at phase 1, while a consumer-declared heading register
+/// at the same level, holding the same slug, is the negative control that passes.
+#[test]
+fn the_assumption_name_is_reserved_against_declarations() {
+    let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
+        .expect("the core manifest");
+
+    let location =
+        format!("{manifest}\n[locations.notes]\npath = \"notes\"\nregisters = [\"assumption\"]\n");
+    let carried = sandbox(
+        "assumption-location",
+        &[
+            ("knowledge-architect.toml", &location),
+            (
+                "notes/assumptions.md",
+                "# Assumptions — notes\n\nNo entry.\n",
+            ),
+        ],
+    );
+    let (out, err, code) = carried.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(
+            "[locations.notes] carries `assumption`, which the project's root alone carries"
+        ),
+        "{out}"
+    );
+
+    let custom = format!(
+        "{manifest}\n[registers.assumption]\nscope = \"root\"\nshape = \"heading\"\n\
+         dir = \"assumptions\"\nlevel = 3\n"
+    );
+    let declared = sandbox(
+        "assumption-custom-register",
+        &[("knowledge-architect.toml", &custom)],
+    );
+    let (out, err, code) = declared.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("[registers.assumption] sets") && out.contains("on a built-in register"),
+        "{out}"
+    );
+
+    let control = format!(
+        "{manifest}\n[locations.notes]\npath = \"notes\"\nregisters = [\"note\"]\n\n\
+         [registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"notes\"\nlevel = 3\n"
+    );
+    let declared = sandbox(
+        "assumption-control-register",
+        &[
+            ("knowledge-architect.toml", &control),
+            (
+                "notes/notes.md",
+                "# Notes\n\n### A shared slug `##shared-premise`\n\nNo list owed.\n",
+            ),
+            (
+                "docs/assumptions.md",
+                &format!(
+                    "# Assumptions — core-mock\n\n{}",
+                    assumption("A shared slug", "shared-premise", "Its premise.")
+                ),
+            ),
+        ],
+    );
+    let (out, err, code) = declared.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+}
+
+/// The claim: the goals home cites the assumptions home and no individual assumption.
+#[test]
+fn a_goal_cites_the_assumptions_home_and_no_assumption() {
+    let cases = sandbox(
+        "assumption-goal-citations",
+        &[
+            (
+                "docs/assumptions.md",
+                &format!(
+                    "# Assumptions — core-mock\n\n{}",
+                    assumption("A premise", "a-premise", "Its premise.")
+                ),
+            ),
+            (
+                "docs/goals.md",
+                "# Goals — core-mock\n\n## A goal `##a-goal-here`\n\n\
+                 It is read beside `register@assumption`.\n\n\
+                 It rests on `assumption@a-premise`.\n",
+            ),
+        ],
+    );
+    let (out, err, code) = cases.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        reported(
+            &out,
+            "docs/goals.md:7",
+            &["`assumption@a-premise` is cited in the goals home of `core-mock`"]
+        ),
+        "{out}"
+    );
+    assert!(!out.contains("docs/goals.md:5  "), "{out}");
+    assert!(out.contains("FAILED: 1 finding above"), "{out}");
+}
+
+/// The reference to the entry `id` of `kind` in this project.
+fn cite(kind: &str, id: &str) -> String {
+    if kind == "design" {
+        format!("`design@core-mock@{id}`")
+    } else {
+        format!("`{kind}@{id}`")
+    }
+}
+
+/// A home of `kind` holding its base entry and one entry standing on the base of each kind.
+fn reliance_home(kind: &str, head: &str) -> String {
+    let scope = if kind == "design" {
+        String::new()
+    } else {
+        "**Applies to:**\n\n- `*`\n\n".to_string()
+    };
+    let mut out = format!("{head}\n\n### The {kind} base `##{kind}-base`\n\nA base.\n\n{scope}");
+    for target in ["design", "principle", "assumption"] {
+        let named = cite(target, &format!("{target}-base"));
+        out.push_str(&format!(
+            "### A {kind} on a {target} `##{kind}-on-{target}`\n\n\
+             It stands on {named}.\n\n{scope}**Relies on:**\n\n- {named}\n\n"
+        ));
+    }
+    out
+}
+
+/// The claim: designs, principles and assumptions stand on either side of `**Relies on:**`,
+/// each of the nine ordered pairs over distinct entries passing.
+#[test]
+fn every_ordered_pair_of_foundation_kinds_may_rely() {
+    let design = reliance_home("design", "# Design — core-mock");
+    let design = design.replace(
+        "A base.",
+        "A base. The design it did not keep is `rejected@core-mock@other-way`.",
+    );
+    let pairs = sandbox(
+        "reliance-pairs",
+        &[
+            ("docs/design.md", &design),
+            (
+                "docs/principles.md",
+                &reliance_home("principle", "# Principles — core-mock"),
+            ),
+            (
+                "docs/assumptions.md",
+                &reliance_home("assumption", "# Assumptions — core-mock"),
+            ),
+        ],
+    );
+    let (out, err, code) = pairs.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+}
+
+/// The assumptions home of the reliance failures, each at a line the test names.
+const BROKEN_RELIANCE: &str = "# Assumptions — core-mock\n\n\
+### A premise base `##premise-base`\n\nA base.\n\n**Applies to:**\n\n- `*`\n\n\
+### An uncited premise `##uncited-premise`\n\nIts argument cites nothing.\n\n\
+**Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `design@core-mock@one-decision`\n\n\
+### An unknown premise `##unknown-premise`\n\nIt stands on `assumption@no-such-premise`.\n\n\
+**Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@no-such-premise`\n\n\
+### A repeated premise `##repeated-premise`\n\nIt stands on `assumption@premise-base`.\n\n\
+**Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@premise-base`\n\
+- `assumption@premise-base`\n\n\
+### A premise on itself `##premise-on-itself`\n\nIt restates `assumption@premise-on-itself`.\n\n\
+**Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@premise-on-itself`\n\n\
+### A premise with prose after `##premise-with-prose`\n\n\
+It stands on `assumption@premise-base`.\n\n\
+**Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@premise-base`\n\n\
+Prose after the list.\n";
+
+/// The claim: an assumption's `**Relies on:**` list keeps every requirement of a design's: a body
+/// citation per item, a resolved target, each item once, no self-edge, the last block; and a goal
+/// carries no such list. Each finding names the assumption and stands at its own line.
+#[test]
+fn an_assumption_s_reliance_keeps_every_requirement() {
+    let broken = sandbox(
+        "reliance-broken",
+        &[
+            ("docs/assumptions.md", BROKEN_RELIANCE),
+            (
+                "docs/goals.md",
+                "# Goals — core-mock\n\n## A goal `##a-goal-here`\n\n\
+                 It is read beside `register@assumption`.\n\n\
+                 **Relies on:**\n\n- `register@assumption`\n",
+            ),
+        ],
+    );
+    let (out, err, code) = broken.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    for (site, fragments) in [
+        (
+            "docs/assumptions.md:21",
+            &[
+                "`assumption@uncited-premise`",
+                "`design@core-mock@one-decision`",
+                "does not cite",
+            ][..],
+        ),
+        (
+            "docs/assumptions.md:33",
+            &["`assumption@no-such-premise`"][..],
+        ),
+        (
+            "docs/assumptions.md:46",
+            &[
+                "`assumption@repeated-premise`",
+                "`assumption@premise-base` a second time",
+            ][..],
+        ),
+        (
+            "docs/assumptions.md:58",
+            &["`assumption@premise-on-itself`", "names the entry itself"][..],
+        ),
+        (
+            "docs/assumptions.md:68",
+            &["`assumption@premise-with-prose`", "is not the last block"][..],
+        ),
+        ("docs/goals.md:7", &["goal", "`**Relies on:**`"][..]),
+    ] {
+        assert!(
+            reported(&out, site, fragments),
+            "{site} {fragments:?}\n{out}"
+        );
+    }
+    for valid in ["docs/assumptions.md:45  ", "docs/assumptions.md:70  "] {
+        assert!(!out.contains(valid), "{valid}\n{out}");
+    }
+}
+
+/// The issue that takes over the assumption's citation of the rejected entry.
+const CITING_ISSUE: &str = "---\nkind: observation\n---\n# An issue citing the lost design\n\n\
+## Summary\n\nIt names `rejected@core-mock@other-way`.\n\n## Details\n\n### What\n\nIt.\n\n\
+### Why it matters\n\nIt.\n\n### What would close it\n\nIt.\n";
+
+/// The claim: a `rejected` entry that an assumption alone cites is no orphan; once the citation
+/// moves into an issue, it is.
+#[test]
+fn a_rejected_entry_an_assumption_alone_cites_is_no_orphan() {
+    let design = "# Design — core-mock\n\n### One decision `##one-decision`\n\nA decision.\n";
+    let cited = sandbox(
+        "rejected-cited-by-an-assumption",
+        &[
+            ("docs/design.md", design),
+            (
+                "docs/assumptions.md",
+                &format!(
+                    "# Assumptions — core-mock\n\n{}",
+                    assumption(
+                        "A premise",
+                        "a-premise",
+                        "It holds, so `rejected@core-mock@other-way` lost."
+                    )
+                ),
+            ),
+        ],
+    );
+    let (out, err, code) = cited.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    let moved = sandbox(
+        "rejected-cited-by-an-issue",
+        &[
+            ("docs/design.md", design),
+            (
+                "docs/assumptions.md",
+                &format!(
+                    "# Assumptions — core-mock\n\n{}",
+                    assumption("A premise", "a-premise", "It holds.")
+                ),
+            ),
+            ("docs/open-issues/an-issue-citing.md", CITING_ISSUE),
+        ],
+    );
+    let (out, err, code) = moved.run(&["index"]);
+    assert_eq!(code, 0, "{out}{err}");
+    moved.stage();
+    let (out, err, code) = moved.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("the `rejected` entry `other-way` of `core-mock` is cited by no"),
+        "{out}"
+    );
+}
+
+/// A home of `kind` whose entries carry each applicability case at a fixed line.
+fn scope_cases(head: &str) -> String {
+    format!(
+        "{head}\n\n\
+### No list `##no-list-here`\n\nIts argument.\n\n\
+### An empty list `##empty-list-here`\n\n**Applies to:**\n\nProse where a bullet is owed.\n\n\
+### Two lists `##two-lists-here`\n\n**Applies to:**\n\n- `part`\n\n**Applies to:**\n\n\
+- `core-mock`\n\n\
+### A misspelled label `##misspelled-label-here`\n\n**Applies to**:\n\n- `part`\n\n\
+### An unknown component `##unknown-component-here`\n\n**Applies to:**\n\n- `nowhere`\n\n\
+### A wildcard with a name `##wildcard-with-name`\n\n**Applies to:**\n\n- `*`\n- `part`\n\n\
+### A valid list beside the retired one `##retired-beside-valid`\n\n**Applies to:**\n\n- `*`\n\n\
+**Constrains:**\n\n- `*`\n\n\
+### Valid for two `##valid-for-two`\n\n**Applies to:**\n\n- `core-mock`\n- `part`\n"
+    )
+}
+
+/// The claim: a principle and an assumption each owe exactly one `**Applies to:**` list of
+/// Components or the wildcard alone. Missing, empty, repeated, misspelled, unknown and mixed
+/// lists are findings at their lines naming the entry's kind; a retired `**Constrains:**` list
+/// beside a valid declaration is still a finding with the migration repair; a list on a design
+/// head or outside every entry is misplaced; a valid list for two Components raises nothing.
+#[test]
+fn both_scoped_kinds_owe_one_applies_to_list() {
+    let design = "# Design — core-mock\n\n**Applies to:**\n\n- `*`\n\n\
+         ### One decision `##one-decision`\n\n\
+         A decision. The design it did not keep is `rejected@core-mock@other-way`.\n\n\
+         **Applies to:**\n\n- `*`\n";
+    let cases = sandbox(
+        "applies-to-lists",
+        &[
+            (
+                "docs/principles.md",
+                &scope_cases("# Principles — core-mock"),
+            ),
+            (
+                "docs/assumptions.md",
+                &scope_cases("# Assumptions — core-mock"),
+            ),
+            ("docs/design.md", design),
+        ],
+    );
+    let (out, err, code) = cases.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    for (file, kind) in [
+        ("docs/principles.md", "principle"),
+        ("docs/assumptions.md", "assumption"),
+    ] {
+        for (line, fragments) in [
+            (3, &["no-list-here", "`**Applies to:**`"][..]),
+            (9, &["empty-list-here", "holds no item"][..]),
+            (19, &["two-lists-here", "line 15"][..]),
+            (25, &["`**Applies to:**`"][..]),
+            (33, &["unknown-component-here", "`nowhere`"][..]),
+            (39, &["wildcard-with-name"][..]),
+            (48, &["`**Constrains:**`"][..]),
+        ] {
+            let site = format!("{file}:{line}");
+            assert!(
+                reported(&out, &site, fragments),
+                "{site} {fragments:?}\n{out}"
+            );
+        }
+        for line in [3, 9, 19, 33, 39] {
+            let site = format!("{file}:{line}");
+            assert!(reported(&out, &site, &[kind]), "{site} names {kind}\n{out}");
+        }
+        let retired = repair_of(&out, &format!("{file}:48"), "`**Constrains:**`");
+        assert!(retired.contains("`**Applies to:**`"), "{retired}");
+        for line in 52..=57 {
+            let quiet = format!("{file}:{line}  ");
+            assert!(!out.contains(&quiet), "{quiet}\n{out}");
+        }
+    }
+    assert!(
+        reported(&out, "docs/design.md:3", &["outside every entry"]),
+        "{out}"
+    );
+    assert!(
+        reported(
+            &out,
+            "docs/design.md:11",
+            &["design@core-mock@one-decision"]
+        ),
+        "{out}"
+    );
+}
+
+/// The claim: `init` writes an empty assumptions home the checker accepts; a second `init`
+/// refuses at the existing manifest and changes no byte; and a user's prose already at the
+/// home's path is kept, the refused run included. The reserved word is refused as a project name.
+#[test]
+fn init_supplies_the_assumptions_home_and_keeps_what_exists() {
+    let scratch = tempfile::TempDir::with_prefix("klarch-assumption-init-").expect("scratch");
+    let dir = scratch.path().join("demo");
+    let dir_arg = dir.to_string_lossy().into_owned();
+    let (out, err, code) = run_in(scratch.path(), &["init", &dir_arg, "--name", "demo"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let home = std::fs::read_to_string(dir.join("docs/assumptions.md")).expect("the home");
+    assert!(home.starts_with("# Assumptions"), "{home}");
+    let before = support::fixtures::tree_bytes(&dir);
+    let (out, err, code) = run_in(scratch.path(), &["init", &dir_arg, "--name", "demo"]);
+    assert_ne!(code, 0, "{out}{err}");
+    assert!(
+        format!("{out}{err}").contains("knowledge-architect.toml"),
+        "{out}{err}"
+    );
+    assert_eq!(support::fixtures::tree_bytes(&dir), before);
+
+    let prose = "# Our premises\n\nWritten by hand.\n";
+    let kept = scratch.path().join("kept");
+    std::fs::create_dir_all(kept.join("docs")).expect("docs");
+    std::fs::write(kept.join("docs/assumptions.md"), prose).expect("prose");
+    let kept_arg = kept.to_string_lossy().into_owned();
+    let _ = run_in(
+        scratch.path(),
+        &["init", &kept_arg, "--name", "kept", "--vcs", "none"],
+    );
+    assert_eq!(
+        std::fs::read_to_string(kept.join("docs/assumptions.md")).expect("prose"),
+        prose
+    );
+
+    let reserved = scratch.path().join("assumption");
+    let reserved_arg = reserved.to_string_lossy().into_owned();
+    let (out, err, code) = run_in(
+        scratch.path(),
+        &[
+            "init",
+            &reserved_arg,
+            "--name",
+            "assumption",
+            "--vcs",
+            "none",
+        ],
+    );
+    assert_ne!(code, 0, "{out}{err}");
+}

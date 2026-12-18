@@ -29,7 +29,7 @@ reaches through a separate tool. The checker reads the files git lists in one tr
 in a tracker can be the target of no checked reference, it is not versioned with the code, and no
 commit's check reads it.
 
-**Constrains:**
+**Applies to:**
 
 - `knowledge-architect`
 - `methodology`
@@ -75,7 +75,7 @@ A name beside a checked pointer is not such a form. A plan item named outside it
 stands beside a citation of the whole plan, because an item reference is refused there, per
 `design@model@plan-item-scope`.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 - `check`
@@ -103,7 +103,7 @@ easily supply an omitted step unconsciously. Check what each role actually
 receives under `design@methodology@guidance-selection`, covering every
 affected selection with no project additions.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 - `orchestration`
@@ -130,7 +130,7 @@ direct comparison under `design@methodology@evidence-scope`. Apply
 `design@methodology@instruction-admission` to instructions in
 both.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 - `orchestration`
@@ -218,7 +218,7 @@ them. `goal@the-workflow-leads-to-better-code` is served by the recommendation, 
 which removes a gate does not follow it. The rival also needs a definition of a tool that judges
 quality, and that definition leaves the hand mutation and cargo-mutants to argument.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -244,7 +244,7 @@ shapes, and a check of one shape is passed by another that does not run the muta
 mechanical check of it is complete, while an agent verifies it by reading the maintenance crate's
 main, one file.
 
-**Constrains:**
+**Applies to:**
 
 - `check`
 - `model`
@@ -263,7 +263,7 @@ served. The rival reading, that a platform is one more thing knowledge-architect
 finds no such ask in their text. The reading admits every system. Which systems the workspace builds
 and runs its gates on is `design@knowledge-architect@platforms-served`.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -276,7 +276,7 @@ converged. A consumer that pins a version pays a migration only when it moves it
 migration is a present cost, which `design@knowledge-architect@capability-cost-before-migration`
 ranks as the lowest.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -325,7 +325,7 @@ The nearest rival keeps only a scope test after the fact, which bounds the
 edits of one activity once a finding of a retrospective arrives. It judges no design before
 the design is proposed, and it bounds no check of the checker.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -352,7 +352,7 @@ The nearest rival is a rule on the bounded path that writes the decisions before
 built. It leaves the same loss possible before the rule's own write, and the full path has the same
 gap with no such rule.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -373,7 +373,7 @@ answers nor argues leaves a bounded default built. Covering
 the order would need a second mode of the procedure that executes without grounding, which is the drift
 `goal@agents-work-without-drift` rules out.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -392,7 +392,7 @@ and the discussion cannot converge. A fork cannot be handed to the agent: "your 
 approval like any other, and a finding that defeats its premise returns to the owner, since a fork
 is what `goal@the-owner-decides` reserves to the owner.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -411,7 +411,7 @@ What degrades where it does not hold: an owner who expects a reopening to decide
 open again with its previous outcome standing until an argument ranks the shapes, as the weak form
 of a fork's choice in recording guidance reopens.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -430,7 +430,7 @@ the reopening rule, which reads a ruled-out thread's reason to decide whether a 
 new, nothing to read, so the same argument comes back, and the decision enters the
 record standing on nothing, against `goal@design-is-recorded-with-its-arguments`.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -447,7 +447,7 @@ What degrades where it does not hold: a confirmation given without reading, whic
 of the table at once, records decisions the owner did not make. Covering it would need the owner's word on each row apart, which multiplies the
 owner's messages for every owner who reads.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -464,7 +464,7 @@ What degrades where it does not hold: an uncorrected wrong reading, which the ag
 message could close a thread but does not clearly, hardens into the record as though the owner had
 ruled.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -480,7 +480,7 @@ Design assumes an owner who ends a discussion by a word, per
 What degrades where it does not hold: a discussion abandoned in silence leaves its criteria and its
 losing arguments unrecorded.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -497,7 +497,7 @@ What degrades where it does not hold: a decision that rests on an intent no goal
 ground the agent can weigh, and a later session cannot tell it from an approval, which
 recording guidance reads as no ground.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -515,7 +515,7 @@ resolves, a fact only the owner holds and an action that cannot be undone.
 What degrades where it does not hold: where the real authority is not in the conversation, the
 discussion converges on a verdict nobody present can act on.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -535,7 +535,7 @@ What degrades where it does not hold: a discussion spread over sessions loses th
 states and the owner's words that no record holds, and the later session argues from the record
 alone, so a ruling the record does not hold is argued again.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -552,7 +552,7 @@ word.
 What degrades where it does not hold: an owner who withholds that word leaves the discussion parked
 rather than producing a wrong result, so the cost is the time of a discussion that does not end.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -569,7 +569,7 @@ What degrades where it does not hold: an owner who expects a script for every ex
 exchanges the procedure does not script. A script for every exchange is the unbounded text
 `goal@only-needed-instructions` rules out.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -586,7 +586,7 @@ What degrades where it does not hold: intent that exists only in someone's memor
 reachable by the grounding, which reads the goals, the design homes, the rejected designs, the
 README files, the open issues and the tripwires, or failing those the code and its history, and proposals contradict decisions already made without either party noticing.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -605,7 +605,7 @@ An unattended trial can propose choices but cannot supply an owner’s
 ruling. Leave goals and the consumer interface pending. A gap that needs
 such a ruling does not establish a defect in the procedure.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 
@@ -625,7 +625,7 @@ them, and the harness deletes a transcript after its retention
 period, 30 days by default in Claude Code. A branch kept open longer can lose its early sessions
 before that review, which then cannot read them.
 
-**Constrains:**
+**Applies to:**
 
 - `methodology`
 - `transcript`

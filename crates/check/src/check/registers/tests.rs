@@ -170,6 +170,7 @@ fn all_of(dir: &str) -> Vec<String> {
         "design.md",
         "goals.md",
         "principles.md",
+        "assumptions.md",
         "tripwires.md",
         "rejected.md",
     ] {

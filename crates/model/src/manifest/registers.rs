@@ -7,6 +7,7 @@
 
 use super::*;
 use crate::finding::ModelFinding;
+use crate::foundations::FoundationKind;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -56,7 +57,7 @@ pub enum Scope {
     /// Every component carries it.
     Component,
     /// The project's root alone carries it, by a rule compiled into the tool that no declaration
-    /// changes, so a reference to it names no anchor. Only the built-in `goal` and `principle`
+    /// changes, so a reference to it names no anchor. Only the built-in `goal`, `principle` and `assumption`
     /// have it.
     Root,
     /// Only the locations that name it carry it.
@@ -176,7 +177,7 @@ impl Registers {
     /// Whether `name` is the name of a register the project's root alone carries. The scope is
     /// the tool's alone to give, to a built-in register, so the name answers with no manifest.
     pub fn is_root_register_name(name: &str) -> bool {
-        name == GOAL_REGISTER || name == PRINCIPLE_REGISTER
+        FoundationKind::registered(name).is_some()
     }
 
     /// The compiled-in registers, before any declaration is read.
@@ -196,16 +197,12 @@ impl Registers {
             search_whole_for: Vec::new(),
             built_in: true,
         };
-        let mut out = vec![
-            heading("design", "design", 3),
-            Register {
-                scope: Scope::Root,
-                ..heading(GOAL_REGISTER, "goals", 2)
-            },
-            Register {
-                scope: Scope::Root,
-                ..heading(PRINCIPLE_REGISTER, "principles", 3)
-            },
+        let mut out = vec![heading("design", "design", 3)];
+        out.extend(FoundationKind::ACTIVE.map(|kind| Register {
+            scope: Scope::Root,
+            ..heading(kind.name(), kind.directory(), kind.level())
+        }));
+        out.extend([
             heading(TRIPWIRE_REGISTER, "tripwires", 2),
             heading(REJECTED_REGISTER, "rejected", 3),
             Register {
@@ -226,7 +223,7 @@ impl Registers {
                 search_whole_for: Vec::new(),
                 built_in: true,
             },
-        ];
+        ]);
         // The plan registers are opt-in: the anchors the tool constructs name them, and no
         // declared anchor may. A plan document's README owes the plan sections; a slice's owes
         // its own list, which `Anchor::sections_of` gives at a milestone anchor.

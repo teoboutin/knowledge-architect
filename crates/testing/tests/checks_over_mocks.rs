@@ -330,7 +330,8 @@ mod planted {
     }
 
     /// Every kind's name, as a finding of an anchor in the kind's position lists them.
-    const KINDS: &str = "design, goal, principle, tripwire, rejected, issue, spec, milestone, \
+    const KINDS: &str =
+        "design, goal, principle, assumption, tripwire, rejected, issue, spec, milestone, \
                          thread, argument, criterion, acceptance, path, planned, register";
 
     fn anchor_in_kind(span: &str, head: &str, path: &str, at: u32, repair: LevelRepair) -> Finding {
@@ -483,18 +484,20 @@ mod planted {
             (
                 "lists",
                 vec![
-                    // In docs/principles.md, one principle per defect of a `**Constrains:**` list:
-                    // none, one with no item, and an item naming no Component beside an admitted
+                    // In docs/principles.md, one principle per defect of a `**Applies to:**` list:
+                    // none, one with no item, and an item naming no Component beside a misplaced
                     // `*`.
                     lists(
-                        ListsFinding::NoConstrains {
+                        ListsFinding::NoAppliesTo {
+                            kind: "principle",
                             id: s("rule-with-no-list"),
                         },
                         "docs/principles.md",
                         3,
                     ),
                     lists(
-                        ListsFinding::EmptyConstrains {
+                        ListsFinding::EmptyAppliesTo {
+                            kind: "principle",
                             id: s("rule-with-an-empty-list"),
                         },
                         "docs/principles.md",
@@ -502,6 +505,7 @@ mod planted {
                     ),
                     lists(
                         ListsFinding::NoComponent {
+                            kind: "principle",
                             id: s("rule-naming-no-component"),
                             item: s("`nowhere`"),
                             components: strings(&["planted", "widget", "gizmo"]),
@@ -509,12 +513,20 @@ mod planted {
                         "docs/principles.md",
                         17,
                     ),
+                    lists(
+                        ListsFinding::WildcardWithOthers {
+                            kind: "principle",
+                            id: s("rule-naming-no-component"),
+                        },
+                        "docs/principles.md",
+                        18,
+                    ),
                     // In docs/design.md, a `**Relies on:**` list naming a goal and a head its body
                     // does not cite, and one that is not its head's last block; in
                     // docs/rejected.md, a list on an entry that is no head and no principle. The
                     // principle listing a head in docs/principles.md is admitted.
                     lists(
-                        ListsFinding::NeitherHeadNorPrinciple {
+                        ListsFinding::WrongKind {
                             entry: s("design@planted@names-what-it-stands-on"),
                             named: s("goal@planted-goal"),
                         },
@@ -588,7 +600,7 @@ mod planted {
                     ),
                     lists(
                         ListsFinding::Outside {
-                            label: Label::Constrains,
+                            label: Label::AppliesTo,
                         },
                         "notes/lists.md",
                         5,

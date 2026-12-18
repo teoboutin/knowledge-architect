@@ -97,6 +97,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
             "design",
             "goal",
             "principle",
+            "assumption",
             "tripwire",
             "rejected",
             "issue",

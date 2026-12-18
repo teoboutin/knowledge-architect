@@ -28,6 +28,7 @@ fn all_of(dir: &str) -> Vec<String> {
         "design.md",
         "goals.md",
         "principles.md",
+        "assumptions.md",
         "tripwires.md",
         "rejected.md",
     ] {
@@ -1380,6 +1381,11 @@ fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_mo
     let goal = "a goal through the project's goal-setting";
     let principle = "a principle through the project's decision-recording";
     for (register, text, through) in [
+        (
+            "assumptions",
+            "# Assumptions\n\n### A premise `##premise`\n",
+            "an assumption through the project's decision-recording",
+        ),
         ("goals", "# Goals\n\n## A goal `##part-goal`\n\nIt.\n", goal),
         (
             "goals",
@@ -1398,11 +1404,7 @@ fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_mo
         ),
     ] {
         let home = format!("part/docs/{register}.md");
-        let name = if register == "goals" {
-            "goal"
-        } else {
-            "principle"
-        };
+        let name = register.strip_suffix('s').unwrap();
         let found = foreign_home_findings(&home, text);
         assert_eq!(found, [foreign(&home, name, true)], "{text}");
         // The skill each register's entry moves through is the texts' choice, from the
@@ -1417,6 +1419,16 @@ fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_mo
             "{text}"
         );
     }
+    let prose = foreign_home_findings("part/docs/assumptions.md", "# Notes\n\nOwner prose.\n");
+    assert_eq!(
+        prose,
+        [foreign("part/docs/assumptions.md", "assumption", false)]
+    );
+    assert!(prose[0]
+        .1
+        .texts(&RenderContext::default())
+        .1
+        .contains("preserve"));
     let found = foreign_home_findings(
         "part/docs/principles.md",
         "# Principles\n\n## No slug here\n\nIt.\n",

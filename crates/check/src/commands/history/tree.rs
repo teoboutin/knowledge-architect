@@ -1211,6 +1211,10 @@ mod tests {
                 "docs/principles.md",
                 "# Principles: tiny\n\nNo principle.\n",
             ),
+            (
+                "docs/assumptions.md",
+                "# Assumptions: tiny\n\nNo assumption.\n",
+            ),
             ("docs/tripwires.md", "# Tripwires: tiny\n\nNone.\n"),
             ("docs/rejected.md", "# tiny: rejected designs\n\nNone.\n"),
             ("docs/open-issues/README.md", "# Open issues\n\nNone.\n"),

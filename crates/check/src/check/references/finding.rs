@@ -37,7 +37,8 @@ pub enum ReferencesFinding {
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A `rejected` entry no design entry and no principle cites, at its definition site.
+    /// A `rejected` entry no design entry, no principle and no assumption cites, at its definition
+    /// site.
     OrphanRejected {
         /// The entry's id.
         id: String,
@@ -277,12 +278,12 @@ impl ReferencesFinding {
             }
             OrphanRejected { id, anchor } => (
                 format!(
-                    "the `rejected` entry `{id}` of `{anchor}` is cited by no design entry and no \
-                     principle"
+                    "the `rejected` entry `{id}` of `{anchor}` is cited by no design entry, no \
+                     principle and no assumption"
                 ),
-                "cite it from the design head or the principle whose argument covers it, or from \
-                 a head of absence that records the decision not to build it; where no head's \
-                 argument covers it any longer, delete it"
+                "cite it from the design head, the principle or the assumption whose argument \
+                 covers it, or from a head of absence that records the decision not to build it; \
+                 where no head's argument covers it any longer, delete it"
                     .to_string(),
             ),
             Malformed {

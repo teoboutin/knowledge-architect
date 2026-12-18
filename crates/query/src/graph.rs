@@ -97,7 +97,7 @@ pub(crate) struct Entry {
     pub words: usize,
     /// The search unit the entry belongs to, by its anchor's name.
     pub unit: String,
-    /// A principle's `**Constrains:**` list, each item's text inside its backticks, `*` for every
+    /// A principle's `**Applies to:**` list, each item's text inside its backticks, `*` for every
     /// Component, as the model's parse reads it; empty for every other entry.
     pub constrains: Vec<String>,
 }
@@ -359,7 +359,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
             // The model's parse of the list, so the selection reads the Components the check of
             // the list judges; a malformed item is that check's finding, and names nothing here.
             let constrains = if role == Role::Principle {
-                table::labelled_lists(model, &record.site, table::CONSTRAINS_LABEL)
+                table::labelled_lists(model, &record.site, table::APPLIES_TO_LABEL)
                     .iter()
                     .flat_map(|list| list.items.iter())
                     .filter_map(|item| item.backticked().map(str::to_string))

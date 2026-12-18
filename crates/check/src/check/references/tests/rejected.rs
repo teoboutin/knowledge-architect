@@ -157,13 +157,13 @@ fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
     let (what, action) = orphans(&found)[0].texts(&crate::model::RenderContext::default());
     assert_eq!(
         what,
-        "the `rejected` entry `not-kept` of `a-project` is cited by no design entry and no \
-             principle"
+        "the `rejected` entry `not-kept` of `a-project` is cited by no design entry, no \
+             principle and no assumption"
     );
     assert_eq!(
         action,
-        "cite it from the design head or the principle whose argument covers it, or from a \
-             head of absence that records the decision not to build it; where no head's argument \
+        "cite it from the design head, the principle or the assumption whose argument covers \
+             it, or from a head of absence that records the decision not to build it; where no head's argument \
              covers it any longer, delete it",
         "the three routes of the repair, the third moving no reason anywhere"
     );
@@ -260,4 +260,38 @@ fn a_citation_from_a_subdocument_or_another_anchor_counts() {
         &[],
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
+}
+
+/// The claim: a `rejected` entry cited solely by an assumption is no orphan, and the same citation
+/// moved into an issue leaves it one, so the assumption's section is what counts. Mutation
+/// checked: in `orphans`, `[PRINCIPLE_REGISTER, ASSUMPTION_REGISTER]` made `[PRINCIPLE_REGISTER]`,
+/// which reports the entry the assumption cites.
+#[test]
+fn a_rejected_entry_an_assumption_cites_is_no_orphan() {
+    let citing = |path: &'static str, text: &'static str| {
+        let (found, _) = found_docs(&manifest(), vec![not_kept(), (path, text)], &[]);
+        orphans(&found)
+    };
+    let supported = citing(
+        "docs/assumptions.md",
+        "# Assumptions\n\n### A premise `##a-premise`\n\nIt did not keep \
+         `rejected@a-project@not-kept`.\n\n**Applies to:**\n\n- `*`\n",
+    );
+    assert_eq!(supported, [], "{supported:#?}");
+    let moved = citing(
+        "docs/open-issues/an-issue.md",
+        "# An issue\n\nIt did not keep `rejected@a-project@not-kept`.\n",
+    );
+    assert_eq!(
+        moved,
+        [found_at(
+            ReferencesFinding::OrphanRejected {
+                id: "not-kept".to_string(),
+                anchor: "a-project".to_string(),
+            },
+            "docs/rejected.md",
+            3,
+        )],
+        "{moved:#?}"
+    );
 }

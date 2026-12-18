@@ -34,7 +34,7 @@ clap supplies 2 for a parse failure, per `design@cli@arguments-parse-through-cla
 the boundary costs nothing at the parse. What the ladder costs is that a command routes its own
 unreadable-input errors to 2 rather than to the code it uses for a negative answer.
 
-**Constrains:**
+**Applies to:**
 
 - `cli`
 - `check`
@@ -78,7 +78,7 @@ Three cases are no refusal by arguments, and the rule says nothing of them:
 
 How the rule is tested is `design@cli@a-refusal-by-arguments-is-tested-by-one-undeclared-argument`.
 
-**Constrains:**
+**Applies to:**
 
 - `cli`
 - `check`
@@ -100,7 +100,7 @@ A second command answering the same question in its own format is what drifts, a
 nothing to say which of the two was right. Which command answers whether a generated file is
 current is `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 
-**Constrains:**
+**Applies to:**
 
 - `cli`
 - `check`
@@ -132,7 +132,7 @@ next session repeat the investigation. A specific question leaves room for
 judgement while keeping routine checks with the tool, per
 `goal@tasks-a-tool-does-better-are-the-tool-s`.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -209,7 +209,7 @@ If evidence is insufficient, keep them and ask for investigation. The main
 session may delegate that investigation. Only the owner can authorize
 irreversible loss.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -233,7 +233,7 @@ a repair such as `path@<anchor>@<dir>\<file>`, followed there, passes the check 
 Linux. A test that compares a printed text fails where the two spellings mix, so the gates on Windows
 hold the rule for each text a test reads.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -261,7 +261,7 @@ enters the library once a second tool needs it, loses to this: under a count of 
 operation changes its home when a tool is added, with no change to the operation, so the design and
 the code move after the fact.
 
-**Constrains:**
+**Applies to:**
 
 - `git`
 - `check`
@@ -292,7 +292,7 @@ verdict to be about the project's own tree.
 The invocations of git this covers are `design@git@failed-git-is-an-error`, and the reads of Cargo
 `design@cargo-reader@failed-cargo-is-an-error`.
 
-**Constrains:**
+**Applies to:**
 
 - `git`
 - `cargo-reader`
@@ -326,7 +326,7 @@ moves the unit tests under a `tests/` directory, whose integration tests reach o
 runs over private functions, which such a move makes public or whose tests it drops, so the guideline
 leaves a unit test where it is.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
@@ -405,7 +405,7 @@ runs in. The nearest rival widens that principle to code: its expectations ship 
 edits of the shared guidance and cover the owner's behaviour and the project's shape, where operating
 conditions differ per Component and bound code.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 
