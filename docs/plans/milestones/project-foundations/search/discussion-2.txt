@@ -1,0 +1,363 @@
+- `design@git@failed-git-is-an-error`: constrains, respect.
+- `issue@git@the-report-of-dropped-signatures-names-no-rival` (pull-in): touches, respect.
+- `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`: touches, respect.
+- `design@mutate@restore-by-comparison`: constrains, none.
+- `design@xtask@gates-list-primary-home`: constrains, none.
+- `issue@xtask@the-head-on-the-tip-alone-defeats-no-build-of-each-commit` (pull-in): touches, respect.
+- `design@worktree-pool@clean-under-the-pin`: constrains, respect.
+- `issue@agent-config@the-root-git-section-restates-its-heads-in-more-than-one-sentence` (pull-in): touches, respect.
+- `issue@history@backup-refs-of-a-branch-merged-by-rebase-accumulate`: constrains, none.
+- `design@orchestration@grounding-recovery`: constrains, respect.
+- `design@orchestration@review-scope`: constrains, respect.
+- `issue@orchestration@review-input-can-exceed-a-workers-context`: touches, respect.
+- `issue@orchestration@a-record-search-misses-what-is-added-after-it`: touches, respect.
+- `issue@orchestration@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript`: touches, respect.
+- `design@create@init-command` (seed): constrains, respect.
+- `design@create@init-asks-no-confirmation`: constrains, respect.
+- `design@create@init-keeps-existing-files`: constrains, respect.
+- `design@create@component-command` (seed): constrains, respect.
+- `design@create@rust-scaffold`: constrains, none.
+- `design@create@setup-ownership` (seed): constrains, respect.
+- `issue@create@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`: touches, respect.
+- `issue@create@init-accepts-a-destination-git-ignores`: touches, respect.
+- `issue@create@init-bundles-three-decisions` (pull-in): touches, respect.
+- `design@cli@the-commands-are-a-library-module`: constrains, respect.
+- `design@cli@grounding-pages` (seed): constrains, respect.
+- `design@cli@workflow-interface` (pull-in): constrains, respect.
+- `design@cli@server-binding` (seed): constrains, none.
+- `issue@cli@the-typed-forms-head-defeats-its-rival-by-a-migration-alone` (pull-in): constrains, none.
+- `issue@testing@binary-rs-is-past-one-read` (pull-in): trigger-met, rule-before-work.
+- `issue@testing@checks-over-mocks-rs-is-past-one-read` (pull-in): trigger-met, rule-before-work.
+- `design@gates@gate-checks-are-a-closed-set`: constrains, none.
+- `issue@gates@three-tests-of-the-spawn-helper-start-unix-programs`: constrains, none.
+- `design@harnesses@worker-selection`: constrains, respect.
+- `design@work@question-authority` (seed): constrains, respect.
+- `design@check@backticked-bare-id`: constrains, respect.
+- `issue@check@a-bare-id-repair-retargets-a-span-that-names-a-removed-entry`: touches, respect.
+- `issue@check@a-plain-hash-item-name-is-read-by-nothing`: touches, respect.
+- `issue@check@a-record-of-a-deliberation-has-no-form-for-an-entry-another-branch-removed`: touches, respect.
+- `issue@check@no-checked-form-cites-a-point-inside-a-section` (pull-in): touches, respect.
+- `design@check@the-facade-publishes-what-a-consumer-needs`: constrains, none.
+- `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`: constrains, none.
+- `issue@check@the-batch-reader-rule-for-an-extension-names-no-rival` (pull-in): touches, respect.
+- `design@check@the-regime-has-no-opt-out`: constrains, respect.
+- `issue@check@no-opt-out-reads-the-consistency-goal-more-narrowly-than-its-words` (pull-in): touches, respect.
+- `design@check@shared-entry` (seed): constrains, respect.
+- `design@check@worktree-pool-ignored`: constrains, none.
+- `design@check@local-file-ignored`: constrains, none.
+- `design@check@local-file-committed-is-a-finding`: constrains, none.
+- `design@check@owned-namespace-check`: constrains, none.
+- `design@check@only-check-compares-installed-files`: constrains, none.
+- `rejected@check@session-start-hook-primer`: constrains, none.
+- `design@check@plan-document-sections-by-kind` (pull-in): constrains, respect.
+- `design@check@rejected-register` (seed): constrains, respect.
+- `design@check@tripwire-horizon-unchecked`: constrains, respect.
+- `design@check@orphan-rejected-entry` (seed): conflicts, check-reversal.
+- `design@check@heading-register-two-shapes`: constrains, respect.
+- `design@check@groups-are-subdirectories`: constrains, none.
+- `design@check@labelled-lists-checked` (seed): conflicts, check-reversal.
+- `rejected@check@entry-reachable-by-citing-a-goal` (pull-in): constrains, respect.
+- `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`: touches, respect.
+- `design@check@fix-scope`: constrains, respect.
+- `design@check@goals-home-cites-only-goals-and-root-homes` (seed): constrains, respect.
+- `design@check@no-citation-direction-rule` (pull-in): constrains, none.
+- `issue@check@the-cost-of-a-relocation-is-bounded-by-no-argued-head`: touches, respect.
+- `design@check@installed-binary-version-check`: constrains, none.
+- `design@check@check-reads-no-range-of-history`: constrains, respect.
+- `design@check@staged-check-semantics`: constrains, none.
+- `design@knowledge-architect@model-crate`: constrains, respect.
+- `design@knowledge-architect@check-crate`: constrains, respect.
+- `design@knowledge-architect@git-crate`: constrains, none.
+- `design@knowledge-architect@cargo-reader-crate`: constrains, none.
+- `design@knowledge-architect@query-crate`: constrains, respect.
+- `design@knowledge-architect@work-component`: constrains, none.
+- `design@knowledge-architect@agents-component`: constrains, none.
+- `design@knowledge-architect@harnesses-component`: constrains, none.
+- `design@knowledge-architect@methodology-component`: constrains, respect.
+- `design@knowledge-architect@orchestration-component`: constrains, respect.
+- `design@knowledge-architect@create-crate`: constrains, respect.
+- `design@knowledge-architect@gates-asks-git-through-the-git-library`: constrains, none.
+- `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`: touches, respect.
+- `issue@knowledge-architect@four-leads-for-new-decisions-from-the-principle-judges` (pull-in): touches, respect.
+- `issue@knowledge-architect@the-head-on-a-refused-argument-combination-names-no-nearest-rival` (pull-in): touches, respect.
+- `issue@knowledge-architect@a-rejected-entry-could-sit-under-the-head-it-lost-to` (pull-in): trigger-met, rule-before-work.
+- `issue@knowledge-architect@no-command-renames-or-moves-an-entry-or-a-component` (pull-in): touches, respect.
+- `issue@knowledge-architect@the-exit-code-after-a-partial-write-has-its-home-in-one-component`: touches, respect.
+- `issue@knowledge-architect@the-target-ask-has-its-home-in-one-of-the-three-components-that-rely-on-it` (pull-in): touches, respect.
+- `issue@knowledge-architect@the-target-project-and-its-asks-are-stated-to-no-adopter` (pull-in): touches, respect.
+- `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing` (pull-in): touches, respect.
+- `issue@knowledge-architect@when-should-a-refactor-share-one-branch` (pull-in): touches, respect.
+- `issue@knowledge-architect@which-relations-should-guide-knowledge-selection` (pull-in): touches, respect.
+- `tripwire@knowledge-architect@an-exclusion-drops-an-intended-use` (pull-in): constrains, respect.
+- `design@knowledge-architect@main-is-guarded-by-a-ruleset`: constrains, respect.
+- `design@knowledge-architect@rebase-merge-alone` (seed): constrains, respect.
+- `design@knowledge-architect@blocking-jobs` (seed): constrains, none.
+- `design@knowledge-architect@other-systems-on-each-pull-request`: constrains, none.
+- `rejected@knowledge-architect@ready-and-dispatched-runs`: constrains, none.
+- `issue@knowledge-architect@heads-stand-on-heads-they-do-not-cite`: touches, respect.
+- `issue@knowledge-architect@the-platforms-run-starts-only-once-the-review-is-done`: constrains, none.
+- `design@knowledge-architect@ask-read-at-adoption-and-at-its-pin-move` (seed): constrains, respect.
+- `design@knowledge-architect@no-root-operating-condition` (seed): constrains, respect.
+- `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask` (seed): constrains, respect.
+- `issue@knowledge-architect@a-shipped-tool-s-operating-condition-reaches-no-agent-yet` (pull-in): touches, respect.
+- `design@knowledge-architect@supported-clients` (seed): constrains, respect.
+- `design@knowledge-architect@version-lockstep` (seed): constrains, respect.
+- `design@knowledge-architect@versioning-policy`: constrains, respect.
+- `design@knowledge-architect@skill-change-is-a-patch` (seed): constrains, respect.
+- `design@knowledge-architect@changelog-entries`: constrains, respect.
+- `design@knowledge-architect@entry-owning-component`: constrains, respect.
+- `design@knowledge-architect@changelog-the-pin-reads`: constrains, none.
+- `design@knowledge-architect@stays-at-zero-x` (seed): constrains, none.
+- `design@knowledge-architect@capability-cost-before-migration` (seed): constrains, respect.
+- `design@knowledge-architect@release-platform-check`: constrains, none.
+- `design@knowledge-architect@new-crate-placeholder`: constrains, none.
+- `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`: constrains, none.
+- `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries`: constrains, none.
+- `issue@knowledge-architect@the-documents-do-not-render-as-a-site` (pull-in): touches, none.
+- `issue@knowledge-architect@the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal` (pull-in): closes, close-with-the-work.
+- `design@knowledge-architect@the-binary-crate-keeps-the-package-name`: constrains, none.
+- `design@knowledge-architect@this-repository-s-consumer-interface` (seed): constrains, respect.
+- `design@knowledge-architect@printed-output-internal-unless-named`: constrains, respect.
+- `design@knowledge-architect@facade-role-modules-per-kind-of-use`: constrains, none.
+- `design@knowledge-architect@ne-minimal`: constrains, none.
+- `design@knowledge-architect@an-extension-builds-only-custom`: constrains, none.
+- `design@knowledge-architect@changelog-per-published-crate`: constrains, none.
+- `design@knowledge-architect@binary-bundles-workflow`: constrains, respect.
+- `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`: touches, none.
+- `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`: constrains, none.
+- `issue@knowledge-architect@the-tools-facade-head-names-neither-gates-nor-mutate`: constrains, none.
+- `design@knowledge-architect@platforms-served` (seed): constrains, none.
+- `design@knowledge-architect@platform-skips`: constrains, none.
+- `design@knowledge-architect@no-skip-where-links-are-refused`: constrains, none.
+- `design@knowledge-architect@documentation-lints-on-every-crate`: constrains, none.
+- `issue@knowledge-architect@a-test-left-out-on-a-system-is-held-by-review-alone`: constrains, none.
+- `issue@knowledge-architect@the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes`: constrains, none.
+- `design@knowledge-architect@phases-gate-the-report`: constrains, respect.
+- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`: constrains, respect.
+- `design@methodology@owner-rules-at-a-fork` (seed): conflicts, check-reversal.
+- `design@methodology@structure-the-flow` (seed): constrains, respect.
+- `design@methodology@bounded-path-in-design` (seed): constrains, none.
+- `design@methodology@record-gate` (seed): conflicts, check-reversal.
+- `design@methodology@one-home-for-head-rules` (seed): constrains, respect.
+- `design@methodology@entry-test-1-reads-function-and-contract` (seed): constrains, respect.
+- `design@methodology@entry-test-2-counts-the-sites-of-one-reason` (seed): constrains, respect.
+- `design@methodology@partition-by-argument` (seed): conflicts, check-reversal.
+- `design@methodology@title-misleads-bar` (pull-in): constrains, respect.
+- `design@methodology@rejected-citation-direction` (seed): constrains, respect.
+- `design@methodology@session-removes-an-entry-that-fails-its-tests` (seed): constrains, respect.
+- `rejected@methodology@delegated-decision-state` (pull-in): brings-back, new-argument-needed.
+- `rejected@methodology@directive-hand-copied-wherever-delivered`: constrains, respect.
+- `rejected@methodology@every-losing-thread-recorded` (pull-in): constrains, respect.
+- `rejected@methodology@every-thread-closed-by-argument` (pull-in): brings-back, new-argument-needed.
+- `rejected@methodology@head-split-by-different-nearest-rivals` (pull-in): constrains, respect.
+- `rejected@methodology@head-split-by-independent-reversal`: constrains, respect.
+- `rejected@methodology@ledger-written-during-discussion` (pull-in): constrains, respect.
+- `rejected@methodology@thread-slug-is-entry-id` (pull-in): constrains, respect.
+- `issue@methodology@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`: trigger-met, rule-before-work.
+- `tripwire@methodology@entry-test-1-read-too-widely`: constrains, none.
+- `tripwire@methodology@entry-tests-missed-outside-a-skill`: constrains, respect.
+- `tripwire@methodology@gate-kept-out-a-needed-statement`: constrains, respect.
+- `tripwire@methodology@new-capability-passes-as-a-listed-member`: constrains, none.
+- `tripwire@methodology@rejected-entry-cited-by-the-wrong-head`: constrains, respect.
+- `tripwire@methodology@relies-on-item-kept-for-a-site` (pull-in): constrains, respect.
+- `tripwire@methodology@removal-restored-by-a-later-change` (pull-in): constrains, none.
+- `design@methodology@record-searched-before-the-work` (seed): constrains, respect.
+- `design@methodology@seed-review`: constrains, respect.
+- `design@methodology@seeds-name-decisions` (seed): constrains, respect.
+- `design@methodology@verdicts-reach-the-conformance-review`: constrains, respect.
+- `rejected@methodology@goal-seeds`: constrains, respect.
+- `rejected@methodology@slice-audit-seeded-by-the-milestone`: constrains, respect.
+- `design@methodology@spec-and-milestone` (seed): constrains, respect.
+- `design@methodology@plan-lifetime` (seed): constrains, respect.
+- `design@methodology@late-execution-gap` (seed): constrains, respect.
+- `design@methodology@tripwire-admission-test` (seed): constrains, respect.
+- `design@methodology@transcript-review-last-before-merge`: constrains, respect.
+- `design@methodology@met-outside-the-task-outcomes` (seed): constrains, respect.
+- `rejected@methodology@conformance-in-the-harvest`: constrains, respect.
+- `rejected@methodology@milestone-holds-every-slice-design`: constrains, respect.
+- `rejected@methodology@plan-document-deleted-with-its-harvest`: constrains, respect.
+- `tripwire@methodology@silent-read-too-widely`: constrains, none.
+- `design@methodology@fork-choice-in-weak-form` (seed): constrains, respect.
+- `design@methodology@expectation-set-bounds-scope` (seed): constrains, respect.
+- `design@methodology@goal-one-meaning-any-breadth` (seed): constrains, respect.
+- `design@methodology@what-shows-a-goal-met-is-design` (seed): constrains, respect.
+- `design@methodology@goal-review-stops-on-old-wording` (seed): conflicts, check-reversal.
+- `rejected@methodology@fork-choice-reversed-only-by-the-owner`: constrains, respect.
+- `tripwire@methodology@a-measure-protected-instruction-is-removed-as-unneeded` (pull-in): constrains, none.
+- `tripwire@methodology@expectation-constrains-too-few-components`: constrains, respect.
+- `design@methodology@audit-triggers` (seed): constrains, respect.
+- `design@methodology@design-record-axis-dispatch` (seed): constrains, respect.
+- `design@methodology@workflow-axis-lenses` (pull-in): constrains, respect.
+- `rejected@methodology@head-repaired-only-when-touched` (pull-in): constrains, respect.
+- `tripwire@methodology@rule-misread-across-groups`: constrains, none.
+- `design@methodology@guidance-selection` (seed): constrains, respect.
+- `design@methodology@project-additions` (seed): constrains, respect.
+- `design@methodology@configured-workflow` (seed): constrains, respect.
+- `design@methodology@review-axes` (seed): constrains, respect.
+- `design@methodology@instruction-admission` (pull-in): constrains, respect.
+- `design@methodology@evidence-scope`: constrains, respect.
+- `design@methodology@consumer-interface-argued-from-goals` (seed): constrains, respect.
+- `design@methodology@consumer-scope-met-at-pin-move` (seed): constrains, respect.
+- `tripwire@methodology@consumer-interface-argued-on-thin-goals` (pull-in): constrains, respect.
+- `design@methodology@at-least-one-independent-verification` (pull-in): constrains, respect.
+- `design@methodology@root-introduction` (seed): constrains, respect.
+- `design@methodology@delivery-budget` (pull-in): constrains, respect.
+- `issue@methodology@a-comment-line-may-copy-the-argument-of-the-head-it-cites` (pull-in): touches, respect.
+- `issue@methodology@a-conforming-edit-that-writes-an-argument-has-no-stated-grounding` (pull-in): touches, respect.
+- `issue@methodology@a-criterion-admitted-without-condition-two-can-have-no-record-at-the-leaving` (pull-in): touches, respect.
+- `issue@methodology@a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment`: touches, respect.
+- `issue@methodology@a-design-audit-s-fit-lines-are-committed-twice` (pull-in): touches, none.
+- `issue@methodology@a-migration-entry-due-after-the-pin-move-is-delivered-by-no-text`: touches, respect.
+- `issue@methodology@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`: touches, respect.
+- `issue@methodology@a-review-repair-writes-heads-unchecked-and-its-re-reviews-chain` (pull-in): trigger-met, rule-before-work.
+- `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts` (pull-in): touches, respect.
+- `issue@methodology@agent-skills-heads-owing-an-argument-on-one-branch` (pull-in): touches, respect.
+- `issue@methodology@an-audit-prunes-by-the-entry-tests-before-it-reads-wording` (pull-in): touches, respect.
+- `issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review` (pull-in): touches, respect.
+- `issue@methodology@an-upgrade-re-reads-no-overlapping-skill-nor-new-text` (pull-in): touches, respect.
+- `issue@methodology@entries-sent-to-the-owner-await-the-record-gate` (pull-in): touches, respect.
+- `issue@methodology@expectation-sets-for-the-installed-skills` (pull-in): touches, respect.
+- `issue@methodology@goal-setting-draws-design-into-the-goals` (pull-in): closes, close-with-the-work.
+- `issue@methodology@heads-bundling-decisions-recur-as-caught-slips` (pull-in): closes, close-with-the-work.
+- `issue@methodology@installed-text-assumes-pull-requests-and-ci` (pull-in): touches, respect.
+- `issue@methodology@installed-text-restates-statements-another-text-of-the-same-work-states` (pull-in): touches, respect.
+- `issue@methodology@instruction-economy-across-the-installed-suite` (pull-in): touches, respect.
+- `issue@methodology@no-audit-pass-reads-only-the-entries-a-rule-change-affects` (pull-in): trigger-met, rule-before-work.
+- `issue@methodology@no-installed-procedure-runs-a-survey-of-prior-art` (pull-in): touches, respect.
+- `issue@methodology@no-review-compares-the-readings-heads-take-of-one-goal` (pull-in): touches, respect.
+- `issue@methodology@questions-of-the-owner-are-decided-by-the-session-in-several-sessions` (pull-in): touches, respect.
+- `issue@methodology@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate` (pull-in): touches, respect.
+- `issue@methodology@reversal-repairs-miss-texts-in-several-sessions` (pull-in): touches, respect.
+- `issue@methodology@startup-instructions-by-role` (pull-in): touches, respect.
+- `issue@methodology@test-2-counts-restatements-not-yet-judged` (pull-in): touches, respect.
+- `issue@methodology@texts-send-the-owner-more-than-the-closed-list` (pull-in): closes, close-with-the-work.
+- `issue@methodology@the-bounded-path-s-reply-rule-and-its-premortem-kinds-are-not-argued` (pull-in): touches, respect.
+- `issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`: touches, respect.
+- `issue@methodology@the-gates-convention-head-states-no-argument` (pull-in): touches, respect.
+- `issue@methodology@the-installed-shell-commands-assume-a-posix-shell` (pull-in): touches, none.
+- `issue@methodology@the-primer-holds-text-whose-act-is-another-activity-s` (pull-in): touches, respect.
+- `issue@methodology@the-restatement-rule-names-no-reader-scope` (pull-in): touches, respect.
+- `issue@methodology@the-review-does-not-ask-whether-items-are-cited-where-they-bear`: trigger-met, rule-before-work.
+- `issue@methodology@the-whole-set-record-cannot-hold-its-reviewers-material-in-checked-forms` (pull-in): touches, respect.
+- `issue@methodology@the-workflow-assumes-one-unnamed-owner` (pull-in): touches, respect.
+- `issue@methodology@this-repository-s-heads-await-the-design-record-axis`: touches, respect.
+- `issue@methodology@tripwires-are-an-activity-spread-over-the-skills-of-two-others` (pull-in): touches, none.
+- `issue@methodology@two-heads-written-under-one-decision-per-head-were-split-as-two`: closes, close-with-the-work.
+- `issue@methodology@whether-a-premortem-cause-still-reopens-a-decided-thread` (pull-in): touches, none.
+- `design@model@root-instructions-alone-modelled`: constrains, none.
+- `design@model@components-carry-the-same-documents`: constrains, respect.
+- `design@model@anchors-are-components-and-locations`: constrains, respect.
+- `design@model@kind-names-refused-as-anchors`: constrains, respect.
+- `design@model@a-component-carries-what-a-project-attaches`: constrains, respect.
+- `issue@model@the-walk-may-exclude-a-file-the-model-requires`: touches, respect.
+- `design@model@one-entity-table`: constrains, respect.
+- `design@model@an-entry-is-a-heading-at-the-register-level` (pull-in): constrains, respect.
+- `design@model@two-segment-ids`: constrains, respect.
+- `design@model@an-unresolved-reference-is-reported`: constrains, respect.
+- `issue@model@a-rust-item-named-in-prose-has-no-checked-form`: touches, respect.
+- `design@model@generic-anchor-names-every-component-copy`: constrains, none.
+- `design@model@register-home-reference` (seed): constrains, respect.
+- `design@model@path-to-a-home-is-reported`: constrains, respect.
+- `rejected@model@home-kind-word`: constrains, none.
+- `design@model@plan-document-kinds`: constrains, respect.
+- `design@model@plan-items-by-section` (pull-in): constrains, respect.
+- `design@model@plan-item-scope`: constrains, respect.
+- `design@model@root-register-reference-has-no-anchor`: constrains, respect.
+- `design@model@anchored-root-register-reference-is-malformed` (seed): constrains, respect.
+- `design@model@registers-are-declared`: constrains, respect.
+- `design@model@goal-register-carried-by-the-root-alone` (pull-in): constrains, respect.
+- `design@model@design-principles` (seed): conflicts, check-reversal.
+- `design@model@relies-on-list` (seed): conflicts, check-reversal.
+- `design@model@entry-anchor-path-kind`: constrains, none.
+- `rejected@model@principle-home-in-every-component`: constrains, respect.
+- `rejected@model@principles-marked-in-place`: constrains, respect.
+- `design@model@public-for-a-dependent-across-a-crate-boundary`: constrains, respect.
+- `issue@model@resolver-rs-is-past-one-read` (pull-in): trigger-met, rule-before-work.
+- `issue@model@tree-rs-holds-the-plans-layout-beside-the-declared-paths` (pull-in): trigger-met, rule-before-work.
+- `design@query@a-function-takes-a-configured-manifest`: constrains, respect.
+- `design@query@anchors-listing-command` (pull-in): constrains, respect.
+- `design@query@tripwire-guards-no-rejected-entry` (seed): constrains, respect.
+- `design@query@audit-inventory` (seed): constrains, respect.
+- `issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`: constrains, none.
+- `design@query@record-is-every-register-entry`: constrains, respect.
+- `design@query@seeded-selection` (seed): conflicts, check-reversal.
+- `design@query@packed-by-search-unit`: constrains, none.
+- `design@query@cluster-rooted-at-a-subject`: constrains, respect.
+- `design@query@context-entries-given-whole`: constrains, respect.
+- `design@query@goal-context-once`: constrains, respect.
+- `design@query@residual-grouped-by-search-unit`: constrains, none.
+- `design@query@worklist-writes-and-verifies-the-reports`: constrains, respect.
+- `design@query@skeleton-names-the-admitted-verdicts` (seed): constrains, respect.
+- `design@query@seeds-from-the-plan-s-decided-section` (pull-in): constrains, respect.
+- `rejected@query@component-selection`: constrains, respect.
+- `rejected@query@goals-copied-into-every-cluster`: constrains, respect.
+- `rejected@query@goals-pull-their-citers`: constrains, respect.
+- `rejected@query@subject-expansion`: constrains, none.
+- `issue@query@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound` (pull-in): touches, respect.
+- `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`: touches, respect.
+- `issue@query@no-generated-line-tells-an-act-verdict-from-a-light-one`: touches, respect.
+- `issue@query@the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts`: constrains, none.
+- `issue@query@the-selection-could-follow-the-relies-on-lists-alone`: touches, respect.
+- `design@query@changelog-range-excludes-the-old-pin`: constrains, none.
+- `issue@query@an-entry-added-to-the-record-after-a-search-is-neither-graded-nor-left-out` (pull-in): touches, respect.
+- `issue@query@show-lists-no-subdocument-of-a-directory-home`: constrains, none.
+- `issue@query@worklist-tests-rs-is-past-one-read` (pull-in): trigger-met, rule-before-work.
+- `goal@serves-one-kind-of-project`: conflicts, goal-setting.
+- `goal@supported-agent-harnesses`: constrains, respect.
+- `goal@every-target-project-can-adopt-it`: constrains, respect.
+- `goal@adoption-is-easy`: constrains, respect.
+- `goal@documentation-stays-consistent`: constrains, respect.
+- `goal@documents-render-as-a-linked-site`: constrains, respect.
+- `goal@tasks-a-tool-does-better-are-the-tool-s`: constrains, respect.
+- `goal@documentation-has-a-structure-and-a-model`: constrains, respect.
+- `goal@design-is-recorded-with-its-arguments`: constrains, respect.
+- `goal@only-what-a-developer-needs-is-written`: constrains, respect.
+- `goal@each-statement-once-for-each-reader`: constrains, respect.
+- `goal@records-reach-their-reader`: constrains, respect.
+- `goal@the-owner-decides`: conflicts, goal-setting.
+- `goal@the-owner-s-word-is-verified`: constrains, respect.
+- `goal@design-with-agents-as-counterparts`: constrains, respect.
+- `goal@agents-work-without-drift`: constrains, respect.
+- `goal@generic-tools-and-procedures-are-shipped`: constrains, respect.
+- `goal@agents-get-a-complete-workflow`: constrains, respect.
+- `goal@only-needed-instructions`: constrains, respect.
+- `goal@the-workflow-leads-to-better-code`: constrains, respect.
+- `goal@projects-are-split-into-modular-units`: constrains, respect.
+- `goal@branch-work-shaped-for-review`: constrains, respect.
+- `principle@nothing-of-a-project-is-compiled-in`: constrains, respect.
+- `principle@no-history-beyond-the-branch`: constrains, respect.
+- `principle@finding-names-the-repair`: constrains, respect.
+- `principle@safe-fix-definition`: constrains, respect.
+- `principle@the-record-lives-in-the-repository`: constrains, respect.
+- `principle@plain-text-is-no-repair`: constrains, respect.
+- `principle@installed-text-works-with-what-an-installing-project-holds`: constrains, respect.
+- `principle@reviews-judge-by-the-writer-s-criteria`: constrains, respect.
+- `principle@ask-by-reliance`: constrains, respect.
+- `principle@ask-checked-where-cheaper`: constrains, respect.
+- `principle@no-system-a-target-project-uses-is-excluded`: constrains, none.
+- `principle@no-future-breaking-cost-argument`: constrains, respect.
+- `principle@workflow-designed-within-expectations`: conflicts, check-reversal.
+- `principle@sessions-end-between-pieces-of-work`: conflicts, check-reversal.
+- `principle@owner-brings-a-design-question`: constrains, respect.
+- `principle@owner-closes-forks`: conflicts, check-reversal.
+- `principle@closed-thread-not-frozen`: constrains, respect.
+- `principle@owner-decides-with-reasons`: constrains, respect.
+- `principle@owner-reads-the-summary-tables`: constrains, respect.
+- `principle@owner-corrects-misreadings`: constrains, respect.
+- `principle@owner-ends-discussions`: constrains, respect.
+- `principle@owner-states-intent-as-goals`: conflicts, check-reversal.
+- `principle@owner-holds-the-authority`: constrains, respect.
+- `principle@discussion-in-one-session`: constrains, respect.
+- `principle@owner-tries-to-converge`: constrains, respect.
+- `principle@owner-accepts-a-methodology`: constrains, respect.
+- `principle@design-intent-discoverable`: constrains, respect.
+- `principle@owner-present-at-setup`: constrains, respect.
+- `principle@branch-spans-one-session`: constrains, respect.
+- `principle@exit-code-ladder`: constrains, respect.
+- `principle@a-refusal-by-arguments-writes-nothing`: constrains, respect.
+- `principle@one-question-one-command`: constrains, respect.
+- `principle@judgement-at-uncertainty`: constrains, respect.
+- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`: constrains, respect.
+- `principle@printed-paths-with-slashes`: constrains, none.
+- `principle@integrated-test-through-public-api`: constrains, respect.
+- `principle@code-designed-for-its-operating-conditions`: constrains, respect.
