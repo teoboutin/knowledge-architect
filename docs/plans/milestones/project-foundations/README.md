@@ -7,6 +7,81 @@ Plan for implementers and reviewers who missed the December discussion. Begin at
 through Q100. The proposed foundations below still need examination and an owner
 ruling on commitments. This branch prepares the plan and records related open work.
 
+**Discussion notes after the plan merge (Q101–102).** Carry these owner
+clarifications into Stages II and III when revisiting the plan after the
+roadmap discussion. Goal wording remains open.
+
+- **Participation matters in itself.** Reduce supervision while preserving
+  opportunities to reason together about behaviour and implementation
+  architecture. Even an excellent explanation afterwards cannot give owners
+  the same opportunity to shape the reasoning, learn how the system works
+  and discover when their goals lead it astray. Consider this purpose
+  separately from authority and visibility when revisiting A2 and B1–B3.
+- **Understanding has a useful depth.** Here the owner wants to know component
+  purposes, API shapes including internal crates, data representations, where
+  knowledge lives and how the testing architecture earns confidence. That
+  leaves room to delegate function details and individual interactions.
+  In scientific work, explain the algorithm, perhaps in pseudocode, show
+  evidence that the implementation follows it and identify practical
+  workarounds, when they apply and how they depart from theory.
+- **Owners also forget.** Agent assistance lets small teams maintain several
+  substantial projects with long gaps between visits. When weighing what to
+  preserve under C1, ask whether even the original contributor could recover
+  an external fact later. Keep its source, circumstances and uncertainty.
+
+**Roadmap discussion (Q103–118).** Continue the bounded Stage I migration,
+keeping existing search usable. Discuss worker and evidence improvements in
+parallel. Decide before integration review whether any should land first.
+Reopen the organization of Stages II and III before implementing them.
+Reconsider Work and evidence before rewriting the methodology.
+
+- Preserve exploration before acting, deliberate design, owner participation,
+  verification, knowledge preservation and independent scrutiny. Treat methods
+  as guidance unless their use is itself essential. A remedy for one failure
+  can become brittle as exceptions accumulate. Examine the failure and other
+  applications before generalizing the remedy. Make the methodology readable
+  by owners as well as discoverable by agents.
+- Investigate an activity journal as a view of existing observations. Keep
+  execution recovery. Try reconstructing an undertaking without requiring the
+  agent to declare or maintain one. A pointer to a repair can aid verification
+  but cannot establish it. Distinguish evidence of correctness from evidence
+  of following a method.
+- Give reviewers the investigative capabilities of the main session, including
+  Git, targeted experiments and access to relevant evidence on demand. Preserve
+  independent first readings where they matter. The implementer runs routine
+  gates. Reconsider review responsibilities together, including issue-only
+  branches, before deciding how many assignments they warrant.
+- Explore directed searches alongside planning while retaining exhaustive
+  examination. Revisit semantic relations, iterative audits and larger real
+  applications before optimizing retrieval against a changing record.
+  These are directions for discussion. The implementation sequence beyond
+  Stage I and the detailed mechanisms remain open.
+
+**Worker and journal discussion (Q119–141).** Carry these directions into
+the redesign before Stage II. They describe future work.
+
+- Let investigators and reviewers run targeted experiments in isolated
+  checkouts. Explain the cost of commands that dispatch agents. Ordinarily
+  leave those launches to the main session, with room for wider assignments.
+- Start with one main session per undertaking and independent parallel work.
+  Prioritize review preparation, investigation and knowledge preservation.
+  Use existing transcripts for ordinary recovery.
+- Offer a separate local `klarch journal` view over transcripts, Git, operations
+  and reports. Associate new operations with their originating sessions.
+  Distinguish observed links from inferred ones and allow explicit links.
+  Prefer meaningful questions and results over a log of every invocation.
+  Failure to capture optional evidence should leave ordinary commands usable.
+  Preserve the persistence needed for safe execution.
+- A voluntary observation needs only text. Recover provenance where possible.
+  Explore observations when judging what to preserve. No individual action,
+  disposition or justification is owed. Preserve selected evidence in Git
+  separately. Keep standing instructions and current contracts in maintained
+  project homes. Advise owners against autonomous external memory for those
+  purposes and leave harness configuration to them.
+- Omit cross-session sharing initially. Keep deliberate historical inquiry
+  separate from automatic delivery. See
+  `issue@knowledge-architect@sharing-tentative-observations`.
+
 ## How the work is done
 
 Open each session with “Continue project foundations at [slice]. Recover the branch,
