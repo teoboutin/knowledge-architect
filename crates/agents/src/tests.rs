@@ -9,8 +9,17 @@ fn request() -> WorkerRequest {
         contract: "list matches".into(),
         revision: "tree".into(),
         scope: "docs".into(),
-        directory: PathBuf::from(env!("CARGO_MANIFEST_DIR")),
+        environment: environment(PathBuf::from(env!("CARGO_MANIFEST_DIR"))),
         timeout: Duration::from_secs(2),
+    }
+}
+
+fn environment(root: PathBuf) -> WorkerEnvironment {
+    WorkerEnvironment {
+        scratch: root.join("scratch"),
+        checkout: root.join("checkout"),
+        target: root.join("checkout/target"),
+        jobs: 3,
     }
 }
 
@@ -74,6 +83,7 @@ fn exit_is_not_delivery() {
 #[test]
 fn missing_content_is_incomplete() {
     for wire in [
+        r#"{"unfinished":"cargo test still running in the checkout"}"#,
         r#"{"partial":"read one file"}"#,
         r#"{"refusal":"scope"}"#,
         r#"{"question":{"question":"which?","alternatives":["one"],"evidence":"conflict"}}"#,
@@ -95,6 +105,64 @@ fn missing_content_is_incomplete() {
     .response()
     .is_none());
     assert!(serde_json::from_str::<WorkerResponse>(r#"{"report":"x","partial":"y"}"#).is_err());
+    assert!(replay(vec![
+        Event::Started("a".into()),
+        Event::Reply(WorkerResponse::Unfinished("\n".into())),
+        Event::Exited(Some(0))
+    ])
+    .response()
+    .is_none());
+}
+
+/// The prompt names the unfinished reply ahead of partial ones, the
+/// obligation to finish and every leased path after the shared text.
+/// Mutation caught by dropping the target from the brief.
+#[test]
+fn brief_carries_the_environment() {
+    let req = request();
+    let prompt = req.prompt();
+    let unfinished = prompt.find(r#"{"unfinished":"#).unwrap();
+    assert!(unfinished < prompt.find(r#"{"partial":"#).unwrap());
+    assert!(prompt.contains("Finish or stop every command you started"));
+    let shared = prompt.find("Input revision").unwrap();
+    for path in [
+        &req.environment.scratch,
+        &req.environment.checkout,
+        &req.environment.target,
+    ] {
+        assert!(prompt[shared..].contains(&*path.to_string_lossy()));
+        assert!(!prompt[..shared].contains(&*path.to_string_lossy()));
+    }
+    assert!(prompt.ends_with("Build jobs: 3"));
+}
+
+/// Relative paths or no build jobs cannot launch.
+/// Mutation caught by accepting a relative target.
+#[test]
+fn environment_is_validated() {
+    for change in [
+        |e: &mut WorkerEnvironment| e.scratch = "scratch".into(),
+        |e: &mut WorkerEnvironment| e.checkout = "checkout".into(),
+        |e: &mut WorkerEnvironment| e.target = "target".into(),
+        |e: &mut WorkerEnvironment| e.jobs = 0,
+    ] {
+        let mut req = request();
+        change(&mut req.environment);
+        assert!(req.validate().is_err());
+    }
+    let env = request().environment;
+    assert_eq!(env.writable(), [env.checkout.as_path()]);
+    let outside = WorkerEnvironment {
+        target: "/elsewhere/target".into(),
+        ..env.clone()
+    };
+    assert_eq!(
+        outside.writable(),
+        [
+            env.checkout.as_path(),
+            std::path::Path::new("/elsewhere/target")
+        ]
+    );
 }
 
 /// A cancelled or incomplete request dispatches nothing. Observations from
@@ -125,3 +193,6 @@ fn dispatch_and_correlation() {
         .is_err());
     assert_eq!(calls, 1);
 }
+
+#[cfg(unix)]
+mod supervision;

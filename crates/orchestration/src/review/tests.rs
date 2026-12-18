@@ -101,7 +101,10 @@ fn answer(store: &Store, work: &Work) -> Work {
 
 #[derive(Default)]
 struct Workers {
+    /// Role, attempt and required files in delivery order.
     calls: Vec<(String, String, String)>,
+    /// Optional sources of each call, in the same order.
+    optional: Vec<String>,
     first_partial: bool,
     malformed: bool,
     gap: bool,
@@ -120,14 +123,26 @@ impl Backend for Workers {
         _: &AtomicBool,
         emit: &mut dyn FnMut(Event) -> Result<(), String>,
     ) -> Result<(), String> {
-        let mut files = vec![];
+        let optional_names = req
+            .scope
+            .split_once("Optional sources")
+            .map(|(_, list)| list)
+            .unwrap_or_default();
+        let (mut files, mut optional) = (vec![], vec![]);
         for i in 1.. {
-            let path = req.directory.join(format!("material-{i}.md"));
+            let name = format!("material-{i}.md");
+            let path = req.environment.scratch.join(&name);
             if !path.exists() {
                 break;
             }
-            files.push(std::fs::read_to_string(path).unwrap());
+            let text = std::fs::read_to_string(path).unwrap();
+            if optional_names.contains(&format!("- {name}:")) {
+                optional.push(text);
+            } else {
+                files.push(text);
+            }
         }
+        self.optional.push(optional.join("\n"));
         let scope = &files[0];
         let key = scope
             .lines()
@@ -286,7 +301,7 @@ fn isolated_rounds() {
     assert!(peers
         .iter()
         .any(|(name, _, _)| name == "design-conformance"));
-    for (name, _, data) in peers {
+    for ((name, _, data), optional) in peers.iter().zip(&workers.optional[1..]) {
         assert!(
             !data.contains("peer-marker") && !data.contains("transcript-marker"),
             "{name}"
@@ -297,6 +312,19 @@ fn isolated_rounds() {
         );
         assert_eq!(data.contains("message-marker"), name != "cold-implementer");
         assert_eq!(data.contains("patch-marker"), name != "cold-implementer");
+        // Change readers may consult grounding and sessions on demand.
+        // The cold reader receives nothing beyond plan and standards.
+        assert!(!optional.contains("peer-marker"), "{name}");
+        assert_eq!(
+            optional.contains("transcript-marker"),
+            name != "cold-implementer",
+            "{name}"
+        );
+        assert_eq!(
+            optional.contains("grounding-marker"),
+            !matches!(name.as_str(), "cold-implementer" | "design-conformance"),
+            "{name}"
+        );
     }
     let closing = advance(
         root,
@@ -312,12 +340,15 @@ fn isolated_rounds() {
         .calls
         .iter()
         .any(|(name, _, _)| name == "agent-text"));
-    for (role, _, data) in &workers.calls {
+    for ((role, _, data), optional) in workers.calls.iter().zip(&workers.optional) {
         for (_, text) in local_pair() {
             assert_eq!(data.contains(&text), role == "agent-text", "{role}");
+            assert!(!optional.contains(&text), "{role}");
         }
     }
     assert!(data.contains("transcript-marker") && data.contains("peer-marker cold-implementer"));
+    let optional = workers.optional.last().unwrap();
+    assert!(optional.contains("grounding-marker") && !data.contains("grounding-marker"));
     let done = advance(
         root,
         &store,
@@ -735,4 +766,147 @@ fn changed_before_retry() {
     );
     assert!(result.is_err());
     assert_eq!(workers.calls.len(), 1);
+}
+
+/// Selection follows the delivery table row by row with distinct markers:
+/// what each role must read, what it may consult and what it never
+/// receives. Catches leaking a scratch-only source as durable, sessions or
+/// the local pair to the wrong role, or an optional source made required.
+#[test]
+fn evidence_table() {
+    use crate::MaterialUse::{Optional, Required};
+    let (dir, _, _) = repository();
+    let mut scope = review(dir.path(), true);
+    let Subject::Review {
+        specifications,
+        local_instructions,
+        ..
+    } = &mut scope.subject
+    else {
+        unreachable!()
+    };
+    specifications.push(("grammar".into(), "standard-marker".into()));
+    *local_instructions = local_pair()
+        .into_iter()
+        .map(|(label, text)| (label, Artifact::of(text.as_bytes())))
+        .collect();
+    let transient = transcript()
+        .into_iter()
+        .chain(local_pair())
+        .collect::<Vec<_>>();
+    let reports = BTreeMap::from([("cold".to_string(), "peer-marker".to_string())]);
+    let step = |id: &str, access, requires: &[&str]| Step {
+        id: id.into(),
+        brief: String::new(),
+        access: Some(access),
+        subjects: vec![id.into()],
+        requires: requires.iter().map(|s| s.to_string()).collect(),
+    };
+    // Role, access, prerequisites, then markers in required reads, in
+    // optional sources and in neither.
+    type Row<'a> = (&'a str, Access, &'a [&'a str], &'a [&'a str], &'a [&'a str]);
+    let rows: [Row; 6] = [
+        ("cold", Access::Cold, &[], &[], &[]),
+        (
+            "spec",
+            Access::Specification,
+            &[],
+            &["standard-marker"],
+            &[],
+        ),
+        (
+            "consistency",
+            Access::Change,
+            &[],
+            &["message-marker", "patch-marker"],
+            &["standard-marker", "grounding-marker", "transcript-marker"],
+        ),
+        (
+            "agent-text",
+            Access::Change,
+            &[],
+            &[
+                "message-marker",
+                "patch-marker",
+                "private-old",
+                "private-new",
+            ],
+            &["standard-marker", "grounding-marker", "transcript-marker"],
+        ),
+        (
+            "design-conformance",
+            Access::Grounding,
+            &[],
+            &[
+                "message-marker",
+                "patch-marker",
+                "standard-marker",
+                "grounding-marker",
+            ],
+            &["transcript-marker"],
+        ),
+        (
+            "transcript-last",
+            Access::Transcript,
+            &["cold"],
+            &[
+                "message-marker",
+                "patch-marker",
+                "transcript-marker",
+                "peer-marker",
+                "history-marker",
+            ],
+            &["standard-marker", "grounding-marker"],
+        ),
+    ];
+    let all = [
+        "message-marker",
+        "patch-marker",
+        "standard-marker",
+        "grounding-marker",
+        "transcript-marker",
+        "private-old",
+        "private-new",
+        "peer-marker",
+        "history-marker",
+    ];
+    for (id, access, requires, required, optional) in rows {
+        let history = (access == Access::Transcript).then(|| "history-marker".to_string());
+        let step = step(id, access, requires);
+        let (materials, extra) =
+            drive::select_evidence(&scope, &step, "key", &reports, history, &transient).unwrap();
+        assert_eq!(materials[0].0, "scope", "{id}");
+        let find = |marker: &str| {
+            let durable = materials.iter().any(|(_, text)| text.contains(marker));
+            let more = extra.iter().filter(|m| m.content.contains(marker));
+            let handling = more.clone().map(|m| m.handling).collect::<Vec<_>>();
+            for m in more {
+                // Sessions and local instructions never enter Work.
+                let private = marker.starts_with("private") || marker == "transcript-marker";
+                assert_eq!(m.scratch_only, private, "{id} {marker}");
+            }
+            (durable, handling)
+        };
+        for marker in all {
+            let (durable, handling) = find(marker);
+            let delivered = if required.contains(&marker) {
+                durable != (handling == [Required])
+            } else if optional.contains(&marker) {
+                !durable && handling == [Optional]
+            } else {
+                !durable && handling.is_empty()
+            };
+            assert!(delivered, "{id} {marker} {durable} {handling:?}");
+        }
+    }
+    let step = step("cold", Access::Transcript, &["missing"]);
+    assert!(drive::select_evidence(
+        &scope,
+        &step,
+        "key",
+        &reports,
+        Some(String::new()),
+        &transient
+    )
+    .is_err());
 }

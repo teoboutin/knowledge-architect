@@ -316,3 +316,29 @@ fn upgrade_checkout() {
     assert!(setup.contains("A linked migration leaves CLAUDE.local.md in place"));
     assert!(setup.contains("preview setup --migrate again at the principal root"));
 }
+
+/// Each reader of a worker's lifetime gets its own step: main review and
+/// grounding reconcile before release, setup names what the host must
+/// contain, and the session discard rule rests on release alone.
+/// Mutation drops the termination step from the review instructions.
+#[test]
+fn worker_lifetime_reaches_each_reader() {
+    let review = main_guidance(Activity::Review);
+    assert!(review.contains("establish that it has stopped, then run worktree release TAKE"));
+    assert!(review.contains("Never replay a paid launch"));
+    assert!(!review.contains("The current workers read only"));
+    let ground = request(Role::Main)
+        .assemble(&Project::default())
+        .unwrap()
+        .document
+        .units
+        .join("\n");
+    assert!(ground.contains("establish that its activity stopped, then release the take"));
+    let setup = main_guidance(Activity::Setup);
+    assert!(setup.contains("Harness flags give no containment"));
+    assert!(setup.contains("A detached process can outlive it"));
+    assert!(setup.contains("move valuable slot work to a branch"));
+    let session = main_guidance(Activity::Session);
+    assert!(session.contains("Only verified pool ownership and release authorise"));
+    assert!(session.contains("Age or location alone establishes neither"));
+}

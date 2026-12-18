@@ -9,6 +9,10 @@ use std::time::{Duration, Instant};
 
 const MAX_CAPTURE: u64 = 16 * 1024 * 1024;
 
+/// Polls allowing descendants that are already exiting to be reaped.
+#[cfg(unix)]
+const GRACE_POLLS: u32 = 50;
+
 fn launch(command: &mut Command, prompt: &str) -> io::Result<(Child, File, File)> {
     let mut input = tempfile::tempfile()?;
     input.write_all(prompt.as_bytes())?;
@@ -40,6 +44,29 @@ fn stop(child: &mut Child) -> io::Result<ExitStatus> {
     child.wait()
 }
 
+/// Whether the worker's process group still has members once its leader
+/// has been reaped. A member that left the group goes undetected.
+#[cfg(unix)]
+fn surviving(pid: u32) -> Option<String> {
+    use rustix::io::Errno;
+    use rustix::process::{test_kill_process_group, Pid};
+    let group = Pid::from_raw(i32::try_from(pid).ok()?)?;
+    for _ in 0..GRACE_POLLS {
+        if test_kill_process_group(group) == Err(Errno::SRCH) {
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    Some(format!(
+        "process group {pid} still has members after the worker ended"
+    ))
+}
+
+#[cfg(not(unix))]
+fn surviving(_: u32) -> Option<String> {
+    None
+}
+
 fn capture(mut output: File) -> io::Result<Vec<u8>> {
     output.rewind()?;
     let mut bytes = Vec::new();
@@ -54,6 +81,8 @@ fn capture(mut output: File) -> io::Result<Vec<u8>> {
 /// `launch_detail` is recorded alongside the process id and must be safe
 /// to persist. The adapter decodes bounded stdout after the child exits.
 /// A cancelled process may still yield evidence of a partial result.
+/// On Unix a process group outliving its leader ends the observations
+/// with [`Event::Surviving`], even after a clean exit and a reply.
 ///
 /// # Errors
 ///
@@ -73,11 +102,15 @@ pub fn execute(
         Ok(pair) => pair,
         Err(e) => return emit(Event::NotStarted(e.to_string())),
     };
-    let launch = format!("pid={} {launch_detail}", child.id());
+    let pid = child.id();
+    let launch = format!("pid={pid} {launch_detail}");
     if let Err(e) = emit(Event::Started(launch.clone())) {
         let e = format!("{e}, reconcile {launch}");
         return match stop(&mut child) {
-            Ok(_) => Err(e),
+            Ok(_) => match surviving(pid) {
+                Some(survivors) => Err(format!("{e}, {survivors}")),
+                None => Err(e),
+            },
             Err(stop) => Err(format!("{e}, worker termination uncertain: {stop}")),
         };
     }
@@ -126,7 +159,11 @@ pub fn execute(
             emit(Event::Failure(format!("{e}, {hint}")))?;
         }
     }
-    emit(Event::Exited(status.code()))
+    emit(Event::Exited(status.code()))?;
+    match surviving(pid) {
+        Some(survivors) => emit(Event::Surviving(survivors)),
+        None => Ok(()),
+    }
 }
 
 /// Check a local client's sign-in status without retaining account details.

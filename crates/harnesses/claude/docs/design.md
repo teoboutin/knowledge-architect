@@ -12,10 +12,24 @@ A local execution probe gives no assurance for other deployments or terms.
 
 A fresh conversation alone can inherit instructions from an ancestor
 directory. Disable memory through the documented [environment variable](https://code.claude.com/docs/en/env-vars),
-omit ordinary settings sources and skills, restrict MCP configuration and
-supply an explicit system prompt. Use the CLI's read tools and deny
-interactive prompts. An assignment can still direct a worker to read
-files in scope. This assumes a trusted installation and host policy.
+omit ordinary settings sources, disable slash commands and skills,
+restrict MCP configuration and supply an explicit system prompt. The
+same settings cover instruction files and skills in added directories.
+
+Start in scratch under `design@agents@worker-request` and add the
+checkout, and a target outside it, with `--add-dir`. Offer and allow
+`Read,Glob,Grep,Bash,Edit,Write` under `--permission-mode dontAsk`, which
+denies any other request instead of asking. File edits stay within the
+working directories. Shell commands receive the assigned Cargo target
+and job count. The shell is not confined, so the consumer provides host
+isolation. A restriction that blocks ordinary investigation is reported
+through the launch diagnostic or a worker gap and reopens this decision,
+never a silent switch to fewer tools or wider permissions.
+
+The flag names are those of Claude Code 2.1.347's help. The opt-in live
+test reads a checkout file and writes a copy there while instruction
+markers sit in scratch, the checkout and their parent. This assumes a
+trusted installation and host policy.
 
 Put shared responsibilities before revision and scope. Report cache reads
 and writes only when observed. Keep the provider session available for
@@ -24,6 +38,7 @@ recovery. Reusing the main conversation would compromise independence.
 **Relies on:**
 
 - `design@harnesses@adapter-boundary`
+- `design@agents@worker-request`
 
 ### Preserve uncertain execution `##process-evidence`
 

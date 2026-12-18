@@ -5,7 +5,7 @@
 ### Start a separate turn for every assignment `##independent-exec`
 
 Run [Codex in non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
-with a prompt on stdin, the read-only sandbox and JSON events. Leave
+with a prompt on stdin, the `workspace-write` sandbox and JSON events. Leave
 credentials with the installed client per `design@harnesses@adapter-boundary`.
 Disable user configuration and automatic project instructions to avoid
 inheriting the operator's assignment. The scratch directory may be outside
@@ -17,6 +17,22 @@ A local probe with Codex CLI 0.177.4 read a random marker and returned
 the expected object. The fixture's project instruction marker was absent
 from the stored thread. Progress appeared as a separate assistant message.
 Accept only the final answer in one completed turn on one identified thread.
+
+Start in scratch under `design@agents@worker-request` and add the checkout,
+and a target outside it, with `--add-dir`. The sandbox then lets shell
+commands and edits write scratch, the checkout and its target. Shell
+commands inherit the assigned Cargo target and job count. The sandbox
+disables network access, so a build needs its dependencies available
+offline. It keeps `.git` paths read-only and leaves a linked checkout's
+private Git directory outside the writable set, so staging and commits
+in the checkout can fail. Use a repository in scratch for those
+experiments. Never add the whole Git directory to the writable set. A
+restriction that blocks ordinary investigation is reported through the
+launch diagnostic or a worker gap and reopens this decision, never a
+silent switch to a weaker sandbox. The flag names are those of
+codex-cli 0.179.0's help. The opt-in live test reads a checkout file and
+writes a copy there while instruction markers sit in scratch and the
+checkout.
 A broken stream can still identify a session worth investigating. Keep
 cache observations optional. Use the supervisor in
 `design@agents@cli-supervision` for stopping and exit evidence and apply
@@ -25,5 +41,6 @@ cache observations optional. Use the supervisor in
 **Relies on:**
 
 - `design@harnesses@adapter-boundary`
+- `design@agents@worker-request`
 - `design@agents@cli-supervision`
 - `design@agents@worker-response`

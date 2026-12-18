@@ -1,4 +1,4 @@
-//! Local read-only worker adapter for the unmodified Codex CLI.
+//! Local investigative worker adapter for the unmodified Codex CLI.
 //! The caller owns scratch, session evidence and any recovery decisions.
 #![warn(unreachable_pub)]
 
@@ -37,16 +37,20 @@ type Sink<'a> = dyn FnMut(Event) -> Result<(), String> + 'a;
 
 fn command(backend: &Codex, request: &WorkerRequest) -> Command {
     let mut command = Command::new(&backend.executable);
-    command.current_dir(&request.directory).args([
+    request.environment.apply(&mut command);
+    command.args([
         "exec",
         "--json",
         "--ignore-user-config",
         "--sandbox",
-        "read-only",
+        "workspace-write",
         "--skip-git-repo-check",
         "-c",
         "project_doc_max_bytes=0",
     ]);
+    for dir in request.environment.writable() {
+        command.arg("--add-dir").arg(dir);
+    }
     if let Some(model) = &backend.model {
         command.arg(format!("--model={model}"));
     }

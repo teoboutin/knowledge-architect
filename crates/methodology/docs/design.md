@@ -98,9 +98,25 @@ The latter checks what became of findings and owner decisions per
 `design@methodology@transcript-review-last-before-merge`.
 A closing reviewer cannot substitute for a missing initial pass.
 
+Reviewers choose their own counterexamples, history lookups and focused
+experiments in their disposable slot, under the isolation the project
+arranges per `design@methodology@routine-tool-permissions`. The implementer still runs routine
+verification before review. When each lookup went through main, a
+code-claims reviewer exhausted its attempts asking for evidence, and
+a consistency reviewer given only the combined patch left per-commit
+attribution unverified. A passing test today cannot show that an
+earlier run happened, so a claim about that run needs that run's
+evidence. A probe the host prevents stays a reported gap for main to
+supply. A workspace-wide expensive run or further paid dispatch needs
+an assignment that warrants its cost. Cold and specification-first
+readers are told to avoid discussion, search reports and history that
+reconstructs the solution. Their shell can reach these, so that boundary
+relies on the reader's conduct.
+
 **Relies on:**
 
 - `design@methodology@transcript-review-last-before-merge`
+- `design@methodology@routine-tool-permissions`
 
 ### Test an instruction by the act it changes `##instruction-admission`
 
@@ -191,6 +207,34 @@ a person to stay through every edit and test defeats the reduction in
 supervision sought by `goal@agents-work-without-drift`. Leave tool permissions
 and isolation to the project and harness. Permission to run a command
 settles none of the decisions reserved by `goal@the-owner-decides`.
+
+### Reconcile a worker before release and name host limits at adoption `##worker-lifetime-delivery`
+
+A report can arrive while a command it started still runs, and an
+earlier session removed worktrees still in use after a dispatcher
+returned. Release lets the next take discard the slot under
+`design@worktree-pool@release-relinquishes-the-slot`, so main review
+and grounding guidance carry the reconciliation. An unfinished reply,
+timeout, cancellation, missing terminal evidence or surviving process
+keeps the lease. Main inspects the attempt, establishes that activity
+stopped, releases the take and starts a fresh operation, since
+`design@orchestration@worker-invocation` keeps the failed launch. Replaying a
+paid launch to recover a report is never the route. The common worker
+brief carries the worker's own duty to finish or report what still runs.
+
+Setup names host isolation and supervision as checks the adopter makes
+directly. Setup cannot establish how long later commands run, and a
+host can run detached processes outside the worker's process group.
+General containment would need platform-specific supervision outside
+project investigation, and `design@methodology@routine-tool-permissions`
+leaves isolation to the project and harness. Setup also explains that each launch is paid and
+that workers run shell commands with writes to their scratch and slot.
+
+**Relies on:**
+
+- `design@methodology@routine-tool-permissions`
+- `design@orchestration@worker-invocation`
+- `design@worktree-pool@release-relinquishes-the-slot`
 
 ### Independently verify claims the work acts on `##at-least-one-independent-verification`
 

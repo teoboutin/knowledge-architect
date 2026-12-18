@@ -347,7 +347,8 @@ fn resume_with_repair() {
             emit: &mut dyn FnMut(Fact) -> Result<(), String>,
         ) -> Result<(), String> {
             let material = |i| {
-                std::fs::read_to_string(req.directory.join(format!("material-{i}.md"))).unwrap()
+                std::fs::read_to_string(req.environment.scratch.join(format!("material-{i}.md")))
+                    .unwrap()
             };
             assert_eq!(material(1), "source text");
             self.calls += 1;
