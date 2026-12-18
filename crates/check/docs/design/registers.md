@@ -39,13 +39,13 @@ yet needed. The tripwire axis of the project audit brings every entry to the lin
 audit guidance, and the standing-state reviewer reads each entry written
 after it, per review guidance.
 
-### A `rejected` entry that no design entry and no principle cites is a finding `##orphan-rejected-entry`
+### A `rejected` entry that no design entry, no principle and no assumption cites is a finding `##orphan-rejected-entry`
 
 The last phase reports, at its definition site, every `rejected` entry that no entry of a `design`
-register and no principle cites inside its own section, in any anchor. A citation from any other text, a goal, an
+register, no principle and no assumption cites inside its own section, in any anchor. A citation from any other text, a goal, an
 issue, a tripwire, another `rejected` entry, or a design home outside its entries, does not count.
-The finding names the repair: cite it from the design head or the principle whose argument covers
-it, or from a head
+The finding names the repair: cite it from the design head, the principle or the assumption whose
+argument covers it, or from a head
 of absence that records the decision not to build it; or, where no head's argument covers it any
 longer, delete it, which recording guidance asks of
 an entry no head cites: the history keeps it. It is raised over a tree in
@@ -58,7 +58,10 @@ covers, per recording guidance, and this check is what makes every
 from a goal counting too: the owner ranked writing a head of absence for a design not built above
 an entry that a goal alone makes reachable, which no goal ranks; a principle's counts too, since a principle stands on its argument like a head and the
 designs it did not keep are `rejected` entries it cites, per recording guidance; a citation counts by
-the reference rule of recording guidance.
+the reference rule of recording guidance. An assumption's citation counts for the same reason,
+since an assumption argues why it is believed and may cite the premise it set aside, per
+`design@model@assumption-register`. Entries of several kinds may support one `rejected` entry,
+which stays in the shared register, so removing one supporter leaves it reachable from the others.
 
 The design this decision did not keep: `rejected@check@entry-reachable-by-citing-a-goal`.
 
@@ -77,7 +80,7 @@ register has outgrown it. In the directory shape, `README.md` is the head: an in
 bullet list of markdown links, one per subdocument, each target written relative to the README.
 The entries and their slug anchors live in the subdocuments.
 
-**Both shapes serve every heading register**, so `design`, `goal`, `principle`, `tripwire` and `rejected` accept
+**Both shapes serve every heading register**, so `design`, `goal`, `principle`, `assumption`, `tripwire` and `rejected` accept
 the same two, and so does any heading register a project declares.
 
 Five assertions carry the shape, split over three places. phase 2 asserts exactly one
@@ -162,30 +165,41 @@ rather than tidy.
 
 ### A labelled list a session acts on is judged by the checker on the model's one parse, and a list or a label no check reads is a finding `##labelled-lists-checked`
 
-The lists the rule admits today are a principle's `**Constrains:**` list and the `**Relies on:**`
-list of a design head or a principle. The parse is the model's, `table::labelled_lists` in
-`path@model@src/records.rs`, and the checks are
+The lists the rule admits today are the `**Applies to:**` list of a principle or an assumption and
+the `**Relies on:**` list of a design head, a principle or an assumption. The parse is the model's,
+`table::labelled_lists` in `path@model@src/records.rs`, and so is the reading of each list's
+valid combinations, per `design@model@foundations-read-typed`. The checks are
 `path@check@src/check/lists.rs`, apart from `references` and `registers`, each a subject of its own.
-The grammar both read is the doc comment of `labelled_lists`, which states it whole: where a label
-stands, what a bullet is, which lines continue an item and which end the list.
+The grammar all of them read is the doc comment of `labelled_lists`, which states it whole: where a
+label stands, what a bullet is, which lines continue an item and which end the list. The checker
+renders the model's problems and owns their wording.
 
-- **Every principle carries one `**Constrains:**` list**, per `design@model@design-principles`: a
-  principle without one, a second list, a list with no item, and an item that is not one Component's
-  name or `*` in backticks are each a finding. A list on an entry of any other register is a
-  finding too, since the record search reads the list of a principle alone, so a list elsewhere
+- **Every principle and every assumption carries one `**Applies to:**` list**, per
+  `design@model@design-principles` and `design@model@assumption-register`: an entry without one, a
+  second list, a list with no item, an item that is not one Component's name or `*` in backticks,
+  and `*` beside another item are each a finding. A list on an entry of any other register is a
+  finding too, since the record search reads the list of these two kinds alone, so a list elsewhere
   names Components no reader acts on.
+- **The retired label `**Constrains:**` is a finding wherever it stands**, a near spelling of it
+  included, its repair the replacement by `**Applies to:**` in a principle or an assumption and the
+  deletion elsewhere. A working tree that still spells it would otherwise seem to declare a scope
+  that no reader reads, and an accepted old spelling would let a migration pass while the selection
+  ignored the list. The rival, reading both labels as one, puts two spellings on one meaning, against
+  `design@model@anchored-root-register-reference-is-malformed`'s reason for references. One finding
+  stands for the line, even where the model's reading of the entry reports it too.
 - **A `**Relies on:**` list**, per `design@model@relies-on-list`, is a finding on an entry that is
-  neither a design head nor a principle, where an item is not one reference to a design head or a
-  principle, where the body does not cite an item, where an item names the entry itself or is
-  named twice, where the list holds no item, and where it is not the entry's last block. A principle's
-  list may hold heads, since a principle can state a rule and rely on a built fact, as
+  not a design head, a principle or an assumption, where an item is not one reference to one of
+  those kinds, where the body does not cite an item, where an item names the entry itself or is
+  named twice, where the list holds no item, and where it is not the entry's last block. An item that
+  does not resolve is the reference check's finding on its span. A principle's list may hold heads,
+  since a principle can state a rule and rely on a built fact, as
   `principle@no-history-beyond-the-branch` argues from `design@check@check-reads-no-range-of-history`.
 - **A label no check of an entry reads is a finding, for both labels**: a list outside every entry,
   and a line a reader takes for a label that the parse reads as none, such as `**Relies on**:` or a
   label in a block quote, each of which would hold a list a reader sees and no check judges.
 
 It serves `goal@documentation-stays-consistent`: a list a session reads to act, the reversal check
-on a `**Relies on:**` list or the record search on a `**Constrains:**` list, says what the checker
+on a `**Relies on:**` list or the record search on an `**Applies to:**` list, says what the checker
 has judged it to say. One parse for every reader gives each the same items, where a second parse,
 in the selection or a reviewer's reading, would let two readers see two lists. The nearest rival, the
 lists judged by the reviews alone, leaves a list naming no Component, or an item its body does not
@@ -194,4 +208,5 @@ argue, to pass every run while the search or the reversal check acts on it.
 **Relies on:**
 
 - `design@model@design-principles`
+- `design@model@assumption-register`
 - `design@model@relies-on-list`

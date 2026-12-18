@@ -9,17 +9,18 @@
 `design@model@declarable-directory-register`, for an `opt-in` register the `components` that
 carry it, per `design@model@a-component-carries-what-a-project-attaches`, and its search rule,
 `search-whole-for`, below; `[locations.<name>]` declares a directory and the registers it carries.
-Twelve registers are compiled in — `design`, `tripwire`, `rejected`, `issue`, carried by every
+Thirteen registers are compiled in — `design`, `tripwire`, `rejected`, `issue`, carried by every
 component; `goal`, carried by the project's root alone, per
 `design@model@goal-register-carried-by-the-root-alone`; `principle`, carried by the root alone too,
-per `design@model@design-principles`; `spec` and `milestone`, carried by the
+per `design@model@design-principles`; `assumption`, the root's alone as well, per
+`design@model@assumption-register`; `spec` and `milestone`, carried by the
 anchor `plans`, `spec` also by each milestone anchor, per `design@model@plan-register`; and the four
 item registers, carried by the plan anchors, per `design@model@item-registers-built-in`. A
-declaration for one of the first six accepts `kinds` on `issue` and nothing else, because the
-storage of the first four is what the word component means, and the goals home's and the
-principles home's are what the root holds for the whole project. A table for a plan register or an
+declaration for one of the first seven accepts `kinds` on `issue` and nothing else, because the
+storage of the first four is what the word component means, and the goals, principles and
+assumptions homes are what the root holds for the whole project. A table for a plan register or an
 item register is refused whole, and so is any of their names in a location's `registers` list, as
-are `goal` and `principle` there, and a
+are `goal`, `principle` and `assumption` there, and a
 component register whose home at the root would be the plans directory: the plans layout is the
 tool's, and a declaration that changes it changes nothing a project can rely on. A declared
 register named `path`, `planned`, `register` or a harness kind is refused too: a reference whose
@@ -54,12 +55,13 @@ place.** Its bulk is comments, which is what a declaration owes a reader.
 A goal is what the project is for, so it names no part of the project, and which
 Components exist is a design choice that a goal would otherwise follow, per
 goals guidance. A goals home in a Component other than the root
-is refused in phase 2, with the repair of its case: deleted where it holds no goal; each goal moved
-to the root's home, or turned into a design head, where it holds one. Since the tool fixes the
+is refused in phase 2, with the repair of its case: where it holds no goal, its content inspected and
+any useful part kept before the home is removed; each goal moved to the root's home, or turned into
+a design head, where it holds one. Since the tool fixes the
 register's one carrier, a goal is cited with no anchor, per
 `design@model@root-register-reference-has-no-anchor`.
 
-### Design principles are a register the project's root alone carries, cited with no anchor, each principle naming the Components it constrains `##design-principles`
+### Design principles are a register the project's root alone carries, cited with no anchor, each principle naming the Components it applies to `##design-principles`
 
 The register `principle` is compiled in, carried by the root alone, its home `register@principle`, a
 heading register whose entries are level-three headings, in one file or in a directory behind a
@@ -67,37 +69,68 @@ heading register whose entries are level-three headings, in one file or in a dir
 principle is cited `principle@<id>`, with no anchor, as a goal is, per
 `design@model@root-register-reference-has-no-anchor`, a `principle` span with an anchor being
 malformed; a principles home in another Component is refused in phase 2, its repair naming the
-recording guidance. Each principle carries one `**Constrains:**` bullet list: one or more
-Component names in backticks, or `*` in backticks for every Component, which the model parses and
-the checker judges, per `design@check@labelled-lists-checked`; the record search reads a principle
-whole where the work touches a Component its list names, per `design@query@seeded-selection`. What a
+recording guidance. Each principle carries one `**Applies to:**` bullet list: one or more
+Component names in backticks, or `*` in backticks alone for every Component, which the model reads,
+per `design@model@foundations-read-typed`, and the checker judges, per
+`design@check@labelled-lists-checked`; the record search reads a principle whole where the work
+touches a Component its list names, per `design@query@seeded-selection`. What a
 principle is, and how a decision is judged one, is recording guidance; how it
 binds, goals guidance.
 
-A principle states a rule every future decision on its subject must follow, and such a rule spans
-Components: one rule, that every reference in every prose is judged with no opt-out, was stated
+A principle states the reasoning that guides future decisions on its subject, and such reasoning
+spans Components: one rule, that every reference in every prose is judged with no opt-out, was stated
 piecewise by 13 heads across `check`, `model` and `agent-skills`, counted over the search whose generated lines the commit "[plans] The milestone on split guidelines, splits planned before the work, and plan documents as directories" records, and no
 head stated it as one. A home in each Component, or a mark on heads left in
 their Component's design home, keeps such a rule piecewise, so no reader sees it whole:
 `rejected@model@principle-home-in-every-component` and `rejected@model@principles-marked-in-place`. The root is where design crossing Components lives,
 per session guidance, so a root-only register refines that rather than adding a place; and
 since the tool fixes its one carrier, the reference names no anchor. The list of Components a
-principle constrains replaces the placement by Component that a design home gives a head, since a
+principle applies to replaces the placement by Component that a design home gives a head, since a
 principle bound to the Components of its home would miss the Components it binds elsewhere.
-
 
 **Relies on:**
 
 - `design@model@root-register-reference-has-no-anchor`
 
-### A design head or a principle may end with a `**Relies on:**` list naming the heads and principles it stands on, each also cited in its body `##relies-on-list`
+### Assumptions are a register the project's root alone carries, cited with no anchor, each assumption naming the Components it applies to `##assumption-register`
 
-A design head or a principle may end with a bullet list labelled `**Relies on:**`: each item one
-reference to a design head or a principle the entry stands on, such that if that one were reversed
-the entry would have to be argued again. The list is optional, since some heads stand on none; it is
-the entry's last block; each item is also cited in the body above it, where the reason for the
-reliance lives; and a principle's list may hold heads as well as principles. The model parses the
-list, and the checker judges it, per `design@check@labelled-lists-checked`. Every reference still
+The register `assumption` is compiled in, carried by the root alone, its home
+`register@assumption`, a heading register whose entries are level-three headings, in one file or
+in a directory behind a `README.md`, as `register@principle` is, per
+`design@model@design-principles`. An assumption is cited `assumption@<id>` with no anchor, per
+`design@model@root-register-reference-has-no-anchor`. It carries one `**Applies to:**` list under
+the same reading and checks as a principle's, and may stand on either side of a `**Relies on:**`
+list, per `design@model@relies-on-list`. An assumptions home in another Component is refused in
+phase 2, its repair naming the project's decision-recording. A project's declaration of a register
+named `assumption` is a declaration on a built-in, so it sets nothing.
+
+An assumption records a condition or an ordinary expectation that decisions rely on, and a reader
+meeting contrary evidence checks where it applies and revisits what relies on it. A principle's
+reader instead weighs a departure, and a goal's asks the owner, as the distinctions in
+`milestone@plans@project-foundations` explain. One register for both premises and guidance would hide that
+difference from the reader who acts on contrary evidence, which is the nearest rival. A premise
+that a single design accounts for stays in that design. The register exists for a premise several
+decisions share, often across Components, which is why its home is the root's and its scope is a
+declared list, on the argument `design@model@design-principles` gives for principles.
+
+`init` writes the home empty. Its emptiness records no conclusion about which assumptions a
+project holds: classifying the existing record is later work of that milestone.
+
+**Relies on:**
+
+- `design@model@design-principles`
+- `design@model@root-register-reference-has-no-anchor`
+
+### A design head, a principle or an assumption may end with a `**Relies on:**` list naming the heads, principles and assumptions it stands on, each also cited in its body `##relies-on-list`
+
+A design head, a principle or an assumption may end with a bullet list labelled `**Relies on:**`:
+each item one reference to a design head, a principle or an assumption the entry stands on, such
+that if that one were reversed or failed the entry would have to be argued again. The list is
+optional, since some heads stand on none; it is the entry's last block; each item is also cited in
+the body above it, where the reason for the reliance lives; and each of the three kinds may name any
+of the three. The model reads the list, per `design@model@foundations-read-typed`, and the checker
+judges it, per `design@check@labelled-lists-checked`. An entry with no list records no claim either
+way, so its absence is no declaration that the entry stands on nothing. Every reference still
 claims a revisit, per recording guidance: the list marks which of the
 body's citations are premises of the standing argument, which the reversal check reads first.
 
@@ -109,7 +142,9 @@ list marks the premises without changing the argument, and the body citation kee
 the argument: a list with no citation in the body would state a reliance nobody argued. A list of
 principles alone, on the premise that a principle stands on no built shape, lost: stating no built
 shape is not standing on none, as `principle@no-history-beyond-the-branch` argues from
-`design@check@check-reads-no-range-of-history`.
+`design@check@check-reads-no-range-of-history`. An assumption is admitted on both sides because a
+failed premise is answered by revisiting what relies on it, which the list marks, and a premise can
+itself rest on a built fact or another premise.
 The list is a syntax of its own, unlike the `void` marker, which the checker does not read: no entry
 carried it when the register was built. Every entry that opts in carries
 the list, and the reversal check of recording guidance
@@ -118,6 +153,44 @@ its argument stands on that decision, which its list marks, per
 recording guidance; a reliance the body argues and the
 list leaves out gains its item there. The record search's selection does not read it, per `design@query@seeded-selection`, since
 the lists are partial.
+
+### The model reads goals, principles and assumptions as typed entries, each scope and reliance a valid reading or every problem with its site `##foundations-read-typed`
+
+`FoundationKind` in `path@model@src/foundations.rs` names the three root registers and derives from
+each its register name, directory, heading level and whether its entries declare applicability. One
+inventory of the active kinds drives both registration and the spelling of a reference before a
+manifest is read, so the two cannot disagree. `FoundationKind::entries` keeps the generic record of
+each entry, its identity, text and site, and adds a scope reading. A goal applies everywhere. A
+principle's or an assumption's reading, `table::Applicability::read`, is either every Component,
+from `*` alone, or a nonempty set of known Component names, a name repeated counting once. Otherwise
+it is every problem found in the entry's section, each with its line: a missing list, an empty or
+second one, `*` beside another item or repeated, an item naming no Component, a near spelling of the
+label, and the retired label `**Constrains:**` or a near spelling of it. A retired label beside a
+valid `**Applies to:**` list still makes the reading fail, since a second possible declaration makes
+the intent uncertain. No failure yields an empty set.
+
+`table::reliance` in `path@model@src/reliance.rs` reads a `**Relies on:**` list on a design head, a
+principle or an assumption into three states: no recognizable label, a valid nonempty list of
+distinct resolved targets in source order, or every problem with its site. A target keeps its kind,
+anchor and id, so two entries sharing a slug in different registers or Components stay apart. A
+malformed list stays diagnosable even where an item cannot resolve, and a list on another kind is a
+problem at its label. The scope and reliance readings fail independently on one entry.
+
+The scope rules in `design@model@design-principles` and the target rules in
+`design@model@relies-on-list` require entry context. Syntax stays in the labelled-list parser, `table::labelled_lists`, and knowledge of valid
+combinations in these two modules. Wording, exit policy and what a selection does with an uncertain
+reading are the callers'. The rival, each caller reading the parsed items itself, is what the record
+search did before: it took the backticked items of a principle's list, so a misspelled Component
+name silently left the principle out of an otherwise successful worklist, as
+`milestone@plans@project-foundations` reports. One reading gives the checker and the search the same answer.
+On this checkout the typed readings reproduced every scope, Component set, reliance list and target
+spelling of the former readings, with no model problem, per the census in the message of the commit
+"[model] Read foundational scopes and reliance as typed declarations".
+
+**Relies on:**
+
+- `design@model@design-principles`
+- `design@model@relies-on-list`
 
 ### An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `##home-at-the-carrier-path`
 

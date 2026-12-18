@@ -354,7 +354,10 @@ klarch init my-project --rust       # also the maintenance crate, its workspace 
   In a nested project also protect these paths at the repository root.
   Keep .knowledge-architect/methodology.toml visible to Git.
 - **The documents start without entries.** Supply the project's goals with
-  the owner. Check that the enabled harnesses discover the root instructions.
+  the owner. The root assumptions home, docs/assumptions.md, starts empty.
+  Record an assumption there when a decision comes to rely on one. Where a
+  docs/assumptions/ directory already exists, it stays the home and gains its
+  README.md where missing. Check that the enabled harnesses discover the root instructions.
   If Claude loads a separate CLAUDE.md, import AGENTS.md from it. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the
   configured project instruction budget.
@@ -698,15 +701,18 @@ The work list of a record search, for independent searchers, over the
 **selection** of the record that the search's seeds give:
 
 - the seeds, every entry that cites a seed and every entry a seed cites, one hop in both
-  directions, but a goal or a principle, which a hop never selects; a goal or a principle seed is
-  selected alone;
+  directions, but a goal, a principle or an assumption, which neither a hop nor a
+  `**Relies on:**` list selects. A goal, a principle or an assumption seed is selected alone;
 - the `rejected` entries a head of those cites, and the issues and tripwires that cite one, of any
   search unit;
 - each pull-in, alone: nothing it cites or that cites it, and nothing attached through it;
 - every entry of a declared register whose `search-whole-for` names a Component the work touches,
   each alone, as a pull-in is;
-- every goal, and every principle whose `**Constrains:**` list names `*` or a Component the work
-  touches, or that is a seed or a pull-in.
+- every goal, and every principle and assumption whose `**Applies to:**` list names `*` or a
+  Component the work touches, or that is a seed or a pull-in;
+- every principle and assumption whose applicability cannot be read, such as one with no list, a
+  misspelled or retired label, an empty list, an unknown Component or `*` beside another item. It is
+  selected whatever the Components touched, and the run prints a notice for it.
 
 A planned file touches the deepest Component holding it and every Component enclosing that one, the
 root included; a Component named by `--component` touches itself alone.
@@ -718,20 +724,23 @@ grouped into **clusters**: each is rooted at a unit of `design` or of a declared
 the headings or the groups of its home, as a design home is cut at its level-two subjects, and
 holds the `rejected` entries its entries cite and the issues and tripwires that cite them, each of
 the same search unit. The rule for each shape of register is the design head
-`design@query@cluster-rooted-at-a-subject`. The entries no cluster holds, goals apart, are the
-search unit's **remainder**; its goals are grouped by goals file, and its principles by principles
-file. The selection keeps these groups: a cluster keeps its selected entries where one of them is a
+`design@query@cluster-rooted-at-a-subject`. The entries no cluster holds, goals, principles and
+assumptions apart, are the search unit's **remainder**. Its goals are grouped by goals file, its
+principles by principles file and its assumptions by assumptions file. The selection keeps these groups: a cluster keeps its selected entries where one of them is a
 head or an entry of a declared register, and the selected entries of a cluster that keeps none go
 to its search unit's remainder.
 
 An agent that grades a cluster's entries is also given, read only, its **context entries**, each
 head, `rejected` entry or entry of a declared register that an entry it grades cites and another
 agent grades, or, for a head no agent grades, that an issue or a tripwire the selection attached
-cites; the **title lines** of the other entries its graded entries cite, a principle or an entry
-no agent grades; and the title lines of the goals, which the root alone carries.
+cites; the **title lines** of the other entries its graded entries cite, a principle, an
+assumption or an entry no agent grades; and the title lines of the goals, which the root alone carries.
 Goal agents grade the goals, each goals file after its text above its first goal, and, where the
-goals home is a directory, after the home's `README.md`, given once per agent, and principle
-agents the principles selected, packed as the goals are. A search unit
+goals home is a directory, after the home's `README.md`, given once per agent. Foundations agents
+grade the principles and assumptions selected, packed as the goals are, both kinds in one family of
+agents, each file under its own `Principles` or `Assumptions` heading. Where a principles or an
+assumptions home is a directory, its `README.md` is given once per agent and counted in its load,
+even when both homes hold the same text. A search unit
 whose load, its entries, context entries and title lines in words, exceeds half the bound left gets
 agents of its own, its groups spread under the bound where it does not fit one; the others are
 packed together whole, into the fewest agents, the load spread evenly.
@@ -740,7 +749,8 @@ packed together whole, into the fewest agents, the load spread evenly.
 [--component <name>]… [--work <path>]… [--subject <id>]… [--since <commit>] [--seeds-from <spec>]`**
 writes into `<dir>`, a new or empty directory outside the project:
 
-- `agents.txt`: one line per agent and entry, `<agent> <role> <reference>`, with `seed` or
+- `agents.txt`: one line per agent and entry, `<agent> <role> <reference>`, the role `goal`,
+  `principle` or `assumption` for a foundational entry, with `seed` or
   `cites-seed` after an entry that is or cites a seed, then `changed-since` after an entry whose
   file changed since the `--since` commit;
 - `work.txt`: a line `work <absolute path>` per file of the work, a line `subject <id>` per subject, then,
@@ -785,7 +795,10 @@ record's, in entries and in words; the Components the work touches; the number o
 `--seeds-from` took, and of entries changed since the `--since` commit; and a **notice** for each
 subject whose own entries exceed the bound the work leaves, weighed over the whole subject wherever
 the selection holds one of its heads, and for each other group above that bound, which goes to an
-agent alone: a subject named so is split into subjects read apart. It refuses, writing nothing,
+agent alone: a subject named so is split into subjects read apart. It also prints one line per
+principle or assumption whose applicability cannot be read, opening with `uncertain applicability:`,
+then its reference, its site, each problem with its line, and `selected conservatively`. The run
+still writes the work list and exits 0. Repair the list as `check` reports it. It refuses, writing nothing,
 with exit 2: a tree that stops before the last phase of `check`, a directory inside the project or
 not empty, a seed or a pull-in that names no entry, a Component named that is none, a planned file
 outside the project, a file of the work it cannot read, a `--since` revision git cannot resolve to one commit or a
@@ -802,8 +815,9 @@ touch:
 - the seeds, numbered, those of `--seeds-from` included, each with its reference and its title;
 - the entries `--out` selects from the same four options, by search unit, each with its title and,
   in brackets, the numbers of the seeds that select it, and `in scope` where the search reads it
-  whatever the seeds: a goal, a principle whose list names `*` or a Component the work touches, or
-  an entry of a register read whole for a touched Component;
+  whatever the seeds: a goal, a principle or an assumption whose `**Applies to:**` list names `*`
+  or a Component the work touches or cannot be read, or an entry of a register read whole for a
+  touched Component;
 - every other entry, by search unit, each with its title and, indented below it, an issue's
   `Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
   `### Re-entry point` subsection, in any case, or else from the first paragraph that opens with
@@ -834,7 +848,9 @@ with ` | is a seed` or ` | cites seed: <references>` after the reference where t
 a seed; a line `- <reference> | graded above` names an entry the agent grades under an earlier
 cluster. It reports each entry given a verdict nowhere or twice, a reference the report's own agent
 was not given, a
-verdict outside those the entry's register admits, an action outside those its verdict admits, an
+verdict outside those the entry's register admits, an action outside those its verdict admits,
+such as `conflicts` on a goal with an action other than `goal-setting`, or on a design entry, a
+principle or an assumption with one other than `check-reversal`, an
 empty `against`, one naming a subject `work.txt` does not list, or `-` other than on `unrelated` and on
 `constrains` with the action `none`, a quotation that is not a run of at least eight whole words of
 the entry's own text below its first line, or all of a shorter one, a missing reason, an entry that

@@ -133,7 +133,10 @@ completes such a run.
 ### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
 
 Keep existing READMEs and register homes byte for byte. Preserve project
-prose after the managed introduction. Never install, rewrite or remove
+prose after the managed introduction. Where a heading register's home directory already exists,
+complete it as the directory shape, writing its `README.md` where missing and never the single
+file, which would make a second home beside it. This lets an existing project start the
+assumptions home in either shape. Never install, rewrite or remove
 harness files during initialization, even outside a Git worktree.
 `init` serves an existing project, which
 `goal@every-target-project-can-adopt-it` admits beside a new one, and the owner reported an existing
@@ -198,8 +201,9 @@ Only a current declaration can authorize scaffolding. Even before `init` writes 
 walk would miss those files. The command writes the Component's required
 documents and the home of every register it carries, through the code `init` uses, and ends as
 `init` ends. A register declared `opt-in` is not guessed: the user names the Component in its
-`components`, and the check reports the home. It writes no goals home, since the root alone
-carries the register `goal`, per `design@model@goal-register-carried-by-the-root-alone`. What a Component owes
+`components`, and the check reports the home. It writes no goals, principles or assumptions home, since the root alone
+carries those registers, per `design@model@goal-register-carried-by-the-root-alone`,
+`design@model@design-principles` and `design@model@assumption-register`. What a Component owes
 beyond its files, its purpose and the record a split moves into it, belongs to the main session following Component guidance.
 
 **Relies on:**
