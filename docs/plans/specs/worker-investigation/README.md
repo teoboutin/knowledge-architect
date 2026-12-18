@@ -423,10 +423,13 @@ after integration with the checks and remaining limitations in branch history.
 
 ## Later consequences
 
-The current history command counts a detached slot as a holder at the instant
-of backup deletion. That already allows loss of reachability on ordinary reuse.
-Leave the history decision separate under `issue@history@disposable-slot-holds-backup`.
-Do not rely on a slot alone when deciding to drop a backup.
+Keep `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
+A slot may still point at an ordinary branch tip after a rewrite. In a
+temporary repository, the backup command accepted a drop at that point.
+The next take moved the slot and the old commit left the set reachable
+from refs. The owner sees little value in extending backup retention to
+cover later reuse. The command already checks the moment of deletion.
+No change to backup selection follows from this work.
 
 Reconcile the foundations branch with the landed worker changes before its
 integration review. Keep the journal, review scheduling and follow-up designs
