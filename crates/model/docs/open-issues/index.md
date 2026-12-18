@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-23 entries
+24 entries
 
 | kind | title |
 | --- | --- |
@@ -20,6 +20,7 @@
 | observation | [Plain `check` under a sparse checkout reports every file outside the cone as an unstaged deletion](check-under-a-sparse-checkout-reports-every-file-outside-the-cone.md) |
 | question | [A reference to an anchor's own directory breaks when the anchor moves, where every other reference survives the move](a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves.md) |
 | question | [A `\[changelog.category-components\]` row naming no Component is accepted, so its category is admitted in no changelog](an-empty-category-components-row-is-accepted.md) |
+| question | [Where may a whole plan be cited?](plan-citations-in-goals.md) |
 | question | [Would the model's structural findings be better checked at scan time?](the-structural-findings-might-be-checked-at-scan-time.md) |
 | todo | [References are read in Markdown and Rust files only](references-are-read-in-markdown-and-rust-only.md) |
 | todo | [The questions the walk and the path check ask git about ignored paths, fixed on one branch](the-ignore-questions-of-the-walk-on-one-branch.md) |

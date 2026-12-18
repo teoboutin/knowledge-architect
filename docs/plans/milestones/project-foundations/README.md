@@ -96,7 +96,14 @@ and to change course deliberately.
 | Question | How can we carry out this activity well? | What matters here and how do we know? |
 | Source | Reusable experience across projects | This project's owners, investigations, design and experience |
 | What we provide | Methods, engineering guidance and tools | A way to record, check, maintain and explore what the project learns |
+| Select by | Activity and role | Subject and dependencies |
+| Watch for | Mechanical procedure displacing judgement | Unsupported claims accumulating across contributions |
+| Maintained by | Method authors learning from use | Contributors to the adopting project |
 | What improves it | Examine real applications and revise the method | Revisit facts, reasoning and uncertainty as the project changes |
+
+The methods help contributors improve the local record. Recovering that record
+lets later contributors apply the methods with better judgement. Keep this two-way
+relationship explicit even when the diagram cannot render.
 
 Preserve this comparison and the feedback relationship in the public introduction.
 
@@ -120,7 +127,8 @@ through compaction. Session identifiers, machine paths and quota details are omi
 The exploratory inventory covered 636 design heads and 64 foundations across twelve
 assignments. Its supplementary judgements are leads. One comparison on the same
 57 entries found both readers considered pruning and loss. This gives no estimate
-of general performance.
+of general performance. Start with shared guidance for capable agents and revisit if
+actual use shows materially different reactions.
 
 The baseline scan found 875 checked occurrences pointing to the existing goals
 and principles. These include 263 in open issues and 49 in the history commands
@@ -181,10 +189,10 @@ How abstract it sounds and whether someone can argue for it are poor tests of au
 | Kind | Reader's question | Response to contrary evidence |
 | --- | --- | --- |
 | Goal | What does the owner independently require or want? | Explain the conflict and seek an owner ruling before changing the commitment. |
-| Principle | What reasoning should guide similar choices? | Apply it, explain a warranted departure or propose revision. |
+| Principle | What reasoning should guide similar choices? | Apply it, explain a warranted departure or revise under ordinary design authority. |
 | Assumption | Which conditions or ordinary expectations do we rely on, and where? | Check applicability and revisit dependants if the premise fails. |
 | Grounding | What was observed, reported or inferred, by whom and under which conditions? | Verify at source, qualify, refresh or correct. |
-| Decision | Which solution did we choose here, and why? | Compare current alternatives and consequences under the actual authority available. |
+| Design | How does this work, which choices are intentional and why? | Compare current alternatives and consequences under the actual authority available. |
 
 Ask whether the owner would still require the property if a better solution served
 all other purposes without it. Would they accept a contribution extending support
@@ -193,8 +201,8 @@ with linear history is a working condition. A record of successful single-sessio
 discussions can support an expectation. It cannot prove the next discussion will fit.
 Keep an expectation local when a single design accounts for all reliance.
 
-Preserve repository storage as a strong preference. It travels with the code, works
-offline and avoids a second service. Revisit for large artifacts. Keep portability,
+Prefer repository storage. Avoiding a second service is the strongest reason. It travels with the code, works
+offline and avoids a second service. Revisit for large artifacts. Opening an issue can require a PR. The owner sees drawbacks and regards the other reasons individually as modest. Keep portability,
 with specific platforms and release checks in design. Main can tolerate a platform
 failure outside the release guarantee. Existing projects reconcile path conflicts
 and recover undocumented knowledge themselves. Allow incomplete starts. The mere possibility that an adopter already uses a path cannot veto a useful
@@ -226,7 +234,7 @@ choice. A compulsory losing rival invites plausible invented arguments.
 
 | Economy | First action | Example |
 | --- | --- | --- |
-| Work | Eliminate unnecessary operations | Derive affected sites mechanically. |
+| Knowledge | Ask what the next reader loses if this goes unrecorded. | Keep an unexpected environmental limit even if checking it again is cheap. |
 | Delivery | Select what is useful now | Offer an optional worked example on demand. |
 | Expression | Shorten only after checking preserved meaning | Keep explicit lists where conditions would blur in a sentence. |
 
@@ -243,12 +251,14 @@ once. A misspelling in a trial list excluded an entry from selection even though
 checking diagnosed it. Include uncertain cases visibly. Separate optional reliance
 from applicability and preserve direction, including assumptions relying on decisions
 and decisions relying on assumptions. Declared structure cannot establish truth.
-Keep component selection despite some overdelivery. More precise filters need
+Keep component selection despite some overdelivery. Revisit if the number of
+principles makes them hard to explore. More precise filters need
 better semantics and evidence of retrieval.
 
 Record settled, immediately applicable knowledge as it becomes useful. Open an issue
 on discovering a discrepancy in the existing record and establish which side needs
-repair. Keep future behaviour in active plans until true at integration. Reconcile
+repair. Use plans for proposed behaviour. Within one branch the record may precede the
+code. Make it true before merging. Reconcile
 progressive edits against the original deliberation. Preserve the actual words of
 historical material when retiring checked identities. Never silently reinterpret a
 quotation as referring to a new commitment.
@@ -256,8 +266,14 @@ quotation as referring to a new commitment.
 ## Mapping tables
 
 The following inventory carries the agreed coverage from L28689 into Stage III.
-Examine the wording under the new activity. Efficiency is subordinate to adequate
-investigation and preservation for sustained development and autonomy.
+Examine the wording under the new activity. Preserve the limited priorities.
+
+- Respect owner authority.
+- Preserve quality and continuity when pursuing efficiency. Keep investigation
+  and recording sufficient for autonomy.
+- Where needs conflict, prioritize substantial, long-lived projects over convenience
+  for smaller or shorter work. Scale imposes no minimum for adoption.
+- Leave other trade-offs to design judgement.
 
 ### A. Sustained development
 
@@ -515,7 +531,9 @@ causes a revision.
 
 ## Defaults awaiting the owner
 
-None for the plan. Bring proposed commitments and material conflicts back during
+No unresolved product default. The agent chose the local fit check in response
+to the owner's concern about repeated searches. It is an execution experiment for this milestone. The owner authorized proceeding
+after hearing that proposal, without ruling on the method as a general policy. Bring proposed commitments and material conflicts back during
 the work. The inventory is a starting point for that examination.
 
 ## Harvest

@@ -15,6 +15,11 @@ firing names for a decision not reopened in the same change.
 
 ### What
 
+Recheck the false-positive argument in the candidate rule. An ordinary mailbox
+with a plus tag still contains only one ASCII at sign. The statement that matching
+two would catch every such address cannot justify the present boundary. Test
+real false positives separately before deciding whether to widen detection.
+
 - The spans: every pointer to an argument in the first commit of the spec of the transcript
   command, "[plans] The spec of the transcript command: list, show and search over Claude Code's
   sessions", 30 lines, each of the form `arg@<plan>@arg-<n>`, where the kind is
