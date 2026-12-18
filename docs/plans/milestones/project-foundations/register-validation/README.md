@@ -59,6 +59,12 @@ control. Use an actual disposable checkout for creation and history checks.
 
 ## Audit subjects
 
+Keep the shared rejected register for this change. A rejected alternative may
+now be supported by several kinds and have several independent supporters.
+Nesting it under one risks deleting a reason still needed by another. Check
+`issue@knowledge-architect@a-rejected-entry-could-sit-under-the-head-it-lost-to`
+on this example. Leave relocation and the broader search-cost question open.
+
 Before expanding the test suites, examine `issue@testing@binary-rs-is-past-one-read`
 and `issue@testing@checks-over-mocks-rs-is-past-one-read`. Check their triggers
 against the actual edits. Place new independent cases in focused modules. Make any

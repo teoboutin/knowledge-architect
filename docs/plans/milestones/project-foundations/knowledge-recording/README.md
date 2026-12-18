@@ -86,6 +86,12 @@ Measure the ordinary recording answer separately from the optional document.
 
 ## Audit subjects
 
+Revisit `issue@methodology@heads-bundling-decisions-recur-as-caught-slips` and
+`issue@methodology@two-heads-written-under-one-decision-per-head-were-split-as-two`.
+Exercise their actual disputed examples under the new rule. Apply the same
+reader and evolution test at review repair. Close when the reasoning and the
+permitted groupings for those examples are recorded.
+
 Trace `issue@methodology@a-write-into-a-design-home-is-made-without-the-decision-recording-skill`
 through every activity that can write a design, including review repairs. Verify
 that the writer receives the necessary recording guidance before the write.

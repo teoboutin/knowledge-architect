@@ -124,8 +124,7 @@ Investigation · Foundations. Agent L27346, owner L27355. Settled. See `argument
 
 Settled for this execution. Owner L29806 retained cold reading. At L29943 the
 owner suggested a new search per slice “might not be warranted”. The agent
-proposed limiting repeated dispatch in How the work is done. The owner left
-execution to the session at L30143. General policy remains open. See `argument@project-foundations@arg-30`.
+proposed limiting repeated dispatch in How the work is done. L30143 addresses merge timing. General policy remains open. See `argument@project-foundations@arg-30`.
 
 ### Explicit presentation `##explicit-presentation`
 
@@ -372,8 +371,7 @@ Ruling and reasoning, owner L29142 · A global rewrite risks missing local meani
 
 For `thread@project-foundations@search-scope`, agent L29811 said “The cold reviewer will get the plan and repository without our discussion or proposed answers.”
 The owner at L29943 values the small slices and questions the repeated search cost.
-The worklist rehearsal measures overlap. The agent retains local verification
-because the same dependency can have different consequences in two slices.
+The worklist rehearsal measures overlap.
 
 Agent L29976 proposed “a local check of the affected decisions, uncovered entries and changes since planning.”
 Agent L30086 added “When scope changes, we’ll check the new subjects against the record before relying on the old results.”

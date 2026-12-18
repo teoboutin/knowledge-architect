@@ -7,8 +7,9 @@ Correct instructions that send the work in the wrong direction and recheck affec
 ## Builds
 
 1. Save a baseline inventory of the current homes and incoming references before editing.
-   Use the worklist title listing for identities and `cargo klarch show` on each goal and
-   principle for its wording and callers. Include the register introductions. Reconcile
+   Enumerate identities directly in the current root homes, including interim assumptions. The worklist title
+   listing omits unseeded goals. Use `cargo klarch show` on each entry for its
+   wording and callers. Include the register introductions. Reconcile
    new entries since planning. Treat the earlier search results as leads.
 2. Use the foundations activity to examine one related group at a time. Compare the
    owner's commitments in the milestone and discussion with the actual wording. Separate
@@ -46,9 +47,14 @@ Correct instructions that send the work in the wrong direction and recheck affec
   `design@knowledge-architect@capability-cost-before-migration` from the treatment
   of documentation effort during design. Examine loss of a consumer capability,
   a mechanical migration and a costly migration after a stable release. Ask which
-  priority the owner would retain independently. Resolve
-  `issue@knowledge-architect@the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal`
-  with that ruling. A general preference for migration during experimentation
+  priority the owner would retain independently. The owner kept the existing head until this reconsideration. Earlier guidance
+  treated any cross-decision ranking as a goal because deleting the owner's
+  preference left no argument. Draft that interpretation. Test it against
+  the new distinction between a binding priority and defeasible guidance.
+  Get the owner's ruling before changing its authority. If adopted as a goal,
+  revise or remove the head and repair the reliance of
+  `principle@no-future-breaking-cost-argument`. Otherwise record the ruling
+  and retain the reasoning in the appropriate home. A general preference for migration during experimentation
   cannot establish a permanent commitment.
 
 
@@ -63,6 +69,10 @@ Correct instructions that send the work in the wrong direction and recheck affec
   Check structural changes with the tip checker. It cannot establish owner intent.
 
 ## Audit subjects
+
+If a new condition is actually an obligation of a shipped tool's caller, check
+`issue@knowledge-architect@a-shipped-tool-s-operating-condition-reaches-no-agent-yet`
+before adopting it. Verify delivery to the agent running that tool as well as setup.
 
 Read the root README, the homes of `register@goal` and `register@principle`, the Stage I
 assumptions home, current introduction and guidance, the original discussion and related

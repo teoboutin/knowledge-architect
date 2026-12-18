@@ -30,6 +30,11 @@ This is the final checkpoint of the joint Stage II and III branch.
 
 ## Claims
 
+- Compare the actual work with the local fit checks under the milestone's
+  coverage criterion. Preserve the costs and missed dependencies with
+  `issue@orchestration@a-record-search-misses-what-is-added-after-it`
+  before retiring the plan, including results from the first integration.
+
 - A reader starting with the root README and current project can identify the intended
   audience, find the applicable foundations, distinguish current design from future
   proposals and locate the reasoning for a consequential choice. Check concrete routes

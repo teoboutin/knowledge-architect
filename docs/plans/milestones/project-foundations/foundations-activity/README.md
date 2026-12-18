@@ -75,6 +75,10 @@ A test of delivery or configuration establishes no claim about model performance
 
 ## Audit subjects
 
+Use `issue@methodology@goal-setting-draws-design-into-the-goals` as a regression
+case. Test both initial drafting and the reviewer on a mechanism presented
+as a purpose. Close when the replacement method and its reasoning are recorded.
+
 Leave a scheme for naming multiple decision makers to
 `issue@methodology@the-workflow-assumes-one-unnamed-owner`. Supporting small
 teams requires respecting actual authority and preserving attribution. It does

@@ -72,6 +72,11 @@ the affected principle from an otherwise successful worklist.
 
 ## Audit subjects
 
+Before editing the existing worklist test file, split its existing tests by
+worklist responsibility in a passing move-only commit. Preserve shared helpers
+in the parent. Verify test discovery before and after the move. If no edit to
+that file is needed, keep the separate new module and defer the unrelated move.
+
 Address `issue@query@worklist-tests-rs-is-past-one-read` by putting the mixed
 assignment cases in a focused test module. Review
 `design@query@record-is-every-register-entry` and

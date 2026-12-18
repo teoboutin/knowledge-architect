@@ -42,7 +42,8 @@ Include the affected test, audit and documentation files in the planned paths.
   Feed parsed Markdown with fenced and commented examples, misspelled labels, a second
   list and a missing list. Assert the observed problems independently of rendered text.
 - Test missing, malformed and well-formed reliance independently of applicability.
-  Give two entries the same slug in different registers. Dropping kind or component
+  Give two entries the same slug in different registers. Give two design
+  targets the same slug in different components. Dropping kind or component
   from target identity must break the test. A well-formed declaration with an
   unpersuasive argument remains readable. No declaration implies no recorded claim.
 - Measure entry counts by kind and problem counts on the unchanged corpus. Explain

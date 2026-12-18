@@ -12,6 +12,13 @@ relationships improve the knowledge delivered for a change without hiding releva
 
 ### What
 
+Consider a dedicated grounding register. Compare a premise supported by an
+external survey with one that depends on a design remaining implemented.
+Distinguish these from a decision relying on that premise. Examine how to
+find dependants when the survey becomes obsolete or the implementation changes.
+Revisit the shape of rejected alternatives separately, including multiple
+supporters of different kinds.
+
 Start from an actual selection that missed an important dependency or expanded too far.
 Compare following all citations with following explicit reliance lists. Consider directions
 such as which decision constrains an operation, which evidence supports a claim and what

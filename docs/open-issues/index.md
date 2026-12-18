@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-32 entries
+31 entries
 
 | kind | title |
 | --- | --- |
@@ -30,7 +30,6 @@
 | todo | [No release procedure is shipped to a consuming project](no-release-procedure-is-shipped-to-a-consuming-project.md) |
 | todo | [The documents do not yet render as one linked site](the-documents-do-not-render-as-a-site.md) |
 | todo | [The order in which the release publishes the crates is spelled by hand in the release workflow](the-publish-order-is-spelled-by-hand.md) |
-| todo | [The ranking of a lost capability above a migration's cost is to be drafted as a goal](the-ranking-of-a-capability-cost-above-a-migration-is-to-be-drafted-as-a-goal.md) |
 | todo | [A project cannot reuse our bundling passes to ship its own skills through its binary](the-skill-bundling-passes-are-tied-to-this-project-s-skills.md) |
 | todo | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
 | todo | [The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches](the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes.md) |
