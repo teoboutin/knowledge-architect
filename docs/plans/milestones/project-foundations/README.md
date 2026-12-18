@@ -2,10 +2,18 @@
 
 ## Status and audience
 
-Plan for implementers and reviewers who missed the December discussion. Begin at
-2d2551b62 and reconcile any intervening changes. The owner accepted this direction
-through Q100. The proposed foundations below still need examination and an owner
-ruling on commitments. This branch prepares the plan and records related open work.
+Stage I covers the structural migration in slices 1–4. The four original
+plans are preserved under `harvested/`. For the register, typed readings,
+selection and frozen warnings start at `design@model@assumption-register`,
+`design@model@foundations-read-typed`, `design@query@seeded-selection`
+and `design@orchestration@search-input`.
+
+**Next discussion.** Revisit the organization of Stages II and III with
+the owner before implementing slice 5. Start with what Work should retain
+automatically, what the agent may volunteer and what actually requires
+a declaration. The proposed foundations still need owner examination.
+The empty assumptions home makes no claim that the project has no
+operating assumptions.
 
 **Discussion notes after the plan merge (Q101–102).** Carry these owner
 clarifications into Stages II and III when revisiting the plan after the
@@ -29,11 +37,10 @@ roadmap discussion. Goal wording remains open.
   preserve under C1, ask whether even the original contributor could recover
   an external fact later. Keep its source, circumstances and uncertainty.
 
-**Roadmap discussion (Q103–118).** Continue the bounded Stage I migration,
-keeping existing search usable. Discuss worker and evidence improvements in
-parallel. Decide before integration review whether any should land first.
-Reopen the organization of Stages II and III before implementing them.
-Reconsider Work and evidence before rewriting the methodology.
+**Roadmap discussion (Q103–118).** The owner subsequently chose to
+land worker investigation before the Stage I integration review. That
+change landed in PR #166. Keep the distinction between investigation
+and routine verification when revisiting Work and evidence.
 
 - Preserve exploration before acting, deliberate design, owner participation,
   verification, knowledge preservation and independent scrutiny. Treat methods
@@ -58,7 +65,8 @@ Reconsider Work and evidence before rewriting the methodology.
   Stage I and the detailed mechanisms remain open.
 
 **Worker and journal discussion (Q119–141).** Carry these directions into
-the redesign before Stage II. They describe future work.
+the redesign before Stage II. Investigative tools and disposable slots
+are now available. The journal remains a proposal.
 
 - Let investigators and reviewers run targeted experiments in isolated
   checkouts. Explain the cost of commands that dispatch agents. Ordinarily
@@ -94,19 +102,9 @@ and compare the actual tree with the plan. Keep a short
 handoff in branch history at each checkpoint. Identify what was checked, what is
 provisional, what changed and which dependent work needs another look.
 
-Merge the reviewed plan separately first if nothing major reopens. If a substantial question reopens, the owner
-also permits starting unaffected work on a separate branch while it is settled.
-Keep disputed decisions and dependent implementation pending. A major reopening
-defeats a load-bearing reason, premise or acceptance criterion, or requires a
-reserved ruling. Hold the plan merge until settled. For unaffected work start
-from current main and read the exact unmerged plan revision separately. Identify
-the revision and why the affected premise cannot change that work in its handoff.
-Once the reviewed plan lands, inspect the history move onto updated main, reconcile
-the implementation against the landed text and repeat affected checks and review
-before its own merge.
-
-Use two implementation integrations. Merge I after its own review. Iterate II and
-III on one branch. The owner approved this exception to separate slice landings.
+The plan landed separately. The owner approved integrating slices 1–4
+together and iterating on II and III in a second branch. Reconcile this
+sequence at the next discussion before resuming implementation.
 During transition the agreed redesign takes precedence over conflicting legacy
 instructions. Apply new guidance as it becomes usable. Preserve unrelated constraints,
 normal gates, owner reservations and independent review. Avoid demanding global
@@ -626,10 +624,10 @@ conditions, even if every link resolves.
 
 | Stage | Slice | Hand-off |
 | --- | --- | --- |
-| I | 1 [Typed readings](typed-foundations/README.md) | Valid values and observable errors |
-| I | 2 [Registration and checks](register-validation/README.md) | New root and validation contract |
-| I | 3 [Exploration](exploration-selection/README.md) | Selection and assignment |
-| I | 4 [Structural migration](structural-migration/README.md) | Review and merge minimally adapted project |
+| I | 1 [Typed readings](harvested/typed-foundations/README.md) | Valid values and observable errors |
+| I | 2 [Registration and checks](harvested/register-validation/README.md) | New root and validation contract |
+| I | 3 [Exploration](harvested/exploration-selection/README.md) | Selection and assignment |
+| I | 4 [Structural migration](harvested/structural-migration/README.md) | Review and merge minimally adapted project |
 | II | 5 [Delivery](guidance-delivery/README.md) | Exercise retrieval before adding material |
 | II | 6 [Foundations](foundations-activity/README.md) | Establish classification and authority |
 | II | 7 [Engineering](design-engineering/README.md) | Discover and test consequential choices |

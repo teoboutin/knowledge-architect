@@ -1,6 +1,6 @@
 # Deliver methodological references independently
 
-Read the milestone `milestone@plans@project-foundations` first. Follow `spec@project-foundations@structural-migration` and hand off to `spec@project-foundations@foundations-activity`.
+Read the milestone `milestone@plans@project-foundations` first. Build on the harvested `spec@project-foundations@structural-migration` and hand off to `spec@project-foundations@foundations-activity`.
 This is a checkpoint on the joint methodology and migration branch. Use the milestone
 for cross-slice decisions, review and final reconciliation.
 
@@ -76,3 +76,5 @@ Start the audit with these decisions. Recheck their current scope before relying
 - `design@methodology@bounded-answer`
 - `design@methodology@guidance-selection`
 - `design@methodology@project-additions`
+- `design@model@foundations-read-typed`
+- `design@orchestration@search-input`
