@@ -53,6 +53,14 @@ Agent L34628 proposed the division of responsibilities and three stages.
 Owner L34640 approved the planning shape. The exact Rust names are suggestions.
 Settled in Implementation sequence. See `argument@worker-investigation@arg-7`.
 
+### Backup retention `##backup-retention`
+
+The agent tested a backup pointing at a pre-rewrite tip in a temporary
+repository using a synthetic backup ref. A released slot still held that
+tip when the backup was dropped. Its next use removed the last holder.
+Given owner L35582, the agent judged the existing check at deletion sufficient.
+See Later consequences and `argument@worker-investigation@arg-8`.
+
 ## Arguments
 
 ### Cost of relaying facts `##arg-1`
@@ -99,3 +107,9 @@ Agent L34628 on `thread@worker-investigation@worker-lifetime`
 Agent L34628 on `thread@worker-investigation@worker-stages`
 
 > In particular, I would introduce a typed representation of evidence delivery, separating the selection logic from writing files into scratch.
+
+### Recovery window `##arg-8`
+
+Owner L35582 on `thread@worker-investigation@backup-retention`
+
+> backups are not worth preserving on time scales where such a thing truly matters either. And backups pointing to a commit from a slot seems like a weird situation
