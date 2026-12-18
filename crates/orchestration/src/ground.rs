@@ -200,6 +200,14 @@ impl SearchState {
         Self::validate(frozen)
     }
 
+    /// Keep the direct command's wording and the scope as it was at selection.
+    pub(crate) fn scope_notices(&self) -> impl Iterator<Item = &String> {
+        self.frozen
+            .summary
+            .iter()
+            .filter(|line| line.starts_with(knowledge_architect_query::UNCERTAIN_PREFIX))
+    }
+
     /// The order in which action indexes map to partitions.
     pub fn agents(&self) -> &[String] {
         &self.agents

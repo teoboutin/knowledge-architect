@@ -88,6 +88,20 @@ pub fn inspect(
         .iter()
         .filter(|op| op.scope() == "ground/partitions/v1" && !op.cancelled())
     {
+        // All partitions share the same selection. Surface uncertainty even before
+        // the first report arrives, once per search and only on the ordinary view.
+        if subject.is_none() && source.is_none() {
+            let input = &op
+                .actions()
+                .next()
+                .ok_or("missing search partitions")?
+                .0
+                .input;
+            let search = crate::SearchState::load(store, input)?;
+            for notice in search.scope_notices() {
+                units.push(format!("Search {}\n{notice}", json(op.id())?));
+            }
+        }
         // Publication can have stopped between two verification records.
         // Never expose the shared files as current through just one of them.
         let mut common = None;
