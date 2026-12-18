@@ -7,7 +7,7 @@ selection (`spec@project-foundations@exploration-selection`).
 
 ## Builds
 
-Start with the live files of `register@principle`, `planned@knowledge-architect@docs/assumptions.md` and `path@testing@tests/checks_over_mocks.rs`.
+Start with the live files of `register@principle`, `register@assumption` and `path@testing@tests/checks_over_mocks.rs`.
 Include the affected test, audit and documentation files in the planned paths.
 
 1. Before editing, count principle identities, applicability declarations and

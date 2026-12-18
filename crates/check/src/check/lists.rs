@@ -1,47 +1,49 @@
-//! The labelled lists an entry carries: a principle's `**Constrains:**` list, and the
-//! `**Relies on:**` list of a design head or a principle.
+//! The labelled lists an entry carries: the `**Applies to:**` list of a principle or an
+//! assumption, and the `**Relies on:**` list of a design head, a principle or an assumption.
 //!
-//! **Every principle carries one `**Constrains:**` bullet list**, naming the Components whose
-//! design it constrains: one or more Component names in backticks, or `*`, in backticks, for every
-//! Component. A principle without the list, a second list, a list with no item, and an item that is
-//! not one Component's name or `*` in backticks are each a finding. One list per principle, read
-//! by one parse, gives every reader of the list the same Components; an item that is not a
-//! Component's name would name nothing a reader can act on. A list on an entry of any other
-//! register is a finding too: the record search reads the list of a principle alone, so a list
-//! elsewhere would name Components no reader acts on.
+//! **Every principle and every assumption carries one `**Applies to:**` bullet list**, naming the
+//! Components to which it applies: one or more Component names in backticks, or `*`, in backticks,
+//! alone, for every Component. An entry without the list, a second list, a list with no item, an
+//! item that is not one Component's name or `*` in backticks, and `*` beside another item are each
+//! a finding. The reading is the model's, `table::Applicability::read`, so every reader of the list
+//! gets the same Components. A list on an entry of any other register is a finding too: no reader
+//! acts on a scope declared elsewhere.
 //!
-//! **A design head or a principle may carry one `**Relies on:**` bullet list, its last block**,
-//! naming the design heads and principles it stands on: if one were reversed, the entry would have
-//! to be argued again. Each item is one reference to a design head or a principle, also cited in
-//! the entry's body, everything above the label: the reason for a reliance lives in the argument,
-//! and the list only marks which of its citations are premises. A list on an entry of any other
-//! register, an item that is not one such reference, an item the body does not cite, an item naming
-//! the entry itself or named a second time, a list with no item, and a list that is not the entry's
-//! last block are each a finding. The last-block rule also refuses a second list, which is not the
-//! last block either.
+//! **The retired label `**Constrains:**` is a finding wherever it stands**, a near spelling of it
+//! included, with the migration as its repair: a working tree that still spells it would otherwise
+//! seem to declare a scope no reader reads.
+//!
+//! **A design head, a principle or an assumption may carry one `**Relies on:**` bullet list, its
+//! last block**, naming the design heads, principles and assumptions it stands on. The reading is
+//! the model's, `table::reliance`: each item is one reference to an entry of those kinds, also
+//! cited in the entry's body above the label, named once and not the entry itself, and the list is
+//! nonempty and last. An unresolved item is the `references` family's finding on its span. A list on
+//! an entry of any other register is a finding, reported once at the entry nearest above it.
 //!
 //! **A label no check of an entry reads is a finding, for both labels**, in every Markdown
 //! document: a list outside every entry of every register, and a line a reader takes for a label
 //! that the parse reads as none, such as `**Relies on**:` or a label in a block quote. Either
 //! would otherwise hold a list a reader sees and no check judges.
 //!
-//! The parse is the model's, `table::labelled_lists`, so any reader of the list and this check
-//! read the same items. This module holds the checks of the lists alone, apart from `references`
-//! and `registers`, each a subject of its own.
+//! This module holds the checks of the lists alone, apart from `references` and `registers`, each
+//! a subject of its own.
 
 pub(crate) mod finding;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
-use crate::model::declared::PRINCIPLE_REGISTER;
-use crate::model::document::Observation;
-use crate::model::table::{self, Anchors, Candidate, Entities, Kind, LabelledList, Site};
+use crate::model::table::{
+    self, Anchors, Entities, FoundationKind, Kind, RelianceReason, ScopeReason,
+};
 use crate::model::{Found, Manifest, Model};
 use crate::Finding;
 
 use super::Inputs;
 use finding::{Label, ListsFinding};
+
+/// The kinds whose entries declare applicability.
+const SCOPED: [FoundationKind; 2] = [FoundationKind::Principle, FoundationKind::Assumption];
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let anchors = Anchors::of(manifest, inputs.present);
@@ -57,16 +59,18 @@ pub(crate) fn check_under(model: &Model, anchors: &Anchors) -> Vec<Finding> {
         .filter(|a| a.is_component)
         .map(|a| a.name.as_str())
         .collect();
-    let mut out = constrains(model, &entities, &components);
+    let mut out = applies_to(model, anchors, &entities, &components);
+    let scoped = SCOPED.map(|k| Kind::new(k.name()));
     out.extend(elsewhere(
         model,
         anchors,
         &entities,
-        Label::Constrains,
-        &[Kind::new(PRINCIPLE_REGISTER)],
+        Label::AppliesTo,
+        &scoped,
     ));
     out.extend(relies_on(model, anchors, &entities));
     out.extend(stray(model, anchors, &entities));
+    out.extend(retired(model));
     out
 }
 
@@ -80,7 +84,7 @@ fn at(kind: ListsFinding, file: &std::path::Path, line: u32) -> Finding {
 /// entry of every register, which no check of an entry would read.
 fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> {
     let mut out = Vec::new();
-    for label in [Label::Constrains, Label::ReliesOn] {
+    for label in [Label::AppliesTo, Label::ReliesOn] {
         // Every label some entry's section holds, whatever the register: the others stand
         // outside every entry.
         let mut held: BTreeSet<(PathBuf, u32)> = BTreeSet::new();
@@ -94,11 +98,10 @@ fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> 
         }
         for doc in model.documents().iter().filter(|d| d.is_markdown()) {
             for line in table::near_labels(model, &doc.rel, label.text()) {
-                let text = doc.text.lines().nth(line as usize - 1).unwrap_or_default();
                 out.push(at(
                     ListsFinding::NearLabel {
                         label,
-                        text: text.trim().to_string(),
+                        text: line_text(&doc.text, line),
                     },
                     &doc.rel,
                     line,
@@ -114,71 +117,144 @@ fn stray(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> 
     out
 }
 
-/// The findings on each principle's `**Constrains:**` list.
-fn constrains(model: &Model, entities: &Entities, components: &[&str]) -> Vec<Finding> {
+/// Line `line`, one-based, of `text`, trimmed.
+fn line_text(text: &str, line: u32) -> String {
+    text.lines()
+        .nth(line as usize - 1)
+        .unwrap_or_default()
+        .trim()
+        .to_string()
+}
+
+/// The findings on the retired label `**Constrains:**`, exact or nearly spelled, in every
+/// Markdown document and whatever entry holds it, one at each line. The typed reading of an
+/// entry's scope reports the same lines; this one finding stands for both, so a retired label
+/// outside every principle and assumption is not left to a weaker finding.
+fn retired(model: &Model) -> Vec<Finding> {
     let mut out = Vec::new();
-    for (_, id, sites) in entities.of_kind(&Kind::new(PRINCIPLE_REGISTER)) {
-        let Some(site) = sites.first() else { continue };
-        let id = id.to_string();
-        let lists = table::labelled_lists(model, site, table::CONSTRAINS_LABEL);
-        if lists.is_empty() {
+    for doc in model.documents().iter().filter(|d| d.is_markdown()) {
+        let mut lines: BTreeSet<u32> =
+            table::near_labels(model, &doc.rel, table::RETIRED_CONSTRAINS_LABEL)
+                .into_iter()
+                .collect();
+        lines.extend(
+            table::labelled_lists_in(model, &doc.rel, table::RETIRED_CONSTRAINS_LABEL)
+                .iter()
+                .map(|list| list.line),
+        );
+        for line in lines {
             out.push(at(
-                ListsFinding::NoConstrains { id: id.clone() },
-                &site.file,
-                site.line,
-            ));
-        }
-        // A second list is reported at its label, the first standing as the principle's list.
-        for list in lists.iter().skip(1) {
-            out.push(at(
-                ListsFinding::SecondConstrains {
-                    id: id.clone(),
-                    first: lists[0].line,
+                ListsFinding::RetiredLabel {
+                    text: line_text(&doc.text, line),
                 },
-                &site.file,
-                list.line,
+                &doc.rel,
+                line,
             ));
         }
-        for list in &lists {
-            if list.items.is_empty() {
-                out.push(at(
-                    ListsFinding::EmptyConstrains { id: id.clone() },
-                    &site.file,
-                    list.line,
-                ));
-            }
-            for item in &list.items {
-                let named = item
-                    .backticked()
-                    .is_some_and(|name| name == "*" || components.contains(&name));
-                if !named {
-                    out.push(at(
-                        ListsFinding::NoComponent {
-                            id: id.clone(),
-                            item: item.text.clone(),
-                            components: components.iter().map(|c| c.to_string()).collect(),
-                        },
-                        &site.file,
-                        item.line,
-                    ));
-                }
+    }
+    out
+}
+
+/// The findings on each principle's and assumption's `**Applies to:**` list, as the model reads
+/// it. A near or retired label is reported by [`stray`] and [`retired`], over every document.
+fn applies_to(
+    model: &Model,
+    anchors: &Anchors,
+    entities: &Entities,
+    components: &[&str],
+) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for kind in SCOPED {
+        for entry in kind.entries(model, anchors, entities) {
+            let Err(problems) = entry.applicability() else {
+                continue;
+            };
+            let record = entry.record();
+            let (file, id) = (&record.site.file, record.id.clone());
+            let kind = kind.name();
+            for problem in problems {
+                let finding = match &problem.reason {
+                    ScopeReason::Missing => ListsFinding::NoAppliesTo {
+                        kind,
+                        id: id.clone(),
+                    },
+                    ScopeReason::Repeated(first) => ListsFinding::SecondAppliesTo {
+                        kind,
+                        id: id.clone(),
+                        first: *first,
+                    },
+                    ScopeReason::Empty => ListsFinding::EmptyAppliesTo {
+                        kind,
+                        id: id.clone(),
+                    },
+                    ScopeReason::WildcardWithOthers => ListsFinding::WildcardWithOthers {
+                        kind,
+                        id: id.clone(),
+                    },
+                    ScopeReason::InvalidComponent(item) => ListsFinding::NoComponent {
+                        kind,
+                        id: id.clone(),
+                        item: item.clone(),
+                        components: components.iter().map(|c| c.to_string()).collect(),
+                    },
+                    ScopeReason::NearLabel | ScopeReason::RetiredLabel => continue,
+                };
+                out.push(at(finding, file, problem.line));
             }
         }
     }
     out
 }
 
-/// The findings on every `**Relies on:**` list: on a design head's or a principle's, its items and
-/// its place; on any other entry's, the list itself.
+/// The kinds whose entries may carry a `**Relies on:**` list, as the model's reading permits.
+fn reliance_carriers() -> [Kind; 3] {
+    [
+        Kind::new("design"),
+        Kind::new(FoundationKind::Principle.name()),
+        Kind::new(FoundationKind::Assumption.name()),
+    ]
+}
+
+/// The findings on every `**Relies on:**` list: on a carrier's, its items and its place, as the
+/// model reads them; on any other entry's, the list itself.
 fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Finding> {
-    let carriers = [Kind::new("design"), Kind::new(PRINCIPLE_REGISTER)];
+    let carriers = reliance_carriers();
     let mut out = Vec::new();
     for kind in &carriers {
         for (anchor, id, sites) in entities.of_kind(kind) {
             let Some(site) = sites.first() else { continue };
             let entry = table::spelled(kind.name(), anchor, id);
-            for list in table::labelled_lists(model, site, table::RELIES_ON_LABEL) {
-                out.extend(carried(model, anchors, site, &entry, &list));
+            let key = (kind.clone(), anchor.to_string(), id.to_string());
+            let Err(problems) = table::reliance(model, anchors, entities, &key, site) else {
+                continue;
+            };
+            for problem in problems {
+                let entry = entry.clone();
+                let spell = |(k, a, i): &table::EntryKey| table::spelled(k.name(), a, i);
+                let finding = match problem.reason {
+                    RelianceReason::Empty => ListsFinding::EmptyReliesOn { entry },
+                    RelianceReason::NotLast(next) => ListsFinding::NotLast { entry, next },
+                    RelianceReason::NotAReference(item) => {
+                        ListsFinding::NotAReference { entry, item }
+                    }
+                    RelianceReason::WrongKind(named) => ListsFinding::WrongKind { entry, named },
+                    RelianceReason::NamesItself => ListsFinding::NamesItself { entry },
+                    RelianceReason::NamedTwice(target) => ListsFinding::NamedTwice {
+                        entry,
+                        named: spell(&target),
+                    },
+                    RelianceReason::Uncited(target) => ListsFinding::Uncited {
+                        entry,
+                        named: spell(&target),
+                    },
+                    // A near label is [`stray`]'s, over every document; an unresolved item is
+                    // the `references` family's finding on its span; a list on another entry is
+                    // [`elsewhere`]'s, which names the nearest entry once.
+                    RelianceReason::NearLabel(_)
+                    | RelianceReason::Unresolved(..)
+                    | RelianceReason::Elsewhere => continue,
+                };
+                out.push(at(finding, &problem.site.file, problem.site.line));
             }
         }
     }
@@ -227,127 +303,6 @@ fn elsewhere(
         .collect()
 }
 
-/// The findings on one `**Relies on:**` list of the design head or the principle `entry`, defined
-/// at `site`: a list with no item, an item that is not one reference to a design head or a
-/// principle, an item the body above the label does not cite, and a list that is not the entry's
-/// last block.
-fn carried(
-    model: &Model,
-    anchors: &Anchors,
-    site: &Site,
-    entry: &str,
-    list: &LabelledList,
-) -> Vec<Finding> {
-    let mut out = Vec::new();
-    let entry = entry.to_string();
-    if list.items.is_empty() {
-        out.push(at(
-            ListsFinding::EmptyReliesOn {
-                entry: entry.clone(),
-            },
-            &site.file,
-            list.line,
-        ));
-    }
-    let cited = body_citations(model, anchors, site, list.line);
-    let mut listed: Vec<(String, String, String)> = Vec::new();
-    for item in &list.items {
-        let named = item
-            .backticked()
-            .map(|span| table::candidate(span, anchors));
-        let Some(Candidate::Reference { kind, anchor, id }) = named else {
-            out.push(at(
-                ListsFinding::NotAReference {
-                    entry: entry.clone(),
-                    item: item.text.clone(),
-                },
-                &site.file,
-                item.line,
-            ));
-            continue;
-        };
-        let named = item.text.trim_matches('`').to_string();
-        if kind.name() != "design" && kind.name() != PRINCIPLE_REGISTER {
-            out.push(at(
-                ListsFinding::NeitherHeadNorPrinciple {
-                    entry: entry.clone(),
-                    named,
-                },
-                &site.file,
-                item.line,
-            ));
-            continue;
-        }
-        let key = (kind.name().to_string(), anchor.to_string(), id.to_string());
-        if table::spelled(kind.name(), anchor, id) == entry {
-            out.push(at(
-                ListsFinding::NamesItself {
-                    entry: entry.clone(),
-                },
-                &site.file,
-                item.line,
-            ));
-            continue;
-        }
-        if listed.contains(&key) {
-            out.push(at(
-                ListsFinding::NamedTwice {
-                    entry: entry.clone(),
-                    named,
-                },
-                &site.file,
-                item.line,
-            ));
-            continue;
-        }
-        listed.push(key.clone());
-        if !cited.contains(&key) {
-            out.push(at(
-                ListsFinding::Uncited {
-                    entry: entry.clone(),
-                    named,
-                },
-                &site.file,
-                item.line,
-            ));
-        }
-    }
-    if let Some(next) = list.followed_by {
-        out.push(at(
-            ListsFinding::NotLast { entry, next },
-            &site.file,
-            list.line,
-        ));
-    }
-    out
-}
-
-/// Every reference the entry defined at `site` writes above the line `label`, from its heading
-/// down, as `(kind, anchor, id)`: the body a `**Relies on:**` item must be cited in.
-fn body_citations(
-    model: &Model,
-    anchors: &Anchors,
-    site: &Site,
-    label: u32,
-) -> Vec<(String, String, String)> {
-    let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
-        return Vec::new();
-    };
-    doc.observations
-        .iter()
-        .filter(|l| l.line >= site.line && l.line < label)
-        .filter_map(|l| match &l.what {
-            Observation::Span(span) => match table::candidate(span, anchors) {
-                Candidate::Reference { kind, anchor, id } => {
-                    Some((kind.name().to_string(), anchor.to_string(), id.to_string()))
-                }
-                _ => None,
-            },
-            _ => None,
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -356,15 +311,9 @@ mod tests {
     // Every fixture spells its text inline: the checker reads no string literal of its own
     // source, per `design@check@checker-source-literals-are-data`.
 
-    /// The findings over a principles home of the root holding `text`, in a project whose root is
-    /// `a-project`, with a Component `a-part` and a location `notes`, an anchor that is no
+    /// The findings over the documents `docs`, each a path and its text, in a project whose root
+    /// is `a-project`, with a Component `a-part` and a location `notes`, an anchor that is no
     /// Component.
-    fn found(text: &str) -> Vec<Finding> {
-        found_in(&[("docs/principles.md", text)])
-    }
-
-    /// The findings over the documents `docs`, each a path and its text, in the project `found`
-    /// describes.
     fn found_in(docs: &[(&str, &str)]) -> Vec<Finding> {
         let manifest = Manifest::parse(
             std::path::Path::new("/nowhere"),
@@ -389,67 +338,172 @@ mod tests {
         super::at(kind, Path::new(file), line)
     }
 
-    /// The claim: a principle owes one `**Constrains:**` list of Components: no list, a second
-    /// list, a list with no item, and an item naming an anchor that is no Component or nothing at
-    /// all, are each a finding at its line; the root's and a Component's names and `*` are not.
-    /// Mutations checked, each caught: in `constrains`, `if lists.is_empty() {` made `if false {`;
-    /// `for list in lists.iter().skip(1) {` made `for list in lists.iter().skip(2) {`; and
-    /// `name == "*" ||` removed; in `check_under`, `.filter(|a| a.is_component)` made
-    /// `.filter(|a| a.is_component || true)`, which admits `notes`.
+    /// The claim: a principle and an assumption each owe one `**Applies to:**` list of Components:
+    /// no list, a second list, a list with no item, an item naming an anchor that is no Component
+    /// or nothing at all, and `*` beside a name are each a finding at its line naming the entry's
+    /// kind; the root's and a Component's names, and `*` alone, are not.
     #[test]
-    fn a_principle_owes_one_constrains_list_of_components() {
-        let text = "# Principles\n\n\
-                    ### No list `##no-list`\n\nIts argument.\n\n\
-                    ### Two lists `##two-lists`\n\n**Constrains:**\n\n- `a-part`\n\n\
-                    More argument.\n\n**Constrains:**\n\n- `a-project`\n\n\
-                    ### An empty list `##an-empty-list`\n\n**Constrains:**\n\nProse.\n\n\
-                    ### Names no Component `##names-no-component`\n\n**Constrains:**\n\n\
-                    - `notes`\n- `nowhere`\n- `a-project`\n- `a-part`\n- `*`\n";
-        let found = found(text);
-        let file = "docs/principles.md";
-        let components = vec!["a-project".to_string(), "a-part".to_string()];
+    fn a_principle_and_an_assumption_owe_one_applies_to_list_of_components() {
+        for (kind, file, title) in [
+            ("principle", "docs/principles.md", "# Principles"),
+            ("assumption", "docs/assumptions.md", "# Assumptions"),
+        ] {
+            let text = format!(
+                "{title}\n\n\
+                 ### No list `##no-list`\n\nIts argument.\n\n\
+                 ### Two lists `##two-lists`\n\n**Applies to:**\n\n- `a-part`\n\n\
+                 More argument.\n\n**Applies to:**\n\n- `a-project`\n\n\
+                 ### An empty list `##an-empty-list`\n\n**Applies to:**\n\nProse.\n\n\
+                 ### Names no Component `##names-no-component`\n\n**Applies to:**\n\n\
+                 - `notes`\n- `nowhere`\n- `a-project`\n- `a-part`\n\n\
+                 ### Star and a name `##star-and-a-name`\n\n**Applies to:**\n\n\
+                 - `a-part`\n- `*`\n\n\
+                 ### Everywhere `##everywhere`\n\n**Applies to:**\n\n- `*`\n"
+            );
+            let found = found_in(&[(file, &text)]);
+            let components = vec!["a-project".to_string(), "a-part".to_string()];
+            let no_component = |item: &str| ListsFinding::NoComponent {
+                kind,
+                id: "names-no-component".into(),
+                item: item.into(),
+                components: components.clone(),
+            };
+            exactly(
+                &found,
+                &[
+                    at(
+                        ListsFinding::NoAppliesTo {
+                            kind,
+                            id: "no-list".into(),
+                        },
+                        file,
+                        3,
+                    ),
+                    at(
+                        ListsFinding::SecondAppliesTo {
+                            kind,
+                            id: "two-lists".into(),
+                            first: 9,
+                        },
+                        file,
+                        15,
+                    ),
+                    at(
+                        ListsFinding::EmptyAppliesTo {
+                            kind,
+                            id: "an-empty-list".into(),
+                        },
+                        file,
+                        21,
+                    ),
+                    at(no_component("`notes`"), file, 29),
+                    at(no_component("`nowhere`"), file, 30),
+                    at(
+                        ListsFinding::WildcardWithOthers {
+                            kind,
+                            id: "star-and-a-name".into(),
+                        },
+                        file,
+                        39,
+                    ),
+                ],
+            );
+        }
+    }
+
+    /// The claim: the retired label `**Constrains:**`, exactly or nearly spelled, is one finding
+    /// at its line wherever it stands: beside a valid `**Applies to:**` list, which then stands
+    /// alone as the entry's scope, as an entry's only list, which also leaves the entry without
+    /// one, on a design head, and outside every entry. Ignoring the retired declaration cannot
+    /// pass, since a valid declaration stands beside it.
+    #[test]
+    fn the_retired_label_is_a_finding_wherever_it_stands() {
+        let assumptions = "# Assumptions\n\n\
+             ### Beside a valid list `##beside-a-valid-list`\n\nIts argument.\n\n\
+             **Applies to:**\n\n- `*`\n\n**Constrains:**\n\n- `a-part`\n\n\
+             ### Only the old list `##only-the-old-list`\n\nIts argument.\n\n\
+             **Constrains**:\n\n- `*`\n";
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\nIts argument.\n\n**Constrains:**\n\n- `a-part`\n";
+        let readme = "# a-project\n\n**Constrains:**\n\n- `*`\n";
+        let found = found_in(&[
+            ("docs/assumptions.md", assumptions),
+            ("docs/design.md", design),
+            ("README.md", readme),
+        ]);
+        let retired = |text: &str| ListsFinding::RetiredLabel { text: text.into() };
+        exactly(
+            &found,
+            &[
+                at(retired("**Constrains:**"), "docs/assumptions.md", 11),
+                at(
+                    ListsFinding::NoAppliesTo {
+                        kind: "assumption",
+                        id: "only-the-old-list".into(),
+                    },
+                    "docs/assumptions.md",
+                    15,
+                ),
+                at(retired("**Constrains**:"), "docs/assumptions.md", 19),
+                at(retired("**Constrains:**"), "docs/design.md", 7),
+                at(retired("**Constrains:**"), "README.md", 3),
+            ],
+        );
+    }
+
+    /// The claim: a `**Relies on:**` list may name a design head, a principle or an assumption
+    /// from each of the three, every ordered pair of distinct entries; a goal named from an
+    /// assumption is a finding naming the permitted kinds, and an assumption's item uncited in
+    /// its body is a finding.
+    #[test]
+    fn reliance_runs_among_heads_principles_and_assumptions() {
+        let principles = "# Principles\n\n\
+             ### A rule `##a-rule`\n\n\
+             It stands on `assumption@a-premise` and `design@a-part@first-decision`.\n\n\
+             **Applies to:**\n\n- `*`\n\n\
+             **Relies on:**\n\n- `assumption@a-premise`\n- `design@a-part@first-decision`\n";
+        let assumptions = "# Assumptions\n\n\
+             ### A premise `##a-premise`\n\n\
+             It stands on `principle@a-rule`, `design@a-part@first-decision` and\n\
+             `assumption@another-premise`.\n\n\
+             **Applies to:**\n\n- `a-part`\n\n\
+             **Relies on:**\n\n- `principle@a-rule`\n- `design@a-part@first-decision`\n\
+             - `assumption@another-premise`\n\n\
+             ### Another premise `##another-premise`\n\n\
+             It serves `goal@a-goal`.\n\n\
+             **Applies to:**\n\n- `*`\n\n\
+             **Relies on:**\n\n- `goal@a-goal`\n- `assumption@a-premise`\n";
+        let design = "# a-project — design\n\n\
+             ### A decision `##a-decision`\n\n\
+             It stands on `assumption@a-premise` and `principle@a-rule`.\n\n\
+             **Relies on:**\n\n- `assumption@a-premise`\n- `principle@a-rule`\n";
+        let goals = "# Goals\n\n## A goal `##a-goal`\n\nIt holds.\n";
+        let found = found_in(&[
+            ("docs/principles.md", principles),
+            ("docs/assumptions.md", assumptions),
+            ("docs/design.md", design),
+            ("docs/goals.md", goals),
+            ("parts/a-part/docs/design.md", PART_DESIGN),
+        ]);
+        let entry = "assumption@another-premise";
         exactly(
             &found,
             &[
                 at(
-                    ListsFinding::NoConstrains {
-                        id: "no-list".into(),
+                    ListsFinding::WrongKind {
+                        entry: entry.into(),
+                        named: "goal@a-goal".into(),
                     },
-                    file,
-                    3,
+                    "docs/assumptions.md",
+                    28,
                 ),
                 at(
-                    ListsFinding::SecondConstrains {
-                        id: "two-lists".into(),
-                        first: 9,
+                    ListsFinding::Uncited {
+                        entry: entry.into(),
+                        named: "assumption@a-premise".into(),
                     },
-                    file,
-                    15,
-                ),
-                at(
-                    ListsFinding::EmptyConstrains {
-                        id: "an-empty-list".into(),
-                    },
-                    file,
-                    21,
-                ),
-                at(
-                    ListsFinding::NoComponent {
-                        id: "names-no-component".into(),
-                        item: "`notes`".into(),
-                        components: components.clone(),
-                    },
-                    file,
+                    "docs/assumptions.md",
                     29,
-                ),
-                at(
-                    ListsFinding::NoComponent {
-                        id: "names-no-component".into(),
-                        item: "`nowhere`".into(),
-                        components,
-                    },
-                    file,
-                    30,
                 ),
             ],
         );
@@ -475,10 +529,7 @@ mod tests {
 
     /// The claim: each item of a `**Relies on:**` list is cited in the entry's body, the text above
     /// the label; an item cited only in the list, or only below it, is a finding at its line.
-    /// Mutations checked, each caught: in `carried`, `if !cited.contains(` made
-    /// `if false && !cited.contains(`, the check removed; and in `body_citations`,
-    /// `l.line >= site.line && l.line < label` made `l.line >= site.line`, which counts the
-    /// list's own items as citations.
+    /// The reading is the model's `table::reliance`; this guards its mapping to the finding.
     #[test]
     fn a_relies_on_item_owes_a_citation_in_the_body() {
         let design = "# a-project — design\n\n\
@@ -529,19 +580,16 @@ mod tests {
         );
     }
 
-    /// The claim: an item is one reference to a design head or a principle: a goal, a `rejected`
-    /// entry, plain text and two spans are each a finding; a head and a principle are not, and a
-    /// principle's list may hold a head beside a principle. Mutations checked, each caught: in
-    /// `carried`, `if kind.name() != "design" && kind.name() != PRINCIPLE_REGISTER {` made
-    /// `if false {`, which admits the goal and the `rejected` entry; and
-    /// `&& kind.name() != PRINCIPLE_REGISTER` removed, which refuses the principle.
+    /// The claim: an item is one reference to a design head, a principle or an assumption: a
+    /// goal, a `rejected` entry, plain text and two spans are each a finding; a head and a
+    /// principle are not, and a principle's list may hold a head beside a principle.
     #[test]
     fn a_relies_on_item_is_one_reference_to_a_head_or_a_principle() {
         let principles = "# Principles\n\n\
-             ### A rule `##a-rule`\n\nIts argument.\n\n**Constrains:**\n\n- `*`\n\n\
+             ### A rule `##a-rule`\n\nIts argument.\n\n**Applies to:**\n\n- `*`\n\n\
              ### A rule on a rule `##rule-on-a-rule`\n\n\
              It stands on `principle@a-rule` and on `design@a-part@first-decision`.\n\n\
-             **Constrains:**\n\n- `a-part`\n\n\
+             **Applies to:**\n\n- `a-part`\n\n\
              **Relies on:**\n\n\
              - `principle@a-rule`\n\
              - `design@a-part@first-decision`\n";
@@ -564,7 +612,7 @@ mod tests {
             &found,
             &[
                 at(
-                    ListsFinding::NeitherHeadNorPrinciple {
+                    ListsFinding::WrongKind {
                         entry: "design@a-project@a-decision".into(),
                         named: "goal@a-goal".into(),
                     },
@@ -572,7 +620,7 @@ mod tests {
                     10,
                 ),
                 at(
-                    ListsFinding::NeitherHeadNorPrinciple {
+                    ListsFinding::WrongKind {
                         entry: "design@a-project@a-decision".into(),
                         named: "rejected@a-project@a-design".into(),
                     },
@@ -601,9 +649,7 @@ mod tests {
 
     /// The claim: a `**Relies on:**` list is the last block of its entry: a paragraph, a fence or
     /// a second list after it is a finding at its label, and so is a label with no item; a list
-    /// followed by blank lines and the next heading is none. Mutations checked, each caught: in
-    /// `carried`, `if let Some(next) = list.followed_by {` made `if let Some(next) = None::<u32> {`,
-    /// the check removed; and `if list.items.is_empty() {` made `if false {`.
+    /// followed by blank lines and the next heading is none.
     #[test]
     fn a_relies_on_list_is_the_entry_s_last_block() {
         let design = "# a-project — design\n\n\
@@ -695,7 +741,7 @@ mod tests {
         let principles = "# Principles\n\n\
              ### A rule `##a-rule`\n\n\
              It stands on `design@a-part@first-decision`.\n\n\
-             **Constrains:**\n\n- `*`\n\n\
+             **Applies to:**\n\n- `*`\n\n\
              **Relies on:**\n\n\
              - `design@a-part@first-decision`\n";
         let found = found_in(&[
@@ -727,22 +773,20 @@ mod tests {
         );
     }
 
-    /// The claim: a `**Constrains:**` list on an entry of any register but `principle` is a
-    /// finding at its label, reported once, as a `**Relies on:**` list elsewhere is; a principle's
-    /// is none. Mutation checked: in `check_under`, the call of `elsewhere` for
-    /// `Label::Constrains` given the carriers `&[Kind::new(PRINCIPLE_REGISTER),
-    /// Kind::new("design")]`, which admits the head's list; caught.
+    /// The claim: an `**Applies to:**` list on an entry of any register but `principle` and
+    /// `assumption` is a finding at its label, reported once, as a `**Relies on:**` list elsewhere
+    /// is; a principle's is none.
     #[test]
-    fn a_constrains_list_on_another_entry_is_a_finding() {
+    fn an_applies_to_list_on_another_entry_is_a_finding() {
         let design = "# a-project — design\n\n\
              ### A decision `##a-decision`\n\n\
              Its argument.\n\n\
-             **Constrains:**\n\n\
+             **Applies to:**\n\n\
              - `a-part`\n";
         let issue = "---\nkind: todo\n---\n# An issue\n\n## Summary\n\nx\n\n\
-             **Constrains:**\n\n- `*`\n";
+             **Applies to:**\n\n- `*`\n";
         let principles = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n\
-             **Constrains:**\n\n- `*`\n";
+             **Applies to:**\n\n- `*`\n";
         let found = found_in(&[
             ("docs/design.md", design),
             ("notes/open-issues/an-issue.md", issue),
@@ -754,7 +798,7 @@ mod tests {
                 at(
                     ListsFinding::Elsewhere {
                         entry: "design@a-project@a-decision".into(),
-                        label: Label::Constrains,
+                        label: Label::AppliesTo,
                     },
                     "docs/design.md",
                     7,
@@ -762,7 +806,7 @@ mod tests {
                 at(
                     ListsFinding::Elsewhere {
                         entry: "issue@notes@an-issue".into(),
-                        label: Label::Constrains,
+                        label: Label::AppliesTo,
                     },
                     "notes/open-issues/an-issue.md",
                     10,
@@ -772,9 +816,7 @@ mod tests {
     }
 
     /// The claim: a citation in the entry's heading is a citation of its body, which runs from the
-    /// heading down to the label. Mutation checked: in `body_citations`,
-    /// `.filter(|l| l.line >= site.line && l.line < label)` made
-    /// `.filter(|l| l.line > site.line && l.line < label)`; caught.
+    /// heading down to the label.
     #[test]
     fn a_citation_in_the_heading_is_one_of_the_body() {
         let design = "# a-project — design\n\n\
@@ -790,9 +832,7 @@ mod tests {
     }
 
     /// The claim: an item naming its own entry, and an item a list names a second time, are each a
-    /// finding at its line. Mutations checked, each caught: in `carried`,
-    /// `if table::spelled(kind.name(), anchor, id) == entry {` made `if false {`; and
-    /// `if listed.contains(&key) {` made `if false {`.
+    /// finding at its line.
     #[test]
     fn a_relies_on_item_names_another_entry_once() {
         let design = "# a-project — design\n\n\
@@ -839,7 +879,7 @@ mod tests {
              It serves `goal@a-goal`.\n\n\
              **Relies on**:\n\n\
              - `goal@a-goal`\n";
-        let readme = "# a-project\n\n> **Constrains:**\n> - `a-part`\n";
+        let readme = "# a-project\n\n> **Applies to:**\n> - `a-part`\n";
         let found = found_in(&[("docs/design.md", design), ("README.md", readme)]);
         exactly(
             &found,
@@ -854,8 +894,8 @@ mod tests {
                 ),
                 at(
                     ListsFinding::NearLabel {
-                        label: Label::Constrains,
-                        text: "> **Constrains:**".into(),
+                        label: Label::AppliesTo,
+                        text: "> **Applies to:**".into(),
                     },
                     "README.md",
                     3,
@@ -880,9 +920,9 @@ mod tests {
              It stands on `design@a-part@first-decision`.\n\n\
              **Relies on:**\n\n\
              - `design@a-part@first-decision`\n";
-        let readme = "Its Components.\n\n**Constrains:**\n\n- `a-part`\n";
+        let readme = "Its Components.\n\n**Applies to:**\n\n- `a-part`\n";
         let principles = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n\
-             **Constrains:**\n\n- `*`\n";
+             **Applies to:**\n\n- `*`\n";
         let found = found_in(&[
             ("docs/design.md", design),
             ("README.md", readme),
@@ -901,7 +941,7 @@ mod tests {
                 ),
                 at(
                     ListsFinding::Outside {
-                        label: Label::Constrains,
+                        label: Label::AppliesTo,
                     },
                     "README.md",
                     3,

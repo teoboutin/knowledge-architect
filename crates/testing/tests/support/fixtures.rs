@@ -238,6 +238,10 @@ pub fn tiny_project(history: &History, unloadable: bool) {
         "# Principles — tiny\n\nNo principle yet.\n",
     );
     history.write(
+        "docs/assumptions.md",
+        "# Assumptions — tiny\n\nNo assumption yet.\n",
+    );
+    history.write(
         "docs/tripwires.md",
         "# Tripwires — tiny\n\n## Guarding `design@tiny@tiny-anchor` `##tiny-tripwire`\n\n\
          **Fires when:** the project stops being committed.\n**Response:** reopen it.\n",

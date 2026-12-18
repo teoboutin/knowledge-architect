@@ -303,6 +303,7 @@ mod phase_tests {
             "docs/design.md",
             "docs/goals.md",
             "docs/principles.md",
+            "docs/assumptions.md",
             "docs/tripwires.md",
             "docs/rejected.md",
             "docs/open-issues/README.md",
@@ -387,7 +388,7 @@ mod phase_tests {
                 crate::ManifestFinding::AnchorHoldsHomes { inner, registers, .. }
                     if inner.name == "papers"
                         && registers
-                            == ["design", "goal", "principle", "tripwire", "rejected", "issue"]
+                            == ["design", "goal", "principle", "assumption", "tripwire", "rejected", "issue"]
             ),
             "{:#?}",
             stop.findings

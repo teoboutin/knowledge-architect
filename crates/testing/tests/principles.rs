@@ -1,5 +1,5 @@
 //! The register `principle`, run through `klarch` as a caller runs it: carried by the project's
-//! root alone, cited with no anchor, each entry carrying a `**Constrains:**` list, and counted as a
+//! root alone, cited with no anchor, each entry carrying an `**Applies to:**` list, and counted as a
 //! design entry is by the orphan check of the `rejected` entries.
 //!
 //! Each test runs in a copy of the mock `core`, with a Component `part` beside the root where the
@@ -13,8 +13,14 @@ use support::{core_with_a_part, source, Sandbox};
 const ROOT_PRINCIPLES: &str = "# Principles — core-mock\n\n\
      ### Every part follows one rule `##a-rule`\n\n\
      Its argument.\n\n\
-     **Constrains:**\n\n\
+     **Applies to:**\n\n\
      - `part`\n";
+
+/// The root's empty assumptions home, which every root carries beside its principles home.
+const ROOT_ASSUMPTIONS: (&str, &str) = (
+    "docs/assumptions.md",
+    "# Assumptions — core-mock\n\nNo assumption.\n",
+);
 
 /// The claim: the built-in register `principle` is carried by the root alone and cited with no
 /// anchor. A principle and its home are cited `principle@<id>` and `register@principle`, and pass;
@@ -29,6 +35,7 @@ fn the_principle_register_is_the_root_s_alone_and_cited_with_no_anchor() {
         "principle-forms-ok",
         &[
             ("docs/principles.md", ROOT_PRINCIPLES),
+            ROOT_ASSUMPTIONS,
             (
                 "part/docs/design.md",
                 "# part — design\n\nIt follows `principle@a-rule`, in `register@principle`.\n",
@@ -42,6 +49,7 @@ fn the_principle_register_is_the_root_s_alone_and_cited_with_no_anchor() {
         "principle-home-in-a-part",
         &[
             ("docs/principles.md", ROOT_PRINCIPLES),
+            ROOT_ASSUMPTIONS,
             (
                 "part/docs/principles.md",
                 "# Principles — part\n\n### A rule of the part `##part-rule`\n\nIt.\n",
@@ -65,6 +73,7 @@ fn the_principle_register_is_the_root_s_alone_and_cited_with_no_anchor() {
         "principle-forms-anchored",
         &[
             ("docs/principles.md", ROOT_PRINCIPLES),
+            ROOT_ASSUMPTIONS,
             (
                 "part/docs/design.md",
                 "# part — design\n\nIt follows `principle@core-mock@a-rule`.\n",
@@ -108,41 +117,44 @@ fn a_location_that_declares_the_principle_register_is_refused() {
     );
 }
 
-/// The claim: a principle with no `**Constrains:**` list, with a list holding no item, or with an
+/// The claim: a principle with no `**Applies to:**` list, with a list holding no item, or with an
 /// item naming no Component is a finding, each at its line; `*` and a Component's name, each in
 /// backticks, are admitted. Mutations checked, each caught: in `run` of
 /// `path@check@src/check/mod.rs`, `findings.extend(lists::check(model, manifest, inputs));`
 /// removed, the check removed; and in `constrains` of `path@check@src/check/lists.rs`,
 /// `name == "*" ||` removed, which refuses `*`.
 #[test]
-fn a_principle_owes_a_constrains_list_of_components_or_the_star() {
+fn a_principle_owes_an_applies_to_list_of_components_or_the_star() {
     let principles = "# Principles — core-mock\n\n\
          ### A rule with no list `##rule-with-no-list`\n\n\
          Its argument.\n\n\
          ### A rule with an empty list `##rule-with-an-empty-list`\n\n\
-         **Constrains:**\n\n\
+         **Applies to:**\n\n\
          Prose where a bullet is owed.\n\n\
          ### A rule naming no Component `##rule-naming-no-component`\n\n\
-         **Constrains:**\n\n\
+         **Applies to:**\n\n\
          - `nowhere`\n\
          - part, not in backticks\n\n\
          ### A rule for every Component `##rule-for-every-component`\n\n\
-         **Constrains:**\n\n\
+         **Applies to:**\n\n\
          - `*`\n\n\
          ### A rule for two Components `##rule-for-two-components`\n\n\
-         **Constrains:**\n\n\
+         **Applies to:**\n\n\
          - `core-mock`\n\
          - `part`\n";
-    let sandbox = core_with_a_part("principle-lists", &[("docs/principles.md", principles)]);
+    let sandbox = core_with_a_part(
+        "principle-lists",
+        &[("docs/principles.md", principles), ROOT_ASSUMPTIONS],
+    );
     let (out, err, code) = sandbox.run(&["check"]);
     assert_eq!(code, 1, "{out}{err}");
     for expected in [
-        "docs/principles.md:3  the principle `rule-with-no-list` carries no `**Constrains:**` list",
-        "docs/principles.md:9  the `**Constrains:**` list of the principle \
+        "docs/principles.md:3  the principle `rule-with-no-list` carries no `**Applies to:**` list",
+        "docs/principles.md:9  the `**Applies to:**` list of the principle \
          `rule-with-an-empty-list` holds no item",
-        "docs/principles.md:17  the `**Constrains:**` list of the principle \
+        "docs/principles.md:17  the `**Applies to:**` list of the principle \
          `rule-naming-no-component` holds an item that names no Component: `nowhere`",
-        "docs/principles.md:18  the `**Constrains:**` list of the principle \
+        "docs/principles.md:18  the `**Applies to:**` list of the principle \
          `rule-naming-no-component` holds an item that names no Component: part, not in backticks",
     ] {
         assert!(out.contains(expected), "{expected}\n{out}");

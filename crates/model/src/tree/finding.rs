@@ -952,7 +952,9 @@ impl TreeFinding {
                 if *holds_entries {
                     // The activity that moves an entry is the one its register's entries are written
                     // under: a goal is the owner's, a principle a decision like a head.
-                    let through = if register == PRINCIPLE_REGISTER {
+                    let through = if register == crate::manifest::ASSUMPTION_REGISTER {
+                        "an assumption through the project's decision-recording"
+                    } else if register == PRINCIPLE_REGISTER {
                         "a principle through the project's decision-recording"
                     } else {
                         "a goal through the project's goal-setting"
@@ -962,7 +964,7 @@ impl TreeFinding {
                          into a design head of `{component}`; then delete the home"
                     )
                 } else {
-                    "delete it; it holds no entry, and the root's home is the register's one home"
+                    "inspect and preserve any useful content before removing the misplaced home"
                         .to_string()
                 },
             ),

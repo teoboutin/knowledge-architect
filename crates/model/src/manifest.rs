@@ -89,6 +89,9 @@ pub const GOAL_REGISTER: &str = "goal";
 /// follows, carried by the project's root alone and cited with no anchor, as [`GOAL_REGISTER`] is.
 pub const PRINCIPLE_REGISTER: &str = "principle";
 
+/// Root register of operating premises shared across decisions.
+pub const ASSUMPTION_REGISTER: &str = "assumption";
+
 /// The built-in heading register of evidence that would flip a decision, by the name a
 /// reference spells in kind position.
 pub const TRIPWIRE_REGISTER: &str = "tripwire";

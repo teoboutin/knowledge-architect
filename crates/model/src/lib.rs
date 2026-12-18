@@ -62,12 +62,14 @@ mod citation_free;
 mod contribution;
 mod entity;
 mod finding;
+mod foundations;
 mod index;
 mod manifest;
 mod model;
 mod phases;
 mod plan;
 mod records;
+mod reliance;
 mod resolver;
 mod scan;
 mod source;
@@ -101,10 +103,10 @@ pub mod declared {
     pub use crate::citation_free::{CitationFree, Glob, Level};
     pub use crate::manifest::{
         normalise_list, normalise_one, owned_path, Component, Components, LocationDecl, Pin,
-        PlanKind, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, DELIBERATION_FILE,
-        DELIBERATION_SECTIONS, GOAL_REGISTER, ISSUE_REGISTER, LOCAL_AGENT_DOCUMENT,
-        MILESTONE_REGISTER, OWNED_PREFIX, PRINCIPLE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER,
-        TRIPWIRE_REGISTER,
+        PlanKind, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, ASSUMPTION_REGISTER,
+        DELIBERATION_FILE, DELIBERATION_SECTIONS, GOAL_REGISTER, ISSUE_REGISTER,
+        LOCAL_AGENT_DOCUMENT, MILESTONE_REGISTER, OWNED_PREFIX, PRINCIPLE_REGISTER,
+        REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
     };
 }
 
@@ -144,11 +146,17 @@ pub mod table {
         Anchors, Candidate, Constructed, Entities, EntryOf, Home, Kind, Resolution, Site,
         EVERY_ANCHOR, INSTRUCTIONS_KIND, REGISTER_KIND,
     };
+    pub use crate::foundations::{
+        Applicability, FoundationEntry, FoundationKind, ScopeProblem, ScopeReason,
+    };
     pub use crate::model::DumpRow;
     pub use crate::records::{
         cited_within, edges, labelled_lists, labelled_lists_in, near_labels, records,
         supplement_heading, EntryKey, Inbound, LabelledList, ListItem, Record, Supplement,
-        CONSTRAINS_LABEL, RELIES_ON_LABEL, SUPPLEMENT_SECTION,
+        APPLIES_TO_LABEL, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL, SUPPLEMENT_SECTION,
+    };
+    pub use crate::reliance::{
+        reliance, RelianceItem, RelianceList, RelianceProblem, RelianceReason,
     };
 }
 

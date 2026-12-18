@@ -6,13 +6,13 @@ Its argument, and no list of the Components it constrains.
 
 ### A rule with an empty list `##rule-with-an-empty-list`
 
-**Constrains:**
+**Applies to:**
 
 Prose where a bullet is owed.
 
 ### A rule naming no Component `##rule-naming-no-component`
 
-**Constrains:**
+**Applies to:**
 
 - `nowhere`
 - `*`
@@ -21,7 +21,7 @@ Prose where a bullet is owed.
 
 It stands on `design@planted@twice-defined`, a principle's list holding a head.
 
-**Constrains:**
+**Applies to:**
 
 - `*`
 

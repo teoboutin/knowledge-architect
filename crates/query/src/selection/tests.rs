@@ -31,9 +31,9 @@ const DESIGN: &str = "# Design\n\n## Chain\n\n\
     ## Apart\n\n### Head d `##head-d`\n\nAlone.\n";
 
 const PRINCIPLES: &str = "# Principles\n\nThe prose.\n\n\
-    ### Everywhere `##every-component`\n\nx\n\n**Constrains:**\n\n- `*`\n\n\
-    ### Of inner `##of-inner`\n\nx\n\n**Constrains:**\n\n- `inner`\n\n\
-    ### Of other `##of-other`\n\nx\n\n**Constrains:**\n\n- `other`\n";
+    ### Everywhere `##every-component`\n\nx\n\n**Applies to:**\n\n- `*`\n\n\
+    ### Of inner `##of-inner`\n\nx\n\n**Applies to:**\n\n- `inner`\n\n\
+    ### Of other `##of-other`\n\nx\n\n**Applies to:**\n\n- `other`\n";
 
 fn issue(cites: &str) -> String {
     format!("---\nkind: todo\n---\n# An issue\n\n## Summary\n\nIt names {cites}.\n")

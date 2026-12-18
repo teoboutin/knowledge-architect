@@ -2,6 +2,6 @@
 
 No entry holds the list below.
 
-**Constrains:**
+**Applies to:**
 
 - `*`

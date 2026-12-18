@@ -53,7 +53,7 @@ These are compiled in, and none of them describes a project:
   convention for a kind of document, as the plans layout is. The categories are the project's,
   declared by `[changelog] categories`, which is required.
 
-**Constrains:**
+**Applies to:**
 
 - `cli`
 - `check`
@@ -100,7 +100,7 @@ rewording that keeps the meaning from a change of the content that
 `design@knowledge-architect@changelog-section-fixed-at-release` refuses: no comparison of bytes or
 of sets tells the two apart.
 
-**Constrains:**
+**Applies to:**
 
 - `check`
 - `model`
@@ -130,7 +130,7 @@ fix, and it is the same repair whatever left the file out of date. How a repair 
 carried out safely is the project's rule for that operation, not the finding's text. This serves
 `goal@adoption-is-easy`: the finding is what a consumer reads first.
 
-**Constrains:**
+**Applies to:**
 
 - `check`
 - `model`
@@ -145,7 +145,7 @@ material from a local edit. Even restoring an exact introduction can
 displace project prose. Use a separate preview and explicit adoption for
 that operation, per `design@create@setup-ownership`.
 
-**Constrains:**
+**Applies to:**
 
 - `check`
 
@@ -164,7 +164,7 @@ rather than by writing the file and reading it back.
 timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
 check would report a file stale that nobody had changed, and `index` would rewrite on every run.
 
-**Constrains:**
+**Applies to:**
 
 - `model`
 - `check`

@@ -124,9 +124,9 @@ fn worklist_out_weighs_a_subject_s_notice_over_the_whole_subject() {
 /// The principles home of the worklist project: one principle for every Component, one for
 /// `widget`, and one for `notes`' owner, the root, which the first head cites.
 const PRINCIPLES: &str = "# Principles — core-mock\n\nThe prose.\n\n\
-    ### Everywhere `##every-component`\n\nx\n\n**Constrains:**\n\n- `*`\n\n\
-    ### Of the widget `##of-the-widget`\n\nx\n\n**Constrains:**\n\n- `widget`\n\n\
-    ### Of the root `##of-the-root`\n\nx\n\n**Constrains:**\n\n- `core-mock`\n";
+    ### Everywhere `##every-component`\n\nx\n\n**Applies to:**\n\n- `*`\n\n\
+    ### Of the widget `##of-the-widget`\n\nx\n\n**Applies to:**\n\n- `widget`\n\n\
+    ### Of the root `##of-the-root`\n\nx\n\n**Applies to:**\n\n- `core-mock`\n";
 
 /// The claim: a principle whose list names `*` or a Component a planned file touches is graded
 /// whole by a principle agent, numbered after the cluster and goal agents; one out of scope is

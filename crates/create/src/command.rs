@@ -17,7 +17,8 @@ use std::process::ExitCode;
 use crate::check::commands::{CheckMode, Library};
 use crate::check::extension::Extension;
 use crate::model::declared::{
-    Shape, ISSUE_REGISTER, MILESTONE_REGISTER, REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
+    Shape, ASSUMPTION_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, REJECTED_REGISTER,
+    SPEC_REGISTER, TRIPWIRE_REGISTER,
 };
 use crate::model::table::{Anchor, Anchors, Constructed};
 use crate::model::Manifest;
@@ -421,6 +422,11 @@ fn owed_documents(
     {
         let text = home_text(&register.name, &anchor.name);
         match register.shape {
+            // A directory already there is the directory shape: its README is written where
+            // missing, and the single file never, which would make a second home beside it.
+            Shape::Heading if root.join(&home.dir).is_dir() => {
+                out.push((home.readme, text, Some(home.file)));
+            }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
             Shape::File | Shape::Directory | Shape::Plan(_) => out.push((home.readme, text, None)),
             // An item register lives inside a plan document and has no home of its own.
@@ -562,8 +568,17 @@ fn home_text(register: &str, anchor: &str) -> String {
         "principle" => (
             "Principles",
             format!(
-                "The rules every future design decision of {anchor} on their subject follows, \
-                 and why. No entry yet."
+                "Defeasible guidance for design decisions in {anchor}. Each \
+                 entry says why it holds, what would outweigh it, and the components it applies \
+                 to in its Applies to list. No entry yet."
+            ),
+        ),
+        ASSUMPTION_REGISTER => (
+            "Assumptions",
+            format!(
+                "Premises shared by design decisions in {anchor}. Each \
+                 entry says why it is believed, what would show it false, and the components it \
+                 applies to in its Applies to list. No entry yet."
             ),
         ),
         "design" => (

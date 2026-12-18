@@ -460,8 +460,8 @@ fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
     assert_eq!(holding.len(), 1, "{found:#?}");
     assert!(
         holding[0].contains(
-            "the location `papers` at `docs` holds the design, goal, principle, tripwire, \
-                 rejected and issue homes of `a-project`"
+            "the location `papers` at `docs` holds the design, goal, principle, assumption, \
+                 tripwire, rejected and issue homes of `a-project`"
         ),
         "{found:#?}"
     );
