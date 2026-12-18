@@ -464,3 +464,143 @@ fn worklist_out_takes_a_seed_and_a_pull_in_with_whitespace_around_them() {
     );
     assert!(marks.contains_key("design@widget@gears-turn"), "{marks:?}");
 }
+
+/// The scoped foundations of the selection tests: a principle and an assumption sharing the slug
+/// `shared-slug`, one applying to the root and the other to every Component and cited by no entry;
+/// a principle and an assumption applying to `widget` alone; and a principle whose list misspells
+/// `widget` by one character, so its applicability cannot be read.
+const SCOPED_PRINCIPLES: &str = "# Principles — core-mock\n\nThe principles' prose.\n\n\
+    ### Of the root `##shared-slug`\n\nx\n\n**Applies to:**\n\n- `core-mock`\n\n\
+    ### Of the widget `##of-the-widget`\n\nx\n\n**Applies to:**\n\n- `widget`\n\n\
+    ### Misnamed `##misnamed-scope`\n\nx\n\n**Applies to:**\n\n- `widgte`\n";
+
+const SCOPED_ASSUMPTIONS: &str = "# Assumptions — core-mock\n\nThe assumptions' prose.\n\n\
+    ### Everywhere premise `##shared-slug`\n\nx\n\n**Applies to:**\n\n- `*`\n\n\
+    ### Widget premise `##widget-premise`\n\nx\n\n**Applies to:**\n\n- `widget`\n";
+
+/// The worklist project with [`SCOPED_PRINCIPLES`] and [`SCOPED_ASSUMPTIONS`], the first head
+/// citing both entries that apply to `widget` alone, an ordinary citation that selects neither.
+fn scoped_project(tag: &str) -> (support::Sandbox, std::path::PathBuf) {
+    let (sandbox, out) = worklist_project(tag);
+    sandbox.write("docs/principles.md", SCOPED_PRINCIPLES);
+    sandbox.write("docs/assumptions.md", SCOPED_ASSUMPTIONS);
+    sandbox.write(
+        "docs/design.md",
+        &WORKLIST_DESIGN.replace(
+            "It serves `goal@fine-goal`.",
+            "It serves `goal@fine-goal`, follows `principle@of-the-widget` and assumes \
+             `assumption@widget-premise`.",
+        ),
+    );
+    sandbox.stage();
+    (sandbox, out)
+}
+
+/// The lines of `agents.txt` of a work list, each split into its role word and its reference.
+fn roles(out: &Path) -> Vec<(String, String)> {
+    std::fs::read_to_string(out.join("agents.txt"))
+        .expect("agents.txt")
+        .lines()
+        .map(|l| {
+            let mut parts = l.split(' ').skip(1);
+            let role = parts.next().expect("a role").to_string();
+            (role, parts.next().expect("a reference").to_string())
+        })
+        .collect()
+}
+
+/// The claim: work at the root selects the principle and the assumption whose applicability covers
+/// it, an unreferenced universal assumption among them, each under its own role though both share a
+/// slug; it leaves out an entry applying to `widget` alone, though the seed cites it; and it
+/// selects a principle whose list names no Component, with a notice on stdout naming the entry, its
+/// site and the misspelt name. The expected set is written out here, apart from the selection's own
+/// account. Then the out-of-scope assumption, given as a seed, a pull-in and by a planned file in
+/// `widget` at once, is graded on exactly one line. Plausible wrong implementations this targets,
+/// no mutation recorded yet: an uncertain list read as naming nothing, which drops
+/// `misnamed-scope`; a hop or a reliance list selecting `widget-premise`; one role read for both
+/// kinds, which merges the two `shared-slug` entries; and a selection by several routes listed once
+/// per route.
+#[test]
+fn worklist_out_selects_each_scoped_kind_by_applicability_and_names_the_uncertain() {
+    let (sandbox, out) = scoped_project("worklist-scoped-selection");
+    let out_text = out.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--out",
+        &out_text,
+        "--seed",
+        "design@core-mock@first-head",
+        "--planned",
+        "README.md",
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let scoped: Vec<(String, String)> = roles(&out)
+        .into_iter()
+        .filter(|(_, r)| r.starts_with("principle@") || r.starts_with("assumption@"))
+        .collect();
+    let mut scoped_sorted = scoped.clone();
+    scoped_sorted.sort();
+    let expected: Vec<(String, String)> = [
+        ("assumption", "assumption@shared-slug"),
+        ("principle", "principle@misnamed-scope"),
+        ("principle", "principle@shared-slug"),
+    ]
+    .iter()
+    .map(|(a, b)| (a.to_string(), b.to_string()))
+    .collect();
+    assert_eq!(scoped_sorted, expected, "{stdout}");
+    let notice = stdout
+        .lines()
+        .find(|l| l.starts_with("uncertain applicability:"))
+        .unwrap_or_else(|| panic!("no uncertainty notice: {stdout}{stderr}"));
+    assert!(
+        notice.contains("principle@misnamed-scope")
+            && notice.contains("docs/principles.md")
+            && notice.contains("widgte"),
+        "{notice}"
+    );
+    assert_eq!(
+        stdout
+            .lines()
+            .filter(|l| l.starts_with("uncertain applicability:"))
+            .count(),
+        1,
+        "only the misnamed principle is uncertain: {stdout}"
+    );
+    let entries = agent_files(&out, "entries.md").join("\n");
+    assert!(
+        entries.contains("- assumption@widget-premise  Widget premise\n"),
+        "the cited out-of-scope assumption is given by its title line: {entries}"
+    );
+
+    let routes = sandbox.outside("by-every-route");
+    let routes_text = routes.to_string_lossy().into_owned();
+    let (stdout, stderr, code) = sandbox.run(&[
+        "worklist",
+        "--out",
+        &routes_text,
+        "--seed",
+        "assumption@widget-premise",
+        "--pull-in",
+        "assumption@widget-premise",
+        "--planned",
+        "widget/src/new.rs",
+    ]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let lines = roles(&routes);
+    assert_eq!(
+        lines
+            .iter()
+            .filter(|(_, r)| r == "assumption@widget-premise")
+            .collect::<Vec<_>>(),
+        [&(
+            "assumption".to_string(),
+            "assumption@widget-premise".to_string()
+        )],
+        "{lines:?}"
+    );
+    assert!(
+        lines.iter().any(|(_, r)| r == "principle@misnamed-scope"),
+        "the uncertain principle is selected under any scope: {lines:?}"
+    );
+}

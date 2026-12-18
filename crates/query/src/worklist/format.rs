@@ -240,12 +240,14 @@ pub(super) struct Listed {
 }
 
 /// The verdicts an entry of a role admits, which are those of its register, a head and an entry
-/// of a register the project declares sharing the role `unit`, and a principle taking the row of
-/// a head. The skeleton lists them on each
+/// of a register the project declares sharing the role `unit`, and a principle and an assumption
+/// taking the row of a head. The skeleton lists them on each
 /// line, and `judge` refuses any other.
 pub(super) fn verdicts(role: Role) -> &'static [&'static str] {
     match role {
-        Role::Unit | Role::Goal | Role::Principle => &["constrains", "conflicts", "unrelated"],
+        Role::Unit | Role::Goal | Role::Principle | Role::Assumption => {
+            &["constrains", "conflicts", "unrelated"]
+        }
         Role::Rejected => &["brings-back", "constrains", "unrelated"],
         Role::Issue => &[
             "closes",
@@ -261,7 +263,8 @@ pub(super) fn verdicts(role: Role) -> &'static [&'static str] {
 }
 
 /// The actions a verdict admits on an entry of a role: `conflicts` on a goal goes to goal-setting,
-/// on any other entry to the reversal check. A word that is no verdict admits none.
+/// on any other entry, a design choice, a principle or an assumption's premise among them, to the
+/// reversal check, which examines the choice or premise and what relies on it. A word that is no verdict admits none.
 pub(super) fn actions(role: Role, verdict: &str) -> &'static [&'static str] {
     match verdict {
         "constrains" | "touches" | "worsens" => &["respect", "none"],
@@ -488,6 +491,7 @@ pub(super) fn role_of(word: &str) -> Option<Role> {
         Role::Unit,
         Role::Goal,
         Role::Principle,
+        Role::Assumption,
         Role::Rejected,
         Role::Issue,
         Role::Tripwire,

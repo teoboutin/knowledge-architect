@@ -314,4 +314,6 @@ impl SearchRequest<'_> {
 }
 
 #[cfg(test)]
+mod foundations_tests;
+#[cfg(test)]
 mod tests;

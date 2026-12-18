@@ -268,16 +268,17 @@ pub struct IdArgs {
 pub struct WorklistArgs {
     /// Write the work list into DIR, a new or empty directory outside the project. The search
     /// reads a selection of the record: the seeds, every entry that cites a seed and every entry a
-    /// seed cites, one hop, but a goal or a principle, which a hop never selects, with the
+    /// seed cites, one hop, but a goal, principle or assumption, which a hop never selects, with the
     /// `rejected` entries their heads cite and the issues and tripwires that cite those heads; each
     /// pull-in alone; every entry of a declared register whose `search-whole-for` names a
     /// Component the work touches; every goal; and every
-    /// principle whose `**Constrains:**` list names `*` or a Component the work touches, or that
-    /// is a seed or a pull-in. It writes `agents.txt`, `work.txt`, `shown.md`, the snapshot no
+    /// principle or assumption whose `**Applies to:**` list names `*` or a Component the work touches, or that
+    /// is a seed or a pull-in. Unclear applicability selects the entry with a warning.
+    /// It writes `agents.txt`, `work.txt`, `shown.md`, the snapshot no
     /// agent is given, which also lists the planned files, the Components named, the seeds, the
     /// pull-ins and every entry selected, and per agent a directory holding its entries whole,
     /// an issue up to its `## Supplement` as `show --without-supplement` prints it,
-    /// with its context entries, the title lines of the principles its entries cite and of the
+    /// with its context entries, the title lines of the principles and assumptions its entries cite and of the
     /// other entries they cite that no agent grades, and the goal title lines, and the report it
     /// fills. It prints the selection's size against the whole record's.
     #[arg(
@@ -350,8 +351,8 @@ pub struct WorklistArgs {
     )]
     pub bound: usize,
     /// A reference the work names, repeatable: it is selected with every entry that cites it and
-    /// every entry it cites, but a goal or a principle, which a hop never selects; a goal or a
-    /// principle seed is selected alone; each report line of an entry that cites
+    /// every entry it cites, but a goal, principle or assumption, which a hop never selects; a goal, principle
+    /// or assumption seed is selected alone; each report line of an entry that cites
     /// it, or is it, names it, and such an entry is never given the verdict `unrelated`. A
     /// reference that names no entry of the record is refused, nothing written.
     #[arg(long = "seed", value_name = "REF", conflicts_with_all = ["verify", "left_out"])]
@@ -367,7 +368,7 @@ pub struct WorklistArgs {
     pub pull_ins: Vec<String>,
     /// A file the work will change or create, repeatable, existing or not, a relative path read
     /// from the working directory: it touches the deepest Component holding it and every
-    /// Component enclosing that one, the root included, which decide the principles in scope and
+    /// Component enclosing that one, the root included, which decide the principles and assumptions in scope and
     /// the declared registers a `search-whole-for` rule selects. A path outside the project, or
     /// holding a line break, is refused, nothing written.
     #[arg(

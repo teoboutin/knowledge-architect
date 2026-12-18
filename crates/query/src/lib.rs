@@ -63,6 +63,7 @@ mod id;
 mod output;
 mod rows;
 mod selection;
+pub use selection::UNCERTAIN_PREFIX;
 mod show;
 mod worklist;
 

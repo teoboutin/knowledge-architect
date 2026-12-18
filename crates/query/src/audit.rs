@@ -1,6 +1,6 @@
 //! The entry inventory for one pass, independent of changed paths.
 use crate::model::{
-    declared::{PRINCIPLE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER},
+    declared::{ASSUMPTION_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER},
     document::Observation,
     table::{candidate, records, spelled, Anchors, Candidate, Entities, Kind},
 };
@@ -35,7 +35,12 @@ pub fn audit_inventory(
         let anchor = anchors
             .by_name(&component.name)
             .ok_or("missing audit component")?;
-        for name in ["design", PRINCIPLE_REGISTER, REJECTED_REGISTER] {
+        for name in [
+            "design",
+            PRINCIPLE_REGISTER,
+            ASSUMPTION_REGISTER,
+            REJECTED_REGISTER,
+        ] {
             let kind = Kind::new(name);
             let Some(home) = anchors.home(anchor, &kind) else {
                 continue;
