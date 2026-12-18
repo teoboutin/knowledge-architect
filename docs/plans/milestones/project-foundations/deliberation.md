@@ -376,7 +376,8 @@ same dependency can have different consequences in two slices.
 
 The agent described the local alternative at L29976 and its guard at L30086.
 The owner at L30143 authorized a separate plan merge followed by implementation
-if nothing major reopens. This leaves general methodology for later judgement.
+if nothing major reopens. If something reopens, L30143 permits starting the
+unaffected part on a separate branch. This leaves general methodology for later judgement.
 
 ### Choose a form for the reader `##arg-31`
 
