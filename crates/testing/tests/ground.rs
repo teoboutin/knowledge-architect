@@ -782,3 +782,50 @@ fn blocked_review_identifies_work() {
         "occupied"
     );
 }
+
+/// Exercise the transport at the point where a seed ruling becomes a saved
+/// partition. The same scope warning reaches the reader after the worker
+/// replies and on an independent inspection of that completed search.
+#[test]
+fn resumed_partition_keeps_the_direct_scope_warning() {
+    let (repo, bin) = fixture("ground-warning", &["claude"]);
+    repo.write("docs/goals.md", "# Goals\n");
+    repo.write(
+        "docs/assumptions.md",
+        "# Assumptions\n\n### Memory `##memory-budget`\n\none two three four five six seven eight\n\n**Applies to:**\n\n- `widged`\n",
+    );
+    repo.stage();
+    repo.git(&["commit", "-qm", "misspelled scope"]);
+    install(&bin, "claude");
+    let worker = bin.join("claude");
+    let script = fs::read_to_string(&worker).unwrap();
+    fs::write(
+        worker,
+        script.replace("goal@top-goal", "assumption@memory-budget"),
+    )
+    .unwrap();
+    let run = |args: &[&str]| {
+        let (output, err, code) = run_with_env(&repo.dir, args, &[("PATH", &bin)]);
+        assert_eq!(code, 0, "{output}{err}");
+        output
+    };
+    let direct = run(&[
+        "worklist",
+        "--out",
+        bin.join("direct").to_str().unwrap(),
+        "--work",
+        "discussion.txt",
+    ]);
+    let warning = direct
+        .lines()
+        .find(|line| line.contains("uncertain applicability: assumption@memory-budget"))
+        .unwrap();
+    assert!(warning.contains("widged"));
+    let first = run(GROUND);
+    let mut args = answer(&first);
+    args[7] = "keep the assumption";
+    let resumed = run(&args);
+    assert!(resumed.contains("Partition checks complete"), "{resumed}");
+    assert_eq!(resumed.matches(warning).count(), 1, "{resumed}");
+    assert_eq!(run(&["inspect", args[1]]), resumed);
+}
