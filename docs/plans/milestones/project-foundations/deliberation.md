@@ -203,7 +203,7 @@ Agent L27733 on `thread@project-foundations@independent-products`
 
 > Q21. Which parts of knowledge-architect should be independently useful?
 
-Ruling and reasoning, owner L27742 · Gates make verification discoverable even without agents. Mutation and history tools serve independent users. No comparable case requires a standalone knowledge framework or a platform for arbitrary methods. The owner clarified release platforms at L27754. Main may fail platform checks that must pass for release. Existing paths do not preclude required new homes.
+Ruling and reasoning, owner L27742 · Gates make verification discoverable even without agents. Mutation and history tools serve independent users. No independent product commitment was made for a standalone knowledge framework or a methodology platform. The owner sees potential uses beyond development, while doubting near-term capacity. The owner clarified release platforms at L27754. Main may fail platform checks that must pass for release. Existing paths do not preclude required new homes.
 
 ### Decision authority `##arg-10`
 
@@ -259,7 +259,7 @@ Agent L27998 on `thread@project-foundations@transfer-test`
 
 > Q45. Would you agree that the ability to transfer reasoning to future decisions should be the main criterion for recognizing a principle?
 
-Ruling and reasoning, owner L28007 · Recognize actionable reasoning transferable to future decisions. Existing choices have force through reasons. The owner disputes treating a prediction about most discussions as grounding. Resolve with the next thread.
+Ruling and reasoning, owner L28007 · Recognize actionable reasoning transferable to future decisions. Existing choices have force through reasons. The owner questions treating a prediction about most discussions as grounding. Resolve with the next thread.
 
 ### Operating expectations `##arg-17`
 

@@ -1,11 +1,11 @@
 ---
 kind: question
 ---
-# Which work evidence should survive in history?
+# Which evidence does review need and what should survive in history?
 
 ## Summary
 
-The owner wants later methodology investigations to recover how a result came about. Decide which exchanges and observations justify preservation and for whom.
+Examine whether evidence handling makes review unnecessarily procedural. The owner wants later methodology investigations to recover how a result came about. Decide which exchanges and observations justify preservation and for whom.
 
 ## Details
 

@@ -19,7 +19,7 @@ and compare the actual tree with the plan. Keep a short
 handoff in branch history at each checkpoint. Identify what was checked, what is
 provisional, what changed and which dependent work needs another look.
 
-Merge the plan separately first. If a substantial question reopens, the owner
+Merge the reviewed plan separately first if nothing major reopens. If a substantial question reopens, the owner
 also permits starting unaffected work on a separate branch while it is settled.
 Keep disputed decisions and dependent implementation pending.
 
@@ -52,16 +52,21 @@ independent cold reading of the plan and the reviews at the checkpoints below.
    owner. Preserve coverage gaps and repairs for the next checkpoint.
 4. For a newly introduced subject or changed premise check the relevant record
    before deciding, even where an earlier search judged the same entries unrelated.
-   Two initial misses and 23 further instances are recorded in
+   Two initial cases and 23 further instances are recorded in
    `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+   The first case already supplied the work to the reader. Contrary to the
+   description at L30086, later expansion is not established as its cause.
    Log the cost and any misses here for later consideration of general policy.
    This execution experiment leaves that broader question open.
 5. Reconcile cross-component effects at integration. Repeat examination when facts
    change. Do not treat a repeated identity alone as proof that a judgement transfers.
 
-In a planning rehearsal, fifteen separate worklists produced 51 assignments
-and 1,255 requests for judgement over 373 distinct entries. Thirty-four entries
-appeared in every slice. Twenty-five distinct entries were outside both the earlier
+Rehearsing on the tree of “[plans] Complete the execution record and parked leads”,
+fifteen worklists produced 51 assignments and 1,258 requests for judgement over
+374 distinct entries. Use each slice as the seed source, both READMEs as work,
+the files in its checked path references as planned paths and the default word
+bound. Count report rows by identity. This refresh supersedes the earlier draft
+figures at L29976. Thirty-four entries appeared in every slice. Twenty-six entries were outside both the earlier
 700-entry inventory and the 499 entries assigned in the focused search. These
 figures describe the rehearsal, without implementation edits or later revisions.
 They measure overlap, not the cost or adequacy of the judgements. Refresh from
@@ -363,7 +368,7 @@ Examine the wording under the new activity. Preserve the limited priorities.
 | **Keep execution permissions separate from decision authority.** | Delegate isolation and tool permissions to the operating environment while preserving appropriate control over consequential choices. |
 | **Evaluate changes to the methodology through evidence appropriate to the claim.** | Distinguish mechanical observations, responses to instructions and assessments of performance on substantial work. |
 
-L28698 refines the memory candidate. Preserve unreliable memory as motivation.
+The owner accepted the agent’s L28689 memory refinement at L28698. Preserve unreliable memory as motivation.
 Test knowledge recovery as an adoption boundary before making it a standing assumption. Keep technical principles when useful.
 
 ### Prior goals
@@ -564,8 +569,8 @@ Keep these leads outside this implementation. Carry further discoveries to the o
   A read-only explorer could offer slug and keyword search, source navigation,
   citation previews and interactive graphs. Investigate static WebAssembly publication
   with a bundled model and distinct user documentation.
-- Consider a separate detailed specification activity, broader preservation of work
-  evidence in history, implementation delegation costs and testing infrastructure
+- Consider a separate detailed specification activity, the role and handling of review
+  evidence as well as its preservation in history, implementation delegation costs and testing infrastructure
   material when those activities are reopened. See
   `issue@methodology@when-to-write-a-detailed-specification`,
   `issue@methodology@preserving-work-evidence-in-history`,
@@ -574,3 +579,7 @@ Keep these leads outside this implementation. Carry further discoveries to the o
 - See `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`.
   Consider storing targeted mutations with expected failing tests for an occasional
   unattended run. Keep this independent of the methodology.
+
+- See `issue@orchestration@additional-investigation-questions` for attaching
+  project questions to a search. Consider future uses beyond development under
+  `issue@methodology@methods-beyond-software`.

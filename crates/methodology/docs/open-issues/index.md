@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-93 entries
+94 entries
 
 | kind | title |
 | --- | --- |
@@ -61,7 +61,8 @@
 | question | [What rechecks local procedures and reloads changed guidance on a pin upgrade?](an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md) |
 | question | [When does delegating implementation pay?](cost-of-implementation-delegation.md) |
 | question | [How should the workflow teach the design of pure operations around typed values?](designing-pure-operations-around-typed-values.md) |
-| question | [Which work evidence should survive in history?](preserving-work-evidence-in-history.md) |
+| question | [Would other activities benefit from reusable methods?](methods-beyond-software.md) |
+| question | [Which evidence does review need and what should survive in history?](preserving-work-evidence-in-history.md) |
 | question | [Test 2 keeps entries whose second site is a restatement no one has judged justified](test-2-counts-restatements-not-yet-judged.md) |
 | question | [Which guidance helps design testing infrastructure?](testing-infrastructure-guidance.md) |
 | question | [The application judge's reading of tripwires names no fact against the standing-state review as the catch](the-application-judge-s-tripwire-reading-names-no-fact-against-the-standing-state-review.md) |
