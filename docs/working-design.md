@@ -1654,6 +1654,58 @@ The useful question is whether the reader still has the relevant guidance
 in context and can apply it. Avoid timers, consultation receipts and a
 mechanical record of the agent's current activity.
 
+#### Organizing methods around the contributor's purpose (Q343–346)
+
+Use three groups for discovery. A primary method helps with an ordinary
+development activity. A specialized method serves a more particular
+undertaking such as revising project foundations or auditing the project.
+Optional references offer depth on a subject such as testing architecture.
+These groups need impose no particular source layout or order of work.
+
+| Primary method | Question the contributor brings |
+| --- | --- |
+| Investigate | What do I need to understand, and how can I find out? |
+| Design | What should we build or change, and how should it work? |
+| Plan | How should we organize, communicate and carry out this work? |
+| Implement | How can I realize the intended change and verify it? |
+| Record | Which knowledge deserves preservation, and where? |
+| Review | How can we independently examine the result? |
+
+Investigation can end in an explanation for a prospective user, an
+introduction for a new contributor or a diagnosis of a defect. It can
+also inform a later decision. Starting one implies no commitment to a
+change. Searching the record is one technique among others.
+
+Retire bounded work as a distinct method. It gave smaller changes a way
+around the cost of the general procedure. Its entry conditions sometimes
+misjudged what a change needed. Teach proportionality within each method.
+A one-line change to a public contract might warrant design discussion
+while a large mechanical rename might need careful verification alone.
+
+#### Planning how to carry out the work (Q346)
+
+Decide how to execute a plan while writing it. A reader who missed the
+discussion should understand which parts can proceed together, where
+feedback is needed and what can safely land. Explain unusual choices
+through the constraints of the work. For example, these two milestones
+share a refactor branch because intermediate states can leave guidance
+and execution inconsistent. Focused intermediate reviews can still catch
+problems before the integrated result is ready for wider scrutiny.
+
+| Where | Responsibility |
+| --- | --- |
+| Planning method | Help the writer choose an approach given dependencies, uncertainty and opportunities for independent verification. |
+| Particular plan | Communicate the choices and reasons that a later implementer needs, including any project-specific limits. |
+| Implementation method | Check the relevant assumptions against the actual tree. When a premise fails, identify affected decisions and revisit them while independent work proceeds. |
+| Recording and review methods | Preserve knowledge as it emerges and examine the actual result in light of its intended purpose. |
+
+Retire the separate plan execution method. Avoid copying a general
+procedure into every plan. When ordinary implementation guidance suffices,
+the plan can concentrate on the work itself. During migration distinguish
+real dependencies from incidental prescriptions such as one branch per
+slice, a fresh full search at each step or postponing recording until
+the plan is removed.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
