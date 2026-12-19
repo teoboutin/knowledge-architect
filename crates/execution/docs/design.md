@@ -61,3 +61,34 @@ Cancellation blocks new dispatch. It does not show that an existing
 process has stopped. Count a claim until termination is established and
 any checkout lease has been released, even if its coordinator or runner disappeared.
 A conversation awaiting judgement after cleanup occupies no place.
+
+## Worker processes
+
+### Separate the runner from its worker scope `##worker-scope`
+
+Use a dedicated short-lived Linux runner process per attempt. It exits
+after reporting or on an error, including a storage fault. A coordinator
+or a waiting client may leave while the runner continues. The runner
+checks for a systemd user manager before claiming and stays outside the
+worker's transient scope. The scope carries a fallback runtime limit
+because a lost runner can no longer enforce its timeout.
+
+A successful exit can leave a descendant using the checkout. Conversely
+a runner can die between spawning systemd-run and the worker entering
+the scope. Recovery checks the runner's boot, PID and start time, revokes
+a single-use permit consumed inside the scope, then checks for termination
+under the same manager. This ordering prevents a delayed helper from
+launching after a recovery check found no scope. A reboot excludes old
+processes. Manager replacement within a boot needs investigation.
+
+### Drain output inside the worker scope `##worker-capture`
+
+An ordinary pipe to the runner would break on runner loss. Use Bash
+process substitution inside the scope and keep up to 16 MiB per worker
+stream plus one overflow byte. Drain excess output so a writer can finish.
+A missing completion marker or overflow means capture is incomplete.
+Only complete records can establish a reply during execution. Replay a
+final unterminated record only after complete capture. Retain the native
+identity as soon as the adapter confirms it and preserve the reply even
+when a later failure makes the result questionable. A recovered answer
+cannot supply missing evidence of exit status.

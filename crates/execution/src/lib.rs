@@ -9,6 +9,8 @@ mod capacity;
 pub use capacity::Claim;
 mod checkpoints;
 mod database;
+#[cfg(target_os = "linux")]
+pub mod supervision;
 
 pub use attempts::{Attempt, Fact, Observation, Receipt};
 pub use checkpoints::{Action, Checkpoint, Driver, Request, Summary};
