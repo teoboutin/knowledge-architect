@@ -746,7 +746,7 @@ the executor with a controlled process and a real checkout, including loss
 of the coordinator after launch. This tests different failure modes from
 an ordinary successful exchange with a harness.
 
-#### Proposal for a reviewer follow-up
+#### Exchanges and attempts in a reviewer follow-up (Q277–278)
 
 The existing WorkerSession collects events for one attempt. A Claude
 launch allocates a new UUID. The Codex decoder learns a thread identifier
@@ -794,6 +794,61 @@ Exercise the separation with a correctly delivered response in the wrong
 format, a valid response followed by an execution error and a successful
 follow-up in a different slot. In each case inspect what can be recovered,
 which conclusions remain justified and whether another launch is requested.
+
+#### Text replies and mechanical interpretation (Q277–280)
+
+The owner accepted the four identities and the separation between delivery
+and interpretation. Make ordinary text the primary reply format. Agents
+can explain a finding, quote code and qualify a conclusion directly in
+prose. The owner expects reliability with elaborate formats to vary with
+model training. A malformed wrapper can otherwise hide the very evidence
+that the investigation was meant to obtain.
+
+The current review asks a worker to encode a Markdown document inside a
+JSON string. The document must repeat an assignment key and supply six
+ordered headings, including an end marker. The collector uses the fields
+for declared coverage, mechanically opening concerns and handling gaps.
+Reconsider each use as those responsibilities change. Keep association
+with the assignment through execution records and harness correlation.
+
+The harness can still emit structured protocol events. Decode those
+separately and retain the original answer before interpreting it, including
+when a later event leaves the attempt uncertain. Keep a small shared way
+to request judgement. Introduce further annotations only where the
+recipient can explain what it will do differently with the information.
+
+#### Proposal for the first reply protocol
+
+For ordinary review, give the reader the text in full or a way to retrieve
+it in full. An unmarked reply establishes only that text arrived. It can
+include findings, qualifications, incomplete work and unanswered questions.
+No special spelling is required to report that nothing was found.
+
+Consider one optional marker on the first nonblank line of the final reply.
+A worker that needs a decision writes `[klarch:question]` and explains
+what it needs in the body. It can include findings already established.
+Recognize the marker only in the designated position. A quoted example
+later in a report or in tool output should have no effect.
+
+On a confirmed question, notify the main session and let unrelated work
+continue. Keep the answer and any paid continuation under caller control.
+If the marker is malformed or the body is missing, expose the ambiguity
+with the text. A reader can follow up on any exchange even when the worker
+forgot the marker. Never infer that a process stopped, a review passed or a
+launch was authorized from what the model wrote.
+
+Where another operation needs to combine results by subject, consider
+a small heading with an identifier followed by prose. The tool can supply
+the identifiers and check them against the assignment. Keep unrecognized
+or ambiguous passages visible. Do not silently attribute them or count a
+missing section as a negative finding. Leave section syntax to a concrete
+consumer. Ordinary reviews need none.
+
+Test recognition on unmarked prose, code examples containing markers,
+a question accompanied by findings, an empty marked reply and a damaged
+annotation. Verify that every original reply remains retrievable, that only
+the intended question interrupts a wait and that interpreting the text
+alone cannot trigger another paid attempt.
 
 ### Evidence to preserve during planning
 
