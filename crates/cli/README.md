@@ -37,13 +37,9 @@ conditions of the development workflow.
 The Git history commands also work without adopting the workflow.
 
 ```sh
-cargo klarch guidance --activity session   project conditions and activities
-cargo klarch orient                    list Work and entry points
+cargo klarch journal list              inspect the current session's observations
+cargo klarch operation list            discover investigations on Linux
 cargo klarch migration [--staged]      inventory compatibility uses during migration
-cargo klarch guidance --purpose design main-session grounding instructions
-cargo klarch ground --purpose design --work proposal.md
-cargo klarch inspect WORK              read saved evidence
-cargo klarch resume WORK               continue after inspection
 cargo klarch mcp                       serve the workflow over stdio
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
@@ -64,21 +60,12 @@ cargo klarch changelog <package> --from <version> [--to <version>] [--package <n
                                        the changelogs of the project's dependencies over a range of versions
 cargo klarch commits [<range>] [--base <rev>]
                                        judge every commit in the range, or HEAD alone, message and tree, against its own tree
-cargo klarch setup [--migrate] [--apply]  preview adoption or apply it explicitly
+cargo klarch setup [--handbook] [--migrate] [--apply]  preview adoption or apply it explicitly
 klarch init [PATH] [--name n] [--component DIR]… [--rust] [--vcs git|none] [--command c]
                                        create a project, overwriting no hand-written file
 cargo klarch new-component <DIR>       add a Component: its manifest line, its documents and homes
-cargo klarch worklist --out <dir> [--work <path>]… [--subject <id>]… [--seed <ref>]…
-                         [--pull-in <ref>]… [--planned <path>]… [--component <name>]…
-                         [--since <commit>] [--seeds-from <spec>] [--bound <words>]
-                                       the work list of a search of the selection its seeds give, one directory per agent
-cargo klarch worklist --titles <dir> [--seed <ref>]… [--planned <path>]… [--component <name>]…
-                         [--seeds-from <spec>]
-                                       the title listing the seed review reads
-cargo klarch worklist --left-out <dir> the entries a search's selection did not hold
-cargo klarch worklist --verify <dir>   check the reports, and write the verdicts per subject and the commit lines
-cargo klarch worklist --check <dir>/agent-<n>
-                                       check one agent's report alone, writing nothing
+cargo klarch partition REGISTER [--anchor NAME] [--heading TEXT] [--partitions N] [--bodies]
+                                       inspect register inventories without dispatch
 cargo klarch transcript list [--branch b] [--containing t] [--since d] [--all-projects]
                                        local Claude Code and Codex sessions in the project
 cargo klarch transcript show <session> [--from t | --from-line n] [--to t | --to-line n]
@@ -123,9 +110,9 @@ Three, per `design@cli@exit-code-ladder`, and the third is what makes the other 
 
 | code | meaning | where it comes from |
 | ---- | ------- | ------------------- |
-| `0` | the command ran and its subject is in order | `--version`, from any directory; `check` with no findings; `show` on a reference that resolves; `id` with every argument an id nothing defines; `issues` and `tripwires` with at least one row; `index` having written every destination, or found each already current; `index --staged` having staged every generated file whose staged bytes differed, or found each already current; every `model` run; `worklist --out` having written the work list, notices included; `worklist --verify` on complete reports; `worklist --check` on a complete report; `transcript` having printed at least one row or line; `worktree take` once every agent holds its slot; `worktree release` having ended a lease; every `worktree list` run; `worktree prune` having skipped no slot; `worktree feature` having made the worktree; `history list-large-paths` having listed at least one blob; `history reword`, `history move-commits` and `history squash-scattered` without `--apply` where `--apply` would succeed, and with it having moved the branch; `history backups` having listed, with what it selects, or with `--apply` having dropped every ref it selected, or found none to drop; `anchors` with every home it prints present; `changelog` having printed with nothing it cannot hold; `commits` with no finding, an empty range included; `setup` after preview or successful application; `init` and `new-component` having written, with the final check passing, and `init` under `--vcs none` outside a worktree, where no check runs |
-| `1` | the command ran and reports a negative answer | `check` with findings, `--fix` included; `check --fix` when a write failed, or the final check could not run, after another file was already written; `setup --apply` interrupted while applying changes; `show` on a reference that resolves to nothing; `id` with an argument some entity defines, or one that is no id; `issues` or `tripwires` with no row; `anchors` with a home missing; `changelog` with a line it cannot hold, reported after the layout; `index` when a write failed after another destination was already rewritten; `commits` with a finding against a judged message or a failing tree; `worklist --verify` with a finding on a report; `worklist --check` with a finding on its report; `transcript list` or `search` finding no session or no line, `transcript show` on a session it cannot name, with a `--from` text no line the owner typed holds or a `--from-line` past the last line it keeps, with a `--to` text no line the owner typed after the first line printed holds or a `--to-line` below the first line printed, or printing no line; `worktree release` ending no lease, the slots named being free already; `worktree prune` having skipped a slot, past its age or holding no slot state, which needs a hand; `history list-large-paths` listing no blob at or above the size; `history reword` without `--apply` where `--apply` would refuse, and with it refused, no ref moved: a range that holds no commit, a merge commit in the range or a commit whose parent is not the commit before it, read from the commit's own object, a detached HEAD or a HEAD that is a symbolic ref to a ref outside `refs/heads/`, a commit named that is not in the range, a new message holding a NUL byte, empty, which is no byte but ASCII whitespace, or equal to the commit's own, a commit whose `encoding` header is not UTF-8, a new commit git's own object check refuses to write, such as one whose author line names no email; `history reword --apply` when the verification of the new commits fails, no ref moved, and when git refuses to move the branch after the backup ref was created, as for a branch that moved meanwhile, the backup ref left and named; `history move-commits` and `history squash-scattered` without `--apply` where `--apply` would refuse, and with it refused, no ref moved: a HEAD on no branch, a dirty tree, untracked files included, an untracked entry, ignored, at which bringing the working tree to the new tip would write, a merge or a root commit in the range, a commit named that is not in the range, a destination among the commits named or outside the range, an order or a base that moves nothing, a `fixup!`, `amend!` or `squash!` commit whose target comes after it or that names no commit of the range, a range with no such commit for `--fixups`, a new message that is empty or that holds a NUL byte, a conflict on a path that the commit's own regeneration does not write, a commit whose generated files cannot be written again, as one whose crate changelog holds a line the parse cannot read, a commit the rewrite would empty, and a failed verification; with `--apply` when git refuses to move the branch after the backup ref was created, the backup ref left and named, and when the index and the working tree cannot be brought to the new tip after the move, naming the backup ref and the undo; `history backups` with a `--drop` naming a backup ref that holds a commit no other ref holds, nothing dropped, naming the ref and each such commit, and with `--apply` when a drop fails after another was made, naming the ref; `init` and `new-component` having written, when the final check finds anything, cannot run, or a write failed |
-| `2` | the command could not run, `anchors` included | an unknown or invalid argument, `--fix` with `--staged`, `transcript show --to` with `--to-line` and a `changelog --to` not above `--from` among them, a `show` argument that is not reference-shaped, a binary built from another checkout of the tool, which names the `cargo clean` that rebuilds it, a binary of another version than `[project] checker-version` pins, or a pin it does not confirm, or a manifest with no pin, `index` or `check --fix` refusing a destination — a symlink, or a directory that is not there — or `check --fix` refusing a partial commit's mismatch, each before its first write, `check --staged` or `index --staged` over an index that holds an unmerged path or a staged tree that cannot be read, `index --staged` refused by its gate, a destination or git's index lock, having staged nothing, `commits` on a range that does not resolve, with no range in a repository that holds no commit, and, under `[commits] refuse-branch-shas`, on a base that names no commit or that has no merge base with HEAD, no project above the working directory, no `git` on the path or a project outside a worktree, `setup` refusing a declaration, redirected path or ambiguous ownership before writing, a stdout that closes before the output was written, as `\| head` does when it exits, which ends the run silently, though not a stdout already closed when the command starts, which the Rust runtime opens on the null device before the command runs, so the run exits as it would with its output discarded, an input that cannot be read, an input an extension prepares that it cannot resolve, `init` refusing, having written nothing: anything at the manifest's path, a refused name, a DIR `--component` names in a `.git` directory, in the worktree pool or in the installer's namespace, a destination that is not a regular file or lies under one, two destinations that overlap, an `index.md` already at a generated path, a non-empty directory outside every git repository with no `--vcs`, a PATH or a Component git ignores, a PATH in a `.git` directory or under a file, `GIT_INDEX_FILE` set, a git that cannot answer, a `Cargo.toml` at or above PATH, a file `--rust` writes already there, a `.gitignore` that is a symbolic link, a directory or text that is not UTF-8, or, under `--rust`, a Component at or under `target`; `new-component` refusing, having written nothing: an incomplete model, a DIR outside the project, in a `.git` directory or in the installer's namespace, or one the manifest refuses, a destination it cannot write; `init` dispatched inside a project by a binary that skips `cli::init`; `worklist --out` refusing, having written nothing: an incomplete model, a directory inside the project or not empty, a seed that names no entry, a file of the work it cannot read, a `--since` revision git cannot resolve to one commit or a failure of git asked what changed since it or for its message, with git's reason, a `--seeds-from` path that is no plan document or is a harvested slice, a path of a file of the work or of the plan document holding a line break; or a write that failed, naming the path, the files written before it left in place; `worklist --verify` over a file of the work list it cannot read or parse, `agents.txt`, `work.txt`, the snapshot, a report or one of its lines, a snapshot cut short or lacking an entry among them, or when a removal or a write failed, writing no verdict file and no generated line unless a removal fails; `worklist --check` on a path with no last component or naming an agent `agents.txt` does not, or over a file of the work list, its report or one of its lines it cannot read or parse, writing nothing; `id` over an incomplete model; `changelog` over a root with no `Cargo.toml`, when `cargo metadata --locked --offline` fails, as over a lock file that the pin's edit left stale or a missing one, naming `cargo fetch`, or with a package or a `--package` name the resolved graph does not hold; `transcript` with no transcript directory, over a file it cannot read, or with a regular expression or a `--since` date that does not parse; `transcript show --redact` with no home directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, having printed nothing; `worktree` refusing, having written nothing: `GIT_INDEX_FILE` set, a project in no repository, a directory of the pool or a lease it cannot read before its first write; `worktree take` with an agent named twice, an `--at` that names no commit, with git's reason, or a `target/` that neither the project's ignore files nor the clone's `.git/info/exclude` ignore, naming the rule to add; `worktree take` after its first write, its leases removed and nothing deleted but a worktree git made at a new slot's path before it failed, when a slot at the commit taken leaves `target/` unignored, a new slot it made is skipped, a directory of the pool cannot be read, a file of the pool cannot be written, git cannot add a slot, or its stdout cannot be written; `worktree feature` with a name that is no valid branch name or the branch `@`, `GIT_INDEX_FILE` set, a branch or a path that exists, an `--at` that names no commit, or a `target/` no rule ignores in the worktree it runs in, having written nothing, when git refuses the worktree, with git's reason, the directory made for it removed, and when git fails after its checkout, `target/` is not ignored in the new worktree or its output cannot be written, the worktree removed, and its branch while it still points at its commit, the error naming anything a removal left; `worktree release` naming a take the pool does not hold, a slot that does not exist, or, without `--force`, a slot another take leases; `worktree prune` when a lease cannot be read, a slot state, a take directory or a take record cannot be removed, or `git worktree prune` fails, each possibly after it removed slots or take directories, which stay removed; `worktree release` when a lease file cannot be removed or a file of the pool cannot be written, after the leases it ended before, which stay ended; `history` refusing, having written nothing: `GIT_INDEX_FILE` set, a working directory in no git work tree, where no manifest of the repository is found a binary built from another checkout over the work tree's top level, where one is found the refusals of every command, a manifest that cannot be read, a `reword` that names no commit, which only a program calling the history crate can pass, no `--base` and no `[project] base`, a revision that names no commit, with git's reason, no merge base of the base and HEAD, for every command but `backups`, naming two histories with no common commit and a shallow clone, and for a shallow clone `git fetch --unshallow`, a `reword` or `squash-scattered --message-file` that cannot be read, a commit named twice, `move-commits` and `squash-scattered` under a git older than 2.40, naming the floor, `move-commits --after` with no commit named and `--onto` with one, `squash-scattered` with fewer than two commits named or an `--anchor` that is none of them, a `backups --drop` that names no backup ref, a symbolic ref or a ref whose object is no commit under `refs/klarch-history/` among them, or a git that cannot answer, which for `reword --apply` includes a failure to write a new commit, whose objects no ref reaches, or to create the backup ref, and for `backups --apply` the failure of its first drop |
+| `0` | the command ran and its subject is in order | a clean check, a matching query, a successful write or an operation status returned to the caller |
+| `1` | the command ran and returned a negative answer | findings, an absent entry, a taken identifier or a failure after writing started |
+| `2` | the command could not run | invalid arguments, wrong pin or checkout, missing inputs, an unsafe destination detected before writing or failed output |
 
 **A caller scripting against a run reads the exit code; a person reads the last line.** Arguments
 are refused before the project is located, so `--help` answers from anywhere and a mistyped
@@ -243,11 +230,15 @@ is not in the staged tree, when the index holds an unmerged path, and when git c
 
 ## Project adoption
 
-Run the project's pinned command with `setup` to preview a managed introduction
-in AGENTS.md and selective ignore rules. Use `setup --apply` to write. An empty
-worker selection still uses the same entry point.
+Use the project's pinned command. Preview adoption with `setup --handbook`.
+Inspect the paths and ownership changes before adding `--apply`. The generator
+owns AGENTS.md and the whole .knowledge-architect/handbook/ directory.
+Keep edits in .knowledge-architect/handbook-src/ and publish them with
+`index`. Commit both sources and outputs. A reader can consult the methods
+before building the project. Setup never takes ownership of unrelated
+harness files.
 
-To leave the installed workflow, preview `setup --migrate` in an exclusive
+To retire an older installation, preview `setup --handbook --migrate` in an exclusive
 checkout. Inspect the files listed and repeat with `--apply`. The command
 preserves project prose, replaces an exact opening primer import in CLAUDE.md
 with `@AGENTS.md` and moves verified copies to the printed recovery directory.
@@ -266,9 +257,8 @@ Each worker launch is paid. A worker runs shell commands, writes to its
 scratch directory and its leased pool slot, builds into the slot's target
 and can read whatever the host lets its process read. The harness flags
 give no containment: provide the isolation that access needs on the host.
-The tools watch a worker's process group where the platform supports it.
-A detached process can outlive it, and adoption cannot establish how long
-later commands run. Check both on the host directly.
+The Linux supervisor monitors a user scope for each attempt. A process
+outside that scope can outlive it. Check the host when unsure.
 
 A released pool slot holds no durable work. The next take or an
 age-eligible prune discards its edits, staging, detached commits, mutation
@@ -289,25 +279,24 @@ harness = ["claude"]   # the default when the table is absent
 
 Every selection needs the same root instructions. The empty list disables
 worker execution. For new projects use init below. For an existing pinned
-binary, run `guidance --activity setup` for the adoption procedure.
+binary, use the adoption preview above. After adoption consult the setup
+reference linked from AGENTS.md.
 
 ### Finish a migration
 
 1. Preserve access to the prior checkout and its pinned command. Save local
    edits independently before changing the pin. Use the same command spelling
-   during migration that rendered the old files. Update project binaries for
-   MCP as described above and rebuild.
-2. Run the preview and apply as described above. Inspect the recovery directory.
+   during migration that rendered the old files. Rebuild project binaries.
    Compare remaining harness files with their sources. Keep unrelated files.
    Move unique scoped rules into design records, API documentation or comments.
    Replace references to installed sections with activity directions, local
    arguments or checked references to project decisions as appropriate. Remove
    obsolete paths from walk exclusions and citation-free declarations.
-3. Put shared project additions in .knowledge-architect/methodology.toml.
+3. Put shared project additions in .knowledge-architect/handbook-src/.
    Follow the format in `path@methodology@README.md`. Check each affected
    role's delivered guidance. Keep machine facts in the ignored local file only.
 4. Regenerate indexes, run `check`, inspect the diff and stage the reviewed
-   files. Run `check --staged`. Verify `orient` and session guidance from a clean
+   files. Run `check --staged`. Verify AGENTS.md and handbook navigation from a clean
    checkout in each selected client. Keep recovery material until the owner
    has reconciled any remaining differences.
 
@@ -325,7 +314,8 @@ klarch init my-project --rust       # also the maintenance crate, its workspace 
 ```
 
 - **Project prose is preserved** under `design@create@init-keeps-existing-files`.
-  An existing root AGENTS.md gains the introduction before its own text.
+  The generator moves existing AGENTS.md prose to the project introduction
+  source. Inspect it alongside the generated root page.
   Ambiguous markers require reconciliation before a retry. Harness files
   and existing record homes stay intact. A manifest above PATH does not refuse
   it: a project nested in another is legal, and the run notes that the outer project walks it
@@ -444,8 +434,7 @@ The output is internal, per `design@knowledge-architect@printed-output-internal-
 
 ## Independent investigations on Linux
 
-The implementation branch offers `operation` alongside the existing
-workflow commands. Use a project with an enabled harness, ignored
+Use a project with an enabled harness, ignored
 `target/`, state and worktree directories, and a working systemd user
 manager. Workers can run commands and edit their disposable checkouts.
 Provide any required isolation on the host.
@@ -479,7 +468,34 @@ MCP offers these actions under names such as `operation_start` and
 `operation_show` through the embedded dispatcher. Follow `next` with
 `operation_page` before requesting a different operation result.
 
-## Workflow commands and MCP
+Use `--role correctness` without `--instructions` for the committed correctness
+brief at the selected subject. Project roles have names such as `project/expert`.
+A review can name a subject without a comparison. Use `--base` to compare.
+A changed role is supplied again when continuing at another revision.
+
+Select a single task with `--register design` and optionally `--anchor`,
+`--heading` and `--partitions` to distribute portions of the invoking tree.
+The worker checks out the selected commit. It receives the inventory and
+collection from the invoking tree separately. Pass the preview's digest
+with `--expect` to refuse changed assignments. Use `--classify` only when
+an answer per entry is useful. Workers can check a draft in scratch.
+Coverage of every heading says nothing about the quality of the answer.
+
+Use `--material FILE` on start to supply a local file. On continuation,
+`--carry NAME` copies a supplement and `--carry-input NAME` keeps a
+previous input. Give a self-contained request with `--replace` when a
+new conversation must take over. Check `operation show` for diagnostics,
+recorded gaps and leases. Do not release a slot while workers can use it.
+
+## Local evidence and MCP
+
+Use `journal list --kind worker` for assignments, reported gaps, exits and
+report identifiers. Read the original with `journal show ID`. Use
+`journal transcript --conversation` to read owner and agent exchanges.
+Omit the flag for context and uncertain attributions. Select native lines
+with `--from` and `--to`. Include a tool interaction with `--tool ID`.
+A reviewer can request `--latest` to look beyond the dispatch boundary.
+See `path@journal@README.md` for scope and historical selections.
 
 Use the project's pinned command. Start a local stdio server with
 `cargo klarch mcp` from the intended checkout if that is the project's
@@ -491,7 +507,7 @@ line of at most 1 MiB before the newline. Only protocol messages go to
 stdout. Close stdin to end the session. A running operation can finish
 after disconnection. Inspect its evidence before starting new work.
 
-Test startup with orient, guidance and inspect before dispatch. A client
+Test startup with `journal_list` before dispatch. A client
 may require permission even for these reads. For example, noninteractive
 Codex 0.177.4 blocked on MCP approval in a clean configuration. Configure
 these tools under the client’s [per-tool approval settings](https://developers.openai.com/codex/config-reference/)
@@ -501,433 +517,13 @@ Before launching workers confirm the root build directory is ignored
 under the selected commit. Plain init leaves that choice to the project.
 The pool requires coverage of /target/ even in a project with no Rust
 scaffold. Check for project data there before adding the rule. A refusal
-can leave queued Work. Inspect its id before resuming.
+can leave a saved operation. Inspect its ID before recovering.
 
-For a shell-only session, run `cargo klarch --help` and each command's
-`--help`. Use `--json` on any of these commands to receive the same
-version 1 object as an MCP tool's structured result. The MCP text block
-also contains the object as JSON. Read either copy in full. Avoid piping
-through filters that can discard instructions.
-
-| Command and tool name | Required MCP fields | Optional MCP fields |
-| --- | --- | --- |
-| `orient` | none | cursor |
-| `guidance` | activity or purpose | observed, topics, cursor |
-| `inspect` | id | subject or source, cursor |
-| `ground` | purpose, work | seeds, pull_ins, planned, components, subjects, bound, since, seeds_from, worker, seed_worker, model, seed_model |
-| `review`, `audit` | scope | preview, cursor, worker, model |
-| `record` | id or start, reason, respondent, evidence | none |
-| `verify` | id | none |
-| `resolve` | id, concerns, disposition, reason, respondent, evidence | none |
-| `resume` | id | question, respondent, decision, drop_seeds, add_seeds, pull_ins |
-
-Omit absent inputs. Fields are strings except for boolean `preview`, array of nonnegative integer indices `concerns`, positive integer
-`bound` and arrays of strings `work`, `seeds`, `pull_ins`, `planned`,
-`components`, `subjects`, `drop_seeds` and `add_seeds`. For a search supply at least
-one work file. Paths are relative to the launching directory or absolute.
-For search guidance use purpose `design`, `audit` or `intake`. For other
-guidance use an activity from `orient`, starting with
-`guidance --activity session`. Choose `design` for deciding scope,
-`bounded` for a small settled change, or `review` to prepare a review.
-For relevant conditions repeat `--observed` with `input-changed`,
-`decision-pending` or `report-rejected`. Request a project addition
-explicitly with `--topic project/NAME`. Both MCP fields `observed` and
-`topics` are arrays of strings. Keep the query when following a cursor. For an answer give question, respondent and
-decision together. Only a selection ruling can revise seeds. Example
-tool arguments for a new search are
-`{"purpose":"design","work":["proposal.md"],"worker":"codex"}`.
-
-| Result field | Meaning |
-| --- | --- |
-| version | Integer 1. Ignore additional fields. |
-| check_passed | Boolean verdict for a delivered working check, otherwise null |
-| status | `ok` for a delivered view, `question` for Work with a pending question, `blocked` for an operational error |
-| work | Work id string when created or loaded, otherwise null |
-| text | Bounded page or diagnostic. Wording and storage formats are internal. |
-| cursor, next | String positions for this and the following page. Null if unavailable. |
-| build | SHA-256 of the running executable as lowercase hexadecimal |
-| warnings | Array of diagnostic strings. Follow up on retained leases and omissions. |
-
-A delivered view does not certify the work. Compare both page markers.
-Repeat the same view at `cursor` if truncated. Continue at `next` until
-null. For any Work result use `inspect` with its Work id to
-fetch pages. On a stale cursor start reading the current view again.
-If the initial reply is lost use `orient` first. Never repeat `ground`, `review` or `audit`
-to retrieve a missing page. A different project, branch, detached HEAD,
-manifest or executable requires a fresh server. Rebuild edited sources
-before relying on them. Stop the server first if the host locks the binary.
-
-Malformed requests and startup failures can precede the envelope.
-CLI errors exit 2. A delivered question exits 0. MCP returns protocol
-errors for invalid requests and marks a blocked tool result with
-`isError`. Diagnostics can be shortened with an explicit marker. Review
-worker receipts and pool state for additional warnings. Treat results
-as local project data. They can include paths, original discussion,
-decisions and worker reports.
-
-## `record` and `verify`
-
-Run `record --start PURPOSE --reason TEXT --respondent SESSION --evidence FILE`
-to create Work for a substantive obligation outside a search or review.
-Use `record ID` with the same evidence options for an existing Work.
-The file is kept as UTF-8 with its stated source. Record only material
-suitable for the local journal. A repeated start creates independent Work.
-Recover an uncertain reply with `orient` and `inspect`. An identical
-concern on existing Work can be retried until its first disposition.
-Use `resolve` for later changes.
-
-Run `verify ID` on a clean committed checkout at the repository root.
-It runs the configured working checker, preserving findings and the
-identities of the commit and executable. An identical result adds no
-duplicate obligations. Check the actual verdict. A check with findings
-exits 1 and sets MCP `isError`. The delivered envelope's `status` describes
-delivery and pending questions. The boolean `check_passed` gives the
-verdict. A blocked request exits 2 and provides no verdict. Past results
-cover only the inputs named. A new check leaves earlier findings open
-for explicit disposition. Run project tests and other gates separately.
-
-## `review`, `audit` and `resolve`
-
-Use a clean committed checkout at the repository root. Start with
-`cargo klarch review --scope target/review.json --preview` or
-`cargo klarch audit --scope target/audit.json --preview`. Inspect the
-assignment count and coverage. Omit `--preview` to dispatch paid workers.
-Use `--worker claude` or `--worker codex` and optionally `--model`.
-The same provider serves the pass. The default is Claude Code if enabled,
-otherwise Codex. Each attempt can incur a charge. Workers run shell
-commands in their leased slot, which release discards. Read the actual
-reports, including every outside note and missing check.
-
-The scope is a UTF-8 JSON file. Keep the file and attachments unchanged.
-Give a neutral task and tracked, checkout-relative standards. Workers
-need the actual standards. Exclude intended answers from these shared
-inputs. The following example asks for a checkpoint.
-
-```json
-{
-  "task": "Check the change to the input grammar.",
-  "standards": ["README.md"],
-  "baseline": "main",
-  "basis": {
-    "moment": "checkpoint",
-    "changes": ["code"],
-    "rationale": "Internal parser change with no new public interface.",
-    "boundaries": ["Quoted values crossing a line break"]
-  }
-}
-```
-
-Use a full commit id or unambiguous ref. Give the moment `planning`,
-`checkpoint` or `merge` and identify every applicable change. Supported
-values are `specification`, `relocation`, `durable-statement`, `agent-text`,
-`goals`, `decision`, `tripwire`, `plan`, `transcript-assembly`, `code-claims`,
-`interface`, `code`, `grounding` and `external-specification`. Supply
-`basis.additional` as a map from extra axis names to instructions where
-needed. For informed readers give `grounding`, an array of file paths
-relative to the scope file containing the original work, specification
-and search evidence. The journal keeps these inputs.
-For an external-specification checkpoint also supply `specifications`,
-an array of file paths relative to the scope file holding the original
-standards alone. The independent case reader receives those standards
-without the patch, discussion or search results.
-
-For merge and transcript assembly include `sessions`, an array of objects
-like `{"handle":"codex:SESSION-ID","opening":"First words of the owner message"}`.
-Use the exact listed handle. Optional `from_line` and `through_line` bound
-the selection. Check the opening, continuations and forks. A closing
-reader sees the pinned excerpts plus earlier assessments and dispositions.
-Check for subsequent exchanges outside those ranges before integration.
-Repeat with updated evidence if needed. Review excerpts before sharing.
-Redaction is incomplete. Tool events and local instructions go to worker
-scratch and can remain there after release. Workers can quote their inputs
-in recorded reports.
-
-An audit instead takes `task`, `standards` and an `axis` of `design-record`,
-`tripwire` or `agentic-workflow`. Optional `exclusions` maps subject ids to
-reasons. Use `history` for paths relative to the scope file containing past
-reports and rulings. For workflow audits add other tracked instruction
-paths in `corpus`. Where the principal checkout has ignored
-.knowledge-architect/local.md,
-review its contents before choosing `include_local: true` or excluding
-that path with grounds. For a separate record or watch repair check
-supply `history` and an `application` object with a `baseline` and arrays
-of `changed` and `deleted` subject ids. Check those lists against the diff.
-Then run the full audit again.
-
-Inspect the returned Work. Answer questions using `resume`. Account for
-each finding with `resolve ID --concern 0 --disposition resolved --reason
-TEXT --respondent SESSION --evidence FILE`. Repeat `--concern` for a
-shared disposition. Use `retired` for a finding that no longer applies or
-`reopened` to revisit a closed finding. Evidence is retained as UTF-8.
-Respondent attribution cannot grant owner approval. After editing, commit
-the repair and start a new pass. Old Work remains available for inspection.
-
-## `orient`, `ground`, `inspect` and `resume`
-
-Grounding uses independently launched Claude Code or Codex workers. Run it from
-a Git checkout with a commit, the worktree pool's ignore rules and
-/.knowledge-architect/state/ ignored in the principal checkout.
-Use `orient` to find previous Work without initializing storage.
-Each new `ground` starts a separate search and may incur provider usage.
-Supply only evidence appropriate to share with workers. Preserve the
-work files until verification. Run commands directly and check both
-page markers.
-
-```sh
-klarch orient
-klarch ground --purpose design --work discussion.txt --planned src/lib.rs
-klarch inspect WORK
-klarch inspect WORK --source DIGEST
-klarch resume WORK --question QUESTION --respondent SESSION --decision "Retain the seed because the proposal changes it"
-klarch inspect WORK --subject whole-work
-```
-
-Use `--worker codex --seed-worker claude` on `ground` for a Claude Code seed
-review followed by Codex search. With both enabled the default is Claude
-Code for both roles. With one enabled both use that provider. The reviewer
-follows `--worker` unless overridden. Choose models independently through
-`--seed-model` and `--model`. Each defaults to that client's model. Ensure
-the selected clients are on PATH and signed in for the intended use.
-Every operation that launches a worker needs permission to create Git
-worktrees, including writes to the common Git directory for registrations,
-reservations and leases. A writable project directory alone can be
-insufficient. For example, a Codex workspace-write trial allowed Work
-creation but blocked the pool metadata. Use an execution environment
-authorized for these writes. After a blockage inspect the reported Work
-or find it through `orient`. Check for a queued or uncertain launch before
-continuing the same operation.
-
-A failed `claude auth status` or `codex login status` blocks that launch.
-Restore access and resume the same Work. A disabled or missing worker
-never causes automatic substitution. History remains readable separately.
-
-Workers start in their scratch directory with the materials it lists and
-run project commands in their leased slot, with `CARGO_TARGET_DIR` and
-`CARGO_BUILD_JOBS` set from the take. Their shell can reach any file the
-process can read, so independence from other evidence relies on the brief
-and the reader's conduct. Use an isolated environment when other data must
-remain inaccessible.
-
-Use the Work id and question id from the overview. Read the source
-of a pending question before answering. A selection ruling can include
-`--add-seed`, `--drop-seed` for explicit seeds and `--pull-in` for an
-entry alone. Repeat a lost answer exactly or continue with `resume WORK`.
-An unresolved launch requires investigation before a new search.
-A worker reply naming unfinished work, a timeout, a cancellation or a
-surviving process keeps the lease and shows the take, slot and scratch.
-Do not release a slot until the worker and any descendants are accounted
-for. Then run `worktree release` with that take and start a fresh operation.
-Never repeat a launch to recover a report. Route irreversible decisions to
-the owner.
-
-For a page marked `CONTINUE`, take the digest after `BEGIN` and the
-position after `CONTINUE`. Use `--cursor DIGEST:UNIT@BYTE` with the same
-`inspect` view or `orient`. Continue ground and resume through `inspect WORK`.
-Restart at the first page if the revision changed. Coverage refers to
-saved inputs. Check the original reports and closing sections before
-drawing conclusions. The overview keeps links to those sources and
-open obligations even when a subject view omits a verdict.
-
-## `worklist`
-
-The work list of a record search, for independent searchers, over the
-**selection** of the record that the search's seeds give:
-
-- the seeds, every entry that cites a seed and every entry a seed cites, one hop in both
-  directions, but a goal, a principle or an assumption, which neither a hop nor a
-  `**Relies on:**` list selects. A goal, a principle or an assumption seed is selected alone;
-- the `rejected` entries a head of those cites, and the issues and tripwires that cite one, of any
-  search unit;
-- each pull-in, alone: nothing it cites or that cites it, and nothing attached through it;
-- every entry of a declared register whose `search-whole-for` names a Component the work touches,
-  each alone, as a pull-in is;
-- every goal, and every principle and assumption whose `**Applies to:**` list names `*` or a
-  Component the work touches, or that is a seed or a pull-in;
-- every principle and assumption whose applicability cannot be read, such as one with no list, a
-  misspelled or retired label, an empty list, an unknown Component or `*` beside another item. It is
-  selected whatever the Components touched, and the run prints a notice for it.
-
-A planned file touches the deepest Component holding it and every Component enclosing that one, the
-root included; a Component named by `--component` touches itself alone.
-
-Every Component and every location the manifest declares is a **search unit**, and every entry of
-every register but the plan registers belongs to the search unit that holds it, or, for an anchor
-the tool constructs, the search unit that holds its home. Inside a search unit, the entries are
-grouped into **clusters**: each is rooted at a unit of `design` or of a declared register, cut by
-the headings or the groups of its home, as a design home is cut at its level-two subjects, and
-holds the `rejected` entries its entries cite and the issues and tripwires that cite them, each of
-the same search unit. The rule for each shape of register is the design head
-`design@query@cluster-rooted-at-a-subject`. The entries no cluster holds, goals, principles and
-assumptions apart, are the search unit's **remainder**. Its goals are grouped by goals file, its
-principles by principles file and its assumptions by assumptions file. The selection keeps these groups: a cluster keeps its selected entries where one of them is a
-head or an entry of a declared register, and the selected entries of a cluster that keeps none go
-to its search unit's remainder.
-
-An agent that grades a cluster's entries is also given, read only, its **context entries**, each
-head, `rejected` entry or entry of a declared register that an entry it grades cites and another
-agent grades, or, for a head no agent grades, that an issue or a tripwire the selection attached
-cites; the **title lines** of the other entries its graded entries cite, a principle, an
-assumption or an entry no agent grades; and the title lines of the goals, which the root alone carries.
-Goals use level-three headings with slugs. Level-two headings can group related goals.
-For goals, principles and assumptions, the worklist includes the file introduction and
-each relevant section introduction before its first selected entry.
-Goal agents grade the goals, each goals file after its introduction and, where the
-goals home is a directory, after the home's `README.md`, given once per agent. Foundations agents
-grade the principles and assumptions selected, packed as the goals are, both kinds in one family of
-agents, each file under its own `Principles` or `Assumptions` heading. Where a principles or an
-assumptions home is a directory, its `README.md` is given once per agent and counted in its load,
-even when both homes hold the same text. A search unit
-whose load, its entries, context entries and title lines in words, exceeds half the bound left gets
-agents of its own, its groups spread under the bound where it does not fit one; the others are
-packed together whole, into the fewest agents, the load spread evenly.
-
-**`worklist --out <dir> [--bound <words>] [--seed <ref>]… [--pull-in <ref>]… [--planned <path>]…
-[--component <name>]… [--work <path>]… [--subject <id>]… [--since <commit>] [--seeds-from <spec>]`**
-writes into `<dir>`, a new or empty directory outside the project:
-
-- `agents.txt`: one line per agent and entry, `<agent> <role> <reference>`, the role `goal`,
-  `principle` or `assumption` for a foundational entry, with `seed` or
-  `cites-seed` after an entry that is or cites a seed, then `changed-since` after an entry whose
-  file changed since the `--since` commit;
-- `work.txt`: a line `work <absolute path>` per file of the work, a line `subject <id>` per subject, then,
-  with `--seeds-from`, a line `spec <citation> <path>`, and, with `--since`, a line
-  `since <subject>`, the commit named by its subject;
-- per agent, `agent-<n>/entries.md`, every entry it grades, whole but an issue entry, given as
-  `show --without-supplement` prints it, cluster by cluster, a goal
-  agent's goals each under its goals file's heading as the paragraph above says, then its context
-  entries and its title lines, and `agent-<n>/report.md`, the skeleton it fills, one line per
-  entry it grades, listing the verdicts the entry's register admits;
-- `shown.md`, the **snapshot**: a line `planned <path>` per planned file, `component <name>` per
-  Component named, `seed <reference>` per seed, `pull-in <reference>` per pull-in and
-  `selected <reference>` per entry an agent grades, then every entry of the record as `show` prints
-  it, its own text and its inbound list as two fenced blocks after a line `=== <reference>`; no
-  agent is given it.
-
-The options:
-
-- `--bound`: the words one agent is given at most, 40,000 by default; the words of the work come
-  out of it;
-- `--seed <ref>`: an entry the work names, selected with its neighbours; the report line of an
-  entry that is or cites it names it, and such an entry is never given `unrelated`;
-- `--pull-in <ref>`: an entry read alone, such as one the seed review names, selected alone;
-- `--planned <path>`: a file the work will change or create, existing or not, inside the project,
-  the project's root itself written `.` in the snapshot;
-- `--component <name>`: a Component the work touches, given at an intake, which plans no file;
-- `--work <path>`: a file of the work, listed in `work.txt` for the agents; a file given twice, in
-  any spelling, counts once;
-- `--subject <id>`: a subject of the work, an id in the grammar `[a-z0-9]+(-[a-z0-9]+)+`; with
-  none, the one subject is `whole-work`;
-- `--since <commit>`: a revision naming one commit; every entry whose file differs between it and
-  the work tree, an untracked file included, is marked `changed-since`, a mark, not a filter;
-- `--seeds-from <document>` selects an authored Markdown file in a plan. A directory selects
-  its README. References to design entries and declared-register entries throughout that
-  document become seeds alongside any `--seed`. Choose a narrower document for a focused
-  investigation. Files under the plan's material/ directory cannot supply seeds.
-
-It prints one line per agent with its load and the items it was packed as, each with its own
-load; the bound the work leaves, wherever a work is given; the selection's size against the whole
-record's, in entries and in words; the Components the work touches; the number of seeds
-`--seeds-from` took, and of entries changed since the `--since` commit; and a **notice** for each
-subject whose own entries exceed the bound the work leaves, weighed over the whole subject wherever
-the selection holds one of its heads, and for each other group above that bound, which goes to an
-agent alone: a subject named so is split into subjects read apart. It also prints one line per
-principle or assumption whose applicability cannot be read, opening with `uncertain applicability:`,
-then its reference, its site, each problem with its line, and `selected conservatively`. The run
-still writes the work list and exits 0. Repair the list as `check` reports it. It refuses, writing nothing,
-with exit 2: a tree that stops before the last phase of `check`, a directory inside the project or
-not empty, a seed or a pull-in that names no entry, a Component named that is none, a planned file
-outside the project, a file of the work it cannot read, a `--since` revision git cannot resolve to one commit or a
-failure of git asked what changed since it or for its message, with git's reason, a `--seeds-from`
-path that is no plan document, and a path of a planned file, of a file of the work or of the plan
-document holding a line break. A write that fails stops it with exit 2, naming the path, the files
-written before it left in place.
-
-**`worklist --titles <dir> [--seed <ref>]… [--planned <path>]… [--component <name>]…
-[--seeds-from <spec>]`** writes into `<dir>`, a new or empty directory outside the project, the
-title listing the seed review reads, `titles.md`, under the planned files and the Components they
-touch:
-
-- the seeds, numbered, those of `--seeds-from` included, each with its reference and its title;
-- the entries `--out` selects from the same four options, by search unit, each with its title and,
-  in brackets, the numbers of the seeds that select it, and `in scope` where the search reads it
-  whatever the seeds: a goal, a principle or an assumption whose `**Applies to:**` list names `*`
-  or a Component the work touches or cannot be read, or an entry of a register read whole for a
-  touched Component;
-- every other entry, by search unit, each with its title and, indented below it, an issue's
-  `Trigger:`, from its `### Trigger` subsection, and its `Re-entry point:`, from a `### Re-entry` or
-  `### Re-entry point` subsection, in any case, or else from the first paragraph that opens with
-  `Re-entry point:` or `The re-entry point:`, bold or not, in any case, its label dropped, or the
-  paragraph after it where the label stands alone, or else from the first paragraph that names a
-  re-entry point, in any case, and a tripwire's `Fires when:`, up to the entry's next bold label.
-
-A goal is listed as a seed alone. It prints the selection's size, the Components the work touches
-and the seeds `--seeds-from` took, as `--out` does, then the file with its words, and refuses what
-`--out` refuses of the options it takes.
-
-**`worklist --left-out <dir>`** prints, from the snapshot of the work list `--out` wrote into
-`<dir>`, every entry of the record the selection did not hold, one reference per line in the
-snapshot's order, then their count against the record's. A pull-in was graded, whatever its
-verdict, so it is never left out. It reads the snapshot alone and writes nothing; a snapshot it
-cannot read or parse stops it with exit 2, and so does one that opens with no account of the search,
-which an earlier version of `--out` wrote.
-
-**`worklist --verify <dir>`** first removes every `verdicts-*.md`, `generated-lines.md`, `gaps.md`,
-`fit-lines.md` and `closing-sections.md` of `<dir>`, then reads `work.txt`, `agents.txt`, the
-snapshot and every report. Each line of a report is
-
-```text
-- <reference> | verdict: <verdict> | against: <subjects or -> | action: <action> | owner-question: <text> | quote: <text> | reason: <text>
-```
-
-with ` | is a seed` or ` | cites seed: <references>` after the reference where the entry is or cites
-a seed; a line `- <reference> | graded above` names an entry the agent grades under an earlier
-cluster. It reports each entry given a verdict nowhere or twice, a reference the report's own agent
-was not given, a
-verdict outside those the entry's register admits, an action outside those its verdict admits,
-such as `conflicts` on a goal with an action other than `goal-setting`, or on a design entry, a
-principle or an assumption with one other than `check-reversal`, an
-empty `against`, one naming a subject `work.txt` does not list, or `-` other than on `unrelated` and on
-`constrains` with the action `none`, a quotation that is not a run of at least eight whole words of
-the entry's own text below its first line, or all of a shorter one, a missing reason, an entry that
-is or cites a seed given `unrelated`, and a report missing `## Decided` or `## Met outside the
-task`. It reads no model, so it judges the reports against what the agents were given.
-
-When every report passes, it writes from the snapshot:
-
-- `verdicts-<subject>.md` per subject of `work.txt`: every verdict other than `unrelated` whose
-  `against` names the subject, in two parts. Under `## Act verdicts`, every verdict that is neither
-  `constrains` nor `touches`, or whose action is neither `respect` nor `none`, or that holds an
-  owner-question, each entry's verdict line above its text and its inbound list; under
-  `## Light verdicts`, every other verdict, as its verdict line alone, its quotation and its reason
-  included;
-- `generated-lines.md`: one line per entry given a verdict other than `unrelated`,
-  ``- `<reference>`: <verdict>, <action>.``, for a commit message, the reference of a seed followed
-  by ` (seed)` and that of a pull-in by ` (pull-in)`, as the snapshot lists them;
-- at a design audit, a work list `--out` wrote with `--seeds-from`, in place of
-  `generated-lines.md`: `gaps.md`, every verdict other than `constrains` and `unrelated` with its
-  entry's text, and `fit-lines.md`, the same lines as `generated-lines.md` under the plan document's
-  citation and, where `--since` was given, the subject of its commit;
-- `closing-sections.md`, at every occasion: each agent of `agents.txt`, in its order, under a line
-  `=== agent-<n>`, with its report's closing sections, from the first of them to the report's end,
-  fenced; an agent whose sections are empty is listed with them empty.
-
-A run that fails or stops leaves none of these files, unless a removal of one of them fails. These stop it with exit 2, before any report
-is judged where they are in `agents.txt`, `work.txt` or the snapshot: a file of the work list it
-cannot read or parse, `agents.txt`; `work.txt`, with a line other than `work`, `subject`, `spec` and
-`since` lines, a subject that is no id or one listed twice, a `spec` line that is not a citation then
-a path, or a `spec` or `since` line given twice; the snapshot, cut short, an entry lacking one of its
-two blocks, a line of its account of the search of another shape, or lacking an entry `agents.txt`
-lists; a report, or a report line it cannot parse; and a
-removal or a write that failed.
-
-**`worklist --check <dir>/agent-<n>`** judges the report of that one agent, by the rules and with
-the findings of `--verify`, against the `agents.txt`, `work.txt` and snapshot of `<dir>`. It writes
-and removes no file, the outputs of an earlier `--verify` included, and judges no other report, so
-an agent runs it on its own report while the other agents still fill theirs; `--verify` stays the
-check that writes the outputs. It ends with `PASSED: the report of agent-<n> gives every entry it
-was given one verdict`, exit 0, or `FAILED: <n> findings above`, exit 1. A path with no last
-component, an agent `agents.txt` does not name, and what stops `--verify` on reading those three
-files or that report, stop it with exit 2.
+Use the version 2 envelope in structuredContent or its text fallback.
+A blocked result includes the diagnostic. A successful response can
+report a failed worker. Follow `next` with `journal_page` or
+`operation_page` and the supplied cursor before another result of that
+group replaces the saved one. A page request never launches a worker.
 
 ## `id`
 

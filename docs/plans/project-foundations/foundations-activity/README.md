@@ -78,9 +78,9 @@ Leave a scheme for naming multiple decision makers to
 teams requires respecting actual authority and preserving attribution. It does
 not settle how a project should declare a roster or assign powers.
 
-Examine `path@methodology@src/guidance/goals.txt` before replacement, setup and design
+Examine former crates/methodology/src/guidance/goals.txt before replacement, setup and design
 guidance, `design@methodology@goal-review-stops-on-old-wording` and
-`path@cli@src/cli/ground.rs`. Follow the old review procedure into the goals review brief,
+former crates/cli/src/cli/ground.rs. Follow the old review procedure into the goals review brief,
 audit triggers and outstanding instructions for previous batches. Record residual conflicts
 for the review slice before running the new procedure on this repository.
 

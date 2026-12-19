@@ -10,7 +10,7 @@ For exact wording see this filename in the former agent-skills issue register be
 
 A retrospective intake receives a batch of files, each holding findings on unrelated subjects, and
 grounds them in one record search. The owner reported doubting that one verdict file per cluster
-of findings, which `design@query@occasion-shaped-output` states, is enough, and that the intake may
+of findings, which the former query decision `occasion-shaped-output` states, is enough, and that the intake may
 need a different procedure with more steps to partition its work. The discussion
 waits for the first intake run under a text that lets agents establish any item.
 

@@ -1,31 +1,14 @@
-//! Resolve both roles before creating Work. A missing client blocks only
-//! the next launch for that role, so replay can remain offline.
-use super::{GroundArgs, Manifest};
+//! Check the selected backend before launch, including after authentication.
+use super::Manifest;
 use knowledge_architect_agents::{Backend, Prepared, Target, WorkerRequest};
 use knowledge_architect_model::{ManifestFinding, ModelFinding};
 
 pub(in crate::cli) struct Workers<'a> {
     manifest: &'a Manifest,
-    seed: Box<dyn Backend>,
-    search: Box<dyn Backend>,
+    client: Box<dyn Backend>,
 }
 
 impl<'a> Workers<'a> {
-    pub(super) fn resolve(args: &mut GroundArgs, manifest: &'a Manifest) -> Result<Self, String> {
-        let worker = args.worker.get_or_insert_with(|| {
-            if manifest.serves_claude() {
-                "claude".into()
-            } else {
-                "codex".into()
-            }
-        });
-        args.seed_worker.get_or_insert_with(|| worker.clone());
-        let clients = Self::saved(args, manifest)?;
-        clients.enabled("seed-review", manifest)?;
-        clients.enabled("search", manifest)?;
-        Ok(clients)
-    }
-
     fn enabled(&self, role: &str, manifest: &Manifest) -> Result<(), String> {
         if manifest.complaints().iter().any(|f| {
             matches!(f, ModelFinding::Manifest(found)
@@ -45,32 +28,11 @@ impl<'a> Workers<'a> {
         }
     }
 
-    pub(super) fn saved(args: &GroundArgs, manifest: &'a Manifest) -> Result<Self, String> {
-        let (Some(worker), Some(reviewer)) = (&args.worker, &args.seed_worker) else {
-            return Err("this search predates pinned worker choices. Inspect the existing evidence before starting a new search".into());
-        };
-        Self::clients(manifest, worker, &args.model, reviewer, &args.seed_model)
-    }
-
     pub(in crate::cli) fn single(
         manifest: &'a Manifest,
         provider: &str,
         model: &Option<String>,
         starting: bool,
-    ) -> Result<Self, String> {
-        let clients = Self::clients(manifest, provider, model, provider, model)?;
-        if starting {
-            clients.enabled("verification", manifest)?;
-        }
-        Ok(clients)
-    }
-
-    fn clients(
-        manifest: &'a Manifest,
-        worker: &str,
-        model: &Option<String>,
-        reviewer: &str,
-        seed_model: &Option<String>,
     ) -> Result<Self, String> {
         let client = |harness: &str, model: &Option<String>| -> Result<Box<dyn Backend>, String> {
             if model
@@ -93,30 +55,25 @@ impl<'a> Workers<'a> {
                 )),
             }
         };
-        Ok(Self {
+        let worker = Self {
             manifest,
-            seed: client(reviewer, seed_model)?,
-            search: client(worker, model)?,
-        })
-    }
-}
-
-fn select<T>(role: &str, seed: T, search: T) -> T {
-    if role == "seed-review" {
-        seed
-    } else {
-        search
+            client: client(provider, model)?,
+        };
+        if starting {
+            worker.enabled("verification", manifest)?;
+        }
+        Ok(worker)
     }
 }
 
 impl Backend for Workers<'_> {
     fn target(&self, role: &str) -> Target {
-        select(role, &self.seed, &self.search).target(role)
+        self.client.target(role)
     }
 
     fn preflight(&self, role: &str) -> Result<(), String> {
         self.enabled(role, self.manifest)?;
-        select(role, &self.seed, &self.search).preflight(role)?;
+        self.client.preflight(role)?;
         let current = Manifest::load(self.manifest.root())?;
         if current.pin() != self.manifest.pin() {
             return Err(
@@ -127,6 +84,6 @@ impl Backend for Workers<'_> {
     }
 
     fn prepare(&self, request: &WorkerRequest) -> Result<Prepared, String> {
-        select(&request.role, &self.seed, &self.search).prepare(request)
+        self.client.prepare(request)
     }
 }

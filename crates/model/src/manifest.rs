@@ -644,7 +644,6 @@ impl Manifest {
         resolve_registers(&mut registers, &mut complaints);
         normalise_paths(&mut declared, &mut complaints)?;
         resolve_components(&declared, &mut registers, &mut complaints);
-        resolve_search_whole_for(&declared, &mut registers, &mut complaints);
         let plans = resolve_anchors(&mut declared, &registers, &mut complaints);
         resolve_agents(&mut declared, &mut complaints);
         resolve_command(&mut declared, &mut complaints);
@@ -950,35 +949,6 @@ fn component_names(declared: &Declared) -> Vec<String> {
                 .unwrap_or_default()
         }))
         .collect()
-}
-
-/// Each name a register's `search-whole-for` rule holds names a Component: a name that is none
-/// would select the register for no work, a miss no later step reports, so it is a finding and
-/// leaves the rule.
-fn resolve_search_whole_for(
-    declared: &Declared,
-    registers: &mut Registers,
-    complaints: &mut Vec<ModelFinding>,
-) {
-    let root = declared.project.name.clone();
-    let names = component_names(declared);
-    for register in registers.entries.iter_mut() {
-        let name = register.name.clone();
-        register.search_whole_for.retain(|component| {
-            if names.contains(component) {
-                return true;
-            }
-            complaints.push(
-                ManifestFinding::SearchWholeForUnknown {
-                    register: name.clone(),
-                    component: component.clone(),
-                    root: root.clone(),
-                }
-                .on_manifest(),
-            );
-            false
-        });
-    }
 }
 
 /// The Components an `opt-in` register names carry it, each under its own `docs/`, per

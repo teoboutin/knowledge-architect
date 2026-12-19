@@ -1,4 +1,4 @@
-//! Shared methodology assembled from explicit facts and project additions.
+//! Assemble the committed handbook and page dynamic tool results.
 #![warn(unreachable_pub)]
 
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
@@ -19,19 +19,12 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 mod delivery;
 pub use delivery::{Cursor, Delivery, DeliveryBudget, Document};
 
-mod guidance;
 pub mod handbook;
 mod project;
-pub use guidance::{
-    audit_guidance, Activity, Condition, Guidance, GuidanceRequest, Purpose, Reason, Role,
-    Selection,
-};
 pub use project::Project;
 
 #[cfg(test)]
 mod tests;
-
-pub mod review;
 
 mod introduction;
 pub use introduction::{introduction, Introduction};

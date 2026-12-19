@@ -210,7 +210,7 @@ against the same project. Keep other file registers unaffected.
   Exercise the model, diagnostics, selection and individual retrieval. A level-two group
   heading without a slug must not produce a goal finding. Check the actual
   worklist text for a qualification in the second group's introduction.
-  The file grouping in `path@query@src/graph.rs` collects only the prose
+  The file grouping in former crates/query/src/graph.rs collects only the prose
   before the first entry. Preserve later context without attaching a
   group's qualification to goals in another group.
 - History across the boundary. Exercise four trees with the history commands. In the

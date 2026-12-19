@@ -46,10 +46,6 @@ How it differs from the two entries on reports:
 - `issue@orchestration@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript` is about where
   a report reaches, the script of a workflow rather than the session's transcript; this entry is
   about when the report is written and who completes it.
-- `issue@query@a-searcher-fills-its-report-by-a-script-of-its-own` is about how a searcher fills
-  the lines `klarch worklist --out` wrote for it, a mechanical task; this entry is about a report
-  whose content the agent decides.
-
 A case near the trigger, which does not meet it: in the branch on committed transcripts,
 2026-11-16, the repairer of a re-review returned one item in part, and its report was lost to a
 container restart before the session read it; the session checked the tree, not a report, and

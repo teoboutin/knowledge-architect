@@ -41,7 +41,7 @@ The instances, from this repository's retrospective workflow files:
   `constrains, respect`, were refuted to `conflicts` by the cross-checkers of a stage tried as an
   experiment and rejected. The session missed them because its compact light lines left out the
   searchers' reasons; that cause is repaired, a light line keeping its reason per
-  `design@query@light-line-keeps-its-reason`. Not established here: whether a reading of the work
+  the former query decision `light-line-keeps-its-reason`. Not established here: whether a reading of the work
   confirms each of the three refutations, which is what such a refutation counts for, per
   decision “synthetic-evidence-not-built”;
 - 2026-12-01-ventus-protocol-slice-2-klarch-workflow, W3 and its standing answer on missed entries,
@@ -128,14 +128,14 @@ rejection “verdicts-verified-in-the-workflow”; a shape that brings it back n
 argument.
 
 Re-entry point: a design discussion that changes how a searcher grades, or the bound of
-`design@query@worklist-bound-is-40000-words`. An intake of a retrospective file that reports such
+the former query decision `worklist-bound-is-40000-words`. An intake of a retrospective file that reports such
 a miss adds its instance here and is no re-entry point, since an intake's own work does not include
 this discussion.
 
 ### Why it matters
 
 `former goal records-reach-their-reader` asks that a recorded item reach the work it bears on, and
-`design@query@worklist-bound-is-40000-words` states that no measurement of recall stands behind the
+the former query decision `worklist-bound-is-40000-words` states that no measurement of recall stands behind the
 bound, which real sessions measure. A miss by judgement that reaches no entry is read again only in
 the archived retrospective files, so the measurement the bound's head asks for is never assembled.
 

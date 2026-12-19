@@ -1,6 +1,10 @@
 //! Translate the previous inline additions once, while both formats are known.
 use super::Sources;
-use crate::{introduction, Activity, Condition, Introduction, Project, Role};
+use crate::{
+    introduction,
+    project::{Activity, Condition, Role},
+    Introduction, Project,
+};
 
 /// Propose the editable files for a project's first edition. The caller must
 /// assemble them against the actual bundle before publishing any change.

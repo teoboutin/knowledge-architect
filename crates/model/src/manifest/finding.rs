@@ -30,15 +30,6 @@ pub enum ManifestFinding {
         /// What is wrong with it.
         why: PathRefusal,
     },
-    /// A register's `search-whole-for` names no Component.
-    SearchWholeForUnknown {
-        /// The register.
-        register: String,
-        /// The name it gives.
-        component: String,
-        /// The project's name, which names the root.
-        root: String,
-    },
     /// An `opt-in` register's `components` names a Component that cannot carry it.
     ComponentRefused {
         /// The register.
@@ -294,11 +285,6 @@ pub enum ManifestFinding {
     },
     /// A component-scoped register names components.
     ComponentsOnComponentScope {
-        /// The register.
-        register: String,
-    },
-    /// `search-whole-for` names no Component.
-    EmptySearchWholeFor {
         /// The register.
         register: String,
     },
@@ -628,18 +614,6 @@ impl ManifestFinding {
                         .into(),
                 )
             }
-            ManifestFinding::SearchWholeForUnknown {
-                register,
-                component,
-                root,
-            } => (
-                format!(
-                    "{} search-whole-for names `{component}`, which is no component of this \
-                     project",
-                    registers(register)
-                ),
-                name_a_component(root),
-            ),
             ManifestFinding::ComponentRefused {
                 register,
                 component,
@@ -1107,16 +1081,6 @@ impl ManifestFinding {
                 ),
                 "remove components, or set scope to `opt-in` to have only the components it \
                  names carry it"
-                    .into(),
-            ),
-            ManifestFinding::EmptySearchWholeFor { register } => (
-                format!(
-                    "{} declares search-whole-for with no Component; the rule names the \
-                     Components whose touch selects the whole register",
-                    registers(register)
-                ),
-                "name one Component or more, or remove search-whole-for to have the register's \
-                 entries selected as design heads are"
                     .into(),
             ),
             ManifestFinding::LevelOutOfRange { register, level } => (

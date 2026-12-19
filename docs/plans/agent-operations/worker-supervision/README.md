@@ -58,7 +58,7 @@ It holds no review or search decision rules. Later drivers can rely on it withou
    whose coordinator has exited. A conversation waiting for an answer after its process stops
    consumes no capacity. Add no task weights, load monitoring or accounting for unrelated
    sessions. Lease a pool slot per attempt and move lease acquisition and release from
-   `path@orchestration@src/worker.rs` into execution. Remove automatic job sharing from
+   former crates/orchestration/src/worker.rs into execution. Remove automatic job sharing from
    worker launches. The output of the standalone pool command is a separate question.
 7. Choose checkout preparation per assignment. Allow project-specific preparation commands
    and decide their configuration format with the first concrete use. Within a batch run the
@@ -103,9 +103,9 @@ Make tests that need a user manager say so when it is unavailable.
 
 ## Audit subjects
 
-Inspect `path@agents@src/process.rs`, `path@orchestration@src/worker.rs`,
+Inspect `path@agents@src/process.rs`, former crates/orchestration/src/worker.rs,
 `path@worktree-pool@src/take.rs`, `design@worktree-pool@build-jobs-bound` and
-`path@work@src/store.rs`. Check how the current Work store handles conditional claims,
+former crates/work/src/store.rs. Check how the current Work store handles conditional claims,
 repeated events and interrupted effects, and keep those protections in the new store.
 Check every current caller of the worker lease path before moving it into execution.
 

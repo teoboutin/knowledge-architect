@@ -31,7 +31,7 @@ supplies the drivers, transports and checks those methods describe, then removes
    evidence access, execution, reporting and continuation where that helps. Resolve the
    subject and any comparison to concrete commits for each assignment. Let the session
    choose assignments directly and replace the change classification from which
-   `path@methodology@src/review.rs` infers mandatory reviewers. Accept an ordinary review
+   former crates/methodology/src/review.rs infers mandatory reviewers. Accept an ordinary review
    with no scope file and a review of an existing subject at a revision without a diff.
 5. Deliver the complete reusable role from the reviewed revision's committed handbook in
    the initial prompt, followed by the assignment and execution protocol from the invoking
@@ -49,7 +49,7 @@ supplies the drivers, transports and checks those methods describe, then removes
    follow-up through native continuation and record the revision, comparison, role text
    and checkout of every exchange. Tell a returning reviewer which instructions changed.
 8. Retire the dedicated multi-stage audit orchestration in
-   `path@orchestration@src/review/audit.rs`. An audit uses investigation and review over
+   former crates/orchestration/src/review/audit.rs. An audit uses investigation and review over
    existing subjects, including a request to examine a whole declared scope.
 9. Expose both operations identically through CLI and MCP. Separate starting, waiting,
    inspecting, answering, continuing and cancelling. Lookup of an operation, report or
@@ -60,7 +60,7 @@ supplies the drivers, transports and checks those methods describe, then removes
    tests today.
 10. Remove the Work tools and commands `record`, `verify`, `resolve`, `orient`, `guidance`,
     `inspect`, `ground` and `resume` with their argument types and the `work` field of the
-    response envelope. Replace `path@cli@src/cli/ground/verify.rs` with paths that need no
+    response envelope. Replace former crates/cli/src/cli/ground/verify.rs with paths that need no
     Work. Run the checker and commit checks directly on any selected tree. Static guidance
     lookup gives way to reading the handbook.
 11. Delete the work crate once no caller remains. Leave earlier Work data on disk untouched
@@ -120,9 +120,9 @@ session where familiarity would obscure whether a newcomer finds the right capab
 
 ## Audit subjects
 
-Read `path@orchestration@src/review/drive.rs`, `path@orchestration@src/ground/drive.rs`,
-`path@orchestration@src/review/report.rs`, `path@orchestration@src/worker.rs`,
-`path@cli@src/cli/workflow.rs` and `path@cli@src/cli/ground/verify.rs` before replacing them.
+Read former crates/orchestration/src/review/drive.rs, former crates/orchestration/src/ground/drive.rs,
+former crates/orchestration/src/review/report.rs, former crates/orchestration/src/worker.rs,
+`path@cli@src/cli/workflow.rs` and former crates/cli/src/cli/ground/verify.rs before replacing them.
 The current review type owns a Work and continuing reloads the original request. Replacing the
 command surface alone would keep that unit of progress.
 

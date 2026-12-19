@@ -9,11 +9,11 @@ and keeps working until its callers move in phase 6.
 ## Builds
 
 1. Create a local-state crate that finds a project inside the shared clone and publishes and
-   verifies immutable bytes. Move the location checks from `path@work@src/store.rs` into it while
+   verifies immutable bytes. Move the location checks from former crates/work/src/store.rs into it while
    the Work tests still exercise them. These checks cover the anchored ignore rule for
    .knowledge-architect/state/, no indexed state, no redirected path component, no hard-linked
    database file or sidecar, and recovery when a database is missing beside surviving files. Do
-   the same for the publication protocol in `path@work@src/artifact.rs`. That protocol writes a
+   the same for the publication protocol in former crates/work/src/artifact.rs. That protocol writes a
    temporary file beside the target, syncs it, publishes without overwriting and verifies length
    and digest on every read. Give the new artifacts their own location, separate from Work's
    `artifacts` and `retained` directories. An older executable that inspects unreferenced Work
@@ -91,20 +91,20 @@ Run a contender race of eight processes over a single ready claim. Stand in for 
 appending to a file outside the transaction. Interrupt the first process before the claim
 commits, after it commits but before the append, and after the append but before completion is
 recorded. Expect one, zero and one lines after contention. Reuse the pattern from
-`path@work@src/store/tests/effects.rs`, where a test process exits without unwinding and the parent
+former crates/work/src/store/tests/effects.rs, where a test process exits without unwinding and the parent
 inspects what remains. Use a temporary repository with two projects and linked worktrees for
 identity and inspection. Use controlled processes rather than harnesses. Live dispatch belongs to
 the runner slices.
 
 ## Audit subjects
 
-Carry the surviving reasons from `design@work@work-identity`, `design@work@revision-commit`,
-`design@work@work-discovery` and `design@work@immutable-artifacts` into the new components. These
+Carry the surviving reasons from former work decision `work-identity`, former work decision `revision-commit`,
+former work decision `work-discovery` and former work decision `immutable-artifacts` into the new components. These
 include the trusted local filesystem assumption, case variants of the state path, the refusal of
 non-UTF-8 prefixes and the discovery failure where an artifact was written before SQLite refused
-the transaction. Recheck `design@work@dispatch-intent` and `design@work@event-correlation` for
+the transaction. Recheck former work decision `dispatch-intent` and former work decision `event-correlation` for
 rules that move to attempts and observation identities. Also recheck them for rules that only
-applied because the snapshot was shared. Check `design@work@reversible-retention` against shared
+applied because the snapshot was shared. Check former work decision `reversible-retention` against shared
 bytes with two owners. Leave its purge rule unchanged. Apply `principle@protect-project-work`
 to ambiguous claims and ownership, and keep `design@knowledge-architect@the-record-lives-in-the-repository` for
 anything that must outlive this clone.

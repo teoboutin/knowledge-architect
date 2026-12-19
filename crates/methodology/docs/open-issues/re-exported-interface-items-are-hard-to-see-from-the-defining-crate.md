@@ -59,7 +59,7 @@ decision “component-cut-grounds”, already refuse a second reason to change a
 for a split; whether the crates of this repository each meet a ground they admit is not
 judged. Two premises to measure before any decision: the size of the design home a merged
 Component would hold against the 40000-word bound of a unit of `cargo klarch worklist`,
-`design@query@worklist-bound-is-40000-words`, and the
+the former query decision `worklist-bound-is-40000-words`, and the
 number of re-export chains each layout gives.
 
 Options named, none weighed: the status line naming the items or paths it excepts; a command or a

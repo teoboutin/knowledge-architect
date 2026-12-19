@@ -1,8 +1,71 @@
 //! A project supplies one tracked source. Parsing never accesses a path,
 //! invokes a worker or loads machine-local configuration.
-use super::{Activity, Condition, Role};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
+
+/// Stable activity targets of version one.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum Activity {
+    /// Ground a piece of work against the project's record.
+    Ground,
+    /// Orient the main session and decide where to take questions.
+    Session,
+    /// Adopt or update a project pin.
+    Setup,
+    /// Change instruction delivery and local additions.
+    Configuration,
+    /// Create or reconsider Component boundaries.
+    Components,
+    /// Discuss and classify proposed work.
+    Design,
+    /// Set or revise owner intent.
+    Goals,
+    /// Carry out work preserving function and contract.
+    Bounded,
+    /// Record decisions and reversals.
+    Recording,
+    /// Maintain issues and tripwires.
+    Issues,
+    /// Prepare a spec or milestone.
+    Planning,
+    /// Carry out a decided plan.
+    Execution,
+    /// Implement and verify code.
+    Development,
+    /// Reconcile independent change assessments.
+    Review,
+    /// Assess the existing project.
+    Audit,
+    /// Collect evidence of workflow use.
+    Retrospective,
+    /// Assess received evidence.
+    Intake,
+}
+
+/// Whose decisions the answer must support.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum Role {
+    /// The interactive session.
+    Main,
+    /// Independently review candidate selection.
+    SeedReviewer,
+    /// Judge one partition.
+    Searcher,
+}
+
+/// Relevant observations supplied by the caller.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum Condition {
+    /// A dependency changed since the search began.
+    InputChanged,
+    /// Mechanical checks rejected a report.
+    ReportRejected,
+    /// A decision remains open.
+    DecisionPending,
+}
 
 const SOURCE: &str = ".knowledge-architect/methodology.toml";
 const LIMIT: usize = 1024 * 1024;
@@ -26,16 +89,10 @@ pub(crate) struct Addition {
     #[serde(default)]
     pub when: Vec<Condition>,
     pub text: String,
-    #[serde(skip)]
-    pub fragments: BTreeSet<String>,
 }
 
-/// Validated additions in declaration order. Empty when a project has no source.
-#[derive(Default)]
-pub struct Project {
-    pub(crate) additions: Vec<Addition>,
-    pub(crate) revision: String,
-}
+/// Validator for legacy project additions during handbook adoption.
+pub struct Project;
 
 impl Project {
     /// Validate every definition, including currently inactive additions.
@@ -52,14 +109,14 @@ impl Project {
         let Source {
             version,
             fragments,
-            mut addition,
+            addition,
         } = toml::from_str(source).map_err(|e: toml::de::Error| e.to_string())?;
         if version != 1 {
             return Err(format!("unsupported target version {version}"));
         }
         let mut expander = Expander::new(&fragments, false)?;
         let mut names = BTreeSet::new();
-        for entry in &mut addition {
+        for entry in &addition {
             name(&entry.id)?;
             if entry.activity != Activity::Ground && entry.role != Role::Main {
                 return Err(format!(
@@ -70,16 +127,11 @@ impl Project {
             if !names.insert(&entry.id) {
                 return Err(format!("duplicate addition {}", entry.id));
             }
-            let Expansion { text, used, .. } = expander
+            expander
                 .expand(&entry.text, false)
                 .map_err(|e| format!("addition {}: {e}", entry.id))?;
-            entry.text = text;
-            entry.fragments = used;
         }
-        Ok(Self {
-            additions: addition,
-            revision: crate::delivery::digest(source.as_bytes()),
-        })
+        Ok(Self)
     }
 }
 
@@ -99,7 +151,6 @@ pub(crate) fn name(key: &str) -> Result<(), String> {
 
 struct Expansion {
     text: String,
-    used: BTreeSet<String>,
     depth: usize,
 }
 
@@ -183,7 +234,6 @@ impl<'a> Expander<'a> {
 
     fn expand(&mut self, text: &str, allow_empty: bool) -> Result<Expansion, String> {
         let mut rendered = String::new();
-        let mut used = BTreeSet::new();
         let mut depth = 1;
         let mut fence = Fence::default();
         for (index, line) in text.lines().enumerate() {
@@ -203,8 +253,6 @@ impl<'a> Expander<'a> {
                 self.fragment(key)?;
                 let child = &self.cache[key];
                 depth = depth.max(1 + child.depth);
-                used.insert(key.to_string());
-                used.extend(child.used.iter().cloned());
                 child.text.as_str()
             } else {
                 line
@@ -225,7 +273,6 @@ impl<'a> Expander<'a> {
         rendered.pop();
         Ok(Expansion {
             text: rendered,
-            used,
             depth,
         })
     }

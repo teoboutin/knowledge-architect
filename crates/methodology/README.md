@@ -21,12 +21,10 @@ operations. Setup, generation and checking select inputs and handle
 publication. Run `cargo klarch index` after rebuilding with edited sources.
 Read the resulting methods and roles, including local additions.
 
-## During the transition
+## Migration
 
-The version one project reader and dynamic activities support earlier
-callers until their retirement. The edition upgrade converts the older
-inline additions into editable files. Keep migration independent of
-live worker execution.
+The version one reader validates inline additions during conversion to
+editable files. Only the committed handbook supplies current instructions.
 
 The Workflow entries through 0.12.0 in the changelog were originally
 published by knowledge-architect-agent-skills. They follow the methods

@@ -8,38 +8,19 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Workflow, minor: start with session guidance and choose techniques for
-  the consequences of the change. Investigate directly or with managed
-  workers. Obtain independent review on either route. You can run
-  `check`, `commits` and your gates without opening Work. Consult
-  `orient` for available activities or to recover existing operations.
-
-- Workflow, minor: inspect shared assumptions alongside applicable principles. Follow a
-  challenged premise to the decisions that rely on it. Search reports distinguish an
-  out-of-scope case from evidence against the premise.
-
-- Workflow, major: use session and activity guidance with optional managed searches,
-  reviews and audits through the CLI or MCP. Read the stored evidence before answering
-  pending questions. A project can add targeted instructions in its tracked configuration.
-  This crate carries forward the workflow history of knowledge-architect-agent-skills.
-
-- Workflow, patch: sessions use the printed feature path on every call where the shell resets
-  its working directory. Reviewers creating a project in a take's scratch directory use
-  `klarch init --vcs git` in a new child so Git sees the project there.
-
-- Workflow, patch: after each commit, a session runs `commits` with no range, which judges the
-  commit just made, in place of `commits <main>..HEAD` over the whole branch.
-
-- Workflow, patch: a session that writes or edits an issue entry moves into an optional last
-  section, `## Supplement`, what only the work that fixes the issue needs, such as a reproduction
-  or a list of instances; a session that checks whether a problem is already recorded, and a design
-  grounding, read an issue with `show --without-supplement`; a record searcher reads an issue whole
-  with `show` before a verdict rests on what its supplement omits.
-
-- Workflow, patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
-  and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
-  with the crates at 0 and at 1, beside the local development iteration; where the two point to
-  different levels, the session puts the choice to the owner.
+- Workflow, major: read the project introduction and handbook directly.
+  Consult the methods relevant to the work and use references for detail.
+  Discuss consequential choices with the owner, investigate before acting,
+  preserve the knowledge needed for later work, verify the result and get
+  independent scrutiny. Choose techniques according to the consequences.
+- Workflow, major: distinguish owner goals, design principles, shared
+  assumptions, decisions and grounding. Preserve reasons, unverified
+  premises and the limits of an observation. Revisit affected choices when
+  evidence changes. Record valuable knowledge throughout the work.
+- Workflow, major: choose review questions and assignments directly. Use
+  a committed role or explicit instructions. Reviewers can investigate,
+  ask questions and reassess repairs. Inspect reports and gaps separately
+  from process status. No progress ledger or mandatory verdict file is needed.
 
 ## 0.12.0
 

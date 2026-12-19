@@ -1,6 +1,6 @@
 # knowledge-architect-query
 
-Tools over a project's record, or the changelogs of its dependencies: one entry and what cites it, the standing entries, the anchors, whether an id is free, the work list of a record search over the selection its seeds give, and the changelogs of the project's dependencies over a range of versions. It runs no check.
+Tools over a project's record, or the changelogs of its dependencies: one entry and what cites it, the standing entries, the anchors, whether an id is free, partitions of a register, and the changelogs of the project's dependencies over a range of versions. It runs no check.
 
 This crate is one of the crates knowledge-architect's own tools are built from.
 

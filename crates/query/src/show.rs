@@ -1,7 +1,4 @@
-//! `show`: one recorded entry, whole, and every reference to it, and the texts `worklist --out`
-//! writes into its snapshot, so the snapshot holds what `show` prints; and an issue entry up to its
-//! supplement, as `show --without-supplement` prints it and `worklist --out` gives it to a
-//! searcher.
+//! Show an entry and inbound references, optionally abbreviating an issue supplement.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -225,27 +222,17 @@ pub fn show(
     Ok(ExitCode::SUCCESS)
 }
 
-/// A register entry as `show` prints it: its reference and its site, a blank line, its body.
-///
-/// `show` prints it, a blank line and [`inbound_text`]; `worklist --out` writes the same three
-/// into its snapshot, so the snapshot holds what `show` prints rather than a second rendering of
-/// it, per `principle@one-computation-per-answer`.
-pub(crate) fn record_text(reference: &str, record: &crate::model::table::Record) -> String {
-    entry_text(reference, &record.site, record.body.trim_end())
-}
-
 /// A register entry's reference and site, a blank line, then `body`: the one layout `show` prints
 /// an entry in, whole or without its supplement, and the snapshot holds.
 fn entry_text(reference: &str, site: &crate::model::table::Site, body: &str) -> String {
     format!("{reference}  {site}\n\n{body}")
 }
 
-/// An entry's body as `show --without-supplement` prints it and `worklist --out` gives it to a
-/// searcher: an issue entry up to its `## Supplement`, then a blank line and [`supplement_line`];
+/// Show an issue up to its supplement and the route to the complete text, or
 /// any other entry whole.
 ///
 /// The cut serves a reader who judges whether a piece of work bears on the entry, per
-/// `design@query@searcher-given-an-issue-up-to-its-supplement`: the line keeps every reference the
+/// `design@query@show-prints-whole-unless-asked-without-supplement`: the line keeps every reference the
 /// supplement holds in view, and names the command that prints the rest.
 pub(crate) fn body_without_supplement(
     reference: &str,

@@ -6,7 +6,6 @@ use crate::{
     model::{slashed, Manifest},
     output::outln,
 };
-use knowledge_architect_methodology::{introduction, Introduction};
 use std::{
     fs,
     io::{self, Write},
@@ -141,31 +140,17 @@ fn plan(manifest: &Manifest, migrate: bool, handbook: bool) -> Result<Plan, Stri
         });
     }
     if !manifest.handbook() {
-        if handbook {
-            adopt::propose(manifest, &mut plan)?;
-        } else if let Some(edit) = entry(manifest)? {
-            plan.edits.push(edit);
+        if !handbook {
+            return Err(
+                "preview handbook adoption with setup --handbook before applying changes".into(),
+            );
         }
+        adopt::propose(manifest, &mut plan)?;
     }
     if migrate {
         legacy(root, &principal, manifest.command(), &mut plan)?;
     }
     Ok(plan)
-}
-
-pub(crate) fn entry(manifest: &Manifest) -> Result<Option<Edit>, String> {
-    let path = PathBuf::from("AGENTS.md");
-    let before = read(manifest.root(), &path)?;
-    Ok(
-        match introduction(manifest.command(), before.as_deref().unwrap_or_default())? {
-            Introduction::Prepend(after) => Some(Edit {
-                path,
-                before,
-                after,
-            }),
-            Introduction::Current => None,
-        },
-    )
 }
 
 mod fingerprints;

@@ -187,7 +187,7 @@ fn with_one_changelog_crate_nothing_is_assembled() {
 }
 
 /// The claim: a changelog holding a misspelt category and a line of no grammar stops no
-/// phase, so `id` and `worklist` answer over it, and the last phase reports each line. Mutations
+/// phase, so `id` answers over it, and the last phase reports each line. Mutations
 /// checked, each caught: in `check` of `path@model@src/tree.rs`, phase 2, a finding pushed for each
 /// unread line of each changelog crate's file, after `declarations(&mut out, model, manifest, inputs);`;
 /// and in `grammar` of `path@check@src/check/changelog/mod.rs`, `for unread in &log.unread {` made
@@ -220,10 +220,6 @@ fn a_malformed_changelog_stops_no_phase() {
         "the repair the writers' refusal states too: {out}"
     );
     let (out, err, code) = sandbox.run(&["id", "a-free-id"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let dir = sandbox.outside("worklist");
-    let dir_text = dir.to_string_lossy().into_owned();
-    let (out, err, code) = sandbox.run(&["worklist", "--out", &dir_text]);
     assert_eq!(code, 0, "{out}{err}");
 }
 

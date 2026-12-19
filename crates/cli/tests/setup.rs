@@ -19,7 +19,8 @@ fn project() -> tempfile::TempDir {
 
 fn setup(root: &Path, apply: bool, code: i32) -> String {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_klarch"));
-    cmd.current_dir(root).args(["setup", "--migrate"]);
+    cmd.current_dir(root)
+        .args(["setup", "--migrate", "--handbook"]);
     if apply {
         cmd.arg("--apply");
     }
@@ -85,7 +86,7 @@ fn preview_then_migrate() {
     );
     assert!(!root.join("CLAUDE.local.md").exists());
     let entry = fs::read_to_string(root.join("AGENTS.md")).unwrap();
-    assert!(entry.contains("`klarch orient`") && entry.ends_with("project prose"));
+    assert!(!entry.contains("`klarch orient`") && entry.contains("project prose"));
     assert!(setup(root, true, 0).contains("Already current"));
     assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), entry);
 }
@@ -186,7 +187,7 @@ fn declaration_matrix() {
     let dir = project();
     let root = dir.path();
     let manifest = root.join("knowledge-architect.toml");
-    let base = fs::read_to_string(&manifest).unwrap();
+    let mut base = fs::read_to_string(&manifest).unwrap();
     let mut entry = None;
     for names in [
         "",
@@ -202,6 +203,9 @@ fn declaration_matrix() {
         };
         fs::write(&manifest, format!("{base}{table}")).unwrap();
         setup(root, true, 0);
+        if names.is_empty() {
+            base = fs::read_to_string(&manifest).unwrap();
+        }
         let current = fs::read(root.join("AGENTS.md")).unwrap();
         assert_eq!(&current, entry.get_or_insert(current.clone()));
         assert!(setup(root, true, 0).contains("Already current"));
@@ -302,26 +306,17 @@ fn old_and_new() {
         "# Example\n\n`design@example@same-name`\n",
     )
     .unwrap();
-    let additions = root.join(".knowledge-architect/methodology.toml");
-    fs::create_dir_all(additions.parent().unwrap()).unwrap();
-    fs::write(&additions, "version = 1\n").unwrap();
     run(root, &["check", "--fix"], 0);
     git(root, &["add", "."]);
-    fs::write(&additions, "version = 99\n").unwrap();
     let entry = root.join("AGENTS.md");
     let original = fs::read_to_string(&entry).unwrap();
-    fs::write(&entry, original.replace("orient", "different")).unwrap();
+    fs::write(&entry, "different").unwrap();
     let errors = run(root, &["check"], 1);
-    assert!(
-        errors.contains("invalid project guidance")
-            && errors.contains("ambiguous root introduction"),
-        "{errors}"
-    );
+    assert!(errors.contains("AGENTS.md"), "{errors}");
     run(root, &["check", "--staged"], 0);
     git(root, &["commit", "-qm", "Use shared instructions"]);
     run(root, &["commits", "HEAD"], 0);
     fs::write(&entry, original).unwrap();
-    fs::write(&additions, "version = 1\n").unwrap();
     let ignore = root.join(".gitignore");
     let rules = fs::read_to_string(&ignore).unwrap();
     fs::write(&ignore, rules.replace("/.knowledge-architect/local.md", "")).unwrap();
@@ -444,8 +439,9 @@ fn handbook_upgrade() {
     let dir = project();
     let root = dir.path();
     let prose = "# Existing project instructions\n";
-    fs::write(root.join("AGENTS.md"), prose).unwrap();
-    setup(root, true, 0);
+    let prefix =
+        include_str!("../../methodology/src/introduction.txt").replace("{command}", "klarch");
+    fs::write(root.join("AGENTS.md"), format!("{prefix}{prose}")).unwrap();
     assert!(!marker_free(
         &fs::read_to_string(root.join("AGENTS.md")).unwrap()
     ));

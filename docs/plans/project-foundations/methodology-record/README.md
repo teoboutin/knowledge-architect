@@ -49,9 +49,9 @@ whole-register selection and independent examination of omissions.
 ## Audit subjects
 
 Inspect `register@methodology@design`, the Component's rejected alternatives, issues,
-tripwires and grounding, and `path@methodology@src/guidance/` and
-`path@methodology@src/review.rs`. Compare audit prompts in
-`path@orchestration@src/review/audit.rs`. Include related project instructions and
+tripwires and grounding, and former crates/methodology/src/guidance/ and
+former crates/methodology/src/review.rs. Compare audit prompts in
+former crates/orchestration/src/review/audit.rs. Include related project instructions and
 affected project additions in the examination.
 
 ## Fails alone on

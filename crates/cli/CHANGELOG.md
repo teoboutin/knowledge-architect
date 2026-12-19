@@ -19,8 +19,7 @@ Versions with no category and no class: 0.1.0.
      that other plan documents need to cite.
   4. Update callers to `plan@plans@<id>` or, from plans, `item@<plan>@<slug>`.
      Regenerate the single plans index with `klarch index`. Check extension inputs
-     for old paths. Audit `--seeds-from` now reads the selected document in full
-     or the README of a selected directory. Choose an authored document.
+     for old paths.
 
 - Migration, major: introduce each issue in prose immediately after its title.
   Move the old Summary text there and keep useful further sections. Keep
@@ -55,16 +54,18 @@ Versions with no category and no class: 0.1.0.
   edit their assigned checkouts. Provide the isolation you need before
   dispatch. End ongoing commands before releasing a retained slot.
   Inspect unfinished work from the previous launch contract before
-  starting a fresh search or review. Its receipts remain inspectable.
-
-- Migration, major: replace `install-agent-skills` with `setup --migrate`.
-  Preview first and add `--apply` after reviewing ownership. Commit the
-  managed AGENTS.md introduction and ignore rules for machine facts,
-  state and worktrees. Move project customizations to tracked guidance.
-  Replace checked citations to native agent instructions. Every worker
-  selection uses the same root entry. `check --fix` repairs only generated
-  files and never removes harness files.
-
+  starting a fresh search or review. Use the old binary for old Work data.
+- Migration, major: preview `setup --handbook --migrate` in place of
+  `install-agent-skills`. Review the ownership transfer, then add `--apply`.
+  Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
+  .knowledge-architect/handbook/ directory. Edit the sources and run
+  `index` to regenerate. The generator retires unlisted handbook files.
+  Replace checked citations to native agent instructions. Keep local
+  information and operation state ignored. Verify startup in each harness.
+- Migration, major: retire `worklist`, its arguments and `search-whole-for`.
+  Remove that key from register declarations. Document any conditions for
+  investigating a whole register in the project's investigation method.
+  Use `partition REGISTER` to inspect a selection without dispatching workers.
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
 - New features, minor: on Linux, preview and launch independent investigations
@@ -76,16 +77,10 @@ Versions with no category and no class: 0.1.0.
   for the generated maintenance binary.
 - New features, minor: a direct premise may be cited solely in the final
   `**Relies on:**` list. Keep any explanation a reader needs in the argument.
-- New features, minor: open obligations with `record` and retain the working check
-  and its findings with `verify` through the CLI or MCP.
-- New features, minor: use `guidance --activity session` and the activity names from
-  `orient` for task-specific instructions with project additions.
-- New features, minor: preview and run independent `review` and `audit` passes, then
-  `resolve` findings and resume from the CLI or MCP.
-- Migration, minor: a project binary offering MCP hands `Command::Mcp` to `cli::mcp`
-  with its build inventory and extensions before locating the project. Keep extension
-  output off stdout and resolve configuration anew on each request.
-- New features, minor: use `orient`, `guidance`, `ground`, `inspect` and `resume` directly or through `mcp` for recoverable searches with Claude Code, Codex or both.
+- New features, minor: inspect local evidence with `journal list`,
+  `journal show`, `journal search` and `journal transcript`. Leave a
+  tentative lead with `journal note`. Prepare a selected historical
+  excerpt with `journal export` and review it before committing.
 - New features, minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - Migration, major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
@@ -112,11 +107,9 @@ Versions with no category and no class: 0.1.0.
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
 - New features, minor: `show --without-supplement <ref>` prints an issue entry up to its
   `## Supplement`, then one line giving the words it omits, every reference they hold and the
-  command that prints the entry whole; `worklist --out` gives a searcher an issue entry the same
-  way.
+  command that prints the entry whole.
 - Migration, minor: an issue entry whose level-two `## Supplement` is followed by a heading of
-  level two or one is a finding of `check`, and `worklist --out` gives a searcher an issue entry
-  up to its `## Supplement` alone: rename the level-two heading `## Supplement` of every issue entry
+  level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 - Migration, major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
   by a literal adds `without_supplement: false`.
@@ -146,12 +139,6 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: a design head, a principle or an assumption may list a design head, a
   principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
   supports a `rejected` entry.
-- New features, minor: `worklist` selects every principle and assumption whose `**Applies to:**`
-  list names `*` or a touched Component, and grades both kinds together in foundations agents, each
-  file under its own heading with its home's introduction. A principle or an assumption whose list
-  cannot be read is selected whatever the Components touched, and `worklist --out` prints a line
-  for it opening with `uncertain applicability:`. In a report, `conflicts` on an assumption takes
-  the action `check-reversal`, and on a goal `goal-setting`.
 
 ## 0.12.0
 

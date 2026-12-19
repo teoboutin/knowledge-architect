@@ -223,31 +223,17 @@ supervision sought by `goal@extensive-agent-assistance`. See `assumption@routine
 and isolation to the project and harness. Permission to run a command
 settles none of the decisions reserved by `goal@owner-direction-and-authority`.
 
-### Reconcile a worker before release and name host limits at adoption `##worker-lifetime-delivery`
+### Reconcile a worker before releasing its checkout `##worker-lifetime-delivery`
 
-A report can arrive while a command it started still runs, and an
-earlier session removed worktrees still in use after a dispatcher
-returned. Release lets the next take discard the slot under
-`design@worktree-pool@release-relinquishes-the-slot`, so main review
-and grounding guidance carry the reconciliation. A timeout, cancellation, missing terminal evidence or surviving process
-keeps the lease. Main inspects the attempt, establishes that activity
-stopped, releases the take and starts a fresh operation, since
-`design@orchestration@worker-invocation` keeps the failed launch. Replaying a
-paid launch to recover a report is never the route. The common worker
-brief carries the worker's own duty to finish or report what still runs.
-
-Setup names host isolation and supervision as checks the adopter makes
-directly. Setup cannot establish how long later commands run, and a
-host can run detached processes outside the worker's process group.
-General containment would need platform-specific supervision outside
-project investigation, and `design@methodology@routine-tool-permissions`
-leaves isolation to the project and harness. Setup also explains that each launch is paid and
-that workers run shell commands with writes to their scratch and slot.
+Reusing a slot discards edits. A worker can return an answer while
+another process is still using the slot. Keep process supervision and
+lease reconciliation independent of report quality. The operator
+provides isolation and accounts for processes outside the managed scope.
+Recover the original operation before considering a new paid request.
 
 **Relies on:**
 
 - `design@methodology@routine-tool-permissions`
-- `design@orchestration@worker-invocation`
 - `design@worktree-pool@release-relinquishes-the-slot`
 
 ### Independently verify claims the work acts on `##at-least-one-independent-verification`
@@ -690,9 +676,8 @@ See `rejected@methodology@work-statement-written-for-the-search`,
 
 ### Challenge the selection independently `##seed-review`
 
-Use `design@query@seeded-selection` for the detailed reading. Have
-one independent reviewer inspect the whole listing for disputed seeds
-and missing entries, including triggers and rejected alternatives.
+When omissions would be costly, ask an independent reader to question
+the initial selection and identify missing entries or alternatives.
 A reader already committed to the seeds can repeat the omission. One
 listing avoids sending the same work to a reviewer per unit. Reading
 all standing entries in full would grow with the project even on a
@@ -721,28 +706,27 @@ See `rejected@methodology@goal-seeds`,
 `rejected@methodology@slice-audit-seeded-by-the-milestone` and
 `rejected@methodology@reviewer-additions-as-seeds`.
 
-### Split a subject when its changes separate or its cluster exceeds the bound `##subject-split-standard`
+### Split a subject when its changes separate `##subject-split-standard`
 
-Keep together the decisions a reader needs together. Use level-two
-subjects and split them along independent changes or on a search size
-notice. A subject can exceed the word bound with its related entries
-even when its own heading count is small. The state-model subject of thaum at edd2cb5d held
-55,103 words against the ordinary 40,000-word bound. Check the packed
-work per `design@query@clusters-packed-under-a-word-bound`. An arbitrary
-cut can hide a constraint from the reader judging the rest of the same
-subject, as in `rejected@methodology@design-listing-cut-in-groups-of-sixty`
+Keep together the decisions a reader needs together. Split along
+independent questions when the likely reasons to revisit them differ.
+A subject can exceed one reader's capacity. The state-model subject
+of thaum at edd2cb5d held 55,103 words against a former 40,000-word
+search budget. Partition the investigation when that helps. An arbitrary
+cut in the record itself can hide a constraint from someone changing
+the rest of the same subject.
+
+See `rejected@methodology@design-listing-cut-in-groups-of-sixty`
 and `rejected@methodology@subject-groups-bounded-at-sixty`.
 
 ### Route each conclusion to what it requires `##verdict-report`
 
-Give every assigned identity one verdict, an allowed action, quotation
-and reason. A relevance grade merely returns the original judgement to
-the session. One intake produced about 400 KB across 169 entries and
-its session read about 35 in full. Resolve what evidence settles and
-reserve an owner question for the actual choice. Read actionable entries
-whole and check lighter verdicts for hidden demands under
-`design@orchestration@answering-light-demands`. A successful format
-check alone cannot tell whether an obligation was missed.
+Ask for the implications of the material, including evidence, limits
+and questions still needing judgement. A relevance grade merely returns
+the original judgement to the session. One intake produced about 400 KB
+across 169 entries and its session read about 35 in full. Read actionable
+entries whole. A successful format check alone cannot tell whether a
+constraint was missed.
 
 See `rejected@methodology@relevance-grades-read-by-the-session` and
 `rejected@methodology@may-bear-on-a-doubt-naming-nothing`.

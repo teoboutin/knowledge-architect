@@ -385,7 +385,7 @@ entries in thaum. Cutting along whole subjects alone over a numeric bound, which
 owner's ranking; and the owner reported that a subject of more than 60 entries is probably not divided enough, which an agent
 should probably report; the
 record searcher reports a subject whose size strained its reading, and the notice of
-`design@query@clusters-packed-under-a-word-bound` names a cluster above its bound in words. A doubt
+the former query decision `clusters-packed-under-a-word-bound` names a cluster above its bound in words. A doubt
 remains whether one agent reads a large subject reliably; this is the candidate if reports of large
 subjects come with missed entries.
 
@@ -673,7 +673,7 @@ that wording, as that discussion's spec records; once the spec has left,
 `live`. It would give each searcher the reading the main session holds. The transcript of the
 discussion that weighed it, extracted with `klarch transcript show`, held about 19,000 words of
 the owner's and the session's lines, which beside 40,000 words of entries predicted a searcher's
-peak above the 250,000 tokens of `design@query@worklist-bound-is-40000-words`, by the token fit
+peak above the 250,000 tokens of the former query decision `worklist-bound-is-40000-words`, by the token fit
 of that discussion's own searchers, or more agents at a lower bound; and a raw transcript holds
 positions the discussion later dropped, which a searcher would have to tell apart. The owner
 ranked the transcript's cost above the reading it would give each searcher, judging the cost
@@ -870,8 +870,7 @@ the lints.
 `live`. It would halve the work every agent of the audit's search reads. Not kept: the design and the
 criteria that cross slices live in the milestone's README, and cannot live in a slice's spec, which
 is frozen once its slice lands, without a second home that drifts. It is kept here because a doubt
-remains that the kept design keeps the audit's work small:
-`issue@query@a-slice-audit-s-work-may-stay-above-half-the-worklist-bound`.
+remains that the kept design keeps the audit's work small.
 
 ### The title listing cut by search unit, one seed reviewer per part `##title-listing-cut-by-search-unit`
 

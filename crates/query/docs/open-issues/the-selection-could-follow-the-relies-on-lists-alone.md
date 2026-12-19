@@ -5,10 +5,9 @@ kind: todo
 
 ## Summary
 
-The selection of a record search follows every citation of a seed, one hop each way, per
-`design@query@seeded-selection`, about half of which, between heads, are pointers rather than
-premises. Once every head marks what it stands on in a `**Relies on:**` list, the selection could
-follow the lists alone and read less. Whether it should is undecided.
+The retired seeded search treated pointers and premises alike.
+A future exploration tool could prioritize dependencies expressed in
+`**Relies on:**` lists. Whether that improves retrieval remains open.
 
 ## Details
 
@@ -25,14 +24,10 @@ the two selections on the current record before relying on the earlier estimates
 
 ### Why it matters
 
-The cost of a search follows its selection, per `design@query@seeded-selection`, and about half of
-the edges it follows between heads are no reliance: once the lists are complete, the selection reads
-entries through those edges that no premise of the seeds names.
+Following every pointer can cost attention without uncovering a constraint.
+Ignoring pointers altogether may hide the evidence that challenges one.
 
 ### What would close it
 
-Once the lists are complete, a design discussion that
-reopens `design@query@seeded-selection` on that fact and decides whether the selection follows the
-lists alone, measured over a corpus of past searches as the head's counts were; then the head and
-`path@query@src/selection.rs` changed to it, or the recorded decision that the selection keeps every
-citation, with its reason.
+Compare relevance and omissions on real investigations before deciding
+which relationships a search should follow or prioritize.

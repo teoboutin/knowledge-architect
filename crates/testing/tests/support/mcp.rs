@@ -69,14 +69,14 @@ impl Client {
         self.request("tools/call", json!({"name":name,"arguments":arguments}))
     }
 
-    pub fn orient(&mut self) -> Value {
-        let mut reply = self.call("orient", json!({}));
+    pub fn list_manual(&mut self) -> Value {
+        let mut reply = self.call("journal_list", json!({"manual":true}));
         assert!(reply["result"]["structuredContent"].is_object(), "{reply}");
         reply["result"]["structuredContent"].take()
     }
 
     pub fn restart_required(&mut self) {
-        let answer = self.orient();
+        let answer = self.list_manual();
         assert_eq!(answer["status"], "blocked", "{answer}");
         assert!(
             answer["text"]

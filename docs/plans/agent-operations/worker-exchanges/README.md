@@ -78,7 +78,7 @@ to the caller.
    another operation needs a supplement, the caller selects it and the version actually
    passed on is preserved.
 9. Move the users of `Backend` onto requests and observations. These are
-   `path@orchestration@src/worker.rs`, `path@cli@src/cli/ground/workers.rs` and the test
+   former crates/orchestration/src/worker.rs, former crates/cli/src/cli/ground/workers.rs and the test
    backends. Until execution supervision lands, a bridge may run a prepared invocation
    through the current `process::execute` and finish decoding after exit. Existing review
    and search contracts receive the original text and parse it themselves. Keep the

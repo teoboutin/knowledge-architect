@@ -27,7 +27,8 @@ impl Location {
     /// Git cannot identify the project or the directory is unprotected,
     /// redirected or inaccessible.
     pub fn open(project: &Path) -> Result<Self, String> {
-        Self::locate(project, true)?.ok_or_else(|| "missing operation directory".into())
+        Self::locate(project, true, Some("operations"))?
+            .ok_or_else(|| "missing operation directory".into())
     }
 
     /// Locate an existing directory without registering a project or creating files.
@@ -35,10 +36,34 @@ impl Location {
     /// # Errors
     /// The project is unknown or its existing storage is unsafe or inaccessible.
     pub fn existing(project: &Path) -> Result<Option<Self>, String> {
-        Self::locate(project, false)
+        Self::locate(project, false, Some("operations"))
     }
 
-    fn locate(project: &Path, create: bool) -> Result<Option<Self>, String> {
+    /// Locate the pre-operations store without creating or migrating anything.
+    /// The caller checks the historical schema on a read-only connection.
+    ///
+    /// # Errors
+    /// The location is unsafe or earlier state is incomplete.
+    pub fn legacy_work(project: &Path) -> Result<Option<(PathBuf, String)>, String> {
+        let Some(location) = Self::locate(project, false, None)? else {
+            return Ok(None);
+        };
+        let name = "work.sqlite";
+        if location.checked_database(name, false)? {
+            return Ok(Some((location.root.join(name), location.prefix)));
+        }
+        if plain(&location.root.join("artifacts"))?.is_some()
+            || plain(&location.root.join("retained"))?.is_some()
+        {
+            return Err(format!(
+                "missing Work database with recovery files in {}",
+                location.root.display()
+            ));
+        }
+        Ok(None)
+    }
+
+    fn locate(project: &Path, create: bool, subdir: Option<&str>) -> Result<Option<Self>, String> {
         let principal = knowledge_architect_git::registered_worktrees(project)
             .map_err(message)?
             .principal;
@@ -47,7 +72,7 @@ impl Location {
             Self::check_location(&principal)?;
         }
         let mut root = principal.clone();
-        for part in RULE.trim_matches('/').split('/').chain(["operations"]) {
+        for part in RULE.trim_matches('/').split('/').chain(subdir) {
             root.push(part);
             if create {
                 match std::fs::create_dir(&root) {
@@ -150,7 +175,7 @@ impl Location {
                         return Err(recover(root));
                     }
                     return Err(format!(
-                        "missing journal database with recovery files in {}",
+                        "missing {name} database with recovery files in {}",
                         root.display()
                     ));
                 }

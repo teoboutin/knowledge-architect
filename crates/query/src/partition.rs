@@ -25,6 +25,16 @@ pub struct Partition {
     pub ids: Vec<String>,
 }
 
+impl Partition {
+    /// Print this selection to the current query output.
+    pub fn print(&self, bodies: bool) {
+        crate::output::write(format_args!("{}\n", self.inventory));
+        if bodies {
+            crate::output::write(format_args!("{}\n", self.collection));
+        }
+    }
+}
+
 /// The entries of `register` in the invoking working tree, narrowed by `component`, an exact
 /// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
 /// heading entry, split into at most `workers` non-empty contiguous groups of roughly even byte

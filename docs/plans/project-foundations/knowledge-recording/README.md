@@ -161,8 +161,10 @@ Keep sections available for exploration and partitioning. Sharing a
 section alone implies no particular dependency or obligation to read
 every sibling. After migrating the record, revisit whether grouping helps
 retrieval. Compare what readers would miss and how much they would read.
-The historical comparison in `rejected@query@subject-expansion` measured
-the old organization. Consolidation changes the meaning of an entry count.
+The former query register's subject expansion comparison covered searches
+from 2026-11-10 to 2026-12-02. It reported selecting 32.6% of the entries
+instead of 9.9% and reaching roughly six more independent direction
+changes. It measured the old organization. Consolidation changes the meaning of an entry count.
 
 Ask where a reader would look, who determines whether the account stays
 true, which changes should prompt reconsideration and who else needs it.
@@ -306,8 +308,7 @@ itself refers back to the slot persistence reasoning. These counts
 describe explicit links from those registers. They cannot establish
 independent usefulness or account for all callers during migration.
 
-`issue@query@the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts`
-reports 3 action verdicts among 985 neighbouring alternatives in design
+A 2026-12-10 inventory of 29 design searches and seven audits found 3 action verdicts among 985 neighbouring alternatives in design
 searches and 4 among 525 in audits, at about 5% of the words graded in
 each setting. This measures the old search's separate grading. It cannot
 tell us how often reading an argument prevented a mistaken proposal.

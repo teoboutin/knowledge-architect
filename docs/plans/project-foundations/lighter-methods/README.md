@@ -29,15 +29,15 @@ the work.
    addition delivered the repository guide, release routing and publication
    boundary. The handbook now carries them in the project introduction from
    `path@agent-config@handbook-src/introduction.md`.
-3. Rewrite the orientation units in `OrientArgs::run` in `path@cli@src/cli/ground.rs` and
-   the session guidance in `path@methodology@src/guidance/session.txt`. Today both tell the
+3. Rewrite the orientation units in `OrientArgs::run` in former crates/cli/src/cli/ground.rs and
+   the session guidance in former crates/methodology/src/guidance/session.txt. Today both tell the
    agent to open obligations with evidence and run verify. End the general duty to maintain
    Work, including manual obligations and dispositions. Keep authority, owner escalation,
    evidence handling, delegation, Git safety and the checkout exit. Name the checks a reader
    can run directly, namely `cargo klarch check`, `cargo klarch commits` and the project's
    gates. The MCP verify tool still requires a Work id, so readers who do not use Work need
    the direct commands.
-4. Revise the main activity texts under `path@methodology@src/guidance/` that a fresh
+4. Revise the main activity texts under former crates/methodology/src/guidance/ that a fresh
    contributor reaches, at least design, bounded, planning, execution, development,
    recording, issues and review. Make binding responsibilities distinguishable from
    techniques. A record search is one way to investigate. The review operation is one way
@@ -48,7 +48,7 @@ the work.
    redesign of each method, and the retirement of bounded work as a separate method, to
    phase 5.
 5. Keep the internal contracts of each operation for whenever a contributor selects it.
-   `Basis::axes` in `path@methodology@src/review.rs` still requires session evidence at
+   `Basis::axes` in former crates/methodology/src/review.rs still requires session evidence at
    merge and still always includes consistency, standing state and closing transcript
    review. Ground still stores its investigation in Work. Only the decision about when to
    use each operation changes.
@@ -112,7 +112,7 @@ Compare the delivered text with the decisions listed under Builds and with
 `design@methodology@project-additions` and `design@methodology@instruction-admission`.
 Check that a project addition still cannot be read as silently removing a shared duty,
 since additions append to shared guidance and cannot suppress earlier text. Check the
-guidance assembly in `path@methodology@src/guidance.rs` for role and continuation effects.
+guidance assembly in former crates/methodology/src/guidance.rs for role and continuation effects.
 Judge the result by the phase's question. Can a new contributor find the responsibilities
 and choose appropriate techniques without losing owner participation or verification?
 

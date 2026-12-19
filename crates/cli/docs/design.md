@@ -7,10 +7,7 @@ How the command line is built, and why. The designs this Component did not keep 
 
 ### The commands are a library module, so a binary that registers extensions offers them unchanged `##the-commands-are-a-library-module`
 
-The commands, `check`, `show`, `issues`, `tripwires`, `index`, `model`, `anchors`, `commits`,
-`setup`, `init`, `new-component`, `worklist`, `transcript`, `id`, `changelog`, `worktree`, `history`,
-`orient`, `guidance`, `inspect`, `ground`, `review`, `audit`, `record`, `verify`, `resolve`, `resume` and `mcp`, and the code that parses and
-dispatches them, are a module of this crate's library rather than of its binary. A binary that registers extensions
+The commands and the code that parses and dispatches them are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
 spelling, one set of arguments and one exit-code contract in every binary. `klarch` is that module with no extension
 registered. Pass `mcp` its launch inventory per `design@cli@server-binding`. How `init` and `history` reach a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located` and
@@ -139,53 +136,32 @@ would detect, which no goal ranks.
 
 ### Return the same view to a resuming reader `##grounding-pages`
 
-The first CLI implementation adds discovery and a search with one
-selection per Work. Require explicit Work identity after creation,
-including when a checkout has only one candidate. Follow
-`design@orchestration@grounding-recovery` to resume the corresponding
-operations without duplicating launches. Make orientation and
-inspection read-only under `design@work@work-discovery`. Keep the same
-content-addressed overview for ground, resume and inspect. Adding even
-a completion message to just one command changed its digest and prevented
-a reader from retrieving its second page through inspect. Send transient
-pool warnings separately.
-
-Keep project additions with the original request. Assemble the main
-session's instructions from that saved text and current questions and
-changes. A later project edit must neither change a prior answer
-silently nor prevent inspecting a historical source. For new launches,
-recompute the configured selection before continuation and again before
-publication. Withdraw partition coverage if the required material can
-no longer be reconstructed. This records a failure to establish coverage
-even if a read failure was transient. Preserve prior reports and the
-diagnostic for judgement.
-
-**Relies on:**
-
-- `design@work@work-discovery`
-- `design@orchestration@grounding-recovery`
+An MCP response may exceed the client's context budget. Preserve the last
+operation result and the last journal result separately for the connection.
+Bind the cursor to the content and the position in that edition. A page
+request reads the saved result even when other workers have finished
+since the first call. Repeating an action just to get its next page could
+launch additional paid workers. If the connection is lost, locate the
+operation and inspect it again.
 
 ### Use one request and response across CLI and MCP `##workflow-interface`
 
 Expose tasks through clap and [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
-Use explicit purpose, Work id and provider selections. Neither client
-metadata nor the checkout identifies a user's intent. Validate combinations
-before configuring extensions. Feed both inputs to the same operation.
-Keep question state, Work id, warnings and continuation outside prose.
-The serialized envelope is also the text fallback for clients that ignore
-structured results. Returning only page text there would hide warnings
-about retained leases. Bound echoed diagnostics and signal truncation.
-CLI argument errors and protocol errors precede execution. Operational
-blockages and questions are results. A question is a successful suspension.
+Use explicit purpose, assignments and provider selections. Neither client
+metadata nor the checkout identifies a user's intent. Feed both inputs to
+the same operation. The CLI prints the result. MCP returns bounded pages
+with structured status and continuation. Include the same envelope as text
+for clients that ignore structured results. Bound echoed diagnostics and
+signal truncation. An operation that returns a worker question has
+successfully delivered information that still calls for judgement.
 
 Serve one sequential [stdio session](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
 Require initialization and a fresh request id for a tool call. Retain
 fixed-size id digests until EOF. Reject incomplete or oversized frames as
 a whole so a suffix cannot authorize a launch. Keep responses on stdout
 and diagnostics on stderr. A disconnect can lose delivery after dispatch.
-Rely on `design@cli@grounding-pages` and recover through orientation and
-inspection. The synchronous server can finish an operation after a client
-stops listening. A cancellation notification cannot prove absence.
+Use `operation list` and `operation show` after losing a response.
+A disconnect or cancellation notification cannot prove absence.
 
 **Relies on:**
 
@@ -217,7 +193,7 @@ selection must stay fixed, or submit the current selection directly.
 
 ### Name a worker's cost and access on every route that can launch one `##launching-routes-say-so`
 
-The help of `review`, `audit`, `ground`, `resume`, `operation start`,
+The help of `operation start`,
 `operation continue` and `operation recover` and the descriptions of
 the matching MCP tools state that the call can launch paid workers that run
 shell commands and edit a leased slot, which release discards. A client
@@ -281,8 +257,8 @@ destination before retrying an operation with side effects.
 This binds every command of `cli::Command`, in every binary that offers it, per
 `design@cli@the-commands-are-a-library-module`. A command that answers several candidates in one
 run, as `id` does, answers one it cannot read as a candidate with 1, a negative answer about it,
-since the run still answers the others. `path@cli@README.md` lists which
-outcome of each command maps to which code.
+since the run still answers the others. `path@cli@README.md` gives examples of
+the three outcomes.
 
 **The third code is what makes the other two mean anything.** It is the code of an invocation that its arguments
 refuse, per `design@cli@a-refusal-by-arguments-writes-nothing`. A project runs `check` and
