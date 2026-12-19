@@ -208,7 +208,11 @@ against the same project. Keep other file registers unaffected.
 - Goal headings. Check grouped and ungrouped goals in single and split homes. Cover a
   missing slug, a misplaced slug, a subheading and the final goal before a new group.
   Exercise the model, diagnostics, selection and individual retrieval. A level-two group
-  heading without a slug must not produce a goal finding.
+  heading without a slug must not produce a goal finding. Check the actual
+  worklist text for a qualification in the second group's introduction.
+  The file grouping in `path@query@src/graph.rs` collects only the prose
+  before the first entry. Preserve later context without attaching a
+  group's qualification to goals in another group.
 - History across the boundary. Exercise four trees with the history commands. In the
   parent before the upgrade, references to entries removed by the upgrade must resolve
   without inferring live adoption from historical files. The first retained upgrade
@@ -222,6 +226,10 @@ against the same project. Keep other file registers unaffected.
   flag must never apply to the whole range.
 - A parent with old plans must still supply unrelated references. The first transition's
   commit message must not depend on resolving a retired plan item from its parent.
+  In the fixture remove one design entry at upgrade and name it in the
+  message so that only the old tree can supply it.
+  Goals retain their identities in the upgrade tree. Do not rely on the
+  new reader discovering them under their old heading level.
 - With the flag off, an old rejected or tripwire citation produces the explicit retirement
   finding. A new project needs neither home. A shared alternative, an alternative cited
   only by a principle and an explanation of a deliberate absence all stay discoverable
