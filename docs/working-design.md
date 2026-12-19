@@ -2642,7 +2642,7 @@ safer or clearer. Separate preparatory work that deserves independent
 examination. Preserve useful opportunities that would substantially
 divert the undertaking.
 
-#### Deciding splits before implementation (Q453 open)
+#### Structural preparation before implementation (Q453, Q456–460)
 
 The owner reports that leaving a split to an implementer often prevents
 it from happening. Once the scope is settled, moving existing code can
@@ -2659,14 +2659,34 @@ a large enum whose variants, handling and explanations change together.
 This illustrates repeated deferral without establishing that splitting
 this particular file would help.
 
-Propose deciding structural preparation while the scope can still change.
-Examine how the intended work fits the affected units and what an actual
-alternative boundary would let a contributor understand or change
-independently. Include a justified prerequisite in the work before the
-dependent change. Distinguish that responsibility from requiring a
-dedicated scout, setting a size threshold or generating a report for
-every touched file. Revisit the choice if implementation exposes a
-boundary the design did not anticipate.
+Examine structural suitability during architecture design, while the
+scope can still change. Ask how well the existing organization would
+accommodate the intended result. Compare concrete alternatives. A split
+can separate independent responsibilities. Consolidating scattered logic,
+removing an unnecessary abstraction or changing an interface can serve
+the same purpose. Consider what a reader would have to follow across
+each proposed boundary.
+
+A separate investigator can help uncover an overlooked boundary. Choose
+that technique when useful. Neither a fixed size threshold nor a report
+on every affected file settles the decision. Revisit it when implementation
+reveals circumstances the design missed.
+
+Include necessary preparation in the scope before dependent work begins.
+If an improvement is worthwhile but better undertaken separately, preserve
+it as work to schedule, potentially through the roadmap. Carry forward
+why it is worthwhile and what affects its timing. Revisit the judgement
+when the grounds change. Avoid reopening it simply because a later
+implementer encounters the same file.
+
+Keep substantial preparation independently reviewable. Prefer doing it
+before the behaviour change that depends on it. Let the plan choose a
+suitable division. A pure move can make an unchanged body easy to compare.
+A small behaviour-preserving refactor can instead extract shared logic
+and adapt its callers together. Identify what should stay the same and
+how a reviewer can check that. For example, commit 575adc116 consolidated
+document construction and reports comparing the filesystem and memory
+readers before and after the extraction.
 
 ## Remaining design work
 
