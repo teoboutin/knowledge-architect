@@ -125,7 +125,7 @@ section belongs to a skill or to an agent.
   that supplies the procedure.
 
 The nearest rival, an anchor the tool constructs for the agent configuration with three segments
-everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@every-target-project-can-adopt-it`:
+everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@accessible-adoption`:
 one grammar, the same in every project, with a global namespace naming no anchor.
 
 The design this decision did not keep: `rejected@model@section-kind`.
@@ -160,7 +160,7 @@ count alone, so a declared register, a component-scoped one and every other kind
   with no reference, which no goal ranks: the owner's ranking. The plan registers keep their anchor,
   `rejected@model@plan-register-references-have-no-anchor`.
 
-It serves `goal@documentation-has-a-structure-and-a-model`: a reference is written the same in
+It serves `design@model@what-the-model-represents`: a reference is written the same in
 every project, with one reading, and a goal named by its id alone is written so in every project
 that uses the workflow.
 
@@ -175,7 +175,7 @@ its one repair the form with no anchor.
   anchored form is not kept resolving beside the form with no anchor as a second spelling.
 - **Installed text could not write the anchored form**: the root's name differs in each project.
 
-It serves `goal@documentation-has-a-structure-and-a-model`: each entry has one reference, with one
+It serves `design@model@what-the-model-represents`: each entry has one reference, with one
 reading.
 
 **Relies on:**

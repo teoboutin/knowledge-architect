@@ -20,9 +20,9 @@ configuration, files the project owns, which no command edits today.
 
 ### Why it matters
 
-A project adopting the workflow, new or existing, is the case `goal@adoption-is-easy`
+A project adopting the workflow, new or existing, is the case `goal@accessible-adoption`
 names, and the gates `--rust` writes are a generic part that
-`goal@generic-tools-and-procedures-are-shipped` has shipped so that it serves each target project that carries out its activity. An existing project is the one the
+`design@knowledge-architect@shared-product-scope` has shipped so that it serves each target project that carries out its activity. An existing project is the one the
 owner gave as `init`'s example, per `design@create@init-keeps-existing-files`. The refusal is the
 shape `design@create@rust-scaffold` decides.
 

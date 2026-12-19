@@ -77,7 +77,7 @@ impl CommitsFinding {
 /// Distinct from a tree that assembled and failed its checks: the first is reported as
 /// `its tree does not load`, which is what a commit whose manifest the tip checker refuses
 /// produces, and the second names its finding count. **The repair is chosen by the cause**, since
-/// the causes need different ones, per `principle@finding-names-the-repair`: a manifest the index
+/// the causes need different ones, per `design@check@finding-names-the-repair`: a manifest the index
 /// lacks is staged, one a commit lacks is a history edit, and a git read that fails is repaired as
 /// git's reason says.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

@@ -13,10 +13,11 @@ heading that names the design not kept, its slug last, and its body opens with a
 whole with every text that cites it, and a plan item, a review finding, a commit message or a head
 can name one design.
 
-The original choice served `goal@design-is-recorded-with-its-arguments`, which asks for the alternatives that lost
-and why, and `goal@records-reach-their-reader`, which asks that a recorded entry reach whoever needs
-it through checked references: an entry with no slug can be cited by nothing, and `show` prints an
-entry whole only when it is one. The home stays apart from the design home: an agent reading a
+The original choice served `goal@preserve-project-knowledge`, which asks that future contributors
+can know what was decided and the reasons for it, and a design not kept, with why it lost, is part of
+those reasons; and it served `goal@discover-and-use-project-knowledge`, which asks that agents find
+the knowledge that matters to a question and that tools can examine and select it: an entry with no
+slug can be cited by nothing, and `show` prints an entry whole only when it is one. The home stays apart from the design home: an agent reading a
 decision file partly, by grep, could take a rejected design for what is built, and separating the
 two at the level of the files keeps a grep hit on one from reading as the other. The nearest rival,
 the paragraphs of a compiled document with `show` printing each one that cites a head, delivers only
@@ -52,14 +53,15 @@ longer, delete it, which recording guidance asks of
 an entry no head cites: the history keeps it. It is raised over a tree in
 `path@check@src/check/references.rs`, not over a commit message, which holds no design entry.
 
-It serves `goal@documentation-stays-consistent`: a head cites the designs its argument
+It serves `design@check@meaning-of-a-pass`: a head cites the designs its argument
 covers, per recording guidance, and this check is what makes every
 `rejected` entry reachable from the text a design session reads, the head, rather than only from
 `show`. Only a citation from a design entry counts among the texts of a Component, over a citation
 from a goal counting too: the owner ranked writing a head of absence for a design not built above
-an entry that a goal alone makes reachable, which no goal ranks; a principle's counts too, since a principle stands on its argument like a head and the
-designs it did not keep are `rejected` entries it cites, per recording guidance; a citation counts by
-the reference rule of recording guidance. An assumption's citation counts for the same reason,
+an entry that a goal alone makes reachable, which no goal ranks. A principle's citation counts too,
+since a principle stands on its argument like a head and the designs it did not keep are `rejected`
+entries it cites, per recording guidance. Each citation counts by the reference rule of recording
+guidance. An assumption's citation counts for the same reason,
 since an assumption argues why it is believed and may cite the premise it set aside, per
 `design@model@assumption-register`. Entries of several kinds may support one `rejected` entry,
 which stays in the shared register, so removing one supporter leaves it reachable from the others.
@@ -146,7 +148,7 @@ keeps the directory in git, which an empty directory cannot be. The index is man
 README already holding the directory open, the churn argument against generating one has no weight
 left, and a listing nobody generates is one that silently stops listing. This head owns that the
 index exists; what it holds is `design@model@a-file-register-index-is-rows`, and that it is generated
-rather than written by hand is `principle@generated-files-are-pure`.
+rather than written by hand is `design@check@generated-files-are-pure`.
 
 ### The groups of a file register and of specs/ are subdirectories, declared beside the instance `##groups-are-subdirectories`
 
@@ -200,14 +202,14 @@ renders the model's problems and owns their wording.
   not a design head, a principle or an assumption, where an item is not one reference to one of
   those kinds, where an item names the entry itself or is
   named twice, where the list holds no item, and where it is not the entry's last block. An item that
-  does not resolve is the reference check's finding on its span. A principle's list may hold heads,
-  since a principle can state a rule and rely on a built fact, as
-  `principle@no-history-beyond-the-branch` argues from `design@check@check-reads-no-range-of-history`.
+  does not resolve is the reference check's finding on its span. A principle can itself
+  depend on a design decision. Reversing that decision may warrant revisiting
+  the principle even if none of its words changed.
 - **A label no check of an entry reads is a finding, for both labels**: a list outside every entry,
   and a line a reader takes for a label that the parse reads as none, such as `**Relies on**:` or a
   label in a block quote, each of which would hold a list a reader sees and no check judges.
 
-It serves `goal@documentation-stays-consistent`: a list a session reads to act, the reversal check
+It serves `design@check@meaning-of-a-pass`: a list a session reads to act, the reversal check
 on a `**Relies on:**` list or the record search on an `**Applies to:**` list, says what the checker
 has judged it to say. One parse for every reader gives each the same items, where a second parse,
 in the selection or a reviewer's reading, would let two readers see two lists. The nearest rival, the

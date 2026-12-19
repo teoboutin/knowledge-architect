@@ -56,7 +56,7 @@ going to the owner where it ends at a fork again.
 
 Each session writes the loop and its filter again, and a wrong filter hides verdicts, so a claim
 reads as shown, or a batch is run twice; the task follows from the list with no judgement, which
-`goal@tasks-a-tool-does-better-are-the-tool-s` gives a tool, for a task
+`principle@tools-and-judgement` gives a tool, for a task
 `design@mutate@mutation-command` already took in, and the verdicts serve
 `goal@the-workflow-leads-to-better-code`.
 

@@ -49,7 +49,7 @@ altered statement even when the mechanical checks pass.
 
 Read every added or rewritten design head, rejected entry and commit message. Flag a
 choice defended by a future cost to consumers without naming a present cost, under
-`principle@no-future-breaking-cost-argument`. A migration is a present cost, ranked after
+`design@knowledge-architect@capability-cost-before-migration`. A migration is a present cost, ranked after
 loss of capability by `design@knowledge-architect@capability-cost-before-migration`.
 A version bump supplies no argument either way.
 

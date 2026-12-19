@@ -36,7 +36,7 @@ the preamble check nor the stale-assembled check.
 ### Why it matters
 
 Two of the three findings name a repair that is wrong for the project as declared, against
-`principle@finding-names-the-repair` and `goal@documentation-stays-consistent`; the writer is sent to
+`design@check@finding-names-the-repair` and `goal@documentation-stays-consistent`; the writer is sent to
 undo the assembled file the project declares.
 
 ### What would close it

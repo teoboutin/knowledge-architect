@@ -28,14 +28,14 @@ At the tip of slice 2 of the milestone of the consumer interface:
 The facade head's title limits it to "the crates of the checker's tools", and its argument, a
 public surface read in one file, with no item public that no consumer reaches, would serve any
 library in the consumer interface. Whether `gates` and `mutate`, generic tools under
-`goal@generic-tools-and-procedures-are-shipped`, are members of the rule is a widening of the head
+`goal@targeted-mutation-testing`, are members of the rule is a widening of the head
 that its words do not admit, so it goes to design guidance. A design-record auditor of slice 2 met it and dropped it as outside its axis;
 the transcript review of the slice found the item with no outcome.
 
 ### Why it matters
 
 A consumer of `gates` or `mutate` reads a public surface that no lint keeps to what the crate
-means to offer, against `goal@generic-tools-and-procedures-are-shipped`, whose consumers use these
+means to offer, against `goal@targeted-mutation-testing`, whose consumers use these
 libraries directly; and a head that lists the facades leaves two crates of the consumer interface
 unnamed, so a reader cannot tell whether they were weighed.
 

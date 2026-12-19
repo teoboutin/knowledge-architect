@@ -49,7 +49,7 @@ necessary rules together or a project record has no adequate target.
 
 A citation of a numbered point is a pointer `cargo klarch show` does not list and `check` does not
 judge, so renumbering a list or moving a test silently falsifies every citation of it, against
-`goal@design-is-recorded-with-its-arguments`.
+`principle@purpose-of-structure-and-citations`.
 
 ### What would close it
 

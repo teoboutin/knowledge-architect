@@ -84,7 +84,7 @@ decision “design-audit-checks-fit”, or earlier on the owner's word.
 ### Why it matters
 
 Every design audit of every slice pays the second copy, and each later run of `cargo klarch commits`
-and each reviewer of the range reads it, against the efficiency `goal@agents-get-a-complete-workflow`
+and each reviewer of the range reads it, against the efficiency `goal@usable-development-methods`
 asks of the workflow. Dropping a copy without the measurement can lose the reader that copy served.
 
 ### What would close it

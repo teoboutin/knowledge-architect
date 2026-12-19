@@ -70,7 +70,7 @@ covered.
 ### Why it matters
 
 The count follows from the tree and the history with no judgement, per
-`goal@tasks-a-tool-does-better-are-the-tool-s`, and is repeated over every tripwire at
+`principle@tools-and-judgement`, and is repeated over every tripwire at
 every merge.
 
 ### What would close it

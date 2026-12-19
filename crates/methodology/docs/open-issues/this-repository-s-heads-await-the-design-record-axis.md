@@ -75,7 +75,7 @@ for a further reading are listed by
 
 A head that cites a goal with no constraint beside it leaves a reader to work out what the goal
 binds there, which two heads can read two ways, against
-`goal@design-is-recorded-with-its-arguments`.
+`principle@purpose-of-structure-and-citations`.
 
 ### What would close it
 

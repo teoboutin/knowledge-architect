@@ -26,7 +26,7 @@ Ruled out: a relative DIR, which is joined to the same working directory as the 
 ### Why it matters
 
 A first use of the tool on macOS or Windows meets a finding or a refusal whose words name no right cause,
-against `goal@adoption-is-easy`.
+against `goal@accessible-adoption`.
 
 ### What would close it
 

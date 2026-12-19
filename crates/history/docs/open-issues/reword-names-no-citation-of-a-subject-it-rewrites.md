@@ -36,12 +36,12 @@ hand. The reword holds both subjects and reads the range, so its plan could name
 - The rival that stays refused: a check by `commits` that a quoted subject names a commit, which
   lost on the cost of reading the history on every run and on citations outside the judged range,
   and which
-  `principle@no-history-beyond-the-branch` bounds. The reword's warning runs once, at the edit that
+  `design@knowledge-architect@no-history-beyond-the-branch` bounds. The reword's warning runs once, at the edit that
   makes the citation stale, over the range and the subjects the command already reads.
 - Constraints on the shape: a subject of several lines, which `git log --format=%s` joins, per
   `issue@check@a-message-with-no-blank-line-after-its-subject-passes`; git asked through the
   library, per `design@knowledge-architect@checker-asks-git-through-the-crate`, a failure of git an
-  error, per `principle@failed-git-or-cargo-is-an-error`; what the plan names beside it,
+  error, per `design@check@failed-git-or-cargo-is-an-error`; what the plan names beside it,
   `issue@history@the-dropped-options-of-reword-wait-for-triage`.
 
 ### Why it matters
@@ -49,7 +49,7 @@ hand. The reword holds both subjects and reads the range, so its plan could name
 A stale citation by subject names a commit that no longer exists under that subject, and a reader
 of the message or the document cannot find it, against `goal@branch-work-shaped-for-review`. The
 search after each reword follows from the range and the two subjects with no judgement, a task
-`goal@tasks-a-tool-does-better-are-the-tool-s` gives a tool once knowledge-architect's owner takes
+`principle@tools-and-judgement` gives a tool once knowledge-architect's owner takes
 it in, which the owner did at the intake of seventy-nine files.
 
 ### What would close it

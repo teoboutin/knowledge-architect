@@ -21,9 +21,9 @@ command `worktree`, and never names this crate. It is internal, not intended for
 
 ## Who it serves
 
-knowledge-architect serves one kind of project, a target project, defined by the five conditions of
-`goal@serves-one-kind-of-project`, and asks more of it, among which that the project is a git repository; nothing is
-guaranteed outside these conditions, or where an ask is not followed.
+We focus on substantial Rust and Cargo projects, including mixed-language
+projects. See `design@knowledge-architect@development-scope` for the
+conditions of the development workflow.
 
 ## What it asks of a project
 

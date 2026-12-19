@@ -10,22 +10,13 @@ checked nor as not run. Where the table is declared, the check judges the change
 `design@model@changelog-crates-are-listed-or-published`, each crate's `Cargo.toml` and
 `CHANGELOG.md`, a changelog crate with no `CHANGELOG.md` being a finding, and every finding over
 those files is of the last phase, per `design@knowledge-architect@model-crate`. The table's `categories` key is required, since the
-categories are the project's, per `principle@nothing-of-a-project-is-compiled-in`. The
+categories are the project's, per `design@model@nothing-of-a-project-is-compiled-in`. The
 declaration adds obligations and removes none, per `design@check@the-regime-has-no-opt-out`.
 
-The constraint derives from `goal@every-target-project-can-adopt-it`: what the checker provides holds
-nothing particular to one target project, and a project keeps its changelog in a convention of its
-own until it declares the table. The nearest rival, the checks on in every project with published crates, fails
-every adopter that has published crates and a changelog of its own convention at its next pin move.
-The goal makes no exception for them: they are no check the workflow needs to work well, since the
-workflow's procedures read the changelog of the checker a project pins, at a pin move, and never the
-project's own. And a check on in every such project would make its changelog's convention an ask, per
-`principle@ask-by-reliance`, which no procedure of the workflow needs.
-
-**Relies on:**
-
-- `principle@nothing-of-a-project-is-compiled-in`
-- `principle@ask-by-reliance`
+Other projects can use a different changelog convention. Reading a
+dependency's migration notes does not require the adopter to keep its
+own changelog the same way. Imposing this layout merely because a
+project publishes crates would force a migration unrelated to that task.
 
 ### Each released version follows the next lower one by the highest class of its entries, read in the tree alone `##changelog-bump-check`
 
@@ -60,14 +51,14 @@ pre-release version is no version of the grammar, per
   are not judged, and `Next release` carries no version.
 
 The versions are those the changelogs hold: no tag and no history is read, per
-`principle@no-history-beyond-the-branch`. The nearest rival, the version of a
+`design@knowledge-architect@no-history-beyond-the-branch`. The nearest rival, the version of a
 release chosen by a person from the classes of the `Next release` entries and checked by the
 release's review alone, is what the check replaces: a count over a section that every gate passes
 when it is wrong.
 
 **Relies on:**
 
-- `principle@no-history-beyond-the-branch`
+- `design@knowledge-architect@no-history-beyond-the-branch`
 
 ### A changelog crate's package holds its `CHANGELOG.md`, as Cargo lists the files it packages `##changelog-include-check`
 
@@ -100,20 +91,19 @@ preamble takes, per `design@query@changelog-places-each-crate-by-its-own-preambl
 A preamble that differs from the one the manifest determines by more than its line endings, read
 as `design@check@generated-text-compared-without-line-endings` reads a generated text, is a finding
 whose message gives the expected text whole. `check --fix` writes no byte of a crate's changelog,
-which is hand-written, per `principle@safe-fix-definition` and `design@check@fix-scope`.
+which is hand-written, per `design@check@safe-fix-definition` and `design@check@fix-scope`.
 
 **Relies on:**
 
-- `principle@safe-fix-definition`
+- `design@check@safe-fix-definition`
 
 ### The preamble links the assembled changelog only by the URL `[changelog] assembled-url` declares, never by one built from a package's `repository` `##preamble-links-only-the-declared-url`
 
 Where `[changelog] assembled-url` is set, the preamble gives it as the link to the assembled
 changelog; where it is not, the preamble names the file in words alone, and no package's
 `repository` is required. A URL built from `repository` assumes one hosting service's layout,
-against `goal@every-target-project-can-adopt-it`, under which what the checker provides holds
-nothing particular to one target project, since `goal@serves-one-kind-of-project` names no hosting
-service among the conditions of a target project; the words name the file without one.
+which a repository URL alone cannot establish. An explicit setting lets
+the project supply a working link under its own hosting arrangements.
 
 ### With one changelog crate, a file at the assembled path that opens with the generated header is a finding `##generated-header-at-an-unassembled-path`
 
@@ -121,7 +111,7 @@ Where one changelog crate is read, nothing is assembled, per
 `design@model@assembled-changelog-from-two-crates`, and a walked file at the path
 `[changelog] assembled` names, its default included, that opens with the generated header is a finding whose repair is
 its deletion. Such a file is generated text that no writer renews and that no other check holds to
-the tree, against `goal@documentation-stays-consistent`: a tree that passes conforms to every rule
+the tree, against `design@check@meaning-of-a-pass`: a tree that passes conforms to every rule
 the checker holds, a generated file's rule, that it holds what the tree renders, among them. The
 nearest rival, the file walked with no finding, leaves that stale text standing in a passing tree.
 A file at the path without the header is the project's, and is judged as any walked file.

@@ -1,5 +1,5 @@
 //! The claims: a command of this crate, which holds the fourth copy of the writer, ends with exit 2
-//! and reports nothing on stderr when its stdout is closed, per `principle@exit-code-ladder`; and
+//! and reports nothing on stderr when its stdout is closed, per `design@cli@exit-code-ladder`; and
 //! a `take` whose stdout is closed ends the leases it made before it exits, since its caller never
 //! receives the take id it would release by; and a `feature` whose stdout is closed removes the
 //! worktree and the branch it made, whose path its caller never receives.

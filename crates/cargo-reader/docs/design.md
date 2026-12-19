@@ -13,12 +13,12 @@ string, and a field it refuses, per `design@cargo-reader@a-field-is-refused-by-i
 an error for an output of another shape or another format version. These items of the library are
 named in prose, since no checked form names a Rust item, per
 `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Each carries the reason, per
-`principle@failed-git-or-cargo-is-an-error`, whose argument defeats the rival of these functions,
+`design@check@failed-git-or-cargo-is-an-error`, whose argument defeats the rival of these functions,
 an empty answer on a failure.
 
 **Relies on:**
 
-- `principle@failed-git-or-cargo-is-an-error`
+- `design@check@failed-git-or-cargo-is-an-error`
 
 ### A field of a manifest is refused by the type of its value alone, never by a combination of fields or of values `##a-field-is-refused-by-its-type`
 

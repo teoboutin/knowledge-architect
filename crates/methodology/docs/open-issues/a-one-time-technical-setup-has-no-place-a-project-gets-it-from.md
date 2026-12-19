@@ -51,7 +51,7 @@ problem appears, since neither is read then.
   for what a project must change.
 
 What is missing: the place where an agent meets a practice when the problem it answers appears.
-Which practices are asked is `principle@ask-by-reliance`'s: a practice that the
+Which practices are asked is `former principle ask-by-reliance`'s: a practice that the
 installed text or a tool relies on, every other one offered. A lead:
 decision “the-workflow-teaches-no-rust-basics” keeps instructions on the language's
 basics out of the installed text, and admits a mechanical gate on idiom once knowledge-architect's
@@ -62,7 +62,7 @@ runs clippy for another system and the alias `cargo x` in the release profile. A
 `path@gates@README.md`, in the documentation of `cross_clippy` and in the changelog, so it finds it where it
 looks for a gate, and not when code for another system first fails; it meets the alias in the snippet that
 `klarch init --rust` writes, in the setup skill and in a Migration entry. The work weighed a sentence on the
-gate in the setup skill and wrote none, on `goal@only-needed-instructions`.
+gate in the setup skill and wrote none, on `former goal only-needed-instructions`.
 
 A third instance: the dev profile, in two halves that meet the question differently. The
 dependencies at opt-level 1, decision “shipped-dev-profile”, answer no problem met later,
@@ -89,10 +89,10 @@ a change of code, and the problem a one-time setup answers is met during any of 
 
 ### Why it matters
 
-`goal@generic-tools-and-procedures-are-shipped` ships the generic part of a tool once
+`former goal generic-tools-and-procedures-are-shipped` ships the generic part of a tool once
 knowledge-architect's owner takes it in. With no place to ship it from, each project meets the same
 problem and solves it on its own, or not at all. The place may be an installed instruction, which
-`goal@only-needed-instructions` weighs.
+`former goal only-needed-instructions` weighs.
 
 ### What would close it
 

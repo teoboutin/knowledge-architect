@@ -3,7 +3,7 @@
 //!
 //! A command that returns one of these has printed nothing, so a test or a frontend that is no
 //! command line reads what the run did from the value, per
-//! `principle@integrated-test-through-public-api`. An `Err` of a command stays a could-not-run
+//! `design@knowledge-architect@a-typed-command-returns-its-outcome`. An `Err` of a command stays a could-not-run
 //! with nothing done, which the binary prints before it exits 2; a failure after the command has
 //! done something is part of its outcome, since what was done is part of what it reports.
 

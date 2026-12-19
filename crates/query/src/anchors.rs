@@ -14,7 +14,7 @@ use crate::Manifest;
 ///
 /// The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 /// Exit 1 when a printed home is missing, a negative answer about the project, per
-/// `principle@exit-code-ladder`; `check` names the repair.
+/// `design@cli@exit-code-ladder`; `check` names the repair.
 ///
 /// # Errors
 ///

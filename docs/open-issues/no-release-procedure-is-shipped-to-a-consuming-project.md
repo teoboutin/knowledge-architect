@@ -46,7 +46,7 @@ The rule of the consumer interface does not depend on such a procedure.
 
 ### Why it matters
 
-Under `goal@generic-tools-and-procedures-are-shipped`, the generic part of a publishing method is
+Under `design@knowledge-architect@shared-product-scope`, the generic part of a publishing method is
 shipped once the owner takes it in, and the owner reported intending to. Until then a consuming
 project that declares `[changelog]` gets the checks of its changelogs and writes its release
 procedure by hand, which `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` shows

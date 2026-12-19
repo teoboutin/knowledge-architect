@@ -26,7 +26,7 @@ its own, which reopens that head.
 
 ### Why it matters
 
-`goal@tasks-a-tool-does-better-are-the-tool-s` has knowledge-architect provide a
+`design@knowledge-architect@shared-product-scope` has knowledge-architect provide a
 tool for a task that recurs and that a tool does at a lower cost or better, searching what a project
 holds included,
 once knowledge-architect's owner has taken the task in. The owner has yet to take in the ranked

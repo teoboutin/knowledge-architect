@@ -30,22 +30,15 @@ published version. The text is the crate documentation of `path@cli@src/lib.rs`.
 
 ## Who it serves
 
-knowledge-architect serves one kind of project, a target project, which holds all of these, per
-`goal@serves-one-kind-of-project`:
-
-- the code it builds and ships is Rust, built by Cargo, apart from the code in another language that a platform it is built for requires;
-- AI agents drive its development: its code, its documents, its entries and its reviews;
-- its main branch has a linear history, with no merge commit;
-- its owner has decided to use knowledge-architect;
-- it takes knowledge-architect from a version knowledge-architect publishes, unless it is
-  knowledge-architect's own repository.
-
-It asks more of a target project than these conditions: among what it asks, the project is a git
-repository, and its agents run under supported harnesses. Nothing is guaranteed outside these
-conditions, or where an ask is not followed.
+We focus on substantial Rust and Cargo projects, including mixed-language
+projects. See `design@knowledge-architect@development-scope` for the
+conditions of the development workflow.
+The Git history commands also work without adopting the workflow.
 
 ```sh
+cargo klarch guidance --activity session   project conditions and activities
 cargo klarch orient                    list Work and entry points
+cargo klarch migration [--staged]      inventory compatibility uses during migration
 cargo klarch guidance --purpose design main-session grounding instructions
 cargo klarch ground --purpose design --work proposal.md
 cargo klarch inspect WORK              read saved evidence
@@ -125,7 +118,7 @@ cargo klarch --version                 the version of the checker that runs
 
 ## Exit codes
 
-Three, per `principle@exit-code-ladder`, and the third is what makes the other two mean anything.
+Three, per `design@cli@exit-code-ladder`, and the third is what makes the other two mean anything.
 
 | code | meaning | where it comes from |
 | ---- | ------- | ------------------- |
@@ -176,7 +169,7 @@ anchor name is written with the anchor before it.
 
 **The last-change column is git's**, taken in one `git log` for every issue instance at once. An
 entry with no commit shows `uncommitted`; where git cannot answer the column shows `-`.
-A date never enters a generated file, per `principle@generated-files-are-pure` — it is printed
+A date never enters a generated file, per `design@check@generated-files-are-pure` — it is printed
 here and nowhere else.
 
 ## `index`

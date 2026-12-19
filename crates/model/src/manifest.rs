@@ -1,7 +1,7 @@
 //! `knowledge-architect.toml` — what a project declares must stay conformant, and what is exempt.
 //!
 //! Nothing about any particular repository is compiled into this tool, per
-//! `principle@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from here,
+//! `design@model@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from here,
 //! or, for the changelog crates, from the `Cargo.toml` of each Component declared here, so the
 //! same binary checks this repository and a copy of a mock project with no special case anywhere,
 //! and a path that should not be checked has to say so in one file with a reason beside it.
@@ -147,7 +147,7 @@ pub struct LocationDecl {
 
 /// A row of `[project] components`: the directory, project-relative, which [`normalise_paths`]
 /// spells as git lists it, and the row as the manifest writes it, the TOML string's content, which
-/// a complaint about the row shows, per `principle@printed-paths-with-slashes`. The two travel
+/// a complaint about the row shows, per `design@knowledge-architect@printed-paths-with-slashes`. The two travel
 /// together, so no list of written rows has to stay aligned with the list of directories.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(from = "String")]

@@ -36,7 +36,7 @@ does not establish that the slot can be released.
 ### Why it matters
 
 The session that meets the failure has to reconstruct the next commands, against
-`goal@agents-get-a-complete-workflow`. A slot nobody releases stays out of the pool.
+`goal@usable-development-methods`. A slot nobody releases stays out of the pool.
 
 ### What would close it
 

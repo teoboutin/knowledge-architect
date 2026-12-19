@@ -47,7 +47,7 @@ points it leaves open:
 - a project already set up meets a new setup step only through a Migration entry of the version
   that adds it; whether one is owed for a question that changes no rule recorded content meets is
   a decision of its own;
-- which acts the question names: `goal@the-owner-decides` excludes a push from the actions that
+- which acts the question names: `goal@owner-direction-and-authority` excludes a push from the actions that
   cannot be undone the owner decides, and the harness asks before an act that reaches a shared
   branch unless the project authorizes it durably, so the question may be what the project
   authorizes rather than what it reserves.
@@ -56,7 +56,7 @@ points it leaves open:
 
 Each stop costs the owner an intervention in a session whose work was done, in two projects so far.
 decision “questions-go-to-their-authority” gives the statement to the project and no
-step of the workflow delivers the question, against `goal@adoption-is-easy`, under which an
+step of the workflow delivers the question, against `goal@usable-development-methods`, under which an
 adopting project finds what to do in the documentation it already reads.
 
 ### What would close it

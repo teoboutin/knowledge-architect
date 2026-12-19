@@ -41,13 +41,13 @@ twenty files.
   2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow). Not taken in: the file
   reports the owner's take-in for the lists alone.
 - Bearing on it: `issue@methodology@an-intake-s-lines-per-section-go-in-the-conversation-at-any-count`,
-  the lines such a tool would write; `goal@tasks-a-tool-does-better-are-the-tool-s`.
+  the lines such a tool would write; `principle@tools-and-judgement`.
 
 ### Why it matters
 
 Every intake of more than a handful of files repeats the assembly, and a hand script can misplace a
-cluster or drop a pointer section; the task is a tool's by `goal@tasks-a-tool-does-better-are-the-tool-s`,
-taken in by the owner's choice, per `goal@generic-tools-and-procedures-are-shipped`.
+cluster or drop a pointer section; the task is a tool's by `principle@tools-and-judgement`,
+taken in by the owner's choice, per `design@knowledge-architect@shared-product-scope`.
 
 ### What would close it
 

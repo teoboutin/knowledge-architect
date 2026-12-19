@@ -36,7 +36,7 @@ dirty path.
 
 A plan run that exits 0 and an `--apply` that then fails after the branch has moved leave the
 agent to run the printed undo, a recovery the plan was meant to make needless, under
-`goal@tasks-a-tool-does-better-are-the-tool-s`.
+`principle@tools-and-judgement`.
 
 ### What would close it
 

@@ -54,7 +54,7 @@ and their live references have been redirected.
 ### Agreed commitments and displaced knowledge
 
 The owner accepted the single document and the revised wording of all 26
-goals in `path@knowledge-architect@docs/proposed-goals.md` at Q233. Use that
+goals in `register@goal` at Q233. Use that
 text for migration. The earlier mapping tables help locate displaced knowledge.
 Resolve durable slugs and individual caller destinations during migration.
 
@@ -69,7 +69,7 @@ Resolve durable slugs and individual caller destinations during migration.
 
 ### First whole home proposal (Q226–230)
 
-Read `path@knowledge-architect@docs/proposed-goals.md` together. The letters
+Read `register@goal` together. The letters
 and numbers are discussion labels. Choose durable identities with the caller
 migration. The owner accepted these distinctions before seeing this wording.
 
@@ -146,7 +146,7 @@ the intended algorithm. These examples calibrate depth for different application
 ### Operating assumptions and their boundaries (Q236–245)
 
 The owner accepted the substance of S1–S7 in
-`path@knowledge-architect@docs/proposed-assumptions.md`. S4a and S4b separate
+`register@assumption`. S4a and S4b separate
 availability of authority from cooperation. The labels are for discussion. Map actual
 component applicability and durable identities before installation.
 
@@ -190,7 +190,7 @@ knowledge that would otherwise be lost.
 
 Compare the following groups with the individual dispositions in the
 foundations milestone's prior principles table. All sixteen expectations
-under `principle@workflow-designed-within-expectations` are represented.
+under `principle@judge-failures-in-context` are represented.
 Preserve the reasons at the point where they affect the new design.
 
 | Existing expectations | What to keep and where |
@@ -220,7 +220,7 @@ work when it crosses that boundary.
 
 ### Proposed principles and the earlier rules
 
-The discussion draft in `path@knowledge-architect@docs/proposed-principles.md`
+The discussion draft in `register@principle`
 groups recurring choices by the kind of judgement involved. These guide
 our own design. Decide separately which methods to teach adopters. For
 example, a reviewer of our methodology can apply P9 to a new requirement.
@@ -381,8 +381,8 @@ authority. Check whether our instructions would recreate that habit.
   preference left no argument. Draft that interpretation. Test it against
   the new distinction between a binding priority and defeasible guidance.
   Get the owner's ruling before changing its authority. If adopted as a goal,
-  revise or remove the head and repair the reliance of
-  `principle@no-future-breaking-cost-argument`. Otherwise record the ruling
+  revise or remove the head and revisit claims inherited from
+  the former principle `no-future-breaking-cost-argument`. Otherwise record the ruling
   and retain the reasoning in the appropriate home. A general preference for migration during experimentation
   cannot establish a permanent commitment.
 

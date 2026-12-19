@@ -39,7 +39,7 @@ the extent of the type's change to `Manifest` is not established, the session's 
 ### Why it matters
 
 `design@knowledge-architect@a-typed-command-returns-its-outcome` offers these functions to every caller in this project, a frontend that is no command line included should one be written, and
-`goal@documentation-stays-consistent` holds that a tree the checker passes conforms. A precondition a caller can miss, with no
+`principle@incomplete-verification` holds that a tree the checker passes conforms. A precondition a caller can miss, with no
 refusal, gives a pass on a tree the same checker fails.
 
 ### What would close it

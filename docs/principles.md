@@ -12,7 +12,7 @@ are illustrative. Several concepts can apply to the same situation.
 
 ## Choosing a design
 
-### P1. Judge alternatives on their merits and decide when to change separately
+### Judge alternatives on their merits and decide when to change separately `##judge-design-and-timing-separately`
 
 The owner has seen agents favour an existing choice simply because changing
 it would reverse a recorded decision. That can keep a better alternative
@@ -29,7 +29,11 @@ to stage the change. Rewriting a large record can affect the schedule.
 That effort alone gives no reason to abandon a better design. Preserve the
 opportunity and what would make it worth pursuing.
 
-### P1a. Design for adopting projects and account separately for developing klarch itself
+**Applies to:**
+
+- `*`
+
+### Design for adopting projects and account separately for developing klarch itself `##start-from-adopter-needs`
 
 When our own development exposes a problem, ask which adopting projects
 would encounter it, under what conditions and how often. Compare the cost
@@ -43,7 +47,11 @@ schedule an upgrade between undertakings. Coordinating our own work on
 incompatible changes can spare every adopter the cost of machinery for
 migrating unfinished operations.
 
-### P2. Judge a failure under the conditions the design relies on
+**Applies to:**
+
+- `*`
+
+### Judge a failure under the conditions the design relies on `##judge-failures-in-context`
 
 Describe how the failure arises and what someone stands to lose. Where the
 boundary is unstated, start with ordinary intended use, including
@@ -63,7 +71,11 @@ A cheap safeguard can be worth keeping. A useful extension can justify
 broadening the conditions we support. An unaddressed hypothetical alone
 does not establish a defect.
 
-### P3. Keep the scope of a decision clear
+**Applies to:**
+
+- `*`
+
+### Keep the scope of a decision clear `##scope-of-a-decision`
 
 When an owner proposes a solution, identify what they want to achieve, what
 they have chosen and what they expect to be true. Test technical premises.
@@ -74,9 +86,13 @@ trace the consequences. Bring a conflict with a goal or a reserved choice
 to the owner. Reconsider delegated decisions on the strength of the reasons
 now available. Silence about a proposed interpretation supplies no approval.
 
+**Applies to:**
+
+- `*`
+
 ## Preserving knowledge
 
-### P4. Preserve what helps a future contributor decide
+### Preserve what helps a future contributor decide `##preserve-knowledge-for-future-decisions`
 
 Start with the judgement a future contributor will face. What would
 help them recognize a constraint, distinguish alternatives or avoid
@@ -109,7 +125,11 @@ independently. Make enduring knowledge recoverable with the version it
 describes. Preserve evidence of how a discussion unfolded separately when
 it has continuing investigative value.
 
-### P5. Preserve uncertainty as knowledge changes hands
+**Applies to:**
+
+- `*`
+
+### Preserve uncertainty as knowledge changes hands `##preserve-uncertainty`
 
 Distinguish what someone observed, what a source claims, what we inferred
 and what someone chose. Preserve the limits that could change a later
@@ -126,7 +146,11 @@ A convincing justification devised today can support a new decision.
 Attributing it to the original decision would give future readers false
 confidence about what was examined then.
 
-### P5a. Structure knowledge where it helps people exercise judgement
+**Applies to:**
+
+- `*`
+
+### Structure knowledge where it helps people exercise judgement `##structure-for-judgement`
 
 Look for places where expressing a judgement once lets others build on it.
 An author who identifies a dependency can record it explicitly so a tool
@@ -144,7 +168,11 @@ while the worker explains the difficulty in its own words. For a plan,
 a stable identifier can let readers refer to a decision while its author
 chooses how best to explain the reasoning.
 
-### P6. Give structure and citations a concrete use
+**Applies to:**
+
+- `*`
+
+### Give structure and citations a concrete use `##purpose-of-structure-and-citations`
 
 Before requiring a field, classification or relationship, show what a
 contributor or tool can do with it. Ask what could be missed if it were
@@ -160,7 +188,11 @@ needed context or lets a tool follow a meaningful relationship. Test the
 link by asking what the reader learns from following it. Preserve useful
 relationships when repairing broken references. Remove empty ones.
 
-### P7. Give each maintained claim a clear home
+**Applies to:**
+
+- `*`
+
+### Give each maintained claim a clear home `##one-home-for-a-claim`
 
 Identify where a change to the claim must be made. Prefer directing readers
 there or deriving the other presentations from it. A reference beside a
@@ -173,9 +205,13 @@ a reproducer should copy it out before release. Repeat enough of the premise
 to make that connection clear. Check which advice would need to change
 if the premise changed.
 
+**Applies to:**
+
+- `*`
+
 ## Shaping the methodology
 
-### P8. Use tools for predictable work and agents for judgement
+### Use tools for predictable work and agents for judgement `##tools-and-judgement`
 
 Repeating a predictable operation by hand consumes attention and creates
 opportunities for omissions. Prescribing each step of an investigation
@@ -191,7 +227,11 @@ whether its rationale still holds and look for a decision the author missed.
 Requiring the author to declare that all decisions were considered adds
 little evidence either way.
 
-### P9. Distinguish a responsibility from a useful technique
+**Applies to:**
+
+- `*`
+
+### Distinguish a responsibility from a useful technique `##responsibilities-and-techniques`
 
 A method that worked once can become hard to recognize after successive
 exceptions stretch it to cover unrelated work. Before adding an exception,
@@ -223,7 +263,11 @@ work unlike the case in which it succeeded.
 Demand stronger reasons as recurring cost or restrictions on judgement
 increase. Apply this test to requirements imposed by tools too.
 
-### P10. Give readers a way to reach the result
+**Applies to:**
+
+- `*`
+
+### Give readers a way to reach the result `##actionable-guidance`
 
 Describe an occasion the reader can recognize, a useful action and how to
 interpret its result. For example, to judge whether a test distinguishes a
@@ -252,7 +296,11 @@ an adopting project recognize the occasion without our private context?
 Can a project owner find out what the agent was told? If the answer depends
 on a fact the reader lacks, supply the fact or a way to obtain it.
 
-### P11. Economize the work over its lifetime
+**Applies to:**
+
+- `*`
+
+### Economize the work over its lifetime `##lifetime-cost-of-work`
 
 Trace where time and inference are spent. Look for repeated investigations,
 paid launches to perform mechanical steps and administrative work transferred
@@ -263,7 +311,11 @@ Check the consequences for independent scrutiny, quality and future recovery.
 A second investigation can be worthwhile precisely because the first
 investigator's assumptions should be challenged.
 
-### P12. Economize knowledge and delivery before shortening expression
+**Applies to:**
+
+- `*`
+
+### Economize knowledge and delivery before shortening expression `##economy-of-delivery`
 
 | Form of economy | Question | Example |
 | --- | --- | --- |
@@ -276,7 +328,11 @@ A reference available on request helps only if the reader has reason to
 look for it. A longer explanation delivered selectively can cost less and
 teach more than compressed instructions delivered on every occasion.
 
-### P12a. Trace where relevant knowledge was lost
+**Applies to:**
+
+- `*`
+
+### Trace where relevant knowledge was lost `##trace-knowledge-loss`
 
 When a change overlooks a constraint, check how far the knowledge travelled.
 Was it recorded? Could the search select it? Did it reach the right person
@@ -288,7 +344,16 @@ When designing a selection tool, identify what it cannot see. Give readers
 a way to explore beyond its results. Otherwise the same omission can escape
 both the author and a reviewer who starts with the same material.
 
-### P13. Match the evidence to the claim about a method
+**Applies to:**
+
+- `knowledge-architect`
+- `methodology`
+- `model`
+- `check`
+- `query`
+- `orchestration`
+
+### Match the evidence to the claim about a method `##evidence-for-methods`
 
 A reasoned argument can justify offering a new method. Explain what it
 should improve, how and under which conditions. Keep the expected benefit
@@ -305,9 +370,18 @@ A contrived assignment can make its own peculiarities determine what
 looks like a success. Distinguish improvements in the resulting project
 from improvements in how faithfully an agent follows a procedure.
 
+**Applies to:**
+
+- `knowledge-architect`
+- `methodology`
+- `testing`
+- `agents`
+- `orchestration`
+- `harnesses`
+
 ## Engineering and verification
 
-### P14. Verify important claims before relying on them
+### Verify important claims before relying on them `##verify-claims-before-reliance`
 
 Identify what could establish the claim and check the relevant version,
 conditions and scope. Inspect a primary source, follow a caller or run a
@@ -329,7 +403,11 @@ Apply this to an owner's technical premise, an agent's finding and our own
 record. A reviewer can identify a genuine defect while proposing a repair
 that would break a more important use.
 
-### P15. Make incomplete verification distinguishable from success
+**Applies to:**
+
+- `*`
+
+### Make incomplete verification distinguishable from success `##incomplete-verification`
 
 Work backwards from the conclusion a caller will draw. Identify the inputs
 and observations needed to justify it. If a necessary observation fails,
@@ -351,7 +429,11 @@ A failed Git query cannot establish an empty change set. When several
 causes need different repairs, give enough information to choose the right
 one. Preserve partial findings that remain useful on their own.
 
-### P16. Judge the work against the criteria that apply to it
+**Applies to:**
+
+- `*`
+
+### Judge the work against the criteria that apply to it `##distinguish-review-findings`
 
 Start with an independent examination of the resulting project. Consult
 evidence of the process where it helps test a claim or the action itself
@@ -367,7 +449,11 @@ Examine both what the supplied knowledge requires and what it might have
 missed. Give the reviewer room to choose sources and experiments. Repeating
 a routine gate is useful when there is a specific reason to doubt its result.
 
-### P17. Protect project work when a tool changes state
+**Applies to:**
+
+- `*`
+
+### Protect project work when a tool changes state `##protect-project-work`
 
 Identify who owns the affected material and how it can be recovered.
 Validate the intended destinations and inputs before writing. Recheck
@@ -379,7 +465,11 @@ with the owner. A verified slot can contain disposable scratch work after
 release. That permission to discard scratch work says nothing about a
 similar-looking directory whose ownership is unknown.
 
-### P18. Separate execution permissions from decision authority
+**Applies to:**
+
+- `*`
+
+### Separate execution permissions from decision authority `##permissions-and-authority`
 
 Ask two questions. Can the process perform the operation in the environment
 the adopter provides? Who can decide whether it should happen? Permission
@@ -389,7 +479,11 @@ Leave isolation policy to adopters. Account for the processes and resources
 our tools control. A worker that outlives its lease can interfere with
 another worker even on a machine where both are fully trusted.
 
-### P19. Derive project-specific answers from declared inputs
+**Applies to:**
+
+- `*`
+
+### Derive project-specific answers from declared inputs `##declared-project-inputs`
 
 Look for facts that vary between adopting projects. Establish where each
 comes from. A convention that happens to hold in our checkout can hide
@@ -400,7 +494,11 @@ For generated material, identify the inputs needed to reproduce it. Keep
 handwritten content distinguishable so that regeneration can safely replace
 what the generator owns.
 
-### P19a. Give each answer one authoritative computation
+**Applies to:**
+
+- `*`
+
+### Give each answer one authoritative computation `##one-computation-per-answer`
 
 When two interfaces appear to answer the same question, compare the inputs,
 scope and meaning of the result. Where they agree, share the logic that
@@ -412,9 +510,17 @@ present the results differently while consulting the same computation
 to identify the decisions a change affects. If one interface limits the
 search to a component, make that difference in scope explicit.
 
-### P20. Exercise the behaviour a consumer can observe
+**Applies to:**
+
+- `*`
+
+### Exercise the behaviour a consumer can observe `##test-observable-behaviour`
 
 Choose an integration test that uses the interface a real consumer has and
 exposes a failure that matters to them. Test internal distinctions directly
 where the public result cannot reveal them. Before expanding an interface
 for a test, identify who else needs that information and why.
+
+**Applies to:**
+
+- `*`

@@ -48,7 +48,7 @@ the code and the design homes, where the installed planning skill is code of thi
 
 It strains the instruction of skill “knowledge-architect-plan-execution / working-a-slice” that skips a
 spec's design audit when the converging session works it on an unmoved main branch, argued in the
-`%%` line beside it, against `goal@agents-work-without-drift`, under which what
+`%%` line beside it, against `goal@coherence-across-contributions`, under which what
 agents build stays within the recorded design: here a review caught the departure, after the work
 was built.
 

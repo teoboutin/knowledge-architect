@@ -39,7 +39,7 @@ fn a_rejected_reference_resolves_and_a_cited_entry_is_no_orphan() {
 /// The claim: the plain-word finding's repair for a word meant as an ordinary term asks the
 /// entry to be renamed so that its slug is not an ordinary word, whatever its kind, a design
 /// head included, per `design@check@plain-word-lint`; a goal's renaming is the owner's,
-/// through goal-setting, per `goal@the-owner-decides`. Mutations: the repair text replaced by
+/// through goal-setting, per `goal@owner-direction-and-authority`. Mutations: the repair text replaced by
 /// the one that asked a design head's slug to state its decision fails the design case, the
 /// first the test reaches; the goal clause's test `forms.iter().any(|f| f.starts_with("goal@"))`
 /// replaced by `false` fails the goal's case, and by `true` the design entry's; and the bare

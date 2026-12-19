@@ -7,7 +7,7 @@ How query is built, and why.
 ### This crate depends on no crate of the checks `##query-depends-on-no-check`
 
 A tool over the record needs the model and at most phases 1 to 3, per `design@knowledge-architect@model-crate` and
-`goal@documentation-has-a-structure-and-a-model`, so nothing here runs or names a check, and
+`design@model@what-the-model-represents`, so nothing here runs or names a check, and
 `cargo tree -e normal -p knowledge-architect-query` lists no `knowledge-architect-check`. So each of the
 checks can change with no change here. A dependency added here passes
 every gate, so a reader of this head is what catches it. A command that needs a check's output goes to `check`, as
@@ -19,7 +19,7 @@ every gate, so a reader of this head is what catches it. A command that needs a 
 
 ### Each function takes a `Manifest` its caller has configured, not a type only `extension::configure` returns `##a-function-takes-a-configured-manifest`
 
-`cli::run` configures the manifest with each extension the binary registers before it dispatches, so a binary's commands of this crate read a project as that binary's `check` does. `goal@documentation-has-a-structure-and-a-model` asks that a tool of knowledge-architect can tell whether what it read is complete and right, and the binaries that offer these commands meet it by configuring the manifest before they dispatch. The rival is a type only `extension::configure` returns, placed in `model`, which each function would take. Beyond the binaries, it would bind to configure a program that links this crate and no check, which holds no extension, so it walks what an extension generates, and `id` and `worklist --out` refuse the extension's table. Such a program uses no interface the project offers: this crate is internal, per `design@knowledge-architect@this-repository-s-consumer-interface`, and holds what no extension is written against, per `design@knowledge-architect@facade-role-modules-per-kind-of-use`, so that gain falls on no intended consumer. What the rival still buys is the precondition enforced on the project's own callers, `cli::run` today, which a test holds, and any later caller of this project: `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`, whose lead the rival is. A caller's configuration over the rival, which no goal ranks: the session ranked the rival's cost, a change to `Manifest` as the facades publish it whose extent is not established, above the precondition left unenforced on the project's own callers. The ranking reopens once that extent is established, as the issue's work does.
+`cli::run` configures the manifest with each extension the binary registers before it dispatches, so a binary's commands of this crate read a project as that binary's `check` does. `design@model@what-the-model-represents` asks that a tool of knowledge-architect can tell whether what it read is complete and right, and the binaries that offer these commands meet it by configuring the manifest before they dispatch. The rival is a type only `extension::configure` returns, placed in `model`, which each function would take. Beyond the binaries, it would bind to configure a program that links this crate and no check, which holds no extension, so it walks what an extension generates, and `id` and `worklist --out` refuse the extension's table. Such a program uses no interface the project offers: this crate is internal, per `design@knowledge-architect@this-repository-s-consumer-interface`, and holds what no extension is written against, per `design@knowledge-architect@facade-role-modules-per-kind-of-use`, so that gain falls on no intended consumer. What the rival still buys is the precondition enforced on the project's own callers, `cli::run` today, which a test holds, and any later caller of this project: `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`, whose lead the rival is. A caller's configuration over the rival, which no goal ranks: the session ranked the rival's cost, a change to `Manifest` as the facades publish it whose extent is not established, above the precondition left unenforced on the project's own callers. The ranking reopens once that extent is established, as the issue's work does.
 
 **Relies on:**
 
@@ -32,25 +32,22 @@ every gate, so a reader of this head is what catches it. A command that needs a 
 manifest and the tree's listing as every check builds them: its name, its kind and its path, and,
 under every anchor but a plan's, each register it carries with the home the tree holds,
 the file, the directory, both, or `missing`. An entry's kind is the Directory register it is an
-entry of, and a plan anchor's kind is its plan type: each spec's directory is listed as a `spec`
-and each milestone's as a `milestone`, and a slice's directory, which is no anchor, is not listed.
-A milestone and a spec list no register: a plan
-anchor's registers keep their homes inside the plan itself, the sections of its `README.md` and its
-`deliberation.md`, or a milestone's own directory for its slices. A home is judged held by the rule phase 2 of a run judges it by, over the
+entry of, and each directory immediately under the plans home is a
+`plan` anchor. Named items belong to the plan across its authored documents.
+They have no separate register home to locate. A home is judged held by the rule phase 2 of a run judges it by, over the
 same listing, so the two agree on what a project carries. It exits 1 when a home is missing, a negative answer
-about the project, per `principle@exit-code-ladder`. What it prints is internal, per
+about the project, per `design@cli@exit-code-ladder`. What it prints is internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`, including the listed anchors and homes.
 
-It answers a question no other command answers, per `principle@one-question-one-command`: `model` prints observations, and `show` one
+This view serves a distinct query. In contrast, `model` prints observations, and `show` one
 register's homes. The rival, a project’s root AGENTS.md listing its anchors by hand, goes stale
 when the manifest changes, and no check reports the stale list; the command is computed from what
-it describes. The primer names it, so every installing project's sessions learn its anchors from
-it. It runs no phase, as `show`, `issues` and `tripwires` run none, per
+it describes. It runs no phase, as `show`, `issues` and `tripwires` run none, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
 
 **Relies on:**
 
-- `principle@one-question-one-command`
+- `principle@one-computation-per-answer`
 
 ### `id` answers whether an id is free with every entity the table defines under it, of every kind and every anchor, and leaves to its reader which collision matters `##id-lookup-command`
 
@@ -59,17 +56,17 @@ nothing under it, every entity it defines under it, as the reference `show` take
 argument is outside the grammar of `design@model@two-segment-ids`. It reads the table through
 `Entities::by_id`, unfiltered, the set the lints on ids filter per citing document. It exits 0 when
 every argument is free and 1 otherwise, a malformed argument being a negative answer about the
-candidate, per `principle@exit-code-ladder`, since the run answers every other argument; and 2
+candidate, per `design@cli@exit-code-ladder`, since the run answers every other argument; and 2
 over an incomplete model, since a `free` there is the finding computed over an incomplete model that
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` refuses.
 
-It answers a question no other command answers, per `principle@one-question-one-command`: `show`
+This view serves a distinct query. In contrast, `show`
 takes a whole reference, and the lints compute the set only to report a span. A new design entry's
 slug is checked for a collision with the design and `rejected` entries of its Component when the
 entry is written, per recording guidance, and a new
 issue's, tripwire's or plan item's id raises the same question, which `id` answers by the same
 listing; without `id` a session answers each by a loop over `show` calls per candidate, the case
-`goal@tasks-a-tool-does-better-are-the-tool-s` gives the checker. An anchor's name, a Component's,
+`principle@tools-and-judgement` gives the checker. An anchor's name, a Component's,
 a location's or a plan's, is no entity, so `id` lists none: a plan named like an anchor is refused
 by `check`, per `design@model@anchors-are-components-and-locations`. The rule on which collision
 refuses an id stays with the reader, since another reader, such as a new entry of another
@@ -84,7 +81,7 @@ The executable's shared instructions never reserve an id in a project.
 **Relies on:**
 
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
-- `principle@one-question-one-command`
+- `principle@one-computation-per-answer`
 
 ### `show` prints an entry whole, and prints an issue up to its `## Supplement` only under `--without-supplement` `##show-prints-whole-unless-asked-without-supplement`
 
@@ -150,7 +147,7 @@ milestone when their work lands, a harvested slice with its milestone, per
 Guidance is outside the graph. The activity and role select it,
 per `design@methodology@guidance-selection`. The standing decisions
 that justify that guidance participate like other entries. The command relies on the checker working as intended: the edges are the references the
-checker resolves. It serves `goal@records-reach-their-reader`, a listing computed from the tree.
+checker resolves. It serves `goal@discover-and-use-project-knowledge`, a listing computed from the tree.
 
 ### A search reads its seeds, the entries that cite a seed and those a seed cites, one hop over every citation, with their standing entries, its pull-ins, every goal and the principles and assumptions in its scope `##seeded-selection`
 
@@ -197,9 +194,9 @@ file, the Components the received findings name. The selection keeps the groupin
 list that inflates it is seen at once: one search of this repository, seeded with 192 entries,
 selected 797 of the 979 entries of its record.
 
-It serves `goal@agents-work-without-drift`, which has what agents build stay within the recorded
-design, so the search reads what bears on the work, at a cost that follows the work's scope rather
-than the record's size: over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set,
+Restricting the search to related subjects serves
+`goal@discover-and-use-project-knowledge` while keeping the cost sensitive
+to scope. In the historical measurements, over the 45 searches the size measurement reports of the 49 searches this repository ran from 2026-11-10 to 2026-12-02 under the current verdict set,
 which sets three aside as abnormal and names no fourth, the selection of the session's seeds held 9.9% of the entries, and 12 to 17% of the
 record's words over those searches and over the 16 of thaum.
 A walk with no hop limit reaches a median 79% of all heads from a head here and 54% in thaum, so
@@ -230,11 +227,9 @@ whose load fits the bound goes to one agent whole; one above it is split into it
 remainder, packed per `design@query@clusters-packed-under-a-word-bound`, an entry its clusters share
 kept in one of them, per `design@query@shared-entry-in-its-most-tied-cluster`.
 
-It serves `goal@agents-work-without-drift`, under which what agents build stays within the recorded
-design, so an issue is judged beside the design of its own Component; and
-`goal@every-target-project-can-adopt-it`, by which what knowledge-architect provides holds nothing
-particular to one target project, so a project of one Component or with a large location, as thaum's
-`rules`, is packed by what its manifest declares. The owner reported an agent that grades an issue
+An issue is easier to assess beside its Component's decisions. Deriving
+the grouping from declarations serves projects of different sizes and
+layouts, including thaum's large rules location. The owner reported an agent that grades an issue
 of a Component whose design it saw none of as a major defect, then narrowed that to an issue that
 cites a head, which the rule of `design@query@cluster-rooted-at-a-subject` covers inside a search
 unit and `design@query@context-entries-given-whole` across them. The nearest rival, clusters packed
@@ -250,8 +245,9 @@ An anchor the tool constructs, the entry anchor of a Directory register or `plan
 search unit that holds its home, so it is never a search unit of its own. Its nearest rival, a
 constructed anchor as a search unit of its own, would pack every entry directory of a Directory
 register as an item of its own, apart from the register's home and its Component's design, against
-`goal@agents-work-without-drift`: an entry judged apart from the design of its
-own Component is judged outside the recorded design that goal has the work stay within.
+`goal@discover-and-use-project-knowledge`, which asks that agents find the knowledge that matters to
+a question: an agent that judges an entry apart from the design of its own Component lacks the
+knowledge that matters most to that entry.
 
 ### An entry that the clusters of a split search unit share is graded in the cluster it is most tied to `##shared-entry-in-its-most-tied-cluster`
 
@@ -306,8 +302,8 @@ the whole record, and a search restricts each to the entries its selection holds
 read in part where the selection holds part of it: what the search reads follows the work's scope,
 not the subject's size, which is the point of the selection.
 
-It serves `goal@every-target-project-can-adopt-it`, by which what knowledge-architect provides
-holds nothing particular to one target project: every unit comes from what the manifest declares and the tree holds. A subject groups what the work reads together: design
+Compute units from the manifest and the tree under `principle@declared-project-inputs`.
+A subject groups what the work reads together: design
 entries are grouped by subject, since a subject's kept and rejected entries have to be read
 together, and a standing entry joins the cluster of the heads it cites, since it is judged beside
 them, and `design@query@context-entries-given-whole` carries that across search units and across the
@@ -331,7 +327,7 @@ tripwire cites, which is given whole to every agent whose graded entries cite it
 back much of the reading the selection leaves out, while a head an attached standing entry cites is
 the text that entry is judged beside. It carries the grouping of `design@query@cluster-rooted-at-a-subject` across search
 units and across the agents of a split one: an issue that cites a head another agent grades is
-judged beside the head's text, which serves `goal@agents-work-without-drift`. Its
+judged beside the head's text, which serves `goal@discover-and-use-project-knowledge`. Its
 nearest rival, a context entry given by its title alone, packs fewer agents and judges such an issue
 without the head's text, which the rule exists to give it. A context entry counts in its agent's load,
 per `design@query@clusters-packed-under-a-word-bound`.
@@ -361,7 +357,7 @@ first section as file context risks applying its qualifications to unrelated
 entries, while dropping later introductions removes their qualifications.
 Count each delivered introduction once when packing the file.
 
-It serves `goal@agents-get-a-complete-workflow`: an agent's reading grows with
+It serves `principle@lifetime-cost-of-work`: an agent's reading grows with
 the distinct entries of the record, not with how many clusters cite a goal. A title states the goal,
 and the searcher reads a goal whole before a verdict rests on it, per
 grounding guidance. The nearest rival, every goal a cluster's entries cite
@@ -432,11 +428,9 @@ reason before applying it. The verdict alone cannot establish applicability.
 The shared vocabulary conflates a link with an actual constraint here.
 Revisit that distinction when redesigning search and review.
 
-It serves `goal@records-reach-their-reader`, from which the constraint derives that each entry the
-search selects reaches the session once, with one verdict, and
-`goal@tasks-a-tool-does-better-are-the-tool-s`, under which, on the owner's word, the owner took the record search's tasks in: an instruction to
-give every entry one verdict, with a quotation of its text, is kept by a command,
-not by a reader. The nearest rival, each searcher deriving its group from the listings and writing
+Keep one judgement per selected entry in this report. Mechanical
+assignment and quotation reduce duplication and make missing results
+visible. The nearest rival, each searcher deriving its group from the listings and writing
 its report by hand, listed one entry under two lists in the discussion that produced the `rejected`
 register, and only the searcher's own correction, appended to its report, showed it. The command's
 output is read by its own `--verify`, the searcher and the session, and the forms they read are
@@ -489,7 +483,7 @@ deleted; `git log --diff-filter=D --name-only -- crates/query/docs/open-issues/`
 findings, and writes and removes no file, the outputs of an earlier `--verify` included. A searcher
 runs it on its own report while the other agents of the list still fill theirs, and `--verify` stays
 the one run that writes the outputs, per `design@query@worklist-writes-and-verifies-the-reports`.
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: a searcher that cannot run the command
+It serves `principle@tools-and-judgement`: a searcher that cannot run the command
 on its own report returns one no command has judged, and each failing report then costs a round
 trip of the dispatching session. One judging function holds both forms, so the two cannot
 disagree on a report: a report `--check` passes gives no finding under `--verify`. Its nearest rival, the searcher running `--verify`, loses
@@ -509,7 +503,7 @@ the work tree, an untracked or renamed file included, through `git`'s `paths_cha
 no code, and every entry is still graded. A failure of git stops the run with git's reason, per
 `design@git@failed-git-is-an-error`.
 
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: what changed since the design
+It serves `principle@tools-and-judgement`: what changed since the design
 audit's spec is read from the tree by a command. A mark, not a filter: a search of what changed alone
 would miss the entries recorded before the work, the case against searching only the delta,
 and `--since` draws attention where the record moved under a spec written earlier. Code is not
@@ -529,7 +523,7 @@ is refused where the path is no live plan document, a harvested slice's included
 its harvest has written, and writes the plan document's `README.md` into `work.txt`, which makes the
 run an audit for `--verify`.
 
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`: the design audit's seeds are
+It serves `principle@tools-and-judgement`: the design audit's seeds are
 read from the tree by a command, per grounding guidance, which decides that a
 seed is a decision and never a goal. The nearest rival, the session listing the seeds by hand from
 the plan document, is a script each audit writes again: the slice of the integrated tests, on
@@ -569,11 +563,8 @@ When every report passes, `--verify` writes, from the snapshot of
 
 A session that hands one subject of the work to an agent it dispatches, as
 session guidance admits, hands it that subject's file.
-It serves `goal@records-reach-their-reader`, under which a recorded item is cited where it bears on
-other work, in a reference the checker checks: the lines a commit message owes per entry are written
-by the command in forms `cargo klarch commits` judges. And it serves
-`goal@tasks-a-tool-does-better-are-the-tool-s`, under which a task that recurs, and that a tool does
-at a lower cost or with a better result, is done by a tool once the owner has taken it in: the owner
+Generate the forms that `cargo klarch commits` can check. Under
+`design@knowledge-architect@shared-product-scope`, the owner
 took in the verdict files of each subject and the generated lines, on the owner's word given as Q4
 of the review before the merge of the branch that built the record search's saved workflow. Written
 by each session, they cost a script per occasion: twelve sessions wrote them so, nine of this
@@ -677,7 +668,7 @@ left unread the closing sections of 16 of 18 reports in one search, two of whose
 work, as the issue on those sections recorded until the commit that planned this file deleted it;
 `git log --diff-filter=D --name-only -- crates/query/docs/open-issues/` lists it; or copied by an
 agent of the workflow, a copy of the same reading. The command writes them, per
-`goal@tasks-a-tool-does-better-are-the-tool-s`, under which a task that recurs, and that a tool
+`design@knowledge-architect@shared-product-scope`, under which a task that recurs, and that a tool
 does at a lower cost or with a better result, is done by a tool once the owner has taken it in: the
 reading recurs at every search, and the owner took the task in, on the owner's word given as Q3 of
 the review before the merge of the branch that built the record search's saved workflow.
@@ -698,7 +689,7 @@ or a principles file above the bound as it is packed. The context entries and th
 part of the subject the notice asks to split. The others are packed first-fit-decreasing,
 which fixes the number of agents, then dealt again over that many agents, each to the least-loaded
 agent it fits in; where one fits in none, the first-fit assignment stands. It serves
-`goal@agents-get-a-complete-workflow`: each agent's reading is bounded whatever
+`principle@lifetime-cost-of-work`: each agent's reading is bounded whatever
 the project's size, and no agent is spent on a remnant.
 
 What an agent reads is counted, not only what it grades: a bound on the graded entries alone would
@@ -738,7 +729,7 @@ and output tokens of its last turn:
 `jq -s '[.[] | select(.message.usage) | .message.usage | .input_tokens + (.cache_creation_input_tokens//0) + (.cache_read_input_tokens//0) + .output_tokens] | last' <file>`.
 A search whose searchers peak above 250,000 tokens reopens the bound, and one whose peaks stay well
 under it is the ground of a next raise. No measurement of recall stands behind any value of the
-bound; real sessions measure it, per `goal@the-workflow-improves-through-real-use`.
+bound; real sessions measure it, per `principle@evidence-for-methods`.
 
 ## The changelogs of a project's dependencies
 
@@ -749,8 +740,9 @@ bound; real sessions measure it, per `goal@the-workflow-improves-through-real-us
 the named package's, and the named package alone where it sets none; with `--package`, the named
 package and those names, and no other.
 
-It serves `goal@generic-tools-and-procedures-are-shipped`, under which the reading a pin move does
-is done by a tool that serves every target project: the rule reads no name of this project, and
+It serves `goal@usable-development-methods`, which spares every adopting project inventing a method
+for itself: here, one tool does the reading a pin move needs for every target project. The rule
+reads no name of this project, and
 reaches every crate a project publishes from one repository, which a project's maintenance crate
 depends on apart, as setup guidance pins the checker, the gates library
 and the mutation library. The nearest rival, the named package's dependency closure, misses the
@@ -788,7 +780,7 @@ together, whose preambles differ.
 ### `changelog` reports after its output whatever of the selected files it cannot print, and then exits 1 `##changelog-reports-what-it-cannot-print`
 
 What the output cannot hold is listed after it, by file, and by line where it has one, and the
-exit is 1, the ladder's negative answer, per `principle@exit-code-ladder`: a selected file missing,
+exit is 1, the ladder's negative answer, per `design@cli@exit-code-ladder`: a selected file missing,
 or holding a carriage return with no line feed after it; a preamble line of no shape the read takes;
 every unread line of a selected file, whatever its section; and an entry with no place in a
 section of the range. A pin move reads the output as the whole list of what it must act on, so a
@@ -799,7 +791,7 @@ nothing of its section is printed.
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 
 ### `changelog` runs `cargo metadata` under `--locked` and `--offline`, so a run writes nothing of the project and reaches no network `##changelog-runs-cargo-locked-and-offline`
 
@@ -818,11 +810,11 @@ lock before the command runs, so the command's own run passes.
 ### `changelog` reads the graph of the `Cargo.toml` at the project's root, and refuses a root with none `##changelog-reads-the-root-s-graph`
 
 The run names the root's `Cargo.toml` by `--manifest-path`, and a root with no `Cargo.toml` is a
-could-not-run, per `principle@exit-code-ladder`. Measured, as
+could-not-run, per `design@cli@exit-code-ladder`. Measured, as
 `path@cargo-reader@docs/grounding/cargo-metadata.md` records: run in a directory with no
 `Cargo.toml` inside a package, `cargo metadata` reads the enclosing package's graph, which would
 print the changelogs of another project's dependencies with exit 0.
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`

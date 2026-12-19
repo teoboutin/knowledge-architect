@@ -12,7 +12,7 @@ The owner reported a plan to make a large part of the procedures of work on a br
 the merge a fixed part of the workflow. Under that plan, the installed text relies on the gates
 library and on one merge invocation of the gates command, `cargo --locked x gates --merge-ready`,
 the gates library's merge mode, per `design@gates@merge-checks-behind-one-flag`, and both become asks of every target project, per
-`principle@ask-by-reliance`. Today no installed text relies on either, so neither is an ask; the
+`design@knowledge-architect@ask-by-reliance`. Today no installed text relies on either, so neither is an ask; the
 gates command itself is one, per decision “one-gates-command-ask”.
 
 ## Details
@@ -40,7 +40,7 @@ gates command itself is one, per decision “one-gates-command-ask”.
 
 While the procedures are each project's own, each target project merges on an invocation of its
 own, and a procedure that one project refines reaches no other, against
-`goal@generic-tools-and-procedures-are-shipped`.
+`design@knowledge-architect@shared-product-scope`.
 
 ### What would close it
 

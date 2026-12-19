@@ -39,7 +39,7 @@ Five kinds, each to list over file “content/” and file “fragments/”:
 ### Why it matters
 
 A piece of information read twice in one work costs each session its second reading, and two copies
-to keep true, against `goal@each-statement-once-for-each-reader`; a rule of one activity in the
+to keep true, against `principle@one-home-for-a-claim`; a rule of one activity in the
 primer costs every session that never meets its act, per
 decision “context-cost-of-agent-text”.
 

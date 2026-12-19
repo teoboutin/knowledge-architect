@@ -10,7 +10,7 @@ Recheck the listed authority leaks against current owner rules.
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
-`goal@the-owner-decides` has agents decide what the argument from the goals,
+`principle@scope-of-a-decision` has agents decide what the argument from the goals,
 the record, the code and the sources settles, and gives the owner the rest, which it lists: a
 choice between shapes that all survive the argument and a contradiction no argument resolves,
 beside every action that cannot be undone. The project audit sends the owner more: the removal of an
@@ -84,7 +84,7 @@ records one of these cases on its own.
 ### Why it matters
 
 A question the argument settles, put to the owner for a ruling, spends the owner's ruling on what
-is not the owner's, against `goal@the-owner-decides`, under which agents
+is not the owner's, against `principle@scope-of-a-decision`, under which agents
 decide what the argument settles.
 The auditor's case is also a contradiction: two installed texts give one edit two outcomes at
 one moment, the planning and plan-execution skills' the step's own work and the auditor's the owner list, against

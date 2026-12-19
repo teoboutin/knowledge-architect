@@ -159,11 +159,11 @@ range, per `design@check@staged-tree-source`. `commits` judges the range it is g
 with none, never a range read from the history, and the gates pass the range from the remote `main`
 to `HEAD`, so what is judged is the branch's own commits and never `main`'s. No
 check and no gate reads the history before that base, per
-`principle@no-history-beyond-the-branch`, which this head serves for `check`.
+`design@knowledge-architect@no-history-beyond-the-branch`, which this head serves for `check`.
 
 **Relies on:**
 
-- `principle@no-history-beyond-the-branch`
+- `design@knowledge-architect@no-history-beyond-the-branch`
 
 ### Material is outside content checking in every tree `##a-frozen-file-is-guarded-by-the-review`
 
@@ -206,7 +206,7 @@ stands in for no absent key, since a manifest's verdict does not move with a com
 as a shallow clone whose boundary lies above it gives, the run is refused, exit 2, naming both
 causes**, as `design@history@no-merge-base-refused-naming-both-causes` refuses for the same
 question: an empty set would pass every citation. Reading the merge base asks git about the base
-itself, within `principle@no-history-beyond-the-branch`. **The finding names the base, and a fetch of
+itself, within `design@knowledge-architect@no-history-beyond-the-branch`. **The finding names the base, and a fetch of
 it as the repair where the cited commit is already on the main branch**: a stale remote-tracking
 base counts commits already merged as the branch's, and a finding that did not name that cause
 would show them as the branch's own, as `design@history@a-stale-base-shows-in-the-plan` refuses for
@@ -236,4 +236,4 @@ fresh clone, such as CI's, never fetched them.
 - `design@history@no-merge-base-refused-naming-both-causes`
 - `design@knowledge-architect@the-base-key-names-a-whole-revision`
 - `design@knowledge-architect@the-branch-base-is-one-project-key`
-- `principle@no-history-beyond-the-branch`
+- `design@knowledge-architect@no-history-beyond-the-branch`

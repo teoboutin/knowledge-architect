@@ -1546,7 +1546,7 @@ fn forms(f: &ModelFinding) -> Vec<String> {
 
 /// The claim: a `##<slug>` in a plan document's prose naming a section of the root CLAUDE.md
 /// is told the section's reference form beside the move, per
-/// `principle@finding-names-the-repair`. Mutation checked, and caught: in
+/// `design@check@finding-names-the-repair`. Mutation checked, and caught: in
 /// `Entities::build`, `out.name_pointer_forms(anchors);` removed.
 #[test]
 fn a_slug_in_a_plan_naming_a_section_of_the_root_instructions_names_its_reference() {

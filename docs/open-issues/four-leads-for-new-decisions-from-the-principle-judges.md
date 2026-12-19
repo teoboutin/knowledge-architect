@@ -71,7 +71,7 @@ four heads.
 ### Why it matters
 
 A general rule kept inside one head binds only the decisions that cite that head: a later decision
-on the same subject in another Component can miss it, which `goal@agents-work-without-drift`
+on the same subject in another Component can miss it, which `goal@coherence-across-contributions`
 exists to prevent. For lead 2, a reviewer who judges a test without a mutation has only the skill's
 sentence to argue from, and no head to cite. Each lead strains the head it names:
 design / agent-skills / test-economy, `design@knowledge-architect@one-program-for-the-tools` and

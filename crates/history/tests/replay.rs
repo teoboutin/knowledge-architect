@@ -1,7 +1,7 @@
 //! The merge replay of `move-commits` and `squash-scattered`, driven through `run` over scratch
 //! repositories, with no hook and with a hook of the test's own that writes `index.md` from the
 //! names of the other files at the top, a generated file that is a function of the rest of the
-//! tree, as `principle@generated-files-are-pure` requires of a project's.
+//! tree, as `design@check@generated-files-are-pure` requires of a project's.
 
 use knowledge_architect_git::{self as git, ObjectId, TreeChange};
 use knowledge_architect_history::{
@@ -357,7 +357,7 @@ fn a_dirty_tree_untracked_files_included_is_refused() {
     let _ = one;
 }
 
-/// The claim (C11, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`): where the new tip
+/// The claim (C11, `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`): where the new tip
 /// tracks a path at which the working tree holds an ignored file, which the clean-tree check does
 /// not see, the run is refused, exit 1 in the plan and with `--apply`, no ref moved and the file
 /// kept. Mutation checked, in `run` of `path@history@src/replay.rs`: `if !lost.is_empty() {` made

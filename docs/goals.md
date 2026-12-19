@@ -32,51 +32,51 @@ substantial, long-lived projects conflict with convenience for smaller or
 shorter-lived work, give the former priority. Weigh other trade-offs in the
 design at hand.
 
-## A. Sustained development
+## Sustained development
 
-### A1. Keep a project coherent across successive contributions
+### Keep a project coherent across successive contributions `##coherence-across-contributions`
 
 Help each contributor understand how a proposed change affects the rest of the
 project, preserve the commitments that still matter and deliberately revise
 those that no longer serve its purposes. This must remain possible when the
 project is too large for any one contributor to understand in full.
 
-### A2. Enable extensive agent assistance with limited supervision
+### Enable extensive agent assistance with limited supervision `##extensive-agent-assistance`
 
 Let individuals and small teams entrust substantial engineering work to agents.
 Free owners to direct the project and work on the problems it exists to
 solve. For example, researchers should be able to spend more time on their
 scientific models without having to supervise routine software maintenance.
 
-### A3. Make development economical over the project's lifetime
+### Make development economical over the project's lifetime `##lifetime-economy`
 
 Reduce the human effort, inference costs, repeated investigation and maintenance
 burden of sustained development. A saving today must leave contributors able to
 understand, investigate and verify their work well enough to keep the project sound.
 
-## B. Owners and agents working together
+## Owners and agents working together
 
-### B1. Preserve the owner's direction and authority
+### Preserve the owner's direction and authority `##owner-direction-and-authority`
 
 Keep owners in control of their project's purposes and irreversible
 commitments. Enable them to set and revise goals, reserve choices and
 deliberately delegate decisions. Owners must be able to reconsider a goal
 when its consequences become apparent.
 
-### B2. Give owners visibility into decisions agents make
+### Give owners visibility into decisions agents make `##visibility-of-delegated-decisions`
 
 Help owners understand the decisions agents make on their behalf that affect
 the project's direction, design or use. Make the reasons and consequences
 clear enough for owners to recognize a departure from their understanding,
 challenge the reasoning and redirect the work.
 
-### B3. Make agents effective design counterparts
+### Make agents effective design counterparts `##design-with-agents-as-counterparts`
 
 Agents should bring knowledge the owner may lack, investigate alternatives,
 challenge premises and explain the consequences of proposals from either side.
 Help both participants discover better solutions through the exchange.
 
-### B4. Involve owners in consequential design
+### Involve owners in consequential design `##owner-participation-in-design`
 
 Bring owners into the discussion of intended behaviour and implementation
 architecture while they can still shape both. Exploring how a feature could
@@ -90,9 +90,9 @@ represent data, where knowledge lives and why the tests warrant confidence.
 In scientific software it can also include the algorithms, practical departures
 from theory and evidence of what the code actually computes.
 
-## C. Knowledge of the project
+## Knowledge of the project
 
-### C1. Preserve the knowledge future contributors will need
+### Preserve the knowledge future contributors will need `##preserve-project-knowledge`
 
 Help projects retain knowledge that general expertise or inspection of the
 current implementation alone cannot reliably or economically recover.
@@ -108,7 +108,7 @@ Future contributors may need to know
 - what was decided, the reasons for it and what might warrant reconsideration
 - which problems remain unresolved and which ideas are worth revisiting.
 
-### C2. Maintain the integrity of project knowledge
+### Maintain the integrity of project knowledge `##documentation-stays-consistent`
 
 Help contributors detect and resolve obsolete, unsupported or contradictory
 claims. A plausible guess recorded as the reason for a decision can mislead
@@ -116,7 +116,7 @@ every contributor who relies on it. When the record and implementation
 disagree, help contributors establish which needs to change and what else
 depends on the disputed claim.
 
-### C3. Make relevant knowledge discoverable and usable by agents and tools
+### Make relevant knowledge discoverable and usable by agents and tools `##discover-and-use-project-knowledge`
 
 Enable agents to find the knowledge that matters to a question, including
 connections across components. Also bring relevant constraints to their
@@ -125,29 +125,29 @@ attention when they have no reason to suspect those constraints exist.
 Represent project knowledge in a form that tools can examine, select and
 combine for the work at hand, including knowledge specific to one project.
 
-### C4. Help people explore and understand a project
+### Help people explore and understand a project `##human-exploration`
 
 Let readers navigate its documentation, trace the reasoning behind decisions,
 follow relationships and reach the relevant implementation. A reader should
 be able to start with a question without already knowing where the answer lives.
 
-### C5. Help projects publish documentation for independent readers
+### Help projects publish documentation for independent readers `##publish-documentation`
 
 Enable projects to reach people outside their development environment.
 Include documentation written for users, who may need to understand what
 the software does and how to interpret its results without learning how the
 project is developed.
 
-## D. Methods and tools for developing software
+## Methods and tools for developing software
 
-### D1. Provide usable methods for the activities we support
+### Provide usable methods for the activities we support `##usable-development-methods`
 
 Give agents enough guidance to undertake each activity without requiring
 every adopting project to invent the method for itself. Owners should be
 able to discover and understand the methods, examine the instructions that
 apply to a particular activity or assignment and adapt them to their project.
 
-### D2. Help projects develop good software
+### Help projects develop good software `##the-workflow-leads-to-better-code`
 
 Share engineering knowledge and examples that contributors can use across
 projects to design software they can maintain and evolve. Help them
@@ -155,19 +155,19 @@ choose an architecture, establish how to test it and check that the resulting
 implementation behaves as intended. Apply the same care to tests and tools
 that the project itself relies on.
 
-### D3. Make agent contributions understandable and reviewable by people
+### Make agent contributions understandable and reviewable by people `##branch-work-shaped-for-review`
 
 Help contributors organize changes and their history so that a person can
 follow what changed, examine the reasoning and assess the consequences,
 even when agents produce changes faster than that person can read them.
 
-### D4. Learn from development experience across projects
+### Learn from development experience across projects `##the-workflow-improves-through-real-use`
 
 Use experience from real projects to improve the methods and tools we share.
 Make it easy for adopters to contribute observations voluntarily, including
 failures, unnecessary work and techniques that proved useful.
 
-### D5. Preserve the practical benefits of native agent delegation
+### Preserve the practical benefits of native agent delegation `##independent-agent-delegation`
 
 Let a main agent undertake substantial work with independent agents while
 remaining available to the owner and free to pursue other work. Aim for
@@ -175,7 +175,7 @@ operational quality comparable to delegation within the supported harnesses.
 This includes the ability to investigate independently, work concurrently
 and continue an exchange without needlessly repeating the investigation.
 
-### D6. Let knowledge-architect developers build orchestrations from the project's capabilities
+### Let knowledge-architect developers build orchestrations from the project's capabilities `##compose-agent-and-mechanical-operations`
 
 Enable our developers to combine agent judgement, project knowledge and
 mechanical operations programmatically in the same activity. For example, a tool could collect independent findings,
@@ -183,57 +183,57 @@ resolve references against the project record and send the resulting questions
 back to the investigators. Developers should be able to reuse these capabilities
 across methods and supported harnesses.
 
-## E. Intended projects and adoption
+## Intended projects and adoption
 
-### E1a. Help individuals and small teams sustain large projects
+### Help individuals and small teams sustain large projects `##small-teams-large-projects`
 
 Give particular attention to projects whose scope exceeds what their owners
 can keep in mind. Put agents' capacity for investigation and writing to use
 so that even a solo developer can maintain a depth of documentation that
 would be difficult to sustain without a much larger team.
 
-### E1b. Focus on Rust projects
+### Focus on Rust projects `##rust-projects`
 
 Prioritize projects built with Rust and Cargo, including projects with parts
 in other languages. This focus lets us develop and refine the tools through
 firsthand use in the projects we build ourselves.
 
-### E2. Support multiple agent harnesses
+### Support multiple agent harnesses `##supported-agent-harnesses`
 
 Allow a project to use any supported harness on its own or several in
 combination. Preserve the essential capabilities of the methodology across
 these choices while allowing each harness to use its particular strengths.
 
-### E3. Make adoption accessible to new and existing projects
+### Make adoption accessible to new and existing projects `##accessible-adoption`
 
 Give owners and agents a clear way to start using the methods and tools,
 including when much of an existing project's knowledge remains undocumented.
 A team can begin applying the methods while it recovers that knowledge.
 
-### E4. Accommodate needs specific to an individual project
+### Accommodate needs specific to an individual project `##project-specific-capabilities`
 
 Let projects represent their domain knowledge and build their own tools
 using the knowledge model. They should be able to introduce checks of their
 own and adapt the shared methods to their circumstances.
 
-## F. Independently useful engineering tools
+## Independently useful engineering tools
 
 Projects should be able to use each of these tools without adopting our
 documentation model or development methodology.
 
-### F1. Give a Rust project a common way to run its verification gates
+### Give a Rust project a common way to run its verification gates `##common-verification-gates`
 
 Let the project bring its verification procedures together so that people
 and agents can discover how to run them and understand the results. A person
 should be able to run the full suite without having to ask the agent who
 set it up which prerequisites and commands it needs.
 
-### F2. Support targeted mutation testing
+### Support targeted mutation testing `##targeted-mutation-testing`
 
 Let developers and agents choose particular changes to introduce and
 establish whether the project's tests detect them.
 
-### F3. Help people and agents examine and reshape Git history
+### Help people and agents examine and reshape Git history `##git-history-tools`
 
 Make it practical to investigate how a branch evolved and reorganize its
 changes into a history that readers can follow and review.

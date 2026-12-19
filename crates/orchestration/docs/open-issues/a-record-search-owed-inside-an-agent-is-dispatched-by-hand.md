@@ -63,7 +63,7 @@ steps in an agent too, and held no measured cost to weigh.
 A search dispatched by hand inside an agent spends that agent's context on dozens of dispatches the
 saved workflow carries in one run, against decision “search-runs-a-saved-workflow”, where
 the workflow carries the searchers' dispatch. It bears on
-`goal@tasks-a-tool-does-better-are-the-tool-s`.
+`principle@tools-and-judgement`.
 
 ### What would close it
 

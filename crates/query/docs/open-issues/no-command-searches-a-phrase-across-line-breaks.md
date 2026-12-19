@@ -50,7 +50,7 @@ record's entries by keywords: this one matches a given phrase exactly over given
 A claim of absence written on a vacuous search is a false claim the primer's rule exists to
 prevent, and nothing but a reviewer who runs the search again finds it. The task recurs in every
 session that writes such a claim, and a command gives each the same result, per
-`goal@tasks-a-tool-does-better-are-the-tool-s`; the owner took the task in at the intake of
+`design@knowledge-architect@shared-product-scope`; the owner took the task in at the intake of
 twenty files.
 
 ### What would close it

@@ -5,7 +5,7 @@
 ### A printed project-relative path is spelled where it is printed, not where it is joined `##a-printed-path-is-spelled-where-it-is-printed`
 
 A project-relative path that `model`, `check`, `query`, `create` or `xtask` prints, or writes in a
-repair it suggests, is spelled as `principle@printed-paths-with-slashes` has it through `model`'s
+repair it suggests, is spelled as `design@knowledge-architect@printed-paths-with-slashes` has it through `model`'s
 function `slashed`. `git` spells the paths it prints by a function of its own, per
 `design@git@paths-to-git-with-slashes`. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
@@ -18,7 +18,7 @@ repository that `history` reports are relative to the top level of the repositor
 reads, and printed as git names them, from git's own output, which spells them with `/` on every
 system, so `history` needs no spelling function, and `git` publishes none: a public function of
 `git` that spells a path for what is printed loses to
-`principle@an-operation-in-git-s-terms-is-the-library-s`. The path of a message file `reword` cannot
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`. The path of a message file `reword` cannot
 read, printed as the caller gave it, and the working directory `cli` names in an error of
 `klarch history`, printed as the system writes it, are no paths of the repository. `gates` prints a
 gate's log path, written `target/gates/<gate>.log` with `/` in its own text, and the clean gate's
@@ -33,12 +33,12 @@ path, and a finding's text can hold `\` as a character of its own.
 
 **Relies on:**
 
-- `principle@printed-paths-with-slashes`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@printed-paths-with-slashes`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ### An ask the checker does not check is read at adoption and at each pin move, by no standing audit `##ask-read-at-adoption-and-at-its-pin-move`
 
-Verify the prerequisites that `principle@ask-checked-where-cheaper` leaves to
+Verify the prerequisites that `design@knowledge-architect@ask-checked-where-cheaper` leaves to
 reading at adoption and again at each pin move. Setup reads the configuration
 and consumer record. Crossed Migration entries identify changed requirements
 under `design@knowledge-architect@changelog-the-pin-reads`. An unchanged
@@ -50,14 +50,19 @@ unseen, which no goal ranks.
 
 **Relies on:**
 
-- `principle@ask-checked-where-cheaper`
+- `design@knowledge-architect@ask-checked-where-cheaper`
 - `design@knowledge-architect@changelog-the-pin-reads`
 
 ### No head of the root states an operating condition shared by every tool `##no-root-operating-condition`
 
-Each Component states its own operating conditions, per
-`principle@code-designed-for-its-operating-conditions`, and no head of the root states one that
-every tool of this repository shares. The nearest rival, a root head with the condition "while a
+State a tool's conditions where the tool relies on them. If review finds an
+exclusion that ordinary use actually encounters, revisit both the implementation
+and the disputed boundary. Ask the owner where the intended use is unclear.
+Referring every hypothetical exclusion for approval would spend the owner's
+time on cases the record and evidence already settle, as discussed in
+`rejected@knowledge-architect@exclusion-put-to-the-owner`.
+
+The nearest rival, a root head with the condition "while a
 command runs, no other process writes the refs, the index or the files it reads or writes", does not
 hold for every tool as written: the worktree pool exists for concurrent agents of one clone, per
 `design@worktree-pool@slot-lease`; `mutate` keeps an edit made to a file while a run is under way,
@@ -69,48 +74,20 @@ and it states bounds for Components that no design or triage needed.
 
 **Relies on:**
 
-- `principle@code-designed-for-its-operating-conditions`
+- `principle@judge-failures-in-context`
 
-### An operating condition of a tool knowledge-architect ships is an ask of the second source, stated by the tool's operating conditions head and listed by the setup guidance and the tool's README `##shipped-tool-operating-condition-is-an-ask`
+### State the operating conditions of each tool where it relies on them `##shipped-tool-operating-condition-is-an-ask`
 
-An operating condition of a shipped tool, a command or a library of knowledge-architect that a
-target project runs, meets the second source of `principle@ask-by-reliance`: a property of a target
-project that the tool needs, where knowledge-architect ships no other mode that serves its absence,
-and without which the tool gives a wrong result. The tool's operating conditions head states it and
-holds it on its argument; setup guidance lists it among the asks; the tool's README lists it among what a user
-must respect.
-
-What sets it apart from an expectation of `principle@workflow-designed-within-expectations`: an expectation is how the owner drives the agents, or the shape of the project,
-which no agent can bring about; an operating condition of a shipped tool is how an agent uses that
-tool in a target project, which the agents doing the work can follow. So that principle's sentence
-on asks, which speaks of an expectation, does not reach it.
-
-It reads `goal@serves-one-kind-of-project` so: knowledge-architect guarantees its working as far as a
-project follows its asks, and an operating condition of a shipped tool is one of them, listed to
-the adopter. The rival reading, an operating condition that is no ask and bounds the guarantee
-unlisted, loses: a project that follows every ask would lose the guarantee without being told at
-adoption. The intended use that bounds such a condition, per
-`principle@code-designed-for-its-operating-conditions`, is every use a target project may make of
-the tool under the conditions and the asks of that goal; that no current target project makes a use
-is no ground to hold it outside, per the goal's last paragraph.
-
-The rival that reserves each such condition to the owner's word, as an addition to the asks
-`goal@serves-one-kind-of-project` names, needs a change of `goal@the-owner-decides` or a reversal of
-`principle@ask-by-reliance`, which no argument for this case supports.
-
-For a condition that only the caller can satisfy at run time, setup explains
-how to provide it and what remains unchecked. Deliver the action again at
-the point where that caller controls it. For example, setup can explain
-process isolation, but cannot check that a future investigation has finished.
-The brief asks each worker to finish its commands or report unfinished activity
-under `design@agents@worker-conditions`. Grounding and review tell the caller
-how to inspect a retained lease before release. The risks and cost are visible
-before dispatch under `design@cli@launching-routes-say-so`.
+When absence of a condition can make a tool give an unreliable result,
+state that dependency in the tool's design and make it discoverable at
+setup or before use. A history rewrite requires ancestry checks even
+when ordinary development is linear. A statement about typical projects
+cannot establish that a particular range is safe.
 
 **Relies on:**
 
-- `principle@ask-by-reliance`
-- `principle@code-designed-for-its-operating-conditions`
+- `design@knowledge-architect@ask-by-reliance`
+- `principle@judge-failures-in-context`
 
 ### The base of a project's branches is one manifest key, `[project] base`, which every tool that needs it reads `##the-branch-base-is-one-project-key`
 
@@ -142,3 +119,231 @@ to the command.
 **Relies on:**
 
 - `design@knowledge-architect@the-branch-base-is-one-project-key`
+
+### No check and no gate reads the history before the base of the branch it judges `##no-history-beyond-the-branch`
+
+This limit applies to routine verification. It leaves deliberate historical investigation available.
+
+Every built-in check and verification gate judges the tree it is given and,
+where it judges commits, the commits of the branch alone: `commits` judges the range it is given,
+from the branch's base in the gates, or HEAD alone, per
+`design@check@check-reads-no-range-of-history`, and no check
+compares a file with its content at a tag, a release or any commit before that base. A question to
+git about the base itself is within the rule: the gate `rebased` of `path@gates@src/gates.rs`, which
+`--merge-ready` runs, per `design@gates@merge-checks-behind-one-flag`, asks whether the base the
+project passes is an ancestor of `HEAD`, by `git merge-base --is-ancestor`, and a check that asks whether the range it lists is complete, as
+`issue@git@a-shallow-clone-shortens-the-range-commits-judges` needs, asks the same kind of question. So does
+`commits` asking git for the merge base of the base and the newest commit it judges, where the
+branch whose SHAs it refuses starts, per `design@check@branch-shas-are-refused`.
+
+A complete history scan would grow with the project on every run.
+Even a comparison against one earlier tag would make a routine check
+depend on the availability and meaning of that tag. Shallow clones,
+rewritten tags and imported squashes would each need separate handling.
+
+The nearest rival is a check that a released section of a changelog equals its content at the
+version's tag. Its comparison with the tag reads history before the branch. The owner reported the
+value of that check relatively low, believing that any review would flag a released section
+changed in content easily, even without being asked to watch for that case: a judgement of expected use, open
+to challenge. A narrower rival that
+compares within the branch alone, and reports a released section the branch changes, cannot tell a
+rewording that keeps the meaning from a change of the content that
+`design@knowledge-architect@changelog-section-fixed-at-release` refuses: no comparison of bytes or
+of sets tells the two apart.
+
+### A project-relative path that a tool prints is spelled with `/` on every system `##printed-paths-with-slashes`
+
+A project-relative path that a tool of knowledge-architect prints, or writes in a repair it
+suggests, is spelled with `/` on every system the tools run on, per
+`design@knowledge-architect@platforms-served`, whatever call prints it. That the path is
+project-relative is what decides. An absolute path, or one the user gave, is printed as the system
+writes it, as the paths of the `--out` directory of `worklist` are, and a manifest row or a listed
+name that the model refuses is printed as it was written. Which function spells such a path, and in
+which crates, is `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`.
+
+A reference and a markdown link are spelled with `/`, and a path that Rust joins holds `\` on Windows. So
+a repair such as `path@<anchor>@<dir>\<file>`, followed there, passes the check there and fails it on
+Linux. A test that compares a printed text fails where the two spellings mix, so the gates on Windows
+hold the rule for each text a test reads.
+
+### An operation stated in git's own terms is a function of the library, however many git commands it takes, and a step that decides for a tool's matter is the tool's, however many tools share it `##an-operation-in-git-s-terms-is-the-library-s`
+
+The library models operations on a repository, each stated in git's own terms: the paths, objects,
+commits, refs and index it reads or writes. Such an operation is one function of the library
+however many git commands it takes, as `snapshot_entries` reads the tree git's index would commit
+through several git commands; rewording a commit's message, or folding a fixup commit into the commit it
+fixes, would be one too. A step that decides for the matter a tool works on, such as which
+commits to fold or what a check of the result must find, is the tool's, composed from those
+operations, however many tools share it: the library holds no function that chooses which commits
+a tool folds.
+
+The crate's interface changes for reasons of its own, a git question that another tool needs and the
+checker does not among them, per `design@knowledge-architect@git-crate`; so what admits a function
+is what it says of a repository, never which tool calls it. The nearest rival, an operation that
+enters the library once a second tool needs it, loses to this: under a count of tools the same
+operation changes its home when a tool is added, with no change to the operation, so the design and
+the code move after the fact.
+
+### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
+
+A command of knowledge-architect that writes into a project neither overwrites nor removes content
+the project wrote. The rule holds within the operating conditions the writing Component states,
+per `principle@judge-failures-in-context`. Where a write would do either, the command refuses before its first write, or
+keeps what stands and reports it. Treat each byte as the project's except for three kinds.
+
+1. Generated files identified under `design@check@safe-fix-definition`.
+2. Output the current run itself wrote.
+3. Disposable state left in a directory the tool keeps for reuse. Outside
+   the working copy there this includes what the tool previously left.
+   Within the copy, the holder relinquishes edits and commits on release
+   where the tool explicitly defines that contract. Before resetting it,
+   verify that this is the tool's disposable directory and nobody holds it.
+
+What the rule admits today:
+
+- `init` and `new-component` keep each hand-written document that exists, and each refusal comes
+  before the first write, per `design@create@init-keeps-existing-files` and
+  `design@create@init-asks-no-confirmation`;
+- `new-component` keeps every byte of the manifest it does not change, per
+  `design@create@component-manifest-edit`;
+- `check --fix` and `index` write generated content under
+  `design@check@safe-fix-definition` and `design@check@index-takes-no-dry-run`.
+  Adoption preserves project prose and retains verified legacy bytes under
+  `design@create@setup-ownership`;
+- the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
+  `design@mutate@restore-by-comparison`;
+- a detached slot in `worktree-pool` is such a directory wherever it is registered, per
+  `design@worktree-pool@pool-location`, and its release relinquishes the whole copy, per
+  `design@worktree-pool@release-relinquishes-the-slot`. `take` discards in a released slot only
+  bytes of the third kind, keeping the assigned target directory as a cache. It leaves scratch
+  intact. Both `take` and `prune` skip slots whose ownership, identity or lease they cannot
+  verify. Neither reclaims feature worktrees or deletes branch refs. Only the owner can
+  authorize `prune`. Besides removing eligible free slots it deletes scratch for takes at or
+  before the age cutoff that hold no leases. Scratch can hold the only copy of a report, per
+  `design@worktree-pool@take-resets-slot`,
+  `design@worktree-pool@take-deletes-unignored-untracked-files`,
+  `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
+  and `design@worktree-pool@slot-pruning`;
+- `worktree feature` writes only what the run itself creates, refuses before it creates the worktree
+  where it would write over a branch or a path that exists, and removes on a failure only what it made,
+  per `design@worktree-pool@feature-worktree-verb` and
+  `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
+
+`goal@extensive-agent-assistance` has agents carry a project's work with less
+supervision, so a command an agent runs writes with no person reading first what it would replace.
+`init` can encounter an existing project's work even on first adoption.
+Losing it would make trying the tool costly.
+
+The nearest rival overwrites or removes, lists what it did, and leaves the recovery to git. No
+commit holds a project's uncommitted content: `init --vcs none` runs where no repository exists,
+and the hand mutation runs over uncommitted work, so a line printed after the write recovers
+nothing.
+
+The third kind holds because such a directory holds no work of the project: what the tool put
+there is a copy of the project that a commit or the working copy holds, and what an earlier run
+left in that copy is that run's own output, since the project's work is done in its working copy
+or on a branch. A release makes the boundary explicit: what its holder did not keep elsewhere
+before releasing is relinquished. The pool uses this boundary for its slots. In exchange,
+the rule gains an exception, and a file
+written into such a directory by mistake, or an edit kept there past the release, is lost at the
+tool's next run. A tool that keeps such a directory states, in a head of its own, what keeps the
+project's work out of it, its rival and its cost, as
+`design@worktree-pool@release-relinquishes-the-slot` and
+`design@worktree-pool@take-deletes-unignored-untracked-files` do for a slot.
+
+A harness path or prefix cannot show who wrote the bytes it contains.
+If evidence is insufficient, keep them and ask for investigation. The main
+session may delegate that investigation. Only the owner can authorize
+irreversible loss.
+
+## Project scope and adoption
+
+### Distinguish the development workflow from independently useful tools `##development-scope`
+
+Design the workflow for agents and owners maintaining primarily Rust and
+Cargo projects, including mixed-language builds. Git supplies revision
+identity, recovery and independent checkouts. Linear integration simplifies
+ordinary review. These conditions follow `assumption@git-development` and
+`assumption@linear-development-history`. A compatible extension can serve
+other projects. The absence of a current user alone cannot establish that
+a supported use can safely disappear.
+
+Let existing projects start with gaps in their documentation. They decide
+how to recover missing knowledge and assess the result. An existing file
+at a required path can make adoption work necessary. Explain how to migrate
+it and preserve the adopter's bytes. A hypothetical collision alone cannot
+veto a useful convention.
+
+The gates and mutation libraries have independent consumers. The CLI
+also offers history operations without a knowledge-architect manifest.
+Check each operation's requirements before relying on it.
+
+### The owner sets supported scope and decides which capabilities to share `##shared-product-scope`
+
+Look for recurring work that we can do better once across projects.
+Separate reusable mechanisms and methods from local decisions, data and
+conventions. Keep project particulars with the adopter. The owner decides
+whether and when to take a capability into this product. A task in a
+method or a use in this repository is a reason to investigate its wider
+value. It does not by itself commit us to shipping it.
+
+Only open support for another harness when the owner initiates that work.
+See `design@knowledge-architect@supported-clients` for current support.
+Changes to the intended audience and conditions of support need the owner's
+direction. A new means of meeting an existing requirement can be decided on
+technical grounds.
+
+### Reserve publication and irreversible actions separately from ordinary integration `##owner-reservations`
+
+For this repository the owner permits feature pushes and integration after
+the required checks and independent scrutiny. A push can be reversed in the
+repository, but an irreversible effect it triggers still needs authority.
+In particular the owner must authorize publication separately. See
+`design@knowledge-architect@publish-after-merge`. Check for a more specific
+reservation before acting. Access to a machine or service cannot establish
+who can decide.
+
+### State what an adopter must supply where the dependency arises `##ask-by-reliance`
+
+Distinguish two sources of requirements. The owner chooses the supported
+scope. An individual tool or method can also rely on a condition without
+which it fails or gives an unreliable answer. Identify which use depends
+on it, whether another supported route works without it, and why we rely
+on it. Explain it where the adopter makes that choice. This avoids
+silently imposing a particular tool's prerequisites on every project.
+
+### Check a prerequisite mechanically when doing so can settle it cheaply `##ask-checked-where-cheaper`
+
+Prefer a mechanical check where the property matters, checking costs less
+than repeated reading and the result actually establishes the property.
+Otherwise explain what remains for a contributor to examine. A command
+with an expected name may do something else. Its presence alone cannot
+establish which tests the project runs. Some checks belong at the point
+of use because their answer can change after setup.
+
+### Keep durable knowledge with the project `##the-record-lives-in-the-repository`
+
+Keep the maintained record, including open issues and active plans, in
+versioned files. Commit history can retain useful context after a plan
+leaves. A contributor can search one checkout offline, check citations,
+read the record that accompanied an older revision and move the project
+without managing a second service. Opening an issue can therefore require
+a branch and review. We accept that cost. Reconsider storage if important
+material becomes too large for this arrangement.
+
+Discussion can take place elsewhere. Keep the outcome and the reasoning
+future contributors need in the project. Temporary operational evidence
+can remain local.
+
+### Repair an intended reference with a checked form `##plain-text-is-no-repair`
+
+When a finding identifies an intended pointer, use the appropriate reference,
+repair its target or remove the unsupported claim. Removing the backticks
+alone can hide the problem forever. Use a placeholder in an illustration,
+a planned path in a plan for future work, or an external path for material
+outside the tree. Ordinary explanatory prose needs no artificial reference.
+
+Where the grammar cannot express a necessary pointer, keep a checked
+reference to the tracking issue beside the plain wording. Preserve exact
+spelling where it is evidence under `design@methodology@plain-text-exceptions`.
+Material outside the walk supplies no checked connection.

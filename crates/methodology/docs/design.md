@@ -151,7 +151,7 @@ move can make a symbol reachable by more callers while preserving a
 passing build. Preserve reach as part of the move's contract. This
 same test applies to a destructive cleanup or a lost record. A separate
 exception for code changes would miss both. Listing every imaginable
-mishap defeats `goal@only-needed-instructions`.
+mishap defeats `principle@economy-of-delivery`.
 
 The staged check can stand on the defect it catches before commit.
 Common guidance and additive project instructions need a clear conflict
@@ -219,9 +219,9 @@ the main session under `design@methodology@at-least-one-independent-verification
 The owner assumes that adopting projects entrust routine work to agents
 or arrange an environment where it can proceed independently. Requiring
 a person to stay through every edit and test defeats the reduction in
-supervision sought by `goal@agents-work-without-drift`. Leave tool permissions
+supervision sought by `goal@extensive-agent-assistance`. See `assumption@routine-agent-access`. Leave tool permissions
 and isolation to the project and harness. Permission to run a command
-settles none of the decisions reserved by `goal@the-owner-decides`.
+settles none of the decisions reserved by `goal@owner-direction-and-authority`.
 
 ### Reconcile a worker before release and name host limits at adoption `##worker-lifetime-delivery`
 
@@ -299,9 +299,11 @@ scripted task, per `design@methodology@evidence-scope`.
 
 Record the ranking that settles a fork and qualify reported facts. Keep the primary exchange
 available for checking the plan. A quote alone leaves the implementer to reconstruct its
-scope, and an approval of the result need not endorse the argument. A running summary can
-go stale between turns. Use the exchange to recover, with the durable Work record for actual
-obligations and pending operations.
+scope, and an approval of the result need not endorse the argument. A working draft helps the owner follow a long discussion and gives both
+participants a place to examine the emerging design. It can go stale.
+Check disputed intent against the original exchange. Requiring a ledger
+of thread states on every turn adds a second task and cannot establish
+the truth of what was entered.
 See `rejected@methodology@owner-words-quoted-in-head`,
 `rejected@methodology@ledger-written-during-discussion`,
 `rejected@methodology@head-cites-every-owner-ruling`,
@@ -509,7 +511,7 @@ the force of a goal through approval. See
 Check a proposed instruction against the situations the workflow serves,
 including how the owner drives a session. An imaginable lapse outside those
 expectations could justify an unlimited number of extra instructions.
-Apply `principle@workflow-designed-within-expectations` when deciding what
+Apply `principle@judge-failures-in-context` when deciding what
 to cover. Put the necessary operational assumptions in the guidance where
 agents act on them. Adopting projects lack this repository’s principles.
 

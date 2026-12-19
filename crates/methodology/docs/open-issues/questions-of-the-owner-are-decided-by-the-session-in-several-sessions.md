@@ -60,10 +60,10 @@ decision “caught-slips-named-by-instruction”.
 ### Why it matters
 
 A question of the owner decided by the session takes from the owner a ruling
-primer “question-authority” reserves to the owner, against `goal@the-owner-decides`. Under the lapse
+primer “question-authority” reserves to the owner, against `principle@scope-of-a-decision`. Under the lapse
 rule of skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at
 one point of delivery is repaired by moving where the instruction is delivered, and this recurrence
-is its evidence, which `goal@the-workflow-improves-through-real-use` asks to reach this repository.
+is its evidence.
 
 ### What would close it
 

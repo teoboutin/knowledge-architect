@@ -29,7 +29,7 @@ its worktree and the take has written its state: a worktree git made before it f
 another commit, detaches it there and builds over the target directory the earlier lease left, so
 cargo recompiles what the change reaches, and every slot path stays fixed, which keeps the value
 `design@knowledge-architect@a-build-is-tied-to-its-checkout` ties a build to constant for the slot.
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, by which a tool makes and reuses the
+It serves `principle@tools-and-judgement`, by which a tool makes and reuses the
 worktrees of a batch of agents.
 
 The nearest rival, a worktree made at each review and removed at its end, builds cold for every
@@ -192,7 +192,7 @@ lease one slot, after which each would reset it under the other.
 leases of the named slots, and refuses a named slot whose lease holds another take id, judging
 every named slot before it removes the first lease, so a refusal writes nothing. It reads a lease's
 take id through `worktree_lock_holder`, so the pool never names git's lock file. It exits 1 where it
-ended no lease, per `principle@exit-code-ladder`.
+ended no lease, per `design@cli@exit-code-ladder`.
 
 The nearest rival, a release named by slot alone, could not tell its own take's lease from
 another's. The take id given as an option, `--take <take id>`, adds one word to every release that
@@ -220,7 +220,7 @@ feature worktree, per `design@worktree-pool@feature-worktree-verb`. A transcript
 can help rebuild a file an agent wrote, but it cannot guarantee a result that
 depended on external inputs or a nondeterministic command, so the release is the
 boundary, not a recovery path. What the release relinquishes is the third kind of
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`: no byte the project wrote.
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`: no byte the project wrote.
 
 The owner chose this contract for managed and manual slots alike and applied it
 to the existing slots, with no migration flag or grace lease: those slots had served
@@ -240,7 +240,7 @@ guarantee and loses the incremental build, per
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@worktree-pool@no-timeout-frees-a-lease`
 
 ### No timeout frees a lease: a take skips a held slot and reports a lease older than 24 hours with its holder `##no-timeout-frees-a-lease`
@@ -249,7 +249,7 @@ A lease left by a session that ended without its release is never taken by a tim
 it and takes or makes another slot, `list` shows it with its holder and its age, and a take prints
 on stderr each lease of the pool older than 24 hours, with its holder, aged by the time the holder's
 text holds. `release --force <slot>...` ends the named slots' leases whatever take holds them; it is
-run by the owner or on the owner's word, per `goal@the-owner-decides`, since the holder may still
+run by the owner or on the owner's word, per `goal@owner-direction-and-authority`, since the holder may still
 run and the next take discards the slot's contents under it, which cannot be undone.
 
 24 hours is longer than any review or audit pass the issue named in
@@ -318,7 +318,7 @@ whose objects git may keep for a while after. It moves only the slot's own HEAD,
 branch or other shared ref, no other worktree and no scratch directory. The retained target directory may hold a mutant's build, per
 `issue@mutate@the-target-directory-holds-the-last-mutant-s-build-after-a-run`, so a binary is
 evidence for a new lease only once Cargo has rebuilt it there. The Git operations are the
-library's, per `principle@an-operation-in-git-s-terms-is-the-library-s`; the choice to apply them
+library's, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; the choice to apply them
 to a slot, and every check before it, are the pool's.
 
 The nearest rival keeps the earlier policy, a skip of every slot whose index hides entries, whose
@@ -332,7 +332,7 @@ or its location loses too: neither establishes that the pool owns it or that no 
 - `design@worktree-pool@release-relinquishes-the-slot`
 - `design@worktree-pool@slot-lease`
 - `design@mutate@record-lives-in-the-git-directory`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ### A take deletes, in each slot it reclaims, every untracked and ignored path but the slot's assigned target directory `##take-deletes-unignored-untracked-files`
 
@@ -347,7 +347,7 @@ slot where anything but the target directory is left, per `design@worktree-pool@
 
 The bytes it deletes are those a release relinquished, per
 `design@worktree-pool@release-relinquishes-the-slot`, which
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote: a
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote: a
 slot is a directory the pool keeps for its own reuse across takes, apart from the project's
 working copy, and the next take resets it. The project's work stays out of it by contract. Durable
 work is done on a branch in a feature worktree, per session guidance, and an agent keeps its
@@ -363,7 +363,7 @@ slot's next take.
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@worktree-pool@release-relinquishes-the-slot`
 - `design@worktree-pool@take-resets-slot`
 
@@ -371,7 +371,7 @@ slot's next take.
 
 The discard, the reset and the clean of `design@worktree-pool@take-resets-slot` and
 `design@worktree-pool@take-deletes-unignored-untracked-files` run at each take with no word of the
-owner, and no file of a slot asks for a decision of its own. `goal@the-owner-decides` reserves to
+owner, and no file of a slot asks for a decision of its own. `goal@owner-direction-and-authority` reserves to
 the owner every action that cannot be undone. The owner's decision here is the release contract,
 taken once for every slot, managed or manual, old or new, per
 `design@worktree-pool@release-relinquishes-the-slot`. A release then applies it. Its rival
@@ -445,11 +445,11 @@ lies in a subdirectory of its repository, the `target/` asked of, and printed, i
 project's directory, at the same path from the top in each slot, since that is where the project's
 build writes, and the rule named goes in that directory's `.gitignore`.
 
-**This is an ask of a target project**, per `principle@ask-by-reliance`: the take and the commands
+**This is an ask of a target project**, per `design@knowledge-architect@ask-by-reliance`: the take and the commands
 run in its slots rely on it, and knowledge-architect ships no other mode that serves its absence, so
 this head states the ask and holds it on this argument, setup guidance lists it, and the crate's
-README states it. **The take's refusal holds the ask, not a rule of the checker**, a departure from
-`principle@ask-checked-where-cheaper`: the take asks the question mechanically, under the rules
+README states it. **The take's refusal holds the ask, not a rule of the checker**, consistent with
+`design@knowledge-architect@ask-checked-where-cheaper`: the take asks the question mechanically, under the rules
 that count, at each use and before any write, and names the rule to add, so each tool that relies
 on the ask checks it where it relies on it, and a project that never takes a slot meets no finding.
 `klarch worktree feature` relies on it too and refuses the same way, per
@@ -472,8 +472,8 @@ file is a new instance of `issue@git@tools-run-git-past-the-wrapper`.
 **Relies on:**
 
 - `design@git@per-user-ignore-file-pinned`
-- `principle@ask-by-reliance`
-- `principle@ask-checked-where-cheaper`
+- `design@knowledge-architect@ask-by-reliance`
+- `design@knowledge-architect@ask-checked-where-cheaper`
 
 ### A take prints a build job count per slot: the machine's parallelism divided by the number of agents, at least 1 `##build-jobs-bound`
 
@@ -630,7 +630,7 @@ judged by its own age and lease, never by whether its slot was removed.
 
 Nothing runs automatically: a stale slot costs disk alone, which `list` shows, and a command needs
 no scheduler. `prune` deletes take directories that can hold a report's only copy, which cannot be
-undone, so it is run by the owner or on the owner's word, per `goal@the-owner-decides`, and
+undone, so it is run by the owner or on the owner's word, per `goal@owner-direction-and-authority`, and
 `--unused-for` takes no default: the one who runs it states the age, where a default such as 14
 days lets a run with no age delete reports no one chose to delete.
 
@@ -672,7 +672,7 @@ Removal stays with Git, per `rejected@worktree-pool@feature-removal-verb-with-a-
 It creates the branch at the requested commit or the caller's HEAD. Each `/` in the
 branch becomes `+` in the directory name.
 
-A refusal exits 2, per `principle@exit-code-ladder`. Check the following before creation.
+A refusal exits 2, per `design@cli@exit-code-ladder`. Check the following before creation.
 
 - Ask `git check-ref-format --branch` before computing the path so no name reaches outside
   `features/`. Refuse `@` too. In a scratch repository with Git 2.53.0,
@@ -694,7 +694,7 @@ path alone on the first line for the session to use, then
 holds no lease, slot state or take record.
 
 The tool takes on this task at the owner's request, per
-`goal@tasks-a-tool-does-better-are-the-tool-s`. Instructions that compute the location
+`design@knowledge-architect@shared-product-scope`. Instructions that compute the location
 and run `git worktree add -b <branch>` would duplicate the path policy in every
 project. A change to `design@worktree-pool@pool-location` could then leave those
 instructions pointing to the wrong directory without a check reporting it.
@@ -723,7 +723,7 @@ instructions pointing to the wrong directory without a check reporting it.
 **Relies on:**
 
 - `design@worktree-pool@feature-worktrees-under-the-common-directory`
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 
 ### A failed feature command removes only its own unchanged checkout and branch `##a-failed-feature-run-leaves-nothing-of-its-own`
 
@@ -739,7 +739,7 @@ worktree, at its commit, which an `--at` commit or a rule held uncommitted in th
 in leaves unignored, and which git cannot tell before the checkout exists; and a stdout that cannot
 be written. On each it attempts to remove the worktree and the branch while it still points at the commit it
 made it at, since a branch moved since then holds commits the run did not write, per
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; it exits 2, and names anything a
 removal left. Keep a worktree with hidden index entries, tracked changes or a changed HEAD, and its
 branch, for inspection: a feature worktree is no slot and no release relinquished what it holds,
 so the disposal of `design@worktree-pool@release-relinquishes-the-slot` never reaches it. The rival, keeping what git made and
@@ -748,7 +748,7 @@ path it left, and a session would then need `git worktree remove` and `git branc
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### `klarch worktree feature` reads no harness's worktree hook input `##feature-worktree-takes-no-hook-input`
 

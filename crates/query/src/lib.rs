@@ -14,7 +14,7 @@
 //! `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
 //! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a closed
 //! stdout ends the process with exit 2. **Its exit code says whether it ran before it says
-//! what it found**, per `principle@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, and `Err`
+//! what it found**, per `design@cli@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, and `Err`
 //! could-not-run, which the caller prints before it exits 2. `id` and `worklist` writing a work list
 //! refuse over a model whose first three phases stop.
 //!

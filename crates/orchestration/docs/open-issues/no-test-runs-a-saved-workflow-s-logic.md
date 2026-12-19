@@ -112,7 +112,7 @@ the branch that gave the record search its one step.
 ### Why it matters
 
 The counts a report states as exact are checked by nobody, against
-`goal@tasks-a-tool-does-better-are-the-tool-s`, which the commit that added them cites:
+`principle@incomplete-verification`, which the commit that added them cites:
 a wrong count reaches the owner's list as a fact the session copied, not one it took.
 
 ### What would close it

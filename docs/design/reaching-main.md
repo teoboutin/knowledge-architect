@@ -6,9 +6,9 @@
 
 A GitHub ruleset on main, with no bypass, the owner included, requires a pull request, the status
 check of CI on a branch up to date with main, and a linear history, and blocks force pushes and
-deletion. The linear history is a condition of `goal@serves-one-kind-of-project`: a target
-project's main branch has a linear history, with no merge commit, and this repository is one. The
-rules are checked by GitHub, not by a session's discipline. The strict check makes the tree CI
+deletion. `assumption@linear-development-history` expects changes to reach a project's main branch
+in a linear sequence; this repository does not leave that to expectation, and requires a linear
+history, with no merge commit. The rules are checked by GitHub, not by a session's discipline. The strict check makes the tree CI
 judged the tree main receives, which is what matters; a rebase-and-merge button alone, with no ruleset, leaves CI meaningless where the
 history was not already linear.
 
@@ -44,8 +44,9 @@ The rebase merge gives main the branch's commits with the same trees and message
 the per-commit check judged, and its message, a document of the project, reach main as they were,
 except a commit that changes no file, which it drops, per
 `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`. A squash folds them
-into one, and a merge commit breaks the linear history of `goal@serves-one-kind-of-project`, which
-the ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset` requires. A fast-forward
+into one, and a merge commit breaks the linear history that
+`assumption@linear-development-history` expects and the ruleset of
+`design@knowledge-architect@main-is-guarded-by-a-ruleset` requires. A fast-forward
 pushed from a checkout is a direct push, which that ruleset refuses, and GitHub offers no fast-forward merge
 method.
 
@@ -82,15 +83,12 @@ required before it that it removes, so the old setting refuses it.
 The required workflow, `path@knowledge-architect@.github/workflows/ci.yml`, runs the gates on Linux,
 and its run is the merge's verdict, per `design@knowledge-architect@one-required-context`; a
 failure on Windows or macOS, the other systems of `design@knowledge-architect@platforms-served`,
-blocks no merge. A target project moves to a new version of knowledge-architect when it chooses, per
-`goal@every-target-project-can-adopt-it`, and every published version passes the gates on the three
-systems before the owner's word, per `design@knowledge-architect@release-platform-check`, so a
-failure of one system on main reaches no version a target project adopts. A project that takes
-knowledge-architect from anything but a published version, other than knowledge-architect's own
-repository, is no target project, per `goal@serves-one-kind-of-project`, which owes it nothing. knowledge-architect itself takes its own main: the owner
-reported that, at present, it is developed on Linux alone, by the owner, its only contributor, so a
-failure that only Windows or macOS shows holds no work on it. A contributor who develops it on
-another system, or a version published without the run on the three systems, reopens the decision.
+blocks no merge. Adopters choose when to upgrade under
+`design@knowledge-architect@adopter-upgrades`. Require all three systems
+at the released revision under `design@knowledge-architect@release-platform-check`.
+Someone building an intermediate revision can encounter a defect on a
+nonblocking system. The owner develops here on Linux. Reconsider the balance
+if contributors start depending on the other systems for regular development.
 
 The cost accepted: a failure that only Windows or macOS shows stays on main until a fix lands, found
 on the pull request just after the merge rather than before it. Linux alone over every system
@@ -346,7 +344,7 @@ mutation, keeps the rule's letter at the cost of a full build per mutation.
 A slot is within that scope while leased, and its release relinquishes it whole: its next `take`
 discards tracked and staged edits, commits made on its detached HEAD, a mutation record, and every
 untracked or ignored file but its assigned target directory, bytes that
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, per
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, per
 `design@worktree-pool@release-relinquishes-the-slot`. An experiment may therefore edit, stage and
 commit on the slot's detached HEAD, where the host permits it. Two limits stay: durable work never
 goes in a slot, and an experiment writes no shared state of the clone, its refs, branches, stash,
@@ -358,7 +356,7 @@ and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-file
 **Relies on:**
 
 - `design@knowledge-architect@no-operation-loses-content`
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
 

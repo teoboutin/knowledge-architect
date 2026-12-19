@@ -61,7 +61,7 @@ next change to step 4 of skill “knowledge-architect-setup / moving-the-pin”,
 ### Why it matters
 
 An adopting project that crosses such an entry carries its act by hand or not at all, against
-`goal@every-target-project-can-adopt-it`; both projects that crossed 0.11.0 did, one through a
+`design@knowledge-architect@adopter-upgrades`; both projects that crossed 0.11.0 did, one through a
 repaired commit message, one through four hand-written reminders.
 
 ### What would close it

@@ -46,7 +46,7 @@ sentence at the commit step of a development skill, leaving other projects to th
 ### Why it matters
 
 A head whose figure is stale argues from a number no reader can reproduce, against
-`goal@design-is-recorded-with-its-arguments`. The sentence would sit in a
+`principle@preserve-uncertainty`. The sentence would sit in a
 fragment that the design skill and the texts that write or judge a head host, so it costs a session
 only where one of them is loaded, per decision “one-home-for-head-rules”.
 

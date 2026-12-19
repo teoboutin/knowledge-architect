@@ -42,7 +42,7 @@ deletes the file in that same commit.
 
 The owner's verbatim words are kept only in a deliberation record, per skill “knowledge-architect-decision-recording / head-shape”; a lost
 ruling leaves the outcome attributed with no words to check it against, against
-`goal@the-owner-s-word-is-verified`.
+`principle@preserve-uncertainty`.
 
 ### What would close it
 

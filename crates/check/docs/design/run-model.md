@@ -57,19 +57,17 @@ asserts sits in phases 2 and 4, what `references` asserts in 3 and 4 — so a se
 honoured only with a second bookkeeping saying which part of a check a stop withheld. The
 selection, and what it bought, is `rejected@check@only-flag-check-subset`.
 
-### Every rule over a document is enforced, and no declaration exempts a document from one `##the-regime-has-no-opt-out`
+### Enforce every rule applicable to the selected document `##the-regime-has-no-opt-out`
 
-The rules over documents are compiled in, and what the manifest declares about them adds to them and
-removes nothing, so conformance of a document means the same thing in every tree this tool checks.
-There is no flag, no list and no severity that holds a rule back: a rule either holds over a
-document or the run fails. The constraint derives
-from `goal@documentation-stays-consistent`: a tree that passes the checker conforms to every rule
-`check` compiles in for the documents it reads. Walk declarations
-select files. They cannot suppress a rule for a selected document.
-The historical installer namespace is outside that walk per
-`design@check@installed-files-outside-the-walk`. Judge a slice while
-live under `design@model@a-harvested-slice-is-frozen` and review any
-later change under `design@check@a-frozen-file-is-guarded-by-the-review`.
+The manifest selects the walk and the record formats. There is no general
+mechanism for suppressing individual rule failures in a selected document.
+The temporary legacy declaration changes which forms the reader accepts
+and how it treats historical instruction pointers. The selected tree
+itself must declare that choice. See `design@check@meaning-of-a-pass`.
+
+The historical installer namespace is outside the walk per
+`design@check@installed-files-outside-the-walk`. Supporting material in
+a plan also lies outside it under `design@model@a-harvested-slice-is-frozen`.
 The assembled changelog, where two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`, is a generated file, held to the bytes rendered from the crates' changelogs, which are walked, per `design@model@assembled-changelog-location`.
 
 **A declared register adds obligations and removes none**, which is what keeps
@@ -102,3 +100,69 @@ harvested slice, which no rule of `check` reads once the slice is frozen, leave 
 milestone, so the same asymmetry holds of them. That asymmetry is the
 whole of it: exempting a document that is about to be deleted costs the guarantee nothing, and
 exempting a rule costs it everywhere at once.
+
+### A finding names a cause only where the repair depends on which cause holds `##finding-names-the-repair`
+
+A finding's action names the repair. It names a cause only when several causes can produce the
+finding and each needs a different repair; the finding then tells them apart by naming each case
+with its repair, as a dangling reference does for an unknown kind, an unknown anchor and an
+undefined id. Where one repair is correct for every cause, the finding names that repair and no
+cause. A cause adds nothing the reader needs to act, and it can be wrong: a stale generated index
+is left by a hand edit, by an upgrade of the checker that changes the generator's bytes, and by a
+branch that changes the generator, and a finding that names one of them misleads the reader in the
+other two cases. The test is checkable per finding: list the causes that can produce it, and ask
+whether one repair is correct for all of them. The rival condition, that a finding names no cause
+where its repair is a safe fix under `design@check@safe-fix-definition`, lost: the repair of a
+generated file that fails in every earlier commit of a branch is a history edit, which is no safe
+fix, and it is the same repair whatever left the file out of date. How a repair is
+carried out safely is the project's rule for that operation, not the finding's text. This serves
+`goal@accessible-adoption`: the finding is what a consumer reads first.
+
+### A safe fix writes only a generated file with the exact bytes computed for this tree `##safe-fix-definition`
+
+Automatic repair serves `goal@coherence-across-contributions` when the declared
+generator and judged inputs determine every byte. Reject the entire set
+before applying any fix that changes another path, requests deletion or
+disagrees with the generator. Names alone cannot distinguish supplied
+material from a local edit. Even restoring an exact introduction can
+displace project prose. Use a separate preview and explicit adoption for
+that operation, per `design@create@setup-ownership`.
+
+### A failure of git or of Cargo that a verdict on a project's documents depends on is an error carrying the reason, never an empty answer `##failed-git-or-cargo-is-an-error`
+
+A failed invocation of git or of Cargo, and a text or an output of either that its reader cannot
+read, is an error that carries the tool's reason wherever a verdict on a project's documents
+depends on it, never an empty answer. An empty answer reads as a project that holds nothing: a walk reported as holding no
+document is a run that checked nothing and said so as a clean verdict, and a manifest read as one
+stating nothing, or a failed `cargo metadata` read as a graph with no dependency, is a verdict on a
+project Cargo itself refuses. Both are against `goal@documentation-stays-consistent`, which asks
+that contributors detect obsolete, unsupported or contradictory claims. They also break
+`design@check@meaning-of-a-pass`, under which a tree that passes the checker conforms, in the texts
+the checker reads, to every rule it holds, which needs a verdict to be about the project's own tree.
+
+The invocations of git this covers are `design@git@failed-git-is-an-error`, and the reads of Cargo
+`design@cargo-reader@failed-cargo-is-an-error`.
+
+### A generated file's content is a function of the walked tree `##generated-files-are-pure`
+
+No generated file holds hand-written bytes: not a file-register `index.md`, and not a file an
+extension generates. Each is what its generator returns over the model, which is what lets the
+check verify one by regenerating it and comparing, as `path@check@src/check/generated.rs` does,
+rather than by writing the file and reading it back.
+
+**The purity is a property to preserve, not one to observe.** A generator that embedded a
+timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
+check would report a file stale that nobody had changed, and `index` would rewrite on every run.
+
+### A pass establishes conformance to the applicable mechanical checks `##meaning-of-a-pass`
+
+A pass concerns the inspected tree, the declared walk and the enabled
+rules. Check recognized references against the declared homes. Report
+incomplete inputs when the answer depends on them. A deliberate exclusion
+limits what a pass can establish. During migration, accepted historical
+instruction pointers remain unresolved. Use the migration inventory to
+find them before leaving compatibility mode.
+
+Contributors still have to judge whether a decision holds, whether its
+grounds are sound and whether relevant knowledge is absent. A well-formed
+link alone answers none of those questions.

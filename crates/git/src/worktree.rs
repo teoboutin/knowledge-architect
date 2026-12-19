@@ -7,7 +7,7 @@
 //! Why the operations sit in modules by domain, each asking git through `Invocation`:
 //! `design@git@operations-in-modules-by-domain`. The lock is a file this module creates, in the
 //! directory git names, rather than a run of `git worktree lock`, per
-//! `principle@an-operation-in-git-s-terms-is-the-library-s`: "lock this worktree" is an operation
+//! `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`: "lock this worktree" is an operation
 //! in git's terms, however many git commands it takes, zero included.
 //!
 //! **Every operation here refuses to run while `GIT_INDEX_FILE` is set**, before it runs

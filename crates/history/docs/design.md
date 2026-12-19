@@ -30,7 +30,7 @@ from the standard library's clock.
 ### The history commands are the port's commands for the history tasks the owner took in, beside `backups` `##taken-in-history-tasks`
 
 The crate ports the commands of the triocfd development tool's `history` subcommand for the tasks
-the owner took in under `goal@tasks-a-tool-does-better-are-the-tool-s`: it holds `reword`,
+the owner took in under `design@knowledge-architect@shared-product-scope`: it holds `reword`,
 `list-large-paths`, `move-commits` and `squash-scattered`, and `backups`, which serves `design@history@old-head-kept`. A command ships only
 for a task taken in: the nearest rival, the three tasks already taken in before the port alone, lost
 to the owner's word that took the whole table in. Each command's outcomes and codes are the table
@@ -44,7 +44,7 @@ to the owner's word that took the whole table in. Each command's outcomes and co
 
 Each command of the history crate is judged by what it does to a history: it shapes no branch by
 itself, since what to shape for review needs a judgement no command has, and
-`goal@tasks-a-tool-does-better-are-the-tool-s` reaches updating a project's history only where the
+`principle@tools-and-judgement` reaches updating a project's history only where the
 judgement stays the agent's.
 
 ## `reword`
@@ -92,7 +92,7 @@ commit of the range, each stash taken on such a commit, and no remote-tracking r
 loss: the other ref keeps the old commits, unmoved, so neither shape loses content, per
 `design@knowledge-architect@no-operation-loses-content`. It is that the old commits come back, with
 their old messages, when a branch stacked on the range is rebased onto the rewritten branch, the way
-a branch reaches a linear main under `goal@serves-one-kind-of-project` where it is not squashed; a
+a branch reaches a linear main under `assumption@linear-development-history` where it is not squashed; a
 squash merge brings back no old message. `git rebase` drops each old commit that changes a file,
 since `reword` keeps every tree, and keeps each old commit that changes none, with its old message.
 The rival's check counts only a ref whose tip is a commit of the range: a branch already stacked on
@@ -216,8 +216,9 @@ refuses, exit 1 in the plan run, where a commit's stored object does not name ex
 the commit before it, the merge base for the first. The check is `reword_refusals` of `git`, which
 the plan run and `git`'s `reword` both make over the same objects, per
 `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`, so a merge hidden by a replace
-ref or a grafts line is refused. `goal@serves-one-kind-of-project` builds nothing for merge commits:
-a failure on a repository with merges is no defect of knowledge-architect. The refusal keeps a
+ref or a grafts line is refused. `assumption@linear-development-history` expects linear ordinary
+development but does not make a particular range safe: each operation establishes the conditions it
+relies on before it changes history, and this check is how a rewrite establishes them. The refusal keeps a
 rewrite from replaying a merge as a linear commit, which would drop its other parent's line from the
 branch. A tree-changing rewrite makes the same refusal through `git`'s `fold`, which reads each
 commit's stored object and refuses, before any write, one that does not name exactly one parent,
@@ -242,7 +243,7 @@ checks nothing out while it replays, runs no hook of the project, and needs no s
 rivals, a scripted `git rebase -i` and `git replay`, are `rejected@git@scripted-rebase-replays-the-commits`
 and `rejected@git@git-replay-replays-the-commits`; the history crate composing the loop from
 `merge_tree` and the writes of commits itself loses to
-`principle@an-operation-in-git-s-terms-is-the-library-s`, since a replay is an operation in git's
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, since a replay is an operation in git's
 terms. Measured by `cargo test -p knowledge-architect-history --test matches_rebase`: on the four histories
 built from the triocfd tool's fixtures and a fifth of its own, each move and gather gives the trees
 a scripted `git rebase -i` with the same todo gives, or stops where it stops, but one gather at
@@ -257,7 +258,7 @@ could not answer, exit 2, nothing written; the other commands need the checker's
 
 **Relies on:**
 
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 - `design@git@replay-and-fold-answer-one-commit-at-a-time`
 - `design@git@merge-replay-needs-git-2-40`
 
@@ -268,7 +269,7 @@ working tree that `git`'s `worktree_clean` finds not clean, untracked files incl
 path, since the update after the move overwrites what it holds, per
 `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 The update writes over the index and the working tree, a departure from
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` that it argues: every byte it
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` that it argues: every byte it
 overwrites in a tracked file is held by the old tip, which the backup ref reaches, and the clean
 tree it requires leaves nothing uncommitted there. An ignored file is no part of an unclean tree, and the update would
 overwrite one at a path the new tip tracks: measured with git 2.53.0, `git status --porcelain`
@@ -278,7 +279,7 @@ again with the refusal removed. So
 the rewrite asks `git`'s `untracked_entries` once the replay is verified, and refuses, exit 1 in the
 plan run as with `--apply`, an untracked entry at which the update would write: the path itself, a
 directory that holds it, or a file where it needs a directory, per
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`, which gives an ignored file a writer
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`, which gives an ignored file a writer
 must not lose. The rival, `git rebase`'s behaviour, overwrites it, since git holds an ignored file
 expendable, and an ignored file such as `CLAUDE.local.md` holds work no commit holds. Once the branch has moved, `git`'s `update_worktree` brings the index and
 the working tree to the new tip, per `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`,
@@ -289,7 +290,7 @@ backup ref and the undo of `design@history@a-replay-is-undone-by-a-compare-and-s
 
 - `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`
 - `design@knowledge-architect@history-edited-only-with-a-clean-tree`
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### A replay is undone by a compare-and-swap of the branch and a tree update, never by a reset `##a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`
 
@@ -341,17 +342,18 @@ of this one's, and the merge's content there would stay. `cli` implements it ove
 `design@check@check-publishes-the-generated-files-of-a-commit`, and passes it to `run` where a
 manifest is found, so the history crate depends on `git` alone, per
 `design@history@history-depends-on-git-alone`. With no manifest the rewrite runs with no hook, and a
-conflict in what would be a generated file stops it, since
-`goal@serves-one-kind-of-project` admits making what knowledge-architect provides usable outside a
-target project "doing there what it does for a target project": the behaviour is the same, with
-what needs a target project left out, and no behaviour of its own is built there. `reword` changes no tree and runs none.
+conflict in what would be a generated file stops it. The commands serve such a repository under
+`goal@git-history-tools`, which asks for reshaping a branch into a history readers can follow and
+names no behaviour of its own for a repository without a manifest: the behaviour is the same as in
+a target project, with what needs a target project left out, and no behaviour of its own is built
+there. `reword` changes no tree and runs none.
 
 In a project whose gates run `commits` over a branch, a rewritten branch whose commits keep the
 generated files of their old trees fails that gate, and no command repairs it; the owner reported
 not believing that a reorder conflicted often in triocfd, and that in this repository it may
 be more likely, due to the generated indexes. A
 conflict confined to generated files is resolved by the regeneration, since
-`principle@generated-files-are-pure` makes each a function of the rest of the tree, so the side the
+`design@check@generated-files-are-pure` makes each a function of the rest of the tree, so the side the
 merge took is overwritten by the one the tree needs. The hook is a writer of the generated files:
 where `check` refuses the tree, as every writer does over an incomplete model, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and over a crate's changelog it cannot
@@ -374,7 +376,7 @@ cases to handle.
 
 **Relies on:**
 
-- `principle@generated-files-are-pure`
+- `design@check@generated-files-are-pure`
 - `design@check@check-publishes-the-generated-files-of-a-commit`
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `design@model@assembled-file-not-overwritten`
@@ -450,16 +452,16 @@ The rival, every shallow clone refused, refuses ranges the measurement shows com
 
 Every function of `git` the crate calls answers a failed git as an `Err` carrying git's reason, per
 `design@git@failed-git-is-an-error`, and the crate gives it the code 2, the run that could not answer,
-per `principle@exit-code-ladder`, before any ref is created or moved, and 1 after, per
+per `design@cli@exit-code-ladder`, before any ref is created or moved, and 1 after, per
 `design@history@report-before-apply`. Read as an empty answer, a failed `list_refs` would show no
 other holder of a backup ref's commits, and a failed `added_blobs` a range that adds nothing, each a
-verdict on no evidence. The crate does not join `principle@failed-git-or-cargo-is-an-error`, whose
+verdict on no evidence. The crate does not join `design@check@failed-git-or-cargo-is-an-error`, whose
 rule and argument cover a verdict on a project's documents.
 
 **Relies on:**
 
 - `design@git@failed-git-is-an-error`
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 
 ### Every history command refuses `GIT_INDEX_FILE` at the crate's entry, before it runs git `##every-command-refuses-the-index-file-variable-at-the-entry`
 
@@ -485,14 +487,14 @@ branches, per `design@knowledge-architect@the-branch-base-is-one-project-key`. `
 hands it over, so the crate reads no manifest. Where no manifest of the repository is found, the
 key cannot exist, so `--base` is needed there. The rivals lose: the base always required meets no
 criterion the key fails, at the cost of an argument at every run, while
-`principle@nothing-of-a-project-is-compiled-in` has a project's own files declare what a tool
+`design@model@nothing-of-a-project-is-compiled-in` has a project's own files declare what a tool
 reads; `origin/HEAD` as the default is a guess the project cannot correct, since a clone may have no
 such ref, or one naming another branch than the one the project merges into.
 
 **Relies on:**
 
 - `design@knowledge-architect@the-branch-base-is-one-project-key`
-- `principle@nothing-of-a-project-is-compiled-in`
+- `design@model@nothing-of-a-project-is-compiled-in`
 
 ### A revision the caller names is resolved once, and every later question to git takes what it resolved `##a-revision-is-resolved-once`
 
@@ -501,7 +503,7 @@ and the full name of the ref it names, and a commit named to `reword`, `move-com
 `squash-scattered`, and the revision of `--after`, `--onto` or `--anchor`, by `commit_of`; every later
 invocation takes the resolved ids, and the plan's line on the base reads the reflog of the resolved
 full name. A revision that names nothing is the refusal of an argument, exit 2, the run that could
-not answer, per `principle@exit-code-ladder`. The rival, the
+not answer, per `design@cli@exit-code-ladder`. The rival, the
 caller's text handed to each invocation that needs it, reads a ref that moves between two
 invocations twice, so a plan could describe the commit of one state and the ref of another.
 
@@ -532,8 +534,8 @@ git -c core.logAllRefUpdates=true clone -q "file://$PWD/origin.git" r
 
 Without `--apply`, a rewriting command prints its plan and whether `--apply` would succeed, exit 0
 where it would and 1 where it would refuse, a negative answer about its subject per
-`principle@exit-code-ladder`, and moves no ref; a refusal by arguments is exit 2 and
-writes nothing, per `principle@a-refusal-by-arguments-writes-nothing`. A plan run of `reword` writes no
+`design@cli@exit-code-ladder`, and moves no ref; a refusal by arguments is exit 2 and
+writes nothing, per `design@cli@a-refusal-by-arguments-writes-nothing`. A plan run of `reword` writes no
 object and makes every check `--apply` makes before it writes: those of `reword_refusals` of `git`
 over the commits' raw objects, and git's own object check over each new commit object, by
 `reword_object_refusal` of `git`, which hashes each with `git hash-object` without `-w`, so a new
@@ -572,8 +574,8 @@ agent's safety.
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
-- `principle@a-refusal-by-arguments-writes-nothing`
+- `design@cli@exit-code-ladder`
+- `design@cli@a-refusal-by-arguments-writes-nothing`
 - `design@check@fix-exit-code-after-a-write`
 
 ### The commands print concise plain lines with no colour `##history-output-shape`
@@ -622,7 +624,7 @@ another backup ref holds nothing, per `design@history@another-backup-ref-holds-n
 grafts file holds nothing, per
 `design@git@stored-objects-read-whatever-replace-refs-and-grafts-say`. So no command of the crate
 loses content, per `design@knowledge-architect@no-operation-loses-content`; deleting a backup ref that alone holds a
-commit stays an operation by hand, `git update-ref -d <ref>`, which `goal@the-owner-decides` reserves
+commit stays an operation by hand, `git update-ref -d <ref>`, which `goal@owner-direction-and-authority` reserves
 to the owner as an action that cannot be undone. The rivals, a drop by age or by name whatever the
 backup ref holds, lose a commit no other ref holds for a branch never pushed, or after a rewrite that
 changes trees.

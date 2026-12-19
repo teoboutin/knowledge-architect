@@ -20,8 +20,8 @@ generated lines of its verification list one act verdict and 18 light ones, two 
 - Demands already met by the proposal's text: keep the session check in the decoder, keep refusing a
   broken stream, keep live probes opt-in, keep the test inside the crate.
 - One demand under several entries: the refusal of every other late row stands under
-  `design@claude@process-evidence`, `goal@agents-work-without-drift` and
-  `principle@judgement-at-uncertainty`, and a narrower form under `design@agents@worker-response`.
+  `design@claude@process-evidence`, `goal@coherence-across-contributions` and
+  `principle@protect-project-work`, and a narrower form under `design@agents@worker-response`.
 - Demands that did change the work: reword "one final result", and state the bound in the entry.
   The test cases for other late rows came from the closing sections, not from a concern.
 

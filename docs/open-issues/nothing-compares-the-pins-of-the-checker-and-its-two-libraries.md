@@ -70,7 +70,7 @@ and that a version with identical code costs a project no step beyond editing a 
 anyway. Both rest on the three pins moving together, which only the edit of step 1 holds. A drift
 that compiles and runs is silent: the project's gates or hand mutation then behave as another
 version than the installed skills describe, and no check, test or refusal reports it. It bears on
-`goal@every-target-project-can-adopt-it`, whose pin-and-move-when-it-chooses the version check
+`design@knowledge-architect@adopter-upgrades`, whose pin-and-move-when-it-chooses the version check
 serves for the checker alone.
 
 ### What would close it

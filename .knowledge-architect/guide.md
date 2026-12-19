@@ -151,7 +151,7 @@ either retrospective report. Use the same rule for audit findings.
 
 ## Git
 
-Linear history, no merge commits, and no direct push to main, per `goal@serves-one-kind-of-project`,
+Linear history, no merge commits, and no direct push to main, per `assumption@linear-development-history`,
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` and
 `design@knowledge-architect@rebase-merge-alone`. Where a point or one of its bullets names a home,
 it restates that home. Follow review guidance before merge.
@@ -339,4 +339,4 @@ Then follow the checkout exit in session guidance and delete the remote branch w
   cost.** This is a restatement; its home is
   `design@knowledge-architect@capability-cost-before-migration`.
 - **Do not argue a decision on the grounds that changing it later would be breaking.** This is a
-  restatement; its home is `principle@no-future-breaking-cost-argument`.
+  restatement; its home is `design@knowledge-architect@capability-cost-before-migration`.

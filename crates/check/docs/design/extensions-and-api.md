@@ -8,7 +8,7 @@ The checker, `check` over `model`, checks what every project carries: the walk, 
 entity table, references, registers, generated indexes and commit messages. A subject that belongs to one project, such as
 thaum's verification of rule quotes against a pinned corpus, is an **extension**: a set of checks, the
 manifest tables they read, and the files they generate. Each of its checks is listed and counted
-like a check of `check`. This is what `goal@every-target-project-can-adopt-it`
+like a check of `check`. This is what `goal@project-specific-capabilities`
 requires: `check` is published for other projects, and nothing of thaum's subject is compiled
 into it. A binary registers its extensions at
 compile time. `klarch` registers none, and a project that needs an extension builds a
@@ -84,7 +84,7 @@ names, the inert lines and the fences. It scans a second time and keys what it f
 in the model it was given.
 
 This is what keeps `check` free of any one project's subject, which
-`goal@every-target-project-can-adopt-it` requires. A model generic over an extension's
+`goal@project-specific-capabilities` requires. A model generic over an extension's
 observation type would carry a type parameter into every check signature for the same data, and
 a type-erased slot per document would hold it inside `check` behind a downcast that can fail at
 run time, where the extension keeps it with its type checked at compile time. The first is
@@ -114,7 +114,7 @@ dependents of this project name it directly: `cli`, which names `commands` for t
 `testing`, which publishes `run`; and `create`, the crate above it whose runs end as `check --fix`
 ends, which names `commands` too. `create` takes `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it, since `create` needs only whether the fix stops. **Driving a run over a mock project is part of what the library
 publishes**, because a project that adopts the tool with a subject of its own, per
-`goal@every-target-project-can-adopt-it`, has to test that subject as `check` tests
+`goal@project-specific-capabilities`, has to test that subject as `check` tests
 its own. `design@check@a-foreign-build-is-refused` already requires every extension binary to test
 the refusal in its own suite. Its facade is shaped as `design@knowledge-architect@facade-role-modules-per-kind-of-use` says.
 
@@ -141,7 +141,7 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
   as a `Manifest`, a `Model` or a `Finding`, keeps its public constructors.
 - **Nothing becomes public for `check`'s own tests.** An item becomes public because a dependent of this project
   needs it, or an intended consumer through `cli`'s or `testing`'s re-export, which an integrated test can show, per
-  `principle@integrated-test-through-public-api`: where what the test needs has an effect a dependent could see, the
+  `principle@test-observable-behaviour`: where what the test needs has an effect a dependent could see, the
   facade is what is fixed, and where it has none, the claim is a unit test's. For the same reason an item that `cli`
   or `testing` re-exports stays public while an intended consumer may need it, which no search of the
   workspace shows, so a documentation lint that warns on it is never answered by narrowing it.
@@ -155,7 +155,7 @@ where a unit-test module inside the crate reaches the item with no feature.
 
 **Relies on:**
 
-- `principle@integrated-test-through-public-api`
+- `principle@test-observable-behaviour`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 - `design@check@declared-command`
 

@@ -9,7 +9,7 @@ This observation concerns the former installed suite. Recheck it against current
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-`goal@generic-tools-and-procedures-are-shipped` has the generic part of a tool or a procedure that a
+`design@knowledge-architect@shared-product-scope` has the generic part of a tool or a procedure that a
 target project sets up shipped once knowledge-architect's owner takes it in. This repository is a
 target project too. The retrospective now asks each session for the tools it sets up, in the
 workflow's file, but the tools this repository already holds were never
@@ -33,4 +33,4 @@ goal's purpose, one toolchain for every target project, stays unmet for those.
 ### What would close it
 
 The check done once, each finding put to the owner, who decides whether to take it in, per
-`goal@the-owner-decides`; each part taken in opens its own issue or plan document.
+`design@knowledge-architect@shared-product-scope`; each part taken in opens its own issue or plan document.

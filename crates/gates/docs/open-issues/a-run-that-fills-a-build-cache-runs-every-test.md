@@ -38,7 +38,7 @@ does not is not established.
 The gates library is published, `design@gates@the-library-owns-the-flags`, and its consumers run
 their own CI. A consumer whose CI is private pays the runner time of the test run each time it
 refills its cache, which a build-only run would save; this repository pays nothing, and so runs the
-whole gates. `goal@generic-tools-and-procedures-are-shipped` reserves the take-in of a generic tool
+whole gates. `design@knowledge-architect@shared-product-scope` reserves the take-in of a generic tool
 to the owner.
 
 ### What would close it

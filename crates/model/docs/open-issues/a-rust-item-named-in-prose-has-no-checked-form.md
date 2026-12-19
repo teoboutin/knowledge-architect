@@ -49,7 +49,7 @@ through the one table, and a shape one project declares is that project's own ch
 ### Why it matters
 
 Renaming or removing an item does not give the list of what to repair, against
-`goal@records-reach-their-reader`. Recording guidance asks a pointer no
+`goal@discover-and-use-project-knowledge`. Recording guidance asks a pointer no
 checked form expresses to be written beside a reference to an issue entry that records the missing
 form; this entry is that issue, and a site naming a Rust item in prose cites it.
 

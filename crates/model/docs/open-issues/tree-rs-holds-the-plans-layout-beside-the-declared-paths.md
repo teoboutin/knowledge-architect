@@ -46,7 +46,7 @@ The instances:
 
 A review of a change to the plans layout reads `declarations` in the same file, and a change to
 either shows in one file's diff beside the other, which is the failure the second signal of
-development guidance names. `goal@projects-are-split-into-modular-units`
+development guidance names. `design@methodology@component-cut-grounds`
 asks for units with one purpose.
 
 ### What would close it

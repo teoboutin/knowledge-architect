@@ -1,8 +1,7 @@
 # Design — mutate
 
 How the hand mutation is built, and why. It serves the check that a test discriminates, performed
-over work that is not committed yet, which the installed development procedure,
-development guidance, asks of every claim.
+even on uncommitted changes. A targeted mutation can expose a test that passes despite the defect it was meant to detect.
 Where the crate sits in the project, and who depends on it, is the root's
 `design@knowledge-architect@mutation-command-host`.
 
@@ -23,8 +22,8 @@ for. One mutation per run over a recorded list of
 mutations, the sweep generalised, which no goal ranks: the owner's ranking; the list waits for a
 second real use.
 
-It serves `goal@generic-tools-and-procedures-are-shipped`: the generic part of
-thaum's tool, which its owner took in, and `goal@tasks-a-tool-does-better-are-the-tool-s`,
+It serves `goal@targeted-mutation-testing`: the generic part of
+thaum's tool, which its owner took in, and `principle@tools-and-judgement`,
 since a mutation check performed by hand, as a scratch worktree with each step written out, leaves
 each step to a session.
 
@@ -97,13 +96,13 @@ target was written). The table's home is the crate-level documentation of `path@
 
 A survivor is information the session records in its commit, and a run whose mutation survives has
 done its work; a nonzero code for it would read as the tool failing. The line between 2 and the
-rest keeps the reason of `principle@exit-code-ladder`, which binds the commands of `cli::Command` alone: a
+rest keeps the reason of `design@cli@exit-code-ladder`, which binds the commands of `cli::Command` alone: a
 caller told "never ran" from "ran". 1 means something else than the ladder's negative answer,
 because no answer about a subject is the tool's to give.
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 
 ### A build failure of the mutant is told apart from a catch only by a probe the caller names `##build-probe-separates-unbuildable`
 
@@ -148,7 +147,7 @@ the pre-image only on equality. When the file differs it writes nothing at all a
 mutation's patch, which reverses the hunk and leaves a concurrent edit standing. The restore can
 never remove content the run did not itself put there, which is what lets a mutation run over
 uncommitted work, per `design@knowledge-architect@no-operation-loses-content`, and what
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote` asks of the crate's own
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` asks of the crate's own
 writes. Holding the mutation
 in a worktree instead is `rejected@mutate@worktree-holds-the-mutation`.
 
@@ -162,7 +161,7 @@ bound. Every failure of either is a refusal that writes nothing.
 **Relies on:**
 
 - `design@knowledge-architect@no-operation-loses-content`
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### Nothing discharges a recovery record but the caller's `--discard` `##discard-is-the-callers-word`
 
@@ -190,7 +189,7 @@ kill at any later instant leaves the original recoverable by `restore`, and a re
 itself present always carries its pre-image. A write of the mutant that fails after the file was
 opened has truncated it, so the record stays unless the file still holds its pre-image. The record
 is where the content is kept when the crate cannot put it back, so that the crate's own writes lose
-none of it, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+none of it, per `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
 The guarantee holds for live work: in a feature worktree, in the principal checkout, and in a slot
 while its lease holds. A released slot's record is relinquished with the slot, per
@@ -199,7 +198,7 @@ it releases. The crate's own writes are the same everywhere; only the pool's rec
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ### A hard kill of a run does not reach the command it started `##hard-kill-leaves-the-command`
 
@@ -225,9 +224,8 @@ stray process that can write into a file a later run has claimed, which no goal 
 
 ### The recovery record lives in the git directory `##record-lives-in-the-git-directory`
 
-The record is at the path `git rev-parse --git-path knowledge-architect-mutate` names. The git
-directory is the one place every target project has, since a target project is a git
-repository, per `goal@serves-one-kind-of-project`, where neither `cargo clean`
+The record is at the path `git rev-parse --git-path knowledge-architect-mutate` names. The mutation command requires a Git worktree independently of the
+documentation workflow. This supplies a recovery location where neither `cargo clean`
 nor `git clean` reaches the only copy of a pre-image. No project writes an ignore rule for it, the
 checker's walk, which lists untracked files that no ignore rule covers, per
 `design@model@git-supplies-the-walk`, never reads it, and each worktree of a repository gets its

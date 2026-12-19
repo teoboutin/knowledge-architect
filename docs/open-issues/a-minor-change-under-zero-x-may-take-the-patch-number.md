@@ -36,7 +36,7 @@ reading, admit both readings, or let a project choose one?
 
 It strains `design@check@changelog-bump-check`: an adopter that numbers its 0.x releases as the
 book admits gets a finding on every minor release once it declares `[changelog]`, which bears on
-`goal@every-target-project-can-adopt-it`. The check is opt-in, so no adopter meets it until it
+`design@knowledge-architect@adopter-upgrades`. The check is opt-in, so no adopter meets it until it
 declares the table. It also bears on
 `design@knowledge-architect@zero-x-minor-takes-the-second-number`, whose reading the check takes; a change there changes how this project numbers its own
 releases.

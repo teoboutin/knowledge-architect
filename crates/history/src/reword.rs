@@ -31,7 +31,7 @@ pub struct RewordArgs {
     /// Each commit named, as a revision, with the file its new message is read from, byte for
     /// byte, with no normalisation of its end; a relative path is read from the working directory
     /// of the process. At least one: an empty list is a refusal of the arguments, before any git
-    /// runs, exit 2, per `principle@a-refusal-by-arguments-writes-nothing`.
+    /// runs, exit 2, per `design@cli@a-refusal-by-arguments-writes-nothing`.
     pub messages: Vec<(String, PathBuf)>,
     /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
     /// caller gave none.

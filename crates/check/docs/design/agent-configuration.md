@@ -20,7 +20,7 @@ four section kinds per `design@model@harness-kinds`.
 
 An empty selection lets a project run checks independently of worker
 execution. It does not remove any current documentation requirement,
-per `goal@serves-one-kind-of-project`.
+per `design@knowledge-architect@development-scope`.
 
 The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
 
@@ -69,12 +69,12 @@ at the principal checkout root. Allocation checks that destination separately.
 
 `init` writes the line, per `design@create@init-command`. The repair for an existing
 project is to append the rule by hand. The order of patterns can change what a project
-tracks, so `check --fix` leaves the file alone, per `principle@safe-fix-definition`.
+tracks, so `check --fix` leaves the file alone, per `design@check@safe-fix-definition`.
 
 **Relies on:**
 
 - `design@worktree-pool@pool-location`
-- `principle@safe-fix-definition`
+- `design@check@safe-fix-definition`
 
 ### Require coverage before local facts exist `##local-file-ignored`
 
@@ -85,14 +85,14 @@ to that machine. The owner has needed to write such a file without
 a branch in progress and seen agents commit every file without a
 second look. A reminder when someone creates the file can come too late.
 Checking one path is cheaper than asking a session to check it, per
-`principle@ask-checked-where-cheaper`. A missing rule leaves the model
+`design@knowledge-architect@ask-checked-where-cheaper`. A missing rule leaves the model
 usable, so it belongs in the last phase. Only setup or the project
-writes these rules, per `principle@safe-fix-definition`.
+writes these rules, per `design@check@safe-fix-definition`.
 
 **Relies on:**
 
-- `principle@ask-checked-where-cheaper`
-- `principle@safe-fix-definition`
+- `design@knowledge-architect@ask-checked-where-cheaper`
+- `design@check@safe-fix-definition`
 
 ### Reject a local file in any judged commit `##local-file-committed-is-a-finding`
 
@@ -132,7 +132,7 @@ holding a table only an extension claims. An extension project therefore declare
 runs its own binary, preferably a cargo alias such as `cargo klarch`, and does not install its
 binary under the plain name. A command that cannot be printed on one line in a code span, empty or
 holding a line break or a backtick, is refused in phase 1, and the default stands. This serves
-`goal@every-target-project-can-adopt-it`. Every project reads
+`goal@project-specific-capabilities`. Every project reads
 instructions naming the command it actually runs.
 
 ### Historical installed files are outside the walk `##installed-files-outside-the-walk`

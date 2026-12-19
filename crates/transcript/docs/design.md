@@ -22,8 +22,8 @@ requires distinguishing a request from a result and preserving evidence
 of omissions across providers. A planning excerpt may leave out tools.
 See review guidance.
 
-It serves `goal@agents-get-a-complete-workflow`, since without it a session that
-consults a transcript writes its own script. `goal@tasks-a-tool-does-better-are-the-tool-s` has
+It serves `goal@usable-development-methods`, since without it a session that
+consults a transcript writes its own script. `design@knowledge-architect@shared-product-scope` has
 knowledge-architect provide the tool, so that each session of a target project gets the same
 result, since, on the owner's word, the owner took the transcript commands' tasks in. The task is
 one workflow guidance asks of every project that adopts the workflow, with no procedure of this
@@ -118,7 +118,7 @@ form stable, so the JSON of `--json` is internal too; so are the forms workflow 
 each session's handle that `list` prints, each line's number that `search` prints, and `show`'s
 lines in order with their labels and each line's number, its header and its last line under
 `--redact`. The exit codes are
-`principle@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
+`design@cli@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
 no session or more than one, or `--from`, `--from-line`, `--to` or `--to-line` reaches no line; 2 when the transcript
 directory, a file, a regular expression or a date cannot be read, or `--redact` refuses: no home
 directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
@@ -128,7 +128,7 @@ The review before a merge needs the
 sessions of a branch, and `list --containing` computes the session holding the message where a
 piece of work begins. The
 nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
-script each session writes again, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives to a
+script each session writes again, which `design@knowledge-architect@shared-product-scope` gives to a
 tool knowledge-architect provides once its owner has taken the task in: on the owner's word, the
 owner took the transcript commands' tasks in. The inventory of the transcripts' line kinds, the measurement taken before a value of the
 format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
@@ -480,7 +480,7 @@ Refuse a dangling configuration link because treating a missing target
 as absent configuration would drop the intended protections. Without `--redact`, `show` prints what it prints with no redaction and reads no file of
 the redaction.
 
-It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which gives a recurring task to a tool once
+It serves `design@knowledge-architect@shared-product-scope`, which gives a recurring task to a tool once
 the owner has taken it in: a committed transcript is stripped of the machine's private data before
 its commit, per execution guidance, and, on the owner's word, the owner
 took in the part of that work a rule decides, so each session gets the same result.
@@ -730,7 +730,7 @@ the file fixed before a transcript is printed. A key the binary does not know is
 instead, per `design@transcript@unknown-redaction-key-skipped-and-named`: a newer version reads it,
 so it is no error of the file, and a refusal there would stop every project pinned to an older
 version, which that head argues against under its reading of
-`goal@every-target-project-can-adopt-it`.
+`design@knowledge-architect@adopter-upgrades`.
 
 ### A key of `redact.toml` that the binary does not know is skipped and named in the header `##unknown-redaction-key-skipped-and-named`
 
@@ -739,11 +739,11 @@ line naming it and saying this version of the binary ignores it, before the requ
 the header does not recognise, which stays the header's last line; the run goes on. One user-level
 file is read by the pinned binaries of every project on the machine, per
 setup guidance, and each target project moves to a new
-version when it chooses, per `goal@every-target-project-can-adopt-it`. The rival, a refusal with
+version when it chooses, per `design@knowledge-architect@adopter-upgrades`. The rival, a refusal with
 exit 2, makes a key the owner writes for a newer binary stop `--redact`, and planning guidance's
 extraction with it, in every project pinned to an older one until that project moves its pin or the
-owner removes the key: under one reading of the goal, "when it chooses" covers a constraint the
-owner's own edit creates, and the refusal fails it, while the header line fails it under none. A
+owner removes the key: warning preserves independent upgrade timing while telling the
+reader which key the older binary could not apply. A
 key skipped in silence loses too: the reader of the output would not know which redaction was not
 applied, which the header line tells.
 

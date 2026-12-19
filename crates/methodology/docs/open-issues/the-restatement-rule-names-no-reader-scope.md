@@ -10,7 +10,7 @@ For exact wording see this filename in the former agent-skills issue register be
 
 primer “where-knowledge-goes” binds only texts written for the project's developers: a text written
 for its users is not bound by the restatement rule, per decision “restatement-size-test”
-and `goal@each-statement-once-for-each-reader`. What keeps a user document that states the
+and `principle@one-home-for-a-claim`. What keeps a user document that states the
 decisions its readers must respect from drifting from the design heads that hold them is open.
 
 ## Details

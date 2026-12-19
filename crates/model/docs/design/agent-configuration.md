@@ -39,8 +39,8 @@ In a historical tree without the shared introduction, `harness = []`
 leaves those kinds inactive. An otherwise unrecognised span headed
 by one stays silent. The files are ordinary documents and a section
 slug in one can be a misplaced definition. With the installed suite
-enabled, the model checks references against the historical definitions
-under `goal@records-reach-their-reader`. The current `show` command
+enabled, the model checks references against the historical definitions,
+which serves `goal@discover-and-use-project-knowledge`. The current `show` command
 has no installed sections to list.
 
 **Relies on:**

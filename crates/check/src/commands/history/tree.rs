@@ -462,7 +462,7 @@ pub(super) fn commit_tree(
             .filter_map(|rel| blobs.get(rel).map(|text| (rel.clone(), text.clone())))
             .collect(),
     );
-    // The two causes need two repairs, per `principle@finding-names-the-repair`: bytes that
+    // The two causes need two repairs, per `design@check@finding-names-the-repair`: bytes that
     // are not UTF-8 are a file to re-encode or to keep out of the walk, and an absent object is
     // the repository's to restore.
     for rel in missing {

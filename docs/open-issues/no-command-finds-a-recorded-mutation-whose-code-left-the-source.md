@@ -41,7 +41,7 @@ The placement is open: under `design@knowledge-architect@mutation-command-host`,
 result exists without running the tests is no command of the mutation crate, and the rule that
 places every other tool in `klarch` is `design@knowledge-architect@one-program-for-the-tools`.
 
-The question: does the owner take the task in? `goal@tasks-a-tool-does-better-are-the-tool-s`
+The question: does the owner take the task in? `design@knowledge-architect@shared-product-scope`
 reserves it: "A task is taken in by a decision of knowledge-architect's owner, never because the
 workflow asks it." `design@mutate@mutation-command` takes in the run of a mutation, not a reading of
 the records.
@@ -52,7 +52,7 @@ A stale record states an evidence of a test that the code no longer gives, so th
 reviewer, which design / agent-skills / code-shape-axis and design / agent-skills / test-economy place
 over a test's recorded mutation, judges a test as shown that is not, against
 `goal@the-workflow-leads-to-better-code`. The result follows from the tree with no judgement, which
-`goal@tasks-a-tool-does-better-are-the-tool-s` owes a tool once taken in.
+`design@knowledge-architect@shared-product-scope` owes a tool once taken in.
 
 ### What would close it
 

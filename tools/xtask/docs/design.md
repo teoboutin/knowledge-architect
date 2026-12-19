@@ -20,11 +20,11 @@ installed text asks of every project, with no procedure of this repository's own
 and this head places none: which program holds it is the root's to decide, per
 `design@knowledge-architect@one-program-for-the-tools`. The line moves with what is shipped: the part of a task's procedure that
 knowledge-architect's owner takes in as generic stops being local once a published crate ships it,
-per `goal@generic-tools-and-procedures-are-shipped`, which has that part
+per `design@knowledge-architect@shared-product-scope`, which has that part
 shipped so that it serves each target project that carries out the task. Until then the local
 command stays.
 
-`goal@tasks-a-tool-does-better-are-the-tool-s` has knowledge-architect provide
+`principle@tools-and-judgement` has knowledge-architect provide
 a tool for a task that recurs and that a tool does at a lower cost or better, once
 knowledge-architect's owner has taken the task in, so that each session of a target project gets the same result: a tool for a
 task of the installed text that the owner has taken in is therefore published, and this tool is

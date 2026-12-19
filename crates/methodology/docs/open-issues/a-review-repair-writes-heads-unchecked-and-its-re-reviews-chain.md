@@ -47,9 +47,9 @@ whose review rounds report such a cost again.
 ### Why it matters
 
 Each re-review round costs a reviewer and a repairer, and a repair that adds a head owes another
-round, against `goal@agents-get-a-complete-workflow`. A head that weighs a cost the rival shares
+round, against `principle@lifetime-cost-of-work`. A head that weighs a cost the rival shares
 gives a later session a false reason for the decision, against
-`goal@design-is-recorded-with-its-arguments`.
+`goal@preserve-project-knowledge`.
 
 ### What would close it
 

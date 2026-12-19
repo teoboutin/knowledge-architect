@@ -610,7 +610,7 @@ fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
 
 /// The claim: a declared register's complaint is the kind of its own cause, and names the repair
 /// that cause needs, never one shared by every complaint, per
-/// `principle@finding-names-the-repair`.
+/// `design@check@finding-names-the-repair`.
 #[test]
 fn each_register_complaint_names_its_own_repair() {
     let scope = "[registers.note]\nscope = \"opt-in\"\n";

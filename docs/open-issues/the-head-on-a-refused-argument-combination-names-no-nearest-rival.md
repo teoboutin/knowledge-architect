@@ -28,7 +28,7 @@ documents, so no rival can be written without a discussion that argues it.
 ### Why it matters
 
 A head whose nearest rival is not argued cannot be reopened or kept on an argument that ranks the
-shapes, against `goal@design-is-recorded-with-its-arguments`: a later session that proposes the
+shapes, against `goal@preserve-project-knowledge`: a later session that proposes the
 run-time refusal finds no fact that defeated it.
 
 ### Trigger

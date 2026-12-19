@@ -49,7 +49,7 @@ Re-entry point: the next design discussion that changes what `worklist --verify`
 ### Why it matters
 
 A wrong count of act verdicts given to the owner is a false claim the owner may rule on, against
-`goal@agents-work-without-drift`; the lines are also what the design-conformance reviewer and the
+`goal@coherence-across-contributions`; the lines are also what the design-conformance reviewer and the
 commit message's later readers read, per planning guidance.
 
 ### What would close it

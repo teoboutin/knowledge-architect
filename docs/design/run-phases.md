@@ -7,7 +7,7 @@
 Findings are not independent. Some say what the model could not read or resolve, and every
 finding computed from that model afterwards is then unreliable in both directions, missing and
 false. A list that mixes the two advertises a completeness it does not have. The constraint derives
-from `goal@documentation-has-a-structure-and-a-model`: a run's report never presents a finding
+from `design@model@what-the-model-represents`: a run's report never presents a finding
 computed over what the model could not read as a finding over a complete model. So a run is four
 phases, each of the first three building one input of the next. The first three are `model`'s, as
 `foundation`, since a tool over the record needs to know the model can be trusted and needs no check;

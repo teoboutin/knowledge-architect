@@ -38,9 +38,9 @@ names there.
 
 ### Why it matters
 
-`principle@finding-names-the-repair` asks a refusal to name the repair of its case; from a plan's
+`design@check@finding-names-the-repair` asks a refusal to name the repair of its case; from a plan's
 own `README.md`, the one form legal for a file beside it is the relative link, so a session met by
-this refusal there may write the pointer in words, which `principle@plain-text-is-no-repair`
+this refusal there may write the pointer in words, which `design@knowledge-architect@plain-text-is-no-repair`
 refuses as a repair, against `goal@documentation-stays-consistent`.
 
 ### What would close it

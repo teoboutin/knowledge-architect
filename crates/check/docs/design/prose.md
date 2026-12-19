@@ -149,7 +149,7 @@ string fails the parse. Each binary that dispatches a command of the checker cal
 `cli::refuse_another_version` in its `main`, right after the build-origin refusal of
 `design@check@a-foreign-build-is-refused`, before it dispatches any command but `init` and, where
 no manifest of the repository is found, `history`, an extension's own included: a version is accepted when it equals the `check` library's, and any refusal, the key's own
-complaint included, is exit 2, per `principle@exit-code-ladder`, naming the two versions and
+complaint included, is exit 2, per `design@cli@exit-code-ladder`, naming the two versions and
 which side is older. `init`, which every binary hands to `cli::init` before it locates a project,
 calls no version refusal: no manifest exists to read a pin from, and the one it writes pins the
 `check` library's version, per `design@create@init-command`. `history` meets the refusal like
@@ -159,7 +159,7 @@ top level, another repository's, as a project's manifest is over a repository of
 its directory, a submodule included, per
 `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`. So a run inside a project that pins another
 version is still refused, and no install at user scope overrides a pin; outside every project,
-`goal@serves-one-kind-of-project` admits making what knowledge-architect provides usable, doing
+`design@knowledge-architect@development-scope` admits making what knowledge-architect provides usable, doing
 there what it does for a target project. `cli::run` does not refuse, so a command
 driven in-process needs a key but no confirmed one. A binary that links the library and dispatches no command of the checker, such as a
 maintenance crate that uses it only to find the project's root through `MANIFEST_NAME`, does not
@@ -171,10 +171,10 @@ project runs its checker.
 **Why the manifest, and why required.** A shared introduction can stay
 identical across versions whose guidance or checks differ. Comparing
 files alone cannot detect an older binary, even with no workers enabled.
-A pin in the manifest covers all these cases. The cost of one more place to
-edit when the pin moves cannot drift silently, since a binary differing from it refuses at its
-first command. Optional, the key would leave unprotected the project that never wrote it, which is
-the forgotten pin it exists for. This serves `goal@every-target-project-can-adopt-it`:
+A pin in the manifest covers all these cases. It costs one more place to
+edit when the pin moves, and that place cannot drift silently, since a binary differing from it
+refuses at its first command. Optional, the key would leave unprotected the project that never wrote it, which is
+the forgotten pin it exists for. This serves `design@knowledge-architect@adopter-upgrades`:
 a project pins the version it uses, and moves when it chooses.
 
 **The working tree only.** `commits` reads a historical tree's key, so a tree without it stops in
@@ -203,7 +203,7 @@ tree the checker is built from:
 
 Both read the paths canonicalised, as `design@check@a-foreign-build-is-refused` does, and decide
 from where the running binary was built, which names no project, per
-`principle@nothing-of-a-project-is-compiled-in`. Anywhere else each is refused, so no value of
+`design@model@nothing-of-a-project-is-compiled-in`. Anywhere else each is refused, so no value of
 the key switches a real project's pin off, the stance `design@check@the-regime-has-no-opt-out`
 takes for rules over documents. A copy of a mock project outside its library carries the version.
 The same values accepted wherever they are written are

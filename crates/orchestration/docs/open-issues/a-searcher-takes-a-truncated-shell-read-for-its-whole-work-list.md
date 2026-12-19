@@ -43,7 +43,7 @@ transcripts under the session's `subagents/workflows/` directory:
 
 A verdict on an entry its searcher never read is reported as a read verdict, against
 decision “seed-review” and the record search's purpose under
-`goal@agents-get-a-complete-workflow`: an entry the work conflicts with can be graded `unrelated`
+`goal@usable-development-methods`: an entry the work conflicts with can be graded `unrelated`
 unseen, and the design audit then misses the gap. Nothing in the run reports it.
 
 ### What would close it

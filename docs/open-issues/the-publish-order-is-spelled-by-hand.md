@@ -67,7 +67,7 @@ first).
 ### Why it matters
 
 A list that drifted publishes a crate before one it depends on, and the release stops part-way,
-against `goal@agents-work-without-drift`; four sessions met a hand-written
+against `goal@coherence-across-contributions`; four sessions met a hand-written
 crate list that had drifted.
 
 ### What would close it

@@ -265,7 +265,7 @@ pub enum NoPlace {
 impl NoPlace {
     /// What is wrong with the entry, and what repairs it: the two texts of the `changelog`
     /// check's finding on it, and of the writers' refusal over it, per
-    /// `principle@finding-names-the-repair`. Neither text names the file or the line, which
+    /// `design@check@finding-names-the-repair`. Neither text names the file or the line, which
     /// each caller states where it places the text.
     pub fn texts(&self) -> (String, String) {
         match self {

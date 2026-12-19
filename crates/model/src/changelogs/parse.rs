@@ -100,7 +100,7 @@ pub struct Unread {
 
 impl Unread {
     /// The repair of an unread line, which the `changelog` check's finding on it and the writers'
-    /// refusal over it both state, per `principle@finding-names-the-repair`: a refusal of `index`
+    /// refusal over it both state, per `design@check@finding-names-the-repair`: a refusal of `index`
     /// runs no check, so it names the repair itself.
     pub const REPAIR: &str = "write it as an entry, `- <category>, <class>: <text>`, indent it \
          under the entry it continues, write it as a version heading, `## Next release` or \

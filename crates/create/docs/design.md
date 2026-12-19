@@ -27,37 +27,35 @@ the principal checkout before use.
 
 The project's `.gitignore` keeps every byte, as `design@create@init-keeps-existing-files`
 keeps a hand-written document. An existing file gains missing lines under
-`# Added by klarch`, per `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+`# Added by klarch`, per `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 A symlink, a directory or text that is not UTF-8 refuses the run before its first write.
 No directory of audit reports or of retrospective analyses, and no roadmap, is written: each is
-created when first needed. A project created from nothing is the target
-`goal@every-target-project-can-adopt-it` puts first, and its creation is where a person
-or an agent starts: without the command, every
+created when first needed. For a new project this also serves `goal@accessible-adoption`.
+Starting by hand would take one step for each file. In particular, without the command, every
 file `klarch init` lists as `wrote` apart from the manifest is written by hand
 before the first check passes.
 
 The rival, `check --fix` creating the missing documents, is out on
-`principle@safe-fix-definition`: a README is hand-written. The
+`design@check@safe-fix-definition`: a README is hand-written. The
 list of what is written is not a second list: it is `Manifest::required_documents`, the register
 homes `Anchors::of` gives, and the plans directory's README by the rule the check uses for it, so a
 change of what a Component carries reaches `init` with no edit to it, per
-`principle@one-question-one-command`. What each document starts with is
-`principle@nothing-of-a-project-is-compiled-in`'s.
+`principle@one-computation-per-answer`. What each document starts with is
+`design@model@nothing-of-a-project-is-compiled-in`'s.
 
 **Relies on:**
 
-- `principle@safe-fix-definition`
+- `design@check@safe-fix-definition`
 - `design@methodology@root-introduction`
 - `design@check@shared-entry`
 - `design@git@failed-git-is-an-error`
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `principle@one-question-one-command`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `principle@one-computation-per-answer`
 
 ### `init` follows `cargo init` wherever no argument departs from it `##init-follows-cargo-init`
 
-Rust is the language of every project knowledge-architect serves, per
-`goal@serves-one-kind-of-project`, and `cargo init` is the command its users already type to start a
-project. Following `cargo init`'s usage as far as possible carries a user's habits over to `init`: a
+`goal@rust-projects` puts projects built with Rust and Cargo first, and `cargo init` is the
+command their users already type to start a project. Following `cargo init`'s usage as far as possible carries a user's habits over to `init`: a
 choice about `init` that `cargo init` already makes is made the same way unless an argument departs
 from it. This argument may shape later changes of `init`. The members today are the name and PATH of
 `design@create@init-name-and-path`, the absence of a prompt of
@@ -113,7 +111,7 @@ repair but the rule, and the refusals of git, of the project's name and of `--ru
 file is written it prints the absolute root and one line per file. Keep authored documents and refuse ambiguous ownership before writing per
 `design@methodology@root-introduction`.
 The two additions to existing text preserve project bytes, as required by
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 The checker's binaries run blind, as gates, per
 `design@cli@arguments-parse-through-clap`, and an agent's shell has no terminal, so a prompt
 either blocks or is answered by a flag every caller passes. `cargo init` asks nothing either,
@@ -121,7 +119,7 @@ which `design@create@init-follows-cargo-init` makes a ground:
 `cargo init </dev/null` in cargo 1.98.0 prints no question and exits 0. Once files are written a
 failure exits 1, not 2, which promises a run that touched nothing, as
 `design@check@fix-refusal-mixed-state` keeps it for `check --fix`. The one exception is a stdout
-closed early, which ends every command with 2, per `principle@exit-code-ladder`; `check --fix`
+closed early, which ends every command with 2, per `design@cli@exit-code-ladder`; `check --fix`
 completes such a run.
 
 **Relies on:**
@@ -139,7 +137,7 @@ file, which would make a second home beside it. This lets an existing project st
 assumptions home in either shape. Never install, rewrite or remove
 harness files during initialization, even outside a Git worktree.
 `init` serves an existing project, which
-`goal@every-target-project-can-adopt-it` admits beside a new one, and the owner reported an existing
+`goal@accessible-adoption` admits beside a new one, and the owner reported an existing
 project the owner would migrate; refusing whenever a destination exists would leave every such
 project with the hand procedure. A manifest at PATH still refuses the run: that project exists, and
 `new-component` is what extends it.
@@ -239,7 +237,7 @@ repository git decides whether the repository's `.gitignore` files cover `target
 leading space included, as `design@create@init-command` asks it of the local instruction file;
 outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This gives a new project the gates of the list
 `design@gates@recommended-gate-list` recommends, a gate being a tool whose generic part
-`goal@generic-tools-and-procedures-are-shipped` has shipped so that it serves each target project that carries out its activity.
+`design@knowledge-architect@shared-product-scope` has shipped so that it serves each target project that carries out its activity.
 
 Keep the templates in `path@create@src/scaffold/` with the writer. Both
 CLI and MCP use the same pinned binary. Dispatch the server before ordinary

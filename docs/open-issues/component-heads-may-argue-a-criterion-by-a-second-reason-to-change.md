@@ -40,7 +40,7 @@ the dependencies of `check`; whether the two heads apply the dependency ground a
 
 A head that argues a Component on a ground the criteria refuse misleads the next creation or split,
 which reads these heads as the shape to follow, against
-`goal@projects-are-split-into-modular-units`.
+`design@methodology@component-cut-grounds`.
 
 ### What would close it
 

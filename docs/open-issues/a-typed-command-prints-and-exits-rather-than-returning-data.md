@@ -28,7 +28,7 @@ on 2026-12-07: 123 lines print through `out!` or `outln!`, 59 in `query`, 11 in 
 - some of those lines sit inside a write loop, as a command of `history` prints each step as it moves a ref;
 - each function chooses between exit 1 and exit 2 itself;
 - each crate's copy of `write`, as `path@query@src/output.rs`, calls `std::process::exit(2)` on a closed stdout, per
-  `principle@exit-code-ladder`.
+  `design@cli@exit-code-ladder`.
 
 Ruled out at the design audit of the slice that moved the binary to the top: moving `output` to `cli` alone, since
 `cli` sits above this crate, which could not then print.
@@ -40,7 +40,7 @@ design / agent-skills / top-level-binary-crate argues, for every project that ad
 no command line gets a typed API. Here, where such a frontend would be a crate of this project, since no goal names one as
 an intended consumer, until this is done that holds in part: the frontend names no clap type, and gets no value it can lay out itself. A test of a command's
 outcome also reads printed text, or runs the binary, where it could read a value, against
-`principle@integrated-test-through-public-api`.
+`design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
 Findings are to be returned in the end, and not only printed, on the development guidelines rather than on a goal of their
 own. The default shape of design / agent-skills / default-code-shape supports it: "the logic pure and its side effects in a

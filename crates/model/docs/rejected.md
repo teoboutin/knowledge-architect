@@ -110,7 +110,7 @@ float.
 recorded, so alone it makes the pointer silent; recorded as a reserved word, it is a second spelling
 of what `*` means, and a typo of it is another placeholder, silent where a typo of `*` is an unknown
 anchor. `*` is kept, and the owner reported still finding it a little confusing, which is the doubt
-this entry keeps, against `goal@adoption-is-easy`.
+this entry keeps, against `goal@accessible-adoption`.
 
 ### `home` as the word of the kind naming a register's home `##home-kind-word`
 

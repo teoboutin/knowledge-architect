@@ -73,10 +73,10 @@ decision “caught-slips-named-by-instruction”.
 ### Why it matters
 
 A text left stating the old decision instructs later sessions against the new one, against
-`goal@agents-work-without-drift`. Under the lapse rule of
+`goal@coherence-across-contributions`. Under the lapse rule of
 skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at one point
 of delivery is repaired by moving where the instruction is delivered, and this recurrence is its
-evidence, which `goal@the-workflow-improves-through-real-use` asks to reach this repository.
+evidence.
 
 ### What would close it
 

@@ -671,7 +671,7 @@ impl TreeFinding {
                     "this file is outside the walk and could not be read, so no check judged what \
                      it says: {reason}"
                 ),
-                // Two causes, two repairs, per `principle@finding-names-the-repair`: the
+                // Two causes, two repairs, per `design@check@finding-names-the-repair`: the
                 // working tree refuses the file, as a permission does, or, in a snapshot, git's
                 // object store lacks its blob, which only git can restore. The reason says which.
                 format!(

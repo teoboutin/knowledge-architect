@@ -112,7 +112,7 @@ pub struct ChangelogRequest {
 ///
 /// The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 /// Exit 0 when it reports nothing after the layout, 1 when it reports a line it cannot hold, per
-/// `principle@exit-code-ladder`.
+/// `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///

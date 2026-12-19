@@ -21,7 +21,7 @@ references only. `design@model@register-home-reference` states that output as de
 
 Every text that asks a session to read a design home whole, by its register reference, reaches a
 directory whose index the session must find itself, against
-`goal@records-reach-their-reader`.
+`goal@discover-and-use-project-knowledge`.
 
 ### What would close it
 

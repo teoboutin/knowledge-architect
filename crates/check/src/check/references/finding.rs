@@ -429,7 +429,7 @@ fn id_texts(id: &str, how: IdForm, forms: &[String]) -> (String, String) {
     // A slug that is an ordinary word collides with the prose that uses the word, so an entry
     // of any kind, a design head included, is renamed so that its slug is not one, per
     // `design@check@plain-word-lint`. A goal changes only through the owner, per
-    // `goal@the-owner-decides`, so its renaming goes through goal-setting, as the goals home's
+    // `goal@owner-direction-and-authority`, so its renaming goes through goal-setting, as the goals home's
     // repair says.
     let goal = if forms.iter().any(|f| f.starts_with("goal@")) {
         "; a goal is renamed by the owner, through its project's goal-setting"

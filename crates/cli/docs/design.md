@@ -17,17 +17,17 @@ registered. Pass `mcp` its launch inventory per `design@cli@server-binding`. How
 `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
-registers an extension, and the copies would drift. The root introduction
-uses `design@check@declared-command`. Guidance must be actionable with
-the project's binary under
-`principle@installed-text-works-with-what-an-installing-project-holds`.
-A project-specific argument spelling would break that contract. The helpers an extension's own commands need from a run, such as
+registers an extension, and the copies would drift. The root introduction names the
+project's binary by `design@check@declared-command`, and `principle@actionable-guidance` asks
+that a reader can act on what guidance names: a command named after that binary must take the
+same spelling, arguments and exit codes as under `klarch`. A project-specific argument spelling
+would break that contract. The helpers an extension's own commands need from a run, such as
 assembling a complete working tree, are public in the same module for the same reason.
 
 **Relies on:**
 
 - `design@check@declared-command`
-- `principle@installed-text-works-with-what-an-installing-project-holds`
+- `principle@actionable-guidance`
 
 ### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
 
@@ -91,7 +91,7 @@ This crate is the nearest the binaries among those every binary offering these c
 development guidance, as `klarch` and an extension's own binary both depend on it,
 per development guidance, so each command keeps one spelling. Each command's logic is a typed function of the crate that holds it, with no clap
 type in it, or is assembled here from those functions, so those crates' APIs hold no type of the parser and a major version of clap changes none of them, and the decisions about the whole interface,
-`principle@exit-code-ladder` among them, have one home.
+`design@cli@exit-code-ladder` among them, have one home.
 
 The
 nearest rival, each domain crate parsing its own commands, flattened by this crate, puts clap's types in each crate's interface. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since
@@ -123,7 +123,7 @@ malformed one at the first invocation that reaches it, not at build time.
 
 ### A refusal by arguments is tested by one argument a command does not declare, over every command, and no test is built to detect every breach `##a-refusal-by-arguments-is-tested-by-one-undeclared-argument`
 
-Tests in `path@testing@tests/binary.rs` show the rule of `principle@a-refusal-by-arguments-writes-nothing`
+Tests in `path@testing@tests/binary.rs` show the rule of `design@cli@a-refusal-by-arguments-writes-nothing`
 on the commands they give it to, an argument a command does not declare over every command the
 declaration holds. No test is built to detect every breach: one undeclared argument per command over a
 mechanical test that detects any breach, the owner ranking the effort such a test costs above what it
@@ -131,7 +131,7 @@ would detect, which no goal ranks.
 
 **Relies on:**
 
-- `principle@a-refusal-by-arguments-writes-nothing`
+- `design@cli@a-refusal-by-arguments-writes-nothing`
 
 ### Return the same view to a resuming reader `##grounding-pages`
 
@@ -236,3 +236,67 @@ locks the executable may require stopping the server before rebuilding.
 
 - `design@check@a-foreign-build-is-refused`
 - `design@check@installed-binary-version-check`
+
+### Distinguish a negative answer from a command or output failure `##exit-code-ladder`
+
+| code | meaning |
+| ---- | ---------------------------------------------------------------------- |
+| 0    | the command ran, and its subject is in order                           |
+| 1    | the command ran, and reports a negative answer about its subject       |
+| 2    | invocation, input or output failure |
+
+Argument refusal happens before any writes. A failed write to stdout
+also exits with 2 and can follow a completed operation. Check the
+destination before retrying an operation with side effects.
+
+This binds every command of `cli::Command`, in every binary that offers it, per
+`design@cli@the-commands-are-a-library-module`. A command that answers several candidates in one
+run, as `id` does, answers one it cannot read as a candidate with 1, a negative answer about it,
+since the run still answers the others. `path@cli@README.md` lists which
+outcome of each command maps to which code.
+
+**The third code is what makes the other two mean anything.** It is the code of an invocation that its arguments
+refuse, per `design@cli@a-refusal-by-arguments-writes-nothing`. A project runs `check` and
+`commits` as gates, in CI and in a session, and reads the exit code without reading the output.
+Without code 2, a mistyped invocation or an unreadable input is indistinguishable from a tree
+that fails its check, and a gate that treats both as a failure cannot say which one to repair.
+
+It serves `goal@documentation-stays-consistent`, which asks that contributors detect obsolete,
+unsupported or contradictory claims, for the commands a project runs as gates, since a gate's exit
+code is how such a project detects them. For every other command it serves
+`principle@tools-and-judgement`: a task taken in by a tool is run by an agent, a
+saved workflow or a script that acts on the outcome, and a code that tells a run that did not happen
+from a negative answer lets it act without reading the output.
+
+clap supplies 2 for a parse failure, per `design@cli@arguments-parse-through-clap`, so
+the boundary costs nothing at the parse. What the ladder costs is that a command routes its own
+unreadable-input errors to 2 rather than to the code it uses for a negative answer.
+
+### An invocation of a command of `cli::Command` that its arguments refuse writes nothing `##a-refusal-by-arguments-writes-nothing`
+
+An invocation is refused by its arguments when it gives an argument the command does not declare, omits one the
+command requires, gives a value the argument's declaration does not accept, or gives a combination the command does
+not accept. The refusal comes before the command writes anything, with code 2 of `design@cli@exit-code-ladder`. This
+binds every command of `cli::Command`, a later one included, in every binary that offers it, per
+`design@cli@the-commands-are-a-library-module`. A command a project adds beside them is the project's, and so is what a
+project's own program does with a refusal.
+
+It serves `goal@documentation-stays-consistent`, which asks that contributors detect obsolete,
+unsupported or contradictory claims, where a project detects them through gates: a gate that reads an exit code as the verdict must be able to tell an invocation that did not run from a
+check that passed. The caller of a refused invocation also knows that the tree is as it was, so it repairs the
+invocation and runs it again over the same tree.
+
+The nearest rival is a value or a combination checked where the command uses it, after the command began to write. It
+leaves a caller that runs blind, per `design@cli@arguments-parse-through-clap`, with a changed tree behind a code that
+says the command did not run. Refusing first costs nothing at the parse: clap resolves the whole command line before a
+command is dispatched, and supplies code 2 for a parse failure. A combination the declaration cannot express is refused by `cli::run` before any work, per
+`design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+
+Three cases are no refusal by arguments, and the rule says nothing of them:
+
+- a read of the project before the refusal;
+- a value the argument's declaration accepts and the command then refuses, or answers negatively, by the state of
+  the tree or by what the value names, whatever its code;
+- code 2 after a write that failed.
+
+How the rule is tested is `design@cli@a-refusal-by-arguments-is-tested-by-one-undeclared-argument`.

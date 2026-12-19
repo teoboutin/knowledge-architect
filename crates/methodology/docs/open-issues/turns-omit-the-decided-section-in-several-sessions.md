@@ -64,10 +64,10 @@ decision “caught-slips-named-by-instruction”.
 ### Why it matters
 
 A decision the owner is not told of is a decision the owner cannot overrule before the merge,
-against `goal@the-owner-decides`. Under the lapse rule of
+against `goal@visibility-of-delegated-decisions`. Under the lapse rule of
 skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at one point
 of delivery is repaired by moving where the instruction is delivered, and this recurrence is its
-evidence, which `goal@the-workflow-improves-through-real-use` asks to reach this repository.
+evidence.
 
 ### What would close it
 

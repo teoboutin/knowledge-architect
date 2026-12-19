@@ -61,12 +61,12 @@ prefix the assertion of `design@model@escape-anchor-elsewhere` refuses it. A rep
 of a foreign pointer no checked form, and prose follows. The prefix is no cheap silence: it is false of
 every file in this tree, so writing it before a local path is a deliberate misstatement, which costs
 what removing the backticks costs, and that move is refused as a repair by
-`principle@plain-text-is-no-repair`.
+`design@knowledge-architect@plain-text-is-no-repair`.
 
 **Relies on:**
 
 - `design@model@escape-anchor-elsewhere`
-- `principle@plain-text-is-no-repair`
+- `design@knowledge-architect@plain-text-is-no-repair`
 
 ### The generic anchor `*` names every component's own copy, of a path under `path` and of a register's home under `register` `##generic-anchor-names-every-component-copy`
 
@@ -101,14 +101,14 @@ stays silent under `design@check@backticked-bare-id`.
   `design@model@plan-document-kinds` and `design@model@declarable-directory-register`.
 - **The id** is a register's name, built in or declared. An item register is no id of the form:
   its home is a plan's own documents, cited by the plan document's kind.
-- **Each refusal names the form that resolves**, per `principle@finding-names-the-repair`.
+- **Each refusal names the form that resolves**, per `design@check@finding-names-the-repair`.
 - **`show`** prints the home the tree holds, the file or the directory, with the register's shape,
   then every site that cites it, a citation of a component's home through `*` included.
 
 **The kind exists because a home has two shapes**, per `design@check@heading-register-two-shapes`.
 A `path` names one of them, so a home that outgrows one file dangles every `path` to it, each then
 respelled by hand. Shared guidance would have to name both shapes to
-meet `principle@installed-text-works-with-what-an-installing-project-holds`.
+meet `principle@start-from-adopter-needs`.
 A register reference lets the manifest and the tree determine the shape.
 The nearest rival is a `path` that resolves to either shape; it loses on
 `design@model@trailing-slash-claims-directory`, since a path claims its target's kind, and a path
@@ -236,7 +236,7 @@ the material is outside the walk. Elsewhere it is a finding that asks for
 the plan that creates the file. An issue entry states what is missing rather than the shape of its
 fix, and a hypothetical file there is `path@elsewhere@<path>`.
 
-It is the checked form for a pointer that `principle@plain-text-is-no-repair`
+It is the checked form for a pointer that `design@knowledge-architect@plain-text-is-no-repair`
 would otherwise send to plain text: the escape anchor is refused once the work creates the file.
 The escape anchor as the planned form lost on the anchor: it names none, so the deepest-anchor rule goes unchecked until the file
 exists and the conversion cannot be done by the kind word alone. `planned` is a reserved kind, and
@@ -245,7 +245,7 @@ the manifest refuses a register of that name, as it refuses `path`.
 **Relies on:**
 
 - `design@model@plan-register`
-- `principle@plain-text-is-no-repair`
+- `design@knowledge-architect@plain-text-is-no-repair`
 
 ### A trailing slash claims a directory, and its absence claims a file `##trailing-slash-claims-directory`
 

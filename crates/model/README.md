@@ -10,19 +10,9 @@ on this one, and never names this crate. It is internal, not intended for use ou
 
 ## Who it serves
 
-knowledge-architect serves one kind of project, a target project, which holds all of these, per
-`goal@serves-one-kind-of-project`:
-
-- the code it builds and ships is Rust, built by Cargo, apart from the code in another language that a platform it is built for requires;
-- AI agents drive its development: its code, its documents, its entries and its reviews;
-- its main branch has a linear history, with no merge commit;
-- its owner has decided to use knowledge-architect;
-- it takes knowledge-architect from a version knowledge-architect publishes, unless it is
-  knowledge-architect's own repository.
-
-It asks more of a target project than these conditions: among what it asks, the project is a git
-repository, and its agents run under the `claude` harness. Nothing is guaranteed outside these
-conditions, or where an ask is not followed.
+We focus on substantial Rust and Cargo projects, including mixed-language
+projects. See `design@knowledge-architect@development-scope` for the
+conditions of the development workflow.
 
 ## What a tool does with it
 
@@ -60,7 +50,7 @@ let entities = checked.entities();
 - **`git` on the path, and a project inside a git worktree**: the walk is git's listing.
 - **Nothing about a project is compiled in**: every list comes from the project's
   `knowledge-architect.toml`, or, for the changelog crates, from the `Cargo.toml` of each Component
-  it declares, per `principle@nothing-of-a-project-is-compiled-in`.
+  it declares, per `design@model@nothing-of-a-project-is-compiled-in`.
 - **A phase stops the run**: the first of phases 1 to 3 that finds anything is the answer, since what
   a later one computes over an incomplete model is unreliable in both directions.
 - **A model is built once and read**: a phase and the resolver spawn nothing and read no file. What

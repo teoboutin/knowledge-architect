@@ -69,7 +69,7 @@ of decision “intake-outcome-authority”, per the backstop of skill “knowled
 ### Why it matters
 
 The head's reason is that the owner sees every finding before the merge, per
-`goal@the-owner-decides`. A message the owner cannot read whole defeats it as surely as a summary
+`goal@owner-direction-and-authority`. A message the owner cannot read whole defeats it as surely as a summary
 does; a session that moves the lines to a file meanwhile acts against the skill's words. Until the
 entry closes, an intake gives the lines in the conversation, as the sentence says.
 

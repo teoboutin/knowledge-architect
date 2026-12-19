@@ -530,7 +530,7 @@ impl Anchor {
             Declaration::Root => "[project] name".to_string(),
             Declaration::Plans => format!("the anchor `plans` the tool constructs at {PLANS_DIR}/"),
             // A refused row is shown as the manifest writes it, per
-            // `principle@printed-paths-with-slashes`, so the reader finds the row to edit; an
+            // `design@knowledge-architect@printed-paths-with-slashes`, so the reader finds the row to edit; an
             // empty row is shown as the TOML string `""`, since an empty span shows the reader
             // nothing.
             Declaration::ComponentRow { written } => {
