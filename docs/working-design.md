@@ -49,14 +49,24 @@ way to achieve each that addresses the risks of the work. For example,
 compare the whole goal draft against the owner's original reasoning instead
 of requiring a boundary report per goal.
 
-As a proposed first step in phase 0, put this distinction where
-the next contributor starts, including the guidance and review briefs they
-actually receive. Identify any hard tool requirements that would still force
+In phase 0a, change the project itself, including the entry instructions,
+guidance and review briefs contributors actually receive (Q232). A direction
+read only by someone opening these plans misses the next agent starting
+elsewhere. Identify any hard tool requirements that would still force
 the old procedure. Allow direct independent investigation and review during
 the transition. Exercise this on the foundations migration before revising
 each activity in depth. Keep the existing safety, publication and integration
 constraints. The later delivery and execution work makes this usable across
 adopting projects and removes obsolete mechanics.
+
+Consider a separate merge for 0a only if the change stands on its own and
+independent examination can establish its quality without recreating the
+procedures it removes. Have a reader start from the actual entry instructions,
+trace a bounded change and a consequential design through their methods,
+and identify anything that still forces declarations or loses a necessary
+check. Verify the affected tools and project gates. If reliable review still
+depends on the later machinery, keep 0a on the joint branch. Decide after
+seeing the actual change. The two plans still land first.
 
 ### Shared sequence
 
@@ -65,7 +75,8 @@ design. Give each checkpoint a claim that can be examined on its own.
 
 | Phase | Result to examine | Focus of independent scrutiny |
 | --- | --- | --- |
-| 0 | Revised goals, principles, assumptions and introductions | Owner intent, lost commitments and unintended constraints |
+| 0a | Lighter methods in the project | A new contributor can find the responsibilities and choose appropriate techniques |
+| 0b | Revised goals, principles, assumptions and introductions | Owner intent, lost commitments and unintended constraints |
 | 1 | Consequential conflicts repaired, remaining uses identified | Which arguments lose their basis and what readers would infer |
 | 2 | Concurrent, resumable agent operations | Execution safety, cost, recovery and backend capabilities |
 | 3 | Typed transcripts and passive journal | Attribution, omissions and loss of source material |
@@ -91,9 +102,10 @@ An intermediate inconsistency grants no exception to final integration by itself
 
 ## Foundations to carry forward
 
-Keep the six groups and existing candidate meanings in the milestone's mapping
-tables. The following changes concern coverage. Exact wording, grouping and
-individual destinations still need examination with the owner.
+The owner accepted the single document and the revised wording of all 26
+goals in `path@knowledge-architect@docs/proposed-goals.md` at Q233. Use that
+text for migration. The earlier mapping tables help locate displaced knowledge.
+Resolve durable slugs and individual caller destinations during migration.
 
 | Group | Consequence of the discussion |
 | --- | --- |
@@ -133,15 +145,16 @@ work. Ease of adopting a new requirement in an existing project does not by
 itself decide its worth. Preserve the distinction between helping a project
 adopt the methods and taking responsibility for reconstructing its past.
 
-### Reading the goals as a whole (Q231)
+### Reading the goals as a whole (Q231, Q233–234)
 
 Keep the goal home in one document. The owner reads the complete set to
 judge whether it expresses the project they intend. Use the single-file
 shape of `design@check@heading-register-two-shapes` at migration. Preserve
 readable grouping and check that every goal is individually discoverable.
-The draft uses group headings above entries. The current goal reader expects
-level-two entries, so verify individual entry boundaries and the whole rendered
-document before adopting a layout. Remove the split home in the same change.
+Preserve the six level-two groups and level-three goals. Remove the split
+home when installing the single document. Keep the approved motivation
+where it helps readers interpret a goal. Put actionable reasoning guidance
+in principles and independently revisable factual claims in their own homes.
 
 The two independent readers (Codex Astra and Claude Opus) compared the first
 draft with the earlier discussion. These are leads into transcript 1 of
@@ -164,6 +177,41 @@ a way to judge whether it helps. A principle can guide several goals.
 Avoid manufacturing a principle or an argument for every goal. For example,
 keep lifetime cost in A3 and explain how to choose between reducing work,
 selecting material and shortening prose in the economy principles.
+
+### Goal heading migration proposed after Q233
+
+Use one declared entry level throughout the built-in goal register. Change
+the default from two to three in `path@model@src/foundations.rs`, where
+`FoundationKind::level` supplies the register definition. This matches the
+other two foundational registers. Preserve goals' own scope, reference
+spelling and absence of an applicability list. Keep the one-level invariant
+of `design@model@an-entry-is-a-heading-at-the-register-level`. With implicit
+acceptance of both levels, the reader could mistake a group heading for a
+goal missing its slug, or silently overlook an incomplete goal.
+
+- Check grouped and ungrouped goals in single and split homes. Check a
+  missing slug, a misplaced slug, a subheading and the final goal before a
+  new group. Exercise the model, diagnostics, selection and individual
+  retrieval. Adjust fixtures that rely on level two, examples and migration
+  instructions. Do not rewrite quoted history.
+- Verify that the approved draft yields six groups and 26 distinct goals
+  after adding durable identities. A reader retrieving F2 alone needs to
+  know it applies independently of workflow adoption. The section reader
+  in `path@model@src/records.rs` starts at the entry heading. Examine how to
+  deliver relevant group context without adding it to the previous goal or
+  repeating it in each maintained entry.
+- Account for `design@check@every-commit-judged-by-the-tip-checker`. If
+  using fixed level three, include the structural switch and a mechanical
+  heading migration of the existing goals in the first retained commit of
+  the branch that changes the reader. Preserve old identities and meanings
+  there. Introduce the approved text and retire callers separately. If 0a
+  lands first, the structural switch can start the combined branch. If 0a
+  stays on it, order the structural commit ahead of 0a during integration.
+
+Longer term, a project might select its entry level in the manifest. Compare
+with the existing custom heading registers if a concrete need arises. A
+project setting still gives the reader a single level. Defer a general
+configuration interface until its value warrants the additional combinations.
 
 ### Owner participation (Q101–102)
 
