@@ -2259,6 +2259,42 @@ When a material premise or reason changes, revisit the affected choices
 and their consequences. Later decisions can make an earlier one redundant
 even if all original facts remain true. Keep independent work moving.
 
+### Planning around the work (Q414–417)
+
+Ask what would be difficult, unreliable or unnecessarily expensive
+without a plan. The same session may benefit from one even when it will
+start implementing immediately. A substantial discussion can also end
+with a correction to durable knowledge and no implementation plan.
+
+| Purpose | What the plan helps a contributor do |
+| --- | --- |
+| Communication | Understand the intended change and why it matters. |
+| Coordination | See dependencies, parallel opportunities and how to integrate the work. |
+| Continuity | Resume or delegate work without reconstructing the discussion. |
+| Evaluation | Determine whether the result serves the intended purpose. |
+
+Develop the working explanation into the plan. Consolidate the reasoning,
+retain consequential qualifications and add what a contributor needs to
+carry out and verify the work. A plan can develop unevenly. An experiment
+may determine how later parts should be built. Keep the dependency visible
+without inventing a sequence of branches, steps or commits in advance.
+
+Use one mechanically recognized kind of plan with flexible subdivisions.
+Retire the distinction between standalone specifications and milestones.
+A milestone or slice can still be useful for explaining the work. Neither
+needs to predict how it will be divided across branches or reviews.
+Keep enough structure to discover a plan and navigate its contents.
+The existing checker continues to govern the two plans being prepared
+until the implementation changes it.
+
+Allow supplementary material in whatever form helps the work. For example,
+a raw survey can preserve costly observations while their implications
+are still being examined. Later contributors can recover the source
+material and judge what belongs in a maintained account. Preparing that
+account can itself be substantial work. Keeping the survey with the plan
+does not establish its claims or require immediate conversion. The design
+of a grounding register remains deferred.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
