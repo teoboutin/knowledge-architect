@@ -335,6 +335,10 @@ Work backwards from the conclusion a caller will draw. Identify the inputs
 and observations needed to justify it. If a necessary observation fails,
 make the missing coverage and its consequences visible to that caller.
 
+Distinguish execution success from validity. Check the grounds for a
+conclusion even when the process succeeded. If it failed, ask which
+observations still support a conclusion independently of the failure.
+
 Report findings and coverage separately. Judge completion against the
 stated scope and method. Even a completed review can miss a defect.
 
