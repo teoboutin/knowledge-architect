@@ -174,18 +174,7 @@ pub struct Start {
 }
 
 fn session() -> String {
-    for name in [
-        "KLARCH_WORKER_ATTEMPT",
-        "CODEX_THREAD_ID",
-        "CLAUDE_CODE_SESSION_ID",
-    ] {
-        if let Ok(value) = std::env::var(name) {
-            if !value.trim().is_empty() {
-                return format!("{name}={value}");
-            }
-        }
-    }
-    String::new()
+    super::journal::context().family.unwrap_or_default()
 }
 
 fn resolve(manifest: &Manifest, revision: &str) -> Result<String, String> {
@@ -289,6 +278,7 @@ impl Operation {
                     .into_iter()
                     .map(|scope| Assignment {
                         brief: Brief {
+                            journal_through: None,
                             inputs: Default::default(),
                             worksheet: None,
                             preparation: None,
@@ -400,6 +390,17 @@ impl Operation {
                 }
                 for bytes in files.values() {
                     db.put(bytes)?;
+                }
+                if purpose == Purpose::Review {
+                    let through = knowledge_architect_journal::Journal::existing(root)
+                        .and_then(|journal| journal.map_or(Ok(0), |j| j.position()));
+                    for job in &mut jobs {
+                        job.brief.journal_through =
+                            Some(through.as_ref().copied().unwrap_or_default());
+                        if through.is_err() {
+                            job.brief.scope.push_str("\nJournal unavailable at dispatch. The default view excludes all observations because the cutoff is unknown. Use --latest for unscoped evidence.");
+                        }
+                    }
                 }
                 let batch = Batch::start(&mut db, &session(), &summary, purpose, &jobs, parallel)?;
                 processes::wake(prefix, manifest, &db, batch.operation())

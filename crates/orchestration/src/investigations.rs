@@ -24,6 +24,9 @@ pub enum Purpose {
 /// comparison and instructions, even in the same native conversation.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Brief {
+    /// Last journal entry visible by default to this review, fixed at dispatch.
+    #[serde(default)]
+    pub journal_through: Option<i64>,
     /// Responsibility of this worker.
     pub role: String,
     /// Method or project brief from the selected revision.

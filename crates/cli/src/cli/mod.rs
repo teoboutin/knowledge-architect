@@ -30,6 +30,8 @@ use crate::{FindError, Manifest};
 mod operation;
 #[cfg(target_os = "linux")]
 pub use operation::Operation;
+mod journal;
+pub use journal::JournalCommand;
 mod dispatch;
 pub use dispatch::Embedding;
 mod generated_files;
@@ -87,6 +89,9 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
+    /// Consult local evidence or leave a tentative note.
+    #[command(subcommand)]
+    Journal(JournalCommand),
     /// Preview, launch and inspect independent searches and reviews.
     #[cfg(target_os = "linux")]
     #[command(subcommand)]
@@ -670,6 +675,11 @@ pub fn run(
         #[cfg(target_os = "linux")]
         Command::Operation(_) | Command::InternalCheck { .. } | Command::InternalWorker { .. } => {
             Err("use cli::Embedding::dispatch for operations".into())
+        }
+        Command::Journal(request) => {
+            let text = request.execute(manifest.root(), false)?;
+            output::write(format_args!("{text}\n"));
+            Ok(ExitCode::SUCCESS)
         }
         Command::Mcp => unreachable!("checked above"),
         Command::Record(a) => Request::Record(a).cli(manifest, checker, extensions),

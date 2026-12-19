@@ -1215,4 +1215,237 @@ fn check_independent_reports(project: &Path, operations: &Path) {
     )
     .unwrap();
     assert_eq!(journal.read(&reports[0]).unwrap(), REPORT.as_bytes());
+    use knowledge_architect_journal::{Scope, Selection};
+    let records = journal
+        .select(&Selection {
+            scope: Scope::Operation(journal.get(1).unwrap().unwrap().context.operation.unwrap()),
+            through: None,
+            kind: Some("report".into()),
+            call: None,
+            pattern: None,
+        })
+        .unwrap();
+    assert!(records.gaps.is_empty());
+    let records = records.records;
+    assert_eq!(records.len(), 2);
+    let first = &records[0];
+    assert!(journal.detail(first).unwrap().contains(REPORT));
+    assert!(journal
+        .related(first, None)
+        .unwrap()
+        .iter()
+        .any(|r| r.id == records[1].id));
+    assert!(journal
+        .related(first, Some(first.id))
+        .unwrap()
+        .iter()
+        .all(|r| r.id < first.id));
+}
+
+/// Identifiers the journal reads. The test runner may itself be a session.
+const SESSION_VARIABLES: [&str; 7] = [
+    "CODEX_THREAD_ID",
+    "CLAUDE_CODE_SESSION_ID",
+    "CODEX_TOOL_CALL_ID",
+    "KLARCH_WORKER_ATTEMPT",
+    "KLARCH_PARENT_FAMILY",
+    "KLARCH_OPERATION",
+    "KLARCH_JOURNAL_THROUGH",
+];
+const SESSION: (&str, &str) = ("CLAUDE_CODE_SESSION_ID", "s1");
+const FAMILY: &str = "CLAUDE_CODE_SESSION_ID=s1";
+
+/// A command seeing only the given session identifiers.
+fn isolated(bin: &Path, vars: &[(&str, &str)]) -> std::process::Command {
+    let mut command = std::process::Command::new(support::klarch());
+    for name in SESSION_VARIABLES {
+        command.env_remove(name);
+    }
+    command.env("PATH", bin).envs(vars.iter().copied());
+    command
+}
+
+fn journal(dir: &Path, bin: &Path, vars: &[(&str, &str)], args: &[&str]) -> Result<String, String> {
+    let out = isolated(bin, vars)
+        .arg("journal")
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    if out.status.success() {
+        Ok(stdout)
+    } else {
+        Err(stdout + &String::from_utf8(out.stderr).unwrap())
+    }
+}
+
+fn listed(text: &str) -> usize {
+    text.lines()
+        .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
+        .count()
+}
+
+fn content(reply: &serde_json::Value) -> String {
+    assert_ne!(reply["result"]["isError"], true, "{reply}");
+    reply["result"]["structuredContent"]["text"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{reply}"))
+        .split_once("]\n")
+        .unwrap()
+        .1
+        .rsplit_once("\nEND ")
+        .unwrap()
+        .0
+        .to_owned()
+}
+
+/// The default view is one reliable family, sessionless notes need
+/// --manual, and both interfaces share one journal and one rendering.
+/// Searches are literal unless --regex. Consulting the journal records
+/// nothing, so a repeated search cannot find its own arguments.
+#[test]
+fn journal_selects_one_population_across_interfaces() {
+    use serde_json::json;
+    use support::mcp::Client;
+    let (repo, bin) = fixture("journal", &["codex"]);
+    install(&bin, "codex");
+    let run = |vars: &[(&str, &str)], args: &[&str]| journal(&repo.dir, &bin, vars, args);
+    assert_eq!(
+        run(&[], &["list", "--manual"]).unwrap().trim(),
+        "No observations"
+    );
+    assert!(!repo.dir.join(".knowledge-architect/state").exists());
+
+    run(&[], &["note", "manual lead"]).unwrap();
+    let sourced = run(
+        &[SESSION],
+        &[
+            "note",
+            "found lead-x.q here",
+            "--source",
+            "docs/goals.md",
+            "--source",
+            "chat",
+        ],
+    )
+    .unwrap();
+    let sourced = sourced.trim().strip_prefix("Note ").unwrap();
+    let mut client = Client::spawn(&mut isolated(&bin, &[SESSION]), &repo.dir);
+    let bare = content(&client.call("journal_note", json!({"text":"found lead-xyq here"})));
+    let bare = bare.trim().strip_prefix("Note ").unwrap();
+
+    let family = run(&[SESSION], &["list"]).unwrap();
+    assert_eq!(listed(&family), 2, "{family}");
+    assert!(!family.contains("manual lead"), "{family}");
+    assert_eq!(
+        content(&client.call("journal_list", json!({}))).trim(),
+        family.trim()
+    );
+    assert_eq!(run(&[], &["list", "--family", FAMILY]).unwrap(), family);
+    let manual = run(&[SESSION], &["list", "--manual"]).unwrap();
+    assert_eq!(listed(&manual), 1, "{manual}");
+    assert!(manual.contains("manual lead"));
+    assert_eq!(
+        content(&client.call("journal_list", json!({"manual":true}))).trim(),
+        manual.trim()
+    );
+
+    // Without one reliable family, no default population is guessed.
+    assert!(run(&[], &["list"]).unwrap_err().contains("--manual"));
+    let both = [SESSION, ("CODEX_THREAD_ID", "t1")];
+    assert!(run(&both, &["list"]).is_err());
+    assert!(run(&[], &["list", "--manual", "--family", FAMILY]).is_err());
+
+    let literal = run(&[SESSION], &["search", "lead-x.q"]).unwrap();
+    assert_eq!(listed(&literal), 1, "{literal}");
+    let regex = run(&[SESSION], &["search", "lead-x.q", "--regex"]).unwrap();
+    assert_eq!(listed(&regex), 2, "{regex}");
+    let over_mcp = client.call("journal_search", json!({"text":"lead-x.q","regex":true}));
+    assert_eq!(content(&over_mcp).trim(), regex.trim());
+    assert!(run(&[SESSION], &["search", "lead(", "--regex"]).is_err());
+    let unmatched = run(&[SESSION], &["search", "lead("]).unwrap();
+    assert!(
+        unmatched.contains("No matching observations"),
+        "{unmatched}"
+    );
+
+    let shown = run(&[], &["show", sourced]).unwrap();
+    assert!(
+        shown.contains("docs/goals.md") && shown.contains("chat"),
+        "{shown}"
+    );
+    let shown = run(&[], &["show", bare]).unwrap();
+    assert!(shown.contains("\"sources\": []"), "{shown}");
+    let id: i64 = bare.parse().unwrap();
+    assert_eq!(
+        content(&client.call("journal_show", json!({"id":id}))).trim(),
+        shown.trim()
+    );
+    assert!(run(&[], &["show", "999"]).is_err());
+    assert!(run(&[], &["note", "  "]).is_err());
+
+    let reviewer = [
+        ("KLARCH_WORKER_ATTEMPT", "scope"),
+        ("KLARCH_PARENT_FAMILY", FAMILY),
+        ("KLARCH_JOURNAL_THROUGH", sourced),
+    ];
+    let frozen = run(&reviewer, &["list"]).unwrap();
+    assert!(frozen.contains("lead-x.q") && !frozen.contains("lead-xyq"));
+    assert!(run(&reviewer, &["show", bare])
+        .unwrap_err()
+        .contains("--latest"));
+    assert_eq!(run(&reviewer, &["list", "--latest"]).unwrap(), family);
+
+    // Every consultation above left the populations unchanged.
+    assert_eq!(run(&[SESSION], &["list"]).unwrap(), family);
+    assert_eq!(run(&[SESSION], &["list", "--manual"]).unwrap(), manual);
+    assert_eq!(run(&[SESSION], &["search", "lead-x.q"]).unwrap(), literal);
+    assert!(!bin.join("launches").exists());
+}
+
+/// Journal tools take the CLI fields without an action and reject
+/// anything else before writing. A long result continues through
+/// journal_page.
+#[test]
+fn journal_mcp_rejects_malformed_arguments_and_pages() {
+    use serde_json::json;
+    use support::mcp::Client;
+    let (repo, bin) = fixture("journal-mcp", &["codex"]);
+    install(&bin, "codex");
+    let mut client = Client::spawn(&mut isolated(&bin, &[]), &repo.dir);
+    for (tool, args) in [
+        ("journal_note", json!({})),
+        ("journal_note", json!({"text":5})),
+        ("journal_note", json!({"text":"tagged","action":"note"})),
+        ("journal_list", json!({"action":"note","text":"smuggled"})),
+        ("journal_show", json!({"id":"one"})),
+        ("journal_search", json!({"regex":true})),
+    ] {
+        let reply = client.call(tool, args.clone());
+        assert_eq!(reply["result"]["isError"], true, "{tool} {args} {reply}");
+    }
+    assert!(!repo.dir.join(".knowledge-architect/state").exists());
+
+    let long = format!("{}END-MARK", "lead ".repeat(6000));
+    let note = content(&client.call("journal_note", json!({"text":long,"source":["chat"]})));
+    let id: i64 = note.trim().strip_prefix("Note ").unwrap().parse().unwrap();
+    let mut page =
+        client.call("journal_show", json!({"id":id}))["result"]["structuredContent"].clone();
+    page["next"].as_str().expect("a long detail continues");
+    assert!(!page["text"].as_str().unwrap().contains("END-MARK"));
+    let mut read = String::new();
+    loop {
+        read.push_str(page["text"].as_str().unwrap());
+        let Some(cursor) = page["next"].as_str().map(str::to_owned) else {
+            break;
+        };
+        page = client.call("journal_page", json!({"cursor":cursor}))["result"]["structuredContent"]
+            .clone();
+        assert_eq!(page["cursor"], cursor.as_str(), "{page}");
+    }
+    assert!(read.contains("END-MARK") && read.contains("chat"));
+    let manual = journal(&repo.dir, &bin, &[], &["list", "--manual"]).unwrap();
+    assert_eq!(listed(&manual), 1, "{manual}");
+    assert!(!bin.join("launches").exists());
 }

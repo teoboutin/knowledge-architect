@@ -359,6 +359,7 @@ dependencies = [
  "knowledge-architect-transcript",
  "knowledge-architect-work",
  "knowledge-architect-worktree-pool",
+ "regex",
  "same-file",
  "serde",
  "serde_json",
@@ -476,6 +477,7 @@ name = "knowledge-architect-journal"
 version = "0.12.0"
 dependencies = [
  "knowledge-architect-local-state",
+ "regex",
  "rusqlite",
  "serde",
  "serde_json",

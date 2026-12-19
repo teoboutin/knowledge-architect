@@ -46,6 +46,9 @@ fn prepare(
         )?;
     }
     let mut scope = brief.scope;
+    if let Some(at) = brief.journal_through {
+        scope.push_str(&format!("\nLocal journal through observation {at} at dispatch. Use journal list or search for evidence if useful. Use --latest to include later observations."));
+    }
     if !brief.inputs.is_empty() {
         let folder = environment.scratch.join("inputs");
         std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
@@ -83,7 +86,17 @@ fn prepare(
         outputs,
         timeout,
     })?;
-    prepared.command.env("KLARCH_WORKER_ATTEMPT", runner.unit());
+    prepared
+        .command
+        .env("KLARCH_WORKER_ATTEMPT", runner.unit())
+        .env_remove("KLARCH_JOURNAL_THROUGH")
+        .env_remove("KLARCH_PARENT_FAMILY")
+        .env_remove("CODEX_TOOL_CALL_ID");
+    if let Some(at) = brief.journal_through {
+        prepared
+            .command
+            .env("KLARCH_JOURNAL_THROUGH", at.to_string());
+    }
     Ok(Invocation {
         prepared,
         checkout,
@@ -118,10 +131,18 @@ pub fn run_one(
         .into_iter()
         .find(|a| &a.id == id)
         .ok_or("missing attempt")?;
+    let family = db.session(op)?;
     let Reservation::Ready(mut runner) = supervision::reserve(db, op, id)? else {
         return Ok(());
     };
-    match prepare(db, &mut runner, &attempt, backend, timeout, prefix) {
+
+    match prepare(db, &mut runner, &attempt, backend, timeout, prefix).map(|mut invocation| {
+        invocation.prepared.command.env("KLARCH_OPERATION", &op.0);
+        if let Some(id) = family {
+            invocation.prepared.command.env("KLARCH_PARENT_FAMILY", id);
+        }
+        invocation
+    }) {
         Ok(invocation) => runner.execute_after(
             db,
             invocation.prepared,
