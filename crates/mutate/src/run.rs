@@ -81,13 +81,23 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         complain!(
             "cannot claim the mutation record at {}: {e}\n\
              A run already holds it, or a previous one did not unwind. \
-             `cargo x mutate restore` puts that run's file back; \
-             `cargo x mutate restore --discard` drops the record without writing anything.",
+             `mutate restore` puts that run's file back; \
+             `mutate restore --discard` drops the record without writing anything.",
             record.dir.display()
         );
         return ExitCode::from(2);
     }
 
+    // A project binary may work below the Git root. Both entry points
+    // share one record, but a relative target can name different files.
+    if let Err(e) = root
+        .canonicalize()
+        .and_then(|path| fs::write(record.dir.join("root"), path.as_os_str().as_encoded_bytes()))
+    {
+        complain!("cannot identify the mutation root: {e}");
+        let _ = record.clear();
+        return ExitCode::from(2);
+    }
     let pre_image = match fs::read_to_string(&target) {
         Ok(s) => s,
         Err(e) => {
@@ -219,7 +229,7 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         }
         complain!(
             "{file} no longer holds its content; its pre-image is at {}/pre-image, and \
-             `cargo x mutate restore` writes it back",
+             `mutate restore` writes it back",
             record.dir.display()
         );
         return ExitCode::FAILURE;
@@ -421,7 +431,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                      If that refuses because your edit is inside the patch's context:\n  \
                      git apply -R -C1 {shown}\n\
                      Then, once you have checked the mutation is gone:\n  \
-                     cargo x mutate restore --discard"
+                     mutate restore --discard"
                 );
             }
             false
@@ -472,10 +482,21 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
     if !record.exists() {
         complain!(
             "the record at {} is incomplete, so the run that claimed it never reached the target. \
-             Nothing needs restoring; `cargo x mutate restore --discard` drops the claim.",
+             Nothing needs restoring; `mutate restore --discard` drops the claim.",
             record.dir.display()
         );
         return ExitCode::FAILURE;
+    }
+    match fs::read(record.dir.join("root")) {
+        Ok(saved)
+            if root
+                .canonicalize()
+                .is_ok_and(|p| p.as_os_str().as_encoded_bytes() == saved) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (), // earlier record format
+        _ => {
+            complain!("the mutation root cannot be matched to {}. Use the same entry point and project directory as the original run.",root.display());
+            return ExitCode::from(2);
+        }
     }
     let recorded = match record.read() {
         Ok(r) => r,

@@ -354,6 +354,7 @@ dependencies = [
  "knowledge-architect-local-state",
  "knowledge-architect-methodology",
  "knowledge-architect-model",
+ "knowledge-architect-mutate",
  "knowledge-architect-orchestration",
  "knowledge-architect-query",
  "knowledge-architect-transcript",

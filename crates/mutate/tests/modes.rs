@@ -1607,7 +1607,8 @@ fn a_patch_run_records_its_patch_for_the_reverse() {
             "mutant",
             "mutation.patch",
             "owner-pid",
-            "pre-image"
+            "pre-image",
+            "root"
         ],
         "{out}"
     );

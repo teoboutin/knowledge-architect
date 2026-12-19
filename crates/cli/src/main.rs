@@ -111,6 +111,13 @@ fn main() -> ExitCode {
         ),
         (
             library(
+                knowledge_architect_mutate::CRATE_DIR,
+                knowledge_architect_mutate::PACKAGE,
+            ),
+            knowledge_architect_mutate::CRATE_DIR.into(),
+        ),
+        (
+            library(
                 knowledge_architect_work::CRATE_DIR,
                 knowledge_architect_work::PACKAGE,
             ),

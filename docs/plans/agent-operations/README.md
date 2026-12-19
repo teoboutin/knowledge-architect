@@ -33,6 +33,16 @@ quotation exemption covers current and range checks. The handbook
 and the actual review methods still need to point reviewers to this
 material as those methods replace the old Work commands.
 
+Phase 4 has the edition assembler, working and staged publication, historical
+reading, adoption preview and role selection from the assigned commit. A
+controlled reviewer received two different committed editions on successive
+turns despite a third edition in the working tree. Standalone mutation and
+recovery work from a subdirectory without a project manifest. During the
+transition use `setup --handbook` only in fixtures. Until phase 5 supplies the
+methods and roles, setup refuses additions targeting those missing pages.
+Switch this repository and initialization together with the complete bundle.
+Remove static guidance commands when their callers move in phase 6.
+
 The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the
 shared sequence in the latter for entry conditions and checkpoints. Integrate
