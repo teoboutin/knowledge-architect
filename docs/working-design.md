@@ -1592,7 +1592,7 @@ can still distinguish the conditions, reasons and consequences. Restore headings
 lists, tables and worked examples where compression obscured a method. A longer
 reference can reduce routine delivery cost while improving difficult cases.
 
-#### Moving discovery into the root file (proposal)
+#### Moving discovery into the root file (Q339–341)
 
 The current installer and checker already agree on an exact managed prefix
 and preserve project prose after it. This repository leaves that space
@@ -1607,12 +1607,52 @@ local entry points and conditions that a session must recognize before
 selecting a method. Keep details specific to an activity or worker role
 available when that method or assignment is assembled.
 
+Aim for the introduction a new human contributor would also need.
+Explain briefly why the methodology exists. A new session cannot reliably
+reconstruct the project's knowledge, so contributors investigate before
+acting, discuss consequential choices with the owner, preserve important
+knowledge as it emerges, verify changes and seek independent scrutiny.
+Show how to find help for each activity. Let projects introduce themselves
+in their own words separately from this shared rationale.
+
+Place information where the reader will first need it to choose an action.
+
+| When the reader needs it | Where it belongs |
+| --- | --- |
+| On arrival, to recognize the work and discover capabilities | Root introduction |
+| To decide how to conduct a substantive activity | Activity method |
+| To investigate a technical difficulty in depth | Optional reference |
+| To invoke a tool or interpret its response | Help, tool description or diagnostic |
+| To understand a particular worker's remit | Assignment |
+| To work with local machine conditions | Local document, discoverable from the introduction |
+
+For example, contributors must recognize that publishing a new package
+requires separate authorization before they decide to consult release
+instructions. Details of the release procedure can wait until then.
+
 Exercise the transition with an existing prefix and project prose, an
 edited block and duplicate markers. The current setup path recognizes
 only the exact current prefix. Preview replacement of a known old prefix
 without rewriting project text. Surface uncertain ownership for inspection.
 Check that moving this project's session addition keeps the guide,
 release conditions and publication boundary discoverable on a fresh start.
+
+#### Consulting methods during interleaved work (Q342)
+
+Consult the method when undertaking a substantive activity. Exercise
+judgement over the techniques it offers. Ordinary steps within the
+activity can draw on the guidance already in context.
+
+| Situation | How to proceed |
+| --- | --- |
+| Implementation reveals a decision worth preserving | Consult recording guidance if needed for the first time, then use both methods as work proceeds. |
+| Several more decisions emerge while implementing | Reuse the guidance already understood. Changing files or activities does not itself call for another read. |
+| Implementation reopens design after a long interruption | Revisit design guidance if its relevant considerations are no longer clear. |
+| The project changed its instructions during the work | Check the changed guidance before relying on the earlier version. |
+
+The useful question is whether the reader still has the relevant guidance
+in context and can apply it. Avoid timers, consultation receipts and a
+mechanical record of the agent's current activity.
 
 ## Remaining design work
 
