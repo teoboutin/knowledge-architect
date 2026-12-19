@@ -1152,7 +1152,8 @@ open a smaller group. A join is local to the group that needs it. A question
 in one branch must leave unrelated branches able to proceed, including
 those still queued for capacity. Surface the question immediately.
 
-For example, consider this possible organization of a record search.
+For example, consider a systematic examination that specifically calls
+for a checked file of classifications from each investigator.
 
 ```text
 Search
@@ -1967,7 +1968,7 @@ the scope requested, the material assigned and what was reported.
 | --- | --- | --- |
 | Purpose | Discover relevant knowledge | Examine a specified body of knowledge |
 | Selection | Follow promising leads and contrary evidence | Establish the corpus explicitly |
-| Divide work by | Question or perspective | Partition of the corpus |
+| Possible division | Questions, perspectives or promising areas of a corpus | Groups of entries or questions to check across the corpus |
 | Return | Findings and remaining uncertainty | Findings and an account of coverage |
 | Risk to manage | Missing a consequential connection | Spending attention on irrelevant material |
 
@@ -1999,6 +2000,47 @@ citation can lead to relevant knowledge in either direction. A fixed hop
 count cannot establish where relevance ends. Separate corpus membership
 from helpful reading context. Revisit retrieval algorithms with the later
 work on semantic relationships.
+
+#### Delegating an investigation (Q385–389)
+
+Offer one or several investigator briefs for ordinary exploration. The
+main session can ask about a suspected regression, a project decision
+or external tooling. Supply the question and useful initial leads.
+Return the individual reports to the main session for synthesis. Avoid
+requiring another paid worker to aggregate them.
+
+Keep listing, showing, textual search, citation navigation, selection and
+partitioning available independently of worker launches. A partition
+gives an investigator a focus. The question determines the coverage
+needed. Keep three decisions separate.
+
+| Decision | Example |
+| --- | --- |
+| Where to concentrate attention | Divide a large design register by component and then by subject. |
+| What must be established | Find likely instances of an obsolete assumption, or assess every entry for a migration. |
+| Where to seek evidence | Follow relevant leads into code, other components, history and related records. |
+
+An investigator looking for likely instances can sample a partition,
+skip unpromising entries and follow a citation into a neighbouring
+partition. An investigator asked to assess every entry must address
+that scope or report gaps and can still follow the same citation.
+Overlapping investigations can be useful. Neither assigning a partition
+nor collecting its report establishes exhaustive reading.
+
+Prepare a proposed distribution mechanically before paid dispatch.
+Expose scope, assignment sizes and worker count for inspection. Allow
+callers to bound the number of workers without a mandatory confirmation
+round. The total requested and the number running concurrently answer
+different questions. Keep related material together where practical.
+Supply enough identifying information for workers to retrieve context
+as needed. Preserve broad access to foundations. Avoid automatically
+copying every neighbour into every assignment.
+
+Retire the custom register rule `search-whole-for` with the old selection
+policy. Move the reason to examine a particular register and the conditions
+that call for it into project guidance. Account for existing declarations
+during migration so the project can preserve the intent. Add named
+collections only if actual use warrants them.
 
 ## Remaining design work
 
