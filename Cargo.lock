@@ -456,6 +456,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "knowledge-architect-local-state"
+version = "0.12.0"
+dependencies = [
+ "knowledge-architect-git",
+ "serde",
+ "sha2",
+ "tempfile",
+ "winapi-util",
+]
+
+[[package]]
 name = "knowledge-architect-methodology"
 version = "0.12.0"
 dependencies = [

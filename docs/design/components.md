@@ -318,6 +318,14 @@ user-level file reopens where the location lives, then a decision of the root.
 - `design@knowledge-architect@one-program-for-the-tools`
 - `design@transcript@home-paths-from-tilde`
 
+### Share storage across operations and evidence readers `##local-state-component`
+
+The `local-state` component supplies project location and immutable bytes.
+Execution and journal readers need the same content addresses without
+requiring each other's database or depending on the lifetime of a checkout.
+Keep the location checks separate from Work during the transition so the
+old cleanup and recovery paths continue to recognize only their own files.
+
 ### Work owns the local record across operations `##work-component`
 
 The `work` Component and its crate `knowledge-architect-work` preserve a purpose

@@ -57,7 +57,7 @@ re-exports the items of `check`'s module `run` at its crate root. Of `Finding` a
 every variant but `Custom` is internal, per `design@knowledge-architect@an-extension-builds-only-custom`.
 
 Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
-`worktree-pool`, `work`, `agents`, `methodology` as a library, `orchestration`, `claude`, `codex`, `create`, `history`, and `xtask`, the maintenance
+`worktree-pool`, `local-state`, `work`, `agents`, `methodology` as a library, `orchestration`, `claude`, `codex`, `create`, `history`, and `xtask`, the maintenance
 tool, never published, per `design@knowledge-architect@xtask-crate`. No goal requires a consumer
 to depend on any of them directly: the projects that build their own tools using the knowledge
 model, under `goal@project-specific-capabilities`, reach it through the items of `model` that
@@ -127,7 +127,7 @@ verdict line is one such exception.
 Each crate root, with the role modules beside it where
 `design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
 its consumers meet, and every other module is private: in `check`, `cli`, `query`, `transcript`,
-`create`, `worktree-pool`, `work`, `agents`, `methodology`, `orchestration`, `claude`, `codex`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
+`create`, `worktree-pool`, `local-state`, `work`, `agents`, `methodology`, `orchestration`, `claude`, `codex`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
 against, its crate root re-exporting the items of `check`'s module `run`. `model` has a facade of its own, per
 `design@model@model-facade`.
 
