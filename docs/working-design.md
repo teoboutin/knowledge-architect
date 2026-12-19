@@ -59,14 +59,50 @@ each activity in depth. Keep the existing safety, publication and integration
 constraints. The later delivery and execution work makes this usable across
 adopting projects and removes obsolete mechanics.
 
-Consider a separate merge for 0a only if the change stands on its own and
-independent examination can establish its quality without recreating the
-procedures it removes. Have a reader start from the actual entry instructions,
-trace a bounded change and a consequential design through their methods,
-and identify anything that still forces declarations or loses a necessary
-check. Verify the affected tools and project gates. If reliable review still
-depends on the later machinery, keep 0a on the joint branch. Decide after
-seeing the actual change. The two plans still land first.
+In 0a make the existing orchestrated operations optional, including ground
+and review (Q267–269). Preserve their internal contracts when selected.
+End the general duty to maintain Work, including manual obligations and
+dispositions. Keep independent scrutiny proportionate to the consequences.
+One independent reader checking the substance of an issue may cover an
+issue-only branch. Keep project requirements and tell readers which checks
+they can perform directly.
+
+The owner expects to defer other development during the transition (Q270).
+A separate merge is possible. Its benefit depends on who needs the change
+on main. The two plans still land first.
+
+#### Proposed trial and integration boundary
+
+Try 0a on the joint branch. Have a reader start from the actual entry
+instructions, trace a bounded change and a consequential design through
+their methods, and identify anything that still forces declarations or
+loses a necessary check. Verify the affected tools and project gates.
+Use the foundations migration as real work. A separate session can start
+from a checkpoint in its own checkout with the matching binary and guidance.
+An exploratory probe can establish what a harness delivers or which action
+an agent takes. Judge the quality of the method on real work.
+
+Consider another session where it can answer a question the implementing
+session's familiarity obscures. Examples include whether a newcomer can
+discover an appropriate capability and whether a reviewer can independently
+pursue a finding. Reconsider a separate merge if another line of work
+needs the lighter method on main and the change stands on its own.
+
+The earlier Claude trial on claude-trailing-events separates three concerns.
+
+- Commit fe6b4a591 reports a worker reply discarded after a same-session
+  system notice under Remote Control. The shared Claude adapter affects
+  ground, review and audit. Recheck the fix and its regression test before
+  relying on this path or replacing the decoder.
+- Commit c981e5222 removes an implementation detail from CLI help.
+- Commit cdb16215f records fourteen issues, including a stalled review.
+  Preserve these observations for the affected phases. Recheck their
+  applicability as the tools change. The reported review was incomplete.
+
+At main 266025191 a trial Git merge of the first two commits was clean.
+Including the third conflicted in the methodology, orchestration and query
+issue indexes. This only tests mergeability. Decide integration separately
+from the timing of the 0a checkpoint.
 
 #### What currently forces a procedure (Q266 investigation)
 
