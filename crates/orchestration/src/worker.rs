@@ -448,6 +448,7 @@ impl Execution<'_> {
         let ticket = dispatch.attempt;
         let key = serde_json::to_string(&ticket).map_err(|e| e.to_string())?;
         let request = WorkerRequest {
+            outputs: vec![],
             conversation: knowledge_architect_agents::Conversation::Start,
             target: target.clone(),
             attempt: key.clone(),
