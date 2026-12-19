@@ -20,9 +20,8 @@ of the draft with discussion from Q93 through Q597
 recovered qualifications and examples. Earlier foundations material remains
 in the existing milestone and the proposed registers.
 
-1. Execution, journal and handbook responsibilities are settled. Reconcile
-   adoption and documentation model interfaces, then test boundaries and
-   migration.
+1. Execution, journal, handbook and structural model boundaries are settled.
+   Reconcile fixture composition, register migration and history checks.
 2. Revise project foundations and write the enabling milestone for agent
    operations and delivery. Give them one implementation sequence. Retain
    enough deliberation to explain alternatives, uncertainties and failure
@@ -2125,14 +2124,14 @@ input and verify publication from a clean
 checkout of the resulting commit. Exercise an unstaged edit to a bundled
 method separately from an unstaged edit to an adopter's project addition.
 
-#### Recognizing adoption without reading a notice (proposal, Q607)
+#### Recognizing adoption without reading a notice (Q607)
 
 The root AGENTS.md sits outside the owned handbook directory. Today the
 history reader distinguishes shared instructions from earlier layouts by
 the first line of AGENTS.md. A project can already have its own file at
 that path. Keep the old test for the old layout alone.
 
-Propose an explicit handbook layout declaration in the project manifest.
+Use an explicit handbook layout declaration in the project manifest.
 It identifies the format and grants the generator the root destination
 alongside the dedicated directory. During adoption preview any transfer
 of existing prose and conflicts in that directory before taking ownership.
@@ -2140,9 +2139,11 @@ Thereafter missing sources or outputs are diagnosable even if both the
 introduction source and the generated file disappear. Inferring adoption
 from those files alone would lose that distinction. Explain ownership in
 setup, authoring guidance and repair diagnostics. Keep the generated
-introduction and worker texts free of file management notices.
+introduction and worker texts free of file management notices by default.
+The owner is open to a short hint if it proves useful. Ownership never
+depends on such a hint.
 
-#### Reading project knowledge during change (proposal, Q608–610)
+#### Reading project knowledge during change (Q608–610)
 
 **Represent observations before depending on them**
 
@@ -2171,7 +2172,10 @@ can call it without the foundation check. Preserve useful exploration
 during edits. For affected queries expose ambiguity with its sites when
 it matters and avoid making a global check a condition of looking around.
 
-Try returning a view from the successful structural check. Keep its
+The owner expects inconsistencies to be infrequent and generally easy to
+fix. Limit improvements to affected queries where ambiguity matters.
+
+Return a view from the successful structural check. Keep its
 indexes with the model and manifest they describe. Accept that view in
 operations that need the guarantee, starting with one real caller. Avoid
 a second parsed project, an unrestricted constructor for the guarantee
@@ -2193,6 +2197,73 @@ fixture declarations independently of the production indexes. Allow raw
 source for malformed examples. Compare selected in-memory cases with real
 Git trees, including staged variants. Keep the broader validator and public
 construction interface deferred as in the earlier oracle investigation.
+
+**Composing small fixtures (proposal, Q611–612)**
+
+The owner suggested combining cases to test interactions. A checked-in
+example already makes a single project easy to inspect. Composition earns
+its keep where the same change can be applied alone and alongside several
+others, especially when sharing a document or changing what a name resolves
+to. Keep representative projects on disk for realistic layouts and Git
+behaviour.
+
+In a temporary Rust probe, adapt the test helper's imports to the built
+model library and supply ordinary functions taking a mutable Project.
+Each adds its declarations to one project with parser and compiler
+components. Observe through the existing Markdown reader after all
+contributions. Nine combinations gave the expected counts of definition
+sites, duplicate findings and resolved edges where definitions were unique.
+
+| Contributions | Observation |
+| --- | --- |
+| Parser syntax rules and a parser decision citing them | Two sites and one resolved edge. |
+| A separate formatting decision in the same design document | One site alone. Combined in either order, three sites and the original edge. |
+| A competing definition of the parser decision | One site alone. Combined with syntax, three sites and two duplicate findings. |
+| A compiler decision citing the parser rules | No resolved edge alone. Combined with syntax in either order, two edges, even though the decisions use the same local id in different components. |
+
+The probe used one manifest and checked the entity inventory and edges.
+It did not check complete projects, merge manifests or test filesystem
+conflicts. Preserve the useful comparisons as tests when changing those
+readers. Assert the actual targets independently as well as counts.
+
+Start by composing contributions before rendering. Give them a common
+layout, pass in names when useful and allow one contribution to cite a
+definition another supplies. Preserve conflicting declarations for the
+reader to diagnose. For a test of duplicate definitions, inspect both
+sites before asking for a unique entry. Two complete files claiming one
+path need an explicit choice of contents. Avoid inventing merge rules
+for finished Markdown, manifests, line numbers or derived indexes.
+
+**Retiring a register without losing its callers (proposal, Q613–614)**
+
+The current citation recognizer returns no candidate for many unknown
+kinds. In a temporary index, a missing rejected alternative in the
+assumptions home produced one finding. Replacing just the kind with an
+unknown name reduced recognized references by one and the staged check
+passed. This simulates the recognition risk. It did not run a modified
+checker with a register removed.
+
+Inventory callers while the old definitions are readable. In the new
+layout recognize the old rejected and tripwire reference spellings
+explicitly and report them with advice to reconsider the purpose of the
+reference. Keep them out of active discovery and new project scaffolding.
+Use the existing treatment of retired harness references as a precedent.
+Keep ordinary unrelated text and historical evidence distinguishable.
+
+Coordinate retirement with the tip checker's examination of earlier
+commits. A single branch will contain both registers for much of the
+migration. The earlier recommendation to reorder the goal heading change
+addresses only that change. Moving semantic migration of hundreds of
+alternatives to the first commit conflicts with review by subject.
+
+Investigate selecting the built-in register layout from a declaration
+in each tree, independent of handbook adoption. Keep the old definitions
+available for historical reads of the pre-retirement layout. Have the
+migration switch the declaration with the last affected homes and callers.
+Use the new layout for fresh projects. Try the smallest transition on
+actual commits before generalizing. Preserving a register definition
+alone cannot preserve every earlier validation rule. Compare the cost with
+a bounded history exception if several intermediate layouts are needed.
 
 ### Investigation (Q376–379)
 
