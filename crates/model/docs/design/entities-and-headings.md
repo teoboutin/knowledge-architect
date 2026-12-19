@@ -36,8 +36,10 @@ printed or rewritten.
 
 ### Each heading register declares the one heading level its entries sit at, and every heading at that level in its home carries a slug `##an-entry-is-a-heading-at-the-register-level`
 
-**The level is part of the register.** `design`, `rejected`, `principle` and `assumption` sit at level
-three, `goal` and `tripwire` at level two, compiled in; a declared heading register states its level with the `level` key of its
+**The level is part of the register.** `design`, `rejected`, `goal`, `principle` and `assumption` sit at
+level three. This leaves level two available for grouping related goals so an owner
+can read the whole set in one document. `tripwire` uses level two.
+A declared heading register states its level with the `level` key of its
 `[registers.<name>]` table, from 2 to 6, and a file register takes none. Level one is the
 document's title. With a declared level, "every heading at level N is an entry, and only those"
 is a checked invariant, so the tool can tell a heading that is no entry from an entry whose slug
@@ -51,9 +53,7 @@ level-three decisions under level-two subjects.
 any heading register the project declares, each in either shape of
 `design@check@heading-register-two-shapes`: the single file, or a subdocument of the directory.
 The directory's `README.md` is the head: it defines nothing and owes no slug, for every register
-and not only design. A plan's items are the one register family read otherwise: their home is the
-`README.md` and the `deliberation.md` of each plan document of the plan's directory, and the section
-a heading sits under gives its kind. Which anchor owns a definition is where its document sits, per
+and not only design. A plan item may be defined by an explicit slug on any heading in an authored plan document. Which anchor owns a definition is where its document sits, per
 `design@model@an-entity-belongs-to-its-anchor`.
 
 **The historical section homes of the harness keep the same rule at level two**, a skill's, an agent's, the
@@ -193,16 +193,11 @@ The design this decision did not keep: `rejected@model@hash-reference-separator`
 
 ### A reference that resolves to nothing is reported, with the repair its failing segment needs `##an-unresolved-reference-is-reported`
 
-**A reference resolves to nothing in six ways, and each is reported as the repair it needs.**
-The kind position holds an anchor, the old form, and the repair names the kinds; the anchor is
-not declared, and the repair lists the anchors; the anchor is declared and carries no register of
-that kind, and the repair lists the anchors that do; an item of a plan is cited from outside that
-plan, and the repair names the whole document, per `design@model@plan-item-scope`, the milestone
-for an item a harvested slice defines; a harvested slice is cited from outside its milestone's
-directory, and the repair names the milestone whole, per
-`design@model@a-harvested-slice-is-cited-from-inside-its-milestone`;
-the anchor carries the register and does not define that id, and the reference is dangling. One
-finding for all six would send a reader to check the wrong segment of the pointer most of the time.
+Identify the part of the citation that needs repair. An unknown anchor needs
+the list of anchors. An anchor lacking a register needs the carriers of that
+register. A plan item named outside the plans needs the whole plan's form.
+Only once the anchor and kind fit is a missing id the reader's problem.
+
 In a file a glob of `[walk.citation-free]` matches, at either level, a span the level refuses is
 not resolved, so it meets none of these ways: it is that level's finding, whose repair is a rewrite
 in words, per `design@check@citation-free-paths`; at the level `all` the level refuses every span

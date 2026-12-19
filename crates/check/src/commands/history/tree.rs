@@ -145,6 +145,7 @@ struct FromTree {
 fn read_tree(
     root: &Path,
     source: Source,
+    depth: Depth,
     generated_extra: &[PathBuf],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<FromTree, Unloadable> {
@@ -206,7 +207,9 @@ fn read_tree(
         || declaration
             .get(&entry)
             .is_some_and(|doc| doc.lines().next() == Some("<!-- knowledge-architect:begin -->"));
-    let mut manifest = if shared {
+    let mut manifest = if depth == Depth::UpgradeParent {
+        Manifest::parse_upgrade_parent(root, text, shared)
+    } else if shared {
         Manifest::parse(root, text)
     } else {
         Manifest::parse_legacy(root, text)
@@ -242,13 +245,8 @@ fn read_tree(
             .filter(|rel| manifest.owned(rel) && rel.extension().is_some_and(|e| e == "md"))
             .cloned(),
     );
-    // So do the frozen files, as `Model::build` reads them whatever the walk rows say.
-    wanted.extend(
-        files
-            .iter()
-            .filter(|rel| crate::model::listing::frozen_document(&manifest, rel))
-            .cloned(),
-    );
+    // A plan's material is read with every other unskipped file, though it defines nothing: the
+    // survey answers a link into it out of these blobs, as `check` answers one off the disk.
     wanted.sort();
     wanted.dedup();
     let mut blobs = std::collections::BTreeMap::new();
@@ -286,6 +284,8 @@ fn read_tree(
 pub(super) enum Depth {
     /// The entity table and the path facts. Nothing is judged.
     References,
+    /// Reference lookup only, at the boundary with a pre-migration parent.
+    UpgradeParent,
     /// Everything: every check of `check`, and each extension prepared for the snapshot with the
     /// caller's purpose.
     Judged,
@@ -313,7 +313,8 @@ pub(super) fn commit_tree(
     depth: Depth,
     purpose: Purpose,
 ) -> Result<Assembly, Unloadable> {
-    let read = read_tree(root, source, &[], extensions)?;
+    let read = read_tree(root, source, depth, &[], extensions)?;
+    let judging = matches!(depth, Depth::Judged | Depth::Gated);
     let manifest = read.manifest;
     if !manifest.complaints().is_empty() {
         // Phase 1 failed, so no blob was read and nothing is assembled: the tree is judged no
@@ -325,12 +326,12 @@ pub(super) fn commit_tree(
         let survey = crate::model::listing::from_listing(&manifest, &model, &[], &[], |_| {
             crate::model::listing::Outside::Missing
         });
-        let trouble = if depth != Depth::References {
+        let trouble = if judging {
             manifest.complaints().to_vec()
         } else {
             Vec::new()
         };
-        let report = (depth != Depth::References).then(|| {
+        let report = judging.then(|| {
             check::Report::stopped(
                 check::Stop {
                     phase: check::Phase::Resolution,
@@ -397,16 +398,16 @@ pub(super) fn commit_tree(
         .filter(|f| manifest.owned(f))
         .cloned()
         .collect();
-    // A frozen file leaves the walk by construction too, and defines what it defines as an
-    // installed copy does, from the commit's own blobs.
-    let frozen: Vec<PathBuf> = files
-        .iter()
-        .filter(|f| crate::model::listing::frozen_file(&manifest, f))
-        .cloned()
-        .collect();
+    // A plan's material leaves the walk by construction too, as `Model::build` leaves it, and
+    // defines nothing; its blobs stay for the survey, so a link into it resolves.
     let mut excluded = generated.clone();
     excluded.extend(installed.iter().cloned());
-    excluded.extend(frozen.iter().cloned());
+    excluded.extend(
+        files
+            .iter()
+            .filter(|f| crate::model::listing::plan_material(&manifest, f))
+            .cloned(),
+    );
     let walked =
         crate::model::listing::live_files(Path::new(""), manifest.walk(), &files, &excluded);
     let mut blobs = read.blobs;
@@ -461,13 +462,6 @@ pub(super) fn commit_tree(
             .filter_map(|rel| blobs.get(rel).map(|text| (rel.clone(), text.clone())))
             .collect(),
     );
-    model.set_frozen(
-        frozen
-            .iter()
-            .filter(|rel| crate::model::listing::frozen_document(&manifest, rel))
-            .filter_map(|rel| blobs.get(rel).map(|text| (rel.clone(), text.clone())))
-            .collect(),
-    );
     // The two causes need two repairs, per `principle@finding-names-the-repair`: bytes that
     // are not UTF-8 are a file to re-encode or to keep out of the walk, and an absent object is
     // the repository's to restore.
@@ -478,8 +472,6 @@ pub(super) fn commit_tree(
             model.push_unreadable(rel, Trouble::NoBlob);
         }
     }
-
-    let judging = depth != Depth::References;
 
     let mut committed = HashMap::new();
     let mut generated_unreadable = HashSet::new();
@@ -1059,7 +1051,7 @@ mod tests {
         };
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
         run(&["add", "-N", MANIFEST_NAME]);
-        let refused = read_tree(repo, Source::Index, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
             .err()
             .expect("no manifest is staged");
         assert_eq!(refused, Unloadable::ManifestAbsent);
@@ -1108,7 +1100,7 @@ mod tests {
         run(&["commit", "-qm", "base"]);
         let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
 
-        let staged = read_tree(repo, Source::Index, &[], &mut [])
+        let staged = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(
@@ -1125,7 +1117,7 @@ mod tests {
             staged.repair(check::Judged::Index),
             "replace the link with the manifest file itself, and stage it"
         );
-        let committed = read_tree(repo, Source::Commit(&head), &[], &mut [])
+        let committed = read_tree(repo, Source::Commit(&head), Depth::Judged, &[], &mut [])
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(committed, staged);
@@ -1141,7 +1133,7 @@ mod tests {
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
         let gitlink = format!("160000,{head},{MANIFEST_NAME}");
         run(&["update-index", "--add", "--cacheinfo", &gitlink]);
-        let submodule = read_tree(repo, Source::Index, &[], &mut [])
+        let submodule = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
             .err()
             .expect("a gitlink manifest is refused");
         assert_eq!(
@@ -1168,7 +1160,7 @@ mod tests {
             .args(["add", MANIFEST_NAME])
             .output()
             .expect("git");
-        let refused = read_tree(repo, Source::Index, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
             .err()
             .expect("the manifest is refused");
         assert!(
@@ -1219,8 +1211,6 @@ mod tests {
             ("docs/rejected.md", "# tiny: rejected designs\n\nNone.\n"),
             ("docs/open-issues/README.md", "# Open issues\n\nNone.\n"),
             ("docs/plans/README.md", "# Plans\n\nNone.\n"),
-            ("docs/plans/specs/README.md", "# Specs\n\nNone.\n"),
-            ("docs/plans/milestones/README.md", "# Milestones\n\nNone.\n"),
         ] {
             let path = repo.join(rel);
             std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
@@ -1404,6 +1394,62 @@ mod tests {
         assert_eq!(on, vec!["the generated file cannot be read as UTF-8 text"]);
     }
 
+    /// The claim: a commit's tree leaves a plan's material out of its walk entirely, a markdown
+    /// file with a citation of nothing and bytes that are not UTF-8 alike, so no finding is told
+    /// on either, while the survey still holds both, so a link into material resolves.
+    #[test]
+    fn a_commit_s_tree_walks_no_plan_material_and_still_holds_it() {
+        let (scratch, _, _) = committed_project("plan-material");
+        let repo = scratch.path();
+        let plan = repo.join("docs/plans/a-plan");
+        std::fs::create_dir_all(plan.join("material")).expect("a directory");
+        std::fs::write(
+            plan.join("README.md"),
+            "# A plan\n\nIts [notes](material/notes.md) and [figure](material/figure.bin).\n",
+        )
+        .expect("a file");
+        std::fs::write(
+            plan.join("material/notes.md"),
+            "# Notes\n\nOnce cited `design@nowhere@gone`.\n",
+        )
+        .expect("a file");
+        std::fs::write(plan.join("material/figure.bin"), b"caf\xe9\0\n").expect("a file");
+        for args in [&["add", "-A"][..], &["commit", "-qm", "plan"]] {
+            crate::git::git(repo).args(args).output().expect("git");
+        }
+        let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
+        let tree = commit_tree(
+            repo,
+            Source::Commit(&head),
+            &[],
+            &mut [],
+            Depth::Judged,
+            Purpose::Commit,
+        )
+        .expect("the commit's tree loads");
+        let material = Path::new("docs/plans/a-plan/material");
+        assert!(
+            tree.model
+                .documents()
+                .iter()
+                .all(|d| !d.rel.starts_with(material)),
+            "material walked"
+        );
+        let on: Vec<String> = tree
+            .trouble
+            .iter()
+            .filter(|f| f.path().is_some_and(|p| p.starts_with(material)))
+            .map(|f| f.texts(&crate::model::RenderContext::default()).0)
+            .collect();
+        assert_eq!(on, Vec::<String>::new());
+        for rel in ["notes.md", "figure.bin"] {
+            assert!(
+                tree.survey.present.contains(&material.join(rel)),
+                "{rel} absent"
+            );
+        }
+    }
+
     /// The claim: `index --staged` refuses a generated file whose directory the staged tree does
     /// not hold, naming both repairs: staging a file under that directory, or configuring the
     /// extension to write elsewhere. The refusal itself is tested by
@@ -1469,7 +1515,7 @@ mod tests {
             run(&["commit", "-qm", text.trim()]);
         }
         run(&["merge", "-q", "side"]);
-        let refused = read_tree(repo, Source::Index, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
             .err()
             .expect("an unmerged index is refused");
         assert_eq!(

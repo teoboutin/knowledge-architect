@@ -75,7 +75,7 @@ pub(crate) fn span_finding(
 ) -> Option<Finding> {
     if !matches!(
         candidate,
-        Candidate::Reference { .. } | Candidate::Harness { .. }
+        Candidate::Reference { .. } | Candidate::Harness { .. } | Candidate::LegacyInstruction(_)
     ) {
         return None;
     }
@@ -168,7 +168,9 @@ impl LevelRefusal {
 /// by nothing.
 fn refused_at_entries(candidate: &Candidate, anchors: &Anchors) -> Option<EntriesRefusal> {
     match candidate {
-        Candidate::Harness { kind, .. } if kind.name() == table::INSTRUCTIONS_KIND => {
+        Candidate::Harness { kind, .. } | Candidate::LegacyInstruction(kind)
+            if kind.name() == table::INSTRUCTIONS_KIND =>
+        {
             Some(EntriesRefusal::InstructionsSection)
         }
         Candidate::Harness { .. } => None,
@@ -258,7 +260,9 @@ pub(crate) fn repairs_at(
         let candidate = table::candidate(span, anchors);
         matches!(
             candidate,
-            Candidate::Reference { .. } | Candidate::Harness { .. }
+            Candidate::Reference { .. }
+                | Candidate::Harness { .. }
+                | Candidate::LegacyInstruction(_)
         ) && refused_at_entries(&candidate, anchors).is_none()
     };
     let repair = match (level, what) {
@@ -266,7 +270,10 @@ pub(crate) fn repairs_at(
         (Level::All, _) => CitationFreeRepair::All,
         (Level::Entries, Observation::Link(_)) => CitationFreeRepair::EntriesLink,
         (Level::Entries, Observation::Span(span))
-            if matches!(table::candidate(span, anchors), Candidate::Harness { .. }) =>
+            if matches!(
+                table::candidate(span, anchors),
+                Candidate::Harness { .. } | Candidate::LegacyInstruction(_)
+            ) =>
         {
             return;
         }

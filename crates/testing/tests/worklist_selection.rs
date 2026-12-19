@@ -268,7 +268,7 @@ fn worklist_titles_calls_read_what_out_gives_the_agents() {
         "--seed",
         "design@widget@gears-turn",
         "--seeds-from",
-        "docs/plans/specs/an-audit",
+        "docs/plans/an-audit",
         "--planned",
         "widget/src/new.rs",
         "--component",
@@ -307,7 +307,7 @@ fn worklist_titles_calls_read_what_out_gives_the_agents() {
     for line in [
         "the selection holds ",
         "the work touches the Components core-mock, widget",
-        "spec@plans@an-audit: 2 seeds from its section",
+        "plan@plans@an-audit: 4 seeds from the references of docs/plans/an-audit/README.md",
     ] {
         let of = |text: &str| -> String {
             text.lines()

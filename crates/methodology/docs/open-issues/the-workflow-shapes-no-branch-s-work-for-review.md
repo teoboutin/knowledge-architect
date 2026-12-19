@@ -25,7 +25,7 @@ decision “review-repair-appended-or-folded”, whose rule exists to avoid hist
   that design, and gave none of them to the session that drafted the goal.
 - **The history commands are a means, not this work.** The owner reported that the commands of the
   history crate, `design@knowledge-architect@history-crate`, which
-  `milestone@plans@history-commands` builds,
+  `plan@plans@history-commands` builds,
   are generic tools an agent applies to reach the shapes an installed text asks for, that the goal
   does not constrain their function, and that they cannot shape a history well alone, since that
   needs judgement a mechanical tool does not have.
@@ -36,7 +36,7 @@ decision “review-repair-appended-or-folded”, whose rule exists to avoid hist
   in the session that drafted the goal.
 - **The premise of that head**, which the head states as the owner's report: agents kept failing
   history edits, and the premise no longer holds once worked methods and tools for history edits
-  ship. The history commands of `milestone@plans@history-commands` are such tools.
+  ship. The history commands of `plan@plans@history-commands` are such tools.
 - **A competition no goal ranks**: the commits a branch drops in a shaping can carry the reason an
   approach was dropped, which decision “commit-carries-a-reason-the-files-cannot-tell”
   keeps in the message of its commit where the files cannot tell it; since that is a head, a case

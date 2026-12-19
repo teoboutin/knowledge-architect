@@ -19,7 +19,7 @@ fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
     );
     repo.write(
         "docs/goals.md",
-        "# Goals\n\n## One goal `##top-goal`\n\none two three four five six seven eight\n",
+        "# Goals\n\n### One goal `##top-goal`\n\none two three four five six seven eight\n",
     );
 
     repo.write(
@@ -404,7 +404,7 @@ fn review_and_resolve() {
     repo.git(&["branch", "fixture-base"]);
     repo.write(
         "docs/goals.md",
-        "# Goals\n\n## One goal `##top-goal`\n\nNew paragraph.\n",
+        "# Goals\n\n### One goal `##top-goal`\n\nNew paragraph.\n",
     );
     repo.stage();
     repo.git(&["commit", "-qm", "change the goal"]);

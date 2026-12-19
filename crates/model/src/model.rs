@@ -131,10 +131,6 @@ pub struct Model {
     /// a glob of `[walk.citation-free] entries` matches one, for that level's findings alone. A file the caller could not read as text is left out: the last phase judges
     /// the bytes, and reports it.
     installed: Vec<Document>,
-    /// The markdown files under a milestone's `harvested/`, the one frozen location, parsed and
-    /// scanned like a document and walked by no check: they define the items and the slices of
-    /// their milestone, and no reference in them is read, as `crate::plan` says.
-    frozen: Vec<Document>,
     /// The changelog crates, read from each Component's `Cargo.toml` before the walk, since they
     /// decide whether the assembled file is a generated path, as `crate::changelogs::crates` says;
     /// empty where the manifest declares no `[changelog]`, and in a model assembled in memory until
@@ -150,51 +146,12 @@ fn parsed_prose(files: Vec<(PathBuf, String)>) -> Vec<Document> {
         .collect()
 }
 
-/// Whether the file `rel` is a frozen file of a project: one under a milestone's `harvested/`,
-/// where the project has the anchor `plans`. `rel` is project-relative: any other path is never
-/// frozen.
-pub fn frozen_file(manifest: &Manifest, rel: &Path) -> bool {
-    frozen_at(manifest, rel).is_some()
-}
-
-/// Whether the file `rel` is a frozen file the model parses for its definitions: a frozen file of
-/// a project, per [`frozen_file`], written in markdown. Any other frozen file is never read, as a
-/// `.txt` file of a plan document never is, so a caller that reads the files a model parses asks
-/// this rather than [`frozen_file`].
-pub fn frozen_document(manifest: &Manifest, rel: &Path) -> bool {
-    frozen_file(manifest, rel) && rel.extension().is_some_and(|e| e == "md")
-}
-
-/// Where a frozen file of a project sits, read off its path alone.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Frozen {
-    /// The milestone's name, the basename of its directory.
-    pub milestone: String,
-    /// The milestone's directory, project-relative.
-    pub milestone_dir: PathBuf,
-    /// For a file inside a directory of `harvested/`: the slice's name. `None` for a file
-    /// directly under `harvested/`, which sits in no slice.
-    pub slice: Option<String>,
-}
-
-/// Where the file `rel` sits, when it is a frozen file of a project: one under a milestone's
-/// `harvested/`, where the project has the anchor `plans`. `None` for any other path. `rel` is
-/// project-relative: an absolute path, or one relative to another directory, is `None`.
-pub fn frozen_at(manifest: &Manifest, rel: &Path) -> Option<Frozen> {
-    if !manifest.plans() {
-        return None;
-    }
-    Frozen::of(rel)
-}
-
-impl Frozen {
-    /// Where `rel` would sit as a frozen file, read off the path alone, whatever the manifest
-    /// declares: `None` for a path under no milestone's `harvested/`. `rel` is project-relative:
-    /// an absolute path, or one relative to another directory, is `None`. A caller holding the
-    /// manifest asks [`frozen_at`], which also asks whether the project has plans.
-    pub fn of(rel: &Path) -> Option<Frozen> {
-        crate::plan::frozen_place(rel)
-    }
+/// Whether the file `rel` is material of a plan: any file under a plan's `material/`, where the
+/// project has the anchor `plans`. Material adds no definitions and leaves the content walk
+/// entirely; it stays in the listing, so a link into it still resolves. `rel` is
+/// project-relative: any other path is never material.
+pub fn plan_material(manifest: &Manifest, rel: &Path) -> bool {
+    manifest.plans() && crate::plan::place(rel).is_some_and(|p| p.material)
 }
 
 /// The checker's directories as the summary block names them: project-relative where one sits
@@ -296,8 +253,9 @@ impl Model {
             });
         let mut generated = crate::index::generated_paths(manifest, &changelog_crates, &listing);
         generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
-        // A frozen file leaves the walk by construction, as an installed one does.
-        generated.extend(files.iter().filter(|f| frozen_file(manifest, f)).cloned());
+        // A plan's material leaves the walk by construction and is read for nothing; the
+        // listing still holds it, so a link into it resolves.
+        generated.extend(files.iter().filter(|f| plan_material(manifest, f)).cloned());
         for path in walk::live_files(root, walk_config, &files, &generated) {
             let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
             let text = match std::fs::read_to_string(&path) {
@@ -326,14 +284,6 @@ impl Model {
                 Some((rel.clone(), text))
             })
             .collect();
-        let frozen = files
-            .iter()
-            .filter(|f| frozen_document(manifest, f))
-            .filter_map(|rel| {
-                let text = std::fs::read_to_string(root.join(rel)).ok()?;
-                Some((rel.clone(), text))
-            })
-            .collect();
         let mut model = Self {
             root: root.to_path_buf(),
             docs,
@@ -342,12 +292,10 @@ impl Model {
             untracked,
             checker_sources,
             installed: Vec::new(),
-            frozen: Vec::new(),
             changelog_crates: Default::default(),
         };
         model.changelog_crates = changelog_crates;
         model.set_installed(installed);
-        model.set_frozen(frozen);
         Ok(model)
     }
 
@@ -409,6 +357,7 @@ impl Model {
     pub fn from_documents_under(docs: Vec<(PathBuf, String)>, checker: &[&Path]) -> Self {
         let docs = docs
             .into_iter()
+            .filter(|(rel, _)| !crate::plan::place(rel).is_some_and(|p| p.material))
             .map(|(rel, text)| Document::scanned(rel, text, checker))
             .collect();
         Self {
@@ -419,7 +368,6 @@ impl Model {
             untracked: HashSet::new(),
             checker_sources: checker.iter().map(|p| p.to_path_buf()).collect(),
             installed: Vec::new(),
-            frozen: Vec::new(),
             changelog_crates: Default::default(),
         }
     }
@@ -443,21 +391,6 @@ impl Model {
     /// mode, and nothing walks it.
     pub fn set_installed(&mut self, copies: Vec<(PathBuf, String)>) {
         self.installed = parsed_prose(copies);
-    }
-
-    /// Set the frozen files the model holds, each project-relative with its text: the markdown
-    /// files under a milestone's `harvested/`.
-    ///
-    /// `build` reads them off the disk; `commits` hands in a commit's own blobs. Each is parsed
-    /// as markdown, and nothing walks it.
-    pub fn set_frozen(&mut self, files: Vec<(PathBuf, String)>) {
-        self.frozen = parsed_prose(files);
-    }
-
-    /// The frozen files, parsed: read by the entity table for definitions, by no check for
-    /// references, per `crate::plan`.
-    pub fn frozen(&self) -> &[Document] {
-        &self.frozen
     }
 
     /// The installed copies, parsed: read by the entity table for definitions, and for references
@@ -611,8 +544,8 @@ mod tests {
     use super::project::Project;
     use super::*;
 
-    /// Two Components define the same local id and cite each other. Both readers must
-    /// retain the definitions and links in source order. The checker fixture is data,
+    /// Two Components define the same local id and cite each other. The checkout, index and
+    /// in-memory model must agree on definition sites and links. The checker fixture is data,
     /// while the same literal in a sibling crate supplies a second inbound site.
     ///
     /// Mutations caught: in `Inbound::build` of `path@model@src/records.rs`,
@@ -645,8 +578,17 @@ mod tests {
             std::fs::write(path, text).unwrap();
         }
         let disk = Model::build(&manifest, &[&root.join("left")]).unwrap();
+        // Change just the checkout after staging. An accidental live read in the
+        // snapshot path would lose the right-to-left edge.
+        crate::git::stage_generated(root, &docs).unwrap();
+        std::fs::write(root.join("right/docs/design.md"), "# Removed\n").unwrap();
+        let paths: Vec<_> = docs.iter().map(|(rel, _)| rel.clone()).collect();
+        let staged = crate::git::blobs(root, crate::git::Source::Index, &paths).unwrap();
+        let staged =
+            Model::from_documents_under(staged.into_iter().collect(), &[Path::new("left")]);
         let memory = Model::from_documents_under(docs, &[Path::new("left")]);
         assert_eq!(disk.canonical(), memory.canonical());
+        assert_eq!(staged.canonical(), memory.canonical());
         let kind = Kind::new("design");
         let read = |model: &Model| {
             let anchors = if model.listing().is_empty() {
@@ -665,6 +607,9 @@ mod tests {
         };
         let observed = read(&disk);
         assert_eq!(observed, read(&memory));
+        assert_eq!(observed, read(&staged));
+        let edited = Model::build(&manifest, &[&root.join("left")]).unwrap();
+        assert!(read(&edited).1.is_empty());
         let (rows, links, left, right) = observed;
         assert_eq!(links.len(), 2);
         assert_eq!(rows.len(), 2);
@@ -697,29 +642,31 @@ mod tests {
         assert_eq!(model.canonical_with(&[row]), "notes/a.md\t3\tk\tv\n");
     }
 
-    /// The claim: of a project's files, the model parses a frozen one only where it is markdown,
-    /// and no file outside a milestone's `harvested/`. Mutations checked, in `frozen_document`:
-    /// the extension test dropped, which parses a frozen transcript, `transcripts/1.txt`; and `&&` made `||`,
-    /// which parses every markdown file; each caught.
+    /// The claim: of a project's files, every file under a plan's `material/` is material, whatever
+    /// its extension, and no authored document of a plan, nested or not, nor a `material/`
+    /// outside a plan.
     #[test]
-    fn a_frozen_file_is_parsed_only_where_it_is_markdown() {
+    fn a_plan_s_material_is_every_file_under_its_material_directory_alone() {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             "[project]\nchecker-version = \"fixture\"\nname = \"tiny\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n[agents]\nharness = []\n",
         )
         .expect("declared");
-        let h = "docs/plans/milestones/a-milestone/harvested/a-step";
-        for (rel, parsed) in [
-            (format!("{h}/README.md"), true),
-            (format!("{h}/transcripts/1.txt"), false),
-            (format!("{h}/search/discussion-1.txt"), false),
-            (
-                "docs/plans/milestones/a-milestone/README.md".to_string(),
-                false,
-            ),
+        let p = "docs/plans/a-plan";
+        for (rel, material) in [
+            (format!("{p}/material/notes.md"), true),
+            (format!("{p}/material/transcripts/1.txt"), true),
+            (format!("{p}/material/previous/old-plan/README.md"), true),
+            (format!("{p}/material/image.png"), true),
+            (format!("{p}/README.md"), false),
+            (format!("{p}/design.md"), false),
+            (format!("{p}/a-step/README.md"), false),
+            ("docs/plans/index.md".to_string(), false),
+            ("docs/design/material/notes.md".to_string(), false),
+            ("material/notes.md".to_string(), false),
         ] {
-            assert_eq!(frozen_document(&manifest, Path::new(&rel)), parsed, "{rel}");
+            assert_eq!(plan_material(&manifest, Path::new(&rel)), material, "{rel}");
         }
     }
 

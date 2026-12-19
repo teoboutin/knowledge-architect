@@ -30,6 +30,14 @@ impl Project {
         }
     }
 
+    /// Compose declarations before observing any of them, including conflicts.
+    pub(super) fn with(mut self, parts: &[fn(&mut Project)]) -> Self {
+        for part in parts {
+            part(&mut self);
+        }
+        self
+    }
+
     pub(super) fn source(&mut self, path: PathBuf, text: &str) {
         assert!(self.docs.insert(path, text.to_owned()).is_none());
     }
@@ -179,4 +187,160 @@ fn an_example_is_not_a_premise() {
         .map(|item| item.backticked())
         .collect();
     assert_eq!(premises, [Some("design@left@a-premise")]);
+}
+
+/// Repeating a list item in prose adds a site, but leaves the dependency unchanged.
+#[test]
+fn repeating_a_premise_adds_only_a_citation_site() {
+    use crate::records::{edges, Inbound};
+    use crate::reliance::reliance;
+    let target = |p: &mut Project| p.entry(("design", "parser", "syntax-rule"), "Grammar.", &[]);
+    for (argument, lines) in [
+        ("Grammar matters.", vec![9]),
+        ("See `design@parser@syntax-rule`.", vec![5, 9]),
+    ] {
+        let source = |p: &mut Project| {
+            p.entry(
+                ("design", "compiler", "compile-rule"),
+                &format!("{argument}\n\n**Relies on:**\n\n- `design@parser@syntax-rule`"),
+                &[],
+            )
+        };
+        for forward in [true, false] {
+            let mut project =
+                Project::new(Path::new("/nowhere"), "sample", &["parser", "compiler"], "");
+            if forward {
+                source(&mut project);
+                target(&mut project);
+            } else {
+                target(&mut project);
+                source(&mut project);
+            }
+            let (model, anchors, entities) = project.observe();
+            assert!(entities.definition_findings().is_empty());
+            let kind = Kind::new("design");
+            let from = (
+                kind.clone(),
+                "compiler".to_owned(),
+                "compile-rule".to_owned(),
+            );
+            let to = (kind.clone(), "parser".to_owned(), "syntax-rule".to_owned());
+            let sites = Inbound::build(&model, &anchors).of(&kind, "parser", "syntax-rule");
+            assert_eq!(sites.iter().map(|s| s.line).collect::<Vec<_>>(), lines);
+            let site = &entities.sites(&kind, "compiler", "compile-rule")[0];
+            let list = reliance(&model, &anchors, &entities, &from, site)
+                .unwrap()
+                .unwrap();
+            assert_eq!(list.items().len(), 1);
+            assert_eq!(list.items()[0].target(), &to);
+            assert_eq!(list.items()[0].site(), sites.last().unwrap());
+            assert_eq!(
+                edges(&model, &anchors, &entities, &[kind]),
+                [(from, to)].into()
+            );
+        }
+    }
+}
+
+/// Contributors write to one layout. Their order can move a definition within a
+/// document but cannot change its identity. Duplicates remain visible at both sites.
+#[test]
+fn compose_design_contributions_before_reading() {
+    use crate::entity::Site;
+    use crate::records::edges;
+    const SYNTAX: Name = ("design", "parser", "syntax-rule");
+    const PARSE: Name = ("design", "parser", "stage-design");
+    const FORMAT: Name = ("design", "parser", "format-rule");
+    const COMPILE: Name = ("design", "compiler", "stage-design");
+    fn parser(p: &mut Project) {
+        p.entry(SYNTAX, "Syntax.", &[]);
+        p.entry(PARSE, "Parser.", &[SYNTAX]);
+    }
+    fn formatting(p: &mut Project) {
+        p.entry(FORMAT, "Formatting.", &[]);
+    }
+    fn competing(p: &mut Project) {
+        p.entry(PARSE, "Alternative.", &[]);
+    }
+    fn compiler(p: &mut Project) {
+        p.entry(COMPILE, "Compiler.", &[PARSE]);
+    }
+
+    fn check(parts: &[fn(&mut Project)], declarations: &[(Name, u32)], links: &[(Name, Name)]) {
+        let key = |(kind, anchor, id): Name| (Kind::new(kind), anchor.to_owned(), id.to_owned());
+        let design = Kind::new("design");
+        let project =
+            Project::new(Path::new("/nowhere"), "sample", &["parser", "compiler"], "").with(parts);
+        let (model, anchors, entities) = project.observe();
+        let mut expected = BTreeMap::<_, Vec<Site>>::new();
+        for &(name, line) in declarations {
+            expected.entry(key(name)).or_default().push(Site {
+                file: Path::new(name.1).join("docs/design.md"),
+                line,
+            });
+        }
+        let actual: BTreeMap<_, _> = entities
+            .of_kind(&design)
+            .into_iter()
+            .map(|(a, id, sites)| (key(("design", a, id)), sites.to_vec()))
+            .collect();
+        assert_eq!(actual, expected);
+        let conflicts = expected
+            .values()
+            .filter(|sites| sites.len() > 1)
+            .flatten()
+            .map(|site| (site.file.as_path(), site.line))
+            .collect::<Vec<_>>();
+        let reported: Vec<_> = entities
+            .definition_findings()
+            .iter()
+            .map(|finding| {
+                assert!(
+                    matches!(finding, crate::finding::ModelFinding::Entities(found)
+                if matches!(&found.kind, crate::entity::EntityFinding::Duplicate { .. }))
+                );
+                let source = finding.source().unwrap();
+                (source.path().unwrap(), source.line().unwrap())
+            })
+            .collect();
+        assert_eq!(reported, conflicts);
+        if conflicts.is_empty() {
+            assert_eq!(
+                edges(&model, &anchors, &entities, std::slice::from_ref(&design)),
+                links
+                    .iter()
+                    .map(|&(from, to)| (key(from), key(to)))
+                    .collect()
+            );
+        }
+    }
+    check(&[parser], &[(SYNTAX, 3), (PARSE, 7)], &[(PARSE, SYNTAX)]);
+    check(&[formatting], &[(FORMAT, 3)], &[]);
+    check(
+        &[parser, formatting],
+        &[(SYNTAX, 3), (PARSE, 7), (FORMAT, 12)],
+        &[(PARSE, SYNTAX)],
+    );
+    check(
+        &[formatting, parser],
+        &[(FORMAT, 3), (SYNTAX, 7), (PARSE, 11)],
+        &[(PARSE, SYNTAX)],
+    );
+    check(&[competing], &[(PARSE, 3)], &[]);
+    check(
+        &[parser, competing],
+        &[(SYNTAX, 3), (PARSE, 7), (PARSE, 12)],
+        &[],
+    );
+    check(&[compiler], &[(COMPILE, 3)], &[]);
+    check(
+        &[compiler, parser],
+        &[(COMPILE, 3), (SYNTAX, 3), (PARSE, 7)],
+        &[(COMPILE, PARSE), (PARSE, SYNTAX)],
+    );
+    check(
+        &[parser, compiler],
+        &[(COMPILE, 3), (SYNTAX, 3), (PARSE, 7)],
+        &[(COMPILE, PARSE), (PARSE, SYNTAX)],
+    );
 }

@@ -57,12 +57,9 @@ The forms and checks as they stand:
 The suspected mechanism, in one sentence: the one form the workflow prescribes for an item outside
 its plan is the one form the checker never reads, so its correctness rests on reviewers reading.
 
-Two rivals already lost, and a decision bears on the question; a design must answer each:
+Plans can now cite one another's items under `design@model@plan-item-scope`.
+The historical concern remains for a reader outside the plans.
 
-- "Citing an item of another plan", `rejected@model@cross-plan-item-citation`, not kept by
-  `design@model@plan-item-scope`: item citations across
-  plans "would force a design revisit of every citing plan, item by item, at the moment a plan is
-  retired".
 - "The retired slug reference reported whatever it names",
   `rejected@check@retired-slug-reference-always-reported`: a backticked `#<id>` is often another
   project's notation, such as an issue number. A check limited to a plan document's own item ids,

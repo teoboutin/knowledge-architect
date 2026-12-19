@@ -15,9 +15,9 @@ incomplete, per the design entry requirements in recording guidance.
 ### What
 
 The head was split out of `design@git@a-rewritten-commit-drops-its-signature` by step 2 of
-the slice #replay-and-gather of `milestone@plans@history-commands`, a relocation that adds no argument, as
+the slice #replay-and-gather of `plan@plans@history-commands`, a relocation that adds no argument, as
 the planning instructions at the time required for a touched head. Before the split the head's argument covered the drop alone. The milestone's record,
-#arg-51 of `milestone@plans@history-commands`, holds the ruling that asked for the report and no argument for
+#arg-51 of `plan@plans@history-commands`, holds the ruling that asked for the report and no argument for
 it. The design-record auditor of that slice's design audit drafted one: a drop with no word leaves
 the caller no sign of which commits lost a signature, since the new object carries no header that
 says one was dropped. That sentence is the session's argument, derived from the code of

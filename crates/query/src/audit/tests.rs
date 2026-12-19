@@ -12,6 +12,7 @@ fn fixture() -> (tempfile::TempDir, Manifest) {
     write(
         "knowledge-architect.toml",
         r#"[project]
+legacy-records = true
 name = "zeta"
 checker-version = "fixture"
 components = ["alpha"]
@@ -28,10 +29,7 @@ skip-files = []
         "docs/open-issues/README.md",
         "docs/open-issues/index.md",
         "docs/plans/README.md",
-        "docs/plans/specs/README.md",
-        "docs/plans/specs/index.md",
-        "docs/plans/milestones/README.md",
-        "docs/plans/milestones/index.md",
+        "docs/plans/index.md",
         "alpha/README.md",
         "alpha/docs/open-issues/README.md",
         "alpha/docs/open-issues/index.md",

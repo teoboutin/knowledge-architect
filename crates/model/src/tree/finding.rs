@@ -10,8 +10,7 @@ use crate::citation_free::Level;
 use crate::entity::EntryRefusal;
 use crate::finding::RenderContext;
 use crate::manifest::{
-    keyed_table, PlanKind, DELIBERATION_FILE, MANIFEST_NAME, MILESTONE_REGISTER, PLANS_DIR,
-    PRINCIPLE_REGISTER, SEARCH_DIR, TRANSCRIPTS_DIR,
+    keyed_table, ITEM_REGISTER, MANIFEST_NAME, PLANS_DIR, PLAN_REGISTER, PRINCIPLE_REGISTER,
 };
 use crate::slashed;
 use crate::source::Trouble;
@@ -75,13 +74,6 @@ pub enum TreeFinding {
         /// The register.
         register: String,
     },
-    /// A plan register's home at the anchor `plans` is not there.
-    NoPlanHome {
-        /// The anchor that carries it.
-        anchor: String,
-        /// The register.
-        register: String,
-    },
     /// A file register's directory is not there.
     NoFileHome {
         /// The anchor that carries it.
@@ -89,74 +81,14 @@ pub enum TreeFinding {
         /// The register.
         register: String,
     },
-    /// A path in the plans directory that is none of its README.md, specs/ and milestones/.
-    StrayInPlans {
-        /// The path.
-        path: PathBuf,
-    },
-    /// A spec whose name reads as something else.
-    SpecNameTaken {
-        /// The spec's id.
-        id: String,
-        /// What else the name reads as.
-        clash: NameClash,
-    },
-    /// A directory holding the files of a plan document and no README.md.
-    UnheadedSpec {
-        /// The directory.
-        dir: PathBuf,
-    },
-    /// A spec written as a file.
-    SpecFile {
+    /// A file in a plan's directory that is no markdown document and sits outside its material/.
+    StrayInPlan {
         /// The file.
         path: PathBuf,
+        /// The plan's directory.
+        plan: PathBuf,
     },
-    /// A path in specs/ or in a group of it that is none of what they hold.
-    StrayInSpecs {
-        /// The path.
-        path: PathBuf,
-        /// It sits in a group, rather than in specs/ itself.
-        in_group: bool,
-    },
-    /// A directory of a group holding no README.md.
-    NoSpecInGroup {
-        /// The directory.
-        path: PathBuf,
-    },
-    /// A path in a plan's search/ or transcripts/ whose name the directory does not admit.
-    StrayInNumbered {
-        /// The path.
-        path: PathBuf,
-        /// The directory it sits in.
-        dir: NumberedDir,
-    },
-    /// A path in a milestone's harvested/ that is no headed directory.
-    NotHarvestedSlice {
-        /// The path.
-        path: PathBuf,
-    },
-    /// A harvested slice whose name is no entry id.
-    UnspellableHarvestedSlice {
-        /// The slice's directory name.
-        slice: String,
-    },
-    /// A directory of a milestone holding no README.md.
-    NoSliceReadme {
-        /// The directory.
-        path: PathBuf,
-    },
-    /// A path in a plan document's directory that the layout does not admit.
-    StrayInPlan {
-        /// The path.
-        path: PathBuf,
-        /// The plan document's directory.
-        dir: PathBuf,
-        /// The plan document's kind.
-        kind: PlanKind,
-        /// It is a markdown file in a milestone: a slice written as a file.
-        slice_file: bool,
-    },
-    /// A directory of an entry home, or of milestones/, holding no README.md.
+    /// A directory of an entry home, or of the plans directory, holding no README.md.
     NoEntryReadme {
         /// The directory.
         path: PathBuf,
@@ -188,7 +120,7 @@ pub enum TreeFinding {
         /// The register.
         register: String,
     },
-    /// A path in an entry home, or in milestones/, that is none of what it holds.
+    /// A path in an entry home, or in the plans directory, that is none of what it holds.
     StrayInEntries {
         /// The path.
         path: PathBuf,
@@ -336,30 +268,6 @@ pub enum TreeFinding {
     },
 }
 
-/// What a spec's name reads as, which makes it no anchor of its own.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum NameClash {
-    /// A word the tool reserves.
-    Reserved,
-    /// The name of a kind.
-    Kind,
-    /// The name of a Component.
-    Component,
-    /// The name of a location.
-    Location,
-    /// The name of a milestone.
-    Milestone,
-}
-
-/// The numbered directory of a plan document.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum NumberedDir {
-    /// search/, the generated lines of each record search.
-    Search,
-    /// transcripts/, the trimmed transcript of each design discussion.
-    Transcripts,
-}
-
 /// A list of `[walk]`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum WalkList {
@@ -422,9 +330,9 @@ impl TreeFinding {
             ),
             TreeFinding::NoPlansDirectory { path } => (
                 format!("the plans directory `{}` does not exist", s(path)),
-                "create it with a README.md, specs/ and milestones/; the tool constructs the \
-                 anchor `plans` there in every project, and its two homes are where plan \
-                 documents live"
+                "create it with a README.md and an index.md; the tool constructs the anchor \
+                 `plans` there in every project, and each plan is a directory of it holding its \
+                 README.md"
                     .to_string(),
             ),
             TreeFinding::AnchorMissing { path } => (
@@ -458,7 +366,7 @@ impl TreeFinding {
             TreeFinding::NoPlansReadme => (
                 "the plans directory has no README.md".to_string(),
                 "create it; it says what the plans directory holds, and keeps it in git while no \
-                 plan document is open"
+                 plan is open"
                     .to_string(),
             ),
             TreeFinding::PlansReadmeIsDirectory { readme } => (
@@ -476,183 +384,26 @@ impl TreeFinding {
                  holding a README.md"
                     .to_string(),
             ),
-            TreeFinding::NoPlanHome { anchor, register } => (
-                format!("the anchor `{anchor}` carries no {register} directory"),
-                "create it with a README.md and an index.md; each plan document is a directory \
-                 holding its README.md"
-                    .to_string(),
-            ),
             TreeFinding::NoFileHome { anchor, register } => (
                 format!("the anchor `{anchor}` carries no {register} directory"),
                 "create it with a README.md and an index.md; a file register keeps one file per \
                  entry, and the README is what keeps the directory in git"
                     .to_string(),
             ),
-            TreeFinding::StrayInPlans { path } => (
+            TreeFinding::StrayInPlan { path, plan } => (
                 format!(
-                    "`{}` sits in the plans directory, which holds its README.md, specs/ and \
-                     milestones/ and nothing else",
-                    s(path)
+                    "`{}` sits in the plan `{}`, which holds markdown documents and, under its \
+                     material/, files of any kind",
+                    s(path),
+                    s(plan)
                 ),
                 format!(
-                    "move a spec into a directory of {PLANS_DIR}/specs/ and a milestone into a \
-                     directory of {PLANS_DIR}/milestones/, and anything else out of the plans \
-                     directory"
+                    "write it as a markdown document, or move it into `{}/material/`, where a \
+                     file defines nothing and stays outside the content checks while a link \
+                     into it still resolves",
+                    s(plan)
                 ),
             ),
-            TreeFinding::SpecNameTaken { id, clash } => {
-                let why = match clash {
-                    NameClash::Reserved => "is a word the tool reserves",
-                    NameClash::Kind => "is the name of a kind",
-                    NameClash::Component => "is the name of a component",
-                    NameClash::Location => "is the name of a location",
-                    NameClash::Milestone => "is also the name of a milestone",
-                };
-                (
-                    format!("the spec `{id}`'s name {why}"),
-                    "rename the spec's directory; a plan's name is cited in an anchor's place, so \
-                     it must not read as another anchor or another plan"
-                        .to_string(),
-                )
-            }
-            TreeFinding::UnheadedSpec { dir } => (
-                format!(
-                    "`{}` holds the files of a plan document and no README.md, so it is a spec \
-                     missing its head",
-                    s(dir)
-                ),
-                format!(
-                    "create `{}` as a file, the spec document; a spec's directory holds its \
-                     README.md beside its deliberation.md, its search/ and its transcripts/",
-                    s(&dir.join(crate::plan::README))
-                ),
-            ),
-            TreeFinding::SpecFile { path } => {
-                let dir = s(&path.with_extension(""));
-                (
-                    format!("`{}` is a spec file, and a spec is a directory", s(path)),
-                    format!(
-                        "move it to `{dir}/README.md`, and its Threads and Arguments sections \
-                         into `{dir}/{DELIBERATION_FILE}` beside it; a spec's directory holds its \
-                         README.md and the files of its discussion"
-                    ),
-                )
-            }
-            TreeFinding::StrayInSpecs { path, in_group } => (
-                if *in_group {
-                    format!(
-                        "`{}` sits in a group of specs/, which holds one directory per spec",
-                        s(path)
-                    )
-                } else {
-                    format!(
-                        "`{}` sits in specs/, which holds its README.md, its index.md, its \
-                         register.toml, its groups and one directory per spec",
-                        s(path)
-                    )
-                },
-                "move it out; a spec is a directory holding its README.md".to_string(),
-            ),
-            TreeFinding::NoSpecInGroup { path } => (
-                format!(
-                    "`{}` holds no README.md, so it is no spec, and groups are one level deep",
-                    s(path)
-                ),
-                "create its README.md, the spec document, or move its specs into a group of \
-                 their own beside this one"
-                    .to_string(),
-            ),
-            TreeFinding::StrayInNumbered { path, dir } => {
-                let (name, alone, repair) = match dir {
-                    NumberedDir::Search => (
-                        SEARCH_DIR,
-                        "`discussion-<n>.txt` and `design-audit-<n>.txt` alone, <n> a number from 1",
-                        "move it out, or name it by its occasion and its number; search/ holds the \
-                         generated lines of each search, `discussion-<n>.txt` at the grounding of \
-                         the n-th design discussion and `design-audit-<n>.txt` at the n-th design \
-                         audit",
-                    ),
-                    NumberedDir::Transcripts => (
-                        TRANSCRIPTS_DIR,
-                        "`<n>.txt` alone, <n> a number from 1",
-                        "move it out, or name it by the number of its discussion; transcripts/ \
-                         holds the trimmed transcript of the n-th design discussion as `<n>.txt`",
-                    ),
-                };
-                (
-                    format!(
-                        "`{}` sits in a {name}/ directory, which holds {alone}",
-                        s(path)
-                    ),
-                    repair.to_string(),
-                )
-            }
-            TreeFinding::NotHarvestedSlice { path } => (
-                format!(
-                    "`{}` is no harvested slice: harvested/ holds one directory per landed slice, \
-                     each holding its README.md",
-                    s(path)
-                ),
-                "move it out of harvested/; a landed slice's whole directory is moved there, in a \
-                 commit of its own"
-                    .to_string(),
-            ),
-            TreeFinding::UnspellableHarvestedSlice { slice } => (
-                format!(
-                    "`{slice}` cannot be an entry id of the spec register, so this harvested slice \
-                     is one nothing can cite"
-                ),
-                "move it back out of harvested/, rename its directory in two or more lower-case \
-                 words joined by hyphens, and move it again; the rename is a commit of its own, \
-                 before the move"
-                    .to_string(),
-            ),
-            TreeFinding::NoSliceReadme { path } => (
-                format!("`{}` holds no README.md, so it is no slice", s(path)),
-                "create its README.md, the slice's spec, or move the directory out of the \
-                 milestone"
-                    .to_string(),
-            ),
-            TreeFinding::StrayInPlan {
-                path,
-                dir,
-                kind,
-                slice_file,
-            } => {
-                let (noun, holds) = match kind {
-                    PlanKind::Milestone => (
-                        "milestone",
-                        "its README.md, its index.md, its deliberation.md, its search/, its \
-                         transcripts/, one directory per slice and its harvested/",
-                    ),
-                    PlanKind::Spec => (
-                        "spec",
-                        "its README.md, its deliberation.md, its search/ and its transcripts/",
-                    ),
-                    PlanKind::Slice => (
-                        "slice",
-                        "its README.md, its deliberation.md, its search/ and its transcripts/",
-                    ),
-                };
-                (
-                    format!(
-                        "`{}` sits in the {noun} directory `{}`, which holds {holds}, and nothing \
-                         else",
-                        s(path),
-                        s(dir)
-                    ),
-                    if *slice_file {
-                        let slice = s(&path.with_extension(""));
-                        format!(
-                            "a slice is a directory: move it to `{slice}/README.md`, and its \
-                             Threads and Arguments sections into `{slice}/{DELIBERATION_FILE}` \
-                             beside it"
-                        )
-                    } else {
-                        "move it out, or into the file the plans layout names for it".to_string()
-                    },
-                )
-            }
             TreeFinding::NoEntryReadme {
                 path,
                 register,
@@ -663,10 +414,11 @@ impl TreeFinding {
                     s(path),
                     noun(register)
                 ),
-                if register == MILESTONE_REGISTER {
-                    "create its README.md, the milestone document, or move the directory out of \
-                     milestones/"
-                        .to_string()
+                if register == PLAN_REGISTER {
+                    format!(
+                        "create its README.md, the plan's document, or move the directory out of \
+                         {PLANS_DIR}/"
+                    )
                 } else {
                     format!(
                         "create its README.md, the entry's document, or move the directory out of \
@@ -685,10 +437,12 @@ impl TreeFinding {
                     noun(register),
                     why.clause()
                 ),
-                if register == MILESTONE_REGISTER {
-                    "rename the directory; a milestone is cited `milestone@plans@<id>` and its \
-                     slices `spec@<id>@<slice>`, so its name must not read as anything else"
-                        .to_string()
+                if register == PLAN_REGISTER {
+                    format!(
+                        "rename the directory; a plan is cited `{PLAN_REGISTER}@{parent}@<id>` and \
+                         its items `{ITEM_REGISTER}@<id>@<slug>`, so its name must not read as \
+                         anything else"
+                    )
                 } else {
                     format!(
                         "rename the directory; the entry is cited `{register}@{parent}@<id>` and \
@@ -718,9 +472,9 @@ impl TreeFinding {
                     s(path),
                     noun(register)
                 ),
-                if register == MILESTONE_REGISTER {
-                    "a milestone is a directory holding its README.md; move a single-file plan \
-                     into a directory of specs/, and anything else out"
+                if register == PLAN_REGISTER {
+                    "a plan is a directory holding its README.md; move a plan written as a file to \
+                     `<id>/README.md` here, and anything else out"
                 } else {
                     "an entry is a directory holding its README.md; move anything else out"
                 }
@@ -972,11 +726,11 @@ impl TreeFinding {
     }
 }
 
-/// What one entry of a register's entry home is called: a milestone keeps the wording of the plans
+/// What one entry of a register's entry home is called: a plan keeps the wording of the plans
 /// layout, whose words its findings and planning guidance share.
 fn noun(register: &str) -> String {
-    if register == MILESTONE_REGISTER {
-        "milestone".to_string()
+    if register == PLAN_REGISTER {
+        "plan".to_string()
     } else {
         format!("{register} entry")
     }

@@ -40,8 +40,31 @@ fn anchors() -> Anchors {
     Anchors::declared(&Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration"))
 }
 
+/// The project of [`anchors`] under `[project] legacy-records = true`, over a tree holding
+/// `paths`: the retiring tripwire and rejected registers exist, and an anchor carries one of
+/// them only where the tree holds its home.
+fn legacy_anchors(paths: &[&str]) -> Anchors {
+    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = [\"parts/a-part\"]\n\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n\n\
+         ";
+    let manifest = Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration");
+    let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
+    Anchors::of(&manifest, &paths)
+}
+
 fn table(docs: Vec<(&str, &str)>) -> Entities {
     table_under(docs, &anchors())
+}
+
+/// The table of `docs` under [`legacy_anchors`] read off the documents' own paths.
+fn legacy_table(docs: Vec<(&str, &str)>) -> Entities {
+    let paths: Vec<&str> = docs.iter().map(|(p, _)| *p).collect();
+    let anchors = legacy_anchors(&paths);
+    table_under(docs, &anchors)
+}
+
+fn legacy_findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
+    located(&legacy_table(docs))
 }
 
 fn table_under(docs: Vec<(&str, &str)>, anchors: &Anchors) -> Entities {
@@ -67,242 +90,63 @@ fn plan_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)
     (e, found)
 }
 
-/// The claim: an item is defined by the level-two section in force above it, in the plan
-/// anchor that owns the document, and a milestone's README and its slice specs share one
-/// namespace. Mutation checked: the kind read from the first level-two section of the
-/// document rather than the one in force.
 #[test]
-fn an_item_is_defined_by_the_section_in_force_in_its_plan() {
-    let spec = "# A spec\n\n## Threads\n\n### A thread `##thread-one`\n\n\
-                ## Arguments\n\n### An argument `##arg-1`\n";
-    let readme = "# A milestone\n\n## Criteria\n\n### A criterion `##a-crit`\n";
-    let step = "# A slice\n\n## Acceptance criteria\n\n### It holds `##it-holds`\n";
+fn plans_own_optional_items_at_any_depth_across_documents() {
     let (e, found) = plan_table(vec![
-        ("docs/plans/specs/a-spec/README.md", spec),
-        ("docs/plans/milestones/m-one/README.md", readme),
-        ("docs/plans/milestones/m-one/a-slice/README.md", step),
-    ]);
-    assert!(found.is_empty(), "{found:#?}");
-    let a = |kind: &str, anchor: &str, id: &str| {
-        e.defined
-            .contains_key(&(Kind::new(kind), anchor.to_string(), id.to_string()))
-    };
-    assert!(a("thread", "a-spec", "thread-one"));
-    assert!(a("argument", "a-spec", "arg-1"));
-    assert!(!a("thread", "a-spec", "arg-1"));
-    assert!(a("criterion", "m-one", "a-crit"));
-    assert!(a("acceptance", "m-one", "it-holds"));
-    // The spec's directory is still an entry of the `spec` register of `plans`.
-    assert!(a("spec", "plans", "a-spec"));
-}
-
-/// The claims at the edges of an item section: a level-one heading closes it, a heading
-/// deeper than three owes nothing there, and a source file inside a plan is not read for
-/// items. Mutations checked: the section closed by a level-two heading alone; every level
-/// from three down owing a slug; every document of a plan read for items.
-#[test]
-fn an_item_section_ends_at_a_shallower_heading_and_owes_level_three_alone() {
-    let spec =
-        "# A spec\n\n## Threads\n\n### A thread `##thread-one`\n\n#### A detail, no slug\n\n\
-                # Appendix\n\n### After the appendix `##a-stray`\n";
-    let (e, found) = plan_table(vec![
-        ("docs/plans/specs/a-spec/README.md", spec),
-        ("docs/plans/milestones/m-one/README.md", "# A milestone\n"),
         (
-            "docs/plans/milestones/m-one/tool.rs",
-            "//! ## Threads\n//!\n//! ### A comment heading `##in-source`\n",
+            "docs/plans/worker-execution/README.md",
+            "# Worker execution\n\n## Overview\n",
+        ),
+        (
+            "docs/plans/worker-execution/steps/README.md",
+            "# Delivery `##delivery-order`\n\n#### Later `##next-steps`\n",
+        ),
+        (
+            "docs/plans/another-plan/README.md",
+            "# Also delivery `##delivery-order`\n",
         ),
     ]);
-    assert!(e.defined.contains_key(&(
-        Kind::new("thread"),
-        "a-spec".to_string(),
-        "thread-one".to_string()
-    )));
-    assert!(!e.defined.contains_key(&(
-        Kind::new("thread"),
-        "a-spec".to_string(),
-        "a-stray".to_string()
-    )));
-    assert!(!e.defined.contains_key(&(
-        Kind::new("thread"),
-        "m-one".to_string(),
-        "in-source".to_string()
-    )));
-    assert!(
-        found.iter().any(|(_, k)| matches!(
-            k,
-            EntityFinding::MisplacedItem { id, at: SlugSite::Heading(3), .. } if id == "a-stray"
-        )),
-        "{found:#?}"
-    );
-    assert!(
-        !found.iter().any(|(_, k)| matches!(
-            k,
-            EntityFinding::UnsluggedItem { text, .. }
-                | EntityFinding::UnsluggedEntry { text, .. }
-                | EntityFinding::UnsluggedSection { text, .. }
-                if text.contains("A detail")
-        )),
-        "{found:#?}"
-    );
-}
-
-/// The claims found at the review: a README.md that is a directory heads no spec, so a
-/// listing of files and directories gives the anchors a listing of files gives; the slugs of
-/// a plan that is no anchor name that cause; and a slug at another level inside an item
-/// section is reported for its level. Mutations checked: the `not_files` retain dropped from
-/// `plan::headed`; the cause-naming branch dropped; the level branch dropped.
-#[test]
-fn a_spec_anchor_is_a_directory_and_an_unanchored_plan_says_so() {
-    let files: Vec<PathBuf> = [
-        "docs/plans/specs/x/README.md/z.md",
-        "docs/plans/specs/y/x/README.md",
-    ]
-    .iter()
-    .map(PathBuf::from)
-    .collect();
-    let mut with_dirs = files.clone();
-    for d in [
-        "docs/plans/specs/x",
-        "docs/plans/specs/x/README.md",
-        "docs/plans/specs/y",
-        "docs/plans/specs/y/x",
+    assert!(found.is_empty(), "{found:?}");
+    for (kind, anchor, id) in [
+        ("plan", "plans", "worker-execution"),
+        ("item", "worker-execution", "delivery-order"),
+        ("item", "worker-execution", "next-steps"),
+        ("item", "another-plan", "delivery-order"),
     ] {
-        with_dirs.push(PathBuf::from(d));
-    }
-    let spec_dirs = crate::plan::spec_dirs;
-    assert_eq!(spec_dirs(&files), spec_dirs(&with_dirs));
-    assert_eq!(
-        spec_dirs(&with_dirs).get("x"),
-        Some(&PathBuf::from("docs/plans/specs/y/x"))
-    );
-    let (_, found) = plan_table(vec![
-        (
-            "docs/plans/specs/Bad_Name/deliberation.md",
-            "# A spec\n\n## Threads\n\n### A thread `##thread-one`\n",
-        ),
-        ("docs/plans/specs/Bad_Name/README.md", "# A spec\n"),
-        (
-            "docs/plans/specs/a-spec/deliberation.md",
-            "# A spec\n\n## Threads\n\n#### Too deep `##too-deep`\n",
-        ),
-        ("docs/plans/specs/a-spec/README.md", "# A spec\n"),
-    ]);
-    assert!(
-        found.iter().any(|(_, k)| matches!(
-            k,
-            EntityFinding::UnanchoredPlanSlug { id, .. } if id == "thread-one"
-        )),
-        "{found:#?}"
-    );
-    assert!(
-        found.iter().any(|(_, k)| matches!(
-            k,
-            EntityFinding::MisplacedItemLevel { id, level: 4, section, .. }
-                if id == "too-deep" && section == "Threads"
-        )),
-        "{found:#?}"
-    );
-    // The text each variant renders from its bricks names its slug and that it defines nothing.
-    for slug in ["`##thread-one`", "`##too-deep`"] {
         assert!(
-            found.iter().any(|(_, k)| {
-                let w = what(k);
-                w.contains(slug) && w.contains("and defines nothing")
-            }),
-            "{slug}: {found:#?}"
+            e.defined
+                .contains_key(&(Kind::new(kind), anchor.into(), id.into())),
+            "{kind}@{anchor}@{id}"
         );
     }
 }
 
-/// The claim: a plan's directory whose name is no id is one finding at its README.md, its
-/// repair one sentence with no run of spaces in it. Mutation checked: the `\` that continues
-/// the repair's literal in the arm `UnspellablePlanDir` of `EntityFinding::texts` removed,
-/// which keeps the next line's indent in the text; caught.
 #[test]
-fn a_plan_directory_named_no_id_is_told_to_rename_it_in_one_sentence() {
-    let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-         [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
-    let docs = vec![("docs/plans/specs/Bad_Name/README.md", "# A spec\n")];
-    let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
-    let e = table_under(docs, &Anchors::of(&manifest, &paths));
-    let found: Vec<EntityFinding> = whats(&e)
-        .into_iter()
-        .filter(
-            |k| matches!(k, EntityFinding::UnspellablePlanDir { name, .. } if name == "Bad_Name"),
-        )
-        .collect();
-    assert_eq!(found.len(), 1, "{:#?}", e.definition_findings());
+fn repeated_item_ids_collide_across_documents_and_unplaced_plans_have_no_items() {
+    let (_, found) = plan_table(vec![
+        (
+            "docs/plans/worker-execution/README.md",
+            "# Worker execution\n\n## Overview `##delivery-order`\n",
+        ),
+        (
+            "docs/plans/worker-execution/steps.md",
+            "#### Later `##delivery-order`\n",
+        ),
+        (
+            "docs/plans/invalid/README.md",
+            "# Invalid `##invalid-name`\n",
+        ),
+    ]);
     assert_eq!(
-        found[0],
-        EntityFinding::UnspellablePlanDir {
-            name: "Bad_Name".to_string(),
-            register: SPEC_REGISTER.to_string(),
-        }
+        found
+            .iter()
+            .filter(|(_, f)| matches!(f, EntityFinding::Duplicate { .. }))
+            .count(),
+        2
     );
-    assert_eq!(
-        action(&found[0]),
-        "name the directory in two or more lower-case words joined by hyphens; an id no \
-         reference can spell is a plan document nothing points at"
-    );
-}
-
-/// The claims on which specs are anchors: a spec named like a milestone leaves the
-/// name to the milestone, and one named like a component is no anchor; a plan's name is no
-/// anchor word. Mutations checked: each name test dropped from `Anchors::of`; plan names
-/// counted as anchor words.
-#[test]
-fn a_spec_anchor_takes_no_name_another_anchor_holds() {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-widget\"]\n\n\
-         [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
-    let tree: Vec<PathBuf> = [
-        "docs/plans/specs/m-one/README.md",
-        "docs/plans/specs/a-widget/README.md",
-        "docs/plans/specs/a-spec/README.md",
-        "docs/plans/milestones/m-one/README.md",
-    ]
-    .iter()
-    .map(PathBuf::from)
-    .collect();
-    let a = Anchors::of(&manifest, &tree);
-    assert!(a.by_name("m-one").is_some_and(|m| m.is_milestone()));
-    assert_eq!(a.all().iter().filter(|x| x.name == "m-one").count(), 1);
-    assert!(a.by_name("a-widget").is_some_and(|w| w.is_component));
-    assert_eq!(a.all().iter().filter(|x| x.name == "a-widget").count(), 1);
-    assert!(a.by_name("a-spec").is_some_and(|s| s.is_plan()));
-    assert!(!a.is_anchor_word("a-spec"));
-    assert!(!a.is_anchor_word("m-one"));
-}
-
-/// The claim: only the four item sections owe a slug, and a slug anywhere else in a plan
-/// document defines nothing and is reported with a reason naming those sections. Mutations
-/// checked: a slug required at every level-three heading of a plan document; the generic
-/// misplaced reason for a slug of a plan document.
-#[test]
-fn a_plan_document_owes_slugs_in_its_item_sections_alone() {
-    let spec = "# A spec\n\n## Decided design\n\n### A subsection, no slug\n\n\
-                ### A subsection with one `##a-stray`\n\n\
-                ## Threads\n\n### A thread with none\n";
-    let (_, found) = plan_table(vec![("docs/plans/specs/a-spec/README.md", spec)]);
-    assert_eq!(found.len(), 2, "{found:#?}");
-    assert!(
-        found.iter().any(|(_, k)| matches!(
-            k,
-            EntityFinding::MisplacedItem { id, at: SlugSite::Heading(3), .. } if id == "a-stray"
-        )),
-        "{found:#?}"
-    );
-    assert!(
-        found.iter().any(|(_, k)| matches!(
-            k,
-            EntityFinding::UnsluggedItem { text, section, .. }
-                if text == "A thread with none" && section == "Threads"
-        )),
-        "{found:#?}"
-    );
+    assert!(found
+        .iter()
+        .any(|(_, f)| matches!(f, EntityFinding::UnanchoredPlanSlug { .. })));
 }
 
 fn findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
@@ -312,25 +156,27 @@ fn findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
 #[test]
 fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
     // The four heading registers, file shape, each defining the same word: four
-    // entities, because the register is part of the key.
-    let e = table(vec![
+    // entities, because the register is part of the key. The two retiring registers exist
+    // under `legacy-records` alone.
+    let docs = vec![
         ("docs/design.md", "### A decision `##same-slug`\n"),
-        ("docs/goals.md", "## A goal `##same-slug`\n"),
+        ("docs/goals.md", "### A goal `##same-slug`\n"),
         ("docs/tripwires.md", "## Guarding it `##same-slug`\n"),
         ("docs/rejected.md", "### A design not kept `##same-slug`\n"),
-    ]);
+    ];
+    let a = legacy_anchors(&docs.iter().map(|(p, _)| *p).collect::<Vec<_>>());
+    let e = table_under(docs, &a);
     assert_eq!(e.len(), 4);
     assert!(e.definition_findings().is_empty(), "{:#?}", e.findings);
     // A level-three heading of the rejected home is an entry, so one with no slug is
     // reported, per `design@check@rejected-register`.
-    let unslugged = table(vec![("docs/rejected.md", "### A design not kept\n")]);
+    let unslugged = legacy_table(vec![("docs/rejected.md", "### A design not kept\n")]);
     assert_eq!(
         unslugged.definition_findings().len(),
         1,
         "{:#?}",
         unslugged.findings
     );
-    let a = anchors();
     for kind in ["design", "goal", "tripwire", "rejected"] {
         assert_eq!(
             e.resolve(&a, &Kind::new(kind), "a-project", "same-slug"),
@@ -396,13 +242,13 @@ fn a_directory_home_defines_in_its_subdocuments_and_not_in_its_readme() {
     // Both shapes, for a register other than design, so the two-shape rule is shown to
     // generalise. The README is the head and defines nothing.
     let e = table(vec![
-        ("docs/goals/one.md", "## A goal `##in-a-subdocument`\n"),
-        ("docs/goals/README.md", "## A goal `##in-the-readme`\n"),
+        ("docs/goals/one.md", "### A goal `##in-a-subdocument`\n"),
+        ("docs/goals/README.md", "### A goal `##in-the-readme`\n"),
     ]);
     assert_eq!(e.len(), 1);
     let found = findings(vec![(
         "docs/goals/README.md",
-        "## A goal `##in-the-readme`\n",
+        "### A goal `##in-the-readme`\n",
     )]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
@@ -480,14 +326,17 @@ fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_ho
 #[test]
 fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
     // The same level-three heading defines in the design home and is misplaced in the
-    // goals home, whose level is two; the reverse holds for a level-two heading.
-    let e = table(vec![
+    // tripwires home, whose level is two; the reverse holds for a level-two heading.
+    let e = legacy_table(vec![
         ("docs/design.md", "### A decision `##at-three`\n"),
-        ("docs/goals.md", "## A goal `##at-two`\n"),
+        ("docs/tripwires.md", "## Guarding it `##at-two`\n"),
     ]);
     assert_eq!(e.len(), 2);
     assert!(e.definition_findings().is_empty(), "{:#?}", e.findings);
-    let e = table(vec![("docs/goals.md", "### A goal `##at-three`\n")]);
+    let e = legacy_table(vec![(
+        "docs/tripwires.md",
+        "### Guarding it `##at-three`\n",
+    )]);
     assert_eq!(e.len(), 0);
     let found = whats(&e);
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -499,15 +348,40 @@ fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
     assert!(
         homes
             .iter()
-            .any(|h| h.register == "goal" && h.level == Some(2)),
+            .any(|h| h.register == "tripwire" && h.level == Some(2)),
+        "{found:#?}"
+    );
+    // A goal sits at level three like a decision, so a level-two heading in the goals home
+    // is a group heading: a slug on it is misplaced and defines nothing.
+    let e = table(vec![("docs/goals.md", "## A goal `##at-two`\n")]);
+    assert_eq!(e.len(), 0);
+    let found = whats(&e);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    let EntityFinding::MisplacedSlug { at, homes, .. } = &found[0] else {
+        panic!("not a misplaced slug: {found:#?}");
+    };
+    assert_eq!(*at, Misplacement::Level(2), "{found:#?}");
+    assert!(
+        homes
+            .iter()
+            .any(|h| h.register == "goal" && h.level == Some(3)),
         "{found:#?}"
     );
 }
 
 #[test]
 fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
+    let goals = findings(vec![(
+        "docs/goals.md",
+        "## Group\n### Missing slug\n#### Detail\n",
+    )]);
+    assert!(
+        matches!(goals.as_slice(), [(site, EntityFinding::UnsluggedEntry { level: 3, register, .. })]
+        if site == "docs/goals.md:2" && register == "goal"),
+        "{goals:#?}"
+    );
     // The reproduction of the issue this closes: a tripwire written without a slug.
-    let found = findings(vec![("docs/tripwires.md", "## Guarding it\n")]);
+    let found = legacy_findings(vec![("docs/tripwires.md", "## Guarding it\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert_eq!(
         found[0],
@@ -527,7 +401,7 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
         "{found:#?}"
     );
     assert_eq!(
-        table(vec![("docs/tripwires.md", "## Guarding it\n")]).len(),
+        legacy_table(vec![("docs/tripwires.md", "## Guarding it\n")]).len(),
         0
     );
     // In the design home, level three owes a slug, and the title, a level-two grouping
@@ -569,7 +443,7 @@ fn an_indented_heading_is_judged_like_any_other() {
 fn a_reference_on_an_unslugged_heading_is_not_its_slug() {
     // The shape a tripwire takes: its heading names what it guards. A reference span on
     // the line is no slug, so the heading is still unslugged.
-    let found = findings(vec![(
+    let found = legacy_findings(vec![(
         "docs/tripwires.md",
         "## Guarding `design@a-project@a-decision`\n",
     )]);
@@ -741,7 +615,7 @@ fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
             "docs/design.md",
             "### One `##twice-defined`\n\n### Two `##twice-defined`\n",
         ),
-        ("docs/goals.md", "## A goal `##twice-defined`\n"),
+        ("docs/goals.md", "### A goal `##twice-defined`\n"),
     ]);
     // Each names the entity in the grammar, and the other site.
     let twice = |line: u32, other: u32| {
@@ -949,15 +823,26 @@ fn a_location_inside_a_component_owns_the_documents_under_it() {
     // reported as misplaced.
     // Mutation checked: filtering `owning` to components alone leaves this file with no
     // home and the entity count at zero.
+    // The tripwire register exists under `legacy-records` alone, and the location carries it
+    // while the tree holds its home.
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = []\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"tripwire\"]\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
     let m = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
-    let a = Anchors::declared(&m);
+    let a = Anchors::of(
+        &m,
+        &[
+            PathBuf::from("notes/tripwires.md"),
+            PathBuf::from("docs/tripwires.md"),
+        ],
+    );
     let e = table_under(
-        vec![("notes/tripwires.md", "## Guarding it `##a-tripwire`\n")],
+        vec![
+            ("notes/tripwires.md", "## Guarding it `##a-tripwire`\n"),
+            ("docs/tripwires.md", "# Tripwires\n"),
+        ],
         &a,
     );
     assert!(
@@ -1045,8 +930,9 @@ fn the_required_document_set_carries_each_shape_with_its_kind() {
     // The compiled-in files, and the issue register's README and index, which are files inside
     // its home. A register's home itself is no required `path` target: the `register` kind
     // names it. Mutation checked: the `shape != Shape::Heading` test removed, which accepts
-    // a heading register's README again.
-    let a = anchors();
+    // a heading register's README again. The retiring tripwire and rejected registers exist
+    // under `legacy-records` alone.
+    let a = legacy_anchors(&[]);
     assert_eq!(a.required_kind("README.md"), Some(false));
     assert_eq!(a.required_kind("docs/rejected-alternatives.md"), None);
     assert_eq!(a.required_kind("docs/open-issues/README.md"), Some(false));
@@ -1430,13 +1316,10 @@ fn a_kind_name_is_no_plan_name() {
         "path",
         "planned",
     ] {
-        assert!(milestone_refusal(name, &m).is_some(), "{name}");
+        assert!(entry_refusal(name, &m).is_some(), "{name}");
     }
-    assert_eq!(
-        milestone_refusal("work-item", &m),
-        Some(EntryRefusal::KindName)
-    );
-    assert_eq!(milestone_refusal("a-plan", &m), None);
+    assert_eq!(entry_refusal("work-item", &m), Some(EntryRefusal::KindName));
+    assert_eq!(entry_refusal("a-plan", &m), None);
 }
 
 /// The claim: an installed copy defines its entities and reports nothing, since it is never the
@@ -1638,7 +1521,6 @@ fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
 fn slug_and_forms(k: &EntityFinding) -> Option<(&str, &[String])> {
     match k {
         EntityFinding::MisplacedSlug { id, forms, .. }
-        | EntityFinding::MisplacedItemLevel { id, forms, .. }
         | EntityFinding::MisplacedItem { id, forms, .. }
         | EntityFinding::MisplacedSection { id, forms, .. } => Some((id, forms)),
         _ => None,
@@ -1674,14 +1556,14 @@ fn a_slug_in_a_plan_naming_a_section_of_the_root_instructions_names_its_referenc
             "# The project\n\n## Git `##git-workflow`\n\nAll work happens on a branch.\n",
         ),
         (
-            "docs/plans/specs/a-spec/README.md",
+            "docs/plans/a-spec/README.md",
             "# A spec\n\nThe branch follows `##git-workflow` of the root CLAUDE.md.\n",
         ),
     ]);
     let f = one_finding(&found, "git-workflow");
     assert_eq!(
         f.path().expect("a path"),
-        Path::new("docs/plans/specs/a-spec/README.md")
+        Path::new("docs/plans/a-spec/README.md")
     );
     assert!(
         matches!(
@@ -1704,29 +1586,8 @@ fn an_item_cited_in_its_definition_form_names_the_item_s_reference() {
     let spec = "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n\nBody.\n\n\
                 ## Threads\n\n### A thread `##a-thread`\n\nIt rests on `##the-argument`.\n\n\
                 ### A thread with no slug\n";
-    let found = misplaced(vec![("docs/plans/specs/a-spec/README.md", spec)]);
-    // The heading's finding is found first and put after the slug's in line order, so the
-    // form follows the slug's finding through that sort: the heading's kind offers none.
-    let headings: Vec<&EntityFinding> = found
-        .iter()
-        .map(entity)
-        .filter(|k| matches!(k, EntityFinding::UnsluggedItem { .. }))
-        .collect();
-    assert_eq!(
-        headings,
-        vec![&EntityFinding::UnsluggedItem {
-            text: "A thread with no slug".to_string(),
-            section: "Threads".to_string(),
-            register: "thread".to_string(),
-        }],
-        "{found:#?}"
-    );
-    // The text the variant renders from its bricks names the heading and the slug it lacks.
-    let w = what(headings[0]);
-    assert!(
-        w.contains("heading \"A thread with no slug\"") && w.contains("carries no slug"),
-        "{w}"
-    );
+    let found = misplaced(vec![("docs/plans/a-spec/README.md", spec)]);
+    assert_eq!(found.len(), 1);
     let f = one_finding(&found, "the-argument");
     let k = entity(&f);
     assert!(
@@ -1741,38 +1602,18 @@ fn an_item_cited_in_its_definition_form_names_the_item_s_reference() {
         "`##the-argument` is written in the middle of a line of the plan `a-spec` and defines \
          nothing"
     );
-    assert_eq!(forms(&f), vec!["argument@a-spec@the-argument"], "{f:#?}");
+    assert_eq!(forms(&f), vec!["item@a-spec@the-argument"], "{f:#?}");
 }
 
-/// The claim: a slug at the wrong heading level in an item section, whose id names an item of
-/// the plan, is told the item's reference form. Mutation checked, and caught: in
-/// `EntityFinding::forms_mut`, the arm `MisplacedItemLevel` removed.
 #[test]
-fn a_slug_at_the_wrong_level_of_an_item_section_names_the_item_s_reference() {
-    let spec = "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n\n\
-                #### Again `##the-argument`\n";
-    let found = misplaced(vec![("docs/plans/specs/a-spec/README.md", spec)]);
-    let f = one_finding(&found, "the-argument");
-    assert!(
-        matches!(entity(&f), EntityFinding::MisplacedItemLevel { .. }),
-        "{f:#?}"
-    );
-    assert_eq!(forms(&f), vec!["argument@a-spec@the-argument"], "{f:#?}");
-}
-
-/// The claim: an item of another plan is not offered, since an item is cited only from inside
-/// its own plan, and a slug that names nothing keeps its repair as it was. Mutation checked,
-/// and caught: in `Entities::name_pointer_forms`,
-/// `!item || m.plan.as_deref() == Some(anchor.as_str())` made `!item || !m.id.is_empty()`.
-#[test]
-fn an_item_of_another_plan_and_a_slug_naming_nothing_keep_the_move_alone() {
+fn an_item_can_be_named_from_a_sibling_plan() {
     let found = misplaced(vec![
         (
-            "docs/plans/specs/a-spec/README.md",
+            "docs/plans/a-spec/README.md",
             "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n",
         ),
         (
-            "docs/plans/specs/another-spec/README.md",
+            "docs/plans/another-spec/README.md",
             "# Another spec\n\nIt reads `##the-argument` and `##names-nothing`.\n",
         ),
     ]);
@@ -1780,9 +1621,13 @@ fn an_item_of_another_plan_and_a_slug_naming_nothing_keep_the_move_alone() {
         let f = one_finding(&found, slug);
         assert_eq!(
             f.path().expect("a path"),
-            Path::new("docs/plans/specs/another-spec/README.md")
+            Path::new("docs/plans/another-spec/README.md")
         );
-        assert!(forms(&f).is_empty(), "{f:#?}");
+        if slug == "the-argument" {
+            assert_eq!(forms(&f), ["item@a-spec@the-argument"]);
+        } else {
+            assert!(forms(&f).is_empty(), "{f:#?}");
+        }
     }
 }
 
@@ -1876,4 +1721,30 @@ fn retired_citations() {
             assert!(repair.contains("activity") && !repair.contains("same-name"));
         }
     }
+}
+
+#[test]
+fn old_plan_kinds_cannot_leave_live_pointers_unchecked() {
+    let a = anchors();
+    for span in [
+        "spec@plans@worker-execution",
+        "milestone@plans@worker-execution",
+        "thread@worker-execution@delivery-order",
+        "criterion@worker-execution@delivery-order",
+    ] {
+        assert!(
+            matches!(
+                candidate(span, &a),
+                Candidate::Malformed {
+                    why: "this plan reference uses a retired kind",
+                    ..
+                }
+            ),
+            "{span}"
+        );
+    }
+    assert!(matches!(
+        candidate("argument@example.org", &a),
+        Candidate::NotOne
+    ));
 }

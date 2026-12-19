@@ -450,12 +450,12 @@ fn worklist_gives_a_goal_agent_the_goals_home_s_readme_once() {
     );
     sandbox.write(
         "docs/goals/ends.md",
-        "# Ends\n\n## A top goal `##top-goal`\n\nThe top.\n",
+        "# Ends\n\n### A top goal `##top-goal`\n\nThe top.\n",
     );
     sandbox.write(
         "docs/goals/means.md",
-        "# Means\n\n## A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
-         ## A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n",
+        "# Means\n\n### A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
+         ### A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n",
     );
     sandbox.stage();
     let out_text = out.to_string_lossy().into_owned();
@@ -646,7 +646,7 @@ fn worklist_prints_each_item_with_its_load() {
 #[test]
 fn worklist_refuses_an_incomplete_model_and_writes_nothing() {
     let (sandbox, out) = worklist_project("worklist-incomplete");
-    std::fs::remove_file(sandbox.path("widget/docs/tripwires.md")).expect("a home to remove");
+    std::fs::remove_file(sandbox.path("widget/docs/design/README.md")).expect("a home to remove");
     sandbox.stage();
     let out_text = out.to_string_lossy().into_owned();
     let (stdout, stderr, code) = sandbox.run(&["worklist", "--out", &out_text]);
@@ -865,7 +865,7 @@ fn worklist_names_a_group_above_the_bound_only_by_its_own_entries() {
     );
 }
 
-/// The claim: a goal agent's entries file gives each goals file's prose above its first goal,
+/// The claim: a goal agent's entries file gives each goals file introduction,
 /// before the goals. Mutation checked: in `render` of `path@query@src/worklist/write.rs`,
 /// `if !prose.is_empty() {` made `if false {`, which leaves the prose out; caught.
 #[test]
@@ -874,7 +874,7 @@ fn worklist_gives_a_goal_agent_the_goals_file_s_prose() {
     let (entries, _) = worklist_entries_of(&out, "goal@fine-goal");
     let section = worklist_section(&entries, "## Goals: core-mock :: docs/goals.md");
     let prose = section
-        .find("The goals file above its first goal:")
+        .find("The goals file introduction:")
         .unwrap_or_else(|| panic!("no prose: {entries}"));
     let heading = section
         .find("# Goals — core-mock")
@@ -1085,26 +1085,30 @@ fn worklist_since_a_revision_git_cannot_resolve_stops_with_git_s_reason() {
     }
 }
 
-/// The claim: `--seeds-from` adds as seeds exactly the design entries and the declared-register
-/// entries the section "What is already decided" of the plan document cites, its subsection
-/// included, beside a `--seed`: no goal, issue or `rejected` entry it cites there, and nothing it
-/// cites in another section; `work.txt` names the plan document by its citation and its path; and
-/// a path that is no plan document is refused with exit 2, nothing written. The count of seeds
-/// from the section counts one a `--seed` also names, `design@core-mock@first-head`, as a
-/// regression guard: it counted only the seeds `--seed` had not named before `decided_seeds` took
-/// the selection out of `write`, which no mutation of the present code brings back. A plan
-/// document with no such section gives no seed, and the run says so. A plan document is named by
-/// its directory or by its README.md, a slice's included. Mutations checked, in
-/// `scope` of `path@query@src/worklist/scope.rs`: `seeds.extend(&taken);` made `let _ = &taken;`, which
-/// takes no seed; the refusal `let Some((citation, rel)) = found else {` given the citation
-/// `spec@plans@x` for any path; and, in `summary`, `if *has_section {` made `if true {`; each caught. A harvested
-/// slice is refused, given by its directory or its README.md; mutation checked: the refusal's
-/// condition `frozen_file(manifest, rel)` made `false`, caught. The count takes the singular for
-/// one seed, the slice's, and the plural for two, the spec's, and for none, a spec whose section
-/// cites only a goal; mutations checked, in `summary`: `if *taken == 1 { "seed" }` made
-/// `if *taken == 0 { "seed" }`, and made `if *taken <= 1 { "seed" }`; each caught.
+/// The seeds `agents.txt` of a work list marks, by reference: each line whose first mark is
+/// `seed`.
+fn worklist_seeds(out: &Path) -> Vec<String> {
+    worklist_marks(out)
+        .into_iter()
+        .filter(|(_, marks)| marks.first().is_some_and(|m| m == "seed"))
+        .map(|(reference, _)| reference)
+        .collect()
+}
+
+/// The claim: `--seeds-from` names one authored document of a plan, by its file or by a directory
+/// holding its `README.md`, and adds as seeds exactly the design entries and the declared-register
+/// entries that document cites anywhere in it, beside a `--seed`: no goal, issue or `rejected`
+/// entry it cites, and nothing another document of the plan cites. `work.txt` names the document
+/// by its plan's citation and its path. A document nested in the plan, a sub-directory's
+/// `README.md` or another Markdown file, is cited by its enclosing plan. The count of seeds counts
+/// one a `--seed` also names, `design@core-mock@first-head`, as a regression guard: it counted
+/// only the seeds `--seed` had not named before `decided_seeds` took the selection out of `write`.
+/// The count takes the singular for one seed and the plural for four and for none, a document
+/// citing only a goal. A path in no plan, or in a plan and no document of it, is refused with exit
+/// 2, nothing written; so is a file under a plan's `material/`, given by its directory or by its
+/// `README.md`, though it cites an entry.
 #[test]
-fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries() {
+fn worklist_seeds_from_takes_the_design_and_declared_entries_a_plan_document_cites() {
     let (sandbox, out) = worklist_audit_project("worklist-seeds-from");
     let out_text = out.to_string_lossy().into_owned();
     let (stdout, stderr, code) = sandbox.run(&[
@@ -1112,29 +1116,27 @@ fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries()
         "--out",
         &out_text,
         "--seeds-from",
-        "docs/plans/specs/an-audit",
+        "docs/plans/an-audit",
         "--seed",
         "design@widget@gears-turn",
         "--seed",
         "design@core-mock@first-head",
     ]);
     assert_eq!(code, 0, "{stdout}{stderr}");
-    let seeds: Vec<String> = worklist_marks(&out)
-        .into_iter()
-        .filter(|(_, marks)| marks.first().is_some_and(|m| m == "seed"))
-        .map(|(reference, _)| reference)
-        .collect();
     assert_eq!(
-        seeds,
+        worklist_seeds(&out),
         [
             "design@core-mock@first-head",
+            "design@core-mock@long-head",
             "design@widget@gears-turn",
+            "design@widget@springs-coil",
             "rule@alpha-topic@alpha-rule",
         ]
     );
     assert!(
-        stdout
-            .contains("spec@plans@an-audit: 2 seeds from its section \"What is already decided\""),
+        stdout.contains(
+            "plan@plans@an-audit: 4 seeds from the references of docs/plans/an-audit/README.md"
+        ),
         "{stdout}"
     );
     let work = std::fs::read_to_string(out.join("work.txt")).expect("work.txt");
@@ -1143,117 +1145,101 @@ fn worklist_seeds_from_takes_the_decided_section_s_design_and_declared_entries()
         .find(|l| l.starts_with("spec "))
         .unwrap_or_else(|| panic!("no spec line: {work}"));
     let named = spec_line
-        .strip_prefix("spec spec@plans@an-audit ")
+        .strip_prefix("spec plan@plans@an-audit ")
         .map(Path::new)
         .unwrap_or_else(|| panic!("no path: {spec_line}"));
     assert!(
-        named.is_absolute() && named.ends_with("docs/plans/specs/an-audit/README.md"),
+        named.is_absolute() && named.ends_with("docs/plans/an-audit/README.md"),
         "{spec_line}"
     );
-    // A slice is a plan document too, its own README.md holding its section, given by its
-    // directory or by its README.md.
-    for (list, slice) in [
-        ("slice", "docs/plans/milestones/a-milestone/a-slice"),
-        (
-            "slice-readme",
-            "docs/plans/milestones/a-milestone/a-slice/README.md",
-        ),
-    ] {
+
+    // Nested documents of a plan, beside its README.md: one citing a single entry, one citing a
+    // goal alone, and a file under its material/ citing an entry.
+    sandbox.write(
+        "docs/plans/a-milestone/one-seed.md",
+        "# One seed\n\nIt names `design@widget@gears-turn` and `goal@top-goal`.\n",
+    );
+    sandbox.write(
+        "docs/plans/a-milestone/no-seed.md",
+        "# No seed\n\nIt names `goal@top-goal` alone.\n",
+    );
+    sandbox.write(
+        "docs/plans/a-milestone/material/landed/README.md",
+        "# Landed\n\nIt names `design@widget@springs-coil`.\n",
+    );
+    sandbox.stage();
+    let seeded = |list: &str, path: &str| -> (String, Vec<String>) {
         let at = sandbox.outside(list);
         let at_text = at.to_string_lossy().into_owned();
         let (stdout, stderr, code) =
-            sandbox.run(&["worklist", "--out", &at_text, "--seeds-from", slice]);
-        assert_eq!(code, 0, "{slice}: {stdout}{stderr}");
+            sandbox.run(&["worklist", "--out", &at_text, "--seeds-from", path]);
+        assert_eq!(code, 0, "{path}: {stdout}{stderr}");
+        (stdout, worklist_seeds(&at))
+    };
+    // A nested directory's README.md, given by its directory or by its file.
+    for (list, path) in [
+        ("nested", "docs/plans/a-milestone/a-slice"),
+        ("nested-readme", "docs/plans/a-milestone/a-slice/README.md"),
+    ] {
+        let (stdout, seeds) = seeded(list, path);
         assert!(
             stdout.contains(
-                "spec@a-milestone@a-slice: 1 seed from its section \"What is already decided\""
+                "plan@plans@a-milestone: 2 seeds from the references of \
+                 docs/plans/a-milestone/a-slice/README.md"
             ),
-            "{slice}: {stdout}"
+            "{path}: {stdout}"
         );
-        let seeds: Vec<String> = worklist_marks(&at)
-            .into_iter()
-            .filter(|(_, marks)| marks.first().is_some_and(|m| m == "seed"))
-            .map(|(reference, _)| reference)
-            .collect();
-        assert_eq!(seeds, ["design@widget@springs-coil"], "{slice}");
+        assert_eq!(
+            seeds,
+            ["design@core-mock@long-head", "design@widget@springs-coil"],
+            "{path}"
+        );
     }
-    let refused = sandbox.outside("refused");
-    let refused_text = refused.to_string_lossy().into_owned();
-    let (stdout, stderr, code) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &refused_text,
-        "--seeds-from",
-        "docs/plans/specs/no-section/README.md",
-    ]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
+    let (stdout, seeds) = seeded("one-seed", "docs/plans/a-milestone/one-seed.md");
     assert!(
         stdout.contains(
-            "spec@plans@no-section: no section \"What is already decided\", so no seed from it"
+            "plan@plans@a-milestone: 1 seed from the references of \
+             docs/plans/a-milestone/one-seed.md"
         ),
         "{stdout}"
     );
+    assert_eq!(seeds, ["design@widget@gears-turn"]);
+    let (stdout, seeds) = seeded("no-seed", "docs/plans/a-milestone/no-seed.md");
     assert!(
-        !worklist_marks(&refused)
-            .values()
-            .any(|marks| marks.first().is_some_and(|m| m == "seed")),
-        "no seed"
-    );
-    std::fs::remove_dir_all(&refused).expect("cleared");
-    // A section that cites nothing a seed can be gives no seed, and the count takes the plural.
-    sandbox.write(
-        "docs/plans/specs/no-seed/README.md",
-        "# A spec whose decided section cites a goal alone\n\n## Status and audience\n\nNone.\n\n\
-         ## What is already decided\n\n- `goal@top-goal`\n",
-    );
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    let (stdout, stderr, code) = sandbox.run(&[
-        "worklist",
-        "--out",
-        &refused_text,
-        "--seeds-from",
-        "docs/plans/specs/no-seed",
-    ]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("spec@plans@no-seed: 0 seeds from its section \"What is already decided\""),
+        stdout.contains(
+            "plan@plans@a-milestone: 0 seeds from the references of \
+             docs/plans/a-milestone/no-seed.md"
+        ),
         "{stdout}"
     );
-    std::fs::remove_dir_all(&refused).expect("cleared");
-    for path in ["docs/design.md", "docs/plans/specs/missing/README.md"] {
-        let (stdout, stderr, code) =
-            sandbox.run(&["worklist", "--out", &refused_text, "--seeds-from", path]);
-        assert_eq!(code, 2, "{stdout}{stderr}");
-        assert!(
-            stderr.contains("no plan document of the project"),
-            "{stderr}"
-        );
-        assert!(!refused.exists(), "nothing written");
-    }
-    // A harvested slice landed, and its audit was done while it was live: it is refused, by its
-    // directory as by its README.md, though its README.md holds the section.
-    sandbox.write(
-        "docs/plans/milestones/a-milestone/harvested/a-landed-slice/README.md",
-        "# A landed slice\n\n## Builds\n\nNone.\n\n## What is already decided\n\n\
-         - `design@widget@springs-coil`\n",
-    );
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    sandbox.stage();
-    for path in [
-        "docs/plans/milestones/a-milestone/harvested/a-landed-slice",
-        "docs/plans/milestones/a-milestone/harvested/a-landed-slice/README.md",
+    assert!(seeds.is_empty(), "{seeds:?}");
+
+    let refused = sandbox.outside("refused");
+    let refused_text = refused.to_string_lossy().into_owned();
+    for (path, expected) in [
+        ("docs/design.md", "no authored document of a plan"),
+        (
+            "docs/plans/missing/README.md",
+            "no authored document of a plan",
+        ),
+        (
+            "docs/plans/a-milestone/absent.md",
+            "no authored document of a plan",
+        ),
+        ("docs/plans/a-milestone/material/landed", "plan material"),
+        (
+            "docs/plans/a-milestone/material/landed/README.md",
+            "plan material",
+        ),
     ] {
         let (stdout, stderr, code) =
             sandbox.run(&["worklist", "--out", &refused_text, "--seeds-from", path]);
         assert_eq!(code, 2, "{path}: {stdout}{stderr}");
         assert!(
-            stderr.contains("a harvested slice, under its milestone's harvested/, is landed"),
-            "{stderr}"
+            stderr.contains(expected) && stderr.contains("Nothing was written"),
+            "{path}: {stderr}"
         );
-        assert!(!refused.exists(), "nothing written");
+        assert!(!refused.exists(), "{path}: nothing written");
     }
 }
 
@@ -1279,7 +1265,7 @@ fn worklist_refuses_a_path_of_the_work_holding_a_line_break() {
             "--out",
             &out_text,
             option,
-            "docs/plans/specs/an-audit/README.md",
+            "docs/plans/an-audit/README.md",
         ]);
         assert_eq!(code, 2, "{option}: {stdout}{stderr}");
         assert!(stderr.contains("its path holds a line break"), "{stderr}");
@@ -1290,7 +1276,7 @@ fn worklist_refuses_a_path_of_the_work_holding_a_line_break() {
         "--titles",
         &out_text,
         "--seeds-from",
-        "docs/plans/specs/an-audit/README.md",
+        "docs/plans/an-audit/README.md",
     ]);
     assert_eq!(code, 2, "--titles: {stdout}{stderr}");
     assert!(

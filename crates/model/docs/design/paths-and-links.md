@@ -97,7 +97,7 @@ stays silent under `design@check@backticked-bare-id`.
   `design@model@generic-anchor-names-every-component-copy`. The home of a register the root alone carries names no anchor,
   `register@<register>`, as `register@goal`, per `design@model@root-register-reference-has-no-anchor`. An entry or a plan anchor is no anchor of the form: an entry's
   homes are its own directory, which the entry's reference already names, as
-  `milestone@plans@<id>` names a milestone's, and one document has one name, per
+  `plan@plans@<id>` names a plan's, and one document has one name, per
   `design@model@plan-document-kinds` and `design@model@declarable-directory-register`.
 - **The id** is a register's name, built in or declared. An item register is no id of the form:
   its home is a plan's own documents, cited by the plan document's kind.
@@ -193,21 +193,15 @@ The design this decision did not keep: `rejected@model@bare-root-relative-path`.
 
 ### A `path` citation of a plan document, or of anything inside its directory, is refused, and its finding names the plan's kind `##plan-document-path-citation-refused`
 
-A plan document is cited by its kind, per `design@model@plan-document-kinds`. A `path` citation of
-a spec's or a milestone's directory, or of a file or a directory inside one, is refused from every
-anchor, and the finding names the form that resolves: `spec@plans@<id>`, `milestone@plans@<id>`,
-`spec@<milestone>@<slice>` for a live slice, and the milestone's form for what sits under its
-harvested/, a slice there being cited from inside its milestone alone, per
-`design@model@a-harvested-slice-is-cited-from-inside-its-milestone`. It is judged by where the
-target sits, before the deepest-anchor rule of `design@check@deepest-anchor-wins` and whether or not
-it exists, so a citation of a deleted plan's `README.md`, or of a file beside it, gets the same
-repair; a file under a deleted plan's `search/` is judged as any other path is. This overrides the
-ancestor's spelling of an anchor's own directory for a spec and a milestone. A plan anchor, a
-milestone or a spec, carries no `path` kind. One name per document is what keeps `show` complete: a
-citation written as a path is one `show spec@…` would not list. A plan's `README.md` reaches the
-files beside it by a relative navigation link, per `design@check@links-are-navigation-rows`, and an
-item by its item reference. The README of the plans directory, and the README and index of each of
-its two homes, are not plan documents, and are cited `path@plans@<file>`.
+Use `plan@plans@<id>` for a plan. The same repair applies to any path inside
+it, even if the target has disappeared. One form lets a reader find the
+plan's callers before retirement. A plan anchor carries no path kind.
+
+Within a plan use relative Markdown links. A nested document can reach
+a sibling or material by climbing as far as the plan's directory. Refuse
+a climb past it even if later segments would re-enter it. Readers then
+know that moving the whole plan preserves its local links. The top-level
+README and generated index remain addressable as `path@plans@<file>`.
 
 **Relies on:**
 
@@ -216,7 +210,7 @@ its two homes, are not plan documents, and are cited `path@plans@<file>`.
 ### The word `plans` names the anchor the tool constructs at the plans directory, and no project may declare it `##plans-is-a-reserved-anchor`
 
 The anchor is constructed per `design@model@plan-register`. The word is reserved like the two words
-of `path`, so a citation of a plan reads `spec@plans@<id>` in every project, with no project name
+of `path`, so a citation of a plan reads `plan@plans@<id>` in every project, with no project name
 in it: there is one plans directory, so the root anchor in every such citation would carry no
 information. The manifest's resolution refuses a declared anchor named `plans`, and it is no
 anchor: every pointer at it would read as the reserved meaning.
@@ -237,9 +231,8 @@ not asserted, per `design@model@ignored-targets-are-not-asserted`. `*` and the e
 refused: a planned path is in this tree, at one anchor.
 
 **It is legal in the plans directory alone**, since a plan document is the one place that
-describes unbuilt work, per `design@model@plan-register`. A planned path in a harvested slice is
-judged by none of this, and is not reported once its work creates the file: the slice's files left
-the walk when it was harvested, per `design@model@a-harvested-slice-is-frozen`. Elsewhere it is a finding that asks for
+describes unbuilt work, per `design@model@plan-register`. A quotation in plan material carries no obligation because
+the material is outside the walk. Elsewhere it is a finding that asks for
 the plan that creates the file. An issue entry states what is missing rather than the shape of its
 fix, and a hypothetical file there is `path@elsewhere@<path>`.
 

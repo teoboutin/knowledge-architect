@@ -26,18 +26,7 @@ pub enum EntityFinding {
         /// The reference form of each entity its id names, which `name_pointer_forms` sets.
         forms: Vec<String>,
     },
-    /// A slug at a heading of another level than 3 inside an item section of a plan.
-    MisplacedItemLevel {
-        /// The slug's id.
-        id: String,
-        /// The heading's level.
-        level: u8,
-        /// The item section's title.
-        section: String,
-        /// The reference form of each entity its id names.
-        forms: Vec<String>,
-    },
-    /// A slug of a plan document written outside every item section, or off a heading.
+    /// An item slug written outside a heading.
     MisplacedItem {
         /// The slug's id.
         id: String,
@@ -45,19 +34,8 @@ pub enum EntityFinding {
         at: SlugSite,
         /// The plan's name.
         plan: String,
-        /// The titles of the plan's item sections.
-        sections: Vec<String>,
         /// The reference form of each entity its id names.
         forms: Vec<String>,
-    },
-    /// A level-3 heading under an item section of a plan that carries no slug.
-    UnsluggedItem {
-        /// The heading's text.
-        text: String,
-        /// The item section's title.
-        section: String,
-        /// The section's register.
-        register: String,
     },
     /// A slug of a plan document whose plan is no anchor.
     UnanchoredPlanSlug {
@@ -194,12 +172,10 @@ pub enum EntryRefusal {
     ComponentName,
     /// It is the name of a location.
     LocationName,
-    /// A milestone holds it.
-    MilestoneName,
+    /// A plan holds it.
+    PlanName,
     /// An entry of this register holds it.
     EntryName(String),
-    /// A spec holds it.
-    SpecName,
 }
 
 impl EntryRefusal {
@@ -213,11 +189,10 @@ impl EntryRefusal {
             EntryRefusal::KindName => "is the name of a kind".to_string(),
             EntryRefusal::ComponentName => "is the name of a component".to_string(),
             EntryRefusal::LocationName => "is the name of a location".to_string(),
-            EntryRefusal::MilestoneName => "is also the name of a milestone".to_string(),
+            EntryRefusal::PlanName => "is also the name of a plan".to_string(),
             EntryRefusal::EntryName(register) => {
                 format!("is also the name of an entry of `{register}`")
             }
-            EntryRefusal::SpecName => "is also the name of a spec".to_string(),
         }
     }
 }
@@ -308,28 +283,10 @@ impl EntityFinding {
                     ),
                 )
             }
-            EntityFinding::MisplacedItemLevel {
-                id,
-                level,
-                section,
-                forms,
-            } => (
-                format!(
-                    "`##{id}` is written at a level-{level} heading of the {section} section, and \
-                     defines nothing"
-                ),
-                with_forms(
-                    "an item is defined at the end of a level-3 heading under its section; move \
-                     it to one, or delete it"
-                        .to_string(),
-                    forms,
-                ),
-            ),
             EntityFinding::MisplacedItem {
                 id,
                 at,
                 plan,
-                sections,
                 forms,
             } => {
                 let at = match at {
@@ -342,26 +299,12 @@ impl EntityFinding {
                     format!("`##{id}` is written {at} of the plan `{plan}` and defines nothing"),
                     with_forms(
                         format!(
-                            "an item of a plan is defined at the end of a level-3 heading under \
-                             one of its sections {}; move it there, or delete it",
-                            sections.join(", ")
+                            "put `##{id}` at the end of a heading in this plan or remove the slug"
                         ),
                         forms,
                     ),
                 )
             }
-            EntityFinding::UnsluggedItem {
-                text,
-                section,
-                register,
-            } => (
-                format!("the level-3 heading \"{text}\" under {section} carries no slug"),
-                format!(
-                    "every level-3 heading under an item section is a {register} entry: end it \
-                     with its slug, written as two hashes and the id in backticks, or move it out \
-                     of the section if it is no item"
-                ),
-            ),
             EntityFinding::UnanchoredPlanSlug { id, owner } => (
                 format!(
                     "`##{id}` is written in a plan that is no anchor of its own, and defines \
@@ -498,7 +441,6 @@ impl EntityFinding {
     pub(crate) fn forms_mut(&mut self) -> Option<&mut Vec<String>> {
         match self {
             EntityFinding::MisplacedSlug { forms, .. }
-            | EntityFinding::MisplacedItemLevel { forms, .. }
             | EntityFinding::MisplacedItem { forms, .. }
             | EntityFinding::MisplacedSection { forms, .. } => Some(forms),
             _ => None,

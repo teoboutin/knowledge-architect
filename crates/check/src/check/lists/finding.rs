@@ -106,13 +106,6 @@ pub enum ListsFinding {
         /// The item's reference, unquoted.
         named: String,
     },
-    /// An item of a `**Relies on:**` list that the entry's body does not cite.
-    Uncited {
-        /// The entry, as a reference spells it.
-        entry: String,
-        /// The item's reference, unquoted.
-        named: String,
-    },
     /// A `**Relies on:**` list that is not its entry's last block.
     NotLast {
         /// The entry, as a reference spells it.
@@ -186,8 +179,7 @@ const APPLIES_TO_REPAIR: &str = "list under a line holding `**Applies to:**` alo
 /// The repair of a finding on an item of a `**Relies on:**` list: what an item is.
 const RELIES_ON_REPAIR: &str = "list under a line holding `**Relies on:**` alone, the last block \
      of a design head, a principle or an assumption, one bullet per design head, principle or \
-     assumption the entry stands on, each its reference in backticks and nothing else, and each cited in the entry's body above \
-     the label, where its argument says why the entry stands on it";
+     assumption the entry stands on, each its reference in backticks and nothing else";
 
 impl ListsFinding {
     /// What is wrong, and what to do about it. No context changes them.
@@ -298,16 +290,6 @@ impl ListsFinding {
             ListsFinding::NamedTwice { entry, named } => (
                 format!("the `**Relies on:**` list of `{entry}` names `{named}` a second time"),
                 "remove the second item: a list names each entry it stands on once".to_string(),
-            ),
-            ListsFinding::Uncited { entry, named } => (
-                format!(
-                    "the `**Relies on:**` list of `{entry}` names `{named}`, which the entry's \
-                     body does not cite"
-                ),
-                "cite it in the body, above the label, in the sentence of the argument that says \
-                 why the entry stands on it, or remove the item: the list only marks which \
-                 citations of the body are premises"
-                    .to_string(),
             ),
             ListsFinding::NotLast { entry, next } => (
                 format!(

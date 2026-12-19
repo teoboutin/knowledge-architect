@@ -9,11 +9,10 @@ This observation concerns the former installed suite. Recheck it against current
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-The conformance pass that gave this repository's design heads their lists marked, with a `**Relies on:**` list, only
-the reliances a head's body already cites, since a list item the body does not cite is a finding and
-writing the citation adds argument to the head. Its agents found thirteen reliances they were
-certain of that no body cites. Each stays unmarked until its head gains a sentence that cites the
-head it stands on and says why. The entry is the root's: its lines name heads of six Components,
+The conformance pass marked only dependencies already cited in prose because the
+checker then required both citations. Its agents identified thirteen more possible
+dependencies. A list item alone now suffices. Reassess the examples against the
+current arguments before adding anything. The entry is the root's: its lines name heads of six Components,
 `agent-skills`, `model`, `check`, `create`, `git` and the root, so no one Component's register owns
 it.
 
@@ -75,7 +74,6 @@ cites a decision, which the reversal check reads, does not list it, against
 
 ### What would close it
 
-Each line answered: a sentence citing the head relied on, with why, added to the citing head's body
-and the head added to its `**Relies on:**` list, decided per head under
-bounded guidance after grounding, since it adds argument; or the line judged
-no reliance, with the reason, and removed.
+Recheck each candidate against the current decisions. Mark direct premises in
+the list and explain connections that would otherwise be unclear. Retire
+candidates that no longer describe a dependency.

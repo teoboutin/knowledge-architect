@@ -12,7 +12,7 @@
 //!
 //! **Thirteen registers are compiled in and the rest are declared.** `design`, `tripwire`,
 //! `rejected` and `issue` are what the word component means here, and `goal`, `principle` and `assumption` are
-//! the root's alone, so a project neither adds nor removes them; `spec` and `milestone` are the plan documents, carried by the plan anchors,
+//! the root's alone, so a project neither adds nor removes them; `plan` and `item` describe plans and named headings, carried by the plan anchors,
 //! which the tool constructs at [`PLANS_DIR`]. `[registers.<name>]` declares further ones, and
 //! `[locations.<name>]` names a directory that carries a subset of them. The argument is
 //! `design@model@registers-are-declared`, and for `goal`
@@ -37,7 +37,7 @@ pub use finding::{
 
 pub(crate) use registers::RegisterDecl;
 use registers::{build_registers, resolve_registers};
-pub use registers::{PlanKind, Register, Registers, Scope, Shape};
+pub use registers::{Register, Registers, Scope, Shape};
 pub(crate) use toml_key::{keyed_table, toml_key};
 
 /// The file that both marks a project root and declares its conformance surface.
@@ -99,28 +99,11 @@ pub const TRIPWIRE_REGISTER: &str = "tripwire";
 /// entries whose argument covers it, per `design@check@rejected-register`.
 pub const REJECTED_REGISTER: &str = "rejected";
 
-/// The built-in register of plan documents: a spec's directory under specs/, or a slice's
-/// directory inside a milestone.
-pub const SPEC_REGISTER: &str = "spec";
+/// Plans identified by the directory holding their README.
+pub const PLAN_REGISTER: &str = "plan";
 
-/// The built-in register of milestones, whose entries are directories.
-pub const MILESTONE_REGISTER: &str = "milestone";
-
-/// The file of a plan document's directory that holds its Threads and Arguments, beside its
-/// `README.md`, which the search reads.
-pub const DELIBERATION_FILE: &str = "deliberation.md";
-
-/// The directory of a plan document's directory that holds the generated lines of its searches,
-/// each a `.txt` file the walk never parses.
-pub(crate) const SEARCH_DIR: &str = "search";
-
-/// The directory of a plan document's directory that holds the trimmed transcripts of its design
-/// discussions, one `.txt` file per discussion, which the walk never parses.
-pub(crate) const TRANSCRIPTS_DIR: &str = "transcripts";
-
-/// The directory of a milestone that holds its harvested slices, the one frozen location: every
-/// file under it leaves the walk and is parsed for definitions only.
-pub(crate) const HARVESTED_DIR: &str = "harvested";
+/// Optional named headings shared across the documents of one plan.
+pub const ITEM_REGISTER: &str = "item";
 
 /// Where the tool constructs the anchor `plans`, relative to the project root.
 ///
@@ -128,84 +111,16 @@ pub(crate) const HARVESTED_DIR: &str = "harvested";
 /// declared plans directory would be the only declared path in that family.
 pub(crate) const PLANS_DIR: &str = "docs/plans";
 
-/// The home of the `spec` register under `PLANS_DIR`.
-pub(crate) const SPECS_HOME: &str = "specs";
-
-/// The home of the `milestone` register under `PLANS_DIR`.
-pub(crate) const MILESTONES_HOME: &str = "milestones";
-
 /// The `dir` of a register whose home is its carrier's own directory rather than a directory
 /// under it, per `design@model@home-at-the-carrier-path`.
 pub(crate) const CARRIER_DIR: &str = ".";
 
-/// The item register of a plan's threads.
-pub(crate) const THREAD_REGISTER: &str = "thread";
-
-/// The item register of a plan's arguments.
-pub(crate) const ARGUMENT_REGISTER: &str = "argument";
-
-/// The item register of a plan's criteria.
-pub(crate) const CRITERION_REGISTER: &str = "criterion";
-
-/// The item register of a plan's acceptance criteria.
-pub(crate) const ACCEPTANCE_REGISTER: &str = "acceptance";
-
-/// The four item registers: the name a reference spells, the word the Undefined repair names
-/// as the home, and the level-two section of a plan document whose level-three headings are
-/// its entries.
-pub(crate) const ITEM_REGISTERS: [(&str, &str, &str); 4] = [
-    (THREAD_REGISTER, "threads", "Threads"),
-    (ARGUMENT_REGISTER, "arguments", "Arguments"),
-    (CRITERION_REGISTER, "criteria", "Criteria"),
-    (
-        ACCEPTANCE_REGISTER,
-        "acceptance-criteria",
-        "Acceptance criteria",
-    ),
-];
-
-/// The level-two sections the `README.md` of a spec of specs/ and of a milestone owe, in order:
-/// the plan document's sections, as the plans layout fixes them, but the Threads and the
-/// Arguments, which its `deliberation.md` holds.
-pub(crate) const PLAN_SECTIONS: [&str; 18] = [
-    "Status and audience",
-    "How the work is done",
-    "Names",
-    "What the work is",
-    "What is already decided",
-    "Criteria",
-    "New names, in one place",
-    "Decided design",
-    "Mapping tables",
-    "Losing alternatives",
-    "Readings",
-    "Premortem",
-    "Acceptance criteria",
-    "Implementation sequence",
-    "Order rationale",
-    "Defaults awaiting the owner",
-    "Harvest",
-    "Later consequences",
-];
-
-/// The level-two sections the `README.md` of a slice owes, in order. A slice's fixtures are owed
-/// only where the Component drives its tests with authored content, which no check can read, and
-/// its "What is already decided" only where it has entries to seed, which no check can tell, so
-/// neither is checked.
-pub(crate) const SLICE_SECTIONS: [&str; 5] = [
-    "Builds",
-    "Claims",
-    "Audit subjects",
-    "Fails alone on",
-    "Premises that expire",
-];
-
-/// The level-two sections a plan document's `deliberation.md` owes, in order: the two sections
-/// whose items record the discussion.
-pub const DELIBERATION_SECTIONS: [&str; 2] = ["Threads", "Arguments"];
-
 /// The issue register's compiled kind list. Closed: an unknown kind is a finding naming it.
-pub(crate) const ISSUE_KINDS: [&str; 6] = [
+pub(crate) const ISSUE_KINDS: [&str; 5] =
+    ["defect", "observation", "question", "opportunity", "task"];
+
+/// Obsolete built-in names retain their original meaning during migration.
+pub(crate) const LEGACY_ISSUE_KINDS: [&str; 6] = [
     "defect",
     "observation",
     "question",
@@ -260,6 +175,9 @@ impl From<String> for ComponentRow {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Project {
+    /// Temporary compatibility for records being migrated, independent of instruction layout.
+    #[serde(default)]
+    pub legacy_records: Option<bool>,
     /// What a reference names the component at the root by.
     pub name: String,
     /// One row per component below the root, in declaration order.
@@ -645,7 +563,7 @@ impl Manifest {
     /// that refuses one. A declaration that deserialises and is then refused is no error: it is
     /// held as a complaint, which [`Manifest::complaints`] returns.
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_layout(root, text, true)
+        Self::parse_layout(root, text, true, false)
     }
 
     /// Reconstruct an earlier declaration from a committed tree predating
@@ -655,7 +573,7 @@ impl Manifest {
     ///
     /// The same declaration errors as [`Self::parse`].
     pub fn parse_legacy(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_layout(root, text, false)
+        Self::parse_layout(root, text, false, false)
     }
 
     /// Reparse a changed declaration for the same tree and instruction layout.
@@ -664,7 +582,7 @@ impl Manifest {
     ///
     /// The same declaration errors as [`Self::parse`].
     pub fn reparse(&self, text: &str) -> Result<Self, String> {
-        Self::parse_layout(&self.root, text, self.shared_entry)
+        Self::parse_layout(&self.root, text, self.shared_entry, false)
     }
 
     /// Whether retired instruction references need a migration finding.
@@ -677,10 +595,38 @@ impl Manifest {
         !self.shared_entry && self.serves_claude()
     }
 
-    fn parse_layout(root: &Path, text: &str, shared_entry: bool) -> Result<Self, String> {
+    /// Whether this tree explicitly opts into the record migration window.
+    pub fn legacy_records(&self) -> bool {
+        self.declared.project.legacy_records.unwrap_or(false)
+    }
+
+    /// Recover old register definitions solely for message lookup in the parent
+    /// of an upgrade. This never grants a checked tree compatibility by default.
+    ///
+    /// # Errors
+    ///
+    /// The same declaration errors as [`Self::parse`].
+    pub fn parse_upgrade_parent(
+        root: &Path,
+        text: &str,
+        shared_entry: bool,
+    ) -> Result<Self, String> {
+        Self::parse_layout(root, text, shared_entry, true)
+    }
+
+    fn parse_layout(
+        root: &Path,
+        text: &str,
+        shared_entry: bool,
+        upgrade_parent: bool,
+    ) -> Result<Self, String> {
         let mut declared: Declared = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut complaints = Vec::new();
-        let mut registers = build_registers(&declared.registers, &mut complaints);
+        let mut registers = build_registers(
+            &declared.registers,
+            declared.project.legacy_records.unwrap_or(upgrade_parent),
+            &mut complaints,
+        );
         resolve_registers(&mut registers, &mut complaints);
         normalise_paths(&mut declared, &mut complaints)?;
         resolve_components(&declared, &mut registers, &mut complaints);
@@ -1002,7 +948,7 @@ fn resolve_search_whole_for(
 ) {
     let root = declared.project.name.clone();
     let names = component_names(declared);
-    for register in registers.0.iter_mut() {
+    for register in registers.entries.iter_mut() {
         let name = register.name.clone();
         register.search_whole_for.retain(|component| {
             if names.contains(component) {
@@ -1051,7 +997,7 @@ fn resolve_components(
     // A root-scoped register's directory is taken in every Component, not only at the root: an
     // `opt-in` register attached to another Component at that directory would hold a file the
     // tree refuses as a home of the root's register there, so each repair would undo the other.
-    for register in registers.0.iter().filter(|r| r.scope == Scope::Root) {
+    for register in registers.entries.iter().filter(|r| r.scope == Scope::Root) {
         for component in &names {
             taken.push((
                 component.clone(),
@@ -1060,7 +1006,11 @@ fn resolve_components(
             ));
         }
     }
-    for register in registers.0.iter_mut().filter(|r| !r.components.is_empty()) {
+    for register in registers
+        .entries
+        .iter_mut()
+        .filter(|r| !r.components.is_empty())
+    {
         let name = register.name.clone();
         let dir = register.dir.clone();
         let mut kept = Vec::new();
@@ -1173,11 +1123,7 @@ fn resolve_anchors(
     // repair a complaint names is the declaration a project can change.
     let plans_dir = PathBuf::from(PLANS_DIR);
     candidates.push(Candidate {
-        homes: [SPEC_REGISTER, MILESTONE_REGISTER]
-            .iter()
-            .filter_map(|r| registers.by_name(r))
-            .map(|r| (r.name.clone(), plans_dir.join(&r.dir)))
-            .collect(),
+        homes: vec![(PLAN_REGISTER.into(), plans_dir.clone())],
         anchor: Anchor {
             name: crate::entity::PLANS_ANCHOR.to_string(),
             path: plans_dir,

@@ -11,8 +11,10 @@ use std::path::{Path, PathBuf};
 
 /// The root `a-project`, a Component `outer` holding a Component `inner`, a Component `other`,
 /// and a location `notes` carrying a declared heading register `rule`, whose rule selects it whole
-/// where the work touches `inner`.
-const MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+/// where the work touches `inner`. It keeps the legacy records, so the root's `rejected` and
+/// `tripwire` homes are registers where the documents' paths hold them.
+const MANIFEST: &str =
+    "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
     components = [\"parts/outer\", \"parts/outer/inner\", \"other\"]\n\n\
     [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
     [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\
@@ -46,7 +48,7 @@ pub(crate) fn project() -> Graph {
         ("docs/design.md", DESIGN.to_string()),
         (
             "docs/goals.md",
-            "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+            "# Goals\n\n### A goal `##a-goal`\n\nx\n".to_string(),
         ),
         (
             "docs/rejected.md",
@@ -352,7 +354,7 @@ pub(crate) fn wide() -> Graph {
         ),
         (
             "docs/goals.md",
-            "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+            "# Goals\n\n### A goal `##a-goal`\n\nx\n".to_string(),
         ),
         (
             "docs/rejected.md",
@@ -493,7 +495,7 @@ fn shared_causes_survive_dropping_one_seed() {
         )),
         ("other/docs/design.md", "# Design\n\n## Apart\n\n### E `##head-e`\n\nSee `design@other@head-f`.\n\n### F `##head-f`\n\nx\n".into()),
         ("parts/outer/docs/open-issues/on-c.md", issue(&format!("`{C}` and `{CONTEXT}`"))),
-        ("docs/goals.md", "# Goals\n\n## A goal `##a-goal`\n\nx\n".into()),
+        ("docs/goals.md", "# Goals\n\n### A goal `##a-goal`\n\nx\n".into()),
         ("docs/principles.md", PRINCIPLES.into()),
         ("notes/rules.md", "# Rules\n\n## A rule `##a-rule`\n\nx\n".into()),
     ]);

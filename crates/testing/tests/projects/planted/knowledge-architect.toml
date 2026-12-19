@@ -5,6 +5,7 @@
 # goes there.
 
 [project]
+legacy-records = true
 # A mock project of this repository. A test in process needs no confirmed pin, and a test of the
 # binary runs in a copy that carries the version.
 checker-version = "fixture"

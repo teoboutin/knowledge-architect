@@ -26,7 +26,7 @@ that list "left out by the search". `left_out_of` in `path@query@src/worklist/le
 computes the list from the snapshot `--out` wrote, "so the list is the search's whatever the tree
 has become since", its module documentation says.
 
-The instance: the third review of `milestone@plans@history-commands`, after the branch was rebased
+The instance: the third review of `plan@plans@history-commands`, after the branch was rebased
 onto a main branch that had landed the spec of the permanent worktree slots. The search's snapshot,
 in the session's scratch space, holds neither `design@git@operations-in-modules-by-domain` nor
 `design@git@git-is-asked-through-invocation`, and the left-out list the reviewer saved names 1107

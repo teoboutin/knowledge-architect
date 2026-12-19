@@ -123,6 +123,13 @@ about them; `check` is what judges a checkout against such a check.
 
 ### A message's references resolve against its commit's tree or its first parent's, and its lints stand where either tree holds what they name `##message-references-resolve-in-either-tree`
 
+At the first upgrade, the parent can predate the migration key. When a commit
+enables compatibility, a separate lookup of that parent can read the retiring
+registers if the key was absent. Otherwise a message naming a tripwire removed
+in the upgrade would fail against both trees. Explicit false stays strict.
+This exception is confined to looking up references in a parent outside the
+normal walk. Every tree judged in the range still uses its own declaration.
+
 A commit that closes an issue deletes the entry and names it in the message, and against its own tree alone every such message would dangle. A
 reference finding therefore survives where both trees refuse the reference. The unanchored path,
 per `design@check@unanchored-path-first-segment-here`, fires where its span names something of the
@@ -158,25 +165,13 @@ check and no gate reads the history before that base, per
 
 - `principle@no-history-beyond-the-branch`
 
-### No check judges a change of a frozen file: the review before a merge does `##a-frozen-file-is-guarded-by-the-review`
+### Material is outside content checking in every tree `##a-frozen-file-is-guarded-by-the-review`
 
-`commits` judges no change of a file under a milestone's harvested/, as `check` judges none: a
-commit that modifies, adds or deletes one passes or fails on its tree and its message alone. The
-rule that no commit modifies a frozen file, or adds one other than by the move that freezes its
-slice, is an instruction of workflow guidance, and the review
-before a merge judges each commit of the branch against it. A frozen file is out of the walk and
-read for its definitions alone, per `design@model@a-harvested-slice-is-frozen`, so after its slice
-was live no rule of the checker judges it.
-
-The review is kept over a clause of `commits`: a check cannot reliably cover every sequence of
-actions a session may take on the frozen files, and a review handles those sequences more flexibly.
-The record bears it out: the clause built for it admits a slice moved out of harvested/, edited
-while live and moved back, each commit passing, and refusing the move out would also refuse the
-removal of a mistaken harvest or of a stray file; the three edits an adversarial reviewer of its
-code reached only narrowed the clause's first wording to that sequence. It strains no goal:
-`goal@documentation-stays-consistent` binds in the texts the checker reads, and a frozen file,
-parsed for definitions only, is none. Its cost is an edit of a frozen file that the review misses,
-which reaches the main branch with nothing reporting it. The design not kept:
+A change to source material is reviewed for its effect on the work.
+The checker can tell whether a link still resolves. It cannot say whether
+an edited survey still supports the conclusion a plan draws from it.
+The previous attempt to enforce immutability also admitted moving a file
+out, changing it and moving it back. See
 `rejected@check@commits-refuses-a-change-under-harvested`.
 
 **Relies on:**

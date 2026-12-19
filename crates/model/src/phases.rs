@@ -8,6 +8,7 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
+use crate::entity::{Anchors, Entities};
 use crate::finding::ModelFinding;
 use crate::manifest::Manifest;
 use crate::model::Model;
@@ -90,6 +91,42 @@ pub struct Stop {
     pub findings: Vec<ModelFinding>,
 }
 
+/// The indexes accepted by phases 1 to 3, borrowing the exact inputs they describe.
+///
+/// The check is relative to the supplied tree observations. Success establishes
+/// neither content validity (including applicability and links) nor freshness
+/// after filesystem changes. Contributions and model edits require mutable
+/// access, so the view cannot be used across those changes.
+#[derive(Debug)]
+pub struct CheckedStructure<'a> {
+    model: &'a Model,
+    manifest: &'a Manifest,
+    anchors: Anchors,
+    entities: Entities,
+}
+
+impl CheckedStructure<'_> {
+    /// Documents used to build the entity table.
+    pub fn model(&self) -> &Model {
+        self.model
+    }
+
+    /// The declaration used to interpret those documents.
+    pub fn manifest(&self) -> &Manifest {
+        self.manifest
+    }
+
+    /// The anchors of the observed tree.
+    pub fn anchors(&self) -> &Anchors {
+        &self.anchors
+    }
+
+    /// Definitions with no structural conflicts.
+    pub fn entities(&self) -> &Entities {
+        &self.entities
+    }
+}
+
 /// Phases 1 to 3, in order. The first that produces anything ends the run.
 ///
 /// A check is a pure function over the model, so the releases the last phase needs are not
@@ -101,7 +138,11 @@ pub struct Stop {
 /// Returns the [`Stop`] of the first of phases 1 to 3 that produces a finding: the manifest's
 /// complaints, then the findings of the walk and the parse, then the entity table's definition
 /// findings.
-pub fn foundation(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Result<(), Stop> {
+pub fn foundation<'a>(
+    model: &'a Model,
+    manifest: &'a Manifest,
+    inputs: &TreeInputs,
+) -> Result<CheckedStructure<'a>, Stop> {
     let complaints = manifest.complaints();
     if !complaints.is_empty() {
         return Err(Stop {
@@ -117,10 +158,9 @@ pub fn foundation(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Re
             findings,
         });
     }
-    let anchors = crate::entity::Anchors::of(manifest, inputs.present);
-    let mut findings = crate::entity::Entities::build(model, &anchors)
-        .definition_findings()
-        .to_vec();
+    let anchors = Anchors::of(manifest, inputs.present);
+    let entities = Entities::build(model, &anchors);
+    let mut findings = entities.definition_findings().to_vec();
     crate::finding::sort_by_source(&mut findings, ModelFinding::source);
     if !findings.is_empty() {
         return Err(Stop {
@@ -128,7 +168,12 @@ pub fn foundation(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Re
             findings,
         });
     }
-    Ok(())
+    Ok(CheckedStructure {
+        model,
+        manifest,
+        anchors,
+        entities,
+    })
 }
 
 /// What a run reads from the working tree for phases 1 to 3 and the resolver, gathered once for
@@ -254,7 +299,7 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
         .map_err(|e| e.to_string())
 }
 
-/// Gather the working tree and refuse a model the foundation stops, or return what was gathered.
+/// Gather the working tree and refuse a model the foundation stops, or return the observations and checked indexes.
 ///
 /// The gate of a tool that writes files over the model, or that answers from it: such a tool runs
 /// no check, and its answer over an incomplete model could not be trusted.
@@ -264,10 +309,13 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
 /// Returns the reason as text, could-not-run: git or the filesystem refused a read, as
 /// [`Gathered::over`] says, or the foundation stopped, which the text says by the phase and the
 /// command that reports what it found.
-pub fn complete_working_tree(manifest: &Manifest, model: &Model) -> Result<Gathered, String> {
+pub fn complete_working_tree<'a>(
+    manifest: &'a Manifest,
+    model: &'a Model,
+) -> Result<(Gathered, CheckedStructure<'a>), String> {
     let gathered = Gathered::over(manifest, model)?;
     match foundation(model, manifest, &gathered.inputs()) {
-        Ok(()) => Ok(gathered),
+        Ok(checked) => Ok((gathered, checked)),
         Err(stop) => Err(format!(
             "the model is incomplete: {}. `{} check` reports them. Nothing was \
              written.",
@@ -315,11 +363,11 @@ mod phase_tests {
         .collect()
     }
 
-    fn foundation_over(
-        manifest: &Manifest,
+    fn foundation_over<'a>(
+        manifest: &'a Manifest,
         present: HashSet<PathBuf>,
-        model: &Model,
-    ) -> Result<(), Stop> {
+        model: &'a Model,
+    ) -> Result<CheckedStructure<'a>, Stop> {
         let directories = testing::implied_directories(&present);
         let inputs = TreeInputs {
             present: &present,
@@ -372,8 +420,9 @@ mod phase_tests {
     #[test]
     fn a_location_holding_the_root_s_homes_is_the_one_finding_and_owns_no_slug() {
         // The shape the cascade entry was about: a location at the root's `docs/`, refused for
-        // holding the six homes, and a slug in the design home that it would have owned. The
+        // holding the root's homes, and a slug in the design home that it would have owned. The
         // refusal is the one finding; nothing reports the slug misplaced against the location.
+        // With no `legacy-records`, the retiring tripwire and rejected registers are no homes.
         let m = manifest("[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n");
         let model = Model::from_documents(vec![(
             PathBuf::from("docs/design.md"),
@@ -388,7 +437,7 @@ mod phase_tests {
                 crate::ManifestFinding::AnchorHoldsHomes { inner, registers, .. }
                     if inner.name == "papers"
                         && registers
-                            == ["design", "goal", "principle", "assumption", "tripwire", "rejected", "issue"]
+                            == ["design", "goal", "principle", "assumption", "issue"]
             ),
             "{:#?}",
             stop.findings
@@ -417,7 +466,11 @@ mod phase_tests {
             PathBuf::from("docs/design.md"),
             "# Design\n\n### A decision `##decision-one`\n".to_string(),
         )]);
-        assert!(foundation_over(&m, complete_tree(), &clean).is_ok());
+        let checked = foundation_over(&m, complete_tree(), &clean).unwrap();
+        assert_eq!(checked.anchors().root_name(), "p");
+        assert_eq!(checked.entities().by_id()["decision-one"].len(), 1);
+        assert!(std::ptr::eq(checked.model(), &clean));
+        assert!(std::ptr::eq(checked.manifest(), &m));
     }
 
     /// The claim: the findings of a run stopped at phase 3 are in the order of their source, the
@@ -544,18 +597,9 @@ pub(crate) mod testing {
     use std::collections::HashSet;
     use std::path::PathBuf;
 
-    /// The plans layout every project owes at its root, with no plan document in it: the plans
-    /// directory, its README, and its two homes with their README and index.
-    pub(crate) const PLANS_TREE: [&str; 8] = [
-        "docs/plans",
-        "docs/plans/README.md",
-        "docs/plans/specs",
-        "docs/plans/specs/README.md",
-        "docs/plans/specs/index.md",
-        "docs/plans/milestones",
-        "docs/plans/milestones/README.md",
-        "docs/plans/milestones/index.md",
-    ];
+    /// The plans directory with no active plans.
+    pub(crate) const PLANS_TREE: [&str; 3] =
+        ["docs/plans", "docs/plans/README.md", "docs/plans/index.md"];
 
     /// The directories a flat listing implies: every path with an entry beneath it.
     ///

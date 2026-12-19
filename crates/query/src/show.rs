@@ -59,6 +59,11 @@ pub fn show(
                 anchors.kinds_listed()
             ));
         }
+        Candidate::LegacyInstruction(_) => {
+            return Err(format!(
+                "{reference} is a historical instruction pointer with no live target"
+            ));
+        }
         Candidate::NotOne => {
             return Err(format!(
                 "{reference} is not a reference: write <kind>@<anchor>@<id>, the kind one of {}",

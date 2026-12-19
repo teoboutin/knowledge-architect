@@ -71,7 +71,7 @@ Another, 2026-11-25, the search at the change of the retrospective intake's divi
 searcher reported that the first `--check` refused 31 of its 51 quotations, all cut before the
 punctuation of their last word or at a mark, and that a script of its own extended them.
 Another, 2026-12-05, the search at the design discussion of the history commands,
-`milestone@plans@history-commands`: one searcher reported two quotations refused as "not in this
+`plan@plans@history-commands`: one searcher reported two quotations refused as "not in this
 order", one ending at `branch` where the entry's text has `branch.`, the other at `event` where it
 has `event,`, both cut words standing whole elsewhere in their entry; it took the matcher for one
 anchored at an earlier occurrence of the quotation's first words. Rerun with `--check` on a copy of

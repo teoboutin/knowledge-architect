@@ -14,6 +14,7 @@
 # directory named `knowledge-architect` would collide with the root's name. The decision is
 # `design@knowledge-architect@no-component-directory-named-after-the-project`.
 [project]
+legacy-records = true
 name = "knowledge-architect"
 # The checker this repository runs is the one it builds, so its version is the tree's own: the
 # value "self", which a binary built from inside this tree confirms and any other refuses.

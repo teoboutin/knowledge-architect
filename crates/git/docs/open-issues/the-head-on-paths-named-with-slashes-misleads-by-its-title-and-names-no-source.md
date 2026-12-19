@@ -8,7 +8,7 @@ kind: todo
 `design@git@paths-to-git-with-slashes` is titled "On Windows a path is named to git with `/`", while
 its body keeps a pathspec argument in the system's spelling; and its premise that git for Windows
 normalises `\` in a pathspec is "as read in its source", with no file and no version. Found by the
-design-record auditor at the design audit of slice 1 of `milestone@plans@history-commands`, and
+design-record auditor at the design audit of slice 1 of `plan@plans@history-commands`, and
 confirmed by an independent verification; the slice no longer writes into the head, so its
 conforming step is not owed there.
 

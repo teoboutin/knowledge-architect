@@ -3,7 +3,6 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use crate::model::table::{Anchors, Entities};
 use crate::output::outln;
 use crate::Manifest;
 
@@ -39,15 +38,14 @@ pub fn id(manifest: &Manifest, ids: &[String], checker: &[&Path]) -> Result<Exit
         return Err("no id to look up".to_string());
     }
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    crate::model::foundation::complete_working_tree(manifest, &model).map_err(|e| {
-        e.replace(
-            "Nothing was written.",
-            "No id is answered over it, since one it defines would read as free.",
-        )
-    })?;
-    let anchors = Anchors::of(manifest, model.listing());
-    let entities = Entities::build(&model, &anchors);
-    let by_id = entities.by_id();
+    let (_, checked) =
+        crate::model::foundation::complete_working_tree(manifest, &model).map_err(|e| {
+            e.replace(
+                "Nothing was written.",
+                "No id is answered over it, since one it defines would read as free.",
+            )
+        })?;
+    let by_id = checked.entities().by_id();
     let width = ids.iter().map(|i| i.len()).max().unwrap_or(0);
     let mut all_free = true;
     for candidate in ids {

@@ -28,7 +28,7 @@ pub(super) const ENTRIES_FILE: &str = "entries.md";
 /// incomplete model, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, a
 /// `dir` the walk would read or that holds anything, a seed or a pull-in that names no entry of
 /// the record, a Component named that is none, a planned file outside the project or whose path
-/// holds a line break, a `seeds_from` that is no plan document or is a harvested slice, a `since`
+/// holds a line break, a `seeds_from` that is no authored document of a plan, a `since`
 /// git refuses, and a file of the work it cannot read or whose path holds a line break.
 pub(super) fn write(
     manifest: &Manifest,
@@ -37,10 +37,10 @@ pub(super) fn write(
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let (dir, root) = output_dir(manifest, dir)?;
 
-    let prepared = assemble(manifest, &root, &model, asked)?;
+    let prepared = assemble(&checked, &root, asked)?;
     let files = prepared.files;
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?;
@@ -67,9 +67,8 @@ pub(super) fn write(
 
 /// The programmatic route and file command share selection, packing and rendering.
 pub(super) fn assemble(
-    manifest: &Manifest,
+    checked: &crate::model::foundation::CheckedStructure<'_>,
     root: &Path,
-    model: &crate::Model,
     asked: &SearchRequest,
 ) -> Result<PreparedSearch, String> {
     let SearchRequest {
@@ -83,9 +82,9 @@ pub(super) fn assemble(
         since,
         seeds_from,
     } = *asked;
-    let record = Record::of(manifest, model);
+    let manifest = checked.manifest();
+    let record = Record::of(checked);
     let search = scope(
-        manifest,
         root,
         &record,
         &ScopeAsked {
@@ -158,7 +157,7 @@ pub(super) fn assemble(
     };
     files.push((
         PathBuf::from(SHOWN_FILE),
-        snapshot(&graph, &record.anchors, model, &searched),
+        snapshot(&graph, checked.anchors(), checked.model(), &searched),
     ));
     files.push((
         PathBuf::from(WORK_FILE),
@@ -337,7 +336,7 @@ pub(super) fn entry_block(entry: &graph::Entry, changed: bool) -> String {
 /// Every file of the work list, by path under its directory.
 ///
 /// Each agent's `entries.md` holds, group by group, the entries it grades; a goals, principles or
-/// assumptions file's group opens with the file's prose above its first entry, and the first group
+/// assumptions file's group opens with the file introduction, and the first group
 /// of each such register in an agent opens, under its heading and before that prose, with its
 /// home's `README.md`, labelled by the register, where the home is a directory. An agent's file then holds its
 /// context entries whole, under `## Context entries`, the title lines of the other entries its
@@ -391,10 +390,10 @@ pub(super) fn render(
             entries.push_str(&format!("\n## {heading}: {}\n", group.name));
             report.push_str(&format!("\n## {heading}: {}\n\n", group.name));
             let home = group.home_prose.trim();
-            let (plural, singular) = match group.kind {
-                graph::GroupKind::Principles => ("principles", "principle"),
-                graph::GroupKind::Assumptions => ("assumptions", "assumption"),
-                _ => ("goals", "goal"),
+            let plural = match group.kind {
+                graph::GroupKind::Principles => "principles",
+                graph::GroupKind::Assumptions => "assumptions",
+                _ => "goals",
             };
             if !home.is_empty() && homes_given.insert(group.kind) {
                 entries.push_str(&format!(
@@ -404,10 +403,16 @@ pub(super) fn render(
             }
             let prose = group.prose.trim();
             if !prose.is_empty() {
-                let file = format!("The {plural} file above its first {singular}");
+                let file = format!("The {plural} file introduction");
                 entries.push_str(&format!("\n{file}:\n\n{}", fenced("markdown", prose)));
             }
-            for &i in &group.entries {
+            for (i, intro) in group.reading_order(&graph.entries) {
+                if let Some(text) = intro {
+                    entries.push_str(&format!(
+                        "\nSection introduction:\n\n{}",
+                        fenced("markdown", text.trim())
+                    ));
+                }
                 let entry = &graph.entries[i];
                 let reference = entry.reference();
                 if !given.insert(i) {

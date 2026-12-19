@@ -274,7 +274,7 @@ fn a_goal_cites_the_assumptions_home_and_no_assumption() {
             ),
             (
                 "docs/goals.md",
-                "# Goals — core-mock\n\n## A goal `##a-goal-here`\n\n\
+                "# Goals — core-mock\n\n### A goal `##a-goal-here`\n\n\
                  It is read beside `register@assumption`.\n\n\
                  It rests on `assumption@a-premise`.\n",
             ),
@@ -315,14 +315,14 @@ fn reliance_home(kind: &str, head: &str) -> String {
         let named = cite(target, &format!("{target}-base"));
         out.push_str(&format!(
             "### A {kind} on a {target} `##{kind}-on-{target}`\n\n\
-             It stands on {named}.\n\n{scope}**Relies on:**\n\n- {named}\n\n"
+             This depends on the base.\n\n{scope}**Relies on:**\n\n- {named}\n\n"
         ));
     }
     out
 }
 
 /// The claim: designs, principles and assumptions stand on either side of `**Relies on:**`,
-/// each of the nine ordered pairs over distinct entries passing.
+/// each of the nine ordered pairs passing with the citation in the list alone.
 #[test]
 fn every_ordered_pair_of_foundation_kinds_may_rely() {
     let design = reliance_home("design", "# Design — core-mock");
@@ -351,9 +351,9 @@ fn every_ordered_pair_of_foundation_kinds_may_rely() {
 /// The assumptions home of the reliance failures, each at a line the test names.
 const BROKEN_RELIANCE: &str = "# Assumptions — core-mock\n\n\
 ### A premise base `##premise-base`\n\nA base.\n\n**Applies to:**\n\n- `*`\n\n\
-### An uncited premise `##uncited-premise`\n\nIts argument cites nothing.\n\n\
+### A list-only premise `##listed-premise`\n\nIts argument cites nothing.\n\n\
 **Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `design@core-mock@one-decision`\n\n\
-### An unknown premise `##unknown-premise`\n\nIt stands on `assumption@no-such-premise`.\n\n\
+### An unknown premise `##unknown-premise`\n\nThe premise is missing.\n\n\
 **Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@no-such-premise`\n\n\
 ### A repeated premise `##repeated-premise`\n\nIt stands on `assumption@premise-base`.\n\n\
 **Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@premise-base`\n\
@@ -365,8 +365,8 @@ It stands on `assumption@premise-base`.\n\n\
 **Applies to:**\n\n- `*`\n\n**Relies on:**\n\n- `assumption@premise-base`\n\n\
 Prose after the list.\n";
 
-/// The claim: an assumption's `**Relies on:**` list keeps every requirement of a design's: a body
-/// citation per item, a resolved target, each item once, no self-edge, the last block; and a goal
+/// The claim: an assumption's `**Relies on:**` list keeps every requirement of a design's:
+/// a resolved target, each item once, no self-edge, the last block; and a goal
 /// carries no such list. Each finding names the assumption and stands at its own line.
 #[test]
 fn an_assumption_s_reliance_keeps_every_requirement() {
@@ -376,7 +376,7 @@ fn an_assumption_s_reliance_keeps_every_requirement() {
             ("docs/assumptions.md", BROKEN_RELIANCE),
             (
                 "docs/goals.md",
-                "# Goals — core-mock\n\n## A goal `##a-goal-here`\n\n\
+                "# Goals — core-mock\n\n### A goal `##a-goal-here`\n\n\
                  It is read beside `register@assumption`.\n\n\
                  **Relies on:**\n\n- `register@assumption`\n",
             ),
@@ -384,15 +384,8 @@ fn an_assumption_s_reliance_keeps_every_requirement() {
     );
     let (out, err, code) = broken.run(&["check"]);
     assert_eq!(code, 1, "{out}{err}");
+    assert!(!reported(&out, "docs/assumptions.md:21", &[]), "{out}");
     for (site, fragments) in [
-        (
-            "docs/assumptions.md:21",
-            &[
-                "`assumption@uncited-premise`",
-                "`design@core-mock@one-decision`",
-                "does not cite",
-            ][..],
-        ),
         (
             "docs/assumptions.md:33",
             &["`assumption@no-such-premise`"][..],
@@ -577,6 +570,8 @@ fn init_supplies_the_assumptions_home_and_keeps_what_exists() {
     let dir_arg = dir.to_string_lossy().into_owned();
     let (out, err, code) = run_in(scratch.path(), &["init", &dir_arg, "--name", "demo"]);
     assert_eq!(code, 0, "{out}{err}");
+    assert!(!dir.join("docs/rejected.md").exists());
+    assert!(!dir.join("docs/tripwires.md").exists());
     let home = std::fs::read_to_string(dir.join("docs/assumptions.md")).expect("the home");
     assert!(home.starts_with("# Assumptions"), "{home}");
     let before = support::fixtures::tree_bytes(&dir);
@@ -616,4 +611,232 @@ fn init_supplies_the_assumptions_home_and_keeps_what_exists() {
         ],
     );
     assert_ne!(code, 0, "{out}{err}");
+}
+
+/// Optional groups are not entries. A goal includes its own subheadings and ends
+/// before the next group, in either layout of the goal home.
+#[test]
+fn goal_lookup_stops_at_the_next_group() {
+    let goals = concat!(
+        "# Goals\n\n## Local\n\n### Read `##read-locally`\n\n",
+        "#### Example\n\nOffline reading.\n\n",
+        "## Sharing\n\n### Publish `##publish-online`\n\nOnline publication.\n",
+    );
+    let file = sandbox("grouped-goals", &[("docs/goals.md", goals)]);
+    let directory = sandbox(
+        "grouped-goal-directory",
+        &[
+            ("docs/goals/README.md", "# Goals\n\n- [Access](access.md)\n"),
+            ("docs/goals/access.md", goals),
+        ],
+    );
+    std::fs::remove_file(directory.path("docs/goals.md")).expect("file home");
+    directory.stage();
+    for project in [file, directory] {
+        let (out, err, code) = project.run(&["check"]);
+        assert_eq!(code, 0, "{out}{err}");
+        let (out, err, code) = project.run(&["show", "goal@read-locally"]);
+        assert_eq!(code, 0, "{out}{err}");
+        assert!(out.contains("Offline reading."), "{out}");
+        assert!(!out.contains("## Sharing"), "{out}");
+        assert!(!out.contains("Online publication."), "{out}");
+    }
+}
+
+/// A pre-upgrade parent can still supply an ordinary design entry. Each subsequent
+/// tree owns its own migration flag, including the parent of the closing commit.
+#[test]
+fn record_compatibility_belongs_to_the_selected_tree() {
+    use support::fixtures::commit_all;
+    let project = Sandbox::new("migration", "core");
+    let manifest = "knowledge-architect.toml";
+    let old = std::fs::read_to_string(project.path(manifest)).unwrap();
+    let strict = old.replace("legacy-records = true\n", "");
+    let check = |args: &[&str], expected: i32| {
+        let (out, err, code) = project.run(args);
+        assert_eq!(code, expected, "{args:?}\n{out}{err}");
+        out
+    };
+    project.write(manifest, &strict);
+    project.write(
+        "docs/design.md",
+        "# Design\n\n### Old `##old-decision`\n\nOriginal.\n",
+    );
+    project.write(
+        "docs/tripwires.md",
+        "# Tripwires\n\n## Earlier `##former-risk`\n\nRisk.\n",
+    );
+    // An upgrade parent can still use the old layout. Reading unrelated
+    // definitions there must not depend on accepting that layout today.
+    project.write("docs/plans/specs/README.md", "# Specs\n");
+    project.write("docs/plans/specs/an-old-plan/README.md", "# An old plan\n");
+    project.write("docs/plans/milestones/README.md", "# Milestones\n");
+    std::fs::remove_file(project.path("docs/plans/index.md")).unwrap();
+    commit_all(&project, "Before transition");
+    project.git(&["mv", "docs/plans/specs", "docs/plans/previous-plans"]);
+    std::fs::create_dir(project.path("docs/plans/previous-plans/material")).unwrap();
+    project.git(&[
+        "mv",
+        "docs/plans/previous-plans/an-old-plan",
+        "docs/plans/previous-plans/material/previous",
+    ]);
+    project.git(&["rm", "docs/plans/milestones/README.md"]);
+    project.write("docs/tripwires.md", "# Tripwires\n");
+
+    project.write(manifest, &old);
+    project.write(
+        "docs/design.md",
+        "# Design\n\n### New `##new-decision`\n\nSee `rejected@core-mock@other-way`.\n",
+    );
+    let historical = "# Notes\n\n`skill@former-skill@part-one` and `instructions@old-section`.\n";
+    project.write("notes.md", historical);
+    project.stage();
+    check(&["index"], 0);
+    commit_all(
+        &project,
+        "Replace `design@core-mock@old-decision` and `tripwire@core-mock@former-risk`",
+    );
+    std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
+    commit_all(&project, "Retire the empty home");
+    project.write(manifest, &strict);
+    check(&["check", "--staged"], 0);
+    let out = check(&["check"], 1);
+    assert!(
+        out.contains("docs/rejected.md:3") && out.contains("defines nothing"),
+        "{out}"
+    );
+
+    project.write(
+        "docs/design.md",
+        "# Design\n\n### New `##new-decision`\n\nDecision.\n",
+    );
+    std::fs::remove_file(project.path("docs/rejected.md")).unwrap();
+    std::fs::remove_file(project.path("notes.md")).unwrap();
+    commit_all(&project, "Retire `rejected@core-mock@other-way`");
+    check(&["commits", "HEAD~3..HEAD"], 0);
+    project.write(
+        "notes.md",
+        &format!(
+            "{historical}\n`tripwire@core-mock@old-alarm` and `rejected@core-mock@other-way`.\n"
+        ),
+    );
+    project.stage();
+    project.write(manifest, &old);
+    let out = check(&["check", "--staged"], 1);
+    assert_eq!(out.matches("this register has retired").count(), 2, "{out}");
+    assert_eq!(
+        out.matches("shared methodology is no longer").count(),
+        2,
+        "{out}"
+    );
+    let out = check(&["check"], 1);
+    assert!(
+        !out.contains("has retired") && !out.contains("shared methodology is no longer"),
+        "{out}"
+    );
+    assert!(
+        out.contains("old-alarm") && out.contains("other-way"),
+        "{out}"
+    );
+}
+
+/// An explicit opt-in can keep its own old home after the root has retired it.
+#[test]
+fn partial_migration_keeps_location_definitions_and_diagnostics() {
+    let project = Sandbox::new("legacy-location", "core");
+    let manifest = "knowledge-architect.toml";
+    let text = std::fs::read_to_string(project.path(manifest)).unwrap();
+    let declared = format!("{text}\n[locations.rules]\npath = 'rules'\nregisters = ['tripwire']\n");
+    project.write(manifest, &declared);
+    std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
+    let home = "rules/tripwires.md";
+    let entry = "## Watch `##rules-alarm`\n\nCondition.\n";
+    project.write(home, &format!("# Tripwires\n\n{entry}"));
+    project.write("notes.md", "See `tripwire@rules@rules-alarm`.\n");
+    project.stage();
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+    project.write(home, &format!("# Tripwires\n\n{entry}\n{entry}"));
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("rules/tripwires.md:3") && out.contains("rules/tripwires.md:7"),
+        "{out}"
+    );
+    project.write(
+        manifest,
+        &declared.replace("legacy-records = true", "legacy-records = false"),
+    );
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("retired register `tripwire`") && out.contains("rules"),
+        "{out}"
+    );
+}
+
+#[test]
+fn old_instruction_pointers_keep_their_grammar_and_file_restrictions() {
+    let project = Sandbox::new("migration-instructions", "core");
+    let manifest = "knowledge-architect.toml";
+    let old = std::fs::read_to_string(project.path(manifest)).unwrap();
+    project.write(
+        manifest,
+        &format!("{old}\n[walk.citation-free]\nall = ['manual.md']\nentries = ['public.md']\n"),
+    );
+    project.write("manual.md", "See `skill@an-old-skill`.\n");
+    project.write("public.md", "See `instructions@a-section`.\n");
+    project.write(
+        "ordinary.md",
+        "See `agent@@a-section`.\nSee `primer@a-section@bad`.\n",
+    );
+    project.stage();
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    for site in [
+        "ordinary.md:1",
+        "ordinary.md:2",
+        "manual.md:1",
+        "public.md:1",
+    ] {
+        assert!(reported(&out, site, &[]), "{site}\n{out}");
+    }
+}
+
+#[test]
+fn a_plan_owns_its_documents_and_links_to_unchecked_material() {
+    let project = Sandbox::new("plan-material", "core");
+    let run = |args: &[&str], expected: i32| {
+        let (out, err, code) = project.run(args);
+        assert_eq!(code, expected, "{args:?}\n{out}{err}");
+        out
+    };
+    let steps = "docs/plans/worker-execution/steps/sequence.md";
+    let survey = "docs/plans/worker-execution/material/survey.md";
+    let body = "# Steps `##delivery-order`\n\n[Earlier survey](../material/survey.md)\n";
+    project.write(
+        "docs/plans/worker-execution/README.md",
+        "# Workers\n\nSee `item@worker-execution@delivery-order`.\n",
+    );
+    project.write("docs/plans/second-plan/README.md",
+        "# Review\n\nFollow `plan@plans@worker-execution` and `item@worker-execution@delivery-order`.\n");
+    project.write(steps, body);
+    let dangling = "`design@core-mock@missing-decision`";
+    project.write(survey, &format!("# Old `##delivery-order`\n\n{dangling}\n"));
+    project.stage();
+    run(&["index"], 0);
+    project.stage();
+    run(&["check"], 0);
+    project.write(steps, &format!("{body}\n{dangling}\n"));
+    let out = run(&["check"], 1);
+    assert!(
+        out.contains(steps) && out.contains("missing-decision") && !out.contains(survey),
+        "{out}"
+    );
+    run(&["check", "--staged"], 0);
+    project.write(steps, body);
+    std::fs::remove_file(project.path(survey)).unwrap();
+    project.stage();
+    let out = run(&["check", "--staged"], 1);
+    assert!(out.contains("survey.md") && out.contains(steps), "{out}");
 }

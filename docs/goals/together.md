@@ -2,7 +2,7 @@
 
 The goals that the documentation model, what is built on it and the workflow serve together.
 
-## Agents work autonomously without drifting from the design recorded in their project `##agents-work-without-drift`
+### Agents work autonomously without drifting from the design recorded in their project `##agents-work-without-drift`
 
 knowledge-architect lets AI agents carry a target project's work with less supervision. What they
 build stays within the design the project has recorded: its goals, the decisions its record holds
@@ -17,7 +17,7 @@ which `goal@the-owner-decides`,
 `goal@design-with-agents-as-counterparts` and
 `goal@the-owner-s-word-is-verified` state.
 
-## The generic part of a tool or a procedure that a target project sets up or changes is shipped by knowledge-architect once knowledge-architect's owner takes it in `##generic-tools-and-procedures-are-shipped`
+### The generic part of a tool or a procedure that a target project sets up or changes is shipped by knowledge-architect once knowledge-architect's owner takes it in `##generic-tools-and-procedures-are-shipped`
 
 Work in one target project sets up or changes tools and procedures that make its development more
 efficient or the project better, such as a gate, a maintenance command, a kind of reviewer, an

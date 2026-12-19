@@ -6,7 +6,6 @@ use std::collections::BTreeSet;
 use crate::entity::{candidate, Anchors, Candidate, Entities, Kind, Resolution, Site};
 use crate::foundations::FoundationKind;
 use crate::records::{labelled_lists, near_labels, section, EntryKey, RELIES_ON_LABEL};
-use crate::scan::Observation;
 use crate::Model;
 
 /// One valid declaration of reliance, retaining the order of its premises.
@@ -28,7 +27,7 @@ impl RelianceList {
     }
 }
 
-/// One resolved premise cited in the body and named in the final list.
+/// One resolved premise named in the final list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RelianceItem {
     target: EntryKey,
@@ -77,8 +76,6 @@ pub enum RelianceReason {
     NamedTwice(EntryKey),
     /// The target and the resolver's reason it cannot be found.
     Unresolved(EntryKey, Resolution),
-    /// The body above the label does not cite this premise.
-    Uncited(EntryKey),
 }
 
 fn permitted(kind: &Kind) -> bool {
@@ -141,15 +138,6 @@ pub fn reliance(
         if list.items.is_empty() {
             report(list.line, RelianceReason::Empty);
         }
-        let cited: BTreeSet<_> = doc
-            .observations
-            .iter()
-            .filter(|o| (site.line..list.line).contains(&o.line))
-            .filter_map(|o| match &o.what {
-                Observation::Span(span) => reference(span, anchors),
-                _ => None,
-            })
-            .collect();
         let mut listed = BTreeSet::new();
         let mut items = Vec::new();
         for item in list.items {
@@ -174,16 +162,9 @@ pub fn reliance(
                 continue;
             }
             let resolution = entities.resolve_from(anchors, kind, anchor, id, Some(&site.file));
-            let resolved = resolution == Resolution::Resolved;
-            if !resolved {
-                report(
-                    item.line,
-                    RelianceReason::Unresolved(target.clone(), resolution),
-                );
-            }
-            if !cited.contains(&target) {
-                report(item.line, RelianceReason::Uncited(target));
-            } else if resolved {
+            if resolution != Resolution::Resolved {
+                report(item.line, RelianceReason::Unresolved(target, resolution));
+            } else {
                 items.push(RelianceItem {
                     target,
                     site: at(item.line),
@@ -216,7 +197,7 @@ mod tests {
              [walk]\nskip-dirs = []\nskip-files = []\n",
         ).expect("fixture manifest");
         let (file, level) = match kind {
-            "goal" => ("docs/goals.md", "##"),
+            "goal" => ("docs/goals.md", "###"),
             "principle" => ("docs/principles.md", "###"),
             _ => ("docs/design.md", "###"),
         };
@@ -254,7 +235,7 @@ mod tests {
     fn targets_keep_kind_anchor_and_site() {
         let list = read(
             "principle",
-            "`principle@same`, `design@sample@same`, `design@part@same`.\n\n\
+            "A direct premise may appear only in the list.\n\n\
              **Relies on:**\n\n- `principle@same`\n- `design@sample@same`\n- `design@part@same`\n",
         )
         .unwrap()
@@ -303,7 +284,7 @@ mod tests {
     }
 
     /// The claim: unreadable items, unresolved targets and structural errors remain
-    /// distinguishable. The item itself cannot supply its own citation.
+    /// distinguishable.
     #[test]
     fn malformed_lists_keep_independent_problems() {
         use RelianceReason::*;
@@ -328,7 +309,6 @@ mod tests {
                 problem(12, WrongKind("goal@other".into())),
                 problem(13, NamesItself),
                 problem(14, Unresolved(missing.clone(), Resolution::Undefined)),
-                problem(14, Uncited(missing.clone())),
                 problem(15, NamedTwice(missing)),
                 problem(9, NotLast(17)),
             ]

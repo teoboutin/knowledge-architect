@@ -27,11 +27,11 @@ fn a_reference_resolves_against_the_anchor_and_register_it_names() {
 #[test]
 fn each_kind_resolves_in_its_own_register_and_not_in_another() {
     // The same word in the goals and tripwires homes, and a reference of each kind. A
-    // design reference to the word is dangling: the register is part of the key.
-    let (found, _) = checked_docs(
-        &manifest(),
+    // design reference to the word is dangling: the register is part of the key. The
+    // tripwires home exists only in the record migration window.
+    let (found, _) = checked_legacy(
         vec![
-            ("docs/goals.md", "## What it is for `##shared-word`\n"),
+            ("docs/goals.md", "### What it is for `##shared-word`\n"),
             ("docs/tripwires.md", "## Guarding it `##shared-word`\n"),
             (
                 "notes/a.md",
@@ -94,20 +94,30 @@ fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs()
     );
 }
 
-/// The claim: a spec of `specs/`, a milestone and a slice spec each resolve by their kind,
-/// each in its own anchor, and an absent id in each is the ordinary dangling finding.
-/// Mutation checked: `file_definitions` filing a milestone's slice specs under `plans`.
+/// The claim: a plan resolves as `plan@plans@<id>`, and an item as `item@<plan>@<slug>` from any
+/// authored document of a plan, its own nested documents and another plan's alike, the item
+/// defined by a heading of any of the plan's documents; an absent plan or item is the ordinary
+/// dangling finding.
 #[test]
-fn the_plan_kinds_resolve_each_in_its_own_anchor() {
+fn a_plan_and_its_items_resolve_from_every_plan_document() {
     let m = manifest();
     let docs = vec![
-        ("docs/plans/specs/a-spec/README.md", "# A spec\n"),
-        ("docs/plans/milestones/m-one/README.md", "# A milestone\n"),
-        ("docs/plans/milestones/m-one/a-slice/README.md", "# A slice\n"),
+        (
+            "docs/plans/worker-execution/README.md",
+            "# Worker execution\n\n## Delivery `##delivery-order`\n",
+        ),
+        (
+            "docs/plans/worker-execution/steps/ordering.md",
+            "# Ordering\n\n### Retries `##retry-ladder`\n\nAfter `item@worker-execution@delivery-order`.\n",
+        ),
+        (
+            "docs/plans/agent-operations/README.md",
+            "# Agent operations\n\nIt follows `plan@plans@worker-execution`, \
+                 `item@worker-execution@retry-ladder` and `item@worker-execution@none-such`.\n",
+        ),
         (
             "notes/prose.md",
-            "`spec@plans@a-spec`, `milestone@plans@m-one` and `spec@m-one@a-slice` resolve;\n\
-                 `spec@plans@none-such`, `milestone@plans@none-such` and `spec@m-one@none-such` do not.\n",
+            "`plan@plans@worker-execution` resolves; `plan@plans@none-such` does not.\n",
         ),
     ];
     let present: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
@@ -115,25 +125,27 @@ fn the_plan_kinds_resolve_each_in_its_own_anchor() {
     let present: Vec<String> = docs.iter().map(|(p, _)| p.to_string()).collect();
     let (found, counts) = checked_under(docs, &present, &anchors);
     assert_eq!(counts.references, 6, "{found:#?}");
-    assert_eq!(found.len(), 3, "{found:#?}");
-    assert!(found
-        .iter()
-        .any(|f| f.contains("`plans` defines no spec `none-such`")));
-    assert!(found
-        .iter()
-        .any(|f| f.contains("`plans` defines no milestone `none-such`")));
-    assert!(found
-        .iter()
-        .any(|f| f.contains("`m-one` defines no spec `none-such`")));
+    assert_eq!(found.len(), 2, "{found:#?}");
+    assert!(
+        found.iter().any(|f| f.starts_with("notes/prose.md:1 ")
+            && f.contains("`plans` defines no plan `none-such`")),
+        "{found:#?}"
+    );
+    assert!(
+        found.iter().any(
+            |f| f.starts_with("docs/plans/agent-operations/README.md:3 ")
+                && f.contains("`worker-execution` defines no item `none-such`")
+        ),
+        "{found:#?}"
+    );
 }
 
-/// The claim: a milestone's name in the kind position is no retired form, so an email
-/// address or a git remote stays silent when a milestone of that name exists. Mutation
-/// checked: `Anchors::is_anchor_word` counting milestone anchors.
+/// The claim: a plan's name in the kind position is no retired form, so an email address or a
+/// git remote stays silent when a plan of that name exists.
 #[test]
-fn a_milestone_name_in_the_kind_position_is_silent() {
+fn a_plan_name_in_the_kind_position_is_silent() {
     let m = manifest();
-    let tree: Vec<PathBuf> = ["docs/plans/milestones/a-host/README.md"]
+    let tree: Vec<PathBuf> = ["docs/plans/a-host/README.md"]
         .iter()
         .map(PathBuf::from)
         .collect();
@@ -145,110 +157,92 @@ fn a_milestone_name_in_the_kind_position_is_silent() {
     assert_eq!(counts.references, 0);
 }
 
-/// The claims of the reference arms that reach a plan document another way: the generic
-/// form names no copy the plans anchors hold, so a spec is no copy of any component; and a
-/// milestone whose README the walk does not read defines nothing, so a reference to it
-/// dangles. Mutations checked: the filter on the tool's anchors removed from the `*` arm of
-/// `path`; the walked-README test removed from `Entities::directory_definitions`.
+/// The claims of the reference arms that reach a plan another way: the generic form names no
+/// copy the plans anchors hold, so a plan's document is no copy of any component; and a plan
+/// whose README the walk does not read defines nothing, so a reference to it dangles.
 #[test]
-fn a_plan_document_reached_through_the_generic_form_or_out_of_the_walk_resolves_nothing() {
+fn a_plan_reached_through_the_generic_form_or_out_of_the_walk_resolves_nothing() {
     let m = manifest();
-    let tree: Vec<PathBuf> = [
-        "docs/plans/specs/a-spec/README.md",
-        "docs/plans/milestones/m-one/README.md",
-        "docs/plans/milestones/m-one/a-slice/README.md",
-    ]
-    .iter()
-    .map(PathBuf::from)
-    .collect();
+    let tree: Vec<PathBuf> = ["docs/plans/a-plan/README.md", "docs/plans/b-plan/README.md"]
+        .iter()
+        .map(PathBuf::from)
+        .collect();
     let anchors = Anchors::of(&m, &tree);
     let present: Vec<String> = tree.iter().map(|p| p.display().to_string()).collect();
-    // The milestone's README is in the tree and not in the walk.
+    // The second plan's README is in the tree and not in the walk.
     let docs = vec![
-        ("docs/plans/specs/a-spec/README.md", "# A spec\n"),
-        (
-            "docs/plans/milestones/m-one/a-slice/README.md",
-            "# A slice\n",
-        ),
+        ("docs/plans/a-plan/README.md", "# A plan\n"),
         (
             "notes/prose.md",
-            "`path@*@specs/a-spec.md`, `path@*@a-slice.md` and `milestone@plans@m-one`.\n",
+            "`path@*@a-plan/README.md` and `plan@plans@b-plan`.\n",
         ),
     ];
     let (found, _) = checked_under(docs, &present, &anchors);
-    assert_eq!(found.len(), 3, "{found:#?}");
-    assert_eq!(
-        found
-            .iter()
-            .filter(|f| f.contains("resolves in no component"))
-            .count(),
-        2,
+    assert_eq!(found.len(), 2, "{found:#?}");
+    assert!(
+        found.iter().any(|f| f.contains("resolves in no component")),
         "{found:#?}"
     );
-    assert!(found
-        .iter()
-        .any(|f| f.contains("`plans` defines no milestone `m-one`")));
+    assert!(
+        found
+            .iter()
+            .any(|f| f.contains("`plans` defines no plan `b-plan`")),
+        "{found:#?}"
+    );
 }
 
-/// The claim: a `path` reference at a spec, refused in the spec's own `README.md`, is reported
+/// The claim: a `path` reference at a plan, refused in the plan's own `README.md`, is reported
 /// with the repair as it reads at that file, which names the relative link to the file beside
-/// it, and refused elsewhere with no such clause, its repair compared whole there, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`, since the claim is that
-/// it offers no link where `design@check@links-are-navigation-rows` admits none. Mutation
-/// checked, each caught: in `reported`, `Some(rel)` made `None`; and in `link_clause` of
-/// `model`, the `None` arm made to add a clause.
+/// it, and refused elsewhere with no such clause, since
+/// `design@check@links-are-navigation-rows` admits no link there.
 #[test]
 fn a_path_at_a_plan_refused_in_its_readme_names_the_relative_link() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/specs/a-spec/README.md",
-            "# A spec\n\nSee `path@a-spec@deliberation.md`.\n",
+            "docs/plans/a-plan/README.md",
+            "# A plan\n\nSee `path@a-plan@notes.md`.\n",
         ),
-        ("notes/prose.md", "See `path@a-spec@deliberation.md`.\n"),
+        ("docs/plans/a-plan/notes.md", "# Notes\n"),
+        ("notes/prose.md", "See `path@a-plan@notes.md`.\n"),
     ];
     let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     let anchors = Anchors::of(&m, &tree);
     let present: Vec<String> = docs.iter().map(|(p, _)| p.to_string()).collect();
     let (found, _) = checked_under(docs, &present, &anchors);
-    let link = "relative navigation link, `[deliberation.md](deliberation.md)`";
+    let link = "relative link, `[notes.md](notes.md)`";
     let at = |file: &str| -> Vec<&String> {
         found
             .iter()
-            .filter(|f| f.contains(file) && f.contains("carries no path kind"))
+            .filter(|f| f.starts_with(file) && f.contains("carries no path kind"))
             .collect()
     };
-    let readme = at("docs/plans/specs/a-spec/README.md");
+    let readme = at("docs/plans/a-plan/README.md");
     assert_eq!(readme.len(), 1, "{found:#?}");
     assert!(readme[0].contains(link), "{found:#?}");
     let prose = at("notes/prose.md");
     assert_eq!(prose.len(), 1, "{found:#?}");
-    let whole = format!(
-        "cite the spec as `spec@{}@a-spec`, and from inside it its items as \
-             `<kind>@a-spec@<id>`; a plan document has one name, so `show` finds every citation \
-             of it",
-        "plans"
-    );
-    assert!(prose[0].ends_with(&whole), "{found:#?}");
+    assert!(!prose[0].contains("relative link"), "{found:#?}");
+    assert!(prose[0].contains("`plan@plans@a-plan`"), "{found:#?}");
+    assert_eq!(found.len(), 2, "{found:#?}");
 }
 
-/// The claim: an item of a plan resolves from inside its plan and is refused from outside
-/// it, with the whole-document repair, and the scope is judged before the id, so an
-/// undefined item cited from outside gets the same repair; and a spec anchor carries no
-/// `path` kind. Mutations checked: the scope judged after the id lookup; a spec anchor
-/// carrying `path`.
+/// The claim: an item of a plan resolves from inside its plan and is refused from a document
+/// outside every plan, with the whole-plan repair, and the scope is judged before the id, so
+/// an undefined item cited from outside gets the same repair; and a plan anchor carries no
+/// `path` kind.
 #[test]
 fn an_item_resolves_from_inside_its_plan_and_is_refused_from_outside() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/specs/a-spec/README.md",
-            "# A spec\n\n## Threads\n\n### A thread `##thread-one`\n\nIt cites `thread@a-spec@thread-one` and \
-                 `thread@a-spec@no-such`.\n",
+            "docs/plans/a-plan/README.md",
+            "# A plan\n\n### A step `##step-one`\n\nIt cites `item@a-plan@step-one` and \
+                 `item@a-plan@no-such`.\n",
         ),
         (
             "notes/prose.md",
-            "`thread@a-spec@thread-one`, `thread@a-spec@none-such`, `spec@plans@a-spec` and `path@a-spec@x.md`.\n",
+            "`item@a-plan@step-one`, `item@a-plan@none-such`, `plan@plans@a-plan` and `path@a-plan@x.md`.\n",
         ),
     ];
     let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
@@ -257,22 +251,22 @@ fn an_item_resolves_from_inside_its_plan_and_is_refused_from_outside() {
     let (found, _) = checked_under(docs, &present, &anchors);
     let outside: Vec<&String> = found
         .iter()
-        .filter(|f| f.contains("cites an item of the plan `a-spec` from outside it"))
+        .filter(|f| f.contains("cites an item of the plan `a-plan` outside a plan document"))
         .collect();
     assert_eq!(outside.len(), 2, "{found:#?}");
     assert!(
-        outside[0].contains("name the item beside it in plain text as #thread-one"),
-        "the name the planning skill gives an item outside its plan: {found:#?}"
+        outside[0].contains("cite the plan whole as `plan@plans@a-plan`")
+            && outside[0].contains("Describe the significance of #step-one"),
+        "{found:#?}"
     );
     assert!(found
         .iter()
-        .any(|f| f
-            .contains("`path@a-spec@x.md` names the spec `a-spec`, which carries no path kind")));
+        .any(|f| f.contains("`path@a-plan@x.md`") && f.contains("carries no path kind")));
     // An undefined item cited from inside its plan is the ordinary dangling finding, told by
     // the text its variant renders from its bricks, the plan and the item it names.
     assert!(found
         .iter()
-        .any(|f| f.contains("is referenced and `a-spec` defines no thread `no-such`")));
+        .any(|f| f.contains("is referenced and `a-plan` defines no item `no-such`")));
     assert_eq!(found.len(), 4, "{found:#?}");
 }
 
@@ -285,11 +279,10 @@ fn an_item_id_written_plain_is_reported_inside_its_plan_alone() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/specs/a-spec/README.md",
-            "# A spec\n\n## Threads\n\n### A thread `##thread-one`\n\nThe thread-one rule, \
-                 and `thread-one`.\n",
+            "docs/plans/a-plan/README.md",
+            "# A plan\n\n### A step `##step-one`\n\nThe step-one rule, and `step-one`.\n",
         ),
-        ("notes/prose.md", "The thread-one rule, and `thread-one`.\n"),
+        ("notes/prose.md", "The step-one rule, and `step-one`.\n"),
     ];
     let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     let anchors = Anchors::of(&m, &tree);
@@ -298,8 +291,8 @@ fn an_item_id_written_plain_is_reported_inside_its_plan_alone() {
     assert_eq!(found.len(), 2, "{found:#?}");
     assert!(found
         .iter()
-        .all(|f| f.starts_with("docs/plans/specs/a-spec/README.md:7")
-            && f.contains("names `thread@a-spec@thread-one`")));
+        .all(|f| f.starts_with("docs/plans/a-plan/README.md:5")
+            && f.contains("names `item@a-plan@step-one`")));
 }
 
 /// The claim: a reference-shaped token outside backticks is reported where its kind and its
@@ -339,157 +332,123 @@ fn a_reference_written_without_backticks_is_reported_except_beside_an_issue() {
     );
 }
 
-/// The claim: a relative link into a milestone's `harvested/`, from a README.md outside the
-/// milestone's directory, is refused as a reference to it is, its repair naming the
-/// milestone: a link to a file of a harvested slice, to the slice's directory with or without
-/// its trailing slash, and to `harvested/` itself; the same link from the milestone's own
-/// README.md resolves. Mutations checked: `&& !doc.rel.starts_with(&f.milestone_dir)` dropped
-/// from `link`, which refuses the milestone's own link; the `harvested` filter made `None`,
-/// which accepts the outside links; `as_directory` made `file_part.ends_with('/')` alone,
-/// which names no slice for the directory written without its slash; and `placed` made
-/// `resolved.clone()`, which names no slice for the slice's directory and accepts
-/// `harvested/`; each caught.
+/// The claim: a relative link into a plan's `material/` resolves like any other link, from the
+/// plan's README and from a nested document's directory alike, and one to a file the material
+/// does not hold dangles: material leaves the walk and stays in the listing. A link from outside
+/// the plans is judged by the same rule, so the plans home's README reaches it too.
 #[test]
-fn a_link_into_a_harvested_slice_from_outside_its_milestone_is_refused() {
+fn a_link_into_a_plan_s_material_resolves_or_dangles_as_any_link() {
     let m = manifest();
     let tree: Vec<PathBuf> = [
         "docs/plans/README.md",
-        "docs/plans/milestones/README.md",
-        "docs/plans/milestones/m-one/README.md",
-        "docs/plans/milestones/m-one/harvested/a-slice/README.md",
+        "docs/plans/a-plan/README.md",
+        "docs/plans/a-plan/material/survey.md",
+        "docs/plans/a-plan/material/previous/README.md",
+        "docs/plans/a-plan/material/run.log",
     ]
     .iter()
     .map(PathBuf::from)
     .collect();
     let anchors = Anchors::of(&m, &tree);
-    // A checkout lists its directories beside its files, and the links name three of them.
     let present: Vec<String> = tree
         .iter()
         .map(|p| p.display().to_string())
         .chain(
             [
-                "docs/plans/milestones/m-one",
-                "docs/plans/milestones/m-one/harvested",
-                "docs/plans/milestones/m-one/harvested/a-slice",
+                "docs/plans",
+                "docs/plans/a-plan",
+                "docs/plans/a-plan/material",
+                "docs/plans/a-plan/material/previous",
             ]
             .map(String::from),
         )
         .collect();
     let docs = vec![
         (
-            "docs/plans/milestones/README.md",
-            "# Milestones\n\n[A landed slice](m-one/harvested/a-slice/README.md).\n\n\
-                 [Its directory](m-one/harvested/a-slice/).\n\n\
-                 [Without its slash](m-one/harvested/a-slice).\n\n\
-                 [The landed slices](m-one/harvested/).\n",
+            "docs/plans/README.md",
+            "# Plans\n\n[A survey](a-plan/material/survey.md).\n",
         ),
         (
-            "docs/plans/milestones/m-one/README.md",
-            "# A milestone\n\n[Its landed slice](harvested/a-slice/README.md).\n\n\
-                 [Its directory](harvested/a-slice/).\n\n[Its landed slices](harvested/).\n",
+            "docs/plans/a-plan/README.md",
+            "# A plan\n\n[The survey](material/survey.md).\n\n[Earlier](material/previous/).\n\n\
+                 [The log](material/run.log).\n\n[Gone](material/gone.md).\n",
         ),
     ];
-    let (found, _) = checked_under(docs, &present, &anchors);
-    assert_eq!(found.len(), 4, "{found:#?}");
-    for (at, line) in [3, 5, 7].into_iter().enumerate() {
-        assert!(
-            found[at].starts_with(&format!("docs/plans/milestones/README.md:{line} "))
-                && found[at].contains(
-                    "cites the harvested slice `a-slice` of the milestone `m-one` from \
-                         outside the milestone"
-                )
-                && found[at].contains("cite the milestone whole, as `milestone@plans@m-one`"),
-            "{found:#?}"
-        );
-    }
+    let (found, counts) = checked_under(docs, &present, &anchors);
+    assert_eq!(counts.links, 5, "{found:#?}");
+    assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[3].starts_with("docs/plans/milestones/README.md:9 ")
-            && found[3].contains(
-                "cites the harvested/ of the milestone `m-one` from outside the milestone"
-            )
-            && found[3].contains("cite the milestone whole, as `milestone@plans@m-one`"),
+        found[0].starts_with("docs/plans/a-plan/README.md:9 ")
+            && found[0].contains("material/gone.md"),
         "{found:#?}"
     );
 }
 
-/// The claim: an item a slice spec defines, cited from outside its milestone, gets the slice
-/// spec as the whole-document form; one the README defines gets the milestone. Mutation
-/// checked: the milestone form for every item of a milestone.
+/// The claim: a broken citation in a plan's own prose is a finding, where a file of its
+/// `material/` that quotes it is read by no check: the walk leaves out what
+/// `listing::plan_material` names, as `Model::build` does, so material never reaches this check
+/// as a document. The walk itself is asserted in `model`; this asserts the rule it applies and
+/// that what reaches the check from a plan is judged.
 #[test]
-fn an_item_cited_from_outside_names_the_document_that_defines_it() {
+fn a_broken_citation_in_a_plan_s_prose_is_reported_and_its_material_is_not_read() {
     let m = manifest();
-    let docs = [
-        (
-            "docs/plans/milestones/m-one/README.md",
-            "# A milestone\n\n## Threads\n\n### In the README `##in-readme`\n",
-        ),
-        (
-            "docs/plans/milestones/m-one/a-slice/README.md",
-            "# A slice\n\n## Threads\n\n### In the slice `##in-slice`\n",
-        ),
-        (
-            "notes/prose.md",
-            "`thread@m-one@in-readme` and `thread@m-one@in-slice`.\n",
-        ),
-    ];
-    let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
+    let quoted = "It cites `design@a-project@gone-decision`.\n";
+    let tree: Vec<PathBuf> = [
+        "docs/plans/a-plan/README.md",
+        "docs/plans/a-plan/material/survey.md",
+    ]
+    .iter()
+    .map(PathBuf::from)
+    .collect();
+    assert!(crate::model::listing::plan_material(
+        &m,
+        Path::new("docs/plans/a-plan/material/survey.md")
+    ));
+    assert!(!crate::model::listing::plan_material(
+        &m,
+        Path::new("docs/plans/a-plan/README.md")
+    ));
     let anchors = Anchors::of(&m, &tree);
-    let model = Model::from_documents(
-        docs.iter()
-            .map(|(p, t)| (PathBuf::from(p), t.to_string()))
-            .collect(),
-    );
-    let entities = Entities::build(&model, &anchors);
-    let notes = Path::new("notes/prose.md");
-    let form = |id: &str| match entities.resolve_from(
-        &anchors,
-        &Kind::new("thread"),
-        "m-one",
-        id,
-        Some(notes),
-    ) {
-        table::Resolution::OutsidePlan { form } => form,
-        other => panic!("{other:?}"),
-    };
-    assert_eq!(form("in-readme"), "milestone@plans@m-one");
-    assert_eq!(form("in-slice"), "spec@m-one@a-slice");
-    // And the Undefined repair of an item names its section, not a home.
-    let (found, _) = checked_under(
-        vec![(
-            "docs/plans/milestones/m-one/README.md",
-            "# A milestone\n\nIt cites `thread@m-one@no-such`.\n",
-        )],
-        &[],
-        &anchors,
-    );
+    let present: Vec<String> = tree.iter().map(|p| p.display().to_string()).collect();
+    // The documents a walk gives: every file of the tree but the material.
+    let docs: Vec<(&str, &str)> = vec![
+        ("docs/plans/a-plan/README.md", quoted),
+        ("docs/plans/a-plan/material/survey.md", quoted),
+    ]
+    .into_iter()
+    .filter(|(p, _)| !crate::model::listing::plan_material(&m, Path::new(p)))
+    .collect();
+    assert_eq!(docs.len(), 1);
+    let (found, _) = checked_under(docs, &present, &anchors);
+    assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found
-            .iter()
-            .any(|f| f.contains("defines no thread `no-such`")),
+        found[0].starts_with("docs/plans/a-plan/README.md:1 ")
+            && found[0].contains("defines no design `gone-decision`"),
         "{found:#?}"
     );
 }
 
-/// The claim: a plan document is judged by where it sits, not by whether it exists, so a
-/// citation of a deleted milestone or of a deleted slice gets the kind form too. Mutation
-/// checked: `plan_document` asking the owning anchor, which a deleted milestone no longer is.
+/// The claim: a plan is judged by where it sits, not by whether it exists, so a path citation
+/// of a deleted plan, of a document under it or of its material gets the kind form too.
 #[test]
-fn a_deleted_plan_document_cited_by_its_path_gets_the_kind_form() {
+fn a_deleted_plan_cited_by_its_path_gets_the_kind_form() {
     let m = manifest();
-    let present: Vec<PathBuf> = ["docs/plans", "docs/plans/milestones"]
+    let present: Vec<PathBuf> = ["docs/plans", "docs/plans/README.md"]
         .iter()
         .map(PathBuf::from)
         .collect();
     let anchors = Anchors::of(&m, &present);
-    let text =
-        "`path@plans@milestones/gone-one/` and `path@plans@milestones/gone-one/a-slice.md` and \
-                    `path@plans@specs/gone-one.md` are gone.\n";
+    let text = "`path@plans@gone-one/` and `path@plans@gone-one/steps.md` and \
+                    `path@plans@gone-one/material/run.log` are gone.\n";
     let present: Vec<String> = present.iter().map(|p| p.display().to_string()).collect();
     let (found, _) = checked_under(vec![("notes/prose.md", text)], &present, &anchors);
     assert_eq!(found.len(), 3, "{found:#?}");
-    assert!(found
-        .iter()
-        .all(|f| f.contains("cites a plan document by its path")));
+    assert!(
+        found
+            .iter()
+            .all(|f| f.contains("cites a plan by its path") && f.contains("`plan@plans@gone-one`")),
+        "{found:#?}"
+    );
 }
 
 #[test]

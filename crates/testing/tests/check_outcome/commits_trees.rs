@@ -1082,7 +1082,7 @@ fn a_skipped_installed_namespace_still_defines_in_history() {
     tiny_project_serving_claude(&history);
     history.write(
         "knowledge-architect.toml",
-        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
+        "[project]\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = [\".claude/knowledge-architect\"]\nskip-files = []\nexclude = []\n\n\
          [agents]\nharness = [\"claude\"]\n",
     );

@@ -681,6 +681,11 @@ impl ManifestFinding {
                     action,
                 )
             }
+            ManifestFinding::LocationUnknownRegister { location, register, .. }
+                if super::Registers::is_legacy(register) => (
+                    format!("{} names the retired register `{register}`", locations(location)),
+                    "Remove this opt-in after migration, or enable legacy-records during the transition".into(),
+                ),
             ManifestFinding::LocationUnknownRegister {
                 location,
                 register,
@@ -924,6 +929,12 @@ impl ManifestFinding {
                  harness's entity and never reaches the register"
                     .into(),
             ),
+            ManifestFinding::ReservedKindRegister { name } if super::Registers::is_legacy(name) => {
+                (
+                    format!("The retired register name `{name}` remains reserved"),
+                    "Choose a different name so that old citations keep their meaning".into(),
+                )
+            }
             ManifestFinding::ReservedKindRegister { name } => {
                 let what = if name == REGISTER_KIND {
                     "a register's home"

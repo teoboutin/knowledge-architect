@@ -115,11 +115,11 @@ fn a_goals_home_s_readme_is_written_once_for_a_goal_agent_and_never_for_a_princi
         ),
         (
             "docs/goals/ends.md",
-            "# Ends\n\n## A top goal `##top-goal`\n\nThe top.\n",
+            "# Ends\n\n### A top goal `##top-goal`\n\nThe top.\n",
         ),
         (
             "docs/goals/means.md",
-            "# Means\n\n## A means goal `##means-goal`\n\nThe means.\n",
+            "# Means\n\n### A means goal `##means-goal`\n\nThe means.\n",
         ),
         (
             "docs/principles.md",

@@ -15,40 +15,16 @@ use std::path::{Path, PathBuf};
 /// Where a register keeps its entries.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Shape {
-    /// Entries are headings at the register's level carrying a slug, in `<dir>.md` or in
-    /// `<dir>/` behind a README.
+    /// Entries are headings at the register's level carrying a slug.
     Heading,
-    /// Entries are files `<id>.md` under `<dir>/`, beside a README and a generated index.
+    /// One file per entry alongside a README and generated index.
     File,
-    /// Entries are directories `<id>/` under `<dir>/`, each holding a `README.md`, beside a
-    /// README and a generated index. Each entry is an anchor of its own, carrying the registers
-    /// the Directory register's `carries` names, at the entry's own directory.
+    /// One directory per entry, itself an anchor carrying further registers.
     Directory,
-    /// Entries are level-three headings carrying a slug, under the level-two section the register
-    /// names, in the documents of a plan anchor. Only the four item registers have it.
-    // A shape of its own, not four heading registers at one home: those would each claim the same
-    // file, and only the first would define anything. Its home is the plan documents, which the
-    // plan shape's homes already judge, so it owes no home of its own in phase 2, no index and no
-    // walk check.
+    /// A named heading within any authored document belonging to one plan.
     Section,
-    /// Entries are plan documents, each a directory holding a `README.md` and the files the plans
-    /// layout admits beside it. Only `spec` and `milestone` have it: the plans layout is the
-    /// tool's, and no declaration can give a register this shape.
-    Plan(PlanKind),
-}
-
-/// The kind of a plan document's directory.
-///
-/// A spec and a milestone are the entries of the two plan registers; a slice is an entry of
-/// `spec` that a milestone carries, which owes its own sections and is cited through its milestone.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PlanKind {
-    /// A directory of specs/, or of a group of specs/, holding its `README.md`.
-    Spec,
-    /// A directory of milestones/ holding its `README.md`, its slices and its `harvested/`.
-    Milestone,
-    /// A directory of a milestone holding its `README.md`, live or under `harvested/`.
-    Slice,
+    /// A directory holding a titled README and optional additional documents.
+    Plan,
 }
 
 /// Which anchors carry a register.
@@ -75,17 +51,14 @@ pub struct Register {
     pub shape: Shape,
     /// The basename of the home under the anchor's home base.
     pub dir: String,
-    /// Heading and Section shapes: the one heading level every entry sits at. `None` for the
-    /// file and directory shapes.
+    /// The heading level for a fixed-level heading register.
     pub level: Option<u8>,
     /// File shape: the level-two headings every entry carries, in order.
     pub sections: Vec<String>,
     /// File shape: each frontmatter key an entry carries, with its closed value set.
     pub metadata: Vec<(String, Vec<String>)>,
-    /// The issue register alone: the kinds an entry may declare.
+    /// Issue kinds available to listing filters, including both formats during migration.
     pub kinds: Vec<String>,
-    /// Section shape: the level-two section whose level-three headings are its entries.
-    pub section: Option<String>,
     /// Directory shape: the registers each entry carries, at the entry's own directory.
     pub carries: Vec<String>,
     /// An `opt-in` register: the Components, by name, that carry it under their `docs/`, per
@@ -111,9 +84,8 @@ impl Register {
         }
     }
 
-    /// The subsections an entry of this register owes under its last section, given the
-    /// value of its first metadata key. Empty for every register but `issue`.
-    pub fn owed_subsections(&self, kind: Option<&str>) -> &'static [&'static str] {
+    /// Subsections required under Details in a legacy issue only.
+    pub fn legacy_subsections(&self, kind: Option<&str>) -> &'static [&'static str] {
         if self.name != ISSUE_REGISTER {
             return &[];
         }
@@ -126,23 +98,36 @@ impl Register {
 
 /// Every register of a project: the built-in ones, then the declared ones by name.
 #[derive(Debug, Clone)]
-pub struct Registers(pub(super) Vec<Register>);
+pub struct Registers {
+    pub(super) entries: Vec<Register>,
+    legacy_issue_kinds: Option<Vec<String>>,
+}
 
 impl Registers {
+    /// Whether this tree admits legacy records, including during upgrade parent lookup.
+    pub fn legacy_records(&self) -> bool {
+        self.legacy_issue_kinds.is_some()
+    }
+
+    /// The kind vocabulary for a Summary and Details issue, if migration is enabled.
+    pub fn legacy_issue_kinds(&self) -> Option<&[String]> {
+        self.legacy_issue_kinds.as_deref()
+    }
+
     /// Every register, the built-in ones first, then the declared ones by name.
     pub fn all(&self) -> &[Register] {
-        &self.0
+        &self.entries
     }
 
     /// The register whose kind word is `name`, or `None` where no register has it.
     pub fn by_name(&self, name: &str) -> Option<&Register> {
-        self.0.iter().find(|r| r.name == name)
+        self.entries.iter().find(|r| r.name == name)
     }
 
     /// Every register a declaration may name, as a finding lists them: all but the plan
     /// registers, which the plan anchors alone carry.
     pub(crate) fn listed(&self) -> Vec<String> {
-        self.0
+        self.entries
             .iter()
             .filter(|r| !Self::is_plan_register(&r.name))
             .map(|r| r.name.clone())
@@ -151,7 +136,7 @@ impl Registers {
 
     /// The registers every component carries.
     pub(crate) fn component_scoped(&self) -> impl Iterator<Item = &Register> {
-        self.0.iter().filter(|r| r.scope == Scope::Component)
+        self.entries.iter().filter(|r| r.scope == Scope::Component)
     }
 
     /// The registers the Component named `name` carries: every component-scoped one, each
@@ -161,7 +146,7 @@ impl Registers {
         name: &'a str,
         is_root: bool,
     ) -> impl Iterator<Item = &'a Register> + 'a {
-        self.0.iter().filter(move |r| match r.scope {
+        self.entries.iter().filter(move |r| match r.scope {
             Scope::Component => true,
             Scope::Root => is_root,
             Scope::OptIn => r.components.iter().any(|c| c == name),
@@ -180,8 +165,21 @@ impl Registers {
         FoundationKind::registered(name).is_some()
     }
 
+    /// These names remain reserved so an old citation cannot silently change meaning.
+    pub fn is_legacy(name: &str) -> bool {
+        matches!(name, TRIPWIRE_REGISTER | REJECTED_REGISTER)
+    }
+
     /// The compiled-in registers, before any declaration is read.
-    pub(super) fn built_in() -> Vec<Register> {
+    pub(super) fn built_in(legacy_records: bool) -> Vec<Register> {
+        let mut kinds: Vec<_> = ISSUE_KINDS.into_iter().map(String::from).collect();
+        if legacy_records {
+            for kind in LEGACY_ISSUE_KINDS {
+                if !ISSUE_KINDS.contains(&kind) {
+                    kinds.push(kind.into());
+                }
+            }
+        }
         let heading = |name: &str, dir: &str, level: u8| Register {
             name: name.to_string(),
             scope: Scope::Component,
@@ -191,7 +189,6 @@ impl Registers {
             sections: Vec::new(),
             metadata: Vec::new(),
             kinds: Vec::new(),
-            section: None,
             carries: Vec::new(),
             components: Vec::new(),
             search_whole_for: Vec::new(),
@@ -211,75 +208,39 @@ impl Registers {
                 shape: Shape::File,
                 dir: "open-issues".to_string(),
                 level: None,
-                sections: vec!["Summary".to_string(), "Details".to_string()],
-                metadata: vec![(
-                    "kind".to_string(),
-                    ISSUE_KINDS.iter().map(|k| k.to_string()).collect(),
-                )],
-                kinds: ISSUE_KINDS.iter().map(|k| k.to_string()).collect(),
-                section: None,
+                sections: Vec::new(),
+                metadata: vec![("kind".to_string(), ISSUE_KINDS.map(String::from).to_vec())],
+                kinds,
                 carries: Vec::new(),
                 components: Vec::new(),
                 search_whole_for: Vec::new(),
                 built_in: true,
             },
         ]);
-        // The plan registers are opt-in: the anchors the tool constructs name them, and no
-        // declared anchor may. A plan document's README owes the plan sections; a slice's owes
-        // its own list, which `Anchor::sections_of` gives at a milestone anchor.
-        out.push(plan(
-            SPEC_REGISTER,
-            Shape::Plan(PlanKind::Spec),
-            SPECS_HOME,
-            None,
-        ));
-        // A milestone carries its slices and the four item registers, as a type of its own
-        // rather than as an entry of the Directory shape, which a declared register uses with one
-        // carried register.
         out.push(Register {
-            carries: std::iter::once(SPEC_REGISTER)
-                .chain(ITEM_REGISTERS.iter().map(|(name, _, _)| *name))
-                .map(str::to_string)
-                .collect(),
-            ..plan(
-                MILESTONE_REGISTER,
-                Shape::Plan(PlanKind::Milestone),
-                MILESTONES_HOME,
-                None,
-            )
+            carries: vec![ITEM_REGISTER.into()],
+            ..plan(PLAN_REGISTER, Shape::Plan)
         });
-        for (name, dir, section) in ITEM_REGISTERS {
-            out.push(plan(name, Shape::Section, dir, Some(section)));
-        }
+        out.push(plan(ITEM_REGISTER, Shape::Section));
         out
     }
 
-    /// Whether `name` is a register only the anchors the tool constructs carry: `spec`,
-    /// `milestone` and the four item registers.
+    /// The two registers reserved for the constructed plan anchors.
     pub fn is_plan_register(name: &str) -> bool {
-        name == SPEC_REGISTER
-            || name == MILESTONE_REGISTER
-            || ITEM_REGISTERS.iter().any(|(n, _, _)| *n == name)
+        matches!(name, PLAN_REGISTER | ITEM_REGISTER)
     }
 }
 
-/// One of the plan registers, which no declaration can change. `section` is an item register's
-/// section, and makes its entries level-three headings.
-pub(super) fn plan(name: &str, shape: Shape, dir: &str, section: Option<&str>) -> Register {
+fn plan(name: &str, shape: Shape) -> Register {
     Register {
-        name: name.to_string(),
+        name: name.into(),
         scope: Scope::OptIn,
         shape,
-        dir: dir.to_string(),
-        level: section.map(|_| 3),
-        sections: if section.is_some() {
-            Vec::new()
-        } else {
-            PLAN_SECTIONS.iter().map(|s| s.to_string()).collect()
-        },
+        dir: CARRIER_DIR.into(),
+        level: None,
+        sections: Vec::new(),
         metadata: Vec::new(),
         kinds: Vec::new(),
-        section: section.map(str::to_string),
         carries: Vec::new(),
         components: Vec::new(),
         search_whole_for: Vec::new(),
@@ -324,7 +285,7 @@ pub(crate) struct MetadataDecl {
 /// complaint, and the register is not declared. The built-in ones are named and placed by
 /// this tool and are never refused here.
 pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
-    registers.0.retain(|register| {
+    registers.entries.retain(|register| {
         if register.built_in {
             return true;
         }
@@ -372,7 +333,7 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
     // with nothing said. The later-declared one is refused; the built-in ones come first. A
     // root-scoped register keeps its home at the root's `docs/` beside them, so it counts too.
     let mut taken: Vec<(String, String)> = Vec::new();
-    registers.0.retain(|register| {
+    registers.entries.retain(|register| {
         if register.scope == Scope::OptIn {
             return true;
         }
@@ -403,11 +364,11 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
 /// register is reported as no register here.
 pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
     let known: Vec<(String, Scope, Shape, bool)> = registers
-        .0
+        .entries
         .iter()
         .map(|r| (r.name.clone(), r.scope, r.shape, r.built_in))
         .collect();
-    for register in registers.0.iter_mut().filter(|r| !r.built_in) {
+    for register in registers.entries.iter_mut().filter(|r| !r.built_in) {
         let name = register.name.clone();
         register.carries.retain(|carried| {
             let why = match known.iter().find(|(n, ..)| n == carried) {
@@ -449,12 +410,20 @@ pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<Mo
 /// Fold the declarations into the compiled-in registers, and say what each one got wrong.
 pub(super) fn build_registers(
     declared: &BTreeMap<String, RegisterDecl>,
+    legacy_records: bool,
     complaints: &mut Vec<ModelFinding>,
 ) -> Registers {
-    let mut out = Registers::built_in();
+    let mut out = Registers::built_in(legacy_records);
+    if !legacy_records {
+        out.retain(|r| !Registers::is_legacy(&r.name));
+    }
     let mut complaints = Complaints(complaints);
     for (name, decl) in declared {
         let register = || name.clone();
+        if !legacy_records && Registers::is_legacy(name) {
+            complaints.push(ManifestFinding::ReservedKindRegister { name: register() });
+            continue;
+        }
         // The plan registers' storage is the plans layout, which the tool fixes, so a table
         // for one changes nothing whatever it sets, and is refused as a whole.
         if Registers::is_plan_register(name) {
@@ -621,13 +590,13 @@ pub(super) fn build_registers(
             }
             // A declared shape is `heading`, `file` or `directory`; `Section` is the item
             // registers', and `Plan` the plan registers'.
-            (Shape::File | Shape::Section | Shape::Plan(_), Some(_)) => {
+            (Shape::File | Shape::Section | Shape::Plan, Some(_)) => {
                 complaints.push(ManifestFinding::LevelOnFile {
                     register: register(),
                 });
                 None
             }
-            (Shape::File | Shape::Directory | Shape::Section | Shape::Plan(_), None) => None,
+            (Shape::File | Shape::Directory | Shape::Section | Shape::Plan, None) => None,
         };
         out.push(Register {
             name: name.clone(),
@@ -642,14 +611,22 @@ pub(super) fn build_registers(
                 .map(|(k, v)| (k.clone(), v.values.clone()))
                 .collect(),
             kinds: Vec::new(),
-            section: None,
             carries,
             components,
             search_whole_for,
             built_in: false,
         });
     }
-    Registers(out)
+    let legacy_kinds = legacy_records.then(|| {
+        declared
+            .get(ISSUE_REGISTER)
+            .and_then(|decl| decl.kinds.clone())
+            .unwrap_or_else(|| LEGACY_ISSUE_KINDS.map(String::from).to_vec())
+    });
+    Registers {
+        entries: out,
+        legacy_issue_kinds: legacy_kinds,
+    }
 }
 
 /// The register complaints, each a finding on the manifest.

@@ -75,7 +75,7 @@ no split, since a move beside those two lines would hide them, and its tests of 
 `path@testing@tests/worktree.rs`. The weighing passes to the next work that changes the file's code
 after it.
 
-A later instance: slice 1 of `milestone@plans@history-commands`, which added the crate
+A later instance: slice 1 of `plan@plans@history-commands`, which added the crate
 `knowledge-architect-history` and the command `klarch history`, changed the same two lines of the
 file to name the new crate. It made no split, for the same reason, and its tests of `klarch history`
 went in a file of their own, `path@testing@tests/history.rs`. The weighing passes to the next work

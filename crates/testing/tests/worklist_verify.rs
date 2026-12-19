@@ -814,11 +814,11 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
             "--out",
             &out_text,
             "--work",
-            "docs/plans/specs/an-audit/README.md",
+            "docs/plans/an-audit/README.md",
             "--subject",
             "spec-audit",
             "--seeds-from",
-            "docs/plans/specs/an-audit/README.md",
+            "docs/plans/an-audit/README.md",
             "--since",
             "HEAD",
         ],
@@ -827,7 +827,8 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
     let marks = worklist_marks(&out);
     fill_reports(&out, |reference, quote| {
         let (verdict, against, action) = match reference {
-            "design@core-mock@long-head" => ("conflicts", "spec-audit", "check-reversal"),
+            // Cited nowhere in the plan document, so the whole-record run pulls it in.
+            "design@core-mock@one-decision" => ("conflicts", "spec-audit", "check-reversal"),
             "issue@core-mock@on-the-goal" => ("touches", "spec-audit", "none"),
             _ if !marks[reference].is_empty() => ("constrains", "spec-audit", "respect"),
             _ => ("unrelated", "-", "none"),
@@ -850,13 +851,16 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
         .collect();
     assert_eq!(
         headed,
-        ["design@core-mock@long-head", "issue@core-mock@on-the-goal"],
+        [
+            "design@core-mock@one-decision",
+            "issue@core-mock@on-the-goal"
+        ],
         "{gaps}"
     );
     let fit = std::fs::read_to_string(out.join("fit-lines.md")).expect("fit-lines.md");
     assert!(
         fit.starts_with(
-            "The fit of `spec@plans@an-audit` to the record, since the commit \
+            "The fit of `plan@plans@an-audit` to the record, since the commit \
              \"[plans] The spec of the audit\":\n\n"
         ),
         "{fit}"
@@ -866,16 +870,20 @@ fn worklist_verify_at_an_audit_writes_the_gaps_and_the_fit_lines() {
         "{fit}"
     );
     assert!(
-        fit.contains("- `design@core-mock@long-head` (pull-in): conflicts, check-reversal.\n"),
+        fit.contains("- `design@core-mock@one-decision` (pull-in): conflicts, check-reversal.\n"),
         "{fit}"
+    );
+    assert!(
+        fit.contains("- `design@core-mock@long-head` (seed): constrains, respect.\n"),
+        "every reference of the plan document seeds the audit: {fit}"
     );
     assert!(stdout.contains("2 gaps in "), "{stdout}");
     assert!(
         stdout.contains(" lines in ") && stdout.contains("fit-lines.md"),
         "{stdout}"
     );
-    let (report, passing) = report_with(&out, "design@core-mock@long-head");
-    let line = report_line(&passing, "design@core-mock@long-head");
+    let (report, passing) = report_with(&out, "design@core-mock@one-decision");
+    let line = report_line(&passing, "design@core-mock@one-decision");
     std::fs::write(&report, passing.replace(&format!("{line}\n"), "")).expect("a failing report");
     let (stdout, stderr, code) = sandbox.run(&["worklist", "--verify", &out_text]);
     assert_eq!(code, 1, "{stdout}{stderr}");

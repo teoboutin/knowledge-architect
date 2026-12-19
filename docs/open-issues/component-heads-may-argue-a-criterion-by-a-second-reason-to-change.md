@@ -9,7 +9,7 @@ This observation concerns the former installed suite. Recheck it against current
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-At the design audit of slice 1 of `milestone@plans@history-commands`, the design-record auditor
+At the design audit of slice 1 of `plan@plans@history-commands`, the design-record auditor
 found that `design@knowledge-architect@cli-crate` argued a default criterion of a Component by "Its
 interface ... changes on its own when a command's flags change", a second reason to change, which
 skill / knowledge-architect-component-creation / component-criteria says is no ground; an independent

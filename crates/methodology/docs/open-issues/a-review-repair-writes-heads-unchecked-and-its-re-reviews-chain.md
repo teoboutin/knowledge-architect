@@ -10,7 +10,7 @@ Check when weighed costs genuinely change between alternatives before requiring 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
-On the branch of slice 1 of `milestone@plans@history-commands`, the repairs after the review before
+On the branch of slice 1 of `plan@plans@history-commands`, the repairs after the review before
 the merge added and split design heads in five rounds, each re-reviewed by the decision-record axis.
 The final check of skill “knowledge-architect-decision-recording / head-writing” now runs every
 binding rule on each head as committed before its commit. One kind of finding those re-reviews

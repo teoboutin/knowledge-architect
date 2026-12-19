@@ -269,7 +269,7 @@ fn issue_quotation_requires_owner_request() {
     let issues = main_guidance(Activity::Issues);
     assert!(issues.contains("Attribute owner statements in your own words"));
     assert!(issues.contains("Quote the owner verbatim only at their request"));
-    assert!(issues.contains("Mark the quotation in Details as requested by the owner"));
+    assert!(issues.contains("Mark the quotation as requested by the owner"));
     assert!(issues.contains("for later discussion, never as grounds for a ruling"));
 }
 

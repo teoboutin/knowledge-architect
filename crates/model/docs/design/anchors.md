@@ -71,25 +71,17 @@ harness kinds have no anchor even under a declared location, per
 **Three kinds of location are constructed by the tool rather than declared**, and each is a location
 in every respect but the one its layout fixes:
 
-- **`plans`**, at docs/plans/ of the root, carrying `spec` and `milestone`, per
+- **`plans`**, at docs/plans/ of the root, carrying `plan`, per
   `design@model@plan-register`. It is judged against the declared anchors like a location, first
   among the anchors of its depth, so a declaration that collides with it is the one refused and
-  its complaint names a declaration the project can change. It owes a `README.md` beside its two
-  homes.
+  its complaint names a declaration the project can change. It owes a `README.md` beside its generated index.
 - **One anchor per entry of a declared Directory register**: each directory of a Directory
   register's home holding a file `README.md`, named by its basename, per
   `design@model@declarable-directory-register`. Each register it carries has its home at the
   anchor's own path. A directory whose name `design@model@a-placed-name-reads-as-nothing-else`
   refuses is no anchor.
-- **One anchor per plan document of specs/ and milestones/**: each spec's directory, grouped or
-  not, and each milestone's directory, named by its basename, per
-  `design@model@spec-directory-is-an-anchor` and `design@model@milestone-entries-are-directories`.
-  Each carries the four item registers, per `design@model@plan-items-by-section`, and no `path`
-  kind, and a milestone carries `spec` besides, for its slices, cited `spec@<milestone>@<slice>`
-  and unique only inside the milestone, per `design@model@plan-document-kinds`. A slice's directory
-  is no anchor: the milestone is the anchor of every file under its directory, `harvested/`
-  included, per `design@model@slice-directory-is-no-anchor`. A plan document whose name is refused, or a spec whose name a milestone holds, is no
-  anchor.
+- **One anchor per plan directory** supplies a shared namespace for all its
+  documents and named headings. See `design@model@spec-directory-is-an-anchor`.
 
 **The entry and plan anchors are read off the tree, so every builder of the anchors is handed the
 tree's paths**: a check the survey's listing, a command git's listing, `commits` each commit's own
@@ -186,15 +178,13 @@ Components twice.
 
 ### A name the tree places as an anchor reads as no kind's name, no declared anchor's and no other placed anchor's `##a-placed-name-reads-as-nothing-else`
 
-A milestone's name, a spec's id and the name of an entry of a declared Directory register sit in
+A plan's name and the name of an entry of a declared Directory register sit in
 the anchor position of a reference, since each of their directories is an anchor; a slice's name is
 placed by no anchor, since a slice's directory is none. So such a name that is a
 kind's name, a component's name, a location's name or a reserved word is a phase-2 finding, and so
 is one another placed anchor already holds; a name so refused is no anchor. Otherwise a reference
 reads as the other anchor, and which one wins depends on the order the anchors were built in.
-**The order is fixed**: the milestones first, then the specs, then the entries of the declared
-Directory registers, by register name, each register's entries by path. Of a spec and a milestone
-of one name, the milestone keeps it, and an entry of a declared register gives way to every plan,
-since the plans layout is the tool's and every project has it. An entry's name is also an entity
+Plans take precedence over declared directory entries. The latter are
+considered by register name and then by path. An entry's name is also an entity
 id, since it is the id of an entry of its register, and is not `index`: beside an entry, `<id>.md`
 is the refused single-file shape of what it carries, which for `index` is its home's own listing.

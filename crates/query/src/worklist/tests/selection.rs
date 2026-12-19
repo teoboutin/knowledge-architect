@@ -92,65 +92,115 @@ fn a_changed_entry_is_marked_wherever_an_entries_file_gives_it() {
     assert_eq!(marked(second), ["=== design@a-project@h-one"], "{second}");
 }
 
-/// The claim: a plan document is found by its file, a spec of the plans directory, a slice's
-/// spec and a milestone's `README.md`, each cited by its kind, and no other file is one.
-/// Mutation checked: in `plan_citation`, `[SPEC_REGISTER, MILESTONE_REGISTER]` made
-/// `[SPEC_REGISTER]`; caught.
+/// The documents of one plan, `worker-execution`, beside the plans home, a material survey and a
+/// document outside the plans.
+const PLAN_DOCS: [(&str, &str); 7] = [
+    ("docs/plans/README.md", "# Plans\n"),
+    ("docs/plans/index.md", "# Plans index\n"),
+    (
+        "docs/plans/worker-execution/README.md",
+        "# Worker execution\n\n## Delivery order `##delivery-order`\n\n\
+         It cites `design@a-project@first`.\n",
+    ),
+    (
+        "docs/plans/worker-execution/delivery/README.md",
+        "# Delivery\n\n`design@a-project@second`.\n",
+    ),
+    (
+        "docs/plans/worker-execution/notes.md",
+        "# Notes\n\n`rule@notes@a-rule`.\n",
+    ),
+    (
+        "docs/plans/worker-execution/material/survey.md",
+        "# Survey\n\n`design@a-project@quoted`.\n",
+    ),
+    ("docs/design.md", "# Design\n"),
+];
+
+/// The claim: an authored document of a plan, its `README.md` or one nested at any depth, is
+/// cited by the enclosing plan, and no file outside a plan's directory, the plans home's own
+/// `README.md` and index included, nor the plan's directory itself, is one.
 #[test]
-fn a_plan_document_is_cited_by_its_kind_from_its_file() {
-    let (_, _, entities) = table_of(&[
-        ("docs/plans/README.md", "# Plans\n"),
-        ("docs/plans/specs/README.md", "# Specs\n"),
-        ("docs/plans/specs/a-spec/README.md", "# A spec\n"),
-        ("docs/plans/milestones/README.md", "# Milestones\n"),
-        ("docs/plans/milestones/a-mile/README.md", "# A milestone\n"),
-        (
-            "docs/plans/milestones/a-mile/a-slice/README.md",
-            "# A slice\n",
-        ),
-        ("docs/design.md", "# Design\n"),
-    ]);
+fn a_plan_document_is_cited_by_its_enclosing_plan() {
+    let (_, _, entities) = table_of(&PLAN_DOCS);
     let cited = |rel: &str| plan_citation(&entities, Path::new(rel));
-    assert_eq!(
-        cited("docs/plans/specs/a-spec/README.md").as_deref(),
-        Some("spec@plans@a-spec")
-    );
-    assert_eq!(
-        cited("docs/plans/milestones/a-mile/README.md").as_deref(),
-        Some("milestone@plans@a-mile")
-    );
-    assert_eq!(
-        cited("docs/plans/milestones/a-mile/a-slice/README.md").as_deref(),
-        Some("spec@a-mile@a-slice")
-    );
+    for rel in [
+        "docs/plans/worker-execution/README.md",
+        "docs/plans/worker-execution/delivery/README.md",
+        "docs/plans/worker-execution/notes.md",
+    ] {
+        assert_eq!(
+            cited(rel).as_deref(),
+            Some("plan@plans@worker-execution"),
+            "{rel}"
+        );
+    }
+    assert_eq!(cited("docs/plans/worker-execution"), None);
+    assert_eq!(cited("docs/plans/README.md"), None);
+    assert_eq!(cited("docs/plans/index.md"), None);
     assert_eq!(cited("docs/design.md"), None);
-    assert_eq!(cited("docs/plans/specs/README.md"), None);
 }
 
-/// The claim: the references of the section "What is already decided" are those between its
-/// level-two heading and the next heading of level two or one, its subsections included, and
-/// none where no such section is at level two. Mutations checked, in `decided_references`:
-/// `level <= 2` made `level <= 3`, which stops at the subsection; `l.line < end` made
-/// `l.line <= u32::MAX + 0 * end`, which runs past the next section; and `Some((2, DECIDED_SECTION))`
-/// made `Some((3, DECIDED_SECTION))`; each caught.
+/// The claim: a selected plan document is an authored Markdown document of a plan; a file under
+/// the plan's `material/` is refused as material, and a file in no plan, a path outside the
+/// project and a file the walk does not hold are refused as no document of a plan.
 #[test]
-fn the_decided_section_runs_to_the_next_section_of_its_level() {
-    let spec = "# A spec\n\n## Names\n\n`design@a-project@before`.\n\n\
-                ## What is already decided\n\n`design@a-project@first` and \
-                `goal@a-goal`.\n\n### A subsection\n\n`rule@notes@a-rule`.\n\n\
-                ## Criteria\n\n`design@a-project@after`.\n";
-    let (model, anchors, _) = table_of(&[("docs/plans/specs/a-spec/README.md", spec)]);
+fn a_selected_plan_document_is_authored_and_outside_material() {
+    let (model, _, entities) = table_of(&PLAN_DOCS);
+    let manifest = table_manifest();
+    let select = |rel: Option<&str>| {
+        selected_plan_document(&manifest, model.documents(), &entities, rel.map(Path::new))
+            .map(|(citation, doc)| (citation, crate::model::slashed(&doc.rel)))
+    };
     assert_eq!(
-        decided_references(&model.documents()[0], &anchors),
-        Some(
-            ["design@a-project@first", "goal@a-goal", "rule@notes@a-rule"]
-                .map(String::from)
-                .to_vec()
-        )
+        select(Some("docs/plans/worker-execution/notes.md")),
+        Ok((
+            "plan@plans@worker-execution".to_string(),
+            "docs/plans/worker-execution/notes.md".to_string()
+        ))
     );
-    let deeper = "# A spec\n\n### What is already decided\n\n`design@a-project@first`.\n";
-    let (model, anchors, _) = table_of(&[("docs/plans/specs/a-spec/README.md", deeper)]);
-    assert_eq!(decided_references(&model.documents()[0], &anchors), None);
+    let material = select(Some("docs/plans/worker-execution/material/survey.md"))
+        .expect_err("material is no authored document");
+    assert!(material.contains("plan material"), "{material}");
+    for rel in [
+        Some("docs/plans/README.md"),
+        Some("docs/design.md"),
+        Some("docs/plans/worker-execution/absent.md"),
+        None,
+    ] {
+        let refused = select(rel).expect_err("no authored document of a plan");
+        assert!(
+            refused.contains("no authored document of a plan"),
+            "{rel:?}: {refused}"
+        );
+    }
+}
+
+/// The claim: a selected document gives every reference it writes, under any heading, in the
+/// order written, and no span that is no reference; with `decided_seeds`, the references that
+/// name no entry, and the goal, give no seed.
+#[test]
+fn a_selected_document_gives_every_reference_it_writes() {
+    let doc = "# A plan\n\n`design@a-project@h-one` first.\n\n## Later\n\n\
+               `goal@a-goal` and `not a reference`.\n\n#### Deep\n\n`rule@notes@a-rule`, \
+               `design@a-project@nowhere`.\n";
+    let (model, anchors, _) = table_of(&[("docs/plans/a-plan/README.md", doc)]);
+    let references = document_references(&model.documents()[0], &anchors);
+    assert_eq!(
+        references,
+        [
+            "design@a-project@h-one",
+            "goal@a-goal",
+            "rule@notes@a-rule",
+            "design@a-project@nowhere"
+        ]
+        .map(String::from)
+    );
+    let (graph, index) = small_graph();
+    assert_eq!(
+        references_of(&graph, &decided_seeds(&graph, &index, &references)),
+        ["design@a-project@h-one", "rule@notes@a-rule"]
+    );
 }
 
 /// The claim: the generated lines, and at an audit the fit lines, mark the line of each seed and

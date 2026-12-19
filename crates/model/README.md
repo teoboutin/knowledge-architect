@@ -27,14 +27,13 @@ conditions, or where an ask is not followed.
 ## What a tool does with it
 
 ```rust,ignore
-use knowledge_architect_model::{foundation, table, Manifest, Model};
+use knowledge_architect_model::{foundation, Manifest, Model};
 
 let manifest = Manifest::find(std::env::current_dir()?.as_path())?;
 let model = Model::build(&manifest, &[])?;
 // Refuses a model phases 1 to 3 stop, naming the phase.
-foundation::complete_working_tree(&manifest, &model)?;
-let anchors = table::Anchors::of(&manifest, model.listing());
-let entities = table::Entities::build(&model, &anchors);
+let (_, checked) = foundation::complete_working_tree(&manifest, &model)?;
+let entities = checked.entities();
 ```
 
 - `Model::build`'s second argument names the directories whose string literals are data: a tool run

@@ -10,7 +10,7 @@ Verify partial input reads beyond intact transport and verified output.
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
-At the design audit of slice 1 of `milestone@plans@history-commands`, two of the 25 record searchers
+At the design audit of slice 1 of `plan@plans@history-commands`, two of the 25 record searchers
 read their work list, `entries.md`, through a shell command whose output the harness found too
 large: it saved the output to a file and showed a 2 KB preview. Neither agent opened the file. Each
 graded every entry of its list having seen about a third of it, and `cargo klarch worklist --verify`

@@ -21,19 +21,26 @@ fn group(kind: graph::GroupKind) -> graph::Group {
         kind,
         entries: Vec::new(),
         prose: String::new(),
+        sections: Default::default(),
         home_prose: String::new(),
     }
 }
 
-/// A model of `docs`, by path and text, with the anchors and entities of the manifest of one
-/// Component, `a-project`, which declares a heading register `rule` in a location `notes`.
-fn table_of(docs: &[(&str, &str)]) -> (Model, Anchors, Entities) {
+/// The manifest `table_of` reads its documents under.
+fn table_manifest() -> Manifest {
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
          [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
          [agents]\nharness = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n";
-    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
+    Manifest::parse(Path::new("/nowhere"), text).expect("a declaration")
+}
+
+/// A model of `docs`, by path and text, with the anchors and entities of the manifest of one
+/// Component, `a-project`, which declares a heading register `rule` in a location `notes` and keeps
+/// the legacy records, so a `tripwire` home among `docs` is a register.
+fn table_of(docs: &[(&str, &str)]) -> (Model, Anchors, Entities) {
+    let manifest = table_manifest();
     let model = Model::from_documents(
         docs.iter()
             .map(|(p, t)| (PathBuf::from(p), t.to_string()))
@@ -56,7 +63,7 @@ fn small_graph() -> (Graph, BTreeMap<String, usize>) {
         ),
         (
             "docs/goals.md",
-            "# Goals\n\n## A goal `##a-goal`\n\nThe goal.\n",
+            "# Goals\n\n### A goal `##a-goal`\n\nThe goal.\n",
         ),
         (
             "notes/rules.md",
@@ -151,7 +158,7 @@ fn titled_graph() -> Graph {
             "docs/design.md",
             "# Design\n\n## A subject\n\n### A head `##a-head`\n\nIts argument.\n",
         ),
-        ("docs/goals.md", "# Goals\n\n## A goal `##a-goal`\n\nx\n"),
+        ("docs/goals.md", "# Goals\n\n### A goal `##a-goal`\n\nx\n"),
         (
             "docs/tripwires.md",
             "# Tripwires\n\n## Guarding the head `##a-wire`\n\n**Fires when:** a first line\n\

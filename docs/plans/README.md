@@ -1,17 +1,8 @@
-# Plan documents
+# Plans
 
-This is the plans directory: specs and milestones for work that is designed and not yet built.
-The checker constructs the anchor `plans` here, and it holds this file and two homes, nothing
-else:
+The [index](index.md) lists continuing work. Start with a plan's README for
+its purpose, progress and remaining work. Follow links into supporting material
+for the original evidence behind the design.
 
-- [specs/](specs/README.md): one directory per spec, the plan of work done in one pull
-  request, cited `spec@plans@<id>`;
-- [milestones/](milestones/README.md): one directory per milestone, work across several pull
-  requests, cited `milestone@plans@<id>`. Its `README.md` is the milestone document, its
-  `index.md` is the generated listing of its slices, and each slice is a directory in it, cited
-  `spec@<milestone>@<slice>`, moved under its `harvested/` once the slice lands.
-
-A plan document is merged on a branch of its own before its work starts, and leaves in a commit
-of its own, after its last harvest and the review before the merge that reads it.
-Use `cargo klarch guidance --activity planning` when writing the plan and
-`cargo klarch guidance --activity execution` when carrying it out and removing it.
+The foundations and agent operations plans share one implementation branch.
+Start with `plan@plans@project-foundations` for their execution order.

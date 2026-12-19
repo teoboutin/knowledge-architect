@@ -441,10 +441,12 @@ fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
 fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
     // A location at a component's `docs/` is deeper than the component, so it would own
     // every document in the component's homes, and each slug defined there would be
-    // reported as misplaced against a location that carries no such register.
+    // reported as misplaced against a location that carries no such register. The record
+    // migration window is open, so the legacy homes the tree holds are homes too.
     let manifest = declaring_full(
         "",
-        "[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n\n",
+        "legacy-records = true\n\n\
+             [locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n\n",
         "[]",
         "[]",
         "[]",
@@ -539,10 +541,13 @@ fn two_anchors_at_one_path_are_reported_once() {
 #[test]
 fn an_anchor_inside_another_s_directory_and_beside_its_homes_is_silent() {
     // The ordinary case, which the deepest-anchor rule exists for: a location inside a
-    // component, away from every register home, carrying homes of its own.
+    // component, away from every register home, carrying homes of its own. The record
+    // migration window is open, so the location may carry the legacy `tripwire` register,
+    // whose home the tree holds.
     let manifest = declaring_full(
         "",
-        "[locations.papers]\npath = \"docs/papers\"\nregisters = [\"issue\"]\n\n\
+        "legacy-records = true\n\n\
+             [locations.papers]\npath = \"docs/papers\"\nregisters = [\"issue\"]\n\n\
              [locations.inner]\npath = \"docs/papers/inner\"\nregisters = [\"tripwire\"]\n\n",
         "[]",
         "[]",

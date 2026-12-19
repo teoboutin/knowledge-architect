@@ -104,13 +104,6 @@ the checker reported six in three crates, an address, formatted figures a displa
 line of tool output a parser is fed, and the class recurs wherever a test displays a three-digit
 float.
 
-### Citing an item of another plan `##cross-plan-item-citation`
-
-`live`. It lets a plan name the exact thread of another plan it depends on. It loses because
-whole-document citations already carry the dependency while few plans are open at once, and because
-item citations across plans would force a design revisit of every citing plan, item by item, at the
-moment a plan is retired, a moment the owner reported might not be the best for it.
-
 ### `<component>` in place of the generic anchor `*` `##component-placeholder-anchor`
 
 `live`. It reads to some writers as clearer than `*`. A span holding an angle bracket is not

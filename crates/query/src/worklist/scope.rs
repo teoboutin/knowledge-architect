@@ -1,35 +1,30 @@
-//! What a record search reads, resolved from what its caller asks: the seeds, with those a plan
-//! document's section gives, the pull-ins, the planned files and the Components they touch, and the
+//! What a record search reads, resolved from what its caller asks: the seeds, with those a selected
+//! plan document gives, the pull-ins, the planned files and the Components they touch, and the
 //! selection of `path@query@src/selection.rs` they give, with the refusal of each.
 //!
 //! Apart from the `--out` writer of `path@query@src/worklist/write.rs`, because two decisions bind
-//! it, `design@query@seeded-selection` and `design@query@seeds-from-the-plan-s-decided-section`,
+//! it, `design@query@seeded-selection` and the seeds a design audit takes from a plan document,
 //! which `--titles` applies as `--out` does, where the writer also changes with the packing and
-//! with the files an agent is given. The two stay together: the seeds a plan document's section
-//! gives are seeds of the selection, refused and selected as a seed given by hand is, so a change
-//! of either is read beside the other.
+//! with the files an agent is given. The two stay together: the seeds a plan document gives are
+//! seeds of the selection, refused and selected as a seed given by hand is, so a change of either
+//! is read beside the other.
 
 use super::format::WORK_FILE;
 use super::inputs::{absolute, refuse_a_line_break, touched};
 use crate::graph::{self, Graph, Role};
-use crate::model::declared::{MILESTONE_REGISTER, SPEC_REGISTER};
+use crate::model::declared::PLAN_REGISTER;
 use crate::model::document::Observation;
+use crate::model::foundation::CheckedStructure;
 use crate::model::table::{Anchors, Candidate, Entities, Kind};
 use crate::model::Document;
 use crate::selection::{self, Selection};
-use crate::{Manifest, Model};
+use crate::Manifest;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-/// The section of a plan document whose design and declared-register references `--seeds-from`
-/// takes as seeds, a level-two heading.
-pub(super) const DECIDED_SECTION: &str = "What is already decided";
-
 /// The record a search selects from.
 pub(super) struct Record<'a> {
-    pub(super) model: &'a Model,
-    pub(super) anchors: Anchors,
-    pub(super) entities: Entities,
+    checked: &'a CheckedStructure<'a>,
     /// The whole record, grouped.
     pub(super) graph: Graph,
     /// Each entry's index into the graph, by its reference.
@@ -37,10 +32,13 @@ pub(super) struct Record<'a> {
 }
 
 impl<'a> Record<'a> {
-    pub(super) fn of(manifest: &Manifest, model: &'a Model) -> Self {
-        let anchors = Anchors::of(manifest, model.listing());
-        let entities = Entities::build(model, &anchors);
-        let graph = graph::graph(model, &anchors, &entities, manifest.command());
+    pub(super) fn of(checked: &'a CheckedStructure<'a>) -> Self {
+        let graph = graph::graph(
+            checked.model(),
+            checked.anchors(),
+            checked.entities(),
+            checked.manifest().command(),
+        );
         let index = graph
             .entries
             .iter()
@@ -48,9 +46,7 @@ impl<'a> Record<'a> {
             .map(|(i, e)| (e.reference(), i))
             .collect();
         Record {
-            model,
-            anchors,
-            entities,
+            checked,
             graph,
             index,
         }
@@ -105,17 +101,16 @@ impl Scope {
         }
         if let Some(Audit {
             citation,
-            has_section,
+            rel,
             taken,
             ..
         }) = &self.audit
         {
-            lines.push(if *has_section {
-                let noun = if *taken == 1 { "seed" } else { "seeds" };
-                format!("{citation}: {taken} {noun} from its section \"{DECIDED_SECTION}\"")
-            } else {
-                format!("{citation}: no section \"{DECIDED_SECTION}\", so no seed from it")
-            });
+            let noun = if *taken == 1 { "seed" } else { "seeds" };
+            lines.push(format!(
+                "{citation}: {taken} {noun} from the references of {}",
+                crate::model::slashed(rel)
+            ));
         }
         lines.extend(selection::uncertain_notices(graph));
         lines
@@ -124,12 +119,13 @@ impl Scope {
 
 /// The plan document `--seeds-from` names.
 pub(super) struct Audit {
+    /// The citation of the plan enclosing the document.
     pub(super) citation: String,
-    /// The real path of its `README.md`.
+    /// The real path of the document, a directory's `README.md` where a directory was named.
     pub(super) real: PathBuf,
-    /// Whether it holds the section [`DECIDED_SECTION`].
-    pub(super) has_section: bool,
-    /// How many seeds that section gives.
+    /// The document's project-relative path.
+    pub(super) rel: PathBuf,
+    /// How many seeds its references give.
     pub(super) taken: usize,
 }
 
@@ -151,24 +147,32 @@ impl Snapshot<'_> {
 /// The scope `asked` gives over `record`, of the project whose real root is `root`; or `Err`
 /// refusing a seed or a pull-in that names no entry of the record, a Component named that is none,
 /// a planned file outside the project or whose path holds a line break, which `listing`, the file
-/// that lists each planned file on a line, cannot hold, and a `seeds_from` that is no plan
-/// document, is a harvested slice, or whose path holds a line break.
+/// that lists each planned file on a line, cannot hold, and a `seeds_from` that is no authored
+/// document of a plan, is plan material, or whose path holds a line break.
 pub(super) fn scope<'a>(
-    manifest: &Manifest,
     root: &Path,
     record: &'a Record,
     asked: &ScopeAsked,
     listing: &str,
 ) -> Result<Snapshot<'a>, String> {
-    let named = |given, what| named_entries(given, what, &record.index, &record.anchors, manifest);
+    let manifest = record.checked.manifest();
+    let named = |given, what| {
+        named_entries(
+            given,
+            what,
+            &record.index,
+            record.checked.anchors(),
+            manifest,
+        )
+    };
     let mut seeds = named(asked.seeds, "seed")?;
     let pull_ins = named(asked.pull_ins, "pull-in")?;
     let (planned, touched) = touched(manifest, root, asked.planned, asked.components, listing)?;
 
-    // The plan document of a design audit: its citation, its real path for `work.txt`, and the
-    // seeds its section "What is already decided" gives, a design entry or an entry of a declared
-    // register, the role `unit`; a reference there that names no entry of the record is the
-    // checker's finding, and gives no seed.
+    // The plan document of a design audit: the citation of its plan and its real path for
+    // `work.txt`, and the seeds its references give, a design entry or an entry of a declared
+    // register, the role `unit`; a reference that names no entry of the record is the checker's
+    // finding, and gives no seed.
     let audit = match asked.seeds_from {
         None => None,
         Some(path) => {
@@ -176,51 +180,30 @@ pub(super) fn scope<'a>(
             // Named as `--out`'s file in every mode: `--titles` writes none, and refuses what
             // `--out` would, so that a search is refused before its seed review.
             refuse_a_line_break("--seeds-from", &real, &format!("{WORK_FILE}` of `--out"))?;
-            // A plan document is its directory and its `README.md` alike: the directory names
-            // the `README.md`, which holds the section the seeds come from.
+            // A directory names its `README.md`, a plan's or a nested document's.
             if real.is_dir() {
                 real = real.join("README.md");
             }
-            let found = real
-                .strip_prefix(root)
-                .ok()
-                .and_then(|rel| Some((plan_citation(&record.entities, rel)?, rel)));
-            let Some((citation, rel)) = found else {
-                return Err(format!(
-                    "--seeds-from {}: no plan document of the project, a spec's, a slice's or a \
-                     milestone's directory or its README.md, is at that path. Nothing was \
-                     written.",
-                    path.display()
-                ));
+            let selected = selected_plan_document(
+                manifest,
+                record.checked.model().documents(),
+                record.checked.entities(),
+                real.strip_prefix(root).ok(),
+            );
+            let (citation, doc) = match selected {
+                Ok(found) => found,
+                Err(why) => return Err(format!("--seeds-from {}: {why}", path.display())),
             };
-            // A harvested slice landed, and its design audit was run while it was live: its
-            // files are frozen, out of the walk, and a later audit would judge them against a
-            // tree they were never written for.
-            if crate::model::listing::frozen_file(manifest, rel) {
-                return Err(format!(
-                    "--seeds-from {}: a harvested slice, under its milestone's harvested/, is \
-                     landed, and its design audit was done while it was live: give a live plan \
-                     document, a spec's, a live slice's or a milestone's directory or its \
-                     README.md. Nothing was written.",
-                    path.display()
-                ));
-            }
-            let decided = record
-                .model
-                .documents()
-                .iter()
-                .find(|d| d.rel == rel)
-                .and_then(|d| decided_references(d, &record.anchors));
             let taken = decided_seeds(
                 &record.graph,
                 &record.index,
-                decided.as_deref().unwrap_or_default(),
+                &document_references(doc, record.checked.anchors()),
             );
             seeds.extend(&taken);
             Some(Audit {
                 citation,
                 real,
-                has_section: decided.is_some(),
+                rel: doc.rel.clone(),
                 taken: taken.len(),
             })
         }
@@ -228,7 +211,8 @@ pub(super) fn scope<'a>(
 
     // The selection the seeds, the pull-ins and the touched Components give.
     let whole_for: BTreeMap<String, Vec<String>> = record
-        .anchors
+        .checked
+        .anchors()
         .registers()
         .all()
         .iter()
@@ -245,7 +229,7 @@ pub(super) fn scope<'a>(
     );
     Ok(Snapshot {
         graph: &record.graph,
-        project: record.anchors.root_name(),
+        project: record.checked.anchors().root_name(),
         scope: Scope {
             seeds,
             pull_ins,
@@ -306,65 +290,72 @@ pub(super) fn decided_seeds(
         .collect()
 }
 
-/// The level and the text of a heading, or `None` for any other observation.
-pub(super) fn heading(what: &Observation) -> Option<(u8, &str)> {
-    match what {
-        Observation::Heading { level, text } => Some((*level, text.trim())),
-        _ => None,
-    }
-}
-
-/// The citation of the plan document whose `README.md` is `rel`, project-relative, or whose
-/// directory is: an entry of `spec`, a spec of the plans directory or a slice, or of `milestone`;
-/// `None` for any other path.
+/// The citation of the plan whose directory holds the file `rel`, project-relative, and is not
+/// `rel` itself: an entry of `plan`, defined by its directory or by its `README.md`; `None` for a
+/// path in no plan.
 pub(super) fn plan_citation(entities: &Entities, rel: &Path) -> Option<String> {
-    let readme = rel.join("README.md");
-    [SPEC_REGISTER, MILESTONE_REGISTER]
+    entities
+        .of_kind(&Kind::new(PLAN_REGISTER))
         .into_iter()
-        .find_map(|register| {
-            entities
-                .of_kind(&Kind::new(register))
-                .into_iter()
-                .find(|(_, _, sites)| {
-                    sites
-                        .first()
-                        .is_some_and(|s| s.file == rel || s.file == readme)
-                })
-                .map(|(anchor, id, _)| format!("{register}@{anchor}@{id}"))
+        .find(|(_, _, sites)| {
+            sites.first().is_some_and(|s| {
+                let dir = if s.file.file_name().is_some_and(|n| n == "README.md") {
+                    s.file.parent().unwrap_or(Path::new(""))
+                } else {
+                    s.file.as_path()
+                };
+                !dir.as_os_str().is_empty() && rel != dir && rel.starts_with(dir)
+            })
         })
+        .map(|(anchor, id, _)| crate::model::table::spelled(PLAN_REGISTER, anchor, id))
 }
 
-/// Every reference the section "What is already decided" of `doc` writes, in the order written,
-/// as `spelled` writes it, or `None` where `doc` holds no level-two heading of that title.
+/// The authored document of a plan `rel` names, project-relative, with the citation of its plan:
+/// a walked Markdown document inside a plan's directory and outside its `material/`. `Err` gives
+/// why `rel` is none, in words to follow the path that was given.
+pub(super) fn selected_plan_document<'d>(
+    manifest: &Manifest,
+    documents: &'d [Document],
+    entities: &Entities,
+    rel: Option<&Path>,
+) -> Result<(String, &'d Document), String> {
+    const NONE: &str = "no authored document of a plan of the project, a Markdown document in a \
+                        plan's directory or a directory holding its README.md, is at that path. \
+                        Nothing was written.";
+    let rel = rel.ok_or_else(|| NONE.to_string())?;
+    // Material is evidence kept beside a plan: it defines nothing and is outside the checks, so
+    // an audit seeded from it would take citations nobody maintains.
+    if crate::model::listing::plan_material(manifest, rel) {
+        return Err(
+            "the file is plan material, under a plan's material/, which is evidence and not a \
+             maintained document: give an authored document of the plan. Nothing was written."
+                .to_string(),
+        );
+    }
+    let citation = plan_citation(entities, rel).ok_or_else(|| NONE.to_string())?;
+    let doc = documents
+        .iter()
+        .filter(|d| d.rel.extension().is_some_and(|e| e == "md"))
+        .find(|d| d.rel == rel)
+        .ok_or_else(|| NONE.to_string())?;
+    Ok((citation, doc))
+}
+
+/// Every reference `doc` writes, in the order written, as `spelled` writes it.
 ///
-/// The section runs from its heading to the next heading of level two or one, so its own
-/// subsections are in it. A span that is no reference of the project's kinds is left out; whether
-/// a reference names an entry is the caller's to ask.
-pub(super) fn decided_references(doc: &Document, anchors: &Anchors) -> Option<Vec<String>> {
-    let start = doc
-        .observations
+/// A span that is no reference of the project's kinds is left out; whether a reference names an
+/// entry is the caller's to ask.
+pub(super) fn document_references(doc: &Document, anchors: &Anchors) -> Vec<String> {
+    doc.observations
         .iter()
-        .find(|l| heading(&l.what) == Some((2, DECIDED_SECTION)))?
-        .line;
-    let end = doc
-        .observations
-        .iter()
-        .filter(|l| l.line > start)
-        .find(|l| heading(&l.what).is_some_and(|(level, _)| level <= 2))
-        .map_or(u32::MAX, |l| l.line);
-    Some(
-        doc.observations
-            .iter()
-            .filter(|l| l.line > start && l.line < end)
-            .filter_map(|l| match &l.what {
-                Observation::Span(span) => match crate::model::table::candidate(span, anchors) {
-                    Candidate::Reference { kind, anchor, id } => {
-                        Some(crate::model::table::spelled(kind.name(), anchor, id))
-                    }
-                    _ => None,
-                },
+        .filter_map(|l| match &l.what {
+            Observation::Span(span) => match crate::model::table::candidate(span, anchors) {
+                Candidate::Reference { kind, anchor, id } => {
+                    Some(crate::model::table::spelled(kind.name(), anchor, id))
+                }
                 _ => None,
-            })
-            .collect(),
-    )
+            },
+            _ => None,
+        })
+        .collect()
 }
