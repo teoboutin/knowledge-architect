@@ -168,11 +168,11 @@ Run small live Claude and Codex trials only after the controlled exercise passes
 ## Audit subjects
 
 Inspect the loop that stops at the first unresolved assignment in
-`path@orchestration@src/ground/drive.rs`, together with `path@orchestration@src/review/drive.rs`
-and `path@orchestration@src/worker.rs`. Share the individual check and set verification in
-`path@query@src/worklist/reports.rs` between worker and collector. Trace the dispatch example in
+former crates/orchestration/src/ground/drive.rs, together with former crates/orchestration/src/review/drive.rs
+and former crates/orchestration/src/worker.rs. Share the individual check and set verification in
+former crates/query/src/worklist/reports.rs between worker and collector. Trace the dispatch example in
 `path@cli@src/lib.rs`, the use of `current_exe` in `path@cli@src/cli/workflow/server.rs`, the
-capture of review sources in `path@cli@src/cli/ground/verify.rs` and the job suggestion in
+capture of review sources in former crates/cli/src/cli/ground/verify.rs and the job suggestion in
 `path@worktree-pool@src/take.rs`.
 
 ## Fails alone on

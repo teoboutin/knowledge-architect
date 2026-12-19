@@ -8,8 +8,7 @@ use std::{
 };
 use support::{run_with_env, worklist_project, Sandbox, WORKLIST_MANIFEST};
 
-const REPORT:&str = "- goal@top-goal | verdict: constrains | against: - | action: none | owner-question: | quote: one two three four five six seven eight | reason: existing rule\n\n## Decided\n\n## Met outside the task\n\n## Demands\n- goal@top-goal | check source\n## End demands";
-const GROUND: &[&str] = &["ground", "--purpose", "design", "--work", "discussion.txt"];
+const REPORT: &str = "The change covers the requested case.";
 
 fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
     let (repo, bin) = worklist_project(tag);
@@ -52,11 +51,7 @@ done"#,
 }
 
 fn install_with_prompt(bin: &Path, provider: &str, consume_prompt: &str) {
-    let encoded = |reply: &str| serde_json::to_string(reply).unwrap();
-    let seed = encoded("## Seed doubts\nnone\n## Omissions\nnone\n## Outside findings\nnone");
-    let search = encoded(REPORT);
-    let review = encoded("KEY\n## Coverage\n- consistency\n## Checks\nRead the changed record\n## Outside\nRead its callers\n## Findings\n- docs/goals.md | missing reason | new paragraph\n- docs/design.md | caller relies on goal | first head\n## Gaps\nnone\n## End review");
-    let (prefix, suffix) = review.split_once("KEY").unwrap();
+    let search = serde_json::to_string(REPORT).unwrap();
     let script = format!(
         r#"#!/bin/sh
 set -eu
@@ -71,19 +66,7 @@ esac
 read -r role
 {consume_prompt}
 printf '%s %s %s\n' '{provider}' "$role" "$*" >>"$bin/launches"
-case "$role" in
-    draft-l1-1)
-        for file in material-*.md; do
-            while IFS= read -r line || [ -n "$line" ]; do printf '%s\n' "$line"; done <"$file"
-        done >"$bin/delivered"
-        reply='{search}' ;;
-    seed-review) reply='{seed}' ;;
-    consistency)
-        IFS= read -r line < material-1.md
-        key=${{line#Assignment key: }}
-        reply='{prefix}'"$key"'{suffix}' ;;
-    *) reply='{search}' ;;
-esac
+reply='{search}'
 if [ "{provider}" = claude ]; then
     while [ "$1" != "--session-id" ]; do shift; done
     printf '%s\n' "$2" >"$bin/thread"
@@ -103,739 +86,30 @@ fi
     fs::set_permissions(&worker, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-/// Main-only additions survive a restart and an oversized first page
-/// continues through inspect. Missing original input withdraws coverage.
-/// Mutation probe removes selection of the pending-decision condition.
 #[test]
-fn saved_guidance_and_search() {
-    let (repo, bin) = fixture("ground", &["claude"]);
-    repo.write(
-        ".knowledge-architect/methodology.toml",
-        &format!(
-            r#"version = 1
-[[addition]]
-id = "original-guidance"
-activity = "ground"
-role = "main"
-when = ["decision-pending"]
-text = "Pending ruling guidance {}"
-"#,
-            "abc ".repeat(4800)
-        ),
-    );
-    repo.stage();
-    repo.git(&["commit", "-qm", "fixture"]);
-    assert_eq!(repo.run(&["orient"]).2, 0);
-    assert!(!repo.dir.join(".knowledge-architect/state").exists());
-    install(&bin, "claude");
-    let run = |args: &[&str]| {
-        let (output, err, code) = run_with_env(&repo.dir, args, &[("PATH", &bin)]);
-        assert_eq!(code, 0, "{output}{err}");
-        output
-    };
-    let page = run(GROUND);
-    let id = page
-        .split("Work \"")
-        .nth(1)
-        .unwrap()
-        .split('"')
-        .next()
-        .unwrap();
-    assert_eq!(page, run(&["inspect", id]));
-    let digest = page.split_whitespace().nth(1).unwrap();
-    let mut next = page.clone();
-    let mut read = String::new();
-    loop {
-        read.push_str(&next);
-        let Some((_, tail)) = next.lines().next().unwrap().split_once("CONTINUE ") else {
-            break;
-        };
-        let pos = tail.split_whitespace().next().unwrap();
-        next = run(&["inspect", id, "--cursor", &format!("{digest}:{pos}")]);
-    }
-    assert!(read.contains("Pending ruling guidance"));
-    let q = read
-        .split("Question ")
-        .nth(1)
-        .unwrap()
-        .split_whitespace()
-        .next()
-        .unwrap();
-    let args = [
-        "resume",
-        id,
-        "--question",
-        q,
-        "--respondent",
-        "main",
-        "--decision",
-        "keep the goal",
-    ];
-    let result = run(&args);
-    assert!(result.contains("Partition checks complete"), "{result}");
-    assert!(result.contains("check source"));
-    assert_eq!(result, run(&args));
-    repo.write("knowledge-architect.toml", WORKLIST_MANIFEST);
-    repo.write("discussion.txt", "");
-    assert_ne!(
-        run_with_env(&repo.dir, &["resume", id], &[("PATH", &bin)]).2,
-        0
-    );
-    assert!(run(&["inspect", id]).contains("Stale after"));
-}
-
-fn answer(page: &str) -> [&str; 8] {
-    let id = page
-        .split("Work \"")
-        .nth(1)
-        .unwrap()
-        .split('"')
-        .next()
-        .unwrap();
-    let question = page
-        .split("Question ")
-        .nth(1)
-        .unwrap()
-        .split_whitespace()
-        .next()
-        .unwrap();
-    [
-        "resume",
-        id,
-        "--question",
-        question,
-        "--respondent",
-        "another-session",
-        "--decision",
-        "keep the goal",
-    ]
-}
-
-/// An absent or signed-out searcher leaves the seed review intact. The
-/// saved role choices including models survive a new invocation.
-/// Both clients issue the same native id. Mutations skip the Codex
-/// sign-in check or ignore withdrawal while checking readiness.
-#[test]
-fn mixed_resume() {
-    let (repo, bin) = fixture("mixed-resume", &["claude", "codex"]);
-    install(&bin, "claude");
-    let run = |args: &[&str]| run_with_env(&repo.dir, args, &[("PATH", &bin)]);
-    let mut args = GROUND.to_vec();
-    args.extend([
-        "--worker",
-        "codex",
-        "--seed-worker",
-        "claude",
-        "--model",
-        "search-model",
-        "--seed-model",
-        "review-model",
-    ]);
-    let (page, err, code) = run(&args);
-    assert_eq!(code, 0, "{page}{err}");
-    let decision = answer(&page);
-    let id = decision[1];
-    let blocked = |args: &[&str]| {
-        let (out, err, code) = run(args);
-        assert_ne!(code, 0, "{out}{err}");
-        assert!(
-            err.contains("codex") && err.contains(&format!("inspect \"{id}\"")),
-            "{out}{err}"
-        );
-        assert_eq!(
-            fs::read_to_string(bin.join("launches"))
-                .unwrap()
-                .lines()
-                .count(),
-            1
-        );
-    };
-    blocked(&decision);
-    install(&bin, "codex");
-    let signed_out = bin.join("signed-out");
-    fs::write(&signed_out, "").unwrap();
-    let resume = ["resume", id];
-    blocked(&resume);
-    fs::remove_file(signed_out).unwrap();
-    let revoke = bin.join("revoke");
-    let enabled = fs::read_to_string(repo.dir.join("knowledge-architect.toml")).unwrap();
-    fs::write(&revoke, enabled.replace("[\"claude\", \"codex\"]", "[]")).unwrap();
-    blocked(&resume);
-    fs::remove_file(revoke).unwrap();
-    // Revoking integration blocks even an already queued worker.
-    repo.write("knowledge-architect.toml", WORKLIST_MANIFEST);
-    blocked(&resume);
-    repo.write(
-        "knowledge-architect.toml",
-        &WORKLIST_MANIFEST.replace("harness = []", "harness = [\"codex\"]"),
-    );
-    let (out, err, code) = run(&resume);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("Partition checks complete"), "{out}");
-    assert_eq!(run(&resume).0, out);
-    let log = fs::read_to_string(bin.join("launches")).unwrap();
-    let launches: Vec<_> = log.lines().collect();
-    assert_eq!(launches.len(), 2, "{log}");
-    assert!(
-        launches[0].starts_with("claude seed-review ") && launches[0].contains("review-model"),
-        "{log}"
-    );
-    assert!(
-        launches[1].starts_with("codex ") && launches[1].contains("search-model"),
-        "{log}"
-    );
-}
-
-/// No provider means no Work or leases. A Codex-only checkout also
-/// rejects explicit Claude, and completes both roles without Claude.
-/// Mutation probe changes the Codex-only default to Claude.
-#[test]
-fn allowed_set() {
-    for harnesses in [vec![], vec!["codex"]] {
-        let (repo, bin) = fixture("allowed-set", &harnesses);
-        install(&bin, "codex");
-        let run = |args: &[&str]| run_with_env(&repo.dir, args, &[("PATH", &bin)]);
-        let mut disabled = GROUND.to_vec();
-        if !harnesses.is_empty() {
-            disabled.extend(["--worker", "claude"]);
-        }
-        let (out, err, code) = run(&disabled);
-        assert_ne!(code, 0, "{out}{err}");
-        assert!(!repo.dir.join(".knowledge-architect/state").exists());
-        assert!(!repo.dir.join(".knowledge-architect/worktrees").exists());
-        assert!(!bin.join("launches").exists());
-        assert_eq!(run(&["orient"]).2, 0);
-        if !harnesses.is_empty() {
-            let (page, err, code) = run(GROUND);
-            assert_eq!(code, 0, "{page}{err}");
-            let (out, err, code) = run(&answer(&page));
-            assert_eq!(code, 0, "{out}{err}");
-            assert!(out.contains("Partition checks complete"), "{out}");
-        }
-    }
-}
-
-/// Losing the MCP reply preserves the question. Resume through the CLI,
-/// retrieve the remainder over MCP and reject the previous cursor.
-/// Mutation probe drops the continuation from the shared envelope.
-#[test]
-fn disconnected_client() {
-    use serde_json::{json, Value};
-    use support::{klarch, mcp::Client};
-    let (repo, bin) = fixture("disconnect", &["codex"]);
-    install(&bin, "codex");
-    repo.write(
-        ".knowledge-architect/methodology.toml",
-        &format!(
-            r#"version = 1
-[[addition]]
-id = "extra-material"
-activity = "ground"
-role = "main"
-text = "Read all of this {}"
-"#,
-            "abc ".repeat(4800)
-        ),
-    );
-    repo.stage();
-    repo.git(&["commit", "-qm", "addition"]);
-    let open = || {
-        Client::spawn(
-            std::process::Command::new(klarch()).env("PATH", &bin),
+fn partition_without_workers() {
+    let (repo, bin) = fixture("partition-only", &[]);
+    let read = |extra: &[&str]| {
+        let (text, err, status) = run_with_env(
             &repo.dir,
-        )
-    };
-    let mut observer = open();
-    open().disconnect(
-        "ground",
-        json!({"purpose":"design","work":["discussion.txt"]}),
-    );
-    let discovered = observer.orient();
-    let id = discovered["text"]
-        .as_str()
-        .unwrap()
-        .split("Work \"")
-        .nth(1)
-        .unwrap()
-        .split('"')
-        .next()
-        .unwrap();
-    let inspect = |client: &mut Client, params| {
-        client.call("inspect", params)["result"]["structuredContent"].clone()
-    };
-    let mut page = inspect(&mut observer, json!({"id":id}));
-    assert_eq!(page["status"], "question", "{page}");
-    let stale = page["next"].as_str().unwrap().to_string();
-    let mut read = String::new();
-    loop {
-        read.push_str(page["text"].as_str().unwrap());
-        if page["next"].is_null() {
-            break;
-        }
-        page = inspect(&mut observer, json!({"id":id,"cursor":page["next"]}));
-    }
-    let mut args = answer(&read).to_vec();
-    args.push("--json");
-    let (output, err, code) = run_with_env(&repo.dir, &args, &[("PATH", &bin)]);
-    assert_eq!(code, 0, "{output}{err}");
-    let cli: Value = serde_json::from_str(&output).unwrap();
-    assert_eq!(cli["work"], id);
-    assert_eq!(cli["status"], "ok");
-    let replay = observer.call("resume", json!({"id":id}));
-    assert_eq!(replay["result"]["structuredContent"], cli);
-    assert!(cli["next"].is_string());
-    let next = inspect(&mut observer, json!({"id":id,"cursor":cli["next"]}));
-    assert_eq!(next["cursor"], cli["next"]);
-    assert_eq!(next["status"], "ok");
-    let blocked = inspect(&mut observer, json!({"id":id,"cursor":stale}));
-    assert_eq!(blocked["status"], "blocked");
-    let (output, _, code) = repo.run(&["inspect", id, "--cursor", &stale, "--json"]);
-    assert_eq!(code, 2);
-    assert_eq!(serde_json::from_str::<Value>(&output).unwrap(), blocked);
-    assert_eq!(
-        fs::read_to_string(bin.join("launches"))
-            .unwrap()
-            .lines()
-            .count(),
-        2
-    );
-}
-
-/// Resolve a pair of concerns together without answering the main
-/// session question. Exact replay through another transport preserves
-/// the revision. Mutations drop exact replay or accept duplicate indices.
-#[test]
-fn review_and_resolve() {
-    use serde_json::{json, Value};
-    use support::{klarch, mcp::Client};
-    let (repo, bin) = fixture("review", &["codex"]);
-    repo.git(&["branch", "fixture-base"]);
-    repo.write(
-        "docs/goals.md",
-        "# Goals\n\n### One goal `##top-goal`\n\nNew paragraph.\n",
-    );
-    repo.stage();
-    repo.git(&["commit", "-qm", "change the goal"]);
-    install(&bin, "codex");
-    let scope = repo.outside("review.json");
-    fs::write(&scope,json!({
-        "task":"Review the changed goal",
-        "standards":["docs/design.md"],
-        "baseline":"fixture-base",
-        "basis":{"moment":"checkpoint","changes":[],"rationale":"Only consistency in this fixture"},
-        "grounding":["project/discussion.txt"], "sessions":[]
-    }).to_string()).unwrap();
-    let cli = |args: &[&str]| -> Value {
-        let (output, err, code) = run_with_env(&repo.dir, args, &[("PATH", &bin)]);
-        assert_eq!(code, 0, "{output}{err}");
-        serde_json::from_str(&output).unwrap()
-    };
-    let mut client = Client::spawn(
-        std::process::Command::new(klarch()).env("PATH", &bin),
-        &repo.dir,
-    );
-    let preview = client.call("review", json!({"scope":scope,"preview":true}))["result"]
-        ["structuredContent"]
-        .clone();
-    assert_eq!(preview["status"], "ok", "{preview}");
-    assert!(preview["text"].as_str().unwrap().contains("consistency"));
-    assert!(!bin.join("launches").exists());
-    let review = cli(&["review", "--scope", scope.to_str().unwrap(), "--json"]);
-    assert_eq!(review["status"], "question", "{review}");
-    let page = review["text"].as_str().unwrap();
-    assert!(page.contains("2 open concerns"), "{page}");
-    let id = review["work"].as_str().unwrap();
-    let question = answer(page)[3];
-    let args = json!({"id":id,"disposition":"retired","reason":"both claims use outdated wording","respondent":"main","evidence":"discussion.txt","concerns":[1,0]});
-    let mut invalid = args.clone();
-    invalid["concerns"] = json!([0, 0]);
-    assert_eq!(
-        client.call("resolve", invalid.clone())["error"]["code"],
-        -32602
-    );
-    invalid["concerns"] = json!([0, 99]);
-    assert_eq!(
-        client.call("resolve", invalid)["result"]["structuredContent"]["status"],
-        "blocked"
-    );
-    assert_eq!(cli(&["inspect", id, "--json"]), review);
-    let retired = client.call("resolve", args.clone())["result"]["structuredContent"].clone();
-    assert_eq!(retired["status"], "question", "{retired}");
-    assert!(retired["text"]
-        .as_str()
-        .unwrap()
-        .contains("0 open concerns"));
-    assert_eq!(
-        cli(&[
-            "resolve",
-            id,
-            "--concern",
-            "0",
-            "--concern",
-            "1",
-            "--disposition",
-            "retired",
-            "--reason",
-            "both claims use outdated wording",
-            "--respondent",
-            "main",
-            "--evidence",
-            "discussion.txt",
-            "--json"
-        ]),
-        retired
-    );
-
-    let decision = "I checked both claims against the recorded goal";
-    let resumed = client.call(
-        "resume",
-        json!({"id":id,"question":question,"decision":decision,"respondent":"main"}),
-    )["result"]["structuredContent"]
-        .clone();
-    assert_eq!(resumed["status"], "ok", "{resumed}");
-    assert_eq!(cli(&["resume", id, "--json"]), resumed);
-    assert_eq!(
-        fs::read_to_string(bin.join("launches"))
-            .unwrap()
-            .lines()
-            .count(),
-        1
-    );
-    let mut reopen = args.clone();
-    reopen["disposition"] = json!("reopened");
-    reopen["reason"] = json!("new evidence concerns both claims");
-    let reopened = client.call("resolve", reopen)["result"]["structuredContent"].clone();
-    assert!(reopened["text"]
-        .as_str()
-        .unwrap()
-        .contains("2 open concerns"));
-    assert_eq!(
-        client.call("resolve", args)["result"]["structuredContent"]["status"],
-        "blocked"
-    );
-    assert_eq!(cli(&["inspect", id, "--json"]), reopened);
-}
-
-/// An audit can preview an unchanged checkout without reserving Work
-/// or dispatching a client. Mutation probe removes the preview branch.
-#[test]
-fn audit_without_change() {
-    use serde_json::json;
-    use support::{klarch, mcp::Client};
-    let (repo, bin) = fixture("audit", &["codex"]);
-    let scope = repo.outside("audit.json");
-    fs::write(&scope,json!({"task":"Audit the existing record","standards":["docs/goals.md"],"axis":"design-record"}).to_string()).unwrap();
-    let mut client = Client::spawn(
-        std::process::Command::new(klarch()).env("PATH", &bin),
-        &repo.dir,
-    );
-    let preview = client.call("audit", json!({"scope":scope,"preview":true}))["result"]
-        ["structuredContent"]
-        .clone();
-    assert_eq!(preview["status"], "ok", "{preview}");
-    let text = preview["text"].as_str().unwrap();
-    assert!(
-        text.contains("independent assignments") && text.contains("no workers launched"),
-        "{text}"
-    );
-    let (output, err, code) = run_with_env(
-        &repo.dir,
-        &[
-            "audit",
-            "--scope",
-            scope.to_str().unwrap(),
-            "--preview",
-            "--json",
-        ],
-        &[("PATH", &bin)],
-    );
-    assert_eq!(code, 0, "{output}{err}");
-    assert_eq!(
-        serde_json::from_str::<serde_json::Value>(&output).unwrap(),
-        preview
-    );
-    assert!(!repo.path(".knowledge-architect/state").exists());
-    assert!(!repo.path(".knowledge-architect/worktrees").exists());
-}
-
-/// A preview pages through the actual exclusions, groups and shared
-/// calibration sample. The number of workers excludes the main judgement.
-/// Mutations in ReviewScope::preview drop the assigned subjects or
-/// the reason and count inventory rows as calls.
-#[test]
-fn audit_preview_coverage() {
-    use serde_json::{json, Value};
-    let (repo, bin) = fixture("audit-preview", &["codex"]);
-    let mut design = String::from("# Design\n");
-    for i in 1..=62 {
-        design.push_str(&format!("\n### Decision {i} `##entry-{i}`\n\nArgument.\n"));
-    }
-    repo.write("docs/design.md", &design);
-    repo.stage();
-    repo.git(&["commit", "-qm", "two groups from one component"]);
-    let scope = repo.outside("audit.json");
-    fs::write(&scope,json!({
-        "task":"Audit the existing record",
-        "standards":["docs/goals.md"],
-        "axis":"design-record",
-        "exclusions":{"design@core-mock@entry-1":format!("Already checked {}end of reason", "a ".repeat(8000))}
-    }).to_string()).unwrap();
-    let mut text = String::new();
-    let mut next = None::<String>;
-    loop {
-        let mut args = vec![
-            "audit",
-            "--scope",
-            scope.to_str().unwrap(),
-            "--preview",
-            "--json",
-        ];
-        if let Some(cursor) = &next {
-            args.extend(["--cursor", cursor]);
-        }
-        let (output, err, code) = run_with_env(&repo.dir, &args, &[("PATH", &bin)]);
-        assert_eq!(code, 0, "{output}{err}");
-        let page: Value = serde_json::from_str(&output).unwrap();
-        text.push_str(page["text"].as_str().unwrap());
-        let Some(cursor) = page["next"].as_str() else {
-            break;
-        };
-        next = Some(cursor.to_owned());
-    }
-    assert!(text.contains("CONTINUE "));
-    assert!(text.contains("11 independent assignments"));
-    assert!(text.contains("Excluded \"design@core-mock@entry-1\""));
-    assert!(text.contains("Already checked") && text.contains("end of reason"));
-    assert!(text.contains("Included \"design@core-mock@entry-62\""));
-    assert!(text.contains("draft-1 subjects [\"design@core-mock@entry-2\""));
-    assert!(text.contains("draft-2 subjects [\"design@core-mock@entry-33\""));
-    assert!(text.contains("calibrate subjects [\"design@core-mock@entry-2\""));
-    assert!(text.contains("verify-2 subjects [\"design@core-mock@entry-33\""));
-    assert!(!repo.path(".knowledge-architect/state").exists());
-}
-
-/// Only an explicit choice can include private material in a workflow
-/// audit from a linked checkout. Preview never prints its bytes. Mutations
-/// checked by looking in the linked tree and by bypassing disclosure.
-#[test]
-fn shared_local_audit() {
-    use serde_json::json;
-    let (repo, bin) = fixture("local-audit", &["codex"]);
-    let local = ".knowledge-architect/local.md";
-    repo.write(".gitignore","/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n");
-    repo.write("AGENTS.md", "Project instructions");
-    repo.stage();
-    repo.git(&["commit", "-qm", "entry"]);
-    let linked = repo.outside("linked");
-    repo.git(&[
-        "worktree",
-        "add",
-        "--detach",
-        linked.to_str().unwrap(),
-        "HEAD",
-    ]);
-    let scope = repo.outside("workflow.json");
-    let preview = |extra: serde_json::Value| {
-        let mut request =
-            json!({"task":"Audit","standards":["docs/goals.md"],"axis":"agentic-workflow"});
-        request
-            .as_object_mut()
-            .unwrap()
-            .extend(extra.as_object().unwrap().clone());
-        fs::write(&scope, request.to_string()).unwrap();
-        let (out, err, code) = run_with_env(
-            &linked,
-            &[
-                "audit",
-                "--scope",
-                scope.to_str().unwrap(),
-                "--preview",
-                "--json",
-            ],
+            &[&["partition", "goal", "--partitions", "4"][..], extra].concat(),
             &[("PATH", &bin)],
         );
-        let result = format!("{out}{err}");
-        assert!(!result.contains("machine-marker"));
-        (code, result)
+        assert_eq!(status, 0, "{err}");
+        text
     };
-    let (code, text) = preview(json!({}));
-    assert_eq!(code, 0, "{text}");
-    repo.write(local, "machine-marker");
-    let (code, text) = preview(json!({}));
-    assert_ne!(code, 0, "{text}");
-    assert!(text.contains("include_local"), "{text}");
-    for extra in [
-        json!({"exclusions":{(local):"Private"}}),
-        json!({"include_local":true}),
-    ] {
-        let (code, text) = preview(extra);
-        assert_eq!(code, 0, "{text}");
-        assert!(text.contains("reads all included subjects"));
-    }
-    assert!(!repo.path(".knowledge-architect/state").exists());
-}
-
-/// An adopting project needs no copy of the producer's source tree.
-/// Inspect the frozen files the first workflow worker actually receives,
-/// including inactive additions and worker standards. An excluded activity
-/// stays out. Probes drop an activity, checkpoint briefs, first audit
-/// jobs or expansion, or bypass the exclusion.
-#[test]
-fn workflow_bundle() {
-    use serde_json::json;
-    let (repo, bin) = fixture("workflow-bundle", &["codex"]);
-    repo.write(
-        ".knowledge-architect/methodology.toml",
-        r#"version = 1
-[fragments]
-body = "expanded project instruction"
-[[addition]]
-id = "extra"
-activity = "ground"
-role = "searcher"
-when = ["report-rejected"]
-text = """%% suppressed marker
-{{fragment:body}}"""
-"#,
-    );
-    repo.stage();
-    repo.git(&["commit", "-qm", "conditional guidance"]);
-    install(&bin, "codex");
-    let scope = repo.outside("workflow.json");
-    fs::write(
-        &scope,
-        json!({
-            "task":"Audit","standards":["docs/goals.md"],"axis":"agentic-workflow",
-            "exclusions":{"bundle:guidance:Development":"excluded for this pass"}
-        })
-        .to_string(),
-    )
-    .unwrap();
-    let args = ["audit", "--scope", scope.to_str().unwrap()];
-    let (preview, err, code) = run_with_env(
-        &repo.dir,
-        &[args.as_slice(), &["--preview"]].concat(),
-        &[("PATH", &bin)],
-    );
-    assert_eq!(code, 0, "{preview}{err}");
-    assert!(preview.contains("Included \"bundle:review-briefs\""));
-    assert!(preview.contains("Excluded \"bundle:guidance:Development\""));
-    assert!(!preview.contains("expanded project instruction"));
-    // The test client gives a malformed report. Stop at the resulting
-    // question after verifying the delivered material, without a paid run.
-    let (out, err, code) = run_with_env(&repo.dir, &args, &[("PATH", &bin)]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("Question "), "{out}{err}");
-    let delivered = fs::read_to_string(bin.join("delivered")).unwrap();
-    for marker in [
-        "You can meet all five responsibilities without creating Work",
-        "Doubt seeds",
-        "Recheck diagnosed lines",
-        "## spec-first",
-        "Read each guarded entry whole and history for owner grounds",
-        "## transcript-last",
-        "Compare every group's verdict",
-        "Find incompatible instructions or terms",
-        "expanded project instruction",
-        "ReportRejected",
-    ] {
-        assert!(delivered.contains(marker), "missing {marker}");
-    }
-    assert!(!delivered.contains("suppressed marker"));
-    assert!(!delivered.contains("Ground and define the claims"));
-}
-
-/// A blocked worker allocation leaves resumable Work even when the
-/// caller used plain text. Mutation drops the pointer on dispatch error.
-#[test]
-fn blocked_review_identifies_work() {
-    let (repo, bin) = fixture("blocked-review", &["codex"]);
-    repo.git(&["branch", "fixture-base"]);
-    repo.write("README.md", "Edited\n");
-    repo.stage();
-    repo.git(&["commit", "-qm", "documentation"]);
-    install(&bin, "codex");
-    let scope = repo.outside("review.json");
-    fs::write(
-        &scope,
-        serde_json::json!({
-            "task":"Check consistency","standards":["docs/goals.md"],"baseline":"fixture-base",
-            "basis":{"moment":"checkpoint","changes":[],"rationale":"README only"}
-        })
-        .to_string(),
-    )
-    .unwrap();
-    fs::write(repo.path(".git/klarch"), "occupied").unwrap();
-    let run = |args: &[&str]| run_with_env(&repo.dir, args, &[("PATH", &bin)]);
-    let (out, err, code) = run(&["review", "--scope", scope.to_str().unwrap()]);
-    assert_ne!(code, 0, "{out}{err}");
-    let (orientation, _, _) = run(&["orient"]);
-    let id = orientation
-        .split_once("Work \"")
-        .unwrap()
-        .1
-        .split('"')
-        .next()
-        .unwrap();
-    assert!(err.contains(&format!("inspect \"{id}\"")), "{err}");
-    let (state, _, code) = run(&["inspect", id]);
-    assert_eq!(code, 0);
+    let inventory = read(&[]);
     assert!(
-        state.contains("consistency") && state.contains("Queued"),
-        "{state}"
+        inventory.contains("Partition 1 of 1") && inventory.contains("top-goal"),
+        "{inventory}"
+    );
+    assert!(!inventory.contains("one two three"));
+    let full = read(&["--bodies"]);
+    assert!(
+        full.starts_with(&inventory) && full.contains("one two three"),
+        "{full}"
     );
     assert!(!bin.join("launches").exists());
-    assert_eq!(
-        fs::read_to_string(repo.path(".git/klarch")).unwrap(),
-        "occupied"
-    );
-}
-
-/// Exercise the transport at the point where a seed ruling becomes a saved
-/// partition. The same scope warning reaches the reader after the worker
-/// replies and on an independent inspection of that completed search.
-#[test]
-fn resumed_partition_keeps_the_direct_scope_warning() {
-    let (repo, bin) = fixture("ground-warning", &["claude"]);
-    repo.write("docs/goals.md", "# Goals\n");
-    repo.write(
-        "docs/assumptions.md",
-        "# Assumptions\n\n### Memory `##memory-budget`\n\none two three four five six seven eight\n\n**Applies to:**\n\n- `widged`\n",
-    );
-    repo.stage();
-    repo.git(&["commit", "-qm", "misspelled scope"]);
-    install(&bin, "claude");
-    let worker = bin.join("claude");
-    let script = fs::read_to_string(&worker).unwrap();
-    fs::write(
-        worker,
-        script.replace("goal@top-goal", "assumption@memory-budget"),
-    )
-    .unwrap();
-    let run = |args: &[&str]| {
-        let (output, err, code) = run_with_env(&repo.dir, args, &[("PATH", &bin)]);
-        assert_eq!(code, 0, "{output}{err}");
-        output
-    };
-    let direct = run(&[
-        "worklist",
-        "--out",
-        bin.join("direct").to_str().unwrap(),
-        "--work",
-        "discussion.txt",
-    ]);
-    let warning = direct
-        .lines()
-        .find(|line| line.contains("uncertain applicability: assumption@memory-budget"))
-        .unwrap();
-    assert!(warning.contains("widged"));
-    let first = run(GROUND);
-    let mut args = answer(&first);
-    args[7] = "keep the assumption";
-    let resumed = run(&args);
-    assert!(resumed.contains("Partition checks complete"), "{resumed}");
-    assert_eq!(resumed.matches(warning).count(), 1, "{resumed}");
-    assert_eq!(run(&["inspect", args[1]]), resumed);
 }
 
 #[cfg(target_os = "linux")]
@@ -886,7 +160,14 @@ fn supervised_followup_survives_the_starting_cli() {
         "--summary",
         "review HEAD",
     ];
+    let old_store = repo.path(".knowledge-architect/state/work.sqlite");
+    fs::create_dir_all(old_store.parent().unwrap()).unwrap();
+    fs::write(&old_store, b"unknown version").unwrap();
     let preview = run(&args);
+    assert!(
+        preview.contains("Unable to inspect previous workers"),
+        "{preview}"
+    );
     assert!(preview.contains("inspect changes"));
     assert!(preview.contains("edition-A") && !preview.contains("edition-B"));
     // Keep the journal unavailable for both turns. A lost offer must never
@@ -906,6 +187,11 @@ fn supervised_followup_survives_the_starting_cli() {
     assert!(err.contains("--instructions"), "{err}");
     assert!(!bin.join("launches").exists());
     let started = run(&[&args[..], &["--launch"]].concat());
+    assert!(
+        started.contains("Unable to inspect previous workers"),
+        "{started}"
+    );
+    assert_eq!(fs::read(old_store).unwrap(), b"unknown version");
     let id = started.split_whitespace().nth(1).unwrap();
     let first = run(&["wait", id, "--seconds", "10"]);
     assert!(first.contains("reports received"), "{first}");
@@ -1004,9 +290,6 @@ fn operation_material_carries_one_selected_supplement() {
     repo.stage();
     repo.git(&["commit", "-qm", "material"]);
     fs::write(bin.join("original"), original).unwrap();
-    install(&bin, "codex");
-    let worker = bin.join("codex");
-    let script = fs::read_to_string(&worker).unwrap();
     // PATH holds only the fixture's clients, so use absolute tool paths.
     let checks = r#"fail() { printf '%s\n' "$1" >>"$bin/failed"; exit 1; }
 case "$*" in
@@ -1018,16 +301,18 @@ case "$*" in
         /usr/bin/mkdir -p supplements/case
         printf 'second version' >supplements/case/repro ;;
     *)
+        if test -f inputs/case/repro; then
+            /usr/bin/cmp -s inputs/case/repro "$bin/original" || fail "replace did not retain original input"
+            printf ok >"$bin/replaced"
+        else
         /usr/bin/cmp -s inputs/discussion.txt "$bin/original" || fail "material bytes differ"
         /usr/bin/mkdir -p supplements/case
         /usr/bin/cp inputs/discussion.txt supplements/case/repro
-        printf 'unselected' >supplements/other.txt ;;
+        printf 'unselected' >supplements/other.txt
+        fi ;;
 esac
-case "$role" in
-    draft-l1-1)"#;
-    let marker = "case \"$role\" in\n    draft-l1-1)";
-    assert!(script.contains(marker));
-    fs::write(&worker, script.replace(marker, checks)).unwrap();
+while IFS= read -r line; do :; done"#;
+    install_with_prompt(&bin, "codex", checks);
     let run = |args: &[&str]| {
         let (output, err, code) = run_with_env(
             &repo.dir,
@@ -1090,8 +375,23 @@ case "$role" in
         .map(|l| fs::read(l.split_once(" bytes) ").unwrap().1).unwrap())
         .collect::<Vec<_>>();
     assert_eq!(copies, [original, b"second version"]);
+    run(&[
+        "continue",
+        id,
+        conversation,
+        "2",
+        "--replace",
+        "--carry-input",
+        "case/repro",
+        "--message",
+        "inspect the previous input",
+    ]);
+    let third = run(&["wait", id, "--seconds", "10"]);
+    assert_eq!(failed(), "", "{third}");
+    assert!(bin.join("replaced").exists(), "{third}");
+
     let launches = fs::read_to_string(bin.join("launches")).unwrap();
-    assert_eq!(launches.lines().count(), 2, "{launches}");
+    assert_eq!(launches.lines().count(), 3, "{launches}");
 }
 
 #[cfg(target_os = "linux")]

@@ -27,6 +27,18 @@ fn spawn(
         .map_err(|e| e.to_string())
 }
 
+// The pool itself enforces leases. A diagnostic about an unrelated,
+// unreadable historical database must not strand new requests or cancellation.
+pub(super) fn legacy_notice(root: &std::path::Path) -> String {
+    match knowledge_architect_orchestration::outstanding_workers(root) {
+        Ok(warnings) => warnings
+            .into_iter()
+            .map(|line| format!("{line}\n"))
+            .collect(),
+        Err(e) => format!("Unable to inspect previous workers: {e}\n"),
+    }
+}
+
 pub(super) fn wake(
     prefix: &[&str],
     manifest: &Manifest,
@@ -38,14 +50,7 @@ pub(super) fn wake(
         "Operation {}\nSaved. Inspect this ID or use recover if the coordinator stops.\n",
         op.0
     );
-    match knowledge_architect_orchestration::outstanding_workers(manifest.root()) {
-        Ok(warnings) => {
-            for warning in warnings {
-                result.push_str(&format!("{warning}\n"));
-            }
-        }
-        Err(e) => return Err(format!("{result}Unable to inspect previous workers: {e}")),
-    }
+    result.push_str(&legacy_notice(manifest.root()));
     db.notify(op);
     let mut child = spawn(prefix, db, op, None)
         .map_err(|e| format!("{result}Coordinator failed to start: {e}"))?;

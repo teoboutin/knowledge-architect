@@ -7,9 +7,9 @@ projects developed mostly by AI agents.
   components, their design decisions, open issues and tripwires, and the project's goals. The checker verifies that
   every reference between those records resolves, that every record has the shape its register
   declares, and that the generated listings are current.
-- **The agent workflow.** Use the CLI or `klarch mcp` to get guidance, search the
-  project record, review changes and recover pending decisions. The project keeps a short
-  introduction in AGENTS.md and can add its own instructions.
+- **The agent workflow.** Start in AGENTS.md and follow the committed handbook
+  for investigation, design, implementation and review. Use the CLI or
+  `klarch mcp` to inspect evidence and coordinate independent workers on Linux.
 
 ## Install and run
 
@@ -23,8 +23,8 @@ cargo install --locked knowledge-architect
 klarch init my-project
 ```
 
-Inside the project run `klarch guidance --activity setup`. For an older installation,
-preview the migration with `klarch setup --migrate` before applying any changes.
+Inside the project read AGENTS.md. For an older installation, preview
+`klarch setup --handbook --migrate` before applying changes.
 
 ## Documentation
 

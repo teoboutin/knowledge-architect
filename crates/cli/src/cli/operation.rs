@@ -1,5 +1,6 @@
 //! Operations on independent investigations. Inspection is always offline.
-use super::{ground::Workers, Manifest};
+mod workers;
+use super::Manifest;
 use clap::Subcommand;
 use knowledge_architect_agents::{AttemptId, ConversationId, ExchangeId, OperationId, Target};
 use knowledge_architect_execution::{Attempt, Fact, Store};
@@ -10,6 +11,7 @@ use knowledge_architect_orchestration::investigations::{
 use serde::Deserialize;
 use std::num::NonZeroU32;
 use std::time::Duration;
+use workers::Workers;
 
 mod processes;
 mod publish;
@@ -76,6 +78,10 @@ pub enum Operation {
         #[arg(long)]
         #[serde(default)]
         carry: Vec<String>,
+        /// Retain a named input from that exchange in the new scratch directory.
+        #[arg(long)]
+        #[serde(default)]
+        carry_input: Vec<String>,
         /// Start a fresh conversation with selected material instead of native continuation.
         #[arg(long)]
         #[serde(default)]
@@ -221,8 +227,13 @@ fn resolve(manifest: &Manifest, revision: &str) -> Result<String, String> {
 }
 
 impl Operation {
+    pub(super) fn selects_register(&self) -> bool {
+        matches!(self, Self::Start(args) if args.register.is_some())
+    }
+
     pub(super) fn observe(&self) -> bool {
-        matches!(self, Self::Start(args) if args.launch) || matches!(self, Self::Continue { .. })
+        matches!(self, Self::Start(args) if args.launch)
+            || matches!(self, Self::Continue { .. } | Self::Recover { .. })
     }
 
     pub(super) fn execute(
@@ -430,6 +441,7 @@ impl Operation {
                     return Err("assignment changed since preview. No operation started".into());
                 }
                 if !launch {
+                    preview.push_str(&processes::legacy_notice(root));
                     preview.push_str(&format!("To require these exact assignments at launch, pass --expect {}. Otherwise launch reads the current selection again. Each launch starts another paid operation. If the response is lost, list operations before retrying.\n",fingerprint.digest()));
                     return Ok(preview);
                 }
@@ -486,6 +498,9 @@ impl Operation {
                 Ok(format!("Clone capacity set to {workers}"))
             }
             Self::Recover { id } => {
+                if let Some(record) = invocation {
+                    record.bind(&id);
+                }
                 let db = Store::open(root)?;
                 processes::wake(prefix, manifest, &db, &OperationId(id))
             }
@@ -507,6 +522,7 @@ impl Operation {
                 position,
                 message,
                 carry,
+                carry_input,
                 replace,
                 instructions,
                 subject,
@@ -540,14 +556,24 @@ impl Operation {
                     }
                     brief.scope.push_str("\nContinue classifying the original invoking tree selection under inputs/register/.");
                 }
-                brief.inputs.retain(|name, _| name.starts_with("register/"));
+                for name in &carry_input {
+                    if !brief.inputs.contains_key(name) {
+                        return Err(format!("no input {name:?} on this exchange"));
+                    }
+                }
+                brief
+                    .inputs
+                    .retain(|name, _| name.starts_with("register/") || carry_input.contains(name));
+                if brief.inputs.contains_key("register/inventory.md") {
+                    brief.scope.push_str("\nThe original working tree selection is in inputs/register/inventory.md and collection.md. It may differ from this checkout.");
+                }
                 brief.preparation = None;
                 for name in &carry {
                     if name == "register" || name.starts_with("register/") {
                         return Err("supplement would overwrite the assigned corpus".into());
                     }
                 }
-                if !carry.is_empty() {
+                if !carry.is_empty() || !carry_input.is_empty() {
                     brief.scope.push_str(&format!(
                         "\nSelected files from your previous exchange at {}.",
                         previous.subject
@@ -558,7 +584,9 @@ impl Operation {
                         .files
                         .get(&name)
                         .ok_or_else(|| format!("no supplement {name:?} on this exchange"))?;
-                    brief.inputs.insert(name, id.clone());
+                    if brief.inputs.insert(name.clone(), id.clone()).is_some() {
+                        return Err(format!("duplicate carried name {name}"));
+                    }
                 }
                 let subject = subject
                     .map(|s| resolve(manifest, &s))

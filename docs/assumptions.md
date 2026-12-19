@@ -146,7 +146,8 @@ work becomes a routine obstacle.
 
 - `knowledge-architect`
 - `methodology`
-- `work`
+- `journal`
+- `execution`
 - `orchestration`
 - `agents`
 - `transcript`

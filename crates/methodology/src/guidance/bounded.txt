@@ -1,9 +1,0 @@
-## Make a focused change
-Use this route when the outcome and consequences are sufficiently clear to act directly. Check the original request, governing decision and affected callers. For a correction to a decision, compare the proposed text with its actual source and check what a reader would now do differently.
-
-If correcting the text would change an owner commitment or resolve disputed intent, bring the competing readings to the owner before changing the meaning. If the work exposes a consequential choice, return to design with the alternatives. If several steps or handoffs would benefit from a plan, use planning. A small diff alone tells you little about either need.
-
-## Finish
-Consult guidance --activity recording when preserving durable knowledge. Update affected examples, indexes and release notes. Choose checks that would reveal a mistake and run the project's required gates. For a partial commit check the staged tree itself.
-
-Obtain independent scrutiny before integration. A reader comparing a small correction with its source may be enough. Give them the context and freedom to inspect related work. Check findings, repair and verify the result. Follow project rules for history and merge.

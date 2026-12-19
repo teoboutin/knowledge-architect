@@ -118,13 +118,6 @@ fn main() -> ExitCode {
         ),
         (
             library(
-                knowledge_architect_work::CRATE_DIR,
-                knowledge_architect_work::PACKAGE,
-            ),
-            knowledge_architect_work::component_dir(),
-        ),
-        (
-            library(
                 knowledge_architect_agents::CRATE_DIR,
                 knowledge_architect_agents::PACKAGE,
             ),
@@ -228,53 +221,6 @@ mod tests {
     fn id_requires_an_id_while_parsing() {
         assert!(Cli::try_parse_from(["klarch", "id"]).is_err());
         assert!(Cli::try_parse_from(["klarch", "id", "an-id"]).is_ok());
-    }
-
-    /// Contradictory selectors and incomplete rulings fail while parsing.
-    /// Mutation probe removes the conflict between source and subject.
-    #[test]
-    fn grounding_combinations() {
-        let parse = |args: &[&str]| Cli::try_parse_from([&["klarch"], args].concat());
-        assert!(parse(&["orient"]).is_ok());
-        assert!(parse(&[
-            "inspect",
-            "id",
-            "--source",
-            "digest",
-            "--subject",
-            "some-work"
-        ])
-        .is_err());
-        assert!(parse(&["inspect", "id", "--subject", "some-work"]).is_ok());
-        assert!(parse(&["resume", "id", "--question", "q", "--decision", "keep"]).is_err());
-        assert!(parse(&["resume", "id", "--add-seed", "new"]).is_err());
-        assert!(parse(&["ground", "--purpose", "design"]).is_err());
-        assert!(parse(&["ground", "--purpose", "design", "--work", "spec.md"]).is_ok());
-    }
-
-    /// The claim: `worklist`'s combinations are refused while parsing, not only by `cli::run`'s
-    /// conversion: both directories, neither, and a bound, a seed, a file of the work or a subject
-    /// beside `--verify`, a commit of `--since` or a plan document of `--seeds-from` beside
-    /// `--verify`; and a subject is refused while parsing where it is no id. Mutations checked:
-    /// `conflicts_with` removed from `work`, from `subjects`, from `since` and from `seeds_from`,
-    /// and `subject_id` made to accept every value that is not empty; each caught.
-    #[test]
-    fn worklist_combinations_are_refused_while_parsing() {
-        let parse = |args: &[&str]| Cli::try_parse_from([&["klarch", "worklist"], args].concat());
-        assert!(parse(&["--out", "d"]).is_ok());
-        assert!(parse(&["--verify", "d"]).is_ok());
-        assert!(parse(&[]).is_err());
-        assert!(parse(&["--out", "d", "--verify", "d"]).is_err());
-        assert!(parse(&["--verify", "d", "--bound", "5"]).is_err());
-        assert!(parse(&["--verify", "d", "--seed", "s"]).is_err());
-        assert!(parse(&["--verify", "d", "--work", "w.md"]).is_err());
-        assert!(parse(&["--verify", "d", "--subject", "a-subject"]).is_err());
-        assert!(parse(&["--verify", "d", "--since", "HEAD"]).is_err());
-        assert!(parse(&["--verify", "d", "--seeds-from", "s.md"]).is_err());
-        assert!(parse(&["--out", "d", "--since", "HEAD", "--seeds-from", "s.md"]).is_ok());
-        assert!(parse(&["--out", "d", "--work", "w.md", "--subject", "a-subject"]).is_ok());
-        assert!(parse(&["--out", "d", "--subject", "one"]).is_err());
-        assert!(parse(&["--out", "d", "--subject", "Not-an-id"]).is_err());
     }
 
     /// The claim: `changelog` takes a package and `--from`, `--to` and `--package` beside it,
@@ -404,8 +350,7 @@ mod tests {
 
     /// The claim: the help of every command that can launch a worker names the cost, shell
     /// access and disposal, and the help of `worktree take`, `release` and `prune` names the
-    /// discard of a slot's contents. Mutation checked: the sentence of `Resume` naming paid
-    /// workers removed from `path@cli@src/cli/mod.rs`; caught.
+    /// discard of a slot's contents.
     #[test]
     fn launching_and_discarding_commands_warn_in_their_help() {
         use clap::CommandFactory;
@@ -428,13 +373,7 @@ mod tests {
                 assert!(text.contains(phrase), "{action}: {text}");
             }
         }
-        for name in ["review", "audit", "ground", "resume"] {
-            let text = about(&[name]);
-            assert!(text.contains("paid"), "{name}: {text}");
-            assert!(text.contains("shell commands"), "{name}: {text}");
-            assert!(text.contains("release discards"), "{name}: {text}");
-        }
-        for name in ["orient", "inspect", "verify", "guidance"] {
+        for name in ["partition", "journal"] {
             assert!(!about(&[name]).contains("paid"), "{name}");
         }
         assert!(about(&["worktree", "take"]).contains("discarded"));

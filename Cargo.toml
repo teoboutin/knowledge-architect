@@ -22,7 +22,6 @@ members = [
     "crates/local-state",
     "crates/execution",
     "crates/journal",
-    "crates/work",
     "crates/agents",
     "crates/methodology",
     "crates/orchestration",

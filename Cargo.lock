@@ -358,7 +358,6 @@ dependencies = [
  "knowledge-architect-orchestration",
  "knowledge-architect-query",
  "knowledge-architect-transcript",
- "knowledge-architect-work",
  "knowledge-architect-worktree-pool",
  "regex",
  "same-file",
@@ -537,10 +536,8 @@ dependencies = [
  "knowledge-architect-execution",
  "knowledge-architect-git",
  "knowledge-architect-local-state",
- "knowledge-architect-methodology",
- "knowledge-architect-query",
- "knowledge-architect-work",
  "knowledge-architect-worktree-pool",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
@@ -585,19 +582,6 @@ dependencies = [
  "sha2",
  "tempfile",
  "toml",
-]
-
-[[package]]
-name = "knowledge-architect-work"
-version = "0.12.0"
-dependencies = [
- "knowledge-architect-git",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "winapi-util",
 ]
 
 [[package]]

@@ -17,8 +17,7 @@
      that other plan documents need to cite.
   4. Update callers to `plan@plans@<id>` or, from plans, `item@<plan>@<slug>`.
      Regenerate the single plans index with `klarch index`. Check extension inputs
-     for old paths. Audit `--seeds-from` now reads the selected document in full
-     or the README of a selected directory. Choose an authored document.
+     for old paths.
 - major: introduce each issue in prose immediately after its title.
   Move the old Summary text there and keep useful further sections. Keep
   any Supplement last. With `legacy-records = true` both formats work.
@@ -51,17 +50,18 @@
   edit their assigned checkouts. Provide the isolation you need before
   dispatch. End ongoing commands before releasing a retained slot.
   Inspect unfinished work from the previous launch contract before
-  starting a fresh search or review. Its receipts remain inspectable.
-- major: replace `install-agent-skills` with `setup --migrate`.
-  Preview first and add `--apply` after reviewing ownership. Commit the
-  managed AGENTS.md introduction and ignore rules for machine facts,
-  state and worktrees. Move project customizations to tracked guidance.
-  Replace checked citations to native agent instructions. Every worker
-  selection uses the same root entry. `check --fix` repairs only generated
-  files and never removes harness files.
-- minor: a project binary offering MCP hands `Command::Mcp` to `cli::mcp`
-  with its build inventory and extensions before locating the project. Keep extension
-  output off stdout and resolve configuration anew on each request.
+  starting a fresh search or review. Use the old binary for old Work data.
+- major: preview `setup --handbook --migrate` in place of
+  `install-agent-skills`. Review the ownership transfer, then add `--apply`.
+  Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
+  .knowledge-architect/handbook/ directory. Edit the sources and run
+  `index` to regenerate. The generator retires unlisted handbook files.
+  Replace checked citations to native agent instructions. Keep local
+  information and operation state ignored. Verify startup in each harness.
+- major: retire `worklist`, its arguments and `search-whole-for`.
+  Remove that key from register declarations. Document any conditions for
+  investigating a whole register in the project's investigation method.
+  Use `partition REGISTER` to inspect a selection without dispatching workers.
 - major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
   directory ignored after all rules apply. For a nested project add the line at the
@@ -84,8 +84,7 @@
   and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
   base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
 - minor: an issue entry whose level-two `## Supplement` is followed by a heading of
-  level two or one is a finding of `check`, and `worklist --out` gives a searcher an issue entry
-  up to its `## Supplement` alone: rename the level-two heading `## Supplement` of every issue entry
+  level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 - major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
   by a literal adds `without_supplement: false`.
@@ -123,20 +122,16 @@
   for the generated maintenance binary.
 - minor: a direct premise may be cited solely in the final
   `**Relies on:**` list. Keep any explanation a reader needs in the argument.
-- minor: open obligations with `record` and retain the working check
-  and its findings with `verify` through the CLI or MCP.
-- minor: use `guidance --activity session` and the activity names from
-  `orient` for task-specific instructions with project additions.
-- minor: preview and run independent `review` and `audit` passes, then
-  `resolve` findings and resume from the CLI or MCP.
-- minor: use `orient`, `guidance`, `ground`, `inspect` and `resume` directly or through `mcp` for recoverable searches with Claude Code, Codex or both.
+- minor: inspect local evidence with `journal list`,
+  `journal show`, `journal search` and `journal transcript`. Leave a
+  tentative lead with `journal note`. Prepare a selected historical
+  excerpt with `journal export` and review it before committing.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
 - minor: `show --without-supplement <ref>` prints an issue entry up to its
   `## Supplement`, then one line giving the words it omits, every reference they hold and the
-  command that prints the entry whole; `worklist --out` gives a searcher an issue entry the same
-  way.
+  command that prints the entry whole.
 - minor: record assumptions as level-three entries of the root assumptions home, each
   with one `**Applies to:**` list naming Components or `*` alone. `init` writes the empty home
   docs/assumptions.md and describes principles as defeasible guidance. For every heading register,
@@ -145,43 +140,24 @@
 - minor: a design head, a principle or an assumption may list a design head, a
   principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
   supports a `rejected` entry.
-- minor: `worklist` selects every principle and assumption whose `**Applies to:**`
-  list names `*` or a touched Component, and grades both kinds together in foundations agents, each
-  file under its own heading with its home's introduction. A principle or an assumption whose list
-  cannot be read is selected whatever the Components touched, and `worklist --out` prints a line
-  for it opening with `uncertain applicability:`. In a report, `conflicts` on an assumption takes
-  the action `check-reversal`, and on a goal `goal-setting`.
 
 ### Workflow
 
 #### knowledge-architect-methodology
 
-- minor: start with session guidance and choose techniques for
-  the consequences of the change. Investigate directly or with managed
-  workers. Obtain independent review on either route. You can run
-  `check`, `commits` and your gates without opening Work. Consult
-  `orient` for available activities or to recover existing operations.
-- minor: inspect shared assumptions alongside applicable principles. Follow a
-  challenged premise to the decisions that rely on it. Search reports distinguish an
-  out-of-scope case from evidence against the premise.
-- major: use session and activity guidance with optional managed searches,
-  reviews and audits through the CLI or MCP. Read the stored evidence before answering
-  pending questions. A project can add targeted instructions in its tracked configuration.
-  This crate carries forward the workflow history of knowledge-architect-agent-skills.
-- patch: sessions use the printed feature path on every call where the shell resets
-  its working directory. Reviewers creating a project in a take's scratch directory use
-  `klarch init --vcs git` in a new child so Git sees the project there.
-- patch: after each commit, a session runs `commits` with no range, which judges the
-  commit just made, in place of `commits <main>..HEAD` over the whole branch.
-- patch: a session that writes or edits an issue entry moves into an optional last
-  section, `## Supplement`, what only the work that fixes the issue needs, such as a reproduction
-  or a list of instances; a session that checks whether a problem is already recorded, and a design
-  grounding, read an issue with `show --without-supplement`; a record searcher reads an issue whole
-  with `show` before a verdict rests on what its supplement omits.
-- patch: when a Rust project chooses the opt-level of its workspace's own crates, at setup
-  and at each pin move, a project that uses automatic CI runs also measures a run of its gates in CI
-  with the crates at 0 and at 1, beside the local development iteration; where the two point to
-  different levels, the session puts the choice to the owner.
+- major: read the project introduction and handbook directly.
+  Consult the methods relevant to the work and use references for detail.
+  Discuss consequential choices with the owner, investigate before acting,
+  preserve the knowledge needed for later work, verify the result and get
+  independent scrutiny. Choose techniques according to the consequences.
+- major: distinguish owner goals, design principles, shared
+  assumptions, decisions and grounding. Preserve reasons, unverified
+  premises and the limits of an observation. Revisit affected choices when
+  evidence changes. Record valuable knowledge throughout the work.
+- major: choose review questions and assignments directly. Use
+  a committed role or explicit instructions. Reviewers can investigate,
+  ask questions and reassess repairs. Inspect reports and gaps separately
+  from process status. No progress ledger or mandatory verdict file is needed.
 
 ## 0.12.0
 

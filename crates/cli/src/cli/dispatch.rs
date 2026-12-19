@@ -76,6 +76,10 @@ impl Embedding<'_> {
                 return Ok(ExitCode::SUCCESS);
             }
             Command::Operation(request) => {
+                let mut manifest = manifest;
+                if request.selects_register() {
+                    crate::extension::configure(&mut manifest, extensions);
+                }
                 let mut record = request
                     .observe()
                     .then(|| capture::Invocation::cli(manifest.root()))

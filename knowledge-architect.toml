@@ -44,7 +44,6 @@ components = [
     "crates/local-state",
     "crates/execution",
     "crates/journal",
-    "crates/work",
     "crates/agents",
     "crates/harnesses",
     "crates/harnesses/claude",

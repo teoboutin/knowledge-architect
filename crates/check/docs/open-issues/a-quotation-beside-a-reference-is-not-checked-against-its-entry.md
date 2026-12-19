@@ -26,10 +26,10 @@ The mechanism, in one sentence: a rewording keeps the slug, so every reference s
 no lint of `check` reads a quotation against the entry its paragraph cites; by
 `design@check@quotation-read-by-no-id-lint`, the lints on ids do not read a quotation at all.
 
-A check of the same kind exists outside `check`: `judge` in `path@query@src/worklist/judge.rs`, run by
-`cargo klarch worklist --verify`, refuses a searcher's quotation that is no run of whole words of
-the entry's own text. No recorded decision says whether `check` may depend on `query` to reach that
-matching; the design discussion of such a lint decides it.
+An earlier worklist checker compared whole words. Its diagnostics could
+misidentify a quotation missing punctuation at the edge as out of order
+when the same word appeared elsewhere. If trying a matcher, test a repeated
+word and compare the edges at the likely position of the whole passage.
 
 Not measured: how many quotations beside a reference this tree holds, and how many of them
 paraphrase rather than quote, which a check would refuse wrongly. The report states it did not

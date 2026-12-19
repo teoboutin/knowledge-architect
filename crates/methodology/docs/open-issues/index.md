@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-99 entries
+96 entries
 
 | kind | title |
 | --- | --- |
@@ -13,7 +13,6 @@
 | deferred | [The review-cost counts that retrospectives report are not compared across branches yet](the-review-cost-counts-are-not-compared-yet.md) |
 | design | [A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found](a-command-chained-after-a-failing-check-recurs.md) |
 | design | [A conforming edit that writes a new argument has no grounding an agent carrying it can run](a-conforming-edit-that-writes-an-argument-has-no-stated-grounding.md) |
-| design | [An acceptance criterion admitted without condition 2 can have its evidence in no record at the leaving](a-criterion-admitted-without-condition-two-can-have-no-record-at-the-leaving.md) |
 | design | [A section of an intake's analysis that the session decides repeats its outcome as its default](a-decided-intake-section-repeats-its-outcome-as-its-default.md) |
 | design | [A deferred issue's trigger, or a re-entry point, brings unrelated work into a design's scope at a bad moment](a-deferred-trigger-brings-unrelated-work-into-a-design-at-a-bad-moment.md) |
 | design | [A design audit's fit lines are committed twice, whole in its commit's message and as a file of the same commit](a-design-audit-s-fit-lines-are-committed-twice.md) |
@@ -57,7 +56,6 @@
 | question | [When does moving a decision between Components require the owner?](a-head-in-the-wrong-component-goes-to-the-owner-though-the-record-settles-the-component.md) |
 | question | [Does a head carry the magnitude of the measurement it rests on?](a-head-s-measurement-says-nothing-of-its-magnitude.md) |
 | question | [Which admission rule applies to maintainer comments in guidance sources?](a-maintainer-only-comment-of-the-source-gets-two-verdicts.md) |
-| question | [An issue on a split of code that bounded work changes is met at its re-entry point and weighed by no work](a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md) |
 | question | [An issue's re-entry point is read by no review, for a design issue or any kind that carries one](an-issue-s-re-entry-point-is-read-by-no-review.md) |
 | question | [What rechecks local procedures and reloads changed guidance on a pin upgrade?](an-upgrade-re-reads-no-overlapping-skill-nor-new-text.md) |
 | question | [When does delegating implementation pay?](cost-of-implementation-delegation.md) |
@@ -92,7 +90,6 @@
 | todo | [How should a session survey prior art?](no-installed-procedure-runs-a-survey-of-prior-art.md) |
 | todo | [When do projects need changes that additive guidance cannot express?](patching-an-installed-skill.md) |
 | todo | [The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate](reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate.md) |
-| todo | [Review guidance shows the scope of a checkpoint and none of a merge](review-guidance-shows-no-merge-scope.md) |
 | todo | [Watches and triggers that a merge review reported as stale or fired await a judgement](stale-watches-and-triggers-a-merge-review-found-await-judgement.md) |
 | todo | [The counts a project audit's passes are compared by, fixed on one branch](the-audit-s-convergence-checks-on-one-branch.md) |
 | todo | [The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks](the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow.md) |

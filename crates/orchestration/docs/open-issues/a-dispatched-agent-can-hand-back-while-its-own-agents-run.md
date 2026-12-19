@@ -84,10 +84,9 @@ foreground is ruled out.
   workflow's file, section child-agents-outlive-parent-hand-back, under
   `path@knowledge-architect@docs/retrospective-reports/`, held that rival.
 
-- Managed workers launched by orchestration answer this for their own launches: a worker that
-  cannot finish replies unfinished, the supervisor reports group members surviving its exit, and
-  either keeps the lease, per `design@orchestration@worker-invocation`. Neither reaches an agent
-  the harness dispatches, nor a descendant that left the process group.
+- Managed workers use a supervised scope and release after reconciliation.
+  Review the remaining risk for a harness dispatching its own descendants
+  or a process that leaves the managed scope.
 
 ### Why it matters
 

@@ -132,7 +132,7 @@ fn coordinator_loss_and_racing_recovery() {
     if !has_manager() {
         return;
     }
-    let (dir, _, _) = crate::ground::tests::repository();
+    let dir = crate::repository();
     let root = dir.path();
     let mut db = Store::open(root).unwrap();
     let subject = knowledge_architect_git::rev_parse(root, "HEAD").unwrap();
@@ -181,7 +181,7 @@ fn preparation_serializes_only_the_builds() {
     if !has_manager() {
         return;
     }
-    let (dir, _, _) = crate::ground::tests::repository();
+    let dir = crate::repository();
     let root = dir.path();
     let mut db = Store::open(root).unwrap();
     let subject = knowledge_architect_git::rev_parse(root, "HEAD").unwrap();

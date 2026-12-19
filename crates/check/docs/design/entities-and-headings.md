@@ -51,14 +51,12 @@ relocation still edits no document: the goals home cites the root, which no mani
 
 ### No rule on the direction of a citation is checked outside a goals home `##no-citation-direction-rule`
 
-A search's clusters are built per `design@query@record-is-every-register-entry`. 
+A reader can follow a reference to its target or ask what cites an entry.
+For example, a decision can cite an observed failure and an issue can
+point back to the choice the failure calls into question. A general
+direction rule would discard useful connections without establishing
+which statement depends on the other.
 
-Membership of a cluster reads an edge either way, so a rule that citations run from goals down to
-issues would buy acyclicity alone, which serves a transitive membership that merges the clusters.
 A goals home is the one place a direction is checked, for a reason of its own, the stability of a
 goal, per `design@check@goals-home-cites-only-goals-and-root-homes`.
 The design this decision did not keep: `rejected@check@citation-direction-checked`.
-
-**Relies on:**
-
-- `design@query@record-is-every-register-entry`

@@ -52,8 +52,7 @@ The shape would change, beside those two heads: `design@check@orphan-rejected-en
 under its head is reached by containment, not by a citation; `design@model@a-slug-elsewhere-defines-nothing`,
 since the entry's slug would sit at another level of another register's home; and
 design / agent-skills / new-slug-refused-by-design-or-rejected-entry, since the design and the
-`rejected` slugs would share one home. `issue@query@the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts`
-bears on the same reading.
+`rejected` slugs would share one home.
 
 The re-entry point: the design of the search function of `query`, or the next change to the model of
 the `rejected` register, whichever comes first.

@@ -24,8 +24,8 @@ handbook or the checkout would let one revision change how another is checked.
 `[registers.<name>]` declares a register's `scope`, `shape`, `dir`, `level`, `sections`,
 `metadata.<key>.values`, for a Directory register `carries`, per
 `design@model@declarable-directory-register`, for an `opt-in` register the `components` that
-carry it, per `design@model@a-component-carries-what-a-project-attaches`, and its search rule,
-`search-whole-for`, below; `[locations.<name>]` declares a directory and the registers it carries.
+carry it, per `design@model@a-component-carries-what-a-project-attaches`.
+`[locations.<name>]` declares a directory and the registers it carries.
 The built-in registers include `design` and `issue` for every component, `goal`, carried by the project's root alone, per
 `design@model@goal-register-carried-by-the-root-alone`; `principle`, carried by the root alone too,
 per `design@model@design-principles`; `assumption`, the root's alone as well, per
@@ -40,30 +40,11 @@ component register whose home at the root would be the plans directory: the plan
 tool's, and a declaration that changes it changes nothing a project can rely on. A declared
 register named `path`, `planned`, `register` or a harness kind is refused too: a reference whose
 kind segment is that word never reaches the register. Setting `scope`, `shape`, `dir`, `level`,
-`sections`, `metadata`, `carries`, `components` or `search-whole-for` on a built-in is a finding,
+`sections`, `metadata`, `carries` or `components` on a built-in is a finding,
 and the compiled value stands.
-
-**A declared register may carry `search-whole-for`, a list of Component names**: a record search
-whose work touches one of them selects every entry of the register, each read whole with no hop
-from it, per `design@query@seeded-selection`. Phase 1 refuses an empty list and an item that names
-no Component. Without the rule, the register's entries are selected as design heads are, through
-the citations of the search's seeds. The rule serves a register whose entries bear on the work of
-some Components through no citation: in thaum, the owner reported a register of interpretations of
-an external rule set that needs reading whole when the work touches engine behaviour and not
-otherwise, and over thaum's searches each interpretation a selection of the seeds' citations missed
-was one citation away from one used as a seed. The rule is the project's, since which Components a
-register bears on is no fact the checker holds, and optional, since a register whose entries are
-cited where they bear needs none. The nearest rival, every declared register selected whole at
-every search, grows the selection with the register's size whatever the work touches. A rule that
-names the wrong Components misses entries silently, which a review's label "left out by the
-search" shows, per review guidance.
 
 **Declarations go in the manifest because its header promises that what is checked is said in one
 place.** Its bulk is comments, which is what a declaration owes a reader.
-
-**Relies on:**
-
-- `design@query@seeded-selection`
 
 ### The register `goal` is carried by the project's root alone, by a scope compiled in that no declaration gives or changes `##goal-register-carried-by-the-root-alone`
 
@@ -87,10 +68,8 @@ malformed; a principles home in another Component is refused in phase 2, its rep
 recording guidance. Each principle carries one `**Applies to:**` bullet list: one or more
 Component names in backticks, or `*` in backticks alone for every Component, which the model reads,
 per `design@model@foundations-read-typed`, and the checker judges, per
-`design@check@labelled-lists-checked`; the record search reads a principle whole where the work
-touches a Component its list names, per `design@query@seeded-selection`. What a
-principle is, and how a decision is judged one, is recording guidance; how it
-binds, goals guidance.
+`design@check@labelled-lists-checked`. The design and recording methods explain
+how to recognize and apply a principle.
 
 A principle states the reasoning that guides future decisions on its subject, and such reasoning
 spans Components: one rule, that every reference in every prose is judged with no opt-out, was stated
@@ -161,9 +140,9 @@ itself rest on a built fact or another premise.
 
 The dedicated label lets a reader distinguish a declared premise from an example
 or a comparison without reconstructing the argument. During recording, check
-these dependencies first when deciding which arguments a reversal reopens. The record search
-still follows other citations too, per `design@query@seeded-selection`, since
-the lists are partial.
+these dependencies first when deciding which arguments a reversal reopens. A decision can also rely
+on an unstated premise. Inspect the reasoning before concluding that
+nothing else is affected.
 
 ### The model reads goals, principles and assumptions as typed entries, each scope and reliance a valid reading or every problem with its site `##foundations-read-typed`
 

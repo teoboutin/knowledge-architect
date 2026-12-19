@@ -1,5 +1,5 @@
 //! Tools over a project's record, or the changelogs of its dependencies, as a library: the logic of the
-//! commands `show`, `issues`, `tripwires`, `anchors`, `id`, `worklist` and `changelog` of `klarch`,
+//! commands `show`, `issues`, `tripwires`, `anchors`, `id`, `partition` and `changelog` of `klarch`,
 //! behind typed functions with no argument parser in them. They read the model, or, for
 //! `changelog`, the changelogs of the project's dependencies through `cargo metadata`, run no check,
 //! and depend on nothing of the checks.
@@ -15,12 +15,11 @@
 //! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a closed
 //! stdout ends the process with exit 2. **Its exit code says whether it ran before it says
 //! what it found**, per `design@cli@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, and `Err`
-//! could-not-run, which the caller prints before it exits 2. `id` and `worklist` writing a work list
-//! refuse over a model whose first three phases stop.
+//! could-not-run, which the caller prints before it exits 2. `id` refuses over a model whose first three phases stop.
 //!
 //! **Each command's function takes a manifest as its caller's extensions have configured it**, as
 //! `knowledge_architect::cli::run` does with `extension::configure` of `knowledge-architect-check` before
-//! it calls one: a file an extension generates is outside every walk, and `id` and `worklist` refuse a
+//! it calls one: a file an extension generates is outside every walk, and `id` refuses a
 //! table no extension claims, per `design@query@a-function-takes-a-configured-manifest`. Nothing here enforces that, per
 //! `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`, and a
 //! caller that configures no extension, as the example below, reads a project with an extension
@@ -58,17 +57,13 @@ use model::{Manifest, Model};
 mod anchors;
 mod audit;
 mod changelog;
-mod graph;
 mod id;
 mod output;
 pub use output::collect_output;
 mod partition;
 pub use partition::{partitions, Partition};
 mod rows;
-mod selection;
-pub use selection::UNCERTAIN_PREFIX;
 mod show;
-mod worklist;
 
 pub use anchors::anchors;
 pub use audit::audit_inventory;
@@ -76,11 +71,6 @@ pub use changelog::{changelog, ChangelogRequest, VersionRange};
 pub use id::id;
 pub use rows::{issues, tripwires, IssuesFilter, TripwiresFilter};
 pub use show::show;
-pub use worklist::{
-    worklist, CheckedSearch, CheckedVerdict, PreparedSearch, SearchRequest, SearchSnapshot,
-    WorklistMode,
-};
-
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.
 ///
