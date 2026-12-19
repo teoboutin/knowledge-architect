@@ -91,14 +91,17 @@ pub(in crate::cli) fn internal(
         let result =
             investigations::run_one(&mut db, &op, &id, &worker, Duration::from_secs(900), prefix);
         db.notify(&op);
+        publish::offer(manifest.root(), &db, &op, Some(&id));
         result
     } else {
         let reader = Store::existing(manifest.root())?.ok_or("missing execution store")?;
-        investigations::coordinate(
+        let result = investigations::coordinate(
             &mut db,
             &op,
             |id| spawn(prefix, &reader, &op, Some(id)),
             decoder,
-        )
+        );
+        publish::offer(manifest.root(), &db, &op, None);
+        result
     }
 }

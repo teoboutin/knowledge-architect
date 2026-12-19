@@ -58,6 +58,7 @@ pub(super) fn wait(
             || after.map_or(attention, |revision| batch.revision() > revision)
             || start.elapsed() >= budget
         {
+            publish::offer(root, &db, id, None);
             let status = if cancelled {
                 "cancellation requested"
             } else if stalled {

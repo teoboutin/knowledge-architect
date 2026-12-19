@@ -335,6 +335,14 @@ for the project location and artifact protocol. A driver interprets the
 checkpoint. Storage can therefore recover a worker's report without
 loading a particular review or search implementation.
 
+### Keep observations independent of control `##journal-component`
+
+The `journal` component stores observations and their associations.
+It reads the original report bytes through `local-state`. The executable
+offers those references from execution's typed interface. Neither store
+opens the other's database. This keeps investigation available during
+a journal outage and reports readable after execution state retires.
+
 ### Work owns the local record across operations `##work-component`
 
 The `work` Component and its crate `knowledge-architect-work` preserve a purpose

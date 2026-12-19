@@ -21,6 +21,7 @@ members = [
     "crates/worktree-pool",
     "crates/local-state",
     "crates/execution",
+    "crates/journal",
     "crates/work",
     "crates/agents",
     "crates/methodology",

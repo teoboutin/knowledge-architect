@@ -176,6 +176,23 @@ impl Store {
         Ok(summaries)
     }
 
+    /// Original session family supplied at submission. An empty value
+    /// means no reliable session identity was supplied.
+    ///
+    /// # Errors
+    /// The operation cannot be read in this project.
+    pub fn session(&self, id: &OperationId) -> Result<Option<String>, String> {
+        let value: String = self
+            .db
+            .query_row(
+                "SELECT session FROM operations WHERE project=? AND id=?",
+                params![self.project, id.0],
+                |r| r.get(0),
+            )
+            .map_err(message)?;
+        Ok((!value.is_empty()).then_some(value))
+    }
+
     /// Load decisions only when this driver understands their encoding.
     ///
     /// # Errors

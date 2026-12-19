@@ -125,19 +125,40 @@ impl Location {
     /// # Errors
     /// Files are unsafe or a missing database needs recovery.
     pub fn database_present(&self) -> Result<bool, String> {
+        self.checked_database(DATABASE, true)
+    }
+
+    /// Check the journal database and its sidecars independently of execution.
+    /// The Boolean says whether a nonempty file exists.
+    ///
+    /// # Errors
+    /// Unsafe database files or orphaned sidecars.
+    pub fn journal_database(&self) -> Result<(PathBuf, bool), String> {
+        let name = "journal.sqlite";
+        Ok((self.root.join(name), self.checked_database(name, false)?))
+    }
+
+    fn checked_database(&self, name: &str, execution: bool) -> Result<bool, String> {
         let root = &self.root;
-        let path = self.database();
+        let path = root.join(name);
         let initialized = plain(&path)?.is_some_and(|m| m.len() > 0);
         for suffix in ["", "-journal", "-wal", "-shm"] {
-            let file = root.join(format!("{DATABASE}{suffix}"));
+            let file = root.join(format!("{name}{suffix}"));
             if let Some(meta) = plain(&file)? {
                 if !initialized && !suffix.is_empty() {
-                    return Err(recover(root));
+                    if execution {
+                        return Err(recover(root));
+                    }
+                    return Err(format!(
+                        "missing journal database with recovery files in {}",
+                        root.display()
+                    ));
                 }
                 check_database_file(&file, &meta)?;
             }
         }
-        if !initialized
+        if execution
+            && !initialized
             && (plain(&root.join("artifacts"))?.is_some()
                 || plain(&root.join("captures"))?.is_some())
         {
