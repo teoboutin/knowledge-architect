@@ -3641,7 +3641,7 @@ This tests direct child launches while the original process lives. It
 does not establish recovery through another invocation, an intervening
 launcher or compatibility of stored operation state across upgrades.
 
-#### Executable choice and local compatibility (Q574–575)
+#### Executable choice and local compatibility (Q574–579)
 
 Choose distribution for adopting projects first. Adapt the way we
 develop klarch to that choice. Adopters ordinarily change pins rarely
@@ -3671,7 +3671,7 @@ executors agree on when a launch is safe. Local temporary state has
 limited value across upgrades. Outstanding processes, leases and possible
 paid launches still require reconciliation.
 
-**Proposed transition policy.** Coordinate incompatible changes across
+Coordinate incompatible changes across
 worktrees sharing state. Finish or stop outstanding operations and
 reconcile uncertain attempts before switching formats. Use an isolated
 clone to develop an incompatible change while other work continues.
@@ -3679,6 +3679,13 @@ Avoid automatic migration of unfinished operations and per-operation
 binary copies. Preserve available reports and recovery leads. Test that
 an incompatible invocation cannot reset the shared worker count, reclaim
 a live lease or retry an uncertain launch.
+
+Give a useful diagnostic when the format is incompatible. Preserve
+available evidence and identify which operations cannot continue. A
+compatible build can resume work without reconstructing the exact binary.
+The owner accepted the broader design principle P1a in
+`path@knowledge-architect@docs/proposed-principles.md`. Track future
+distribution choices in `issue@knowledge-architect@distribution-without-rust-extensions`.
 
 ## Remaining design work
 
