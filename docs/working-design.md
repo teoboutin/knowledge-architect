@@ -796,14 +796,14 @@ format, a valid response followed by an execution error and a successful
 follow-up in a different slot. In each case inspect what can be recovered,
 which conclusions remain justified and whether another launch is requested.
 
-#### Who owns the context of a worker?
+#### Who owns the context of a worker? (Q312–315)
 
 The present WorkerSession name can suggest that it holds the model's
 context. It collects observations of one attempt. The current review
 driver can supply an earlier response and a ruling to a new launch.
-The proposed native continuation gives the harness responsibility for
-restoring the conversation. Clarify the Rust names and the source of each
-observation when designing the interfaces.
+The harness owns the conversation and restores it on native continuation.
+Clarify the Rust names and the source of each observation when designing
+the interfaces.
 
 | Question | Preferred source |
 | --- | --- |
@@ -812,11 +812,11 @@ observation when designing the interfaces.
 | What happened earlier, or what could be recovered after losing the output? | Consult the native transcript, checking session identity and boundaries of the particular exchange. |
 | Did the command take effect, and is the slot free? | Check the actual effect, supervision and lease state. A conversation can resume even when a command's outcome remains unknown. |
 
-Propose a small local conversation binding with an opaque native handle,
+Keep a small local conversation binding with an opaque native handle,
 harness and any location needed to resume or inspect it. Link it to the
-operation's exchanges. Retain requests, reports and needed artifacts for
+operation's exchanges. Retain assignments, final reports and artifacts for
 investigation independently of harness retention. Avoid maintaining a
-second copy of the running model context or reconstructing it from our
+second full transcript by default or reconstructing model context from our
 journal on ordinary continuation. Keep transcript observation available
 for investigation without requiring an active watcher per worker.
 
@@ -826,6 +826,30 @@ If the caller chooses to continue, identify unresolved effects in the new
 request. Never silently treat a previous answer as the answer to a new
 exchange. An unavailable or ambiguous native handle needs an explicit
 recovery choice.
+
+#### Inspecting a running worker (Q315)
+
+The owner regularly inspects running subagents in Claude Code. Provide
+that ability on demand through the transcript reader. For example, while
+waiting for a reviewer, the caller can see which paths it has investigated
+and whether a slow test is the last action visible. Reading should work
+without interrupting the worker or paying for another exchange. A quiet
+transcript alone tells us little about whether the process is still alive.
+
+A possible first interface returns recent messages and tool activity for
+the selected worker, identifies the exchange where known and gives a
+position for fetching subsequent activity. Allow a separate CLI invocation
+to inspect while another waits. Avoid holding a database write lock across
+the wait. Distinguish an unavailable transcript from one with no new events.
+
+Both current file readers try to decode the last line even if the writer
+has yet to finish it. Exercise inspection with a JSON record split across
+two writes. The first read should show earlier complete events and leave
+the undecodable tail pending. After the second write, refreshing should
+show the completed event exactly once. Keep a malformed complete row
+visible as a gap. If the file ends permanently with an incomplete record,
+report the limitation when reading the finished transcript. Check source
+identity before reusing a position after replacement or truncation.
 
 #### Text replies and mechanical interpretation (Q277–280)
 
