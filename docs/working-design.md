@@ -852,6 +852,50 @@ annotation. Verify that every original reply remains retrievable, that only
 a recognized request signals intervention from the text and that interpreting the text
 alone cannot trigger another paid attempt.
 
+#### Checkable output files alongside a reply
+
+The owner recalls more reliable delivery when the old record searcher
+could fill a report file, check it and repair local mistakes before
+returning. That is an observation about prior use. The mechanical trial
+below establishes what the checker can do, leaving the comparative effect
+on agent performance open.
+
+Separate the answer to the main agent from material a later computation
+will read. A reviewer can return prose alone. A searcher producing many
+classifications can edit a prepared file, run a focused check and return
+the path with any observations useful to the main agent. This lets the
+worker act on a precise diagnostic while it still has the relevant context.
+It also avoids escaping a long document inside an answer or paying to
+send the complete document through the conversation again.
+
+For a known output, propose the following division of responsibility.
+
+| Participant | Responsibility |
+| --- | --- |
+| Operation | Name the expected file and supply the assignment, any useful template and a local check command. |
+| Execution | Give each attempt its own scratch location outside the disposable checkout. Collect the requested bytes under the attempt identity. |
+| Worker | Write the file, check and repair it where possible, and report its location, findings or remaining difficulty in ordinary text. |
+| Operation | Apply the same individual validation to the collected bytes against the original assignment. Check relationships across files once the necessary results arrive. |
+
+Give the worker the intended path in advance when the operation knows it.
+The collector can then locate the file without parsing the answer. Preserve
+available text and incomplete material for investigation on failure. A
+request for intervention can accompany a draft. Do not treat file existence
+or a report of a successful check as completion. A continuation can start
+with an earlier draft copied into fresh scratch. Keep the prior version
+identifiable.
+
+The searcher before commit 25ec38900 used worklist --check on its own
+directory before returning. The main session used worklist --verify on
+the set. A local trial with the two assignments from the query tests
+rejected a wrong word in a quotation, accepted the correction before the
+second directory existed and verified both reports after it was added.
+Current orchestrated search also checks demand declarations against the
+assignment. The standalone command alone cannot certify that extra condition.
+Share each operation's individual validator between worker and collector
+so a local pass means the same thing on the same inputs. Reconsider the
+demand declarations when removing obligations.
+
 ### Boundary between agents and execution (Q286–289)
 
 A useful separation test is replacing a harness while keeping the same
@@ -953,7 +997,7 @@ storage corruption, machine failure and a hostile host outside this design.
 Prefer avoiding a second paid launch to automatic progress after an ambiguous
 interruption. Keep useful evidence visible even when the outcome is uncertain.
 
-#### Proposal for persistence and claims
+#### Persistence and claims (Q293–296)
 
 The Work store currently serializes an entire Work as a JSON snapshot in
 a SQLite row. Saving compares both the previous revision and serialized
@@ -1005,8 +1049,15 @@ runner reconciliation or duplicate initial requests from a caller.
 Distinguish a repeated delivery of an identified request from another
 intentional investigation with identical inputs. Reuse an existing request
 identity on recovery. A newly submitted identical brief can legitimately
-request an independent second opinion. Decide how callers discover a
-recent operation when the initial response containing its id was lost.
+request an independent second opinion. Let callers discover recent operations
+for the current session when the initial response containing an id was
+lost. Show enough of the request, its target and its timing to distinguish
+similar investigations. Start with discovery. Caller-supplied request keys
+remain a possible addition for integrations that need reliable resubmission.
+
+Retain completed execution information initially. Provide for explicit
+maintenance and measure storage costs before selecting automatic retention
+rules. Keep execution recovery independent of journal retention.
 
 ### Evidence to preserve during planning
 
@@ -1076,6 +1127,10 @@ mandatory section outlines while retaining useful navigation and references.
 Keep the cold reading independent of the discussion. A faithful plan can
 still leave its implementer guessing. An actionable plan can implement
 something the participants never agreed to.
+
+One concrete consumer of a plan heading is the audit seed selector.
+It reads citations under "What is already decided". Preserve the useful
+selection behaviour or replace its input explicitly when relaxing outlines.
 
 The existing checker still applies to the two plans being prepared.
 Consider how much of this draft can become their actual text. Revisit
