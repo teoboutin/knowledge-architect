@@ -17,32 +17,20 @@ commitments by treating an earlier label as authoritative.
 
 ## How the work is done
 
-Finish design and write both plans first. Review and merge the planning work
-separately. Revise foundations and add a milestone for agent operations and
-methodology delivery. Give the plans one integration sequence and implement
-both on one long-lived branch.
+Merge the plans separately from implementation. Use one long-lived
+branch for both milestones. Follow project merge requirements.
+No release or publication of packages is part of this undertaking.
 
-Finish the plans, resolve review findings and integrate the earlier Claude
-trial fixes and observations separately before merging the planning branch.
-Check the following baseline against the current branch before integration.
-Follow project merge requirements. No release or publication of packages
-is part of this undertaking.
+The Claude trial landed separately in PR #168.
 
-The earlier Claude trial on claude-trailing-events separates three concerns.
-
-- Commit fe6b4a591 reports a worker reply discarded after a same-session
-  system notice under Remote Control. The shared Claude adapter affects
-  ground, review and audit. Recheck the fix and its regression test before
-  relying on this path or replacing the decoder.
-- Commit c981e5222 removes an implementation detail from CLI help.
-- Commit cdb16215f records fourteen issues, including a stalled review.
-  Preserve these observations for the affected phases. Recheck their
-  applicability as the tools change. The reported review was incomplete.
-
-At main 266025191 a trial Git merge of the first two commits was clean.
-Including the third conflicted in the methodology, orchestration and query
-issue indexes. This only tests mergeability. Recheck the changes against the
-then-current main and complete independent review before integration.
+- Commit 5d7cc192e preserves a completed worker reply across late system
+  notices under Remote Control. Recheck the regression test when changing
+  the decoder used by ground, review and audit.
+- Commit 31bf83390 removes an implementation detail from CLI help.
+- Commit 99c5adced records fourteen issues, including a stalled review.
+  Commit 4f3025769 clarifies which observations still apply after changes
+  to worker diagnostics and shell access. The original trial review
+  was incomplete. Reassess the reports against the new tools.
 
 ### Reuse investigation where its premises still hold
 

@@ -127,8 +127,8 @@ The current review type owns a Work and continuing reloads the original request.
 command surface alone would keep that unit of progress.
 
 Inspect `path@transcript@src/command/review.rs` for the separation of tools from other events.
-Recheck the adapter fix in commit fe6b4a591 and its regression test before relying on that path.
-Recheck the fourteen issues recorded in commit cdb16215f against the new tools, including the
+Recheck the adapter fix in commit 5d7cc192e and its regression test before relying on that path.
+Recheck the fourteen issues recorded in 99c5adced (corrected in 4f3025769) against the new tools, including the
 stalled review. Inspect the worker briefs and help text an agent actually receives, beyond the
 main methods.
 
