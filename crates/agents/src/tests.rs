@@ -25,7 +25,6 @@ fn environment(root: PathBuf) -> WorkerEnvironment {
         scratch: root.join("scratch"),
         checkout: root.join("checkout"),
         target: root.join("checkout/target"),
-        jobs: 3,
     }
 }
 
@@ -123,10 +122,12 @@ fn brief_carries_the_environment() {
         assert!(prompt[shared..].contains(&*path.to_string_lossy()));
         assert!(!prompt[..shared].contains(&*path.to_string_lossy()));
     }
-    assert!(prompt.ends_with("Build jobs: 3"));
+    assert!(prompt.ends_with(&format!("Target: {}", req.environment.target.display())));
+    assert!(!prompt.contains("CARGO_BUILD_JOBS"));
+    assert!(!prompt.contains("Build jobs"));
 }
 
-/// Relative paths or no build jobs cannot launch.
+/// Relative paths cannot launch.
 /// Mutation caught by accepting a relative target.
 #[test]
 fn environment_is_validated() {
@@ -134,7 +135,6 @@ fn environment_is_validated() {
         |e: &mut WorkerEnvironment| e.scratch = "scratch".into(),
         |e: &mut WorkerEnvironment| e.checkout = "checkout".into(),
         |e: &mut WorkerEnvironment| e.target = "target".into(),
-        |e: &mut WorkerEnvironment| e.jobs = 0,
     ] {
         let mut req = request();
         change(&mut req.environment);

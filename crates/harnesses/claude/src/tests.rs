@@ -16,7 +16,6 @@ fn fixture() -> (TempDir, WorkerRequest) {
         scratch: root.join("scratch"),
         checkout: root.join("checkout"),
         target: root.join("checkout/target"),
-        jobs: 2,
     };
     fs::create_dir(&environment.scratch).unwrap();
     fs::create_dir(&environment.checkout).unwrap();
@@ -92,10 +91,10 @@ fn explicit_inputs_only() {
     for (key, value) in [
         ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1".as_ref()),
         ("CARGO_TARGET_DIR", env.target.as_os_str()),
-        ("CARGO_BUILD_JOBS", "2".as_ref()),
     ] {
         assert!(envs.contains(&(key.as_ref(), Some(value))), "{key}");
     }
+    assert!(!envs.iter().any(|(key, _)| *key == "CARGO_BUILD_JOBS"));
     let args = args(&cmd);
     assert!(args.windows(2).any(|p| p == ["--session-id", "session"]));
     let tools = "Read,Glob,Grep,Bash,Edit,Write";

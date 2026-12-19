@@ -12,10 +12,11 @@ A blind assignment can omit the proposed answer. Passing an
 entire session to an adapter would require every adapter to filter it
 correctly.
 
-Carry the lease's scratch, checkout, target and build job count together
-as one `WorkerEnvironment`. Every path is absolute and the job count is
-positive. The worker starts in scratch and runs project commands in the
-checkout. Children receive `CARGO_TARGET_DIR` and `CARGO_BUILD_JOBS` and
+Carry the lease's scratch, checkout and target together as one
+`WorkerEnvironment`. Every path is absolute. The worker starts in scratch
+and runs project commands in the checkout. Let Cargo use ordinary build
+parallelism. A count computed from one take cannot describe other
+concurrent work. Children receive `CARGO_TARGET_DIR` and
 no inherited Git location variable, so Git finds the repository from the
 directory of each command. The checkout and a target outside it are the
 directories an adapter must make writable besides scratch. The paths

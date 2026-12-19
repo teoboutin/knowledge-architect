@@ -70,7 +70,7 @@ stays inspectable. Resuming it would silently grant new tools and evidence.
 Claim the launch after writing the evidence files. Keep the take and slot
 with the process identity on the first observation.
 
-Hand the adapter the lease's scratch, checkout, target and job count as
+Hand the adapter the lease's scratch, checkout and target as
 the environment of `design@agents@worker-request`. The worker investigates
 in the checkout with ordinary tools: history, edits, builds and targeted
 runs. Its edits are disposable. Main relays no lookup:

@@ -51,8 +51,8 @@ fn response(events: &[Event]) -> Option<String> {
 }
 
 /// A clean exit with a reply and no remaining group member delivers.
-/// Children see scratch, the assigned target and job count, and no
-/// inherited Git location.
+/// Children see scratch, the assigned target, the Cargo job setting the
+/// command already carried, and no inherited Git location.
 /// Mutation caught by omitting the target variable.
 #[test]
 fn clean_exit_in_the_environment() {
@@ -61,10 +61,13 @@ fn clean_exit_in_the_environment() {
     let env = environment(dir.clone());
     std::fs::create_dir(&env.scratch).unwrap();
     let mut command = Command::new("sh");
-    command.env("GIT_DIR", &dir).args([
-        "-c",
-        r#"printf '%s|%s|%s|%s' "$PWD" "$CARGO_TARGET_DIR" "$CARGO_BUILD_JOBS" "${GIT_DIR-none}""#,
-    ]);
+    command
+        .env("GIT_DIR", &dir)
+        .env("CARGO_BUILD_JOBS", "7")
+        .args([
+            "-c",
+            r#"printf '%s|%s|%s|%s' "$PWD" "$CARGO_TARGET_DIR" "$CARGO_BUILD_JOBS" "${GIT_DIR-none}""#,
+        ]);
     env.apply(&mut command);
     let mut events = Vec::new();
     execute(
@@ -80,7 +83,7 @@ fn clean_exit_in_the_environment() {
         |bytes| Ok(vec![Event::Reply(String::from_utf8_lossy(bytes).into())]),
     )
     .unwrap();
-    let expected = format!("{}|{}|3|none", env.scratch.display(), env.target.display());
+    let expected = format!("{}|{}|7|none", env.scratch.display(), env.target.display());
     assert!(matches!(
         &events[..],
         [Event::Started(_), Event::Reply(_), Event::Exited(Some(0))]
