@@ -17,6 +17,7 @@ fn exchange(stream: &str) -> (Vec<Value>, Vec<Value>) {
             calls.push(args);
             Ok(json!({"content":[{"type":"text","text":"line\nline"}]}))
         },
+        |_, _| {},
     )
     .unwrap();
     let replies = std::str::from_utf8(&output)

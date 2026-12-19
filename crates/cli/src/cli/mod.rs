@@ -30,6 +30,7 @@ use crate::{FindError, Manifest};
 mod operation;
 #[cfg(target_os = "linux")]
 pub use operation::Operation;
+mod capture;
 mod journal;
 pub use journal::JournalCommand;
 mod dispatch;
@@ -696,27 +697,33 @@ pub fn run(
             .map(|o| commands::render(&o.into())),
         Command::Migration { staged } => commands::migration(manifest, staged, checker, extensions)
             .map(|report| commands::render(&commands::Outcome::Migration(report))),
-        Command::Show(args) => {
+        Command::Show(args) => capture::query(manifest.root(), || {
             query::show(manifest, &args.reference, args.without_supplement, checker)
+        }),
+        Command::Id(args) => {
+            capture::query(manifest.root(), || query::id(manifest, &args.ids, checker))
         }
-        Command::Id(args) => query::id(manifest, &args.ids, checker),
-        Command::Issues(args) => query::issues(
-            manifest,
-            &IssuesFilter {
-                kind: args.kind,
-                group: args.group,
-                terms: args.terms,
-            },
-            checker,
-        ),
-        Command::Tripwires(args) => query::tripwires(
-            manifest,
-            &TripwiresFilter {
-                guarding: args.guarding,
-                terms: args.terms,
-            },
-            checker,
-        ),
+        Command::Issues(args) => capture::query(manifest.root(), || {
+            query::issues(
+                manifest,
+                &IssuesFilter {
+                    kind: args.kind,
+                    group: args.group,
+                    terms: args.terms,
+                },
+                checker,
+            )
+        }),
+        Command::Tripwires(args) => capture::query(manifest.root(), || {
+            query::tripwires(
+                manifest,
+                &TripwiresFilter {
+                    guarding: args.guarding,
+                    terms: args.terms,
+                },
+                checker,
+            )
+        }),
         Command::Index(args) => {
             let mode = if args.staged {
                 IndexMode::Staged
@@ -729,7 +736,9 @@ pub fn run(
         Command::Model => {
             commands::model(manifest, checker, extensions).map(|o| commands::render(&o.into()))
         }
-        Command::Anchors => query::anchors(manifest, checker),
+        Command::Anchors => capture::query(manifest.root(), || query::anchors(manifest, checker)),
+        // A consumer can inspect a dependency upgrade before adopting the
+        // new version. This command promises no writes, even to local state.
         Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
         Command::Commits(args) => commands::commits(
             manifest,
@@ -745,7 +754,9 @@ pub fn run(
         Command::NewComponent(args) => {
             knowledge_architect_create::new_component(manifest, &args.dir, checker, extensions)
         }
-        Command::Worklist(args) => query::worklist(manifest, &worklist_mode(&args)?, checker),
+        Command::Worklist(args) => capture::query(manifest.root(), || {
+            query::worklist(manifest, &worklist_mode(&args)?, checker)
+        }),
         Command::Transcript(args) => {
             let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
             knowledge_architect_transcript::transcript(manifest.root(), &verb)

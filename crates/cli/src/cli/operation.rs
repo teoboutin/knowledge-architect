@@ -182,11 +182,16 @@ fn resolve(manifest: &Manifest, revision: &str) -> Result<String, String> {
 }
 
 impl Operation {
+    pub(super) fn observe(&self) -> bool {
+        matches!(self, Self::Start(args) if args.launch) || matches!(self, Self::Continue { .. })
+    }
+
     pub(super) fn execute(
         self,
         manifest: &Manifest,
         prefix: &[&str],
         mcp: bool,
+        invocation: Option<&mut super::capture::Invocation>,
         checker: &[&std::path::Path],
     ) -> Result<String, String> {
         let root = manifest.root();
@@ -403,6 +408,9 @@ impl Operation {
                     }
                 }
                 let batch = Batch::start(&mut db, &session(), &summary, purpose, &jobs, parallel)?;
+                if let Some(record) = invocation {
+                    record.bind(&batch.operation().0);
+                }
                 processes::wake(prefix, manifest, &db, batch.operation())
             }
             Self::Inspect {
@@ -458,6 +466,9 @@ impl Operation {
             } => {
                 let mut db = Store::open(root)?;
                 let op = OperationId(id);
+                if let Some(record) = invocation {
+                    record.bind(&op.0);
+                }
                 let exchange = ExchangeId {
                     conversation: ConversationId(conversation),
                     position,

@@ -13,8 +13,35 @@
 
 use std::io::{ErrorKind, Write};
 
+thread_local! {
+    static OUTPUT: std::cell::RefCell<Option<String>>=const {std::cell::RefCell::new(None)};
+}
+
+/// Render one synchronous query into memory for delivery by its caller.
+/// Direct library calls retain streaming stdout by default.
+pub fn collect_output<T>(query: impl FnOnce() -> T) -> (T, String) {
+    struct Previous(Option<String>);
+    impl Drop for Previous {
+        fn drop(&mut self) {
+            OUTPUT.set(self.0.take());
+        }
+    }
+    let previous = Previous(OUTPUT.replace(Some(String::new())));
+    let value = query();
+    let output = OUTPUT.take().unwrap_or_default();
+    drop(previous);
+    (value, output)
+}
+
 /// Writes formatted output to stdout, ending the process with exit 2 on a broken pipe.
 pub(crate) fn write(args: std::fmt::Arguments<'_>) {
+    if OUTPUT.with_borrow_mut(|current| {
+        let Some(buffer) = current else { return false };
+        std::fmt::write(buffer, args).expect("format query");
+        true
+    }) {
+        return;
+    }
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
     if let Err(e) = lock.write_fmt(args) {

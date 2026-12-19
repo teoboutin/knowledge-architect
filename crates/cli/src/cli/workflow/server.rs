@@ -117,6 +117,7 @@ pub(in crate::cli) fn embedded(
         Ok::<_, String>((manifest, binding))
     };
     let (_, start) = locate()?;
+    let pending = std::cell::RefCell::new(None::<cli::capture::Invocation>);
     cli::stdio::serve(
         std::io::stdin().lock(),
         std::io::stdout().lock(),
@@ -137,9 +138,13 @@ pub(in crate::cli) fn embedded(
                 }
                 #[cfg(target_os="linux")]
                 Ok((manifest,current)) if current==start && name.starts_with("operation_") && prefix.is_some()=>{
+                    let original=args.clone();
                     Response{work:None,outcome:paged("operation",name,args,&mut last,|args|{
                         let request: cli::Operation = serde_json::from_value(args).map_err(|e| e.to_string())?;
-                        request.execute(&manifest,prefix.unwrap_or_default(),true,checker)
+                        if request.observe(){
+                            pending.replace(cli::capture::Invocation::mcp(manifest.root(),name,&original));
+                        }
+                        request.execute(&manifest,prefix.unwrap_or_default(),true,pending.borrow_mut().as_mut(),checker)
                     })}
                 }
                 Ok((mut manifest, current)) if current == start => {
@@ -158,6 +163,21 @@ pub(in crate::cli) fn embedded(
             Ok(
                 json!({"content":[{"type":"text","text":result.to_string()}],"structuredContent":result,"isError":response.outcome.is_err()||response.failed_check()}),
             )
+        },
+        |reply, failure| {
+            if let Some(record) = pending.take() {
+                record.finish(
+                    reply
+                        .get("result")
+                        .map(ToString::to_string)
+                        .unwrap_or_default(),
+                    reply
+                        .get("error")
+                        .map(ToString::to_string)
+                        .unwrap_or_default(),
+                    failure.map(ToString::to_string),
+                );
+            }
         },
     )?;
     Ok(ExitCode::SUCCESS)
