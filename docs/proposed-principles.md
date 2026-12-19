@@ -29,6 +29,20 @@ to stage the change. Rewriting a large record can affect the schedule.
 That effort alone gives no reason to abandon a better design. Preserve the
 opportunity and what would make it worth pursuing.
 
+### P1a. Design for adopting projects and account separately for developing klarch itself
+
+When our own development exposes a problem, ask which adopting projects
+would encounter it, under what conditions and how often. Compare the cost
+of changing the shared product with adapting our own development practices.
+Check the converse too. Could an adopter achieve the result without our
+access to internal tools, source code and knowledge of the implementation?
+
+For example, we might change the format of local execution state while
+another worktree is still using the previous format. Most adopters can
+schedule an upgrade between undertakings. Coordinating our own work on
+incompatible changes can spare every adopter the cost of machinery for
+migrating unfinished operations.
+
 ### P2. Judge a failure under the conditions the design relies on
 
 Describe how the failure arises and what someone stands to lose. Where the

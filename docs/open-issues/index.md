@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-31 entries
+32 entries
 
 | kind | title |
 | --- | --- |
@@ -15,6 +15,7 @@
 | observation | [Whether a test's scratch directory is removed on Windows is not established](a-directory-a-test-holds-may-stay-on-windows.md) |
 | question | [A minor change under 0.x may take the patch number, as the Cargo book admits, where this project and its bump check take the second number](a-minor-change-under-zero-x-may-take-the-patch-number.md) |
 | question | [Do the heads that argue a Component's existence argue its interface by a second reason to change, which the criteria do not admit?](component-heads-may-argue-a-criterion-by-a-second-reason-to-change.md) |
+| question | [Could a versioned installation of klarch replace embedding it for most projects?](distribution-without-rust-extensions.md) |
 | question | [Does a command find each test's recorded mutation whose quoted code has left the source?](no-command-finds-a-recorded-mutation-whose-code-left-the-source.md) |
 | question | [Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established](nothing-compares-the-pins-of-the-checker-and-its-two-libraries.md) |
 | question | [When would sharing tentative observations between sessions justify the risk of stale guidance?](sharing-tentative-observations.md) |
