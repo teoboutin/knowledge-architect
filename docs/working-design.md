@@ -3377,6 +3377,42 @@ A recorded agent message alone cannot prove what a particular interface
 displayed or what the owner read. Preserve uncertainty when the source
 is incomplete or attribution unclear.
 
+#### Protecting owner understanding across exchanges (Q539–543)
+
+An owner may rely on what they learned through participation when
+directing later work. The maintained record and implementation could
+agree with one another yet diverge from that understanding. Teach this
+as the primary reason to examine the conversation. Look for discrepancies
+against what the owner was told without claiming to know what they think.
+
+| Material | How to make it available |
+| --- | --- |
+| Owner messages, agent explanations, progress and answers | Present the primary conversation in order with relevant interruptions and continuation markers. |
+| Worker reports | Offer a compact inventory of assignments and outcomes with access to the reports. |
+| Tool interactions and journal observations | Let the reviewer retrieve evidence for particular questions. |
+| Harness context | Distinguish injected material where the source permits. |
+
+The owner expects a single reader of a discussion as extensive as this
+redesign to miss omissions. Offer partitioned and incremental review.
+Keep proposals together with replies where possible. Give each reader
+the result and a route to earlier and later exchanges. For example, a
+reader of the first discussion about moving rejected entries might flag
+their disappearance. Later discussion explicitly retired the register.
+Look for superseding choices and distinguish a local discrepancy from
+a confirmed omission. The main session reconciles across partitions.
+
+An earlier review can cover the discussion it examined. For later work,
+consider new conversations, material departures and consequences for
+earlier conclusions. Resume a reviewer with the additional exchanges and
+changed result where useful. Avoid routinely rereading the whole history.
+
+Apply the same reasoning across review responsibilities. A prior review
+addressed a particular state and body of evidence. Ask what subsequent
+changes could invalidate. The main session can verify a straightforward
+correction directly. Seek renewed independent judgement where a repair
+introduces a substantive choice or affects other conclusions. Routine
+reporting and acknowledgements alone need no further review.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
