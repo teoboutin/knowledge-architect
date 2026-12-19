@@ -975,6 +975,79 @@ the executor with a controlled process and a real checkout, including loss
 of the coordinator after launch. This tests different failure modes from
 an ordinary successful exchange with a harness.
 
+#### First reconciliation with the workspace (proposal, Q598–601)
+
+Trace one review across a caller disconnect. Today the CLI's ground/verify
+module captures the sources and begins a Pass. The pass loads its ordered
+steps from Work. Its driver and the search driver both construct the
+orchestration crate's Execution around the Work store and a selected backend.
+Even the type returned by the review owns a Work. Continuing reloads the
+original request and checks the scope again. This explains why replacing
+the command surface alone would leave the old unit of progress in place.
+
+Cargo metadata shows that the CLI already assembles the two provider crates.
+Each depends internally only on agents. The standalone transcript reader
+depends internally only on Git. Keep those useful boundaries. The checker
+and creation tools already depend on methodology. Keep handbook generation
+usable there without pulling in execution, a journal or live clients.
+
+| Internal crate | Proposed responsibility | Boundary to test |
+| --- | --- | --- |
+| agents | Define requests, native conversation handles, prepared invocations and provider observations. | Interpret a recorded exchange without processes, storage or Git. |
+| claude and codex | Prepare and decode each client's live exchanges. | Change a provider flag or output format without changing lease recovery. |
+| transcript | Decode native histories with their own discovery and attribution rules. | Read a session after sign-out, independently of dispatch configuration. |
+| local-state (new) | Locate a project within the shared clone and publish and verify immutable bytes. | Inspect without creating state. Two projects in one repository keep distinct identities across worktrees. |
+| execution (new) | Own dispatch claims, attempts, supervision, capacity, leases and atomic driver checkpoints. | A runner can finish after the caller and coordinator disappear. |
+| orchestration | Own review and search decisions, assignments, joins, follow-ups and the interpretation of each driver's saved state. | Restore either driver without teaching execution its decision rules. |
+| journal (new) | Keep independent observations, consult transcripts and build disposable views. | Recover the original report after execution maintenance. |
+
+Retire work after its callers move. Extract the location checks and artifact
+implementation while old callers still have tests. Leave old storage and
+its cleanup rules isolated. In particular an older executable inspecting
+unreferenced Work files cannot know about new references. Give the new
+artifacts a distinct location. Keep SQL schemas and retention decisions
+with their respective users. Start with retained bytes. Before reclaiming
+shared bytes, account for both owners and publication in progress.
+
+**A checkpoint across two domains**
+
+A review decides to ask two reviewers. Its typed state includes the selected
+subjects and assignment identities. Execution needs to commit that state and
+the requests together, but has no reason to interpret a subject. Let the
+driver supply a versioned encoding of its state and a typed batch of actions
+with the expected checkpoint revision. Execution conditionally commits the
+batch and the checkpoint together. Keep the encoding private to persistence.
+Test the review's decisions directly with typed values. Check compatibility
+before allowing a new coordinator to advance an old driver. An unknown
+driver version should still permit inspecting a completed attempt.
+
+The executable connects the runner to its adapter and the observation sink.
+A runner saves the correlated answer to execution first. It can then offer
+the journal a reference to the immutable report with the identity of the
+observation. This works even when nobody is waiting. A crash between those
+steps leaves a recoverable answer. Allow later collection from execution
+to fill the gap using the same identity. Repeated collection of that
+observation and two independent identical answers are different cases.
+Exercise both. If the journal is unavailable, an ordinary review can still
+finish. If execution cannot record a claim, dispatch cannot safely proceed.
+
+**A reply survives an unsuccessful attempt**
+
+The agents crate's WorkerSession currently collects one attempt. Its response
+accessor requires clean exit and rejects conflicting events. Keep the raw
+observations and replace this single success test with separate answers.
+
+| Question | Example outcome |
+| --- | --- |
+| What did the adapter observe? | One correlated text reply, with the original bytes available. |
+| What did execution observe? | The process exited unsuccessfully. A descendant may still hold the checkout. |
+| What can the driver do? | Show the reply and the failure together. Leave the assignment open for judgement. |
+| What can the pool reuse? | Keep this lease until supervision establishes release is safe. |
+
+Exercise the same input with a clean exit but no reply. A successful process
+does little to establish whether the review answered its question. Preserve
+the distinction in both CLI and MCP views.
+
 #### Exchanges and attempts in a reviewer follow-up (Q277–278)
 
 The existing WorkerSession collects events for one attempt. A Claude
