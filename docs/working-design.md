@@ -3158,8 +3158,7 @@ unresolved or worth pursuing. A plan describes how to undertake work,
 the roadmap explains priorities and ordering, and the journal and
 history help recover what happened.
 
-Choose the kind by the reason to keep the issue. These are the proposed
-default names for the agreed distinctions.
+Choose the kind by the reason to keep the issue. Projects can customize the kinds. The default set follows.
 
 | Kind | Purpose | Useful leads |
 | --- | --- | --- |
@@ -3193,6 +3192,42 @@ whether those outputs enter project history. Check whether there is
 independent work to pursue or whether the useful knowledge is the
 condition under which the redaction design needs reconsideration.
 Relabelling every deferred issue as a task would lose that distinction.
+
+#### Issue documents and resolution (Q515–519)
+
+Keep the file's location and identifier, the required kind in frontmatter
+and a level-one title useful in listings. Require introductory prose
+between the title and the first subsequent heading or end of the entry.
+Help a reader judge relevance there. For a short issue this can be the
+whole explanation. Organize further sections freely. Replace the mandatory
+Summary, Details and kind-specific subsections with this shape. When
+migrating, preserve the information that matters without repeating the
+introduction or rewriting useful sections solely for uniformity.
+
+Keep an optional final level-two Supplement for detailed reproductions,
+measurements and other material that readers can skip when assessing
+relevance. Keep essential qualifications in the main explanation.
+Preserve full reading and selective omission. Exercise an introduction
+alone, an empty introduction followed by details, freely named sections,
+a fenced heading example and a supplement followed by another section.
+Check custom issue kinds and unrelated file registers independently.
+Leave the presentation of summaries in exploration tools for later.
+
+Explain what would resolve the concern when that helps a future reader.
+Check whether the problem remains, including whether new circumstances
+have overtaken the original question. A proposed investigation can lose
+its purpose without having answered the question. Say which happened.
+A different repair can satisfy the same need.
+
+**Leads.** The owner reports that agents sometimes treat the former
+closure section as authority for the exact fix. A lead is an idea about
+what to investigate or how to solve a problem that still needs examination.
+Preserve promising ideas whenever they arise, including after filing.
+Make their tentative status clear. Explain what made a lead promising
+and what remains uncertain when that would help someone evaluate it.
+Before relying on it, recover the underlying need and check the idea
+against current evidence. Carry that distinction through summaries,
+planning and review.
 
 ## Remaining design work
 
