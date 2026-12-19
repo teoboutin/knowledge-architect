@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check
-
-## Summary
 
 Planning guidance prescribes a plain `#<id>` to name a plan item from outside its plan, and the
 design guidance's discussion uses the same form. No check reads that form, plain or in backticks.
@@ -11,9 +9,7 @@ So a `#<id>` is never checked: inside a plan document, where the checked item fo
 leaves the item "referenced by nothing"; outside, a wrong slug passes every gate, and a name that
 should follow a thread to the head its harvest writes goes stale silently.
 
-## Details
-
-### What
+## Context
 
 Instances seen, in four retrospectives of two projects:
 
@@ -85,7 +81,7 @@ A candidate shape the owner raised, while the lint on a backticked `#<id>` was r
 the notation a design discussion names a thread with, to one that a check reads or that no writer
 takes for a reference. The discussion this entry asks for weighs it beside the forms above.
 
-### Why it matters
+## Why it matters
 
 A wrong or stale item name in a commit message or a design head is a pointer nobody revisits,
 against `principle@purpose-of-structure-and-citations`. No tripwire watches it:
@@ -94,7 +90,7 @@ reference, and leaves out the backticked `#<id>`, whose silence
 `design@check@hash-slug-span-read-by-no-lint` decides. A finding on a plain `#<id>` changes that
 head.
 
-### What would close it
+## Possible resolution
 
 A design discussion that decides at least the inside case:
 whether a plain `#<id>` in a plan document that names one of that plan's own items is reported, with

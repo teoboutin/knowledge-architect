@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The branch, git and merge procedures are not yet a fixed part of the workflow, which would make the gates library and one merge invocation asks
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -15,9 +13,7 @@ the gates library's merge mode, per `design@gates@merge-checks-behind-one-flag`,
 `design@knowledge-architect@ask-by-reliance`. Today no installed text relies on either, so neither is an ask; the
 gates command itself is one, per decision “one-gates-command-ask”.
 
-## Details
-
-### What
+## Context
 
 - skill “knowledge-architect-development” runs the project's one gates command before each commit,
   whatever its implementation; only the setup skill names the gates library and `cargo x gates`,
@@ -36,13 +32,13 @@ gates command itself is one, per decision “one-gates-command-ask”.
   `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing` holds; the
   plan reported here is wider, since it fixes the procedures and the invocation they run.
 
-### Why it matters
+## Why it matters
 
 While the procedures are each project's own, each target project merges on an invocation of its
 own, and a procedure that one project refines reaches no other, against
 `design@knowledge-architect@shared-product-scope`.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that fixes the procedures; the head
 that makes the installed text rely on the gates library and on the merge invocation states both
@@ -50,7 +46,7 @@ asks, and the setup skill's list of the asks, decision “asks-stated-in-install
 gains them, among them the gate `clean` kept in a project's list and an ignore rule covering
 `target/`, which the merge mode needs.
 
-### Leads
+## Leads
 
 The owner reported the shape the plan aims at:
 

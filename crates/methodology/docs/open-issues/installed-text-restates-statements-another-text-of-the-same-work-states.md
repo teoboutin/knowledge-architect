@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Where do two instructions reaching one reader duplicate the same rule?
-
-## Summary
 
 Compare common guidance and project additions reaching one reader in the same activity.
 
@@ -17,9 +15,7 @@ The installed text holds such pairs, which an edit converts one by one; no pass 
 instruction delivered in each text loaded at its act, with its reason and the definitions of the
 terms it uses, is no such pair.
 
-## Details
-
-### What
+## Context
 
 Five kinds, each to list over file “content/” and file “fragments/”:
 
@@ -36,14 +32,14 @@ Five kinds, each to list over file “content/” and file “fragments/”:
   an instruction or the definition of a term it uses, where no instruction of the fragment uses it:
   information stated twice in that work, though classed as travelling with an instruction.
 
-### Why it matters
+## Why it matters
 
 A piece of information read twice in one work costs each session its second reading, and two copies
 to keep true, against `principle@one-home-for-a-claim`; a rule of one activity in the
 primer costs every session that never meets its act, per
 decision “context-cost-of-agent-text”.
 
-### What would close it
+## Possible resolution
 
 Each pair is listed with the work that loads both texts, and resolved: one home kept, the other a
 pointer, the record gate of primer “record-gate” applied first; a move between the texts of two

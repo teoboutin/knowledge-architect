@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # `list-large-paths` reads no Git LFS pointer, and its default size is not configurable in the manifest
-
-## Summary
 
 `klarch history list-large-paths` takes `--min-bytes <size>` alone. tcfd's `list-large-paths` also
 reports, in a section of its own, the Git LFS objects a branch adds, by the size their pointers
@@ -11,9 +9,7 @@ state, and the owner would keep that support. A default size configurable in the
 project's manifest, in its `[history]` table, is the other lead. The session judged both too much
 for the first slice of the milestone, and both wait here.
 
-## Details
-
-### What
+## Context
 
 - **Git LFS pointers.** tcfd reads a blob that is a Git LFS pointer by the size of the object the
   pointer names, against a threshold of its own, `--min-lfs-bytes`, and reports it in a section of
@@ -28,13 +24,13 @@ for the first slice of the milestone, and both wait here.
 - tcfd's `--min-lines`, a threshold on the lines of a text blob, is not built either; the owner
   named no use for it.
 
-### Why it matters
+## Why it matters
 
 In a project that stores large files in Git LFS, `list-large-paths` reports none of them, so a
 branch that adds a large object to the LFS server reads as adding nothing large. A project whose
 files are all larger or smaller than 512 KiB passes `--min-bytes` on every call.
 
-### What would close it
+## Possible resolution
 
 The LFS section built in `list-large-paths`, with its threshold and its tests, or recorded as a
 design not kept in `register@history@rejected` with its reason; and the manifest key built, its

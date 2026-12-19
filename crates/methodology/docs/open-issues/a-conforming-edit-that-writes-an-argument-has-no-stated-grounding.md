@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A conforming edit that writes a new argument has no grounding an agent carrying it can run
-
-## Summary
 
 Decide when a new argument during execution reuses the audited search and when it needs new grounding.
 
@@ -16,9 +14,7 @@ a record search. The slice's design audit has run a search over the same heads m
 one slice, the agents carrying two such edits held no Workflow tool, ran no new search, and argued
 the audit's search as their grounding, each flagging it as a departure.
 
-## Details
-
-### What
+## Context
 
 The texts, in file “fragments/plan-splits-and-heads.md”, which
 skill “knowledge-architect-planning / cutting-steps-and-slices” and
@@ -59,14 +55,14 @@ The shapes:
 Re-entry point: the next slice whose conforming step writes a new argument, or the owner's word, for
 a design discussion under skill “knowledge-architect-design”.
 
-### Why it matters
+## Why it matters
 
 A head's new argument is written either with no search of its own or against a text that sends the
 carrying agent to a step it cannot run, and each agent reports a departure the reviews must judge,
 against `goal@coherence-across-contributions`. It strains
 decision “record-searched-before-the-work”.
 
-### What would close it
+## Possible resolution
 
 A discussion under skill “knowledge-architect-design” that picks a shape above, recorded in
 decision “record-searched-before-the-work” where it changes it, and the conforming step

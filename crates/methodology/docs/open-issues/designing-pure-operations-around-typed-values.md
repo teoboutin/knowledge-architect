@@ -3,29 +3,25 @@ kind: question
 ---
 # How should the workflow teach the design of pure operations around typed values?
 
-## Summary
-
 Try the method below while redesigning knowledge-architect's workflow and refine it from real
 work. Which parts should the development guidance teach to agents working in other projects,
 and when should they use them?
 
-## Details
-
-### What
+## Context
 
 skill “knowledge-architect-development / discriminating-tests” already asks for pure logic and a
 thin layer for side effects. An agent starting with a feature needs a way to find that division
 before it has code whose faults it can inspect. Try starting with a meaningful operation, naming
 the values on both sides of each decision and asking what must cross the program boundary.
 
-### Why it matters
+## Why it matters
 
 A test of which knowledge a reviewer needs should be possible with a few records and a request.
 Requiring a whole project on disk for each case makes it expensive to explore combinations.
 A convenient constructor that silently admits combinations the real reader cannot produce
 makes the test hard to trust. Both costs matter when choosing a representation.
 
-### What would close it
+## Possible resolution
 
 At the next reconsideration of development guidance, use examples from the refactor to decide
 what to teach, where it applies and where a simpler design worked better. Record the decision

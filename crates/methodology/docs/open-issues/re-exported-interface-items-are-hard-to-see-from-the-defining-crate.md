@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -15,9 +13,7 @@ following `pub use` chains up the dependency graph. The more finely a project is
 the more such chains it has. For now this rests on the reviews and on design heads that list
 correctly what is in the consumer interface.
 
-## Details
-
-### What
+## Context
 
 Instances, in this repository at the commit that opens this entry:
 
@@ -67,7 +63,7 @@ check that lists the re-exported items of each crate, for instance from rustdoc'
 rule that a crate of the consumer interface wraps an internal type rather than re-exporting it;
 fewer crates, so that fewer chains exist.
 
-### Why it matters
+## Why it matters
 
 A session that edits an internal crate and misses a re-export changes the consumer interface while
 the crate's status line, per decision “crate-status-line-cites-the-interface-head”, tells
@@ -77,19 +73,19 @@ decision “re-exported-item-is-interface-at-the-consumer-s-path” and goes aga
 the item. If the wider cause is a split too fine, it bears on
 decision “component-cut-grounds”.
 
-### What would close it
+## Possible resolution
 
 The discussion of the re-entry point, ruling how a session editing a crate finds its items of the
 consumer interface, and whether the installed criteria or this repository's split into crates
 change; or the owner's ruling that the reviews and the heads suffice.
 
-### Re-entry point
+## Re-entry point
 
 A design discussion under skill “knowledge-architect-design” on the split of a project into crates,
 or on how the consumer interface is found from the crate that defines an item, opened on the
 owner's word; or a break of the consumer interface traced to a missed re-export.
 
-### Leads
+## Leads
 
 - `issue@knowledge-architect@component-heads-may-argue-a-criterion-by-a-second-reason-to-change`
   asks whether heads of this repository argue its Components on a ground the criteria refuse, the

@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The rules a head is checked against before its commit ask nothing about a weighed cost that the rival does not change
-
-## Summary
 
 Check when weighed costs genuinely change between alternatives before requiring a new argument at each repair.
 
@@ -17,9 +15,7 @@ binding rule on each head as committed before its commit. One kind of finding th
 reported is named by no rule the check runs: a weighed cost that the head's nearest rival does not
 change.
 
-## Details
-
-### What
+## Context
 
 Instances, in the commit messages of that branch, each subject beginning "[history] The record
 after the" and naming its re-review: the findings of the second to the fifth re-review were all of
@@ -44,14 +40,14 @@ Re-entry point: the next change that adds or changes a rule of
 skill “knowledge-architect-decision-recording / head-shape”, its standing argument included, a rewording that changes no rule excluded, or the retrospective of a session
 whose review rounds report such a cost again.
 
-### Why it matters
+## Why it matters
 
 Each re-review round costs a reviewer and a repairer, and a repair that adds a head owes another
 round, against `principle@lifetime-cost-of-work`. A head that weighs a cost the rival shares
 gives a later session a false reason for the decision, against
 `goal@preserve-project-knowledge`.
 
-### What would close it
+## Possible resolution
 
 A ruling, at a design discussion under skill “knowledge-architect-design”: whether the rules on what
 a head stands on gain one that a weighed cost is one the rival changes, or the final check is left

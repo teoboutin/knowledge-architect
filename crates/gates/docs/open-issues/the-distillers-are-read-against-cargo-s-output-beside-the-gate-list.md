@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The distillers of the gates' output are read against cargo's and libtest's output formats, in the module that holds the gate list
-
-## Summary
 
 `path@gates@src/gates.rs` holds the recommended list, `rust_project`, the run, and the distillers
 that cut a failing gate's output into its extract: `extract`, `is_progress`, `without_progress`,
@@ -12,9 +10,7 @@ the output formats of cargo and libtest, a reference nothing else of the module 
 a signal for a split of development guidance's module
 guidelines. No split is decided.
 
-## Details
-
-### What
+## Context
 
 The instances, found by the code-split scout dispatched for the work that built the gates' merge mode,
 `design@gates@merge-checks-behind-one-flag`:
@@ -41,13 +37,13 @@ reads a format another tool owns.
 
 Re-entry point: the design or the planning of the next work that changes the distillers.
 
-### Why it matters
+## Why it matters
 
 A review of a change to the list reads the distillers' code, and a review of a distiller reads the
 list, each outside its subject, which the module guidelines of development guidance name as the
 failure a split prevents.
 
-### What would close it
+## Possible resolution
 
 A design decision at that re-entry point: a module of the distillers' own, planned as a move before
 the work, or the argument that the signals against the split prevail, written as the module's

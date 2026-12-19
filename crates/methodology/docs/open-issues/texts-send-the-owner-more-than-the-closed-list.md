@@ -3,8 +3,6 @@ kind: defect
 ---
 # Which settled choices still reach the owner?
 
-## Summary
-
 Recheck the listed authority leaks against current owner rules.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -17,9 +15,7 @@ beside every action that cannot be undone. The project audit sends the owner mor
 entry, a head in the wrong Component, and any finding no row names, each of which the argument from
 the goals and the record can settle. The other texts listed below do the same.
 
-## Details
-
-### What
+## Context
 
 Found by the goal reviewer's draft-mode reviews of the first batch of goals on the branch of the
 goal standard's spec, deleted by "[plans] The goal-standard spec leaves: its work has landed". The owner ruled that the closed list stands, and
@@ -81,7 +77,7 @@ owner holds.
 `issue@methodology@a-head-in-the-wrong-component-goes-to-the-owner-though-the-record-settles-the-component`
 records one of these cases on its own.
 
-### Why it matters
+## Why it matters
 
 A question the argument settles, put to the owner for a ruling, spends the owner's ruling on what
 is not the owner's, against `principle@scope-of-a-decision`, under which agents
@@ -90,7 +86,7 @@ The auditor's case is also a contradiction: two installed texts give one edit tw
 one moment, the planning and plan-execution skills' the step's own work and the auditor's the owner list, against
 decision “no-two-installed-instructions-contradict”.
 
-### What would close it
+## Possible resolution
 
 Each text above sends the owner only what the closed list holds, and has the session decide and
 report what the argument settles; the installed texts written under

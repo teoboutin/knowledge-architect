@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Four leads for new decisions, named by the judges of the principle candidates, are not decided
-
-## Summary
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
@@ -17,9 +15,7 @@ future decision on its subject, per skill / knowledge-architect-decision-recordi
 so none of the four moved, and each lead needs a new decision under
 design guidance, not a reclassification. Nothing decides them yet.
 
-## Details
-
-### What
+## Context
 
 The instances, each with the judge's sentence, quoted from the judges' verdicts:
 
@@ -68,7 +64,7 @@ skill / knowledge-architect-project-audit / design-record-axis, which reads ever
 principle standard; or a design discussion on any of the
 four heads.
 
-### Why it matters
+## Why it matters
 
 A general rule kept inside one head binds only the decisions that cite that head: a later decision
 on the same subject in another Component can miss it, which `goal@coherence-across-contributions`
@@ -77,7 +73,7 @@ sentence to argue from, and no head to cite. Each lead strains the head it names
 design / agent-skills / test-economy, `design@knowledge-architect@one-program-for-the-tools` and
 `design@knowledge-architect@checker-asks-git-through-the-crate`.
 
-### What would close it
+## Possible resolution
 
 For each lead, a decision under design guidance: a principle written with its
 own argument, and the head it came from rewritten to cite it; a head written for lead 2; or the

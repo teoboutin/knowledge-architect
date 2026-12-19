@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A test of what `klarch` does runs the built binary, since its parsing and its rendering sit in the binary
-
-## Summary
 
 The tests of `path@testing@tests/binary.rs` and the other suites that call `klarch()` of
 `path@testing@tests/support/mod.rs` build the real binary through a cargo they start, then start it
@@ -13,9 +11,7 @@ reverse: the parsing a callable function, the run returning its outcome with no 
 thin wrapper over the two, and the tests calling them in process, with a few smoke tests of the
 built binary, as a gate of `cargo x gates` or in the suite.
 
-## Details
-
-### What
+## Context
 
 Instances, from the CI runs of the comparison recorded in the commit "[knowledge-architect,
 agent-skills] The workspace's crates stay at opt-level 0 in the dev profile, for the CI run their
@@ -32,21 +28,21 @@ on a closed one, so every case pays a process start and the suite pays one neste
 commands that still print as they work; it does not move the parsing out of `main`, nor the tests
 off the binary.
 
-### Why it matters
+## Why it matters
 
 It strains `design@testing@nested-cargo-builds-the-binary`, whose argument rests on a run in
 process not replacing the binary, and `design@knowledge-architect@a-typed-command-returns-its-outcome`, since a test
 then reads printed text where it could read a value. The cost recurs on every run of the suite, the
 Windows job's included.
 
-### What would close it
+## Possible resolution
 
 The design discussion of where parsing and rendering sit
 and what the tests call, with `design@testing@nested-cargo-builds-the-binary` and
 `design@knowledge-architect@a-typed-command-returns-its-outcome` among its grounding: the shape
 built and the head rewritten, or the head kept with an argument that defeats the proposal.
 
-### Re-entry point
+## Re-entry point
 
 The design discussion that closes
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, or the

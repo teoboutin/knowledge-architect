@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # `cargo x mutate run --replace` takes only a text that occurs once in the file
-
-## Summary
 
 `--replace` refuses a text that occurs more than once. A site whose text repeats in the file is
 reached only by `--patch`, a patch the session writes by hand each time, though the patch follows
 from the file and the occurrence's number with no judgement. An option naming the occurrence would
 take the site.
 
-## Details
-
-### What
+## Context
 
 - The argument's doc comment in `path@mutate@src/lib.rs`: "The text to substitute. Refused unless
   it occurs exactly once."
@@ -35,13 +31,13 @@ n past the last. It keeps `design@mutate@one-command-owns-the-interval`, each ap
 inside the command, and `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`,
 since the restore compares bytes; no head changes.
 
-### Why it matters
+## Why it matters
 
 A patch written by hand for a task with no judgement is the task
 `principle@tools-and-judgement` gives a tool, for a run
 `design@mutate@mutation-command` already took in; met once, so its weight is low.
 
-### What would close it
+## Possible resolution
 
 The option built under this project's development guidance, with a test in `path@mutate@tests/modes.rs` of a
 file holding the text twice, mutated at its second occurrence, and of an n past the last refused;

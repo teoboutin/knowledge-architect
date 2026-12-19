@@ -3,8 +3,6 @@ kind: question
 ---
 # Nothing compares a project's pins of the checker, the gates library and the mutation library, and whether a drift between them fails loudly is not established
 
-## Summary
-
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
@@ -16,9 +14,7 @@ three pins drift apart meets a failure, a compile error or a refused command, or
 a gates library or a mutation library of another version than its installed skills describe, is
 not established.
 
-## Details
-
-### What
+## Context
 
 - **What states the lockstep for the project.** skill / knowledge-architect-setup / moving-the-pin,
   step 1, says that the three versions in the maintenance crate's `Cargo.toml` "move together", with
@@ -63,7 +59,7 @@ not established.
   version, say the gates run; and the same for `mutate`, of which only 0.10.0 is in the local
   registry.
 
-### Why it matters
+## Why it matters
 
 `design@knowledge-architect@version-lockstep` argues that a project pins one version for all of it,
 and that a version with identical code costs a project no step beyond editing a number it edits
@@ -73,7 +69,7 @@ version than the installed skills describe, and no check, test or refusal report
 `design@knowledge-architect@adopter-upgrades`, whose pin-and-move-when-it-chooses the version check
 serves for the checker alone.
 
-### What would close it
+## Possible resolution
 
 The experiment: in a scratch project made by `klarch init --rust`, whose three pins it writes at the
 binary's version, edit the `gates` pin (then the `mutate` pin) to an older published version, and run

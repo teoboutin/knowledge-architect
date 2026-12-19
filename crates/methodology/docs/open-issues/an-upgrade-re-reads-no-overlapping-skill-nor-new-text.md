@@ -3,8 +3,6 @@ kind: question
 ---
 # What rechecks local procedures and reloads changed guidance on a pin upgrade?
 
-## Summary
-
 Setup rechecks additions on upgrades. Verify how changed common text interacts with local procedures and when agents reload it.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -15,9 +13,7 @@ project's rows, and each project skill and agent against the installed text the 
 a contradiction. None reads a project skill whose activity the new installed text now covers, nor
 tells the session to read the new text from disk, nor covers an agent type the install adds.
 
-## Details
-
-### What
+## Context
 
 The steps are skill “knowledge-architect-agent-configuration / after-installing”, which
 skill “knowledge-architect-setup / moving-the-pin” hands to.
@@ -64,14 +60,14 @@ ran that fifth pass, the root CLAUDE.md delivered to the session, and the one de
 saved workflow's cross-check agent, both held a "routing table" row under the Skills section that
 the root on disk at the commit audited no longer held. The copy delivered was older than disk.
 
-### Why it matters
+## Why it matters
 
 A text no step reads again after an install stays in every session's context as the old version
 left it, against `goal@coherence-across-contributions`. In the third case, an axis
 dispatched without its agent loses the standard that decision “audit-agent-per-axis”
 puts in the agent's definition, against the same goal.
 
-### What would close it
+## Possible resolution
 
 The first case closes on a retrospective of a session that moved a pin across a version whose new
 installed text covers a project skill's activity: either the session found the overlap and resolved

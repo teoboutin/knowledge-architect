@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: opportunity
 ---
 # No checked form cites a level-three subsection or a numbered point inside a section of a skill, an agent or the primer
-
-## Summary
 
 The shared workflow delivers self-contained activities. It supplies
 no checked methodology citations, including at the point level.
@@ -11,9 +9,7 @@ Revisit only on evidence of a current need. In the installed workflow
 three point citations went stale or were wrong from the start in one
 session, and only a reviewer reading by hand found them.
 
-## Details
-
-### What
+## Context
 
 - Historical section homes under `design@model@section-homes-carry-slugs`
   and `design@model@harness-kinds-cited-without-anchor` stopped at
@@ -45,13 +41,13 @@ session, and only a reviewer reading by hand found them.
 Re-entry point. Bring a concrete case where guidance cannot keep the
 necessary rules together or a project record has no adequate target.
 
-### Why it matters
+## Why it matters
 
 A citation of a numbered point is a pointer `cargo klarch show` does not list and `check` does not
 judge, so renumbering a list or moving a test silently falsifies every citation of it, against
 `principle@purpose-of-structure-and-citations`.
 
-### What would close it
+## Possible resolution
 
 Decide whether a current example warrants a checked form for an inner
 point, a convention of separate entries or keeping references in words.

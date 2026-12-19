@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The workflow shapes no branch's work for a person's review
-
-## Summary
 
 Branch readability remains distinct from passing per-commit checks and whole-branch review.
 
@@ -16,9 +14,7 @@ easier to review and to follow. No installed text asks for any shaping today, an
 schedules the design of one. One head of the record stands against the goal:
 decision “review-repair-appended-or-folded”, whose rule exists to avoid history edits.
 
-## Details
-
-### What
+## Context
 
 - **The missing work**: the design of what makes a branch's work easier to review and to follow,
   when the shaping is done, and the installed text that asks for it. The owner left all three to
@@ -47,13 +43,13 @@ decision “review-repair-appended-or-folded”, whose rule exists to avoid hist
 - Bearing on it: `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`,
   the skill such an instruction would most likely live in.
 
-### Why it matters
+## Why it matters
 
 `goal@branch-work-shaped-for-review` is unmet while no installed text asks for a shaping, and
 decision “review-repair-appended-or-folded” keeps steering repairs away from the history
 edits the goal leads toward.
 
-### What would close it
+## Possible resolution
 
 A design discussion, under skill “knowledge-architect-design”, that decides what shaping the
 workflow asks for and when, reopens decision “review-repair-appended-or-folded” against

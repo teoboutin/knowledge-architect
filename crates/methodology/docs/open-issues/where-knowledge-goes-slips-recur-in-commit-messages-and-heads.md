@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Slips against the primer's section on where knowledge goes recur, most in the reference forms of commit messages
-
-## Summary
 
 Re-evaluate home and reference mistakes using recording guidance and project rules.
 
@@ -16,9 +14,7 @@ which form. Workflow files of the intake of seventy-nine retrospective files of 
 no older than the last change of where it is delivered make it recur under
 `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction, among others of the section: the forms of a reference, a path reference and a name
 of a removed entry; a plan item cited only inside its plan document; a directive restated only when
@@ -108,7 +104,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 Each refused message costs an amend, and a missing citation or a restatement that survives drifts
 from its home, against `goal@coherence-across-contributions`. Under the lapse rule of
@@ -116,7 +112,7 @@ skill “knowledge-architect-agent-configuration / admission-standard”, a laps
 of delivery is repaired by moving where the instruction is delivered, and this recurrence is its
 evidence.
 
-### What would close it
+## Possible resolution
 
 The discussion decides a delivery of the reference forms before the commit, such as
 `cargo klarch commits` run on a drafted message, or rules that the check after the commit is enough;

@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Whom the git library serves, and why no tool wraps git itself, are argued by no head
-
-## Summary
 
 Two statements about the `git` crate bound the project while a goal of the Component held them,
 and no design head states either of them. `design@knowledge-architect@git-crate` is the head on their
@@ -11,9 +9,7 @@ subject: it argues the crate against the checker's git module made public, and h
 the checker's tools and for the pool of worktrees, the nine crates that ask git through it. Nobody has argued the two statements
 against a rival.
 
-## Details
-
-### What
+## Context
 
 **The instances.** The statements, as the Component's goal held them:
 
@@ -50,13 +46,13 @@ library's interface: `stage_generated` names the files it stages by the checker'
 **The re-entry point**: the discussion that settles `issue@git@tools-run-git-past-the-wrapper`,
 which has to say which sites move onto the library, and so whom it serves.
 
-### Why it matters
+## Why it matters
 
 `design@knowledge-architect@checker-asks-git-through-the-crate` leans on statement 2 for
 `transcript`, `worktree-pool` and `history`, on a rule a reader cannot find argued. A session that proposes a wrapper of git in
 another crate meets no argument to defeat.
 
-### What would close it
+## Possible resolution
 
 Whether the crate serves a consumer outside the project is no part of this entry:
 `design@knowledge-architect@this-repository-s-consumer-interface` makes `git` internal, what `cli`

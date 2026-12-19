@@ -1,24 +1,20 @@
 ---
-kind: deferred
+kind: opportunity
 ---
 # `init --rust` cannot add the maintenance crate to an existing Cargo workspace or package
-
-## Summary
 
 `klarch init --rust` refuses a `Cargo.toml` at or above PATH, so a Rust project that already has
 a workspace or a package writes the maintenance crate, its workspace member and its cargo aliases
 by hand, from setup guidance's blocks.
 
-## Details
-
-### What
+## Context
 
 `init` in `path@create@src/command.rs` refuses before any write when `--rust` meets a
 `Cargo.toml` at PATH or in an ancestor of it, and when any file `--rust` writes already exists.
 Adding the crate to an existing workspace means editing its `members` and its cargo
 configuration, files the project owns, which no command edits today.
 
-### Why it matters
+## Why it matters
 
 A project adopting the workflow, new or existing, is the case `goal@accessible-adoption`
 names, and the gates `--rust` writes are a generic part that
@@ -26,7 +22,7 @@ names, and the gates `--rust` writes are a generic part that
 owner gave as `init`'s example, per `design@create@init-keeps-existing-files`. The refusal is the
 shape `design@create@rust-scaffold` decides.
 
-### Trigger
+## When to revisit
 
 A project asks for `--rust` over its existing Cargo workspace or package: that request is the work
 of designing the edit of its `Cargo.toml` and of its cargo configuration.

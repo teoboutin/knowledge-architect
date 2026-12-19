@@ -3,8 +3,6 @@ kind: defect
 ---
 # Tests of the gates binary fail at random when a fake program they just wrote is busy
 
-## Summary
-
 `gate_children_never_inherit_a_caller_exported_bootstrap`, of `path@xtask@tests/gates_bin.rs`,
 failed once inside `cargo x gates`, on a branch that changes no Rust source, and
 `annotations_appear_under_actions_alone`, of the same file, failed once on another branch, its
@@ -14,9 +12,7 @@ just written is run while another thread's child still holds it open for writing
 refuses the run with ETXTBSY. The tests now write no program on Unix; that the failure is gone is not
 established.
 
-## Details
-
-### What
+## Context
 
 On 2026-11-10, on the branch that added the milestone that moved the goals to the project's root, whose diff held
 documents only, `cargo x gates` exited 1: the gates `fmt`, `check`, `commits` and `clippy` passed,
@@ -56,13 +52,13 @@ fmt        could not run: Text file busy (os error 26)
 
 It passed alone, `cargo test -p xtask --test gates_bin`, and in the next `cargo x gates`.
 
-### Why it matters
+## Why it matters
 
 `cargo x gates` is the one verdict a session trusts before a merge. A test that fails once in
 several runs makes a red verdict cost a second run, and a session may take a real failure for this
 one.
 
-### What would close it
+## Possible resolution
 
 The repair is made: on Unix a fake project of `path@xtask@tests/gates_bin.rs` links to a program cargo
 built, `path@xtask@src/bin/fake_cargo.rs`, so no thread of the test opens it for writing. What is left is

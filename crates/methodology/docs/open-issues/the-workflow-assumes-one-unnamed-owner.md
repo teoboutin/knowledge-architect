@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The workflow assumes one owner, unnamed, which a project with several contributors does not have
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -13,9 +11,7 @@ it never names. A project with several contributors has several people who rule,
 does not say who. The owner's stated goal: refer to contributors by name in a project's documents.
 Raised from finding W4 of 2026-10-07-knowledge-architect-workflow.
 
-## Details
-
-### What
+## Context
 
 The instance: two reviewers referred to the owner with a gendered pronoun ("Ask him", "his words"),
 and the session copied one into a commit message before it was caught. The installed text itself
@@ -41,18 +37,18 @@ sentence too.
 The suspected mechanism, in one sentence: the workflow models authority as one anonymous role, so
 nothing in its text or its record can say which person ruled.
 
-### Why it matters
+## Why it matters
 
 `assumption@identifiable-authority` promises that the owner decides the forks and sees each
 decision reported.
 With several contributors, a ruling recorded as the owner's cannot be traced to the person who gave
 it, and `goal@accessible-adoption` does not hold for such a project.
 
-### Re-entry
+## Re-entry
 
 A design discussion raised on the owner's word, in which the owner details the solution they have
 in mind.
 
-### What would close it
+## Possible resolution
 
 A decision on how the workflow names the people who rule, recorded and built in the installed text.

@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Drawing out the owner's intent lets argued design into a goal's wording
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -16,9 +14,7 @@ as a question of intent, and the goal grows more specific at each round. The own
 discussion on drawing out intent had been considered and parked earlier, and asked for this entry
 to hold it.
 
-## Details
-
-### What
+## Context
 
 The instance: the reword of `former goal only-what-a-developer-needs-is-written` and
 `former goal design-is-recorded-with-its-arguments`, on the branch that added the record gate. The intent
@@ -44,7 +40,7 @@ statement that is no purpose, scope or ranking is design, and that a mechanism c
 the project for the same purpose. Neither the drafter nor the reviewer applied them to the test of
 the gate in this instance, since each part of the test passed rule 2's emptied-project reading.
 
-### Why it matters
+## Why it matters
 
 `former goal the-owner-decides` gives the owner the goals: each detail drawn into a goal is a question the
 owner rules, which an argued head would settle on its argument. A goal that carries a test binds
@@ -53,7 +49,7 @@ and every reviewer finding on it is a question of intent. The rounds of this ins
 owner's attention on questions of wording that a design discussion would have closed on their
 arguments.
 
-### What would close it
+## Possible resolution
 
 A design discussion, under skill “knowledge-architect-design”, on the drawing out of intent in
 skill “knowledge-architect-goal-setting / drawing-out-intent”: a step that separates, in the owner's
@@ -62,7 +58,7 @@ the means to a design head that cites the goal; and whether the goal standard or
 needs a test that finds a mechanism inside a goal that rule 2 alone does not find. The entry closes
 when that discussion's work lands.
 
-### Re-entry point
+## Re-entry point
 
 The discussion the owner schedules on goal-setting; at the latest, the next goal-setting batch whose
 draft-mode rounds reach a third round.

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair
-
-## Summary
 
 The rule that no operation loses content bars a restore of a path that holds uncommitted content,
 even where the content is a draft the session wrote and decided to throw away, which is the purpose
@@ -13,9 +11,7 @@ A second case meets the same rule: an amend of the newest commit whose whole con
 session's own staged repair, with nothing else uncommitted, which loses nothing and is barred as a
 history edit with a dirty tree.
 
-## Details
-
-### What
+## Context
 
 `design@knowledge-architect@no-operation-loses-content` defines lost content as an operation after
 which uncommitted content is held by neither the working tree, git's index nor a commit, and the
@@ -64,7 +60,7 @@ path before drafting, which a draft abandoned midway did not plan. What the rule
 path holding an earlier edit of the session not yet committed, another agent's change in the same
 checkout, or the owner's, is what the precondition reads.
 
-### Why it matters
+## Why it matters
 
 The rule as written makes an ordinary discard a breach, so either a session spends a reverse edit on
 content it means to drop, or it breaks the rule and reports it, as in the instance; a rule broken
@@ -73,7 +69,7 @@ for a harmless purpose teaches that it can be broken. It strains
 The amend case costs a fixup commit and a rebase per such repair, and strains
 `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 
-### What would close it
+## Possible resolution
 
 A design discussion on its own branch that decides the
 exception for each case, its precondition and its wording, and rewrites

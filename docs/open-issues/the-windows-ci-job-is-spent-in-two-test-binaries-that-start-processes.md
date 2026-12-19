@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: observation
 ---
 # The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches
-
-## Summary
 
 The gates take about ten minutes on Windows in CI, against about four on Linux. Most of the test
 run's time is in `path@testing@tests/scaffold.rs`, which the dev profile does not reach, and in
@@ -11,9 +9,7 @@ run's time is in `path@testing@tests/scaffold.rs`, which the dev profile does no
 the length of the Windows job, with the wait for a macOS runner, slowed the merges a little. Nothing
 schedules work that would shorten it.
 
-## Details
-
-### What
+## Context
 
 **The job's length.** Over the 18 runs of `path@knowledge-architect@.github/workflows/ci.yml` that
 ran Linux, Windows and macOS, 2026-11-25 to 2026-12-01, the Windows job took a median of 10.2
@@ -66,14 +62,14 @@ build from nothing, and would gain nothing in CI unless a cache held it. The own
 `scaffold.rs` at a release alone. For `binary.rs`, the process starts are
 `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
 
-### Why it matters
+## Why it matters
 
 Every pull request runs the Windows job, and a release waits for it before the owner's approval.
 The owner reported, during the design discussion of `design@knowledge-architect@blocking-jobs`, that
 the length of the Windows job, while it blocked the merges, slowed them a little. `design@knowledge-architect@platforms-served` keeps Windows among the
 systems the gates run on, so the cost recurs on every run.
 
-### What would close it
+## Possible resolution
 
 A change that shortens the Windows job's test run, measured on the runners against the figures
 above with the same commands, such as fewer process starts in `binary.rs`, or `scaffold.rs` run

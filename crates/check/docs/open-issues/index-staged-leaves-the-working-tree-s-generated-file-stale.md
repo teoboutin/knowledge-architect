@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: question
 ---
 # After `index --staged` and the commit, the working tree's generated file is stale
-
-## Summary
 
 `index --staged` writes the generated files the staged tree needs into git's index and leaves the
 working-tree files as they are. After the commit, a working-tree generated file still holds the old
 rows, and the next plain `check` fails until `index` runs. Two sessions met it; each recovered with
 one run. Shapes 2 and 3 below reverse part of `design@check@index-staged-write`.
 
-## Details
-
-### What
+## Context
 
 - `design@check@index-staged-write` "sets the staged entry of each whose staged bytes differ, or
   that the index lacks, leaving the working-tree file as it is", and "plain `check` judges the
@@ -72,13 +68,13 @@ correct, and takes the generated files from the one list of
 Re-entry point: a design discussion when a change next
 changes what `index --staged` writes, or earlier on the owner's word.
 
-### Why it matters
+## Why it matters
 
 It strains `design@check@index-staged-write`: the repair the primer names for a partial commit
 leaves the working tree failing the next `check`, a stale generated file that a reviewer, not the
 session, found in one instance, against `goal@documentation-stays-consistent`.
 
-### What would close it
+## Possible resolution
 
 The discussion picks a shape, rewriting `design@check@index-staged-write` for shapes 2 or 3, built
 under this project's development guidance with a test over a mock project in which a staged deletion leaves

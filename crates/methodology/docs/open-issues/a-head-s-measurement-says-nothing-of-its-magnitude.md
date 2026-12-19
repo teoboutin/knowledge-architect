@@ -3,8 +3,6 @@ kind: question
 ---
 # Does a head carry the magnitude of the measurement it rests on?
 
-## Summary
-
 General measurement guidance and the repository's special magnitude policy still need a clear boundary.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -15,9 +13,7 @@ command that takes it again", and says nothing of the magnitude. Where the corpu
 own record, which every change grows, a magnitude in a head is stale soon after it is written.
 This repository's root `CLAUDE.md` keeps the magnitude out of a head; the installed text does not.
 
-## Details
-
-### What
+## Context
 
 The rule is file “fragments/head-ground.md”, hosted by the texts that
 `FRAGMENT_HOSTS` in file “src/lib.rs” lists, and
@@ -43,14 +39,14 @@ in the commit that took it, and the head keeps the claim, the command and the di
 reopen the decision; this repository's paragraph then cut to its own exceptions. The rival: a
 sentence at the commit step of a development skill, leaving other projects to their own rule.
 
-### Why it matters
+## Why it matters
 
 A head whose figure is stale argues from a number no reader can reproduce, against
 `principle@preserve-uncertainty`. The sentence would sit in a
 fragment that the design skill and the texts that write or judge a head host, so it costs a session
 only where one of them is loaded, per decision “one-home-for-head-rules”.
 
-### What would close it
+## Possible resolution
 
 A discussion under skill “knowledge-architect-design” that rewrites
 decision “standing-argument-in-head” with the sentence, or records why the magnitude is

@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No check holds that a project's changelog crates declare one `repository`
-
-## Summary
 
 `klarch changelog <package>` reads, in a consuming project, every package of the resolved graph
 whose `repository` equals the named package's. A crate of the publishing project whose `repository`
 is absent or spelled otherwise is never read, so a pin move misses its Migration entries, and no
 check of the publishing project reports it.
 
-## Details
-
-### What
+## Context
 
 - The selection is `design@query@changelog-selects-by-repository`: without `--package`, every
   package of the graph `cargo metadata` resolves whose `repository` equals the named package's, and
@@ -31,7 +27,7 @@ check of the publishing project reports it.
   recurring cause: a script can compute the case in the publishing project, so it is a check to
   write, not a tripwire; in a consuming project the miss is silent to the session that misses it.
 
-### Why it matters
+## Why it matters
 
 A changelog crate missed by the selection hides every entry of it from each consumer's pin move,
 against `design@query@changelog-selects-by-repository`, whose argument is that the rule reaches
@@ -39,7 +35,7 @@ every crate a project publishes from one repository. A consumer that misses a Mi
 stricter check meets a failing check without its repair; one that misses another Migration entry
 meets nothing at all.
 
-### What would close it
+## Possible resolution
 
 A check of the `[changelog]` family that reports a changelog crate whose `repository` is absent or
 differs from the others', designed under design guidance since it adds a finding;

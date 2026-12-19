@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and every head and `rejected` entry under the record gate
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -18,9 +16,7 @@ read as decision “entry-test-1-reads-function-and-contract” reads it; and ev
 `rejected` entry under the gate and the doubt test, first those that earned their place by changing
 an interface others consume.
 
-## Details
-
-### What
+## Context
 
 The changelog's Migration entry sends a consuming project to
 skill “knowledge-architect-project-audit / design-record-axis”. The attributions of the owner in the
@@ -71,13 +67,13 @@ for a further reading are listed by
 `issue@methodology@test-2-counts-restatements-not-yet-judged`, and the reasons it moved into code by
 `issue@methodology@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate`.
 
-### Why it matters
+## Why it matters
 
 A head that cites a goal with no constraint beside it leaves a reader to work out what the goal
 binds there, which two heads can read two ways, against
 `principle@purpose-of-structure-and-citations`.
 
-### What would close it
+## Possible resolution
 
 A pass of the design-record axis over this repository, its outcomes applied: each standing head that
 cites a goal stating its constraint beside the reference, each title judged by

@@ -3,8 +3,6 @@ kind: observation
 ---
 # Does a session rediscover project-owned skills inside pool worktrees?
 
-## Summary
-
 Check discovery for project-owned skills in nested worktrees, including the shared pool.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ scoped to that slot's directory, though the session's own shell never entered a 
 stays in the session's context for every later turn. Which act of the agents brings the listing is
 not established.
 
-## Details
-
-### What
+## Context
 
 Instances seen:
 
@@ -53,7 +49,7 @@ dispatch one agent that runs `ls` in it and reads one file there, release, and c
 session's listing of skills before and after; then the same with an agent that only runs a
 command with the slot's path as its argument from the main checkout.
 
-### Why it matters
+## Why it matters
 
 Each copy of the listing is a description of every project skill, carried in every later turn of
 the dispatching session: the review before the merge of 2026-12-05 gathered thirteen reports, each
@@ -61,7 +57,7 @@ from an agent of its own, so one review can add a copy per agent that holds a sl
 context of a session that carries its own work, per primer “dispatching-work”. A listing scoped to a slot also offers a session a skill read from a detached checkout, which the
 next take resets.
 
-### What would close it
+## Possible resolution
 
 The reproduction above, run once, establishing which act brings the listing; then either an
 instruction or a dispatch shape that avoids that act, recorded in

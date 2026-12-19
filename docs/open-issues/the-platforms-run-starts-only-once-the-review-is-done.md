@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The pull request opens only once the review is done, so the run on Windows and macOS starts late and finds early defects late
-
-## Summary
 
 `design@knowledge-architect@ci-trigger-shape` opens a branch's pull request once it is rebased and
 its review's repairs are pushed, on the premise that a run in the middle of the work has a verdict
@@ -11,9 +9,7 @@ of little value. `platforms.yml`, which runs Windows and macOS on pull requests 
 after the review. On one branch both of its failures came from tests written before the review
 began, which no repair touched, and the owner twice changed the order by hand.
 
-## Details
-
-### What
+## Context
 
 The texts, on main at `v0.11.0-412`:
 
@@ -65,14 +61,14 @@ Re-entry point: the next change to `design@knowledge-architect@ci-trigger-shape`
 blocks. A branch whose platforms run fails after its review on a test the review did not touch adds
 its instance here.
 
-### Why it matters
+## Why it matters
 
 Each failure only Windows shows, found after the review, costs a test-only commit and one more
 slow run after the work was judged done, and the owner's time to change the order by hand. It
 strains `design@knowledge-architect@ci-trigger-shape`, whose premise the instance defeats for
 `platforms.yml`, and serves `goal@branch-work-shaped-for-review`.
 
-### What would close it
+## Possible resolution
 
 A decision under design guidance on when a branch's pull request opens, or when
 the platforms run is read, written in `design@knowledge-architect@ci-trigger-shape`, in the heads

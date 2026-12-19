@@ -3,16 +3,12 @@ kind: observation
 ---
 # A Component in the directory the harness reads agents or skills from is accepted
 
-## Summary
-
 `new-component .claude/agents` creates a Component there, and `check` then passes, so the
 Component's `README.md` and `CLAUDE.md` sit in the directory the `claude` harness reads agent
 definitions from. Whether the harness then reads them as agents, and whether that is a defect, is
 not established.
 
-## Details
-
-### What
+## Context
 
 Seen by the adversarial review of the branch that closed the mutation survivors of three suites, on
 a project made with `init`: `new-component` refuses a DIR at or under an installed file, by its
@@ -33,14 +29,14 @@ It reproduces, with the `klarch` built from this repository on the owner's machi
 directory: `klarch init p`, then, in `p`, `klarch new-component .claude/agents`, `git add -A` and
 `klarch check`, which prints `PASSED: no findings`.
 
-### Why it matters
+## Why it matters
 
 A Component's documents read as an agent definition would put a project's README in the list of
 agents a session can dispatch. `design@create@component-manifest-edit` parses the edited manifest
 before writing it, and the overlap list refuses installed files, but nothing refuses a directory the
 harness reads whole.
 
-### What would close it
+## Possible resolution
 
 A run of the harness over a project with a Component at the agents' directory, which shows whether its
 files are listed as agents. Where they are, a refusal of such a DIR in `new-component` and `init`,

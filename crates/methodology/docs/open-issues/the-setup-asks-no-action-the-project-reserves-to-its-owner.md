@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The setup asks no question on the actions a project reserves to its owner, so a project states none until a session stops short
-
-## Summary
 
 Verify setup elicits project-specific owner reservations beyond the baseline authority rules.
 
@@ -16,9 +14,7 @@ skill “knowledge-architect-setup” asks nothing on it. Two projects stated no
 sessions stopped short of an act the owner wanted done, and each owner then had a sentence
 written into the root `CLAUDE.md`.
 
-## Details
-
-### What
+## Context
 
 The texts, on main at `v0.11.0-412`:
 
@@ -52,14 +48,14 @@ points it leaves open:
   branch unless the project authorizes it durably, so the question may be what the project
   authorizes rather than what it reserves.
 
-### Why it matters
+## Why it matters
 
 Each stop costs the owner an intervention in a session whose work was done, in two projects so far.
 decision “questions-go-to-their-authority” gives the statement to the project and no
 step of the workflow delivers the question, against `goal@usable-development-methods`, under which an
 adopting project finds what to do in the documentation it already reads.
 
-### What would close it
+## Possible resolution
 
 The setup skill asks the question at adoption and records the answer where the project's
 instructions live, with the Migration entry the decision gives an already set-up project, decided

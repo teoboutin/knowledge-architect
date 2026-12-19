@@ -1,17 +1,13 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not
-
-## Summary
 
 Each command's function in `path@check@src/commands/mod.rs`, in `query`, and `new_component` of `create` takes a manifest its extensions have configured,
 as each crate's documentation says, and nothing enforces that. Given a manifest nothing configured, it can pass where `klarch` fails, so the
 precondition is to be enforced in the end rather than stated.
 
-## Details
-
-### What
+## Context
 
 The installer below has retired. Check the surviving index command and other typed callers.
 
@@ -36,13 +32,13 @@ Not established: what that does to `Manifest` as the facades publish it.
 the extent of the type's change to `Manifest` is not established, the session's ranking. In `create`, `init` and
 `new_component` configure the manifest they parse from the text they wrote, and `new_component` still takes the caller's as configured.
 
-### Why it matters
+## Why it matters
 
 `design@knowledge-architect@a-typed-command-returns-its-outcome` offers these functions to every caller in this project, a frontend that is no command line included should one be written, and
 `principle@incomplete-verification` holds that a tree the checker passes conforms. A precondition a caller can miss, with no
 refusal, gives a pass on a tree the same checker fails.
 
-### What would close it
+## Possible resolution
 
 A typed command cannot be given a manifest nothing configured, by its type or by a refusal, with a test over `[bogus-table]`, and
 the module's doc stops stating it as a precondition.

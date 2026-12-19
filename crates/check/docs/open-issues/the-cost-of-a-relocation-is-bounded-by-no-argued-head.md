@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: question
 ---
 # No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation
-
-## Summary
 
 Two heads hold the mechanism by which a relocation of part of a project's documents edits one line of the manifest:
 `design@check@deepest-anchor-wins` and `design@model@register-home-reference`. No head argues the premise
 they serve, that a relocation must cost no manual work beyond mechanical edits. No head defines a relocation, exempts
 an adoption from it, or says when a project relocates.
 
-## Details
-
-### What
+## Context
 
 The statements nobody has argued, each with what it bound:
 
@@ -51,14 +47,14 @@ does not survive a move of what it names reaches nobody until it is repaired. It
 reference by reference, from the list of dangling references the checker gives. No fact found defeats that rival: it
 weighs a count of edits, which no goal ranks.
 
-### Why it matters
+## Why it matters
 
 A session that weighs a change against the mechanism, such as a spelling that a move breaks, has no argued bound to
 weigh it with: `issue@model@a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves` is such a case.
 It strains `design@check@deepest-anchor-wins` and `design@model@register-home-reference`, whose rivals lose
 on a cost that nothing ranks.
 
-### What would close it
+## Possible resolution
 
 A design discussion raised when a change is weighed against the cost of a
 relocation, or on the owner's word. It argues the bound, with the definition of a relocation and the exemption of an

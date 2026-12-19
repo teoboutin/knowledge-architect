@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A member recorded directly, as covered by its head's argument, lay beyond that argument
-
-## Summary
 
 Direct extension still depends on judging whether the standing argument covers a new member.
 
@@ -16,9 +14,7 @@ would. A review in a project that installs the workflow named two members record
 the argument did not cover. The tripwire that guarded the premise fired on it, on the owner's
 ruling, and this entry carries it.
 
-## Details
-
-### What
+## Context
 
 - The tripwire, deleted from register “tripwire” when it fired: "Fires when: the
   owner, or a review, names one member recorded directly, as covered by its head's argument, that
@@ -78,13 +74,13 @@ v0.11.0-187-gcde217a8, names under primer “dispatching-work” a record search
 that a head covered a new member, carried into the commit message unverified; the design-conformance
 review caught it before the merge.
 
-### Why it matters
+## Why it matters
 
 A member beyond the argument enters a head with no deliberation, against
 `goal@preserve-project-knowledge`; here a reviewer caught each one,
 at a review round each.
 
-### What would close it
+## Possible resolution
 
 A discussion under skill “knowledge-architect-design” that keeps
 decision “extension-follows-the-ground”, with the reason the review's catch suffices, or

@@ -3,17 +3,13 @@ kind: defect
 ---
 # The workflow tests compare a workflow without text that CI still runs
 
-## Summary
-
 The whole-file tests of `path@xtask@tests/workflows.rs` compare each workflow through the function
 `lines`, which cuts every line at ` #` and trims trailing whitespace with `trim_end`. Inside a
 `run: |` block YAML keeps ` #` as text, and bash reads it as a comment only at the start of a word,
 and YAML keeps a trailing no-break space that `trim_end` removes. So a change of what a step runs
 can pass every test. The function `jobs` also reads a quoted job key without decoding its escapes.
 
-## Details
-
-### What
+## Context
 
 Reproduced by the adversarial review of the branch that adds `cache.yml`, in a pool slot at that
 branch's head, each with `cargo x mutate run --build "cargo test -p xtask --test workflows --no-run"
@@ -38,14 +34,14 @@ branch's head, each with `cargo x mutate run --build "cargo test -p xtask --test
 Ruled out by the same review: ` #` in a plain or flow scalar, which YAML reads as a comment as the
 test does; a comment line or a blank line inside a `run: |` block, which bash reads as a comment.
 
-### Why it matters
+## Why it matters
 
 The tests are the guard of `design@knowledge-architect@release-platform-check`,
 `design@knowledge-architect@one-required-context` and the commands of
 `design@xtask@ci-differs-by-flags`: their doc comments claim the whole file is compared, and a change
 that disables the release's version check passes them.
 
-### What would close it
+## Possible resolution
 
 `lines` keeps every line of a block scalar whole and trims ASCII whitespace alone, and `jobs`
 decodes a quoted key or refuses an escape in it; each of the three mutations above caught, the

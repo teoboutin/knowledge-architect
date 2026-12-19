@@ -1,16 +1,12 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Watches and triggers that a merge review reported as stale or fired await a judgement
-
-## Summary
 
 The standing-state reader of one merge review reported seven older entries whose watch, trigger or
 wording no longer holds. None belongs to the branch reviewed.
 
-## Details
-
-### What
+## Context
 
 Reported on 2026-12-17. The first five were read against the tree at the filing. The last two were not.
 
@@ -35,12 +31,12 @@ Reported on 2026-12-17. The first five were read against the tree at the filing.
 - The comment of the reorder test in `path@testing@tests/history_replay.rs` is said to name
   `reorder-passes-commits` as an acceptance criterion that the milestone no longer holds.
 
-### Why it matters
+## Why it matters
 
 A watch that has fired or ended and stays is read again at each merge, and one that can no longer be
 applied guards nothing.
 
-### What would close it
+## Possible resolution
 
 Each item judged under issues guidance: the response made, the entry repaired or removed, or the report
 found wrong with its ground. The entry leaves with the last.

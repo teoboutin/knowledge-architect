@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Who checks that items are cited where they bear and missing citations are found?
-
-## Summary
 
 Confirm whether independent standards ask both citation placement and omission checks explicitly.
 
@@ -18,9 +16,7 @@ the design-conformance reviewer is owed at every merge whose message carries a g
 lines. What remains: whether an item is cited where it bears in the code, the review table's other
 questions, and the readings and the retrospective question below. No plan document schedules it.
 
-## Details
-
-### What
+## Context
 
 The statements, none of which a design head argues, each with what it bound:
 
@@ -91,7 +87,7 @@ on a review of work against the project's goals and its record at a merge or at 
 The evidence that reopens the lead on the goals sooner: a retrospective's or a review's finding of
 merged work that moved against a goal with no procedure reporting it.
 
-### Why it matters
+## Why it matters
 
 A departure from the record whose references all resolve passes each gate, so only a review
 catches it, and no installed text has a review look for it, against
@@ -102,7 +98,7 @@ item that bears on the work and is not cited where it bears does not reach the s
 there, against `principle@purpose-of-structure-and-citations`, and no check reports a
 citation that is missing.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that argues, from a target project's
 side as file “CLAUDE.md” says, whether the review before a merge asks whether an item

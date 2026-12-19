@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No command renames an entry or a Component, or moves entries between Components
-
-## Summary
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
@@ -15,9 +13,7 @@ follow from the entity table, and no command rewrites them: sessions do it by `g
 scripts of their own over the check's list of dangling references, and those scripts rewrote text
 they should have left.
 
-## Details
-
-### What
+## Context
 
 The installed text that asks each task, in the source of the skills:
 
@@ -79,14 +75,14 @@ Ruled out: a report of bare paths added to `check` alone, which finds them and r
 Not established: which Component would own the command; it reads the entity table of `model` and
 writes documents, as `create` and `check --fix` do.
 
-### Why it matters
+## Why it matters
 
 The references follow from the entity table with no judgement, per
 `principle@tools-and-judgement`, which owes the task a command once the
 owner takes its generic part in. Each session's script is written again, and two of them rewrote a
 quotation, a plan argument and a code line.
 
-### What would close it
+## Possible resolution
 
 The owner takes the tasks in or declines them. If taken in: a design discussion places the
 command, which rewrites every reference the entity table holds, moves entries with the `rejected`

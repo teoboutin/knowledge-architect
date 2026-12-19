@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A section of an intake's analysis that the session decides repeats its outcome as its default
-
-## Summary
 
 Intake still asks for Default and Outcome even for a settled decision.
 
@@ -16,9 +14,7 @@ two lines state the same act, and in the two intakes measured almost every secti
 the session. Dropping the `Default` line there contradicts statements of two heads, so the change
 needs a design discussion.
 
-## Details
-
-### What
+## Context
 
 The text, in file “content/skills/retrospective-intake/SKILL.md”: "Every section ends
 with a `Default` line and an `Outcome` line, whatever it proposes, no change included". The words
@@ -63,14 +59,14 @@ in the commit "[intake] The analyses of forty received retrospective files, thre
 owner". It was not reversed in that intake's branch, whose analyses were written in the current
 shape: a shape changed while they were written would have left them in two shapes.
 
-### Why it matters
+## Why it matters
 
 A line no act reads fails the need test of
 skill “knowledge-architect-agent-configuration / admission-standard” at every decided section, and
 the owner reads it before each merge of an intake. It strains
 decision “intake-outcome-authority” and decision “committed-intake-analysis”.
 
-### What would close it
+## Possible resolution
 
 A discussion under skill “knowledge-architect-design” that keeps the `Default` line on every
 section, with the act that reads it, or rewrites the two heads and the skill's sentence so that a

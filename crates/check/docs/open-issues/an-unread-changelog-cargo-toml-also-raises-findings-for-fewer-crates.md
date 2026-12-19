@@ -3,8 +3,6 @@ kind: defect
 ---
 # One changelog crate's unusable `Cargo.toml` also raises the findings of a project with fewer changelog crates
 
-## Summary
-
 In a project that declares two changelog crates, one whose `Cargo.toml` the changelog checks
 cannot use, unreadable, kept out by a `[walk]` row, missing or with no `[package]`, is no changelog
 crate for the run. The `changelog` check then reports, beside the correct finding on that
@@ -12,9 +10,7 @@ crate for the run. The `changelog` check then reports, beside the correct findin
 "since the project has fewer than two changelog crates"; and `index` writes no refusal and leaves the
 assembled file as it was.
 
-## Details
-
-### What
+## Context
 
 Reproduced by the adversarial reviewer of the branch on the writers' refusal repairs, over the
 two-crate project `current` in `path@testing@tests/changelog_checks.rs` builds, with
@@ -33,13 +29,13 @@ A writer who follows the two extra findings and then repairs `lib/Cargo.toml` me
 preamble finding. Not reproduced on the main branch before that branch; that branch changes neither
 the preamble check nor the stale-assembled check.
 
-### Why it matters
+## Why it matters
 
 Two of the three findings name a repair that is wrong for the project as declared, against
 `design@check@finding-names-the-repair` and `goal@documentation-stays-consistent`; the writer is sent to
 undo the assembled file the project declares.
 
-### What would close it
+## Possible resolution
 
 The checks that count the changelog crates count those `[changelog] components` declares where a
 `Cargo.toml` is unusable, or report nothing on the preamble and the assembled file while such a

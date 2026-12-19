@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A mutation that creates a file cannot be applied
-
-## Summary
 
 `cargo x mutate run` mutates a file that exists. A mutation whose wrong implementation is a file
 added, such as a second workflow under `path@knowledge-architect@.github/workflows/` that names a job `check`, is refused
 before the baseline, so a test that reads every file of a directory cannot be shown to catch a new
 file there.
 
-## Details
-
-### What
+## Context
 
 Reproduced on 2026-12-02, in this repository, with a patch that creates
 `path@elsewhere@.github/workflows/extra.yml`:
@@ -32,7 +28,7 @@ The case met: the adversarial reviewer of the branch on CI for ready pull reques
 workflow to show that `no_workflow_but_ci_names_a_job_check` of `path@xtask@tests/workflows.rs`
 judges a file added later, and showed the defect it found on an existing file instead.
 
-### A mutation that adds lines after the last line is reported with no line number
+## A mutation that adds lines after the last line is reported with no line number
 
 An observed minor defect that a created file would meet on every run, since its pre-image is empty.
 `run`, in `path@mutate@src/run.rs`, prints `mutation applied to <file>, first changed line <n>`, and
@@ -58,13 +54,13 @@ established: whether a mutant that only removes the last lines prints no number 
 zip predicts. A fix takes the line after the shorter side's last line when the zip finds no
 difference and the two differ.
 
-### Why it matters
+## Why it matters
 
 A claim over every file of a directory, a file added later included, has no mutation check by the
 tool, and a session falls back to creating and deleting the file by hand, which
 `design@mutate@one-command-owns-the-interval` argues against.
 
-### What would close it
+## Possible resolution
 
 A run that takes an absent `--file` as an empty pre-image, creates it from `--with` or from a patch
 whose old side is `/dev/null`, and whose restore deletes it, refusing a target that exists then; or

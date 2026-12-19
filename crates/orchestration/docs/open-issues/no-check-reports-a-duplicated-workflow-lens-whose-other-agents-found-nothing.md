@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No check reports a lens of the agentic-workflow axis whose second agent found nothing the first did not
-
-## Summary
 
 Recheck which lenses now repeat and whether retained worker identities expose the unique yield of each duplicate.
 
@@ -15,9 +13,7 @@ that a second agent of one lens finds what the others missed. Which agent report
 finding is in a pass's files, and no step reads it. A check after the dedup step of the axis's saved
 workflow would report a lens whose agents beyond one added nothing.
 
-## Details
-
-### What
+## Context
 
 The premise is watched by tripwire “duplicate-auditors-add-nothing”, which fires when, in one pass, for every lens dispatched more
 than once, one of its agents alone reported every confirmed finding of that lens; two L2 agents
@@ -39,13 +35,13 @@ The last evidence on the premise, recorded in the head: on the fifth pass of the
 repository, each lens with more than one agent produced findings no other agent of that lens
 reported. One pass of the axis, the sixth, has run since.
 
-### Why it matters
+## Why it matters
 
 Each duplicated lens costs a second agent's reading of the whole corpus. Until the check exists, a
 pass where the second agents add nothing is seen only by the session's own count, which
 decision “workflow-axis-lenses” rests on.
 
-### What would close it
+## Possible resolution
 
 The confirmed-findings file given a shape that names each finding's drafts, and the line of the
 report's header that the script above writes from it; the commit that writes it deletes

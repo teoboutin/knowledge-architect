@@ -1,17 +1,13 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A project cannot reuse our bundling passes to ship its own skills through its binary
-
-## Summary
 
 The owner reported interest in reusing the assembly of versioned agent instructions in other
 projects. A project can supply additions to klarch under `design@methodology@project-additions`.
 Shipping skills with another project's own binary remains a separate use case.
 
-## Details
-
-### What
+## Context
 
 Start with a consumer that ships a command-line tool. Its users need the instructions for
 the version they pin. The owner reported that ordinary harness plugin marketplaces did
@@ -23,13 +19,13 @@ caller supplies its prefix, layout and substitutions. Consider whether assembly 
 alone without the checker's Git, ownership and repair policies. If the tool also installs
 files, address local edits and obsolete outputs under `design@create@setup-ownership`.
 
-### Why it matters
+## Why it matters
 
 Each tool implementing its own assembly has to maintain the link between instructions
 and tool versions. Under `design@knowledge-architect@shared-product-scope` shipping the
 generic part depends on the owner taking it in. Interest in reuse leaves the scope open.
 
-### What would close it
+## Possible resolution
 
 Settle the distribution use case with the owner. If taken in, record the supported
 interface under `design@knowledge-architect@this-repository-s-consumer-interface`,
@@ -37,7 +33,7 @@ argue the purpose of any new Component in the root design and implement the agre
 utility. Demonstrate another project's build using its own content and configuration.
 Otherwise record the owner's decision against pursuing the utility.
 
-### Leads from the Component split
+## Leads from the Component split
 
 The owner left the implementation open. To recover the original example, read the
 parent of “Retire live installation and prefix-based deletion”. In that tree the

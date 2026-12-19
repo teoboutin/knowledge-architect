@@ -3,16 +3,12 @@ kind: defect
 ---
 # A mutation run whose test filter matches no test reads as `SURVIVED`
 
-## Summary
-
 `cargo x mutate` runs a command and reads its exit code alone. A test filter that names no test, by
 a wrong module path, runs nothing and exits 0, so the baseline passes and the mutated run reads as
 `SURVIVED`: a false record that a test does not discriminate. The development guidance warns of it;
 two sessions read the warning and met it.
 
-## Details
-
-### What
+## Context
 
 - The development guidance, in its source the legacy content/skills/development/SKILL.md source:
   "**The command names the test under check by its module path, with `-- --exact` after it.** A
@@ -54,14 +50,14 @@ The shapes:
 The second closes both false verdicts with one change, so the choice is weighed on the branch of
 `issue@mutate@the-mutation-run-s-false-verdicts-on-one-branch`.
 
-### Why it matters
+## Why it matters
 
 A false `SURVIVED` records a test as not discriminating when it never ran, a false record of a
 test's evidence, against development guidance and
 `principle@incomplete-verification`; a session that believes it adds a test or a claim for a
 gap that does not exist.
 
-### What would close it
+## Possible resolution
 
 A change to `mutate` under which a run whose command ran no test no longer reads as a bare
 `SURVIVED`, by one of the first two shapes, with a test in `path@mutate@tests/modes.rs` whose

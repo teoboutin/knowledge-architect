@@ -1,17 +1,13 @@
 ---
-kind: design
+kind: opportunity
 ---
 # Which instructions can be shorter or delivered later without losing a rule?
-
-## Summary
 
 The owner reports repetition, unnecessary detail and verbose wording across the installed
 suite. Review the cost of the text a session actually receives, including descriptions and
 repeated loads. A sentence can cost too much even when it has only one home.
 
-## Details
-
-### What
+## Context
 
 The suspected mechanism is that editing one skill at a time hides what its readers have
 already loaded. The owner suggested pruning repeated uses of “fresh” and condensing the
@@ -24,20 +20,20 @@ tracks duplicate statements. `issue@methodology@the-primer-holds-text-whose-act-
 tracks two particular moves. This question includes single occurrences, unnecessary detail,
 how often a text loads and the cost of another read.
 
-### Why it matters
+## Why it matters
 
 decision “context-cost-of-agent-text” applies to every copy a reader receives.
 Losing an exception to save words can change the work. In particular, a new agent can
 inherit the author's reasoning, and a returning reviewer can remember an earlier verdict.
 
-### What would close it
+## Possible resolution
 
 Compare actual text and required reads for representative activities before and after each
 proposed cut. Account for each trigger, exception, reason and verification obligation.
 Record what must remain and implement the changes that preserve clarity and coverage.
 Keep role-specific startup delivery with `issue@methodology@startup-instructions-by-role`.
 
-### Re-entry point
+## Re-entry point
 
 The next design pass dedicated to the size or delivery cost of installed instructions.
 

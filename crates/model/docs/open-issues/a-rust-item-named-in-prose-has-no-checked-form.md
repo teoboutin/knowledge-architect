@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: opportunity
 ---
 # A Rust item named in prose has no checked form
-
-## Summary
 
 The design homes, the project guide and the code comments name Rust modules, types and
 functions in plain backticks. To the checker that is plain text, so a move or a rename of the item
 leaves the name stale with a passing check, where a `path` reference to the item's file would
 dangle. No reference kind names a Rust item.
 
-## Details
-
-### What
+## Context
 
 Session guidance lists the reference kinds; none names a Rust item.
 `design@model@names-collected-where-declared` collects a Rust name where it is declared, for a rule
@@ -46,14 +42,14 @@ the target, is a shape for this discussion: under `design@model@one-entity-table
 through the one table, and a shape one project declares is that project's own check, per
 `design@check@extensions-compiled-into-the-binary`.
 
-### Why it matters
+## Why it matters
 
 Renaming or removing an item does not give the list of what to repair, against
 `goal@discover-and-use-project-knowledge`. Recording guidance asks a pointer no
 checked form expresses to be written beside a reference to an issue entry that records the missing
 form; this entry is that issue, and a site naming a Rust item in prose cites it.
 
-### What would close it
+## Possible resolution
 
 The re-entry point: a design discussion that gives a reference kind
 naming an item by its anchor and its path, resolved against the Rust parse `model` holds, or rules

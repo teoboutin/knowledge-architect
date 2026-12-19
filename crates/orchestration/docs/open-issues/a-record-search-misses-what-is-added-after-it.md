@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A record search misses what bears on a part of the work added after it ran
-
-## Summary
 
 Real misses after grounding require a decision about extending searches when new work arrives.
 
@@ -17,9 +15,7 @@ graded `unrelated`. Its response reopens that decision, asking what produced the
 `rejected@methodology@conformance-reader-at-the-checkpoint` is the design its record names as the
 candidate if this fired.
 
-## Details
-
-### What
+## Context
 
 The instances:
 
@@ -46,13 +42,13 @@ fix added to the work after it ran is judged by no search unless the session run
 decision “record-searched-before-the-work” asks and nothing checks. Not established for
 the first instance, whose work the search was given.
 
-### Why it matters
+## Why it matters
 
 An entry a search grades `unrelated` is read by the session only by its line, so a miss reaches the
 work unweighed, and is found only by a review after the work exists, where it costs rework instead
 of a ruling, against `goal@coherence-across-contributions`.
 
-### What would close it
+## Possible resolution
 
 The design discussion that reopens decision “one-record-searcher” on the causes the
 tripwire's response named: the size of an agent's load, a split of a search unit, the reading, the
@@ -60,7 +56,7 @@ quotation a verdict rests on, or a thread or a fix on a subject the search's wor
 the decision kept, changed or reversed there, with
 `rejected@methodology@conformance-reader-at-the-checkpoint` weighed again.
 
-### Re-entry
+## Re-entry
 
 The next design discussion whose own work includes reopening
 decision “one-record-searcher”, which the owner schedules.

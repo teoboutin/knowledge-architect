@@ -3,8 +3,6 @@ kind: defect
 ---
 # A record searcher takes a shell read the harness cut to a preview for its whole work list, and its report still passes the check
 
-## Summary
-
 Verify partial input reads beyond intact transport and verified output.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ large: it saved the output to a file and showed a 2 KB preview. Neither agent op
 graded every entry of its list having seen about a third of it, and `cargo klarch worklist --verify`
 passed both reports. Every other searcher that met the same cut read the lines again another way.
 
-## Details
-
-### What
+## Context
 
 Measured from the transcripts of the audit's saved workflow run, on 2026-12-05, the two searchers'
 transcripts under the session's `subagents/workflows/` directory:
@@ -39,14 +35,14 @@ transcripts under the session's `subagents/workflows/` directory:
   transcript shows returned by a read with the file's length. The scripts that took the figures
   above are cover.py and reads.py in the scratch directory of that session, not committed.
 
-### Why it matters
+## Why it matters
 
 A verdict on an entry its searcher never read is reported as a read verdict, against
 decision “seed-review” and the record search's purpose under
 `goal@usable-development-methods`: an entry the work conflicts with can be graded `unrelated`
 unseen, and the design audit then misses the gap. Nothing in the run reports it.
 
-### What would close it
+## Possible resolution
 
 Every searcher's verdicts rest on a read of its whole list, by a fix chosen at its design discussion,
 and a run of the measurement above showing each list read whole. Leads, not decided:

@@ -1,17 +1,13 @@
 ---
-kind: deferred
+kind: observation
 ---
 # The slips that reviews, checks and sessions catch before the merge are tallied by instruction until one recurs
-
-## Summary
 
 A corrected slip gets one line naming the instruction and who caught it.
 Keep those lines out of numbered findings. Group the rows by instruction
 and delivery under `design@methodology@caught-slips-named-by-instruction`.
 
-## Details
-
-### What
+## Context
 
 Follow `path@agent-config@intake.md` and
 `design@knowledge-architect@received-caught-slips-tallied`. Count distinct
@@ -155,7 +151,7 @@ The rows, one bullet per instruction, its rows as bullets under it:
 - `former principle ask-by-reliance`:
   - 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd, v0.11.0-385-gb10326fb
 
-### Why it matters
+## Why it matters
 
 Until an instruction recurs, its rows here are the only record of its caught slips, which the
 retrospective no longer reports as findings. The recurrence of a lapse at one point of delivery is
@@ -164,7 +160,7 @@ the evidence the lapse rule reads to move an instruction's delivery, and the evi
 shows wrong in the workflow changes it. `design@methodology@caught-slips-named-by-instruction`
 watches the delivery of those instructions through these rows.
 
-### Trigger
+## When to revisit
 
 The decision on a proposal to remove or reword the standing question on caught slips, or to change
 when an instruction counts as recurring. The discussion that decides it reads the rows, and this

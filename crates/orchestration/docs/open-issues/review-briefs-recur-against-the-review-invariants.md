@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Which review brief defects remain possible with generated assignments?
-
-## Summary
 
 Compare past violations with generated assignment contracts and remaining free-form task text.
 
@@ -16,9 +14,7 @@ retrospective files of 2026-11-26 to 2026-12-07 name a slip against it, caught b
 are no older than the last change of where it is delivered, so the instruction recurs under
 `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction, among others of the section: "A brief must not assert what the tree contains." The
 section is delivered by the review skill, loaded before a review.
@@ -55,7 +51,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 A brief that misstates the tree or the reviewer's bounds costs every reviewer that receives it a
 round, and can mislead a review into a wrong verdict, against `goal@coherence-across-contributions`.
@@ -64,7 +60,7 @@ that recurs at one point of delivery is repaired by moving where the instruction
 this recurrence is its evidence, which `goal@the-workflow-improves-through-real-use` asks to reach
 this repository.
 
-### What would close it
+## Possible resolution
 
 The discussion decides whether the details a brief copies, such as a slot's path or the agent's
 allowed commands, are given by a command or a template rather than by hand, or rules that none is

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: observation
 ---
 # The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs
-
-## Summary
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
@@ -19,9 +17,7 @@ the published crates state the five conditions, each as a copy of the goal's lis
 states them in one sentence with its pointer to the goal. A text still offers
 what the asks rule out.
 
-## Details
-
-### What
+## Context
 
 - The setup skill states the asks in skill / knowledge-architect-setup / asks-of-a-project, with
   the limit of the guarantee where an ask is not followed, and states neither the five conditions
@@ -38,7 +34,7 @@ what the asks rule out.
   `design@create@init-runs-git-init`, writes a project that is no git repository, a state that does
   not follow the git ask and whose working the goal does not guarantee.
 
-### Why it matters
+## Why it matters
 
 `design@knowledge-architect@development-scope` guarantees knowledge-architect's working only
 as far as a project follows what knowledge-architect asks, and `goal@usable-development-methods` has an
@@ -46,7 +42,7 @@ adopter find what to do in the documentation. While the five conditions, and the
 guarantee outside them, reach an adopter in eight READMEs alone, an adopter reading the setup skill or another crate's
 README cannot tell whether its project is served.
 
-### What would close it
+## Possible resolution
 
 The setup skill and every published crate's README state the five conditions and that nothing is
 guaranteed outside them, and every published crate's README the asks; and each text listed above is brought to the asks, a head among them through

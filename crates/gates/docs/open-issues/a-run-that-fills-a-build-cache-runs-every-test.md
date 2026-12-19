@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: observation
 ---
 # A run that only fills a build cache runs the whole gates, tests included
-
-## Summary
 
 A project that refills its CI build cache on a schedule, as this repository's `cache.yml` does,
 runs `cargo x gates` whole, the test run included, though only the builds fill the cache. In this
@@ -11,9 +9,7 @@ repository the runner time is free, the repository being public; a project whose
 every minute of that test run. The owner proposed a flag of the gates library that tells each gate
 it runs only to fill a cache, each gate deciding what it skips.
 
-## Details
-
-### What
+## Context
 
 `path@knowledge-architect@.github/workflows/cache.yml` calls `gates.yml`, whose one step runs
 `cargo --locked x gates --locked --fail-fast --full --ci`, per
@@ -33,7 +29,7 @@ unless its gate builds it under the flag; a cache missing it is still correct, a
 builds the rest. Whether this repository's test run reaches any dependency artifact the test build
 does not is not established.
 
-### Why it matters
+## Why it matters
 
 The gates library is published, `design@gates@the-library-owns-the-flags`, and its consumers run
 their own CI. A consumer whose CI is private pays the runner time of the test run each time it
@@ -41,7 +37,7 @@ refills its cache, which a build-only run would save; this repository pays nothi
 whole gates. `design@knowledge-architect@shared-product-scope` reserves the take-in of a generic tool
 to the owner.
 
-### What would close it
+## Possible resolution
 
 The flag built in the gates library, each gate's behaviour under it tested, and a cache filled by a
 run under it measured against one filled by a whole run: a pull request's run after either compiles

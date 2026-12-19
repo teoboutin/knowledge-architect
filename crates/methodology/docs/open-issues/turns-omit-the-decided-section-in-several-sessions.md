@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Turns omit the "Decided" section, or misstate what the owner was told, in several sessions
-
-## Summary
 
 Session still requires Decided.
 
@@ -16,9 +14,7 @@ retrospective files of 2026-11-26 to 2026-12-07 name a slip against it, caught b
 five are no older than the last change of where it is delivered, so the instruction recurs under
 `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction: "A turn in which the session decided something the owner could have decided ends
 with a section titled "Decided"", and a subagent's decisions are carried into the dispatching
@@ -61,7 +57,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 A decision the owner is not told of is a decision the owner cannot overrule before the merge,
 against `goal@visibility-of-delegated-decisions`. Under the lapse rule of
@@ -69,7 +65,7 @@ skill “knowledge-architect-agent-configuration / admission-standard”, a laps
 of delivery is repaired by moving where the instruction is delivered, and this recurrence is its
 evidence.
 
-### What would close it
+## Possible resolution
 
 The discussion decides a delivery at the end of a turn, or rules that the transcript review is the
 delivery and none is worth its cost; the decision is recorded and this entry closes.

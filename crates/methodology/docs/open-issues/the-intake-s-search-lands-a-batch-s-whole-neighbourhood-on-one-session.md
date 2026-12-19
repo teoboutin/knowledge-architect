@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A retrospective intake handles many unrelated findings at once, so its grounding may still load one session beyond one reading
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -14,9 +12,7 @@ of findings, which the former query decision `occasion-shaped-output` states, is
 need a different procedure with more steps to partition its work. The discussion
 waits for the first intake run under a text that lets agents establish any item.
 
-## Details
-
-### What
+## Context
 
 The instances, measured before the verdict shape, as the analyses of the commit "[intake] The
 analyses of forty received retrospective files, three outcomes for the owner" record them: the
@@ -85,13 +81,13 @@ intake of twenty files, the first run under the text that lets agents establish 
 discussion opens in a session of its own once that intake's branch merges, over a discussion inside
 that intake: the owner's ranking of the moment, which no goal ranks.
 
-### Why it matters
+## Why it matters
 
 An intake whose session cannot carry its grounding judges outcomes on less than the record, against
 `goal@coherence-across-contributions`, and spends the main session's context on reading the search exists
 to carry in its agents.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design”, at the re-entry point, that keeps the
 intake's procedure, its items carried by the session or dispatched where it judges a piece runs better apart, with the measured load of that intake, or that

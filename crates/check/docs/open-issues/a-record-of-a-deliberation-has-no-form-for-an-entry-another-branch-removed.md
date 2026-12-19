@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A record of a deliberation has no admitted form for an entry another branch renamed or closed before the merge
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -16,9 +14,7 @@ its first parent's holds the entry, and no form the primer admits fits. Sessions
 words, which the closed set of plain-text exceptions refuses, or a successor's reference, which
 misstates what the older commit planned. The finding names neither the case nor a form.
 
-## Details
-
-### What
+## Context
 
 The texts, on main at `v0.11.0-412`:
 
@@ -77,14 +73,14 @@ Re-entry point: the next change to decision “plain-text-exceptions” or to th
 `commits` on an unresolved reference, or the next retrospective that meets the case again. A further
 instance is added here, and reopens nothing by itself.
 
-### Why it matters
+## Why it matters
 
 Each rebase onto a moved main costs a history edit per failing message and, without an admitted
 form, ends in words nothing checks, against `design@knowledge-architect@plain-text-is-no-repair`, or in a reference
 that misstates the older commit, against `design@model@what-the-model-represents`, under
 which a reference says what it names with one reading. Five occurrences in three branches.
 
-### What would close it
+## Possible resolution
 
 A decision under skill “knowledge-architect-design” on the form a record of a deliberation gives an
 entry another branch removed or renamed under it, and on what the finding of `commits` names for

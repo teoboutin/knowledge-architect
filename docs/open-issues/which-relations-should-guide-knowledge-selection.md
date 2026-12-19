@@ -3,14 +3,10 @@ kind: question
 ---
 # Which relationships should guide knowledge selection and review?
 
-## Summary
-
 A citation alone rarely explains what one record assumes about another. Can explicit
 relationships improve the knowledge delivered for a change without hiding relevant work?
 
-## Details
-
-### What
+## Context
 
 Consider a dedicated grounding register. Compare a premise supported by an
 external survey with one that depends on a design remaining implemented.
@@ -25,7 +21,7 @@ such as which decision constrains an operation, which evidence supports a claim 
 change invalidates a prior judgement. Give each proposed relation a concrete consumer,
 direction, authoring cost, failure case and check. Leave ordinary citations available.
 
-### Why it matters
+## Why it matters
 
 The agent judges what knowledge is worth recording. Better distinctions there could reduce
 repeated investigation later. Mechanically selecting trustworthy material still leaves two
@@ -33,7 +29,7 @@ questions for review. Was the material applied correctly? What did the selection
 Try both questions within one axis before paying for separate agents. Consider changing
 the axes themselves once the available evidence changes.
 
-### What would close it
+## Possible resolution
 
 Compare actual work with and without each relation. Inspect misses as well as result size
 and the burden of maintaining the relation. Decide when a scoped judgement can be reused
@@ -41,7 +37,7 @@ and what invalidates it. Explore whether generated registers and manifest rules 
 verbatim quotations at particular destinations could cover cases like Thaum before
 expanding the public Rust extension surface.
 
-### Starting example
+## Starting example
 
 On the earlier plan at 0b9eb782, an independent Claude investigation suggested fourteen
 records. Direct citations across the slices reached one, a further reliance step reached

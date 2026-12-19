@@ -3,16 +3,12 @@ kind: defect
 ---
 # A pointer or a manifest row holding a backslash or a drive prefix is read by the system's rules, so it passes on Windows and fails on Linux
 
-## Summary
-
 A `path` reference, a relative link and a manifest row that hold `\` are read as paths with a separator on
 Windows and as one name on Linux, so one tree gets two verdicts. A reference holding a drive prefix is read
 as an absolute path on Windows. And a tracked document replaced by a directory reads there as a refused
 access, so its finding names the wrong repair. Read and simulated, not run on Windows.
 
-## Details
-
-### What
+## Context
 
 - `refused` of `path@model@src/resolver.rs` judges a pointer's shape by splitting at `/` alone, so
   `path@<one>@src\x.rs` is refused nowhere. The adversarial review of the branch that ported the gates ran the
@@ -32,14 +28,14 @@ The refusal of a `\` was ruled out of the port, on an argument: a document that 
 that resolves; a `skip-files` row is how a project on Linux keeps a file whose name holds `\`, and a refusal
 of `\` in a row removes it; and it makes the check of past commits stricter.
 
-### Why it matters
+## Why it matters
 
 Two systems disagree about one tree, so a check that passes where a document is written fails in CI, against
 `goal@documentation-stays-consistent` read as one rule for every machine. It strains
 `design@model@unportable-names-refused`, which refuses a name that one system cannot hold and says nothing
 of a pointer to one.
 
-### What would close it
+## Possible resolution
 
 A design discussion that decides whether a pointer holding `\` or a drive
 prefix is refused, what becomes of `skip-files` rows, and where the branch that tightens it is placed; then

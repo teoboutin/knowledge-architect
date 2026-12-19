@@ -3,8 +3,6 @@ kind: question
 ---
 # Whether a premortem cause still reopens a decided thread, which is why the premortem runs before convergence
 
-## Summary
-
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
@@ -14,9 +12,7 @@ that reopens a decided thread. The owner reported thinking that a premortem caus
 reopens a thread at all, and that it did when the design skill was less thorough. Not established:
 no measurement over recent design discussions was taken.
 
-## Details
-
-### What
+## Context
 
 The ground, in the `%%` comment of the design skill's section
 skill “knowledge-architect-design / bounded-work”: "a premortem can surface a material finding that
@@ -33,14 +29,14 @@ deliberation, in the deleted plan documents that `git log --diff-filter=D --name
 lists, and of each bounded path's commit message, over a period the reader names, each read for a
 thread its premortem reopened.
 
-### Why it matters
+## Why it matters
 
 Where no cause reopens a thread, the premortem's place before convergence costs each design
 discussion a step that changes no decision, and its causes could be named where their outcomes are
 ruled, at the end of the work, which decision “tripwire-admission-test” already places
 there. Where causes still reopen threads, the place stands, and this entry closes with the count.
 
-### What would close it
+## Possible resolution
 
 The reading above, its count and its period recorded here or in the design discussion it opens:
 none reopened, which sends the premortem's place to skill “knowledge-architect-design”; or some did,

@@ -3,17 +3,13 @@ kind: defect
 ---
 # Public functions of the git library decode a path, so a path that is not plain UTF-8 or ASCII, or that holds a backslash on Windows, loses its answer
 
-## Summary
-
 On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `object_name` in
 `path@git@src/snapshot.rs`, `ignore_query` in `path@git@src/listing.rs` and `last_changed` in
 `path@git@src/history.rs` decode one, and the path they answer
 for no longer matches the path the listing gave. On the other systems the listings decode one too,
 and a listed name that is not UTF-8, or that holds `\` on Windows, is lost.
 
-## Details
-
-### What
+## Context
 
 `main_worktree_path` decodes too, with `String::from_utf8_lossy` over `--show-toplevel` and `--git-common-dir`, so a caller can get no main-tree root, or a wrong one, for a repository under such a path.
 
@@ -45,7 +41,7 @@ reports it where a document stands at `notes/b.md`, as the test
 but for a name a `skip-files` row keeps; there, a row for `notes/b.md` keeps `notes\b.md` too, since a path
 is compared by its segments. Read in the code, not run.
 
-### Why it matters
+## Why it matters
 
 A path the listing gives is answered for under another name, with no error:
 the code departs from `design@git@a-path-is-bytes` in the listings outside Unix, and every question the checker's tools
@@ -53,7 +49,7 @@ ask git goes through these functions, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. Outside Unix, the bytes of a
 document under such a name reach no check, against `principle@incomplete-verification`.
 
-### What would close it
+## Possible resolution
 
 Each of the three builds or reads the path as bytes: `object_name` and `ignore_query` from the
 path's bytes, and `last_changed` with `-z`; a unit test per function over a name holding a

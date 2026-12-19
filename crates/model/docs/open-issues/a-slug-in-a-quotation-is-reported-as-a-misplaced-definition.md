@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: question
 ---
 # A slug in the definition form inside a quotation is reported as a misplaced definition
-
-## Summary
 
 When the owner names an entry by its slug in the definition form, a hash pair and the slug in
 backticks, and a session copies the owner's words verbatim into a document, the checker reports the
 span as "written in the middle of a line" and defining nothing. The only repairs the finding names,
 move it or delete it, alter the owner's words.
 
-## Details
-
-### What
+## Context
 
 Reproduced at the intake of 2026-11-07, with the checker built from this repository, over a mock
 project made by `klarch init --name demo` in a fresh git repository, with these lines appended to
@@ -57,7 +53,7 @@ Ruled out: a new mark for a verbatim block, the rival a retrospective file propo
 already has a quotation, defined once in `design@check@quotation-read-by-no-id-lint` and computed by
 the scan; a second definition would be a second home.
 
-### Why it matters
+## Why it matters
 
 The finding has no repair the writer may make, which strains the argument of
 `design@check@quotation-read-by-no-id-lint` and the rule of
@@ -66,7 +62,7 @@ words or to write a pointer bare, against `goal@documentation-stays-consistent`.
 A session meeting the case now cites this entry beside the quotation, as recording guidance
 asks of a pointer no checked form expresses.
 
-### What would close it
+## Possible resolution
 
 The re-entry point: a design discussion, since exempting a
 quotation adds an exception to `design@model@a-slug-elsewhere-defines-nothing`. It either extends the

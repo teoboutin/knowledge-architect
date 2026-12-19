@@ -3,17 +3,13 @@ kind: defect
 ---
 # `rev_parse` answers `None` for every failure of git, though its contract says only a missing revision does
 
-## Summary
-
 `rev_parse` in `path@git@src/repository.rs` returns `None` when git fails for any reason, while its
 contract intends `None` for a missing revision alone; its doc comment says so, "Every other git
 failure answers `None` too, which its contract does not intend", and cites this issue. The `commits`
 command reads that `None` as "this commit has no first parent", and the index's snapshot as "no
 commit yet".
 
-## Details
-
-### What
+## Context
 
 `rev_parse(root, expression)` runs `git rev-parse --verify --quiet <expression>`, accepts exit 1 as
 the answer "names nothing", and turns every other failure into `None` with `.output().ok()?`:
@@ -45,7 +41,7 @@ an extension calls, returns `Option<String>` from `rev_parse`, so routing the er
 `io::Result<Option<String>>` or another shape, a breaking change of the library API that owes a
 CHANGELOG.md entry. Which shape `object_id` takes is not decided.
 
-### Why it matters
+## Why it matters
 
 `design@git@failed-git-is-an-error` holds that every invocation a verdict depends on fails as an
 error carrying git's reason, never as an empty answer, against
@@ -53,7 +49,7 @@ error carrying git's reason, never as an empty answer, against
 `commits` judges a message against, and a HEAD lost to one makes `check --staged` judge a tree
 missing every file the index does not change; each run reports a verdict where it should exit 2.
 
-### What would close it
+## Possible resolution
 
 `rev_parse` returns `io::Result<Option<String>>`: `Ok(None)` for exit 1 alone, `Err` with git's
 reason otherwise, and each caller routes the error, `commits` to exit 2. A unit test in

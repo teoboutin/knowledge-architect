@@ -3,15 +3,11 @@ kind: question
 ---
 # Which checks of a branch's history should every target project run?
 
-## Summary
-
 Should checking every intermediate tree remain part of the default merge gate? Separate the
 value of checking the final project, checking messages against the history they describe and
 checking the meaning of claims that a project extension can verify.
 
-## Details
-
-### What
+## Context
 
 Under `design@check@every-commit-judged-by-the-tip-checker`, the checker built at the tip
 judges each commit's tree and message. A stricter rule at the tip can require moving a change
@@ -19,7 +15,7 @@ to the beginning of a branch or combining otherwise reviewable commits. A messag
 to a record removed in its commit through `design@check@message-references-resolve-in-either-tree`.
 Decide which historical guarantees justify their cost and whether projects should choose them.
 
-### Why it matters
+## Why it matters
 
 The owner traced the practice to Thaum, where checking verbatim quotations against the rules
 could establish that a historical claim quoted its source accurately. A reference resolving in
@@ -31,7 +27,7 @@ solely to satisfy a later checker can also obscure that work. Weigh both effects
 `goal@branch-work-shaped-for-review`. The cost of preserving an old representation matters
 especially when replacing installed instructions and the references they define.
 
-### What would close it
+## Possible resolution
 
 Compare actual branches with and without extension checks, including a change to the checker
 itself. For findings unique to the historical run, identify the mistake caught, the reader it

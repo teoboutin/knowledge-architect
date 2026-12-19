@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The head on where `init` creates a repository bundles three decisions, and has many citing sites
-
-## Summary
 
 `design@create@init-runs-git-init` holds three decisions whose nearest rivals differ, as found by a
 test that split such statements, which recording guidance does not state;
@@ -11,9 +9,7 @@ whether each part separates under that head's test, its rival's defeat needing a
 argument does not state, is not established. It was left unsplit because a split must first read
 every site that cites the head, to re-point each one to the part it cites.
 
-## Details
-
-### What
+## Context
 
 **The instance**: `design@create@init-runs-git-init`, found by the decision-record reviewer of the
 review before the merge of the branch `pre-release-fixes`, which touched it and left it bundled,
@@ -35,7 +31,7 @@ writes, moves or makes false, so it does not repair the bundle.
 
 Not established: whether every citing site cites one part alone. The sites were not all read.
 
-### Why it matters
+## Why it matters
 
 Recording guidance holds that a head holds one decision. A
 session that reverses or extends one of the bundled decisions cannot cite the decision it changes,
@@ -44,7 +40,7 @@ decision at once, so the list of texts to revisit is wider than the change. A `r
 the head cites cannot be checked against the one decision whose argument covers it. This strains
 recording guidance, against `goal@preserve-project-knowledge`.
 
-### What would close it
+## Possible resolution
 
 The split applied: one head per decision, its text moved unchanged except the minimum to read
 alone, and every site `cargo klarch show` lists for the head read and re-pointed to the head of the

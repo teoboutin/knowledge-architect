@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The reasons the two pruning passes moved beside code and instructions are not yet judged by the record gate
-
-## Summary
 
 Reapply the record gate to surviving explanations moved into code or guidance.
 
@@ -16,9 +14,7 @@ decision “record-gate” now writes such a reason only where a developer will 
 could not tell it by reading the files the work loads or requires, and is likely to reverse the choice. The
 moved reasons are not yet judged by it.
 
-## Details
-
-### What
+## Context
 
 The two commits: "[all] The pruning removes the design heads and the `rejected` entries that fail
 every entry or recording test", and "[all] The second pruning pass removes the design heads and the
@@ -34,12 +30,12 @@ why the residual leak is tolerable, that the repository's own address publishes 
 line of the retrospective-intake skill on taking the project file dropped that it keeps the
 recurrence of a caught slip reaching this repository.
 
-### Why it matters
+## Why it matters
 
 A moved reason that fails the gate costs every session that reads its file, and is one more
 statement to keep true, against `principle@preserve-knowledge-for-future-decisions`.
 
-### What would close it
+## Possible resolution
 
 Each reason those two commits wrote beside code or an instruction is judged by the gate: kept, or
 deleted, its argument staying in the history.

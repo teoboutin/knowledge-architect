@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A Migration entry whose act is due at a moment after the pin move is delivered by no text at that moment
-
-## Summary
 
 Pin changes read Migration entries.
 
@@ -16,9 +14,7 @@ repairs together", and says nothing of a Migration entry that gives its act a la
 was such an entry: the design audit reads that list and writes none, so no text delivered the act
 at its moment, and two adopting projects carried it in two different ways.
 
-## Details
-
-### What
+## Context
 
 The entry, in file “CHANGELOG.md”, section 0.11.0: "a plan document under way when the
 pin moves, whose work is not yet harvested, adds to the section "What is already decided" of each
@@ -58,13 +54,13 @@ one commit, and an entry whose act belongs to a later piece of work has no text 
 **Re-entry point:** the next Migration entry whose act is due at a moment after the pin move, or the
 next change to step 4 of skill “knowledge-architect-setup / moving-the-pin”, whichever comes first.
 
-### Why it matters
+## Why it matters
 
 An adopting project that crosses such an entry carries its act by hand or not at all, against
 `design@knowledge-architect@adopter-upgrades`; both projects that crossed 0.11.0 did, one through a
 repaired commit message, one through four hand-written reminders.
 
-### What would close it
+## Possible resolution
 
 A discussion under skill “knowledge-architect-design” that keeps one of the three rivals, or
 another, and writes it into the setup skill, the planning skill or

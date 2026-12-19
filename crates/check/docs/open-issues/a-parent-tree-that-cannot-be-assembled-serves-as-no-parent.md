@@ -3,8 +3,6 @@ kind: defect
 ---
 # `commits` reads a parent tree it cannot assemble as no parent, in silence, so a message's reference into that tree dangles
 
-## Summary
-
 `commits` judges a message's references against its commit's tree or its first parent's. Where it
 builds the parent's tree itself, at the range's first commit and wherever the previous commit is
 not the first parent, it drops every failure to assemble it with `.ok()`: a git read that fails, an
@@ -13,9 +11,7 @@ own tree alone. A reference into the parent, such as the closing of an issue the
 then dangles, with a repair that tells the writer to define the entry the commit rightly deleted,
 and nothing names the parent's failure.
 
-## Details
-
-### What
+## Context
 
 In `commits` in `path@check@src/commands/history.rs`, `parent_owned` calls `commit_tree` over
 `Source::Commit(parent)` at `Depth::References`, then `.ok()`, then filters out a tree that stopped
@@ -52,7 +48,7 @@ Not established: which of the causes other than the refused ignore batch a run m
 and whether a parent holding no manifest, a commit from before the project adopted the workflow,
 should keep serving as no parent, as it does now with no finding.
 
-### Why it matters
+## Why it matters
 
 It strains `design@git@failed-git-is-an-error`, whose rule is that every git invocation a verdict
 depends on fails as an error carrying git's reason: here a failed read of the parent moves the
@@ -61,7 +57,7 @@ since the reference is judged in one tree while the head says either, and
 `design@check@finding-names-the-repair`, since the repair the finding names undoes a correct
 deletion.
 
-### What would close it
+## Possible resolution
 
 `commits` tells a parent that holds no project from a parent it could not read, and reports the
 second as a finding of the commit whose message it would judge, naming the parent and the reason,

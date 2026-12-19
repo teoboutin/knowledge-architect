@@ -1,17 +1,13 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No command lists the item and label numbers in use in a plan
-
-## Summary
 
 A plan's items and its labels take the next number of their prefix and never reuse one, across a
 milestone's documents, its harvested slices included. A session finds the next free number by
 searching the plan's files by hand. No command lists the highest number in use per prefix.
 
-## Details
-
-### What
+## Context
 
 - session guidance: an item under a label "takes the next number of its prefix in the record
   the label reaches, from 1, and that number is never reused there. That record is a plan document,
@@ -40,13 +36,13 @@ searching the plan's files by hand. No command lists the highest number in use p
 - A further instance, in ventus: 2026-12-04-ventus-shared-service-rescope-klarch-workflow, version
   0.11.0, names under session guidance a label number reused, caught before the merge.
 
-### Why it matters
+## Why it matters
 
 A label number reused in a plan makes two items put to the owner share a name, which no check
 sees, against `principle@incomplete-verification`: finding the numbers in use is a task with no judgement the installed text asks. The search by hand over the plan's files is a task of the kind
 `principle@incomplete-verification` gives the published checker.
 
-### What would close it
+## Possible resolution
 
 A command, shaped under `principle@one-computation-per-answer`, that prints per prefix the highest
 number in use in a plan, tested over a mock milestone whose harvested slice holds the highest

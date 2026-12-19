@@ -1,9 +1,7 @@
 ---
-kind: deferred
+kind: observation
 ---
 # Where should setup justify the gates command?
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -15,9 +13,7 @@ neither the principle that makes the shape a recommendation rather than an ask n
 has it shipped. An older debt of the head, met by the design audit of the work that built the gates'
 merge mode, `design@gates@merge-checks-behind-one-flag`, which does not touch it.
 
-## Details
-
-### What
+## Context
 
 The head's whole body is the shape and five references, three of them its `**Relies on:**` list. Its decision, read by the partition step
 of skill “knowledge-architect-decision-recording / head-writing”, holds two choices whose arguments
@@ -36,13 +32,13 @@ No version of the head carried a rival: `git log -G'##gates-convention'` shows i
 sentence alone when the ask of one gates command moved into decision “one-gates-command-ask”.
 No word of the owner is cited, so no attribution is at stake.
 
-### Why it matters
+## Why it matters
 
 A session weighing whether to ask the shape of every project, or to change the recommended shape,
 meets a head with no argument to defeat, against the standing argument of
 skill “knowledge-architect-decision-recording / head-shape”.
 
-### Trigger
+## When to revisit
 
 The next pass of the design-record axis of skill “knowledge-architect-project-audit”, which acts on an
 older-debt issue.

@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No command searches a phrase across a line break and inline markup
-
-## Summary
 
 `design@methodology@at-least-one-independent-verification` has a claim that a search returns nothing, or that a hit is the only
 one in the tree, checked by a search that matches across a line break and across emphasis marks.
 No command of knowledge-architect runs such a search, so each session writes its own, and a plain
 `grep`, which matches within one line, passes vacuously on a wrapped phrase.
 
-## Details
-
-### What
+## Context
 
 Instances:
 
@@ -45,7 +41,7 @@ and runs no check, per `design@query@query-depends-on-no-check`. It is no member
 `issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`, a ranked search of the
 record's entries by keywords: this one matches a given phrase exactly over given paths.
 
-### Why it matters
+## Why it matters
 
 A claim of absence written on a vacuous search is a false claim the primer's rule exists to
 prevent, and nothing but a reviewer who runs the search again finds it. The task recurs in every
@@ -53,7 +49,7 @@ session that writes such a claim, and a command gives each the same result, per
 `design@knowledge-architect@shared-product-scope`; the owner took the task in at the intake of
 twenty files.
 
-### What would close it
+## Possible resolution
 
 The command, or the option, built with a test over a fixture holding a phrase wrapped over two lines
 and one split by emphasis marks, and the primer's sentence naming it.

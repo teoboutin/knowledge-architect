@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: question
 ---
 # The head on the branch's tip alone names no build of each commit as its rival, and ranks no cost
-
-## Summary
 
 `design@xtask@ci-builds-the-tip-alone` has CI build and test the last commit of a branch, and no commit
 before it. Its one fact, the time the test suite takes, defeats testing each commit. The nearest rival, a
 build of each commit with no test, is named nowhere in the head and defeated by nothing in it. The head
 accepts a cost, and no goal and no ranking stands behind the acceptance.
 
-## Details
-
-### What
+## Context
 
 The instance is the one head, found by the design-record audit that read it for the port of the gates
 to Windows and macOS, which changed its command alone. Two failures of
@@ -42,13 +38,13 @@ The re-entry point: the next change to what CI runs over the commits of a branch
 each commit or a move of the `commits` gate, or a run of the design-record axis over
 `register@xtask@design`.
 
-### Why it matters
+## Why it matters
 
 A session that meets a commit of main that does not build, or proposes a pass over each commit, finds in
 `design@xtask@ci-builds-the-tip-alone` a fact that does not answer it, and can neither keep the decision by
 its argument nor tell whether the cost was ranked.
 
-### What would close it
+## Possible resolution
 
 A design discussion that names the build of each commit in the head and either defeats it on a fact, such
 as the measured time of the pass over the commits of a few branches, or records the choice in the weak form,

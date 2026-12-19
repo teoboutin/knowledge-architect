@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Reading string literals in code as prose may cost more than it finds
-
-## Summary
 
 The scan reads each unbound string literal of a Rust file as prose, and the checker's own source is
 exempt by a list of directories compiled into the binary. The owner reported doubting that anyone
@@ -12,9 +10,7 @@ or scanned at all. This repository's tree holds no such citation outside the exe
 record's case for reading them rests on a measurement of thaum, whose citations, on the owner's report,
 name an external specification's rules rather than entries of a record.
 
-## Details
-
-### What
+## Context
 
 **The mechanism.** `path@model@src/source/rs.rs` treats a literal that a `let`, a `const` or a
 `static` does not bind as prose, per `design@model@grammars-not-prefixes`. The lints then read it, as
@@ -92,7 +88,7 @@ names a file or a directory of the tree.
 specification, and has come to bind every reference the checker reads, at a cost to each project, this
 one included, that writes no such literal.
 
-### Why it matters
+## Why it matters
 
 It strains `design@model@grammars-not-prefixes` and `design@check@checker-source-literals-are-data`,
 and it would reverse `rejected@check@no-string-literal-read` if the discussion ends that way. A
@@ -103,13 +99,13 @@ or a further exempt directory, for a class of citation this repository does not 
 A project that installs the workflow pays the same cost: its working code is renamed for a slug
 coined later, as the instances above show.
 
-### What would close it
+## Possible resolution
 
 A design discussion that keeps or changes the rule, with the measurement above taken again over this
 repository and, where it can be had, over thaum: its heads rewritten or confirmed against that
 measurement, and the entry deleted. The exclusion of the test files of `testing` from the walk is
 reconsidered in the same discussion, since a change of the rule removes its reason.
 
-### Re-entry
+## Re-entry
 
 A design discussion the owner opens on it.

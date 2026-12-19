@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The record of a whole-set goal review must hold reviewers' material that is not in checked forms
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -14,9 +12,7 @@ checker refuses, and name each round's version by a commit of the branch. One se
 that installs the workflow met the check failing by the thousand and rewrote the material by an
 agent. No text says who converts it, nor which rounds' blocks the record keeps.
 
-## Details
-
-### What
+## Context
 
 The text, step 4 of skill “knowledge-architect-goal-setting / whole-set-review”: the record keeps,
 "for each round, the findings counted per reviewer, rule, grade, route tag and old or new wording,
@@ -64,14 +60,14 @@ with a subject until a squash removes it.
 Re-entry point: a design discussion under skill “knowledge-architect-design” on a branch of its
 own, or the next whole-set review that meets the cost.
 
-### Why it matters
+## Why it matters
 
 The owner rules on the goals with the blocks of the round that stopped, per
 `goal@owner-direction-and-authority`, so the blocks must survive the session; held as the text asks, they cost
 a conversion no text assigns, and a record that names its rounds by branch commits loses them at a
 squash. It strains decision “whole-set-rounds”.
 
-### What would close it
+## Possible resolution
 
 The discussion settles which blocks the record keeps, in which forms and who writes them, and how
 a round's version is named when the round commits are squashed, and rewrites

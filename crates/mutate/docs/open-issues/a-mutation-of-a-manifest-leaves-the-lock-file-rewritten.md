@@ -3,16 +3,12 @@ kind: defect
 ---
 # A mutation of a `Cargo.toml` leaves `Cargo.lock` rewritten after the run
 
-## Summary
-
 `cargo x mutate run` writes back only the file it mutated. A mutation of a `Cargo.toml` that adds a
 dependency makes the command's build rewrite `Cargo.lock`, and the run's restore leaves that rewrite
 in the tree. A commit made afterwards without care records a lock file with a dependency no manifest
 declares.
 
-## Details
-
-### What
+## Context
 
 `unwind` and `restore_record` in `path@mutate@src/run.rs` compare and write back the one target the
 record holds, per `design@mutate@restore-by-comparison`; no line of the crate's source names
@@ -30,7 +26,7 @@ Ruled out as a repair: the command run with cargo's `--locked`, which makes the 
 failure that reads as caught, as `issue@mutate@an-environment-failure-reads-as-caught` records of an
 environment failure, so the verdict would be false.
 
-### Why it matters
+## Why it matters
 
 The run's contract is that the tree after it holds what it held before, but for what the command
 itself wrote; a tracked file the run's own mutation caused to change is left changed. It strains
@@ -38,7 +34,7 @@ itself wrote; a tracked file the run's own mutation caused to change is left cha
 `principle@protect-project-work` where a lock file with an undeclared dependency is
 committed.
 
-### What would close it
+## Possible resolution
 
 A run whose target is a `Cargo.toml` records `Cargo.lock` with the pre-image, and the restore writes
 it back by the same comparison, only where it equals what the run left, and reports the restore in

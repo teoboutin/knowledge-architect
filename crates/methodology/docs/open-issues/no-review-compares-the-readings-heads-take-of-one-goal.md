@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # No review compares the readings that several design heads take of one goal
-
-## Summary
 
 Compare different readings of a single goal across decisions when the first contradictory example appears.
 
@@ -17,9 +15,7 @@ question of when, how much or by what means to design, per
 decision “goal-one-meaning-any-breadth”, so two heads may read one goal in opposite
 ways, and nothing reports it.
 
-## Details
-
-### What
+## Context
 
 The design discussion that brought the goal standard to three kinds decided a comparison: the
 decision-record axis of a review compares the reading of each head a diff writes with the readings
@@ -64,13 +60,13 @@ against the goal's text, not against the readings other heads already took.
 The rival the discussion refused, a register of goal interpretations, records an interpretation
 apart from a decision, where it is argued against no rival.
 
-### Why it matters
+## Why it matters
 
 Two heads that read one goal in opposite directions both bind as presumptions, and each cites a
 goal that binds outright, so a session grounding on one of them has no sign of the other. It
 threatens `goal@coherence-across-contributions`.
 
-### What would close it
+## Possible resolution
 
 A design discussion, opened on the owner's word, or when a review, an audit or a retrospective
 finds two heads whose stated constraints from one goal cannot both hold: it decides whether a review compares the

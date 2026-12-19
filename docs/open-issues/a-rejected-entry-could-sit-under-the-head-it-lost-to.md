@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: opportunity
 ---
 # A `rejected` entry could sit, with its slug, under the design head it lost to
-
-## Summary
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
@@ -14,9 +12,7 @@ whose nearest rival it is, in place of a `rejected` home apart from the design h
 for the separate home have lost their force, as the list below argues; the owner, not certain the
 change is needed now, parked it. It needs work in the checker's model.
 
-## Details
-
-### What
+## Context
 
 Today a design not kept is an entry of the Component's `rejected` home, a heading register of its
 own, each entry cited by the heads whose argument covers it, per
@@ -57,14 +53,14 @@ design / agent-skills / new-slug-refused-by-design-or-rejected-entry, since the 
 The re-entry point: the design of the search function of `query`, or the next change to the model of
 the `rejected` register, whichever comes first.
 
-### Why it matters
+## Why it matters
 
 The separate home is what let a pruning remove a head and leave the entries it cited with no citing
 head, a defect the checker reports and the session then has to resolve entry by entry. Under the
 proposed shape, the entries a head holds leave or stay with it. It strains
 `design@check@rejected-register`.
 
-### What would close it
+## Possible resolution
 
 A design discussion that keeps the separate home, with the arguments above answered and recorded
 in `design@check@rejected-register`, or that moves the entries under their heads, planned with the

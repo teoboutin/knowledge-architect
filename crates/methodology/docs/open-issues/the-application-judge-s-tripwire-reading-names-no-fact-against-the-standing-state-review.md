@@ -3,8 +3,6 @@ kind: question
 ---
 # The application judge's reading of tripwires names no fact against the standing-state review as the catch
 
-## Summary
-
 Compare the separate application and standing reviews using their actual tripwire duties and surviving unique evidence.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ clause before the application. It names no fact against the other: no change, th
 review of the audit's branch being the catch. Its own evidence, from thaum, is that the
 standing-state review found both tripwires the application left false.
 
-## Details
-
-### What
+## Context
 
 The issue on the design-record cross-check missing a tripwire that a split or a retitle leaves
 false, closed by the commit "The design-record axis judges every entry the session's application changes, in a
@@ -35,14 +31,14 @@ same gap. A design-record auditor briefed to check the split found it: the head 
 stands on", the fact that defeated its nearest rival, under the reading that the second rival is a
 nearest rival; under the reading that only the rival the thread argued is, it conforms.
 
-### Why it matters
+## Why it matters
 
 A later session weighing the removal of the judge's reading of tripwires meets no argument against
 leaving the catch to the standing-state review, and the thaum evidence the head cites, that review
 finding both tripwires, reads as support for that rival.
 decision “application-judge-reads-tripwires” is the decision it strains.
 
-### What would close it
+## Possible resolution
 
 Either a sourced fact that ranks the judge's reading above the standing-state review as the catch,
 such as a tripwire or an issue the application leaves false that the standing-state review does not

@@ -3,16 +3,12 @@ kind: defect
 ---
 # A path reference that git reads as a pathspec it refuses stops the whole run, and one it reads as the repository's top is misjudged
 
-## Summary
-
 `ignore_queries` asks `git check-ignore` about the path of every anchored span and every relative markdown link that
 `refused` accepts, and git reads each as a pathspec. A path through a symlink, into a submodule, or opening with pathspec
 magic makes git fail the whole batch, and the run exits 2 naming no file and no line. A path opening with `:/` or `:(top)` is
 answered against the repository's top, so a missing target can be read as ignored and pass.
 
-## Details
-
-### What
+## Context
 
 `ignore_queries` in `path@model@src/resolver.rs` pushes, for each span whose path `refused` accepts, the anchor's path joined to
 the span's path, and for each relative link in a README or an index, the link resolved beside its file. `refused` refuses a
@@ -66,7 +62,7 @@ segment, at a named anchor and at `*`, as one finding each.
 Not established: which finding each of these spans should get, since the walk keeps a symlink and a submodule out, and whether a
 path the walk lists can take one of these shapes.
 
-### Why it matters
+## Why it matters
 
 It strains `design@check@finding-names-the-repair` and `design@knowledge-architect@phases-gate-the-report`: one prose span takes every check
 from a project, with a message that names no file, and the `:/` case passes a reference to nothing.
@@ -75,7 +71,7 @@ from a project, with a message that names no file, and the `:/` case passes a re
 branch whose tip replaces a directory by a symbolic link fails the gate on every earlier commit
 whose message names a path under that directory, though each message is correct in its commit.
 
-### What would close it
+## Possible resolution
 
 `ignore_queries` asks git about no path git reads as other than the literal path, through a symlink or into a submodule, and a
 test through the binary shows the finding each such span and link gets.

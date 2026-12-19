@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Which labels must survive in commit messages?
-
-## Summary
 
 Compare label persistence in surviving messages, plans and conversations against current guidance.
 
@@ -16,9 +14,7 @@ counts the commit messages of one branch as a record a label reaches, and admits
 question put to the owner during a branch's work and recorded in its commit messages takes `Q` by
 the primer and a prefix of its own kind by the head, which lists none for it.
 
-## Details
-
-### What
+## Context
 
 The instance: the branch that triaged the issue record put nineteen questions to the owner as
 `Q1` to `Q19`, in the conversation, and its commit messages record each ruling by its label, "Q1 of
@@ -58,14 +54,14 @@ branch counted as one.
 The re-entry point: the next change to decision “ruled-items-labelled” or to
 primer “labelled-items”, or the next review that reports a `Q` label in a commit message.
 
-### Why it matters
+## Why it matters
 
 decision “no-two-installed-instructions-contradict” has each installed instruction say
 what it requires plainly enough to follow. A session recording the owner's rulings in its commit
 messages meets two answers, and two branches may label the same kind of question two ways, against
 the reason the head gives, that the owner tells a kind of item by its label.
 
-### What would close it
+## Possible resolution
 
 A design decision, under skill “knowledge-architect-design”, on whether a question whose label
 reaches only a branch's commit messages keeps `Q`, the head's table then giving `Q` that record, or

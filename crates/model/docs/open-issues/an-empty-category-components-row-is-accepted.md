@@ -3,17 +3,13 @@ kind: question
 ---
 # A `[changelog.category-components]` row naming no Component is accepted, so its category is admitted in no changelog
 
-## Summary
-
 `resolve` of the `[changelog]` table, in `path@model@src/changelogs/table.rs`, keeps a
 `[changelog.category-components]` row that names no Component, `W = []`, and phase 1 raises no
 complaint over it. Every entry of that category, in every crate's changelog, then has no place in
 the assembled changelog: the `changelog` check reports each, and `index`, `index --staged` and
 `check --fix` refuse over the first. Whether phase 1 should refuse such a row is not decided.
 
-## Details
-
-### What
+## Context
 
 - Reproduced with the debug `klarch` built from the commit that gives the changelog's causes of an
   omitted entry their texts in `model`, over a mock of two Components `a` and `b`, a manifest with
@@ -37,14 +33,14 @@ the assembled changelog: the `changelog` check reports each, and `index`, `index
 - Not established: whether any project wants a category declared and admitted nowhere, such as one
   reserved for later use. No project on the owner's machine is known to declare one; not searched.
 
-### Why it matters
+## Why it matters
 
 A row naming no Component makes its category unusable in every changelog, which a reader of the
 manifest alone does not see, against `design@model@changelog-entry-categories`, under which a
 category's row says which Components' changelogs may hold it. A refusal in phase 1 would name the
 row where it is written; today the reader meets it at each entry, in each crate.
 
-### What would close it
+## Possible resolution
 
 A ruling, under design guidance, between refusing an empty row in phase 1, with a
 finding on the row and a test, a stricter manifest check placed on its branch as

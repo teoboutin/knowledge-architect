@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A document for the project's users that copies the decisions they must respect has no rule that keeps its copies from drifting
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -13,9 +11,7 @@ for its users is not bound by the restatement rule, per decision “restatement-
 and `principle@one-home-for-a-claim`. What keeps a user document that states the
 decisions its readers must respect from drifting from the design heads that hold them is open.
 
-## Details
-
-### What
+## Context
 
 The instance: the workflow file
 2026-12-04-ventus-backend-protocol-slice-4-klarch-workflow, W2. An adopting project generates,
@@ -48,12 +44,12 @@ directive copied by hand, in more than one sentence, wherever it is delivered in
 Re-entry point: the next review or retrospective that meets a user document whose copy of a
 decision drifted from its head.
 
-### Why it matters
+## Why it matters
 
 A user who follows a drifted copy acts against the decision the project holds, and no check or
 review reports it, against `goal@documentation-stays-consistent`.
 
-### What would close it
+## Possible resolution
 
 A decision under skill “knowledge-architect-design” on how a user document keeps the decisions it
 states from drifting, or a ruling that each project's rows decide it, with the reason.

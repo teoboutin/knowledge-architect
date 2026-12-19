@@ -3,8 +3,6 @@ kind: question
 ---
 # What justifies the limits and premortem triggers of bounded work?
 
-## Summary
-
 Verify whether replies still affect bounded classification and preserve the question of what warrants the premortem triggers.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -15,9 +13,7 @@ unless the argument shows the test fails, states no reason anywhere in the recor
 trigger, a later reversal touching any of four things, has a reason, depth proportionate to the cost
 of being wrong; whether the four kinds are a closed set is not argued.
 
-## Details
-
-### What
+## Context
 
 - The design skill, skill “knowledge-architect-design / bounded-work”, states the premortem
   trigger: stored data that would have to be migrated, a contract another Component or an intended
@@ -41,12 +37,12 @@ work to the full path; and are the premortem trigger's four kinds a closed set o
 of costly reversal? The reading that answers it is the history of the design skill's bounded path,
 and a design discussion where the history holds none.
 
-### Why it matters
+## Why it matters
 
 A later session that changes either rule cannot tell what the change costs, against
 `goal@preserve-project-knowledge`.
 
-### What would close it
+## Possible resolution
 
 A `%%` line beside the reply rule stating its reason against its nearest rival, and the trigger's
 `%%` line stating whether the four are a closed set, argued under

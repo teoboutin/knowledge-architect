@@ -3,8 +3,6 @@ kind: defect
 ---
 # An edit to a file marked `assume-unchanged` or `skip-worktree` passes the clean-tree check, and `--apply` fails after the move
 
-## Summary
-
 `move-commits` and `squash-scattered` refuse a working tree that is not clean, read by `git`'s
 `worktree_clean`, per `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`. `git status`
 does not show an edit to a tracked file whose index entry carries the `assume-unchanged` or the
@@ -13,9 +11,7 @@ does not show an edit to a tracked file whose index entry carries the `assume-un
 and the undo printed. No content is lost, but the plan's exit 0 promised an `--apply` that
 succeeds, which `design@history@report-before-apply` forbids.
 
-## Details
-
-### What
+## Context
 
 Measured with git 2.53.0, the Debian package, in a new repository with `GIT_CONFIG_GLOBAL` and
 `GIT_CONFIG_SYSTEM` set to `/dev/null`: commit A writes `f`, commit B changes `f`; at A, `f` is
@@ -32,13 +28,13 @@ does not carry. `git` holds the function that lists the tracked files carrying e
 `worktree_clean`; a fix has the rewrite call it too, and refuse each path it lists as it refuses a
 dirty path.
 
-### Why it matters
+## Why it matters
 
 A plan run that exits 0 and an `--apply` that then fails after the branch has moved leave the
 agent to run the printed undo, a recovery the plan was meant to make needless, under
 `principle@tools-and-judgement`.
 
-### What would close it
+## Possible resolution
 
 The two bits read before the replay by `hidden_index_entries`, each marked path refused in the plan as
 a dirty path is, with a test that marks a file the rewrite changes and asserts the plan's exit 1;

@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # `binary.rs`, the tests of the `klarch` binary, is past one read
-
-## Summary
 
 `path@testing@tests/binary.rs` holds the tests that run the `klarch` binary as a caller runs it,
 more than a session reads whole in one pass: a Read with no range refuses it. The size signal for a
@@ -11,9 +9,7 @@ split of development guidance holds, and one signal against. No work has
 yet needed the split, so it is weighed again at the design or the planning of the next work that
 changes the file's code, per issues guidance.
 
-## Details
-
-### What
+## Context
 
 - **Size.** A Read of the file with no range returned no content, with the message "File content
   (464.4KB) exceeds maximum allowed size (256KB)", measured on the branch that wrote
@@ -89,23 +85,23 @@ these checks of the whole binary without a single command to group them under. K
 together. Put tests of the new commands in a separate suite. Weigh a split again at the
 next change to this file's code.
 
-### Why it matters
+## Why it matters
 
 A review of a change to the tests of one command reads in parts a file it cannot read whole, which
 development guidance names as the failure a split prevents.
 
-### What would close it
+## Possible resolution
 
 A split of the file by command, planned and committed before a piece of work that adds tests of a
 command to it, as development guidance requires for a split,
 with the shared build and helpers in one support module; or that work's argued decision that no
 split pays.
 
-### Suspected mechanism
+## Suspected mechanism
 
 Each work that adds a test of a command appends it to the one file, and none weighed a split.
 
-### Re-entry point
+## Re-entry point
 
 The design discussion or the planning of the next work that changes the code of
 `path@testing@tests/binary.rs`, such as one that adds tests of a command to it.

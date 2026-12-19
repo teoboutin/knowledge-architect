@@ -3,8 +3,6 @@ kind: observation
 ---
 # Can an agent hand back a worktree while its descendants still use it?
 
-## Summary
-
 Distinguish handoffs by ordinary agents from supervised managed workers. Account for live descendants and background effects.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -20,9 +18,7 @@ handed back is reproduced in the harness's own issue tracker: to the main sessio
 defect of the harness rather than of the workflow's text, and dispatching such children in the
 foreground is ruled out.
 
-## Details
-
-### What
+## Context
 
 - The record-search workflow's retrospective, 2026-11-16, W4: an implementer, the harvest agent and
   a repairer each dispatched auditors in the background, under briefs that said to wait for every
@@ -88,7 +84,7 @@ foreground is ruled out.
   Review the remaining risk for a harness dispatching its own descendants
   or a process that leaves the managed scope.
 
-### Why it matters
+## Why it matters
 
 A hand-back with children still running gives the main session a report that is not final, and a
 session that then removes their worktrees, or dispatches the same work again, loses or repeats it;
@@ -98,7 +94,7 @@ the owner knows, no session misbehaved on it.
 The owner's report predates the three later instances under "What", whose costs the owner met: the
 loops the owner found, and the agent the owner asked about.
 
-### What would close it
+## Possible resolution
 
 The harness's fix of anthropics/claude-code#108513, which this entry then closes with; or an
 instruction that real use shows a session lacked meanwhile, admitted under that head.

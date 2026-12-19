@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A tripwire on agent behaviour under the workflow fires in sessions this project does not see
-
-## Summary
 
 Consumer sessions may hide tripwire evidence even with retrospective reports.
 
@@ -15,9 +13,7 @@ skills. That behaviour happens mostly in the sessions of consumer projects. Ever
 these tripwires name is an occasion of this repository, so a firing elsewhere is not guaranteed to
 reach it. Finding W2 of the retrospective of 2026-10-05.
 
-## Details
-
-### What
+## Context
 
 The instances, in register “tripwire”:
 
@@ -68,7 +64,7 @@ The installed issue-tracking skill defines the re-entry point as "the checkpoint
 read again", and names the standing-state reviewer as the standing one. It does not ask that the
 occasion holds the firing evidence.
 
-### Why it matters
+## Why it matters
 
 `goal@the-workflow-improves-through-real-use` relies on evidence from real
 sessions reaching the decisions it bears on. decision “standing-state-review-before-every-merge”
@@ -76,7 +72,7 @@ makes the standing-state review the standing re-entry point of every tripwire ho
 holds only the tree. A tripwire whose evidence arises where nobody reads the tripwire guards
 nothing, and the decision it watches is treated as safe without having been watched.
 
-### Re-entry
+## Re-entry
 
 A design discussion about how the tripwires of the shipped skills are watched, raised on the owner's
 word. An incoming retrospective file is analysed under
@@ -97,7 +93,7 @@ asks.
 machine, consumers' included, which that work can use, per
 `design@transcript@transcript-query-verbs`.
 
-### What would close it
+## Possible resolution
 
 A decision on how a tripwire about the shipped skills is re-entered when its evidence arises in a
 consumer project, recorded and built: the retrospective watching the tripwires of this repository,

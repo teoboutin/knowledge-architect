@@ -3,8 +3,6 @@ kind: defect
 ---
 # `transcript show`'s header says "files read" and counts only the shown session's files
 
-## Summary
-
 Every verb of `transcript` prints a header that opens "# files read: <n>". `show` reads every
 top-level file whose first chain line has a `cwd` in the project to resolve the handle, then
 computes the displayed inventory for the selected file under
@@ -13,9 +11,7 @@ session's files, not the files read.
 A session took the line as evidence that `show` reads one file, and a premise put to the owner was
 false.
 
-## Details
-
-### What
+## Context
 
 - At the original observation, `show` in `path@transcript@src/command.rs` called `Corpus::read` over every file
   `project_files` returned, resolved the handle, then called `Corpus::read` again over the session's
@@ -35,7 +31,7 @@ false.
 - Ruled out: a wrong count. The count is the one the comment intends; the label names it wrongly.
   For `list` and `search`, which print the header of their one read, "files read" is true.
 
-### Why it matters
+## Why it matters
 
 A reader of the header, a session or a reviewer, takes the line as a statement of what the command
 read, and a claim built on it is false, as the instance shows. The header of `show` is a form the
@@ -63,7 +59,7 @@ two more facts a fix must weigh, each reproduced over the fixture `gaps` of
   session's label survived every test of `knowledge-architect-testing`,
   `knowledge-architect-transcript`, `knowledge-architect` and `xtask`.
 
-### What would close it
+## Possible resolution
 
 The header of a shown session names its count for what it covers, such as "# files of the
 session: 1", or prints both counts, the choice made in the fix; with a test through the binary over

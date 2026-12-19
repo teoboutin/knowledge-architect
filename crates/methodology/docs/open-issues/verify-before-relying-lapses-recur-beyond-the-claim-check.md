@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Lapses of the primer's rules on verifying before relying recur outside the claim check
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -15,9 +13,7 @@ holds here. Four workflow files of the intake of seventy-nine retrospective file
 the merge; all four are no older than the last change of where they are delivered, so the
 instruction recurs under `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction: "Establish it from the implementation, or from a run you observe", "Follow the
 whole path, not the entry point", and "A transfer from another project names the property it depends
@@ -65,7 +61,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 A premise accepted unchecked carries the work in a wrong direction until a reviewer or the owner
 refutes it, as two of the instances show, against `goal@coherence-across-contributions`. Under the lapse
@@ -73,7 +69,7 @@ rule of skill “knowledge-architect-agent-configuration / admission-standard”
 one point of delivery is repaired by moving where the instruction is delivered, and this recurrence
 is its evidence.
 
-### What would close it
+## Possible resolution
 
 The discussion decides a delivery of these rules at the moment a premise is accepted, such as the
 verification step of primer “dispatching-work” for a conclusion an agent returns, or rules that none

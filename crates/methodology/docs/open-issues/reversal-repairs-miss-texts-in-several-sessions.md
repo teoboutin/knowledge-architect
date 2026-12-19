@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A reversal's repair misses texts that restate or depend on the old decision, in several sessions
-
-## Summary
 
 Reversal repair coverage remains a real-use question despite inbound and wording searches.
 
@@ -16,9 +14,7 @@ retrospective files of 2026-11-26 to 2026-12-07 name a slip against it, caught b
 10 lines; six of their files are no older than the last change of where it is delivered, so the
 instruction recurs under `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction: "Repair every text that points at or describes the old behaviour ... Grep the
 behaviour's wording as well as the slug", with its rules on keeping the old slug and closing the
@@ -70,7 +66,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 A text left stating the old decision instructs later sessions against the new one, against
 `goal@coherence-across-contributions`. Under the lapse rule of
@@ -78,7 +74,7 @@ skill “knowledge-architect-agent-configuration / admission-standard”, a laps
 of delivery is repaired by moving where the instruction is delivered, and this recurrence is its
 evidence.
 
-### What would close it
+## Possible resolution
 
 The discussion decides a delivery that finds restatements in other words, such as
 `cargo klarch show` of the reversed head listing every text that cites it, or rules that the

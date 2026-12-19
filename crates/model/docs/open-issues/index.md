@@ -11,20 +11,20 @@
 | defect | [A backticked span whose head shortens a kind's name, as `arg@<plan>@<id>` for `argument`, passes the check silent](a-span-whose-head-shortens-a-kind-passes-the-check-silent.md) |
 | defect | [A backticked span with an empty head and a slash is reported as malformed, which the candidate rule says is silent](a-span-with-an-empty-head-is-malformed-against-its-head.md) |
 | defect | [An ignored directory cited with no trailing slash gets a verdict that depends on what is on disk](an-ignored-path-with-no-slash-passes-by-build-state.md) |
-| design | [A Rust item named in prose has no checked form](a-rust-item-named-in-prose-has-no-checked-form.md) |
-| design | [A slug in the definition form inside a quotation is reported as a misplaced definition](a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md) |
-| design | [`resolver.rs` is past one read](resolver-rs-is-past-one-read.md) |
-| design | [Reading string literals in code as prose may cost more than it finds](string-literals-in-code-may-not-need-reading-at-all.md) |
-| design | [The plans layout is read in three units, which no test compares](the-plans-layout-is-read-in-three-units.md) |
-| design | [`tree.rs` holds the plans layout beside the check of the declared paths, two parts that change apart](tree-rs-holds-the-plans-layout-beside-the-declared-paths.md) |
 | observation | [Plain `check` under a sparse checkout reports every file outside the cone as an unstaged deletion](check-under-a-sparse-checkout-reports-every-file-outside-the-cone.md) |
+| observation | [A row of `\[walk\]` may keep out a file the model requires, and diagnostics differ](the-walk-may-exclude-a-file-the-model-requires.md) |
+| opportunity | [A Rust item named in prose has no checked form](a-rust-item-named-in-prose-has-no-checked-form.md) |
+| opportunity | [References are read in Markdown and Rust files only](references-are-read-in-markdown-and-rust-only.md) |
+| opportunity | [The questions the walk and the path check ask git about ignored paths, fixed on one branch](the-ignore-questions-of-the-walk-on-one-branch.md) |
+| opportunity | [The refusal of a plan's file cited by its path from the plans anchor names no relative link, even in the plan's own `README.md`](the-refusal-of-a-plan-file-by-its-path-names-no-relative-link.md) |
+| opportunity | [The scanner's reading of a span or a heading that differs from what the text means, fixed on one branch](the-scanner-s-reading-of-spans-and-headings-on-one-branch.md) |
+| opportunity | [The walk does not report the untracked files git's per-clone exclude file removes from it](the-walk-does-not-report-what-the-per-clone-exclude-file-removes.md) |
 | question | [A reference to an anchor's own directory breaks when the anchor moves, where every other reference survives the move](a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves.md) |
+| question | [A slug in the definition form inside a quotation is reported as a misplaced definition](a-slug-in-a-quotation-is-reported-as-a-misplaced-definition.md) |
 | question | [A `\[changelog.category-components\]` row naming no Component is accepted, so its category is admitted in no changelog](an-empty-category-components-row-is-accepted.md) |
 | question | [Where may a whole plan be cited?](plan-citations-in-goals.md) |
+| question | [`resolver.rs` is past one read](resolver-rs-is-past-one-read.md) |
+| question | [Reading string literals in code as prose may cost more than it finds](string-literals-in-code-may-not-need-reading-at-all.md) |
+| question | [The plans layout is read in three units, which no test compares](the-plans-layout-is-read-in-three-units.md) |
 | question | [Would the model's structural findings be better checked at scan time?](the-structural-findings-might-be-checked-at-scan-time.md) |
-| todo | [References are read in Markdown and Rust files only](references-are-read-in-markdown-and-rust-only.md) |
-| todo | [The questions the walk and the path check ask git about ignored paths, fixed on one branch](the-ignore-questions-of-the-walk-on-one-branch.md) |
-| todo | [The refusal of a plan's file cited by its path from the plans anchor names no relative link, even in the plan's own `README.md`](the-refusal-of-a-plan-file-by-its-path-names-no-relative-link.md) |
-| todo | [The scanner's reading of a span or a heading that differs from what the text means, fixed on one branch](the-scanner-s-reading-of-spans-and-headings-on-one-branch.md) |
-| todo | [The walk does not report the untracked files git's per-clone exclude file removes from it](the-walk-does-not-report-what-the-per-clone-exclude-file-removes.md) |
-| todo | [A row of `\[walk\]` may keep out a file the model requires, and diagnostics differ](the-walk-may-exclude-a-file-the-model-requires.md) |
+| question | [`tree.rs` holds the plans layout beside the check of the declared paths, two parts that change apart](tree-rs-holds-the-plans-layout-beside-the-declared-paths.md) |

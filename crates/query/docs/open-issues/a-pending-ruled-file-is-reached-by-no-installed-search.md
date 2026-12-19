@@ -3,8 +3,6 @@ kind: question
 ---
 # When does grounding find pending reports outside the registers?
 
-## Summary
-
 Check pending goal, audit and intake reports outside register-based search against manual discovery.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -21,9 +19,7 @@ goals, whose rulings the owner gives on goals drafted on the branch. This is a p
 normally leaves on the audit's own branch, and is the normal case for an analysis, which stays on
 the main branch across branches until its last outcome is carried out.
 
-## Details
-
-### What
+## Context
 
 Texts read, at the commit "The project audit counts convergence on old text, checks each repair
 against the record, and commits each pass's report file", on which the sixth pass of the first
@@ -80,7 +76,7 @@ repository's analyses was reported by the L6 lens of the third pass. Not repaire
 since an instruction about how an agent behaves is added on evidence from real use, per
 decision “behaviour-additions-need-real-use”.
 
-### Why it matters
+## Why it matters
 
 decision “record-searched-before-the-work” searches the record before the work is
 designed, so that a standing entry the work bears on is ruled before
@@ -90,7 +86,7 @@ repository, `design@knowledge-architect@committed-findings-analysis` keeps an an
 received file until its last outcome is carried out, on the premise that the work it records is
 found while it waits.
 
-### What would close it
+## Possible resolution
 
 A retrospective of a session, in any project that keeps a pending audit report or analysis, that
 discussed a design or audited a slice or a spec bearing on one of the file's ruled outcomes. Either

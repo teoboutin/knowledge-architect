@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A design-record audit could prune by the record gate before it reads wording
-
-## Summary
 
 Compare two-stage pruning and its calibration costs with the current audit plan.
 
@@ -15,9 +13,7 @@ rule in one pass. The owner reported proposing that its default method first jud
 `rejected` entry against the entry tests and the recording tests alone, removing what passes none,
 and only then read the remaining entries for wording, titles and splits.
 
-## Details
-
-### What
+## Context
 
 Today decision “design-record-axis” re-applies every rule on design heads, principles and
 `rejected` entries to every entry, and its auditors read each entry whole for all of them at once.
@@ -29,7 +25,7 @@ over what remains. The owner reported the plan to run the pruning step first on 
 a branch of its own, as `issue@methodology@this-repository-s-heads-await-the-design-record-axis`
 records.
 
-### What the pruning of this repository showed
+## What the pruning of this repository showed
 
 The pruning ran on the branch that also wrote the record gate of decision “record-gate”.
 Its measures and its setbacks, read from its commits:
@@ -73,14 +69,14 @@ briefed to refute each removal; a disagreement between the passes is read first 
 defect of the tests. The gate applied again at each update of a statement, per
 decision “record-gate”, may make the pruning step needed less often.
 
-### Why it matters
+## Why it matters
 
 Every entry the pruning step removes is one the costlier step does not read for its wording, its
 title or its split: a judgement of one question per entry against a reading of every rule. The
 saving against the single pass is not measured: the pruning of this repository measured what it
 removed, not what a single pass would have cost.
 
-### What would close it
+## Possible resolution
 
 A decision under skill “knowledge-architect-design” on the axis's method, recorded in
 decision “design-record-axis” and the project-audit skill: the pruning step, by the record

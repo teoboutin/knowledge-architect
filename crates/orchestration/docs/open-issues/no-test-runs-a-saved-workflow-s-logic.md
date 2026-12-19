@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: observation
 ---
 # Which audit counts need tests beyond assignment planning?
-
-## Summary
 
 Rust plan tests cover job dependencies. Verify calculation and reporting of audit counts that moved out of scripts.
 
@@ -18,9 +16,7 @@ searchers' prompts; what the audit scripts compute is not. The rest of the recor
 the checks of its `args` and the split of the searchers' returns into `reports` and `silent`, no
 test runs either.
 
-## Details
-
-### What
+## Context
 
 The commit "[agent-skills] The audit workflows find earlier passes by path, compute their counts,
 fall back to a text report, and the pin move offers its audits" adds the computation of the numbers
@@ -83,7 +79,7 @@ Source: finding 1 of the code-shape axis of the review before the merge of the i
 received retrospective files, and finding 2 of the code-shape axis of the review before the merge of
 the branch that gave the record search its one step.
 
-### Leads for the shape of the test
+## Leads for the shape of the test
 
 - **The official documentation offers no test of a saved workflow.** Read on the Claude Code
   documentation's pages on workflows, on plugin evals and the plugin reference: a syntax error is
@@ -109,13 +105,13 @@ the branch that gave the record search its one step.
 - Either runs on `node`, which the parse test already requires where `cargo x gates --ci` runs
   and skips without elsewhere, per `design@gates@ci-flag-for-ci-only-requirements`.
 
-### Why it matters
+## Why it matters
 
 The counts a report states as exact are checked by nobody, against
 `principle@incomplete-verification`, which the commit that added them cites:
 a wrong count reaches the owner's list as a fact the session copied, not one it took.
 
-### What would close it
+## Possible resolution
 
 A test, run by `cargo x gates` with `node`, that runs the count logic of the three audit workflows
 over fixed agent returns, and their refusal of an unknown `from`, and the record search's checks of

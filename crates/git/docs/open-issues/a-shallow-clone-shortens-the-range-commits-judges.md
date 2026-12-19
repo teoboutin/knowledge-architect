@@ -3,15 +3,11 @@ kind: defect
 ---
 # A shallow clone that holds the base shortens the range `commits` judges, with no error
 
-## Summary
-
 In a shallow clone, `git rev-list <base>..HEAD` stops at the shallow boundary and exits 0. The
 range `cargo klarch commits` judges is then shorter than the branch, and the run passes over the
 commits beyond the boundary without saying so. The commits it never judged can carry any finding.
 
-## Details
-
-### What
+## Context
 
 `commits` in `path@check@src/commands/history.rs` takes its commits from `rev_list` in
 `path@git@src/history.rs`, which runs `git rev-list --reverse --topo-order <range>` and reads its
@@ -59,7 +55,7 @@ measures, so the history
 commands do not meet this defect. A check of `commits` with the option off could take the same
 read.
 
-### Why it matters
+## Why it matters
 
 The range check before the merge is where the guarantee of
 `design@check@one-command-judges-messages-after-the-commit` lies: a message with a finding never reaches the
@@ -69,7 +65,7 @@ part of the branch and reports the verdict of the whole. It strains
 and the caller cannot tell it from a complete one. A run that passes while it skipped commits
 reads as a clean verdict, against `principle@incomplete-verification`.
 
-### What would close it
+## Possible resolution
 
 `rev_list`, or `commits`, refuses a range it cannot list in full, as an `Err` carrying the reason
 and the repair, such as `git fetch --unshallow`; and a test over a shallow clone of a repository

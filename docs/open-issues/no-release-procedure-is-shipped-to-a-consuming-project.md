@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No release procedure is shipped to a consuming project
-
-## Summary
 
 This repository releases its crates by a procedure of its own, `path@agent-config@release.md` with the
 release workflow, and ships none of it. The owner reported intending to ship the generic parts of
 that procedure later, built on the changelog model, the bump check and `cargo-reader`, which the
 milestone on per-crate changelogs built. Nothing schedules that work yet.
 
-## Details
-
-### What
+## Context
 
 The owner reported, in the design discussion of the per-crate changelogs, the intent to start
 publishing the generic parts of this repository's release procedure to go with the changelog model,
@@ -44,7 +40,7 @@ shipped text, is not decided. Two bounds are known:
 
 The rule of the consumer interface does not depend on such a procedure.
 
-### Why it matters
+## Why it matters
 
 Under `design@knowledge-architect@shared-product-scope`, the generic part of a publishing method is
 shipped once the owner takes it in, and the owner reported intending to. Until then a consuming
@@ -52,7 +48,7 @@ project that declares `[changelog]` gets the checks of its changelogs and writes
 procedure by hand, which `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` shows
 drifting in this repository.
 
-### What would close it
+## Possible resolution
 
 A design discussion of the release procedure a consuming
 project gets, whose plan document says what of `path@agent-config@release.md` it generalises, and the work

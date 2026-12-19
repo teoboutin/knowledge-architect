@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: observation
 ---
 # The head on paths named to git with slashes misleads by its title, and names no source for its reading of git for Windows
-
-## Summary
 
 `design@git@paths-to-git-with-slashes` is titled "On Windows a path is named to git with `/`", while
 its body keeps a pathspec argument in the system's spelling; and its premise that git for Windows
@@ -12,9 +10,7 @@ design-record auditor at the design audit of slice 1 of `plan@plans@history-comm
 confirmed by an independent verification; the slice no longer writes into the head, so its
 conforming step is not owed there.
 
-## Details
-
-### What
+## Context
 
 - The title states the rule for every path named to git; the body's last paragraph excepts a
   pathspec given as an argument, as `git_tracks` of `path@check@src/commands/mod.rs` and
@@ -26,13 +22,13 @@ conforming step is not owed there.
 - The retitle the auditor drafted, which narrows the title to what the body states: "On Windows a
   path named to git in its input or in an object name is spelled with `/`".
 
-### Why it matters
+## Why it matters
 
 A title that states a wider rule than the body is read as the rule by a session that reads titles
 alone, as the record search's seed review does; and a premise with no source cannot be checked
 again when git for Windows changes, against `principle@preserve-uncertainty`.
 
-### What would close it
+## Possible resolution
 
 The head retitled to the body's rule, and its premise given its source: the file and the function
 of git for Windows read, with the version, or a measurement on Windows, with the command; or the

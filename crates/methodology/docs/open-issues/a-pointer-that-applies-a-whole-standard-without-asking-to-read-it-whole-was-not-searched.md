@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # How does an audit find implicit duties to apply a whole standard?
-
-## Summary
 
 Recheck implicit standards in assembled activities and worker briefs. Legacy fragment host expansion no longer applies.
 
@@ -17,9 +15,7 @@ says" or with another word such as "in full", was not found. The review before t
 work found one, the decision-record reviewer's pointer to
 skill “knowledge-architect-decision-recording / three-homes”, "Read the last in full".
 
-## Details
-
-### What
+## Context
 
 The search, at the base of that work: every line of file “content/” holding "whole",
 `%%` lines excluded, and each pointer near it to a section of installed text, grouped by target and
@@ -29,14 +25,14 @@ an installed section from a text other than its home, keep those whose act appli
 whole, and judge each by the test of decision “shared-text-fragment”, that a host
 applies the whole fragment.
 
-### Why it matters
+## Why it matters
 
 A block applied whole behind a pointer costs every session that applies it the lookup, and is
 applied from memory where the session skips it, which
 decision “context-cost-of-agent-text” counts as the cost a fragment removes: where the
 memory is wrong, the session applies another rule than the one the standard states.
 
-### What would close it
+## Possible resolution
 
 The sweep done, each pointer it keeps judged: migrated to a fragment with its hosts in the hosts
 test, or kept behind its pointer with the reason.

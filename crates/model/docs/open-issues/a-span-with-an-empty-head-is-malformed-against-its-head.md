@@ -3,17 +3,13 @@ kind: defect
 ---
 # A backticked span with an empty head and a slash is reported as malformed, which the candidate rule says is silent
 
-## Summary
-
 The head `design@model@at-span-candidate-rule` says a backticked `@` span is a reference
 candidate when its head before the first `@` is a kind or an anchor, and that "every other `@` span
 is silent". The code reports a span whose head is empty and whose rest holds a `/` as a malformed
 reference. The head and the code diverge; which one is the defect is not established. Below, such a span is
 written without its backticks, since written with them it is the finding this entry records.
 
-## Details
-
-### What
+## Context
 
 In `path@model@src/entity.rs`, the function `candidate` returns
 `Candidate::Malformed { why: "the kind segment is empty" }` when `head.is_empty() &&
@@ -37,7 +33,7 @@ never written into the head, or code that outlived the escape. `git log -S'the k
 empty' -- crates/check/src/entity.rs` names only the change that restructured the imported checker
 into this workspace, so the case came from the project the checker was imported from.
 
-### Why it matters
+## Why it matters
 
 Recording guidance makes the head authority over the code. A writer
 who follows
@@ -45,7 +41,7 @@ the head meets a finding the head says cannot occur, and repairs it by moving th
 checker's reach. The historical agent-skills build carried a delivery substitution for the import line only
 because of this behaviour.
 
-### What would close it
+## Possible resolution
 
 The head names the empty-head case and its reason, if the behaviour is intended; or the code makes
 the span silent, if it is not, with a test over a document holding the import line in backticks.

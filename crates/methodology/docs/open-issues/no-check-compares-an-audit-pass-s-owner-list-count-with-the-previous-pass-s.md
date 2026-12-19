@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No check compares an audit pass's count of severe violations left with the previous pass's
-
-## Summary
 
 Current convergence compares old violations, leaving the proposed separate escalation for owner-list counts open.
 
@@ -16,9 +14,7 @@ that show it, the total on old text is already compared at each re-check, and th
 whose outcome went on the owner list, are counted by each pass and compared by nothing. A check in
 the re-check's report would compare them.
 
-## Details
-
-### What
+## Context
 
 The convergence of an audit was written as an acceptance criterion the owner proposed, AC4 of the
 discussion that made decision “root-cause-repair”: from one pass to the next, the
@@ -52,13 +48,13 @@ an acceptance criterion, it failed at passes 1 to 3 and 5 on the plain counts, a
 old-text counts: 21 violations left against pass 5's 16, the severe ones falling from 8 to 7. The
 owner stopped the audit after pass 6's application.
 
-### Why it matters
+## Why it matters
 
 Until the check exists, a pass whose total falls while its severe violations do not is read only
 by the session that writes the pass's commit, from counts no step compares. It strains
 decision “root-cause-repair” and decision “audit-passes-repeat-while-the-count-falls”.
 
-### What would close it
+## Possible resolution
 
 The comparison line written by each of the three saved workflows at a re-check's report step; and a
 pass whose severe count does not fall while above zero put to the owner as a question, as the stop
