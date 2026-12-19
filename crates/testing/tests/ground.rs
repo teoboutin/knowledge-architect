@@ -924,3 +924,118 @@ fn operation_pages_cannot_repeat_a_launch() {
     assert!(!bin.join("launches").exists());
     assert!(!repo.dir.join(".knowledge-architect/state").exists());
 }
+
+/// Material reaches the first scratch as frozen bytes, and a follow-up
+/// carries only the selected supplement into a fresh scratch. The fake
+/// worker checks its own scratch and records any failure for the test.
+#[cfg(target_os = "linux")]
+#[test]
+#[allow(clippy::print_stderr, reason = "explain a skipped platform trial")]
+fn operation_material_carries_one_selected_supplement() {
+    if !std::process::Command::new("systemctl")
+        .args(["--user", "show", "--property=Version"])
+        .output()
+        .is_ok_and(|o| o.status.success())
+    {
+        eprintln!("Skipping worker dispatch trial without a user manager");
+        return;
+    }
+    let (repo, bin) = fixture("operation-material", &["codex"]);
+    for program in ["systemd-run", "systemctl"] {
+        std::os::unix::fs::symlink(format!("/usr/bin/{program}"), bin.join(program)).unwrap();
+    }
+    // No trailing newline and a control byte, so a text rewrite would differ.
+    let original: &[u8] = b"first line\n\tsecond line \x01 without newline";
+    fs::write(repo.path("discussion.txt"), original).unwrap();
+    repo.stage();
+    repo.git(&["commit", "-qm", "material"]);
+    fs::write(bin.join("original"), original).unwrap();
+    install(&bin, "codex");
+    let worker = bin.join("codex");
+    let script = fs::read_to_string(&worker).unwrap();
+    // PATH holds only the fixture's clients, so use absolute tool paths.
+    let checks = r#"fail() { printf '%s\n' "$1" >>"$bin/failed"; exit 1; }
+case "$*" in
+    *"resume "*)
+        /usr/bin/cmp -s inputs/case/repro "$bin/original" || fail "carried bytes differ"
+        test "$(/usr/bin/find inputs -type f)" = inputs/case/repro || fail "other inputs present"
+        test ! -e supplements/other.txt || fail "other supplement present"
+        test ! -e supplements/case/repro || fail "old supplement present"
+        /usr/bin/mkdir -p supplements/case
+        printf 'second version' >supplements/case/repro ;;
+    *)
+        /usr/bin/cmp -s inputs/discussion.txt "$bin/original" || fail "material bytes differ"
+        /usr/bin/mkdir -p supplements/case
+        /usr/bin/cp inputs/discussion.txt supplements/case/repro
+        printf 'unselected' >supplements/other.txt ;;
+esac
+case "$role" in
+    draft-l1-1)"#;
+    let marker = "case \"$role\" in\n    draft-l1-1)";
+    assert!(script.contains(marker));
+    fs::write(&worker, script.replace(marker, checks)).unwrap();
+    let run = |args: &[&str]| {
+        let (output, err, code) = run_with_env(
+            &repo.dir,
+            &[&["operation"][..], args].concat(),
+            &[("PATH", &bin)],
+        );
+        assert_eq!(code, 0, "{output}{err}");
+        output
+    };
+    let failed = || fs::read_to_string(bin.join("failed")).unwrap_or_default();
+    let started = run(&[
+        "start",
+        "--worker",
+        "codex",
+        "--purpose",
+        "review",
+        "--role",
+        "independent",
+        "--task",
+        "reproduce the case",
+        "--instructions",
+        "keep a reproduction",
+        "--summary",
+        "reproduce",
+        "--material",
+        "discussion.txt",
+        "--launch",
+    ]);
+    let id = started.split_whitespace().nth(1).unwrap();
+    let first = run(&["wait", id, "--seconds", "10"]);
+    assert_eq!(failed(), "", "{first}");
+    assert!(first.contains("reports received"), "{first}");
+    let shown = run(&["show", id]);
+    assert!(shown.contains("supplements/case/repro"), "{shown}");
+    let conversation = first
+        .split("Conversation ")
+        .nth(1)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap();
+    run(&[
+        "continue",
+        id,
+        conversation,
+        "1",
+        "--message",
+        "check the reproduction",
+        "--carry",
+        "case/repro",
+    ]);
+    let second = run(&["wait", id, "--seconds", "10"]);
+    assert_eq!(failed(), "", "{second}");
+    assert!(second.contains("reports received"), "{second}");
+    assert_eq!(second.matches(REPORT).count(), 2, "{second}");
+    let listed = run(&["show", id]);
+    let copies = listed
+        .lines()
+        .filter(|l| l.starts_with("supplements/case/repro "))
+        .map(|l| fs::read(l.split_once(" bytes) ").unwrap().1).unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(copies, [original, b"second version"]);
+    let launches = fs::read_to_string(bin.join("launches")).unwrap();
+    assert_eq!(launches.lines().count(), 2, "{launches}");
+}

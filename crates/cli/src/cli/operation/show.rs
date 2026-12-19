@@ -137,11 +137,30 @@ fn render(db: &Store, a: &Attempt, cancelled: bool) -> Result<String, String> {
                 }
                 Err(error) => text.push_str(&format!("Unreadable answer: {error}\n")),
             },
+            Fact::Capture(name, id) if name == "prompt" => {
+                text.push_str(&format!("Prompt {}\n", db.inspection_path(id).display()))
+            }
             Fact::Gap(reason) => text.push_str(&format!("Gap: {reason}\n")),
             Fact::Acquired(take) => text.push_str(&format!("Leased {take}\n")),
             Fact::Released(take) => text.push_str(&format!("Released {take}\n")),
             _ => (),
         }
+    }
+    match knowledge_architect_execution::supervision::Attachments::load(db, a) {
+        Ok(Some(attachments)) => {
+            for (name, id) in attachments.files {
+                text.push_str(&format!(
+                    "supplements/{name} ({} bytes) {}\n",
+                    id.length(),
+                    db.inspection_path(&id).display()
+                ));
+            }
+            for gap in attachments.gaps {
+                text.push_str(&format!("Supplement unavailable: {gap}\n"));
+            }
+        }
+        Ok(None) => (),
+        Err(e) => text.push_str(&format!("Supplement inventory unavailable: {e}\n")),
     }
     Ok(text)
 }

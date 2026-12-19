@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 mod capture;
 mod checkout;
+pub use checkout::Attachments;
 mod scope;
 
 const LIMIT: usize = 16 * 1024 * 1024;
@@ -110,6 +111,7 @@ impl Run {
         receipt: &Receipt,
     ) -> Result<(), String> {
         stream.drain(self, db, decoder)?;
+        self.attachments(db)?;
         self.save(
             db,
             "stopped",
@@ -155,6 +157,8 @@ impl Runner {
                 return Runner(run).refuse(db, "wrong continuation".into());
             }
         }
+        let prompt = db.put(prepared.input.as_bytes())?;
+        run.save(db, "prompt", Fact::Capture("prompt".into(), prompt))?;
         let mut stream = capture::Stream::default();
         let start = Instant::now();
         let mut receipt = Receipt {

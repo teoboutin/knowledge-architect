@@ -11,9 +11,11 @@ each resumed a native conversation, returned the previous turn's random
 key and reported the new scratch directory in an isolated Rust project.
 These probes cover protocol behaviour only.
 
-The first driver takes explicit roles and text. Remaining work includes
-assignment materials and partitions, checkout preparation, checked
-files and supplements, and connection to the review and search methods.
+The driver takes explicit roles, text and selected input files. A
+controlled follow-up carried one nested reproducer into fresh scratch
+and returned a second version. Both remained readable. Remaining work
+includes partitions, checkout preparation, checked files and connection
+to the review and search methods.
 The committed handbook and final transition off Work come later.
 
 The earlier delivery prototype is the baseline. This milestone

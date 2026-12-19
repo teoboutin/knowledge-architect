@@ -126,3 +126,67 @@ impl Runner {
         ))
     }
 }
+
+/// Snapshot of voluntary attachments published together after the scope stops.
+#[derive(Default, Serialize, Deserialize)]
+pub struct Attachments {
+    /// Original relative names and immutable file contents.
+    pub files: std::collections::BTreeMap<String, Artifact>,
+    /// Missing or omitted files do not invalidate the worker's text.
+    pub gaps: Vec<String>,
+}
+
+impl Attachments {
+    /// Read the published inventory without consulting a former scratch directory.
+    ///
+    /// # Errors
+    /// The saved inventory is damaged or unavailable.
+    pub fn load(db: &Store, saved: &Attempt) -> Result<Option<Self>, String> {
+        saved
+            .observations
+            .iter()
+            .find_map(|o| match &o.fact {
+                Fact::Capture(name, id) if name == "supplements" => Some(id),
+                _ => None,
+            })
+            .map(|id| decode(&db.read(id)?))
+            .transpose()
+    }
+}
+
+impl Run {
+    pub(super) fn attachments(&self, db: &mut Store) -> Result<(), String> {
+        let saved = attempt(db, &self.operation, &self.id)?;
+        if saved
+            .observations
+            .iter()
+            .any(|o| o.identity == "supplements")
+        {
+            return Ok(());
+        }
+        let Some(location) = saved.observations.iter().find_map(|o| match &o.fact {
+            Fact::Capture(name, id) if name == "checkout" => Some(id),
+            _ => None,
+        }) else {
+            return Ok(());
+        };
+        let (_, scratch, _, _): (serde_json::Value, PathBuf, PathBuf, PathBuf) =
+            decode(&db.read(location)?)?;
+        let found = knowledge_architect_agents::Supplements::collect(&scratch, LIMIT, 512);
+        let mut inventory = Attachments {
+            gaps: found.gaps,
+            ..Attachments::default()
+        };
+        for (path, bytes) in found.files {
+            if let Some(name) = path.to_str() {
+                inventory.files.insert(name.into(), db.put(&bytes)?);
+            } else {
+                inventory
+                    .gaps
+                    .push(format!("Non-UTF8 supplement name {path:?}"));
+            }
+        }
+        let id = db.put(&encode(&inventory)?)?;
+        self.save(db, "supplements", Fact::Capture("supplements".into(), id))
+    }
+}

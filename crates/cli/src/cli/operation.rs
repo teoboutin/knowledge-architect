@@ -49,6 +49,10 @@ pub enum Operation {
         /// Maximum concurrent workers in this operation.
         #[arg(long)]
         parallel: Option<NonZeroU32>,
+        /// Copy this file to inputs/ by basename for each worker. Repeat to add files.
+        #[arg(long)]
+        #[serde(default)]
+        material: Vec<String>,
         /// Authorize dispatch.
         #[arg(long)]
         #[serde(default)]
@@ -89,6 +93,10 @@ pub enum Operation {
         /// Message to the worker.
         #[arg(long)]
         message: String,
+        /// Copy this relative supplement name from that exchange to inputs/. Repeat to select more.
+        #[arg(long)]
+        #[serde(default)]
+        carry: Vec<String>,
         /// Replacement subject revision.
         #[arg(long)]
         subject: Option<String>,
@@ -153,6 +161,7 @@ impl Operation {
                 subject,
                 base,
                 parallel,
+                material,
                 launch,
             } => {
                 let purpose = match purpose.as_str() {
@@ -179,10 +188,27 @@ impl Operation {
                     Purpose::Search=>"Report relevant evidence, source locations and gaps in coverage.",
                     Purpose::Review=>"Report findings with concrete consequences and locations. Identify unresolved questions and coverage limits."
                 };
-                let jobs = task
+                let mut files = std::collections::BTreeMap::new();
+                for source in material {
+                    let path = root.join(&source);
+                    let name = path
+                        .file_name()
+                        .and_then(|n| n.to_str())
+                        .ok_or("expected a file name")?
+                        .to_owned();
+                    if !path.is_file() {
+                        return Err(format!("expected a regular file {source}"));
+                    }
+                    let bytes = std::fs::read(path).map_err(|e| format!("{source}: {e}"))?;
+                    if files.insert(name.clone(), bytes).is_some() {
+                        return Err(format!("duplicate input name {name}"));
+                    }
+                }
+                let mut jobs = task
                     .into_iter()
                     .map(|scope| Assignment {
                         brief: Brief {
+                            inputs: Default::default(),
                             role: role.clone(),
                             instructions: instructions.clone(),
                             scope,
@@ -211,11 +237,25 @@ impl Operation {
                         job.brief.scope.len()
                     ))
                 }
+                for (name, bytes) in &files {
+                    let id = knowledge_architect_local_state::Artifact::of(bytes);
+                    preview.push_str(&format!(
+                        "inputs/{name} ({} bytes, {})\n",
+                        id.length(),
+                        id.digest()
+                    ));
+                }
                 if !launch {
                     preview.push_str("Use the displayed commit IDs for an unchanged selection at launch. Each launch starts another paid operation. If the response is lost, list operations before retrying.\n");
                     return Ok(preview);
                 }
                 let mut db = Store::open(root)?;
+                for (name, bytes) in files {
+                    let id = db.put(&bytes)?;
+                    for job in &mut jobs {
+                        job.brief.inputs.insert(name.clone(), id.clone());
+                    }
+                }
                 let batch = Batch::start(&mut db, &session(), &summary, purpose, &jobs, parallel)?;
                 processes::wake(prefix, manifest, &db, batch.operation())
             }
@@ -259,6 +299,7 @@ impl Operation {
                 conversation,
                 position,
                 message,
+                carry,
                 subject,
                 base,
             } => {
@@ -272,11 +313,28 @@ impl Operation {
                     .attempts(&op)?
                     .into_iter()
                     .rfind(|a| a.id.exchange == exchange)
-                    .ok_or("unknown exchange")?
-                    .request;
+                    .ok_or("unknown exchange")?;
+                let attachments =
+                    knowledge_architect_execution::supervision::Attachments::load(&db, &previous)?
+                        .unwrap_or_default();
+                let previous = previous.request;
                 let mut brief: Brief = serde_json::from_slice(&db.read(&previous.brief)?)
                     .map_err(|e| e.to_string())?;
                 brief.scope = message;
+                brief.inputs.clear();
+                for name in carry {
+                    let id = attachments
+                        .files
+                        .get(&name)
+                        .ok_or_else(|| format!("no supplement {name:?} on this exchange"))?;
+                    brief.inputs.insert(name, id.clone());
+                }
+                if !brief.inputs.is_empty() {
+                    brief.scope.push_str(&format!(
+                        "\nSelected files from your previous exchange at {}.",
+                        previous.subject
+                    ));
+                }
                 let job = Assignment {
                     brief,
                     target: previous.target,

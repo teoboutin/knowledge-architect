@@ -58,11 +58,11 @@ pub(super) fn tools(operations: bool) -> Value {
         let number = json!({"type":"integer","minimum":1});
         let id = json!({"id":text});
         tools.as_array_mut().expect("tool array").extend([
-            tool("operation_start","Preview one investigation per task. Set launch true only for dispatch. Each launch creates a new operation. List operations after a lost response.",json!({"summary":text,"purpose":{"type":"string","enum":["search","review"]},"task":{"type":"array","minItems":1,"items":text},"instructions":text,"role":text,"worker":provider,"model":text,"subject":text,"base":text,"parallel":number,"launch":{"type":"boolean"}}),&["summary","purpose","task","instructions","role","worker"]),
+            tool("operation_start","Preview one investigation per task. Set launch true only for dispatch. Each launch creates a new operation. List operations after a lost response.",json!({"summary":text,"purpose":{"type":"string","enum":["search","review"]},"task":{"type":"array","minItems":1,"items":text},"instructions":text,"role":text,"worker":provider,"model":text,"subject":text,"base":text,"material":{"type":"array","items":text},"parallel":number,"launch":{"type":"boolean"}}),&["summary","purpose","task","instructions","role","worker"]),
             tool("operation_list","Find this session's recent operations, or all sessions in the project.",json!({"all":{"type":"boolean"}}),&[]),
             tool("operation_show","Read exchanges and worker results without launching.",id.clone(),&["id"]),
             tool("operation_wait","Wait up to ten seconds or return on intervention. Supply after to wait for a newer revision.",json!({"id":text,"seconds":{"type":"integer","minimum":0},"after":{"type":"integer","minimum":0}}),&["id"]),
-            tool("operation_continue","Send one worker a follow-up at an identified position.",json!({"id":text,"conversation":text,"position":number,"message":text,"subject":text,"base":text}),&["id","conversation","position","message"]),
+            tool("operation_continue","Send one worker a follow-up at an identified position.",json!({"id":text,"conversation":text,"position":number,"message":text,"carry":{"type":"array","items":text},"subject":text,"base":text}),&["id","conversation","position","message"]),
             tool("operation_recover","Reconcile interrupted attempts and dispatch authorized queued work.",id.clone(),&["id"]),
             tool("operation_cancel","Request cancellation of running and queued workers.",id,&["id"]),
             tool("operation_capacity","Set the concurrency limit shared across this clone. Increasing it can unblock previously authorized workers.",json!({"workers":number}),&["workers"]),
