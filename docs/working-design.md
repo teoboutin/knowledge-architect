@@ -3641,6 +3641,45 @@ This tests direct child launches while the original process lives. It
 does not establish recovery through another invocation, an intervening
 launcher or compatibility of stored operation state across upgrades.
 
+#### Executable choice and local compatibility (Q574–575)
+
+Choose distribution for adopting projects first. Adapt the way we
+develop klarch to that choice. Adopters ordinarily change pins rarely
+and can arrange upgrades between undertakings. The owner sees eventual
+removal of extension-only build needs as an opportunity to use a locally
+installed, versioned executable independently of project rebuilds.
+Retain the recommended Cargo route for now.
+
+Use the command of the invoking worktree for dispatch. In this repository
+the Cargo alias builds the local workspace's package. The CLI runs review
+in that process. The principal checkout provides shared storage, giving
+it no special authority to supply the executable. Distinguish the invoking
+binary from the revision under review and its project guidance. Exercise
+dispatch from a feature checkout whose binary differs from main.
+
+Use /proc/self/exe for direct internal child launches on Linux, passing
+the embedding prefix. Test the actual coordinator and runner across a
+rebuild. Resolve this path in the process launching its own successor.
+Passing it as the program to an intervening launcher would refer to
+that launcher instead.
+
+Version the persisted operation format separately from the executable
+release. Permit compatible builds to cooperate across worktrees. Include
+the meaning of stored actions, claims and continuation data when judging
+compatibility. Identical SQL layouts alone cannot establish that two
+executors agree on when a launch is safe. Local temporary state has
+limited value across upgrades. Outstanding processes, leases and possible
+paid launches still require reconciliation.
+
+**Proposed transition policy.** Coordinate incompatible changes across
+worktrees sharing state. Finish or stop outstanding operations and
+reconcile uncertain attempts before switching formats. Use an isolated
+clone to develop an incompatible change while other work continues.
+Avoid automatic migration of unfinished operations and per-operation
+binary copies. Preserve available reports and recovery leads. Test that
+an incompatible invocation cannot reset the shared worker count, reclaim
+a live lease or retry an uncertain launch.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
