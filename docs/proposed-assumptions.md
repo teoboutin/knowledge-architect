@@ -84,6 +84,29 @@ a process moving against the owner's wishes. If work repeatedly stalls
 even with willing participants, examine what the method asks them to do
 and whether progress really depends on an answer.
 
+### S7. One main session usually coordinates a piece of work
+
+In the owner's experience, most ordinary investigations, design discussions
+and changes fit within one main conversation. It can span interruptions and
+context compactions. Several sessions may work in parallel on separate
+questions, and each can delegate to independent workers.
+
+That gives a piece of work a natural point of coordination. The main agent
+can bring questions to the owner, combine findings and decide what to
+preserve. The journal can start with this session and its workers. Most
+reviews can begin there too. We can avoid asking every agent to maintain a
+separate account of progress or reconcile its observations with every other
+session in the checkout.
+
+A long branch can span many such conversations. A discussion can move to
+another session. Preserve what a successor needs and check which earlier
+exchanges are actually available when reviewing the work. Neither duration
+nor session identity establishes that the evidence is complete.
+
+Revisit coordination, handoff and journal discovery if several main sessions
+regularly have to direct the same change together, or if recovering earlier
+work becomes a routine obstacle.
+
 ## Development environment
 
 ### S5. Projects using the development workflow keep their work in Git
