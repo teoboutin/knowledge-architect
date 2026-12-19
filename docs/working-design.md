@@ -3486,6 +3486,40 @@ at B in a replacement slot. Check the revision, comparison, role text
 and checkout received on each exchange. Retain the original report
 against A and leave other completed reviewers alone.
 
+#### Acting on findings (Q554–558)
+
+| Question | Judgement |
+| --- | --- |
+| Observation | What does the evidence establish? |
+| Interpretation | Is this a problem under the relevant conditions? |
+| Consequences | Who or what is affected, how seriously and how urgently? |
+| Response | What action, if any, would best serve the project? |
+
+For example, a reviewer can demonstrate a panic. Investigate whether
+the input can arise in intended use and what would follow. Even if
+the defect is real, validation at the proposed site might be the wrong
+repair. Check the applicability of convincing evidence supplied by the
+reviewer. Reproduce the result independently when doing so adds useful
+confidence. Ask for clarification or investigate further when the
+evidence leaves a consequential question open.
+
+Judge integration separately. A pre-existing defect elsewhere can
+deserve an issue while the same defect on the new capability's critical
+path could undermine the reason to land it. Apply project requirements.
+Where an important check remains incomplete, explain which conclusions
+are still available and decide whether the uncertainty is acceptable.
+
+Independent scrutiny confers no decision authority. Seek the original
+reviewer's judgement on a repair when helpful. Agreement is unnecessary
+for resolution. The main session can explain a disagreement, investigate
+a competing interpretation, seek another opinion or involve the owner
+under the ordinary decision rules.
+
+Tell the owner about consequential findings and repairs, significant
+disagreements, unresolved concerns and limits on confidence. Keep the
+reports accessible through the journal. Avoid a compulsory disposition
+per remark or an exhaustive replay of the review.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
