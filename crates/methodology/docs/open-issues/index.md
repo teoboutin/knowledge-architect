@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-98 entries
+99 entries
 
 | kind | title |
 | --- | --- |
@@ -29,6 +29,7 @@
 | design | [A caught slip is still reported under a finding's id, in a workflow file whose version ships the slip rule](caught-slips-are-still-reported-under-a-finding-id.md) |
 | design | [Drawing out the owner's intent lets argued design into a goal's wording](goal-setting-draws-design-into-the-goals.md) |
 | design | [Heads written with more than one decision, or telling their past, recur as caught slips](heads-bundling-decisions-recur-as-caught-slips.md) |
+| design | [Help projects design their own methods](help-projects-design-their-own-methods.md) |
 | design | [Which instructions can be shorter or delivered later without losing a rule?](instruction-economy-across-the-installed-suite.md) |
 | design | [No audit pass reads only the entries a change of the rules affects](no-audit-pass-reads-only-the-entries-a-rule-change-affects.md) |
 | design | [No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles](no-head-argues-where-the-rule-against-unneeded-structure-applies.md) |

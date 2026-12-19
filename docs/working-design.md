@@ -12,6 +12,29 @@ below supersedes its proposed execution order for the remaining slices.
 Question numbers locate discussion, including qualifications in both the
 proposal and reply. They confer no authority on their own.
 
+## Progress and next steps (Q595–597)
+
+Stage I landed. We have worked through the foundations, methods, handbook,
+agent execution, journal, review and adoption. A first independent comparison
+of the draft with discussion from Q93 through Q597
+recovered qualifications and examples. Earlier foundations material remains
+in the existing milestone and the proposed registers.
+
+1. Reconcile the proposed components with current crate dependencies. Settle
+   responsibilities, important typed interfaces, test boundaries and migration.
+2. Revise project foundations and write the enabling milestone for agent
+   operations and delivery. Give them one implementation sequence. Retain
+   enough deliberation to explain alternatives, uncertainties and failure
+   cases even when little of it will belong in the permanent record.
+3. Check both plans against the discussions and give them to independent
+   cold readers. Integrate the plans before beginning the joint refactor.
+
+Leave wider audit redesign, semantic relations and retrieval optimization
+for later. Keep technical instructions for authoring and validating handbook
+additions in scope. First record and use our own principles. Then draw on
+that experience to teach adopters how to design methods of their own
+(`issue@methodology@help-projects-design-their-own-methods`).
+
 ## Why these changes belong together
 
 The project ships methods for developing software. It also gives each adopter
@@ -93,7 +116,8 @@ Consider another session where it can answer a question the implementing
 session's familiarity obscures. Examples include whether a newcomer can
 discover an appropriate capability and whether a reviewer can independently
 pursue a finding. Reconsider a separate merge if another line of work
-needs the lighter method on main and the change stands on its own.
+needs the lighter method on main, the change stands on its own and we can
+avoid the old procedural cost while preserving verification quality.
 
 The earlier Claude trial on claude-trailing-events separates three concerns.
 
@@ -181,6 +205,11 @@ commitments. Revisit them with the revised methods in phase 7. Waiting until the
 to establish them would leave the old readings governing their own replacement.
 A separate implementation merge between the milestones would require substantial
 temporary guidance and compatibility work.
+
+In phase 7 reconsider every methodology subject, including those with no
+citation to a replaced entry. Elsewhere address affected subjects and useful
+local repairs. Check the new methods against the owner's original purposes
+independently of the criteria those methods teach.
 
 Iterate especially across phases 4–6. Use independent readers appropriate to
 each checkpoint and occasional transcript reviews. Preserve the cold reading
@@ -609,6 +638,11 @@ At the Stage I tip, the model lists 483 exact spans naming the 24 goals and
 inventory references. They are leads, not 940 independent arguments to rewrite.
 The initial assumptions home is empty.
 
+Keep a temporary inventory in the plan mapping old entries to their intended
+treatment and questions for migration. Retiring a goal or principle while
+leaving a compatibility entry discoverable would keep steering contributors
+by the old rule.
+
 Preserve a baseline and group callers by subject. Check what inference each
 reference supports. Retain the identity when the meaning survives. Where it
 changes, reconsider the argument and any displaced knowledge. Remove empty
@@ -633,12 +667,23 @@ to find overlooked work, overstatements of the owner's words, unsupported claims
 and actions the owner should have heard about. Investigate the use of a method
 when evaluating that method. Avoid treating compliance as an end of every review.
 
+Exercise an entire change with no journal command from the main session.
+Reviewers should still be able to find useful evidence. In the Claude trial
+even reading both pages of a verdict missed closing sections present in the
+original reports. In Stage I a worker transcript held mutation evidence.
+Give reviewers paths to originals. Test association after a rebase, a failed
+launch in another checkout and a later session merely inspecting an identifier.
+
+Workers can investigate and build locally. Explain the additional cost of
+launching agents. Ordinarily leave that choice to the main session unless
+the assignment warrants further dispatch.
+
 Keep three independent ways to preserve information.
 
 - Observe what happened mechanically, especially worker requests and responses.
 - Allow a voluntary text observation, optionally bookmarking an earlier exchange,
   several sources or a deliberately saved experimental artifact. Require no
-  later disposition. Consult observations when deciding what to preserve.
+  later disposition. Observations can help decide what to preserve.
 - Record enduring knowledge directly, including after discussions without a plan
   or code change. Keep future implementation claims in plans until true at merge.
   Investigate existing disagreements between the record and implementation.
@@ -651,7 +696,16 @@ manually. Keep automatic historical indexing and durable links to archived
 exchanges out of the initial scope. When revisiting a reply, recover the actual
 question it answered. Never inject historical notes as standing instructions.
 
+Advise adopters against autonomous harness memory for standing instructions
+and contracts. Leave configuration to them. The obsolete API incident in
+`issue@knowledge-architect@sharing-tentative-observations` illustrates why
+a plausible old note can misdirect planning.
+
 ### Journal and transcript (Q183–191)
+
+A compaction summary can point to an exchange. Recover the original before
+attributing a position to the owner. A tool request alone cannot establish
+that the tool ran or that its intended effect occurred.
 
 Default to the current session, its workers and operations. Allow explicitly
 selected earlier sessions. Defer broad cross-session discovery and sharing.
@@ -813,7 +867,7 @@ stands today without reconstructing that process.
 | --- | --- |
 | Substantial design discussion | Preserve the relevant conversation unless there is good reason to omit it. |
 | Goal setting | Preserve the discussion and a short account of its circumstances. |
-| Costly external investigation | Maintain useful findings and select original evidence worth revisiting. |
+| Investigation establishing an important external fact | Maintain useful findings and select original evidence worth revisiting. |
 | Review uncovering an important misconception | Consider the report and the ensuing deliberation together. |
 | Routine implementation and verification | Usually leave the detail in the journal or CI. |
 
@@ -826,7 +880,9 @@ corrections. Include tool calls and results selectively. Make omissions
 and gaps apparent where they affect interpretation.
 
 Provide selection, export and redaction. Examine the result under the
-project's publication policy. Commit the selected directory and remove
+project's publication policy. Screen ordinary text proportionately. Routine
+exports need no special approval ceremony or mandatory policy configuration.
+Commit the selected directory and remove
 it in a subsequent commit. Keep both changes through integration. A
 squash spanning both would erase the material from the resulting history.
 Use ordinary Git operations for publication and recovery. For example,
@@ -853,14 +909,21 @@ generalizing. Preserve these capabilities in the detailed plan.
   results after coordinator failure. Prevent duplicate paid launches. Distinguish
   absence of evidence from evidence that no launch occurred. Reconcile uncertain
   workers before reusing a lease. Released pool slots remain disposable.
-- Investigate systemd user scopes as the primary Linux supervision mechanism.
-  Resolve fallback and availability requirements during architecture design.
+- Require a working systemd user manager before paid dispatch on Linux.
+  Keep the runner outside the transient scope it supervises.
   Process lifetime management protects resources. Host isolation remains the
   consumer's responsibility.
-- Default to waiting for completion, failure or a need for intervention.
+- Let the initiating call return while execution continues independently.
+  When waiting, default to completion, failure or a need for intervention.
   Allow waiting for new partial results. A background wait can notify the
   main agent. Cancelling a wait leaves execution alone. Defer richer native
   notifications and optimization of shared caching across independent workers.
+
+One useful integration trial would start three conversations and disconnect
+the initiating caller. Collect a partial answer, continue A and interrupt C
+while B runs. Use an intermediate filesystem operation on the results to
+prepare another assignment. Reconnect and verify what can still be collected.
+Exercise the sequence cheaply with controlled processes before live trials.
 
 ### Component boundaries for agent operations (Q273–276)
 
@@ -1287,6 +1350,10 @@ The orchestration knows which work the agents are likely to do. Choose
 preparation by assignment. An adversarial reviewer might benefit from
 compiling tests before launch. A documentation reviewer might need only
 the checkout. Keep both free to build and experiment in their slots.
+
+Allow project-specific preparation commands. A generic development build
+can leave both a pinned release executable and tests with different features
+cold. Decide the configuration format alongside the first concrete use.
 
 Within a batch, perform the planned expensive builds one at a time, using
 ordinary build parallelism and the persistent target directory of each
@@ -1798,8 +1865,8 @@ two introductions separately authored. Show where to edit the sources
 in a generated-file notice. Assemble in this order.
 
 1. Shared rationale and responsibilities.
-2. Project introduction from introduction.md in the agent configuration
-   directory. Use the same Markdown assembly, including fragments and
+2. Project introduction from handbook-src/introduction.md under agent
+   configuration. Use the same Markdown assembly, including fragments and
    source-only `%%` comments, as for the shared methodology.
 3. All shared and project methods and references with short descriptions
    linked directly to the assembled documents.
@@ -1888,6 +1955,9 @@ additions, specialized methods, references and fragments. Use handbook
 for generated documents alone. Keep machine notes, local state and
 historical evidence outside both. Make authorship apparent in the
 generated notice and point contributors to the relevant editable source.
+
+Exercise duplicate identifiers, unknown and recursive fragments and unreadable
+or ambiguous source declarations in setup and staged validation.
 
 Allow ordinary relative Markdown navigation throughout the handbook
 and root AGENTS.md. Verify destinations in each assembled document,
@@ -2578,6 +2648,14 @@ strategies for designing reusable oracles deserve depth in the reference.
 | Property | Which violations can the check recognize, and what could still be wrong when it passes? |
 | Reach | Which situations and executions actually exercise the check? |
 | Independence | Which mistaken assumptions or computations could affect both the implementation and the expected answer? |
+
+Choose where an oracle can observe the most relevant executions. An
+inexpensive invariant at an operation boundary can catch errors across
+many callers. A component can check consistency across its data. Run costly
+reconstruction or an independent reference implementation in test infrastructure.
+For example, compare an index against a reconstruction from journal entries.
+Regenerating a handbook with the same assembler checks currency while sharing
+any misunderstanding of the assembly rules.
 
 Exercise important oracles themselves. Supply a deliberate violation and
 a nearby legitimate case. Where constructing the violation directly
@@ -3486,6 +3564,10 @@ at B in a replacement slot. Check the revision, comparison, role text
 and checkout received on each exchange. Retain the original report
 against A and leave other completed reviewers alone.
 
+Further cases to try during planning include an ordinary review without
+a scope file, previewing the assembled assignment before paid dispatch and
+telling a returning reviewer which instructions changed between revisions.
+
 #### Acting on findings (Q554–558)
 
 | Question | Judgement |
@@ -3560,6 +3642,10 @@ Retire obsolete commands, assignments and references to their procedures
 alongside the replacement capabilities.
 
 ### Adoption and upgrades (Q564–568)
+
+Try a standard installation with handbook additions, project reviewers,
+supported registers and backend configuration without writing project Rust
+code. Keep the separately configurable Rust gates library available.
 
 Help a new or existing project begin accumulating knowledge. Establish
 a usable environment, discuss enough of the foundations to direct initial
@@ -3794,14 +3880,10 @@ worthwhile. Decide separately if a concrete investigation would benefit.
 Do not infer authorization to publish from the choice of storage for
 future reports. No automatic retirement schedule was agreed.
 
-## Remaining design work
+#### Retrospective collection in this repository (Q596)
 
-1. Design components, crate responsibilities, typed interfaces and test seams.
-2. Detail execution, recovery, platform conditions and worker contracts.
-3. Detail the journal, provenance, preservation and exploration interfaces.
-4. Design introduction, rendering, discovery, customization and owner inspection.
-5. Rework the individual methods, including planning and review. Keep the wider
-   audit redesign, semantic relations and retrieval optimization for later.
-6. Reconcile both plans, checkpoint claims, transition rules, verification and
-   final integration. Check against the original exchanges and independently
-   examine the plans without access to those exchanges before implementation.
+Reuse `path@knowledge-architect@docs/retrospective-reports/`. Revise its
+introduction and the local intake and project instructions together. Keep
+the introduction checked. Put frozen reports in a separate reports
+subdirectory. Try excluding that subdirectory from the walk when the
+first report creates it. Check the effect on both search and validation.
