@@ -294,6 +294,17 @@ conditions and scope. Inspect a primary source, follow a caller or run a
 trial that distinguishes the competing explanations. Match the effort to
 the consequence of being wrong.
 
+Before repeating an investigation, identify what remains to be established.
+
+| Purpose | Question | Useful approach |
+| --- | --- | --- |
+| Establish a fact | What evidence distinguishes the possible answers? | Inspect the relevant source or run a discriminating trial. |
+| Check continued applicability | Does the earlier result still cover this case? | Compare the inputs, assumptions and versions that could change the result. |
+| Obtain independent scrutiny | What could the first investigator have missed? | Form an independent view from the evidence before comparing conclusions. |
+
+A small applicability check can save a costly investigation. Independent
+scrutiny can justify repeating the investigation even when nothing changed.
+
 Apply this to an owner's technical premise, an agent's finding and our own
 record. A reviewer can identify a genuine defect while proposing a repair
 that would break a more important use.
@@ -303,6 +314,14 @@ that would break a more important use.
 Work backwards from the conclusion a caller will draw. Identify the inputs
 and observations needed to justify it. If a necessary observation fails,
 make the missing coverage and its consequences visible to that caller.
+
+Report findings and coverage separately. Judge completion against the
+stated scope and method. Even a completed review can miss a defect.
+
+| Coverage | Substantiated finding | No finding |
+| --- | --- | --- |
+| Examination completed | Report the defect and its supporting evidence. | No defect was detected within the stated scope. |
+| Examination incomplete | Report what still holds independently of the gap and identify what remains open. | Say what was examined and which conclusions remain unavailable. |
 
 A failed Git query cannot establish an empty change set. When several
 causes need different repairs, give enough information to choose the right
@@ -349,14 +368,25 @@ another worker even on a machine where both are fully trusted.
 ### P19. Derive project-specific answers from declared inputs
 
 Look for facts that vary between adopting projects. Establish where each
-comes from. Share the computation across interfaces that answer the same
-question. A check, an investigation and a human-readable view should agree
-on what the project declares even when their presentations differ.
+comes from. A convention that happens to hold in our checkout can hide
+a dependency on its layout. Vary that convention and check whether the
+answer follows the adopter's declarations.
 
 For generated material, identify the inputs needed to reproduce it. Keep
 handwritten content distinguishable so that regeneration can safely replace
-what the generator owns. Test with an adopter whose layout or declarations
-differ from ours.
+what the generator owns.
+
+### P19a. Give each answer one authoritative computation
+
+When two interfaces appear to answer the same question, compare the inputs,
+scope and meaning of the result. Where they agree, share the logic that
+determines the answer. Independent implementations can drift as each gains
+support for new cases.
+
+For example, the CLI and an MCP tool can parse different requests and
+present the results differently while consulting the same computation
+to identify the decisions a change affects. If one interface limits the
+search to a component, make that difference in scope explicit.
 
 ### P20. Exercise the behaviour a consumer can observe
 

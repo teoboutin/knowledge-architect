@@ -367,6 +367,24 @@ selecting and reviewing durable knowledge. The value of preserving a reason
 does not depend on predicting a particular future reversal. Leave the full
 course of deliberation to history.
 
+#### Engineering and verification (Q262–265)
+
+The owner accepted the direction of P14–P20. Carry the three purposes of
+verification into delegation guidance. A receiving agent can often check
+whether earlier evidence still applies. Independent review serves a different
+purpose and may justify a fresh investigation.
+
+Use the P15 comparison when designing checker, search and review results.
+For example, if a worker fails after another reviewer has demonstrated a
+defect, keep the evidence for that defect and identify the gap in coverage.
+A claim that depends on the missing investigation remains unsettled.
+
+Separate the source of project facts (P19) from sharing the computation
+that interprets them (P19a). Two interfaces can agree perfectly because
+they share a mistaken assumption about our checkout. Conversely, both
+can read the right declarations and interpret them differently. Test
+these risks separately when designing the shared operations.
+
 #### Disposition of existing principles
 
 The sixteen expectations above and the following twenty-four rules cover
@@ -390,7 +408,7 @@ component's design leaves the guarantee in force.
 | Workflow within expectations | P2 and the operating assumptions. Examine the loss a safeguard would prevent. |
 | Exit codes and failed Git or Cargo calls | P15. Preserve command contracts and specific error propagation. |
 | Argument refusal before writes | P17. Keep exact refusal guarantees with the CLI. |
-| One command per question | P19. CLI and MCP can expose the same computation. |
+| One command per question | P19a. CLI and MCP can expose the same computation. |
 | Judgement under uncertainty and protection of project writes | P8 and P17. Specify ownership tests at the operation. |
 | Printed path separators and the Git library boundary | Keep the interface convention and architecture decision in their respective designs. |
 | Integration tests through public interfaces | P20. Exercise the consumer's actual use. |
