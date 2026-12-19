@@ -81,6 +81,29 @@ outcomes separately. A repeated ordinal or completed id cannot add
 a second owner instruction. Missing ordinals and unmatched calls
 raise warnings. The local reader never requests another API page.
 
+### Inspect a native conversation while it grows `##live-source`
+
+A provider's recorded role, an attributed actor and a query label
+answer different questions. A user channel can hold a dispatch,
+an interruption notice or a tool result. Keep the original role and
+structured tool values alongside the readable projection. Treat a
+worker's interactive channel alone as insufficient evidence that an
+owner spoke. Report the conversation and latest requested exchange
+separately. A native file can span several exchanges.
+
+Inspect only an exact native identity. Report an unavailable source or
+ambiguous run separately from a successful read with no new events.
+Replay the captured prefix through the history decoders to restore
+call matching, inherited context and deduplication. Replaying a single
+conversation costs a read of that file but requires no persisted decoder
+state. Emit items only beyond the previous physical boundary. Bind a
+position to the source, file identity and digest of the consumed prefix.
+A rewritten file can reuse a byte offset for unrelated evidence.
+
+Leave an unfinished row pending while the writer runs. Report a malformed
+complete line as a gap. A final unterminated record can still contain
+valid JSON, so inspect its contents when the writer has finished.
+
 ### Resolve and display from one captured file `##session-snapshot`
 
 Resolve handles over the project, then compute the selected file's

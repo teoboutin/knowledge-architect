@@ -144,7 +144,26 @@ impl Decoder {
             }
         };
         if let Some((label, text, tool_use_id)) = decoded {
+            let item = if outer == "event_msg" && kind == "item_completed" {
+                &p["item"]
+            } else {
+                p
+            };
+            let mut evidence = super::Evidence::from_label(
+                field(item, "role").or_else(|| field(item, "type")),
+                &label,
+            );
+            evidence.values(
+                item.get("arguments")
+                    .or_else(|| item.get("input"))
+                    .or_else(|| item.get("command")),
+                item.get("result")
+                    .or_else(|| item.get("output"))
+                    .or_else(|| item.get("aggregated_output"))
+                    .or_else(|| item.get("error")),
+            );
             self.thread.session.entries.push(Entry {
+                evidence,
                 line,
                 event_id: field(&p["item"], "id")
                     .or_else(|| field(p, "id"))
@@ -207,7 +226,7 @@ impl Decoder {
                 let name = field(item, "tool")
                     .or_else(|| field(item, "kind"))
                     .unwrap_or(kind);
-                let body = fields(
+                let mut body = fields(
                     item,
                     &[
                         "server",
@@ -218,6 +237,16 @@ impl Decoder {
                         "receiver_thread_ids",
                     ],
                 );
+                for key in ["arguments", "input", "result", "output", "error"] {
+                    if let Some(value) = item.get(key) {
+                        body.push_str(&format!(
+                            "\n{key} {}",
+                            value
+                                .as_str()
+                                .map_or_else(|| value.to_string(), str::to_owned)
+                        ));
+                    }
+                }
                 let error = match field(item, "status") {
                     Some("failed") => Some(true),
                     Some("completed") => Some(false),
@@ -323,7 +352,15 @@ pub(crate) fn read(
     home: &Path,
     keep: impl FnOnce(&str) -> bool,
 ) -> Result<Option<Thread>, String> {
-    let mut records = store::records(path)?;
+    decode(path, home, keep, store::records(path)?)
+}
+
+pub(crate) fn decode(
+    path: &Path,
+    home: &Path,
+    keep: impl FnOnce(&str) -> bool,
+    mut records: impl Iterator<Item = Result<Option<Value>, String>>,
+) -> Result<Option<Thread>, String> {
     let first = records
         .next()
         .transpose()?

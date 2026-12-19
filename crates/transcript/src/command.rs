@@ -633,6 +633,7 @@ fn header(inventory: &Inventory, sessions: &[&Session], json: bool, r: &mut Opti
 fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
     let mut row = json!({
         "session":tag, "line":e.line, "label":e.label.display(),
+        "actor":e.evidence.actor,"recorded_role":e.evidence.role,
         "timestamp":e.timestamp, "text":text,
     });
     if let Some(id) = &e.event_id {
@@ -942,6 +943,7 @@ mod tests {
 
     fn kept(line: usize, label: Label, text: &str) -> Entry {
         Entry {
+            evidence: crate::reader::Evidence::from_label(None, &label),
             line,
             event_id: None,
             cuts: Vec::new(),
