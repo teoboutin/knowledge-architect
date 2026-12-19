@@ -336,7 +336,16 @@ pub fn generated_paths<'a>(
     crates: &crate::changelogs::Crates,
     paths: impl IntoIterator<Item = &'a PathBuf>,
 ) -> HashSet<PathBuf> {
-    let mut out = generated_index_paths(manifest, paths);
+    let mut owned = Vec::new();
+    let mut out = generated_index_paths(
+        manifest,
+        paths.into_iter().inspect(|rel| {
+            if crate::handbook::classify(manifest, rel) == Some(crate::handbook::Kind::Generated) {
+                owned.push((*rel).clone());
+            }
+        }),
+    );
+    out.extend(owned);
     out.extend(manifest.extension_generated().iter().cloned());
     out.extend(crates.assembled(manifest).map(Path::to_path_buf));
     out

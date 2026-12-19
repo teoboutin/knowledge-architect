@@ -288,7 +288,14 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
         return Ok(Some(
             covered(".knowledge-architect/local.md")?
                 && covered(".knowledge-architect/state/")?
-                && !covered(".knowledge-architect/methodology.toml")?,
+                && if manifest.handbook() {
+                    !covered(".knowledge-architect/handbook-src/methodology.toml")?
+                        && !covered(".knowledge-architect/handbook-src/introduction.md")?
+                        && !covered(".knowledge-architect/handbook/README.md")?
+                        && !covered("AGENTS.md")?
+                } else {
+                    !covered(".knowledge-architect/methodology.toml")?
+                },
         ));
     }
     if !manifest.installed_suite() {

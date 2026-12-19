@@ -500,7 +500,10 @@ pub(super) fn commit_tree(
                 // The same binary test `check` applies on disk: a NUL is valid UTF-8, so a blob
                 // that decoded may still be binary.
                 Some(text) => crate::model::listing::Outside::from_bytes(text.as_bytes()),
-                None if rel == Path::new(".knowledge-architect/methodology.toml") => {
+                None if (rel == std::path::Path::new(".knowledge-architect/methodology.toml")
+                    || crate::model::handbook::classify(&manifest, rel)
+                        == Some(crate::model::handbook::Kind::Input)) =>
+                {
                     crate::model::listing::Outside::Unreadable(
                         "project guidance requires UTF-8".into(),
                     )
