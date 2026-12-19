@@ -852,6 +852,64 @@ annotation. Verify that every original reply remains retrievable, that only
 a recognized request signals intervention from the text and that interpreting the text
 alone cannot trigger another paid attempt.
 
+### Proposed boundary between agents and execution
+
+A useful separation test is replacing a harness while keeping the same
+rules for timeouts, worker lifetime and checkout reuse. A second test is
+replacing the Linux supervisor without changing what counts as a Claude
+or Codex reply.
+
+Today both adapters implement Backend::run by constructing a command and
+calling the process driver in agents. The driver starts the process, waits,
+then decodes bounded output from anonymous files. Orchestration acquires
+and releases the lease around that call. A coordinator disappearing with
+those file handles can leave a paid worker running without a collector.
+
+Move control of worker launches to execution. Keep the following API sketch
+illustrative. It describes the direction of calls between internal crates.
+
+| Responsibility | Input | Result |
+| --- | --- | --- |
+| Agents defines a conversation request | Start or continue, message, target and assigned environment | Validated inputs including the provider handle for continuation |
+| Harness adapter prepares a launch | Request and any preallocated provider identity | Program, arguments, working directory, environment changes, standard input and expected correlation |
+| Execution supervises the launch | Prepared invocation, attempt, lease and limits | Captured output, exit observations and evidence about remaining processes |
+| Adapter interprets provider output | Captured records and expected correlation | Session observations, usage, original answer and protocol diagnostics |
+| Execution reconciles the attempt | Persisted observations, worker lifetime and lease identity | Available answer, uncertainty, and whether the lease can be released |
+
+Keep process supervision out of the adapters. Keep provider flags and wire
+formats out of execution. A runner can feed provider records to a decoder
+as they arrive and finish decoding after exit. Preserve a confirmed session
+identifier early. Capture recovery material in attempt-owned files with
+explicit limits. Record truncation or capture failure. Avoid persisting the
+inherited environment or treating a stored command as permission to run it.
+Prepare a fresh invocation for continuation with the current lease and
+paths. Only the provider conversation and the intended subject carry over.
+
+Keep the runner outside the supervised worker group. A coordinator selects
+ready actions and an independent runner owns one attempt through cleanup.
+Claim the attempt durably before any paid launch and prevent two runners
+from exercising the same claim. Record a unique supervision identity before
+spawn. Loss of the runner between claim and confirmation can leave an
+uncertain launch. A replacement must reconcile the attempt before release
+or retry. The absence of a live process alone cannot establish that the
+provider never received the request.
+
+Treat these observations independently.
+
+| Observation | Consequence |
+| --- | --- |
+| A correlated reply arrived | Preserve it even if later execution fails. |
+| The harness exited successfully | Its exit status is known. Descendants may still use the checkout. |
+| Supervision establishes the attempt has stopped using its resources | Release the matching lease once collection is safe, even after a failed exchange. |
+| Termination is uncertain | Retain the lease and explain what still needs investigation. Other slots can remain usable. |
+
+Investigate one transient user scope per attempt on Linux first. A runner
+acting as a Linux child subreaper can observe orphaned descendants while
+it lives. That alone gives a replacement runner no equivalent view after a
+crash. Decide whether hosts without a working user manager justify another
+supervision implementation. Keep the build, ordinary tools and independent
+tests usable without that service.
+
 ### Evidence to preserve during planning
 
 Local Linux observations from Claude Code 2.1.347 and Codex CLI 0.179.0.
@@ -867,7 +925,14 @@ behaviour. They did not evaluate engineering quality on artificial assignments.
 | Concurrency and interruption | On both harnesses one conversation continued while another worker ran. Killing Claude's process group left a command able to write later. Stopping a transient systemd user scope stopped the command in a separate trial. |
 | Recovery | Two mechanical workers survived a killed coordinator. A partial waiter received one result. A replacement coordinator combined both results with one launch apiece. Still test interrupted claims, lost runner identities and delivery failures. |
 
-### Planning as the discussion develops (owner observation at Q281–283)
+Two further mechanical probes on this host used a stand-in worker that
+printed a final reply, spawned a child in a new Unix session and exited
+successfully. Its user scope remained active. Stopping that scope prevented
+the child's scheduled write. In a separate run a subreaper observed the
+remaining child and waited until it had written and exited. Neither probe
+tested recovery after runner death or work handed to an outside service.
+
+### Planning as the discussion develops (Q281–285)
 
 The owner used this evolving document to recover what we had discussed,
 what we chose, what was already done and what still needed attention.
@@ -877,7 +942,7 @@ The owner valued being able to change the shape of the explanation freely.
 This is experience from one long discussion. A small decision can go
 straight to its enduring home.
 
-For the planning redesign, try maintaining the explanation while choices
+For the planning redesign, maintain the explanation while choices
 are made. Group related decisions with their reasons, examples and open
 questions. Mark a proposal as tentative wherever a reader might mistake
 it for a choice. When ready to implement, read from the position of a
@@ -899,6 +964,20 @@ deliberation. This shows a use for addressable items without establishing
 a need for the complete outline. Test readiness by having an independent
 reader explain how to carry out the work and identify unresolved choices.
 A complete list of headings cannot establish that the reasoning is sound.
+
+Use writing guidance to keep a long document navigable. Consolidate
+scattered conclusions by subject, resolve superseded wording and keep
+open questions easy to locate. Offer outline examples. Move away from
+mandatory section outlines while retaining useful navigation and references.
+
+| Review perspective | Material | Question |
+| --- | --- | --- |
+| Outward, cold reader | Plan and project as a new implementer would find them | Can the reader act on the plan without reconstructing the conversation? |
+| Inward, transcript reader | Plan and the discussion that produced it | Which decisions, qualifications, reasons or open questions were lost or overstated? |
+
+Keep the cold reading independent of the discussion. A faithful plan can
+still leave its implementer guessing. An actionable plan can implement
+something the participants never agreed to.
 
 The existing checker still applies to the two plans being prepared.
 Consider how much of this draft can become their actual text. Revisit
