@@ -3559,6 +3559,40 @@ can be worthwhile when consequences are pervasive or hard to bound.
 Retire obsolete commands, assignments and references to their procedures
 alongside the replacement capabilities.
 
+### Adoption and upgrades (Q564–568)
+
+Help a new or existing project begin accumulating knowledge. Establish
+a usable environment, discuss enough of the foundations to direct initial
+work and create the places where contributors can preserve discoveries.
+An empty register gives the first contribution a destination. Owners
+choose whether and how to undertake additional recovery of older knowledge.
+Adoption need not wait for a comprehensive migration or project-wide audit.
+
+Teach contributors working with an incomplete record to locate existing
+material outside the new organization, investigate behaviour and callers,
+and seek owner knowledge where consequential uncertainties remain. Make
+important sources discoverable. Preserve useful discoveries as work reaches
+each subject. Absence of a recorded constraint offers little assurance that
+none exists, even after years of use. Avoid a mechanical completeness status.
+
+Keep choices about adoption and how to verify the result in the method.
+Provide installation, Cargo and harness details as accessible references.
+Distinguish prerequisites from optional engineering practices such as
+comparing development optimization levels. Give gates, targeted mutation
+and history independent installation and usage paths in public documentation.
+Exercise each without adopting the methodology or documentation model.
+
+Replace migration-triggered audit obligations with impact guidance.
+Help an adopter judge how widely to investigate. For example, retiring
+the rejected register involves several distinct questions.
+
+| Question for the adopter | Example |
+| --- | --- |
+| What changed? | Rejected alternatives no longer have a dedicated register. |
+| What can be converted mechanically? | Locate old homes and enumerate references to their entries. |
+| What requires judgement? | Decide which reasoning remains useful and where readers will need it. |
+| How can we assess the result? | Check references and examine whether shared arguments remain discoverable. |
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
