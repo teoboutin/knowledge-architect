@@ -12,7 +12,7 @@ pub(super) fn decode(bytes: &[u8], id: &str) -> Result<Vec<Event>, String> {
         let row: Value = serde_json::from_slice(line).map_err(|_| "invalid Claude JSON stream")?;
         let kind = row["type"].as_str().ok_or("missing Claude event type")?;
         if row["session_id"] != id {
-            return Err("row of a foreign Claude session".into());
+            return Err("missing or foreign Claude session id".into());
         }
         let init = kind == "system" && row["subtype"] == "init";
         if result.is_some() {

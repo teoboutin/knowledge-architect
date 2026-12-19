@@ -14,7 +14,8 @@ decoder keeps the known thread in the same case.
 
 `decode` in `path@claude@src/wire.rs` builds its events only after the whole stream passes. For a refused
 row it returns `Err`, and `execute` of the `agents` crate, in `path@agents@src/process.rs`, then emits
-`Event::Failure` alone. `decode` of `path@codex@src/wire.rs` pushes a failure after the events it already
+`Event::Failure` without `Event::Session` or `Event::Reply`. It still reports process exit.
+ `decode` of `path@codex@src/wire.rs` pushes a failure after the events it already
 has. The session id asked for still stands in the launch detail of the Claude worker.
 
 Found by a searcher of the record search for the rule on late notices, which makes the case rarer and

@@ -1,12 +1,12 @@
 ---
 kind: design
 ---
-# Two reviewers of a merge are assigned evidence they cannot reach, so each suspends the pass to ask for it
+# How can reviewers locate the evidence they need without suspending a pass?
 
 ## Summary
 
 The standing-state reviewer must count horizons in Git history and the code-claims reviewer must check
-executed evidence. Workers read files only. In the one pass tried each stopped several times for
+executed evidence. In the trial, workers could only read files. Each stopped several times for
 evidence that its assignment always needs.
 
 ## Details
@@ -25,12 +25,16 @@ One merge review on 2026-12-17, of a change of 14 lines in a decoder and nine is
   informed readers alone. The reviewer was not told that it existed.
 - decision-record needed two. Its request was fair: the scope had left the closing sections out.
 
-The scope file has no field for executed evidence or history. The answer to a question is the text of
+Workers now have shell access in a checkout, so they can examine Git history themselves.
+That does not tell them where to find output from an earlier execution in another checkout.
+Check which gaps remain under the current assignments before adding evidence requirements.
+
+The scope file has no dedicated field for executed evidence or history. The answer to a question is the text of
 `--decision`, an argument of the command, with no form that reads a file.
 
 Suspected mechanism: a missing required check suspends the assignment, under
 `design@orchestration@verification-pass`, while the assignments are planned without asking what
-each will need that a reader of files cannot obtain.
+each will need that independent exploration cannot recover.
 
 ### Why it matters
 
