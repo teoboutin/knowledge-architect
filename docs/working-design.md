@@ -71,9 +71,10 @@ The owner expects to defer other development during the transition (Q270).
 A separate merge is possible. Its benefit depends on who needs the change
 on main. The two plans still land first.
 
-#### Proposed trial and integration boundary
+#### Trial and integration boundary (Q271–272)
 
-Try 0a on the joint branch. Have a reader start from the actual entry
+Finish both plans, integrate the Claude trial fixes and findings separately,
+then merge the planning work. Try 0a on the joint refactor branch. Have a reader start from the actual entry
 instructions, trace a bounded change and a consequential design through
 their methods, and identify anything that still forces declarations or
 loses a necessary check. Verify the affected tools and project gates.
@@ -81,6 +82,12 @@ Use the foundations migration as real work. A separate session can start
 from a checkpoint in its own checkout with the matching binary and guidance.
 An exploratory probe can establish what a harness delivers or which action
 an agent takes. Judge the quality of the method on real work.
+
+Choose real-task smoke tests as opportunities arise. The main agent prepares
+a prompt for the owner to send to a fresh session. Identify the task,
+checkout and any limits on publication or integration. Keep the behaviour
+under investigation out of the prompt when explaining it would supply the
+very knowledge the session should discover. No checkpoint requires a trial.
 
 Consider another session where it can answer a question the implementing
 session's familiarity obscures. Examples include whether a newcomer can
@@ -101,8 +108,8 @@ The earlier Claude trial on claude-trailing-events separates three concerns.
 
 At main 266025191 a trial Git merge of the first two commits was clean.
 Including the third conflicted in the methodology, orchestration and query
-issue indexes. This only tests mergeability. Decide integration separately
-from the timing of the 0a checkpoint.
+issue indexes. This only tests mergeability. Recheck the changes against the
+then-current main and complete independent review before integration.
 
 #### What currently forces a procedure (Q266 investigation)
 
@@ -689,6 +696,53 @@ generalizing. Preserve these capabilities in the detailed plan.
   main agent. Cancelling a wait leaves execution alone. Defer richer native
   notifications and optimization of shared caching across independent workers.
 
+### Proposed component boundaries for agent operations
+
+A reviewer asks for clarification while a second reviewer finishes. The
+first question leaves part of the review open. The second report remains
+available even if the coordinating process exits. Answering the question
+may resume a paid conversation. Looking up the earlier exchange must never
+launch a worker.
+
+Today the CLI captures review sources, chooses a worker, creates Work
+and starts a pass. The pass advances through ordered assignments against
+the Work store. The worker driver acquires the checkout, delivers material,
+calls the backend and records events. Work owns the operation transitions
+alongside unrelated obligations. Removing obligations still leaves the need
+to know whether a paid attempt started, what it returned and when its
+checkout can be reused.
+
+Group decisions by what a maintainer needs to understand together. The
+following boundaries propose ownership of those decisions. Crate names
+and the precise Rust interfaces remain open.
+
+| Component | Question it answers | In the example |
+| --- | --- | --- |
+| Methodology | What guidance will help a person or agent do this activity? | Explain which questions deserve independent scrutiny. |
+| Orchestration | Given the purpose of this operation, what should happen next? | Keep the question open, present the other report and route the answer to the right reviewer. |
+| Execution | Which actions can run, which have run and which are safe to continue? | Run independent assignments within bounds. Persist attempts and reconcile worker lifetime before returning resources. |
+| Agents and harness adapters | How do we conduct one exchange with the selected harness? | Continue the identified conversation and distinguish its new reply from earlier material. |
+| Worktree pool | Which checkout can a worker use? | Lease and release a verified slot with its reusable build directory. |
+| Transcript | What does a harness session actually contain? | Recover the question with its surrounding exchange and identify gaps. |
+| Journal | What observations can contributors consult? | Find the report and its provenance even after the session is gone. |
+| CLI and MCP | How does the caller express a request and receive an answer? | Expose the same operation through both interfaces and keep lookup distinct from continuation. |
+
+Keep the direction of reliance explicit. Orchestration can request execution
+without execution knowing the meaning of a review finding. Execution must
+retain enough information to reconcile attempts if journal capture fails.
+The journal can retain copies of meaningful exchanges independently of
+execution cleanup. An observation in the journal cannot authorize a retry.
+Share the identities needed to correlate them. Avoid making a journal entry
+or the enclosing development task a prerequisite for running an operation.
+
+As a first test, feed a review transition a question and a completed report
+in either order. Check that the independent report remains visible and
+that neither order relaunches the questioning worker. Supply an answer and
+examine the requested continuation without running it. Separately exercise
+the executor with a controlled process and a real checkout, including loss
+of the coordinator after launch. This tests different failure modes from
+an ordinary successful exchange with a harness.
+
 ### Evidence to preserve during planning
 
 Local Linux observations from Claude Code 2.1.347 and Codex CLI 0.179.0.
@@ -733,14 +787,12 @@ reference can reduce routine delivery cost while improving difficult cases.
 
 ## Remaining design work
 
-1. Examine the A–F changes with the owner and distinguish commitments from
-   proposed principles, operating expectations and implementation decisions.
-2. Design components, crate responsibilities, typed interfaces and test seams.
-3. Detail execution, recovery, platform conditions and worker contracts.
-4. Detail the journal, provenance, preservation and exploration interfaces.
-5. Design introduction, rendering, discovery, customization and owner inspection.
-6. Rework the individual methods, including planning and review. Keep the wider
+1. Design components, crate responsibilities, typed interfaces and test seams.
+2. Detail execution, recovery, platform conditions and worker contracts.
+3. Detail the journal, provenance, preservation and exploration interfaces.
+4. Design introduction, rendering, discovery, customization and owner inspection.
+5. Rework the individual methods, including planning and review. Keep the wider
    audit redesign, semantic relations and retrieval optimization for later.
-7. Reconcile both plans, checkpoint claims, transition rules, verification and
+6. Reconcile both plans, checkpoint claims, transition rules, verification and
    final integration. Check against the original exchanges and independently
    examine the plans without access to those exchanges before implementation.
