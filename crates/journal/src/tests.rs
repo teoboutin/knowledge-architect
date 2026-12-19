@@ -164,3 +164,48 @@ fn rebuild_restores_lost_index() {
     assert_eq!(journal.get(lost).unwrap().unwrap().event, note("lost"));
     assert_eq!(journal.append("k2", &ctx, &note("lost")).unwrap(), lost);
 }
+
+/// A lost report is a gap, even if the remaining text yields a match.
+#[test]
+fn literal_evidence_survives_an_unreadable_neighbor() {
+    let (main, _keep, _feature) = checkouts();
+    let mut journal = Journal::open(&main.path().join("a")).unwrap();
+    let file = Artifact::of(b"report");
+    let dir = journal.location.directory().join("artifacts");
+    fs::create_dir(&dir).unwrap();
+    fs::write(dir.join(file.digest()), b"report").unwrap();
+    let event = Event::Worker {
+        conversation: "one".into(),
+        exchange: 1,
+        attempt: 1,
+        observation: WorkerEvent::Report { file: file.clone() },
+    };
+    let context = Context {
+        worker: Some("runner".into()),
+        ..Context::default()
+    };
+    let gap = journal.append("missing", &context, &event).unwrap();
+    fs::remove_file(
+        journal
+            .location
+            .directory()
+            .join("artifacts")
+            .join(file.digest()),
+    )
+    .unwrap();
+    let text = "line one\n\"two\"";
+    let id = journal.append("note", &context, &note(text)).unwrap();
+    let mut selection = Selection {
+        scope: Scope::Worker("runner".into()),
+        through: None,
+        kind: None,
+        call: None,
+        pattern: Some(regex::Regex::new(&regex::escape(text)).unwrap()),
+    };
+    let found = journal.select(&selection).unwrap();
+    assert_eq!(found.gaps[0].0, gap);
+    assert_eq!(found.records[0].id, id);
+    selection.scope = Scope::Manual;
+    let manual = journal.select(&selection).unwrap();
+    assert!(manual.records.is_empty() && manual.gaps.is_empty());
+}

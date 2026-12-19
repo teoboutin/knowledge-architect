@@ -22,6 +22,7 @@ fn repo() -> tempfile::TempDir {
 fn assignment(scope: &str, subject: &str) -> Assignment {
     Assignment {
         brief: Brief {
+            journal_through: None,
             worksheet: None,
             preparation: None,
             inputs: Default::default(),

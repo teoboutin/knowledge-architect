@@ -4,6 +4,8 @@
 
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod query;
+pub use query::{Matches, Scope, Selection};
 mod store;
 use knowledge_architect_local_state::Artifact;
 use serde::{Deserialize, Serialize};

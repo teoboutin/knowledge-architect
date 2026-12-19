@@ -103,6 +103,7 @@ pub(in crate::cli) fn embedded(
 ) -> Result<ExitCode, String> {
     #[cfg(target_os = "linux")]
     let mut last = None;
+    let mut journal = None;
     let locate = || {
         let located = cli::locate()?;
         // Use the very bytes compared with the startup declaration. A
@@ -128,9 +129,18 @@ pub(in crate::cli) fn embedded(
                 return Err("omit optional fields instead of sending null".into());
             }
             let response = match locate() {
+                Ok((manifest,current)) if current==start && name.starts_with("journal_")=>{
+                    Response{work:None,outcome:paged("journal",name,args,&mut journal,|args|{
+                        let request: cli::JournalCommand = serde_json::from_value(args).map_err(|e| e.to_string())?;
+                        request.execute(manifest.root(),true)
+                    })}
+                }
                 #[cfg(target_os="linux")]
                 Ok((manifest,current)) if current==start && name.starts_with("operation_") && prefix.is_some()=>{
-                    Response{work:None,outcome:operation(&manifest,prefix.unwrap_or_default(),name,args,&mut last,checker)}
+                    Response{work:None,outcome:paged("operation",name,args,&mut last,|args|{
+                        let request: cli::Operation = serde_json::from_value(args).map_err(|e| e.to_string())?;
+                        request.execute(&manifest,prefix.unwrap_or_default(),true,checker)
+                    })}
                 }
                 Ok((mut manifest, current)) if current == start => {
                     let request: Request = serde_json::from_value(json!({(name):args}))
@@ -153,36 +163,39 @@ pub(in crate::cli) fn embedded(
     Ok(ExitCode::SUCCESS)
 }
 
-#[cfg(target_os = "linux")]
-fn operation(
-    manifest: &Manifest,
-    prefix: &[&str],
+fn paged(
+    group: &str,
     name: &str,
     mut args: serde_json::Value,
     last: &mut Option<knowledge_architect_methodology::Document>,
-    checker: &[&Path],
+    execute: impl FnOnce(serde_json::Value) -> Result<String, String>,
 ) -> Result<super::Page, String> {
     use knowledge_architect_methodology::Document;
-    if name == "operation_page" {
-        let cursor = args
+    let fields = args.as_object_mut().ok_or("expected an object")?;
+    let action = name
+        .strip_prefix(group)
+        .and_then(|n| n.strip_prefix('_'))
+        .ok_or("unknown action")?;
+    if action == "page" {
+        if fields.len() != 1 {
+            return Err("supply only cursor".into());
+        }
+        let cursor = fields
             .get("cursor")
             .and_then(|v| v.as_str())
             .ok_or("missing cursor")?;
         let document = last
             .as_ref()
-            .ok_or("no previous operation result on this connection")?;
+            .ok_or_else(|| format!("no previous {group} result on this connection"))?;
         return cli::ground::render(document.clone(), Some(cursor));
     }
-    let fields = args.as_object_mut().ok_or("expected an operation")?;
-    if fields.contains_key("action") {
+    if fields.insert("action".into(), json!(action)).is_some() {
         return Err("select the action through the tool name".into());
     }
-    fields.insert("action".into(), json!(name.strip_prefix("operation_")));
-    let request: cli::Operation = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    let text = request.execute(manifest, prefix, true, checker)?;
+    let text = execute(args)?;
     let document = Document {
         revision: name.into(),
-        summary: "Use operation_page with next for further pages.".into(),
+        summary: format!("Use {group}_page with next for further pages."),
         units: vec![text],
     };
     let page = cli::ground::render(document.clone(), None)?;

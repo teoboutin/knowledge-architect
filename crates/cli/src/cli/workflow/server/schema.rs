@@ -54,6 +54,42 @@ pub(super) fn tools(operations: bool) -> Value {
         tool("resume","Continue saved Work. To answer a pending question supply question, respondent and reasoned decision together.",json!({
             "id":text,"question":text,"respondent":text,"decision":text,"drop_seeds":list,"add_seeds":list,"pull_ins":list}),&["id"])
     ]);
+    let filter = json!({"family":text,"operation":text,"worker":text,"kind":text,"call":text,"manual":{"type":"boolean"},"latest":{"type":"boolean"}});
+    let mut search = filter.clone();
+    search["text"] = text.clone();
+    search["regex"] = json!({"type":"boolean"});
+    tools.as_array_mut().expect("tool array").extend([
+        tool(
+            "journal_list",
+            "List local observations in this family or one selected population.",
+            filter,
+            &[],
+        ),
+        tool(
+            "journal_search",
+            "Search original evidence literally or by regular expression.",
+            search,
+            &["text"],
+        ),
+        tool(
+            "journal_show",
+            "Read one observation and identify related evidence.",
+            json!({"id":{"type":"integer","minimum":1},"latest":{"type":"boolean"}}),
+            &["id"],
+        ),
+        tool(
+            "journal_note",
+            "Save a tentative lead with optional sources.",
+            json!({"text":text,"source":list}),
+            &["text"],
+        ),
+        tool(
+            "journal_page",
+            "Continue the most recent journal result from next.",
+            json!({"cursor":text}),
+            &["cursor"],
+        ),
+    ]);
     if operations {
         let number = json!({"type":"integer","minimum":1});
         let id = json!({"id":text});
