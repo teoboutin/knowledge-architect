@@ -75,8 +75,8 @@ A principle states the reasoning that guides future decisions on its subject, an
 spans Components: one rule, that every reference in every prose is judged with no opt-out, was stated
 piecewise by 13 heads across `check`, `model` and `agent-skills`, counted over the search whose generated lines the commit "[plans] The milestone on split guidelines, splits planned before the work, and plan documents as directories" records, and no
 head stated it as one. A home in each Component, or a mark on heads left in
-their Component's design home, keeps such a rule piecewise, so no reader sees it whole:
-`rejected@model@principle-home-in-every-component` and `rejected@model@principles-marked-in-place`. The root is where design crossing Components lives,
+their Component's design home, keeps such a rule piecewise, so no reader sees it whole, and either would change the document
+grammar of a register every Component carries. The root is where design crossing Components lives,
 per session guidance, so a root-only register refines that rather than adding a place; and
 since the tool fixes its one carrier, the reference names no anchor. The list of Components a
 principle applies to replaces the placement by Component that a design home gives a head, since a

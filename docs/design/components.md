@@ -30,8 +30,8 @@ its fixture.
 `knowledge-architect-model`, in crates/model, holds the manifest, the walk, the parse, the entity table,
 phases 1 to 3 and the resolver, and `check` depends on it by path and by exact version, per
 `design@knowledge-architect@version-lockstep`. A tool over the record needs the model and at most
-phases 1 to 3, never the last phase: `id` and `worklist` run them and no check, and `show` runs no phase and
-reads the resolver. A writer's gate is these phases; `create`, which also ends as `check --fix` does, sits above `check`, per
+phases 1 to 3, never the last phase: `id` requires all three. `show` and `partition`
+read the available model without that guarantee. A writer's gate is these phases; `create`, which also ends as `check --fix` does, sits above `check`, per
 `design@knowledge-architect@create-crate`. Phases 1 to 3 say whether the model can be trusted, not whether the content
 conforms. Every check can be argued to bear on the
 answers a tool reads, and the line between them is how far: a slug defined twice makes the entity table
@@ -65,7 +65,7 @@ depends on a changelog's content, so every changelog finding is a check of `chec
 except a declaration of the table that the model refuses, where the manifest is resolved or where
 it lists the generated paths, as for any declaration, per
 `design@model@assembled-path-taken-by-no-other-file`. The nearest rival, a changelog's structural findings
-raised in phases 1 to 3, would stop `id` and `worklist` of `query`, which need those phases to pass,
+raised in phases 1 to 3, would stop `id` of `query`, which needs those phases to pass,
 over one misspelt category.
 
 Keeping the observations and gaps of `design@model@what-the-model-represents`
@@ -232,43 +232,17 @@ own assertions.
 
 ### The commands that read a project's record, or the changelogs of its dependencies, and run no check are a crate of their own `##query-crate`
 
-`knowledge-architect-query`, in crates/query, holds the logic of `show`, `issues`, `tripwires`, `anchors`, `id` and `worklist`,
-which read the project's record, and of `changelog`, which reads the changelogs of the project's dependencies in the
-sources cargo fetched, and depends on `model`, on `git` for the last column of `issues` and for what `worklist --since`
-asks of a commit, and on `cargo-reader` for the resolved graph `changelog` reads, by path and by exact version, per
-`design@knowledge-architect@version-lockstep`. They need the model and at most phases 1 to 3, per
-`design@knowledge-architect@model-crate`, and the commands over the project's record share one design, the record, the graph and the exchange with agents, for
-`principle@tools-and-judgement`, which reaches searching what a project holds, and
-`goal@discover-and-use-project-knowledge`, under which a session that changes a recorded item can list what to read again.
-`changelog` has a tool do a pin move's reading of the versions it crosses, which saves the human
-effort and repeated investigation that `goal@lifetime-economy` reduces: it reads any dependency whose changelogs follow the model, with the parse and the rendering of
-`model` and the run of Cargo of `cargo-reader`, so what it holds of its own is the selection of the crates, the range and
-the run's flags, per `register@query@design`. It is a command of `klarch`, per
-`design@knowledge-architect@one-program-for-the-tools`, and a pin move runs the binary the project pinned, which links
-the model. `cli` depends on it. `model`, the command, stays in `check`, since it calls each extension's dump hook. The rule that this crate
-depends on nothing of the checks is its own, `design@query@query-depends-on-no-check`. The nearest rival, these commands left in
-`check`, puts every check into the build of a tool over the record.
+The query crate reads the project's knowledge without building the
+checker. Keep listings, lookup and partitioning together because they
+share the interpretation of entries, sites and references. A partition
+is useful on its own. Asking workers to investigate it requires a
+provider and an orchestration decision that do not belong in query.
 
-Against the default Component criteria: its one purpose, answering a question about the
-record without judging it, pays because those commands then build no check. Its interface, a typed
-function per command, changes on its own when a listing or the record search changes, and stays
-as it is when a check changes. Its own tests are the unit tests beside `show`, `id`, the record
-search and `changelog`, and `issues`, `tripwires` and `anchors`, which have none, are tested through the binary, by
-`path@testing@tests/binary.rs` and `path@cli@tests/fixture_pin.rs`, as `changelog` is by
-`path@testing@tests/changelog_command.rs` over a consumer's graph: a command that reads the record
-is judged with no check built, and the three listings without unit tests are a cost accepted, since
-each prints rows the binary's tests read whole. It takes the decisions of one domain, what the
-commands that read the record answer and how the record search packs its work, in
-`register@query@design`, which pays because the reading of the record by its entries and their
-references, which every command over it shares, is decided once; and a small side domain, which crates of a
-consumer's graph `changelog` reads and how it runs Cargo, beside it. That side domain is a second reason to change, a
-change of the selection or of the flags touching `changelog` alone, which this crate holds rather than a crate of its
-own since the command is thin: the parse, the rendering and the run of Cargo are `model`'s and `cargo-reader`'s, and
-a crate of its own would hold one function and the decisions of the subject of `register@query@design` on it. Of the signals for a split: it depends on
-`model`, `git` and `cargo-reader`, `cli` depends on it, and no cycle forms; the listings and the record search
-could be cut apart, but both read the record by its entries and their references, so a change of
-that reading would cross the new boundary; `changelog` could be cut out with no new dependency between crates, and
-is kept while it is the one command over a consumer's dependencies, a weighing a second such command reopens.
+The dependency changelog command also reads without checking. It
+delegates resolution to Cargo through `cargo-reader` and shares parsing
+and rendering with `model`. Its small additional responsibility is
+choosing the crates and version ranges to report. Revisit this boundary
+if more commands over dependency graphs arrive.
 
 **Relies on:**
 
@@ -323,8 +297,8 @@ user-level file reopens where the location lives, then a decision of the root.
 The `local-state` component supplies project location and immutable bytes.
 Execution and journal readers need the same content addresses without
 requiring each other's database or depending on the lifetime of a checkout.
-Keep the location checks separate from Work during the transition so the
-old cleanup and recovery paths continue to recognize only their own files.
+Keep the old database separately addressable so operators can still
+identify outstanding leases without treating old operations as resumable.
 
 ### Execution owns effects that outlive a caller `##execution-component`
 
@@ -343,24 +317,10 @@ offers those references from execution's typed interface. Neither store
 opens the other's database. This keeps investigation available during
 a journal outage and reports readable after execution state retires.
 
-### Work owns the local record across operations `##work-component`
-
-The `work` Component and its crate `knowledge-architect-work` preserve a purpose
-across sessions. They own identity, concurrency, recovery, evidence and its
-retention. A checkout can serve many purposes and disappear before one ends.
-The pool manages checkout leases and has no way to decide when evidence about a
-purpose is obsolete. A project walk reads versioned knowledge. Requiring SQLite
-and a writable checkout to read that knowledge would couple every check to a
-session's private state.
-
-Work depends on `git` for the shared root. It has no dependency on a command,
-agent provider or activity. Its own tests exercise two connections, migration
-failure, independent identities and corrupted evidence. The alternative of
-embedding persistence in each activity would require the same interruption
-and identity rules in every activity. Here a change to the journal format
-can leave callers alone and a new activity can reuse it without introducing a
-cycle. Its library is internal per
-`design@knowledge-architect@this-repository-s-consumer-interface`.
+A checkout can disappear before an investigation ends. The pool owns
+leases and cannot decide when a report stops being useful. Keep local
+persistence outside the project reader so a versioned tree remains
+readable without a writable checkout or a session database.
 
 ### Agents defines independent execution `##agents-component`
 
@@ -368,7 +328,7 @@ The `agents` Component and its crate `knowledge-architect-agents` own
 the request, observations and interpretation shared by worker adapters.
 A worker can deliver a report without proving any project claim. Keep
 that distinction in one place so a new provider cannot silently change
-the test for a complete delivery. The crate depends on neither Work
+the test for a complete delivery. The crate depends on neither execution
 storage nor a provider. The caller correlates the attempt with durable
 state. Scripted execution uses the same contract without needing a
 project or credentials. The library is internal per
@@ -388,28 +348,24 @@ the worker contract from `agents`. Neither the common contract nor the
 project reader depends on either implementation. Both adapters are internal
 per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
-### Methodology selects instructions independently of delivery route `##methodology-component`
+### Assemble one edition for contributors and workers `##methodology-component`
 
-The `methodology` Component and `knowledge-architect-methodology` crate
-assemble guidance from explicit inputs. The caller supplies observed
-facts, project sources and delivery limits. Keeping selection and bounded
-delivery together gives workers and interactive sessions the same handling
-of additions and omissions. Putting either in a provider or a command
-would require other callers to reproduce its decisions. This library
-is internal per `design@knowledge-architect@this-repository-s-consumer-interface`.
-The checker also consumes this crate’s managed introduction. Historical decoding
-belongs to `model` so an older commit needs no bundle from a newer release.
+The methodology crate assembles the handbook from explicit inputs.
+The checker and setup share that assembly so they agree about the
+edition a project will receive. Publication and historical comparison
+belong to callers. Reading an older commit must not substitute a newer
+bundle. Keep provider details out of the sources so humans and agents
+can read the same instructions without starting a harness.
 
-### Orchestration relates project evidence to worker results `##orchestration-component`
+### Orchestration relates assignments to worker results `##orchestration-component`
 
-The `orchestration` Component and `knowledge-architect-orchestration` crate
-own the consequences of activity-specific observations. Query can check
-an entry quotation but cannot decide when a search has covered its work.
-Work can preserve a concern without knowing which reports must arrive.
-Putting search policy in either would make that library depend on the
-other and on the worker protocol. Compose them here and leave provider
-selection to the application. This library is internal per
-`design@knowledge-architect@this-repository-s-consumer-interface`.
+An investigation knows what its assignments mean, which results are
+missing and how a follow-up changes the batch. Execution knows when a
+process stopped and a checkout became reusable. Keeping these judgements
+separate lets the driver recover after interruption without reproducing
+the protocol for each assignment. The application chooses the provider.
+The journal can retain partial results without deciding whether the
+investigation achieved its purpose.
 
 ### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
 
@@ -654,7 +610,9 @@ so it is no exception here: a broken manifest refuses it too, where the gates mu
 its own checks, per `goal@project-specific-capabilities`. It depends on `check`, by path and by exact version. An extension's tests add it
 to their dev-dependencies, and no crate of the workspace depends on it, per
 `design@knowledge-architect@no-crate-depends-on-testing`.
-The published crate over `rejected@knowledge-architect@harness-kept-in-check`: the owner ranked a
+The published crate over the harness kept a role module of `check`, re-exported by `cli` at
+`knowledge_architect::testing` with the shared test crate unpublished, which keeps the import path
+extension writers use: the owner ranked a
 harness that an extension's tests do not pull separately, which the owner reported believing less
 natural, above one change of import and one more dependency for each extension's tests and one
 first publish for the crate, which no goal ranks.
@@ -845,7 +803,10 @@ result does not exist without running the project's build or its tests is no com
 per `design@knowledge-architect@build-or-test-tools-outside-klarch`. A published binary configured by a file lost because it leaves the project no place for its
 other repeated tasks, and adds a configuration format a list in Rust does not need.
 
-The design this decision did not keep: `rejected@knowledge-architect@each-project-writes-its-runner`.
+The rival of shipping no gates code, each project writing its own runner, would have each project
+keep the runner's logic and its tests, `path@gates@src/`, and refine them alone. A doubt remains:
+the library's interface may still carry assumptions of the two projects it came from, and a project
+it does not fit falls back to writing its own.
 
 Against the default Component criteria: its one purpose, running a project's merge gates,
 pays because each project then keeps its list and nothing of the runner. Its interface, the runner a

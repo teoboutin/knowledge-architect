@@ -82,7 +82,10 @@ of a lost sink. The supervisor leaves a survivor running after a clean
 exit because stopping it is the caller's decision. A descendant that left
 the group, a detached service or a process on another host goes
 unnoticed. Elsewhere no check runs. A missing `Surviving` therefore never
-proves termination: `rejected@agents@exit-establishes-completion`.
+proves termination, and neither does a clean exit or a report, which says nothing of descendants:
+earlier workers returned while commands they had started kept running, and a session then removed
+checkouts still in use. Retain the lease on a surviving group member, a timeout, a cancellation or
+missing terminal evidence.
 
 **Relies on:**
 

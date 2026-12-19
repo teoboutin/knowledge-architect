@@ -3,8 +3,8 @@
 Recorded intent for the project as a whole: how the repository is laid out, how its parts are
 versioned and released, how work reaches main, how the workspace builds and is tested, and what the
 tools and the workflow hold to together. Present tense, each decision carrying a slug,
-cited as `design@knowledge-architect@<slug>`. The designs the project did not keep are
-`register@knowledge-architect@rejected`, each cited by the heads whose argument covers it. The goals
+cited as `design@knowledge-architect@<slug>`. Look beside each choice for the alternatives that help explain it. The goals
+theseThe goals
 these decisions serve are `register@goal`.
 
 **What belongs here:** a decision that survives deleting any one component. How the checker works is

@@ -40,7 +40,12 @@ Which entries the rows of a file register, and of specs/, list is
 `design@check@generated-text-compared-without-line-endings`: a change of the shape fails the check on every
 committed index at once, and a listing cannot drift by a character, line endings apart, without being named.
 
-The design this decision did not keep: `rejected@model@lines-flag-on-interpretation-index`.
+**No line numbers either.** A `--lines` flag on thaum's interpretation index, a temporary copy
+carrying each citation's line numbers, was refuted by a census over the file's whole history rather
+than by argument: in thaum, `git log -p -- docs/rules/interpretations/index.md` matches no
+line-numbered citing row, so the flag's output was never one of its commits. Every generated index
+gates on data that does not move when unrelated prose shifts a line, and what the flag would have
+bought is answered instead by filtering `cargo klarch model` on the rule number.
 
 **Relies on:**
 

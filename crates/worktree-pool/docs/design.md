@@ -36,8 +36,11 @@ The nearest rival, a worktree made at each review and removed at its end, builds
 agent of every review: the issue that recorded the review's worktrees, `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`, which the commit "[plans, knowledge-architect, agent-skills] The spec of permanent worktree slots: `klarch worktree` keeps a pool of detached worktrees per clone" deleted, on main, counted 0.7 to 2.3 GB of build output per reviewer in one of its ten
 sessions, from 2026-10-31 to 2026-11-25, and 32 GB of builds left in one session's scratch
 directory. It spends the same disk at the peak of a review as a pool does, since every agent of a
-batch holds a worktree while it runs:
-`rejected@worktree-pool@worktree-made-and-removed-per-review`. One target directory shared by
+batch holds a worktree while it runs. A test whose result depends on the Cargo configuration still
+takes a worktree made for it outside the principal checkout, since a slot inherits that
+configuration and gives it a wrong result, per session guidance and
+`design@worktree-pool@pool-location`: for that class, the cold build is the lesser cost. One target
+directory shared by
 every worktree, in place of a slot's own, costs a rebuild at each switch between checkouts and a
 wait on the build lock, where every target is tied to its checkout.
 
@@ -236,7 +239,7 @@ freed it, each skip costing a cold build in a new slot. The other rival, asking
 each worker to restore its edits before returning, adds a procedural step to every
 experiment and a new way to fail at it. A slot recreated at each take keeps every
 guarantee and loses the incremental build, per
-`rejected@worktree-pool@worktree-made-and-removed-per-review`.
+`design@worktree-pool@slot-persistence`.
 
 **Relies on:**
 
@@ -357,7 +360,7 @@ never deletes, per `design@worktree-pool@take-deletes-no-scratch`.
 The rival that keeps every ignored path, `git clean -fd` alone, carries an experiment's ignored
 files, a local configuration file or an ignored output among them, into the next and independent
 investigation in that slot. The rival that recreates each slot keeps nothing of an earlier lease
-and builds cold at each take, per `rejected@worktree-pool@worktree-made-and-removed-per-review`.
+and builds cold at each take, per `design@worktree-pool@slot-persistence`.
 The cost: a file written into a slot by mistake, or kept there past the release, is lost at the
 slot's next take.
 
@@ -575,8 +578,18 @@ the scratch workspace, where without the file the same command builds and runs t
 against the main checkout rather than the commit the agent's slot holds. Such a command runs in the
 agent's slot.
 
-The nearest rival, one such file at `<pool>/scratch/`, gains members that `prune` deletes:
-`rejected@worktree-pool@one-scratch-workspace-at-the-root`.
+The nearest rival, one such file at `<pool>/scratch/`, would keep every package made in a scratch
+directory out of the main checkout's workspace with one file written once. It loses because Cargo
+writes each package made under it into that file's `members`, as `<take id>/<agent>/<name>`, and
+once `prune` deletes a take directory listed there, every cargo command under any other take fails,
+exit 101, a member's manifest missing. Measured with cargo 1.98.0, in a directory outside any
+workspace:
+
+```sh
+mkdir -p r/t1/a r/t2/b && printf '[workspace]\nresolver = "2"\n' > r/Cargo.toml
+(cd r/t1/a && cargo new -q --vcs none p) && (cd r/t2/b && cargo new -q --vcs none q)
+rm -r r/t1 && (cd r/t2/b/q && cargo build)    # exit 101: failed to load manifest for member r/t1/a/p
+```
 
 **Relies on:**
 
@@ -665,8 +678,6 @@ principal checkout's configuration.
 
 ### `klarch worktree feature` makes a feature worktree on a new branch `##feature-worktree-verb`
 
-Removal stays with Git, per `rejected@worktree-pool@feature-removal-verb-with-a-patch-check`.
-
 `klarch worktree feature <branch> [--at <commit>]` makes a linked worktree at
 `<pool>/features/<name>`, per `design@worktree-pool@feature-worktrees-under-the-common-directory`.
 It creates the branch at the requested commit or the caller's HEAD. Each `/` in the
@@ -716,8 +727,15 @@ instructions pointing to the wrong directory without a check reporting it.
 - **No mode reads a harness's hook input**, per `design@worktree-pool@feature-worktree-takes-no-hook-input`,
   and **the worktree builds in its own `target/`**, per
   `design@worktree-pool@feature-worktree-builds-in-its-own-target`.
-- **No verb removes a feature worktree**: the session's exit does, per
-  session guidance.
+- **No verb removes a feature worktree**: removal stays with Git, and the session's exit does it, per
+  session guidance. git refuses to remove a worktree holding uncommitted content, and the project's
+  checks before a merge establish that every commit landed, so plain git after those checks loses
+  nothing. A verb that removed the worktree and its branch after checking, with `git cherry`, that
+  every commit of the branch has an equivalent patch on the main branch would be wrong where it
+  matters most: `git cherry` compares patch identifiers, so it reports as not landed a commit whose
+  patch a rebase merge changed in resolving a conflict, measured with git 2.53.0 in a scratch
+  repository, where a branch's commit rebased with a conflict resolved and fast-forwarded onto the
+  main branch was printed with `+` by `git cherry main <branch>`.
 
 
 **Relies on:**
@@ -753,11 +771,15 @@ path it left, and a session would then need `git worktree remove` and `git branc
 ### `klarch worktree feature` reads no harness's worktree hook input `##feature-worktree-takes-no-hook-input`
 
 The verb has no mode that reads the JSON of Claude Code's `WorktreeCreate` hook on stdin, which would
-make the feature worktree of a session the harness spawns in a worktree of its own:
-`rejected@worktree-pool@feature-hook-mode`. The owner reported that, with remote control, the owner
-would probably not use the harness's automatic worktrees, and that the owner or another target
-project could want to use its spawn mode later; no
-project is known to use it, and a project that comes to use it reopens this head.
+make the feature worktree of a session the harness spawns in a worktree of its own. Such a mode,
+`--hook`, would make the feature worktree under the name the hook gives and print the path; it was
+measured to work, a hook placing a session's worktree at `.git/klarch/features/hooked-x`. It is not
+kept: the owner reported that, with remote control, the owner would probably not use the harness's
+automatic worktrees; no project is known to use the spawn mode it serves; and its settings entry is
+a one-time setup with no place a project gets it from,
+`issue@methodology@a-one-time-technical-setup-has-no-place-a-project-gets-it-from`. The owner also
+reported that the owner or another target project could want to use that spawn mode later: a
+project that comes to use it reopens this head.
 
 ### A feature worktree builds in its own `target/`, which nothing seeds `##feature-worktree-builds-in-its-own-target`
 

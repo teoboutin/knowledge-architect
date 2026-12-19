@@ -54,8 +54,20 @@ replaced, so it refuses history edits the range check accepts. A `commit` subcom
 checks and then `git commit` loses on the same HEAD, and guards nothing, since a session can still
 call `git commit` directly.
 
-The designs this decision did not keep: `rejected@check@check-refusing-a-pipe` and
-`rejected@check@commit-msg-hook`.
+The hook was built: it repaired a message by an edit of the draft rather than by an amend, and
+cost 0.62 s per commit against 1.6 s for `commits HEAD~1..HEAD` after it, figures kept in the
+message of the change that removed it, and a rebase rewording two messages `commits` accepted was
+refused by it twice and needed `--no-verify`.
+
+Neither `check` nor `commits` refuses a pipe on stdout. A refusal was built and reviewed against
+`cargo klarch check | tail -n 10 && git commit`, which commits over a failing tree in a shell
+without `pipefail`, and it cannot stop that chain, since a process inside a pipeline does not set
+the pipeline's status there. With `pipefail`, a checker failure stops the chain.
+Reproduced with the refusal in place, `bash -c 'cargo klarch check | tail -n 3 && echo commit'`
+printed the refusal, then `commit`, and exited 0, the chained command running over a tree nobody
+had judged. Its test, `is_fifo` on stdout, missed ksh93, which builds its pipelines from sockets,
+and every caller capturing the output had to hand the child a regular file. The range check
+before the merge guards it either way.
 
 **Relies on:**
 
@@ -170,9 +182,12 @@ check and no gate reads the history before that base, per
 A change to source material is reviewed for its effect on the work.
 The checker can tell whether a link still resolves. It cannot say whether
 an edited survey still supports the conclusion a plan draws from it.
-The previous attempt to enforce immutability also admitted moving a file
-out, changing it and moving it back. See
-`rejected@check@commits-refuses-a-change-under-harvested`.
+`commits` once refused a change of a file under harvested/ other than the
+freezing move and a deletion. It still admitted moving a file out,
+changing it while live and moving it back, each commit passing, and
+refusing the move out would also refuse removing a mistaken harvest or a
+stray file. A check cannot reliably cover every sequence of actions a
+session may take on frozen files; a review handles those sequences.
 
 **Relies on:**
 

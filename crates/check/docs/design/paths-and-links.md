@@ -29,6 +29,12 @@ such as a build output, is silent. Asking git costs one spelling per span and pe
 from, makes every root name a pointer under a whitelist `.gitignore`, and fails the run outright
 for a spelling through a symlink, which git refuses.
 
+Review of the proposed change reproduced those costs. A
+spelling through a tracked symlink made `check` and `commits` exit 2 instead of giving a verdict.
+Under a whitelist `.gitignore`, `/*` then its exceptions, `application/json` and `origin/main`
+were findings again. A synthetic tree of 60 components and 20 000 distinct spans took about
+nine seconds, against half a second when the listing alone answers.
+
 **What it costs**: a pointer written after its first segment left the tree is silent, and so is
 one whose first segment carries a typo or names an ignored directory; one written while its first
 segment stood was reported then. **What it buys** is the silence of another tool's notation, which
@@ -37,13 +43,15 @@ over a foreign project carrying the required structure, counting the findings un
 census in which the silence hides a real pointer of this tree reopens it. The census that decided
 it is in the message of the commit "Report an unanchored path or a retired slug form only where it
 names something of this project". Reporting every path-shaped span
-is `rejected@check@every-path-shaped-span-reported`. This serves `goal@accessible-adoption`.
+would let no backticked pointer pass unregistered, one written after its target's directory left
+the tree included, with no read of the tree; in that census nearly all its findings were another
+tool's notation, fixture paths of tests, paths on the user's machine and example paths in a
+changelog, each to be rewritten or anchored at `elsewhere` before the project passed, and its one
+real pointer, a stale one, is reported under this rule too. This serves `goal@accessible-adoption`.
 
 Outside a file a glob of `[walk.citation-free]` matches, the repair of a span that carries a line
 suffix or a fragment names the file and drops the suffix:
 a reference is to a file, and a line number goes stale at the next edit.
-
-The design this decision did not keep: `rejected@check@ignored-first-segment-reported`.
 
 **Relies on:**
 
@@ -93,7 +101,11 @@ intra-doc link.
 included. Generated text cannot go stale, which is what the upward ban on hand-written links
 exists against.
 
-The design this decision did not keep: `rejected@check@single-link-shape`.
+One link shape alone, the plain inline form with a spaceless target, would keep the scanner one
+pattern, but a row written in another shape was not silent: an angle-bracketed target was read
+with its brackets and an existing file reported as missing, which a test in a navigation README
+showed, and a README written with link definitions would have been reported as linking none of
+its subdocuments.
 
 That the backticked reference is the primary form of a pointer, and the link a second form for
 navigation alone, is a design decision and no goal's: one primary form is easier to work with.

@@ -6,10 +6,10 @@
 
 **A kind is a register's name, or `path`, or `planned`, or `register`, or, in an installed Claude
 snapshot, a harness kind**: `skill`, `agent`, `primer` or `instructions`, which is no register and takes no anchor, per
-`design@model@harness-kinds`. The built-in registers give the kinds `design`,
-`goal`, `principle`, `assumption`, `tripwire`, `rejected`, `issue`, `spec`, `milestone`, `thread`, `argument`, `criterion` and
-`acceptance`, and a project's own declarations give the rest, so the kind set is
-data rather than a compiled enumeration. A heading register's entities are slugs defined in the
+`design@model@harness-kinds`. The current registers supply `design`, `goal`, `principle`,
+`assumption`, `issue`, `plan` and `item`. Projects can add their own.
+Legacy trees can supply `tripwire` and `rejected` under
+`design@model@record-migration-window`. A heading register's entities are slugs defined in the
 register's home under an anchor, per `design@model@an-entry-is-a-heading-at-the-register-level`; a file register's are the
 files under its instance directory, one per entry, per
 `design@check@a-file-register-is-a-directory-of-entries`. `path` is defined by the tree itself and is
@@ -36,20 +36,20 @@ printed or rewritten.
 
 ### Each heading register declares the one heading level its entries sit at, and every heading at that level in its home carries a slug `##an-entry-is-a-heading-at-the-register-level`
 
-**The level is part of the register.** `design`, `rejected`, `goal`, `principle` and `assumption` sit at
+**The level is part of the register.** `design`, `goal`, `principle` and `assumption` sit at
 level three. This leaves level two available for grouping related goals so an owner
-can read the whole set in one document. `tripwire` uses level two.
+can read the whole set in one document. In legacy homes, `tripwire` uses level two and `rejected` level three.
 A declared heading register states its level with the `level` key of its
 `[registers.<name>]` table, from 2 to 6, and a file register takes none. Level one is the
 document's title. With a declared level, "every heading at level N is an entry, and only those"
 is a checked invariant, so the tool can tell a heading that is no entry from an entry whose slug
-is missing. Without it, a tripwire written without a slug is defined nowhere, listed by nothing
+is missing. Without it, a decision written without a slug is defined nowhere, listed by nothing
 and reported by nothing.
 
 A heading at another level is section text and owes nothing: a design home groups its
 level-three decisions under level-two subjects.
 
-**The homes are the design, rejected, goals, principles, assumptions and tripwires homes of the owning anchor**, and the home of
+**The homes are the design, goals, principles and assumptions homes of the owning anchor**, and the home of
 any heading register the project declares, each in either shape of
 `design@check@heading-register-two-shapes`: the single file, or a subdocument of the directory.
 The directory's `README.md` is the head: it defines nothing and owes no slug, for every register
@@ -89,8 +89,10 @@ issues named after a feature area and its argument items, drew most of its plain
 ordinary words in backticks. A rename of the id is a migration, which costs a consumer no capability, per
 `design@knowledge-architect@capability-cost-before-migration`: a two-word id
 that names the subject without a claim, such as `combat-coverage`, keeps the stability a feature's
-own name had. The nearest rival, one-word ids exempt from the lints, leaves every mention of such an
-id unchecked for good: `rejected@model@one-word-id-exception`. A second rival, plan items exempt
+own name had. The nearest rival, one-word ids exempt from the lints, would report no ordinary word, but leaves
+every mention of such an id unchecked for good: in thaum, 661 of the 713 plain hits fell on its
+one-word ids, its argument items and its issues named after a feature area, such as an issue on
+combat cited 68 times, and under the exemption no mention of such an issue would ever be checked. A second rival, plan items exempt
 from the grammar since they are scoped to their plan, adds an exception justified by nothing but
 that scope. The census figures are those of
 the design discussion, kept in its spec, `path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`. They are re-taken over a
@@ -189,7 +191,12 @@ where the harness puts them, one namespace per kind, so an anchor would carry no
 which the tool fixes, and the reference is read there. The refusal of a reference that names no
 anchor holds for every other kind.
 
-The design this decision did not keep: `rejected@model@hash-reference-separator`.
+**The separator is `@`, over `#`**, which entered the tree with the first migration to qualified
+references carrying no argument of its own, and would have cost no migration of the slug
+references. `#` loses on collision: it is a Rust attribute opener and a markdown heading marker,
+both of which sit inside code spans in thaum's tree, and `:`, the other candidate, is a Rust path
+separator; `@` meets almost nothing in Rust and only email addresses in prose, which never sit in
+backticks here.
 
 ### A reference that resolves to nothing is reported, with the repair its failing segment needs `##an-unresolved-reference-is-reported`
 

@@ -324,8 +324,11 @@ label. The command holds the rule, per
 planning guidance, with a test over a fixture of each
 row.
 
-The text rows exist because no field places those lines,
-`rejected@transcript@fields-alone-place-every-line`. Measured over every transcript of the owner's
+The text rows exist because no field places those lines. A reader of fields alone would read the
+owner's interrupt in a subagent file as its dispatcher's text, and every run over such a session
+would ask for an unlabelled line to be reported that no release of the reader can place. Naming the
+shapes in the transcript reviewer's text instead would leave each session to apply a text rule by
+its own reading, which planning guidance refuses. Measured over every transcript of the owner's
 machine, Claude Code 2.1.306 to 2.1.316, on 2026-11-07: an interrupt with no
 `interruptedMessageId`, at top level or in a subagent file, a `<bash-input>` line, and a subagent
 file's dispatcher lines carry the same key beyond those of every chain line, `promptId`, and every
@@ -366,8 +369,12 @@ it and its keys, is listed by `cargo x transcript-kinds`, over every project's f
 reads, the subagent files included, where a metadata line, which carries no `version`, shows
 `versions none`, and the header of `klarch transcript list --all-projects` names any value outside
 the sets, and a value is classed on that measurement, per
-`design@transcript@format-classed-on-the-inventory`. A strict reader
-would fail on each release that adds a type, `rejected@transcript@strict-transcript-reader`; a silent
+`design@transcript@format-classed-on-the-inventory`. A strict reader,
+refusing a line type or a value it does not know, would fail on each release that adds a type: over
+the transcripts of the machine the reader was designed on, Claude Code 2.1.306 to 2.1.310, each
+version added a line type, an attachment type or a key with the feature it shipped. A third-party
+parser, claude-code-log, printed a warning on every line of the new types, its issue 116 reporting
+that "Claude Code 2.1.x emits a few new top-level JSONL types" it did not recognise. A silent
 tolerant one hides a renamed field, against `design@model@a-failed-parse-is-loud`.
 
 **Relies on:**

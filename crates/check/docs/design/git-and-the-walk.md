@@ -31,8 +31,6 @@ where the working tree passes and what is committed does not.
   Plain `check` prints no `tree:` line, so a `walk:` count CI compares with a local one is of the
   working tree on both sides.
 
-The design this decision did not keep: `rejected@check@ls-files-staged-tree`.
-
 ### The summary block prints the walked-file count `##summary-prints-the-walked-file-count`
 
 Every `cargo klarch check` that judges the tree prints `walk: n file(s)` in its summary block, on a
@@ -41,8 +39,11 @@ inferred from a finding list. A run that judges nothing, refused or stopped befo
 prints no summary block, so the count compares judged runs. The walk is a `git` invocation, per
 `design@model@git-supplies-the-walk`, so the set it reads depends on the git installed and on the
 per-clone configuration it reads; the rival, no count, shows a disagreement only where a file read
-on one machine alone holds a finding. `tripwire@model@walked-count-differs-between-machines` fires
-on the count.
+on one machine alone holds a finding. A count CI prints
+for a commit that differs from a local run's for the same commit, both runs green, calls for a
+defect naming both counts and both git versions, until the check of
+`issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes` reports what the
+per-clone exclude file alone removes from the walk.
 
 **Relies on:**
 

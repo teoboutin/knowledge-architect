@@ -24,8 +24,16 @@ home under `register`, takes two, per `design@model@root-register-reference-has-
 
 **The silence is bounded and named.** A typo inside the kind, `desing@<anchor>@<id>`, is silent under this
 rule, because widening it to "any span with two `@`" would report every email address with a
-plus tag. `register@model@tripwire` guards the gap: a review finding a reference the scanner
-reported nothing for widens the rule to the shape found.
+plus tag. The gap is watched for good, since a span the scanner leaves silent is
+reported by no later run: a review, or a session reading a document, that finds a backticked span
+meant as a reference for which `cargo klarch check` reported nothing — a typo inside the kind, an
+unmigrated span whose head is neither a kind nor an anchor, or a shape the tokenizer does not
+record — reopens this rule on the shape found, widened to it under a false-positive census over the
+tree for the widened class, or, where the change does not reopen it, opens a `defect` naming the
+span. `cargo klarch model` filtered on the file shows whether the span was recorded as a `span`
+observation at all. The review of the migration that follows a grammar change looks for such spans.
+A slug with one hash sign is no such case: its silence is decided by
+`design@check@hash-slug-span-read-by-no-lint`, which names the event that reopens it.
 
 **A fullwidth at sign is not an `@`.** A span written with `＠` is no candidate, and nothing
 reports it. Reading lookalike characters as the grammar's would put every script's
@@ -128,7 +136,9 @@ The nearest rival, an anchor the tool constructs for the agent configuration wit
 everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@accessible-adoption`:
 one grammar, the same in every project, with a global namespace naming no anchor.
 
-The design this decision did not keep: `rejected@model@section-kind`.
+The rival, a kind of its own for a section, as `section@<skill>@<slug>`, would keep one meaning per
+kind, and loses because its reference would no longer say whether the section belongs to a skill or
+to an agent, which the owner reported as important.
 
 **Relies on:**
 
@@ -155,10 +165,20 @@ count alone, so a declared register, a component-scoped one and every other kind
   accepts it for the harness kinds. A declared register keeps its anchor because a manifest edit
   changes its carriers, not because the tool cannot read them.
 - **The choice is the owner's at a fork**: this form over `*` read as every anchor that carries the
-  register, `rejected@model@star-names-every-carrier-of-a-register`, a new reserved anchor word for
-  the root, `rejected@model@reserved-word-for-the-root`, and the root's goals home named in words
-  with no reference, which no goal ranks: the owner's ranking. The plan registers keep their anchor,
-  `rejected@model@plan-register-references-have-no-anchor`.
+  register, a new reserved anchor word for the root, and the root's goals home named in words with
+  no reference, which no goal ranks: the owner's ranking. `*` so read keeps the form the shipped
+  text wrote resolving and adds no reserved word, but it would read as every Component under `path`
+  and as every carrier under `register`, two readings of one word, and a goal would still be cited
+  with an anchor each project spells with its own name. A reserved word would name the root in
+  every project and give a root path a checked form too, but `is_anchor_word` of
+  `path@model@src/entity.rs` covers every reserved word, so every backticked span of that word
+  before an `@`, as a login `root@<host>`, would be a finding in every project, and a Component or a
+  project named by the word would be refused; a reserved word for a root path alone stays open in
+  `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
+- **The plan registers keep their anchor**, over dropping it for `milestone` alone and over
+  `spec@<id>` beside `spec@<milestone>@<slice>`, at a fork no goal ranks: the owner's ranking. `spec`
+  has two carriers, `plans` and each milestone, so a spec cited by its id alone would read the
+  anchor from the segment count within one kind, the special case the form with no anchor refuses.
 
 It serves `design@model@what-the-model-represents`: a reference is written the same in
 every project, with one reading, and a goal named by its id alone is written so in every project

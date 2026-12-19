@@ -160,9 +160,9 @@ fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
     );
     assert_eq!(
         action,
-        "cite it from the design head, the principle or the assumption whose argument covers \
-             it, or from a head of absence that records the decision not to build it; where no head's argument \
-             covers it any longer, delete it",
+        "check remaining callers, integrate useful reasoning with the relevant \
+                 subject and retire the separate entry, or restore a missing citation \
+                 from a design entry, principle or assumption during migration",
         "the three routes of the repair, the third moving no reason anywhere"
     );
 }

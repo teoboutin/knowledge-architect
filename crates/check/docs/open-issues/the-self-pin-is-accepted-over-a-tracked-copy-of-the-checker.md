@@ -20,7 +20,7 @@ Not established: whether any project keeps such a copy. `is_its_own_build` of `p
 
 It matches the words of `design@check@checked-sentinel-values`, whose tracking test tells a checkout from an untracked registry
 and says nothing of a vendored copy, and it strains that head's words that no value of the key switches a real project's pin
-off. `rejected@check@sentinels-accepted-everywhere` is the design this edges back toward.
+off. `design@check@checked-sentinel-values` is the design this edges back toward.
 
 ## Possible resolution
 

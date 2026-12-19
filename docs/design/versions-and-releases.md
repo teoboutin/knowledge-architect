@@ -39,7 +39,10 @@ the full toolchain. Gates would still have to account for its Git library pin.
 Versioning every crate on its own still gives a new version to
 every crate that pins a changed one, and one
 version line on which a crate with no entry is left unpublished breaks Cargo's reading of a later
-patch, `rejected@knowledge-architect@sparse-version-line`.
+patch: a crate left unpublished at a version whose second number moved jumps that number at its
+next patch, which Cargo reads as an incompatible version under 0.x, per
+`design@knowledge-architect@zero-x-minor-takes-the-second-number`, so a patch reaches its consumers
+as a break, against `design@knowledge-architect@versioning-policy`.
 
 **Relies on:**
 
@@ -268,9 +271,11 @@ content is fixed at its release, per
 is never replaced, so a citation in it of an entry later renamed or removed stays stale there, and
 the repository's copy follows the rename only by a rewrite of the span, which that head admits as
 structure. A span written in words asks for no such rewrite, since no check resolves it. So no text
-of a changelog owes a reference. Every
-check reading the changelog and resolving its spans is
-`rejected@knowledge-architect@changelog-read-by-every-check`.
+of a changelog owes a reference. The nearest rival, the changelog read by every check, each finding
+in a released section ruled by the owner case by case, reports a renamed or deleted entry that a
+span of `Next release` names, and loses on that outward reading, where a span shaped as a reference
+is read as a name or as a syntax example. Revisit checking unreleased entries if stale pointers repeatedly
+survive release review.
 
 The cost: a span of `Next release` that names, in words, an entry later renamed or removed is
 reported by no check, against `goal@documentation-stays-consistent` for this project's own
@@ -477,7 +482,7 @@ otherwise state two. After the session's own push the read costs one command, an
 push's exit code already says.
 
 The nearest rival, the session creating, pushing and deleting the tag unasked, loses on that
-refusal, as `rejected@knowledge-architect@session-pushes-the-release-tag` records. The other rival,
+refusal. The other rival,
 a permission rule of the project's settings under which the session pushes and deletes the tag,
 spares the owner the two commands only at a release that adds no crate, since
 `design@knowledge-architect@owner-confirms-the-trusted-publisher` brings the owner to the step
@@ -510,8 +515,8 @@ action requires authentication", without login, while `trustpub_only` answers, o
 `curl -s -o /dev/null -w '%{http_code}' -A 'knowledge-architect release check' '<address>'`. So the
 session reads whether a crate requires trusted publishing, and not which publisher it names.
 
-The nearest rival, the session reading the publisher's configuration itself, loses on that answer,
-as `rejected@knowledge-architect@session-reads-the-trusted-publisher` records. The other rival, the
+The nearest rival, the session reading the publisher's configuration itself, loses on that answer.
+The other rival, the
 session tagging on the owner's confirmation alone, loses to `principle@verify-claims-before-reliance`,
 since `trustpub_only` is readable without login.
 
@@ -553,8 +558,7 @@ The argument:
   `knowledge-architect-agent-skills = "=0.99.0"`, packaged with `cargo publish --dry-run --no-verify`
   in a directory outside every repository, stops with "failed to select a version for the
   requirement `knowledge-architect-agent-skills = "=0.99.0"`", "candidate versions found which didn't
-  match: 0.9.0, 0.8.0, 0.7.0, ...", exit 101, as
-  `rejected@knowledge-architect@first-versions-by-hand-before-the-tag` records.
+  match: 0.9.0, 0.8.0, 0.7.0, ...", exit 101.
 - **A placeholder pins nothing**, so it can go before the tag; once crates.io holds the name, the
   workflow publishes the real version like any other. What it publishes is the template the reviewed
   release procedure states.

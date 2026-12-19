@@ -53,8 +53,8 @@ The shapes, none ranked by the record:
   branch.
 
 A run started by a dispatch rather than a pull request satisfies no required check, per
-`rejected@knowledge-architect@ready-and-dispatched-runs`, and making every system block a merge
-brings back `rejected@knowledge-architect@every-system-blocks-a-merge`.
+`design@knowledge-architect@ci-trigger-shape`, and making every system block a merge
+brings back `design@knowledge-architect@blocking-jobs`.
 
 Re-entry point: the next change to `design@knowledge-architect@ci-trigger-shape` or to
 `platforms.yml`'s trigger, whose work decides when a pull request opens or what the platforms run

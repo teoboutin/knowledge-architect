@@ -16,7 +16,7 @@ before any object is written, per `design@git@a-message-holding-a-nul-is-refused
 
 ## `merge-tree --merge-base` and `git replay`
 
-It grounds `design@git@merge-replay-needs-git-2-40` and `rejected@git@git-replay-replays-the-commits`.
+It grounds `design@git@merge-replay-needs-git-2-40` and `design@git@replay-and-fold-answer-one-commit-at-a-time`.
 
 - **The release notes of 2.40.0**, line 6 of `path@elsewhere@usr/share/doc/git/RelNotes/2.40.0.adoc`
   on that machine: ""merge-tree" learns a new `--merge-base` option."

@@ -11,8 +11,8 @@ directory that is not a component is not that kind of document: nothing counts i
 reports it. A component carries `README.md` and the home of every
 `component`-scoped register. Only an installed historical Claude tree
 also requires CLAUDE.md per Component. The built-in Component registers are
-`design`, `tripwire`, `rejected` and `issue`, and any the manifest declares at that
-scope. No document of the compiled list lies under `docs/`, where those homes are. The root
+`design` and `issue`. Add any the manifest declares at that scope and
+check older homes under `design@model@record-migration-window`. No document of the compiled list lies under `docs/`, where those homes are. The root
 carries besides the goals, principles and assumptions homes, of the three registers the root alone
 carries, per `design@model@goal-register-carried-by-the-root-alone`,
 `design@model@design-principles` and `design@model@assumption-register`, and holds the plans directory, which is not a component's document but the anchor `plans`, per

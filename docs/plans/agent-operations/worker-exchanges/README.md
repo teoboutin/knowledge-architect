@@ -143,7 +143,7 @@ any dependency on an authenticated harness.
 
 Read `design@agents@worker-request`, `design@agents@worker-response`,
 `design@agents@cli-supervision`, `design@agents@worker-conditions`,
-`design@agents@client-readiness`, `rejected@agents@exit-establishes-completion`,
+`design@agents@client-readiness`, former rejected / agents / exit-establishes-completion,
 `design@harnesses@adapter-boundary`, `design@claude@independent-print` and
 `design@codex@independent-exec`. Read as a caller who has lost a response and as a
 reviewer whose tool output quotes the marker. Check that the order of shared text,

@@ -52,8 +52,11 @@ holds of `Invocation::run` wherever the operations sit.
 is no part of any project, so every invocation runs with it pointed at the null device: a line
 there would otherwise take an untracked live document out of every check on one clone and not on
 another. What still decides the walk beside the tree's own ignore files is git's per-clone exclude
-file, which git offers no way to pin, and that is what
-`tripwire@model@walked-count-differs-between-machines` is left guarding, until the check of
+file, which git offers no way to pin, so two machines running one commit can still walk a
+different set of files, both runs green. That case shows where the walked-file count CI prints for
+a commit, the `walk: n file(s)` line of `design@check@summary-prints-the-walked-file-count`,
+differs from a local run's for the same commit, a defect to open naming both counts and both git
+versions, until the check of
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes` reports the files it
 alone removes from the walk.
 
@@ -110,8 +113,10 @@ and the commit records what it staged, measured with git 2.53.0 by a hook runnin
 `index --staged` then `check --staged` over an entry staged without its index. Git 2.38, the floor
 of `design@git@git-floor-for-commit-trees`, was not measured.
 
-Dropping the variable with the others, `rejected@git@every-git-variable-dropped`, lost to that
-measurement. Refusing to run with it set leaves a pre-commit hook unable to run the checker at all,
+Dropping the variable with the others, so that git would always find the index from the
+project's directory, lost to that measurement: under `commit -a` and `commit <paths>`, `.git/index`
+still holds what was staged before, so `check --staged` run from the hook would judge another tree
+than the commit's. Refusing to run with it set leaves a pre-commit hook unable to run the checker at all,
 since git gives the hook the variable every time, and that hook is where git runs a command on the
 tree `design@check@staged-tree-source` has `check --staged` judge, before the commit exists. That a
 project can run the checker from that hook is argued by no head, which
@@ -136,8 +141,11 @@ hook, or with the variable set on purpose, above a run that silently ignores a v
 set. The other rival is an option of each operation that reads an index, set by its caller, with
 the library keeping the variable for the checker: it would let a caller name an index for a
 worktree operation, which no caller needs: the one caller of the worktree operations,
-`worktree-pool`, runs each in a slot, which belongs to no commit,
-`rejected@git@index-named-by-the-caller`.
+`worktree-pool`, runs each in a slot, which belongs to no commit. It would also change the
+signatures of the operations that read an index, an interface others consume. A later command that
+needs an index of its own reopens it, on an argument no head records, that `git` has no reason to
+assume every call runs inside a pre-commit hook, which
+`issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook` holds.
 
 **Relies on:**
 
@@ -391,8 +399,10 @@ printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\n\nbefore\0af
 No function of the write side reads or writes an index, so `design@git@index-file-variable-kept` holds for them as it
 stands. The nearest rival, an invocation that names a temporary index of its own and runs `read-tree` and `write-tree`,
 as the triocfd tool does, strains that head, since a caller's `GIT_INDEX_FILE` and the temporary index would both claim
-the index the invocation reads; it saves the code that writes nested levels in one function. The option of each
-index-reading operation set by its caller is `rejected@git@index-named-by-the-caller`.
+the index the invocation reads; it saves the code that writes nested levels in one function. An option of each
+index-reading operation naming the index its caller chooses was the fallback, to be taken only if
+building trees without an index cost more than one function, which the build showed it does not;
+why it is not kept is argued in `design@git@index-file-variable-kept`.
 
 **Relies on:**
 
@@ -652,9 +662,17 @@ writer, loses on that principle, which names folding a fixup as one function of 
 rival that hands the replay a callback to run on each tree loses on the same ground: which conflict
 is acceptable is a check of the result, the caller's, and the step API returns each tree to the
 caller with no type of the caller's in `git`, which depends on no crate of the workspace. The
-replay is one merge per commit rather than a scripted `git rebase -i`,
-`rejected@git@scripted-rebase-replays-the-commits`, or `git replay`,
-`rejected@git@git-replay-replays-the-commits`. That the loop gives a scripted rebase's trees, or
+replay is one merge per commit rather than a scripted `git rebase -i`, which runs the project's
+`pre-rebase` and `post-rewrite` hooks, which githooks(5) lists as called by `git rebase`, reads its
+todo through a sequence editor, which git-config(1) says "is meant to be interpreted by the shell",
+and leaves a stopped rebase in the repository when a run is killed between two steps; a merge per
+commit does none of these. The rebase's one advantage, a run that resumes after a stop, gains
+nothing over the triocfd tool the replay replaces: its driver aborts the rebase on every exit path
+but a killed run, and its guarded commands do not resume after a stop, as
+`path@git@docs/grounding/triocfd.md` reads its source. Nor is it `git replay`, which appeared in
+git 2.44, per the release notes read in `path@git@docs/grounding/git.md`, and whose usage line
+opens with "(EXPERIMENTAL!)" in `git replay -h` on git 2.53.0: the replay would rest on an
+interface git does not hold stable, and would need a floor above 2.40. That the loop gives a scripted rebase's trees, or
 stops where it stops, is measured by `cargo test -p knowledge-architect-history --test
 matches_rebase`, over the histories that test describes; one case departs by design, a gather the
 rebase completes with another tree at HEAD, which the history crate's verification refuses.

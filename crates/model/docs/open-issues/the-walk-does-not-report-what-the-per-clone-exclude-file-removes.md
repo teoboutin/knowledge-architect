@@ -7,7 +7,7 @@ The walk is git's listing with the standard ignore rules, which include the per-
 `.git/info/exclude`. Git offers no way to pin that file, so a line in it takes an untracked
 document out of every check on one clone and not on another, with both runs green. No check
 reports which files it removed. The missing work is that check. Until it exists,
-`tripwire@model@walked-count-differs-between-machines` watches the symptom.
+`design@model@git-supplies-the-walk` describes the symptom.
 
 ## Context
 
@@ -54,5 +54,4 @@ The check above, written with a test that adds a line to a sandbox's `.git/info/
 asserts the report names the file it removes; and the sentence of
 `design@git@per-user-ignore-file-pinned` that names this entry, and the comment in
 `Invocation::run` of `path@git@src/invocation.rs` on what still decides the walk, repointed to the check;
-the commit that writes it narrows `tripwire@model@walked-count-differs-between-machines` to the
-cause no check reports, two git versions that walk one commit differently.
+even then two Git versions might walk one commit differently.
