@@ -17,7 +17,15 @@ Use a version that includes the capabilities this project needs.
 For a new Rust workspace, `klarch init --rust PATH` supplies an unpublished
 maintenance crate, pinned dependencies and Cargo aliases. Commit the
 workspace lockfile. For an existing workspace try the scaffold in a
-separate empty location and integrate the relevant files deliberately.
+separate empty location. To use its command in your project,
+
+1. Integrate xtask as a workspace member and merge its aliases from
+   .cargo/config.toml. Reconcile any existing maintenance commands.
+2. In knowledge-architect.toml set the project command to `cargo klarch`
+   and checker-version to the release pinned by xtask.
+3. Run `cargo klarch index` and `cargo klarch check` from the workspace.
+   Inspect generated changes and commit the workspace lockfile.
+
 Use `klarch init` without `--rust` for the documentation layout alone.
 Choose the actual command with `--command`. Inspect existing paths and
 preserve local work before adopting. Resolve uncertain ownership with
@@ -32,7 +40,8 @@ separate or arrange for Cargo to rebuild when the checkout changes.
 ## Make the first contribution possible
 
 Discuss enough [foundations](../references/foundations.md) to guide
-initial work. Keep empty register homes ready for discoveries. For an
+initial work. Keep empty register homes ready for discoveries.
+Start with docs/goals.md, docs/principles.md and docs/assumptions.md. For an
 existing project locate earlier material, investigate callers and behaviour
 and ask the owner about consequential gaps. The owner chooses how much
 older knowledge to recover. An empty record provides little evidence
@@ -53,6 +62,9 @@ the Linux user service manager and the permissions workers will inherit.
 The operator arranges suitable isolation. Preview assignments before a paid
 launch. Verify the setup from a fresh checkout by reading the introduction,
 following links to local additions and running the pinned check.
+Verify each harness actually delivers AGENTS.md at startup. Where needed,
+add a native entry pointing to it, such as an `@AGENTS.md` import in
+CLAUDE.md for Claude Code. Avoid loading the introduction twice.
 
 ## Upgrade deliberately
 
@@ -62,7 +74,10 @@ dependencies and lockfile. Finish active operations before an incompatible
 state change. Run `cargo klarch setup --handbook` to preview adoption of
 the committed edition. Inspect the proposed ownership and additions.
 Repeat with `--apply` when ready. The generator owns the whole handbook
-directory and root entry. Edit the sources instead.
+directory and root entry. Edit the sources instead. If AGENTS.md is a
+symlink, inspect its target and preserve any shared content before
+replacing the link with a regular file. Review the imported introduction
+for duplicate headings and stale instructions.
 
 Distinguish mechanical conversion from judgement. For instance, inventory
 old rejected alternatives and references, then ask which tradeoffs explain

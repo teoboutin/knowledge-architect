@@ -29,6 +29,11 @@ A reference or role uses the same fields as a method. Use the path below
 the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
 
+An addition follows the existing text. It cannot remove a shared passage.
+When local practice differs, identify the advice it replaces and explain
+when to follow the local approach. Define fragments in your own catalog.
+The generator resolves bundled and project fragments separately.
+
 In Markdown, a line beginning with %% is a maintenance comment. Put a
 fragment reference on its own line. Fenced examples remain literal.
 
