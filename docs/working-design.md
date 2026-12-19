@@ -738,6 +738,39 @@ results. Native transcripts may still show those calls. Help, polling
 and waiting ordinarily add no information worth retaining. A new report
 remains worth recording even if the caller learns about it by polling.
 
+#### Attribution and scope (Q327–330)
+
+Keep one local journal per clone across its linked worktrees. Default
+exploration to the current session family. Other sessions and observations
+without a session require explicit selection. Preserve meaningful manual
+invocations even when no session can be identified. Parallel sessions
+can use the same checkout, so its path cannot select a session.
+
+| Association | What it establishes |
+| --- | --- |
+| Project | Which project the observation concerns |
+| Session family | Which main session and its descendants to consult |
+| Actor | Which participant produced the observation, when known |
+| Tool call | Which harness call the invocation came through, when known |
+
+Keep these associations separately. A shared session identifier can
+establish a family while leaving the actor unknown. One shell call can
+run multiple klarch commands. Supply the execution identity to workers
+through their environment, independently of native harness metadata.
+A nested process can inherit that identity. It links the observation to
+an execution without proving which descendant made the call.
+
+Use reliable identifiers and known execution relationships to refine
+associations. Leave ambiguous observations unresolved. For occasional
+recovery a person or agent can compare commands, timestamps and working
+directories manually. Similarity alone would risk quietly importing
+unrelated work into a review.
+
+Exercise two sessions issuing identical commands in one checkout,
+a native child sharing the parent's session identifier and a manual
+invocation between them. Check default visibility and explicit retrieval
+before and after a transcript supplies additional reliable identifiers.
+
 ### Execution (Q192–208)
 
 Compose mechanical work, including filesystem operations between worker steps,
