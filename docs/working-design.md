@@ -852,7 +852,7 @@ annotation. Verify that every original reply remains retrievable, that only
 a recognized request signals intervention from the text and that interpreting the text
 alone cannot trigger another paid attempt.
 
-#### Checkable output files alongside a reply
+#### Checkable output files alongside a reply (Q297–298)
 
 The owner recalls more reliable delivery when the old record searcher
 could fill a report file, check it and repair local mistakes before
@@ -868,7 +868,9 @@ worker act on a precise diagnostic while it still has the relevant context.
 It also avoids escaping a long document inside an answer or paying to
 send the complete document through the conversation again.
 
-For a known output, propose the following division of responsibility.
+Make expected output files part of the assignment. The operation can
+prepare inputs and collect outputs between investigations directly,
+without paying a worker to relay or reformat the contents.
 
 | Participant | Responsibility |
 | --- | --- |
@@ -895,6 +897,68 @@ assignment. The standalone command alone cannot certify that extra condition.
 Share each operation's individual validator between worker and collector
 so a local pass means the same thing on the same inputs. Reconsider the
 demand declarations when removing obligations.
+
+#### Supplementary files (Q299)
+
+A worker can leave a reproducer, a table of measurements, a patch or
+other useful material of its own initiative. Let the worker choose the
+format and explain its use in the reply. A missing supplement does not
+invalidate an otherwise usable answer. A file offered for inspection
+carries no instruction to run it.
+
+Propose a conventional directory within the attempt's scratch space for
+files the worker wants to share. Let the worker organize the contents.
+Make relative paths discoverable with the response, including when a
+reproducer spans several files. The pool already preserves scratch across
+checkout release. Keep private inputs, incidental files and build products
+out of automatic collection. When another operation needs a supplement,
+let the caller select it and preserve the version actually passed on.
+A later use can give an originally optional file a specific role.
+
+### Proposed programming model for composition
+
+Use an ordinary Rust function for each operation's decisions. Given
+typed state and an event, return the next state and any actions now ready.
+Make waiting questions and available results readable from that state.
+Keep decisions about dependencies in the operation. Give the executor
+the actions it can perform independently. It need not understand review
+findings, coverage of a search or the meaning of a reproducer.
+
+| Example | What operation logic decides | What needs an external action |
+| --- | --- | --- |
+| Prepare assignments | Select subjects and construct briefs from the supplied model | Read the repository and prepare scratch files |
+| Run a batch | Identify investigations that can proceed independently | Lease slots and launch within the available capacity |
+| Examine one report | Apply the individual validator to the delivered bytes and frozen assignment | Collect the file and retain the bytes examined |
+| Combine reports | Check coverage and produce outputs in assignment order | Persist the resulting files and supply selected inputs to a later step |
+| Ask for judgement | Identify which step needs an answer and present its context | Deliver the question and accept a reply from the main session |
+
+The current search driver visits workers in a loop and returns at the
+first unresolved assignment. In contrast, the query library already
+checks one report independently and combines a complete set in assignment
+order. Use this as a test case for the programming model without committing
+to the old selection or reporting policy.
+
+Consider two independent searches. One worker asks a question. The other
+finishes and its file passes validation. Expose that result immediately.
+Keep the combined output pending until its required inputs exist. On the
+answer, continue only the questioning conversation. Completing the reports
+in the opposite order should produce the same combined output. A failed
+validation leaves a usable draft and diagnostic. It cannot itself request
+another paid launch.
+
+A second example crosses activity boundaries. An independent reviewer
+returns a small reproducer. The main agent chooses to have the same reviewer
+test a repair. Copy the selected reproducer to the new attempt's scratch
+space and supply the changed revision. The worker can examine and run
+the reproducer without publishing it, reusing the original checkout or
+asking the main agent to perform the file transfer. Keep both observations.
+
+Start with these concrete transitions and ordinary typed Rust values.
+Persist data needed to resume, including action identity and the input
+version. Keep open files, live processes and closures outside saved state.
+Extract shared operations when a second use clarifies their meaning.
+Defer a generic dependency graph or workflow language unless the first
+implementations reveal a concrete need.
 
 ### Boundary between agents and execution (Q286–289)
 
