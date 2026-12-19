@@ -326,6 +326,15 @@ requiring each other's database or depending on the lifetime of a checkout.
 Keep the location checks separate from Work during the transition so the
 old cleanup and recovery paths continue to recognize only their own files.
 
+### Execution owns effects that outlive a caller `##execution-component`
+
+The `execution` component commits a driver's checkpoint and publishes
+its worker requests together. It depends on `agents` for the identities
+and targets that a harness and its caller share, and on `local-state`
+for the project location and artifact protocol. A driver interprets the
+checkpoint. Storage can therefore recover a worker's report without
+loading a particular review or search implementation.
+
 ### Work owns the local record across operations `##work-component`
 
 The `work` Component and its crate `knowledge-architect-work` preserve a purpose

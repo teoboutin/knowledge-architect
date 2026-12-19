@@ -2,6 +2,9 @@
 //! The caller owns registration, transactions and database formats.
 
 #![warn(unreachable_pub)]
+
+const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
+
 use std::path::{Path, PathBuf};
 
 mod artifact;

@@ -433,6 +433,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "knowledge-architect-execution"
+version = "0.12.0"
+dependencies = [
+ "knowledge-architect-agents",
+ "knowledge-architect-local-state",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "knowledge-architect-gates"
 version = "0.12.0"
 dependencies = [
