@@ -14,6 +14,7 @@ use std::{
     process::ExitCode,
 };
 
+mod adopt;
 const LOCAL: &str = ".knowledge-architect/local.md";
 const STATE: &str = ".knowledge-architect/state";
 const RULES: [&str; 3] = [
@@ -82,7 +83,7 @@ fn read(root: &Path, rel: &Path) -> Result<Option<String>, String> {
     }
 }
 
-fn plan(manifest: &Manifest, migrate: bool) -> Result<Plan, String> {
+fn plan(manifest: &Manifest, migrate: bool, handbook: bool) -> Result<Plan, String> {
     if let Some(reason) = crate::command::first_complaint(manifest) {
         return Err(reason);
     }
@@ -138,8 +139,12 @@ fn plan(manifest: &Manifest, migrate: bool) -> Result<Plan, String> {
             after,
         });
     }
-    if let Some(edit) = entry(manifest)? {
-        plan.edits.push(edit);
+    if !manifest.handbook() {
+        if handbook {
+            adopt::propose(manifest, &mut plan)?;
+        } else if let Some(edit) = entry(manifest)? {
+            plan.edits.push(edit);
+        }
     }
     if migrate {
         legacy(root, &principal, manifest.command(), &mut plan)?;
@@ -305,6 +310,9 @@ pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
 
 fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
     for edit in &plan.edits {
+        if let Some(parent) = edit.path.parent() {
+            fs::create_dir_all(root.join(parent)).map_err(message)?;
+        }
         apply_edit(root, edit)?;
     }
     for rule in RULES {
@@ -350,8 +358,21 @@ fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
 /// # Errors
 ///
 /// Returns a refusal before any write if ownership or prerequisites are unclear.
-pub fn setup(manifest: &Manifest, apply: bool, migrate: bool) -> Result<ExitCode, String> {
-    let plan = plan(manifest, migrate)?;
+pub fn setup(
+    manifest: &Manifest,
+    apply: bool,
+    migrate: bool,
+    handbook: bool,
+) -> Result<ExitCode, String> {
+    let plan = plan(manifest, migrate, handbook)?;
+    if handbook && !manifest.handbook() {
+        outln!("Move AGENTS.md project prose to .knowledge-architect/handbook-src/introduction.md. Generation owns AGENTS.md and everything in .knowledge-architect/handbook. Review converted additions before committing.");
+    } else if manifest.handbook() {
+        outln!(
+            "Use `{} index` to refresh the handbook.",
+            manifest.command()
+        );
+    }
     for edit in &plan.edits {
         outln!("Update {}", slashed(&edit.path));
     }

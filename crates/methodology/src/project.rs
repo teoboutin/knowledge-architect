@@ -9,12 +9,12 @@ const LIMIT: usize = 1024 * 1024;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Source {
+pub(crate) struct Source {
     version: u32,
     #[serde(default)]
-    fragments: BTreeMap<String, String>,
+    pub(crate) fragments: BTreeMap<String, String>,
     #[serde(default)]
-    addition: Vec<Addition>,
+    pub(crate) addition: Vec<Addition>,
 }
 
 #[derive(Deserialize)]

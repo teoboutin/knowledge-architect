@@ -376,3 +376,168 @@ fn missing_entry_never_reactivates_installation() {
     run(root, &["install-agent-skills"], 2);
     assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
 }
+
+fn handbook(root: &Path, apply: bool, code: i32) -> String {
+    let mut args = vec!["setup", "--handbook"];
+    if apply {
+        args.push("--apply");
+    }
+    run(root, &args, code)
+}
+
+const INTRO: &str = ".knowledge-architect/handbook-src/introduction.md";
+
+fn marker_free(text: &str) -> bool {
+    !text
+        .to_ascii_lowercase()
+        .contains("<!-- knowledge-architect:")
+}
+
+/// Preview writes nothing; apply moves project prose byte for byte into the
+/// handbook introduction and the generated entry, and repeats are current.
+#[test]
+fn handbook_adoption() {
+    for prose in ["# Local\n\nΔ prose\n", "# Local\r\n\r\nΔ prose\r\n"] {
+        let dir = project();
+        let root = dir.path();
+        fs::write(root.join("AGENTS.md"), prose).unwrap();
+        let preview = handbook(root, false, 0);
+        assert!(preview.contains(INTRO), "{preview}");
+        assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), prose);
+        assert_eq!(
+            fs::read_to_string(root.join(".gitignore")).unwrap(),
+            "/CLAUDE.local.md\n"
+        );
+        assert!(!root.join(".knowledge-architect").exists());
+        handbook(root, true, 0);
+        let intro = fs::read_to_string(root.join(INTRO)).unwrap();
+        assert!(
+            intro.ends_with(prose) && intro.len() > prose.len(),
+            "{intro:?}"
+        );
+        let entry = fs::read_to_string(root.join("AGENTS.md")).unwrap();
+        assert!(
+            entry.contains(prose.replace("\r\n", "\n").trim()),
+            "{entry}"
+        );
+        assert!(handbook(root, true, 0).contains("Already current."));
+        assert_eq!(fs::read_to_string(root.join(INTRO)).unwrap(), intro);
+        assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), entry);
+    }
+}
+
+/// An existing managed entry upgrades without carrying the old block along.
+#[test]
+fn handbook_upgrade() {
+    let dir = project();
+    let root = dir.path();
+    let prose = "# Existing project instructions\n";
+    fs::write(root.join("AGENTS.md"), prose).unwrap();
+    setup(root, true, 0);
+    assert!(!marker_free(
+        &fs::read_to_string(root.join("AGENTS.md")).unwrap()
+    ));
+    handbook(root, true, 0);
+    let intro = fs::read_to_string(root.join(INTRO)).unwrap();
+    let entry = fs::read_to_string(root.join("AGENTS.md")).unwrap();
+    assert!(intro.ends_with(prose) && marker_free(&intro), "{intro}");
+    assert!(
+        entry.contains(prose.trim()) && marker_free(&entry),
+        "{entry}"
+    );
+    assert!(handbook(root, true, 0).contains("Already current."));
+}
+
+/// Unowned generated output and ignored sources refuse before any write.
+#[test]
+fn handbook_refusals() {
+    let dir = project();
+    let root = dir.path();
+    let prose = "project prose\n";
+    fs::write(root.join("AGENTS.md"), prose).unwrap();
+    let untouched = |ignore: &str| {
+        assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), prose);
+        assert_eq!(fs::read_to_string(root.join(".gitignore")).unwrap(), ignore);
+        assert!(!root.join(".knowledge-architect/handbook-src").exists());
+    };
+    let stray = root.join(".knowledge-architect/handbook/mine.md");
+    fs::create_dir_all(stray.parent().unwrap()).unwrap();
+    fs::write(&stray, "mine").unwrap();
+    handbook(root, true, 2);
+    untouched("/CLAUDE.local.md\n");
+    assert_eq!(fs::read_to_string(&stray).unwrap(), "mine");
+    fs::remove_dir_all(root.join(".knowledge-architect")).unwrap();
+    let ignored = "/CLAUDE.local.md\n/.knowledge-architect/handbook-src/\n";
+    fs::write(root.join(".gitignore"), ignored).unwrap();
+    handbook(root, true, 2);
+    untouched(ignored);
+}
+
+/// Checked conversion preserves the editable fragment, including author
+/// comments, and presents the old condition to readers of the addition.
+#[test]
+fn handbook_additions() {
+    let dir = project();
+    let root = dir.path();
+    let base = root.join(".knowledge-architect");
+    fs::create_dir(&base).unwrap();
+    let old = base.join("methodology.toml");
+    fs::write(
+        &old,
+        r#"version = 1
+[fragments]
+detail = "%% background\nLook at the report."
+[[addition]]
+id = "startup"
+activity = "session"
+role = "main"
+text = "Project overview"
+[[addition]]
+id = "extra"
+activity = "configuration"
+role = "main"
+when = ["report-rejected", "input-changed"]
+text = "{{fragment:detail}}"
+"#,
+    )
+    .unwrap();
+    handbook(root, false, 0);
+    assert!(old.exists());
+    handbook(root, true, 0);
+    assert!(!old.exists());
+    assert!(fs::read_to_string(root.join("AGENTS.md"))
+        .unwrap()
+        .contains("Project overview"));
+    let source = fs::read_to_string(base.join("handbook-src/fragments/detail.md")).unwrap();
+    assert!(source.contains("%% background"));
+    let reference = fs::read_to_string(base.join("handbook/references/handbook.md")).unwrap();
+    assert!(reference.contains("a report failed validation or an input has changed"));
+    assert!(reference.contains("Look at the report.") && !reference.contains("%% background"));
+}
+
+/// Old fenced fragment calls expanded and old command tokens were literal.
+#[test]
+fn handbook_refuses_changed_expansion() {
+    let dir = project();
+    let root = dir.path();
+    let base = root.join(".knowledge-architect");
+    fs::create_dir(&base).unwrap();
+    let old = base.join("methodology.toml");
+    for text in ["{{command}}", "~~~\n{{fragment:detail}}\n~~~"] {
+        let config = format!(
+            r#"version = 1
+[fragments]
+detail = "Read the report"
+[[addition]]
+id = "extra"
+activity = "session"
+role = "main"
+text = """{text}"""
+"#
+        );
+        fs::write(&old, &config).unwrap();
+        assert!(handbook(root, true, 2).contains("change meaning"));
+        assert_eq!(fs::read_to_string(&old).unwrap(), config);
+        assert!(!base.join("handbook-src").exists());
+    }
+}

@@ -179,6 +179,9 @@ pub enum Command {
         /// Also retire verified legacy files and move principal machine information.
         #[arg(long)]
         migrate: bool,
+        /// Adopt generated AGENTS.md and a committed handbook with editable project sources.
+        #[arg(long)]
+        handbook: bool,
     },
     /// Create a manifest, shared root introduction, documents and register homes.
     Init(InitArgs),
@@ -748,9 +751,11 @@ pub fn run(
             extensions,
         )
         .map(|o| commands::render(&o.into())),
-        Command::Setup { apply, migrate } => {
-            knowledge_architect_create::setup(manifest, apply, migrate)
-        }
+        Command::Setup {
+            apply,
+            migrate,
+            handbook,
+        } => knowledge_architect_create::setup(manifest, apply, migrate, handbook),
         Command::NewComponent(args) => {
             knowledge_architect_create::new_component(manifest, &args.dir, checker, extensions)
         }
