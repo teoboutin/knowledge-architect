@@ -2898,6 +2898,41 @@ plan and migrating entries. For example, “The redaction” in the transcript
 design covers matching, configuration, failure behaviour and more.
 Combining that entire section would bury several independent answers.
 
+#### Navigation and responsibility for knowledge (Q481–485)
+
+| Structure | Reader's use |
+| --- | --- |
+| Component | Identify the domain of responsibility. |
+| Design document | Navigate a large domain in manageable parts. |
+| Level-two section | Browse related subjects and see their context. |
+| Level-three entry | Find an addressable explanation of one coherent subject. |
+| Structure within an entry | Follow the explanation in a form suited to it. |
+
+Keep sections available for exploration and partitioning. Sharing a
+section alone implies no particular dependency or obligation to read
+every sibling. After migrating the record, revisit whether grouping helps
+retrieval. Compare what readers would miss and how much they would read.
+The historical comparison in `rejected@query@subject-expansion` measured
+the old organization. Consolidation changes the meaning of an entry count.
+
+Ask where a reader would look, who determines whether the account stays
+true, which changes should prompt reconsideration and who else needs it.
+Keep the authoritative explanation with the component responsible for
+the subject. Use a common enclosing component when the responsibility
+itself is shared. Multiple consumers alone do not establish that.
+
+For instance, explain the compatibility commitment where the project
+defines its consumer interface. Where an internal crate defines an
+exposed type, help maintainers discover the commitment and understand
+its local consequence. Avoid maintaining the same promise in both places.
+
+Would someone need this knowledge before encountering the code? An
+inline comment can explain a surprising expression. API documentation
+can tell a caller how to use an operation. Someone selecting an algorithm
+may need the reasons behind the existing choice before opening its only
+implementation. Conversely, repetition across many sites alone gives
+little reason to create a design entry.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
