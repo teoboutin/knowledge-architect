@@ -2688,6 +2688,51 @@ how a reviewer can check that. For example, commit 575adc116 consolidated
 document construction and reports comparing the filesystem and memory
 readers before and after the extraction.
 
+#### Organizing changes for readers (Q461–465)
+
+| Purpose | What a useful history enables |
+| --- | --- |
+| Preserving progress | Recovering work after interruption or loss. |
+| Presenting changes | Understanding and judging the proposed changes. |
+| Historical investigation | Establishing how the project reached its current state. |
+
+Choose commit boundaries by asking what a reader can usefully judge
+together. A checkpoint that saved an experiment may obscure the eventual
+change. A failed approach that exposed a limitation can help a later
+investigator understand why the implementation took a different direction.
+
+Examples of questions that suggest useful divisions follow. Several can
+be easier to answer together.
+
+| Change | Reader's question |
+| --- | --- |
+| Structural preparation | What should remain equivalent, and how can I check it? |
+| Behaviour | What should differ, and does it differ as intended? |
+| Verification | Would this detect the relevant mistakes? |
+| Knowledge record | Does this explain the consequential choices faithfully? |
+| Removal | What established that this was unnecessary? |
+
+For instance, keep a regression test with the fix when reading them
+together explains the defect. Introduce tests before a refactor when
+running them on the original code helps establish equivalence.
+
+Strongly prefer independently usable intermediate commits. Keeping a
+revision buildable often makes it useful for investigation and bisection.
+Decide separately whether the full suite should pass there and which
+checks to run. A test demonstrating a defect before its repair can be
+worth presenting even though it fails. Consider the cost and value of
+maintaining intermediate states for this undertaking. Respect stronger
+project requirements and meet the integration requirements on the
+resulting branch.
+
+Choose whether to fold repairs or append corrections according to what
+helps readers, within the project's rules for shared history. Preserve
+useful discoveries when reorganizing changes. Explain the change, its
+motivation and what helps assess it in the commit message. Include
+verification details when informative. Avoid a routine account of the
+development process. Preserve reasoning future work needs in the
+knowledge record even when the commit message explains it too.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
