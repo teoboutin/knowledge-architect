@@ -1754,7 +1754,8 @@ to see the assembled result in the generated handbook.
 | Project intent | Mechanism | How a reader finds it |
 | --- | --- | --- |
 | Explain local verification requirements | Extend the implementation method | Appears with that method as project guidance |
-| Ask an adversarial reviewer to inspect an extra failure mode | Extend a named worker role | Appears in the handbook role and assignment |
+| Ask a correctness reviewer to inspect an extra failure mode | Extend a named worker role | Appears in the handbook role and assignment |
+| Examine a numerical method against local scientific constraints | Define a project reviewer | Discoverable alongside shared reviewers and independently assignable |
 | Explain how the project evaluates a numerical approximation | Publish a project reference | Listed and retrievable alongside shared references |
 | Guide contributors introducing a new numerical algorithm | Publish a specialized project method | Linked alongside shared methods in the generated catalog |
 
@@ -3412,6 +3413,39 @@ changes could invalidate. The main session can verify a straightforward
 correction directly. Seek renewed independent judgement where a repair
 introduces a substantive choice or affects other conclusions. Routine
 reporting and acknowledgements alone need no further review.
+
+#### Composing review operations (Q544–548)
+
+Let the session choose assignments directly using the method and its
+examples. Replace the classification of changes from which the current
+selector infers mandatory reviewers. A general brief lets one reviewer
+choose the useful perspectives for a small change. Offer reusable briefs
+for fitness for purpose, correctness, architecture, knowledge, transcript
+review, cold reading and specification-first examination. A session can
+supply a particular question, combine perspectives or ask several readers
+to pursue different questions using the same brief.
+
+A project can define a reviewer independently or extend a shared role.
+Use the handbook's source, assembly, discovery and validation mechanisms.
+Keep the reusable guidance inspectable separately from the request and
+materials a particular worker received. The owner identifies Thaum's
+own reviewers as a use case. Support that capability without redesigning
+Thaum's reviews here.
+
+Keep review and investigation distinct operations. Share assignment
+preparation, partitioning, evidence access, execution, reporting and
+continuation where useful. A review can examine an existing subject at
+a revision without a diff. For a change, identify the comparison range.
+Prepare appropriate resources and preserve the independence the selected
+techniques need. Keep routine invocations simple.
+
+Report execution status separately from reviewer conclusions. Let the
+caller read the reports together or individually, recognize incomplete
+work and follow up with a particular reviewer. Prefer a short account
+from the reader over inferring the number or severity of findings from
+free text. The main session assesses findings and decides what further
+work or owner involvement is needed. Completion of the operation alone
+establishes no verdict on readiness.
 
 ## Remaining design work
 
