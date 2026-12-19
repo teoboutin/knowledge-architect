@@ -20,14 +20,15 @@ fn on_file(kind: AgentsFinding, rel: &Path) -> Finding {
 fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inputs: &Inputs) {
     use knowledge_architect_methodology::{introduction, Introduction, Project};
     let entry = Path::new("AGENTS.md");
-    let current = model
-        .documents()
-        .iter()
-        .find(|doc| doc.rel == entry)
-        .is_some_and(|doc| {
-            !inputs.compare_entry
-                || introduction(manifest.command(), &doc.text) == Ok(Introduction::Current)
-        });
+    let current = manifest.handbook()
+        || model
+            .documents()
+            .iter()
+            .find(|doc| doc.rel == entry)
+            .is_some_and(|doc| {
+                !inputs.compare_entry
+                    || introduction(manifest.command(), &doc.text) == Ok(Introduction::Current)
+            });
     if !current {
         out.push(on_file(AgentsFinding::Introduction, entry));
     }
@@ -68,7 +69,7 @@ fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, input
         }
     }
     let source = Path::new(".knowledge-architect/methodology.toml");
-    if inputs.present.contains(source) {
+    if !manifest.handbook() && inputs.present.contains(source) {
         let result = match inputs.outside.iter().find(|(p, _)| p == source) {
             Some((_, Outside::Text(text))) => Project::parse(text).map(|_| ()),
             _ => Err("expected a readable UTF-8 methodology source".into()),

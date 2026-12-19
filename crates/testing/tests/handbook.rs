@@ -1,0 +1,131 @@
+//! Exercise edition ownership against two independently edited trees.
+mod support;
+use std::fs;
+use support::Sandbox;
+
+const CONFIG: &str = ".knowledge-architect/handbook-src/methodology.toml";
+const INTRO: &str = ".knowledge-architect/handbook-src/introduction.md";
+const OLD: &str = ".knowledge-architect/handbook/methods/project/measure.md";
+const NEW: &str = ".knowledge-architect/handbook/methods/project/observe.md";
+
+fn declare(repo: &Sandbox, id: &str) {
+    repo.write(CONFIG,&format!("version = 2\n[[method]]\nid = \"{id}\"\ndescription = \"Take measurements\"\nsource = \"procedure.md\"\n"));
+}
+
+fn fixture() -> Sandbox {
+    let repo = Sandbox::new("edition", "minimal");
+    let file = "knowledge-architect.toml";
+    repo.write(
+        file,
+        &fs::read_to_string(repo.path(file))
+            .unwrap()
+            .replace("[project]", "[project]\nhandbook = \"v1\""),
+    );
+    repo.write(INTRO, "%% local notes\nInspect the apparatus.\n");
+    repo.write(
+        ".knowledge-architect/handbook-src/procedure.md",
+        "# Measure\n",
+    );
+    declare(&repo, "measure");
+    repo.stage();
+    repo
+}
+
+fn ok(repo: &Sandbox, args: &[&str]) {
+    let (out, err, code) = repo.run(args);
+    assert_eq!(code, 0, "{args:?} {out}{err}");
+}
+
+#[test]
+fn staged_rename_preserves_unstaged_edits() {
+    let repo = fixture();
+    ok(&repo, &["index"]);
+    ok(&repo, &["check"]);
+    repo.stage();
+    declare(&repo, "observe");
+    repo.stage();
+    declare(&repo, "measure");
+    repo.write(OLD, "unstaged notes");
+    ok(&repo, &["index", "--staged"]);
+    ok(&repo, &["check", "--staged"]);
+    assert_eq!(
+        fs::read_to_string(repo.path(OLD)).unwrap(),
+        "unstaged notes"
+    );
+    assert!(!repo.path(NEW).exists());
+    let show = |path: &str| {
+        repo.git_command(&["show", &format!(":{path}")])
+            .output()
+            .unwrap()
+    };
+    assert!(!show(OLD).status.success());
+    assert_eq!(show(NEW).stdout, b"# Measure\n");
+    let staged = String::from_utf8(show("AGENTS.md").stdout).unwrap();
+    assert!(staged.contains("project/observe") && !staged.contains("project/measure"));
+    assert!(fs::read_to_string(repo.path("AGENTS.md"))
+        .unwrap()
+        .contains("project/measure"));
+}
+
+#[test]
+fn invalid_source_blocks_publication_and_retirement() {
+    let repo = fixture();
+    ok(&repo, &["index"]);
+    let entry = fs::read(repo.path("AGENTS.md")).unwrap();
+    let extra = ".knowledge-architect/handbook/old.md";
+    repo.write(extra, "no notice");
+    declare(&repo, "observe");
+    repo.write(INTRO, "{{fragment:missing}}");
+    for args in [&["index"][..], &["check", "--fix"]] {
+        let (out, err, code) = repo.run(args);
+        assert!(
+            code != 0 && format!("{out}{err}").contains("missing fragment"),
+            "{out}{err}"
+        );
+        assert_eq!(fs::read(repo.path("AGENTS.md")).unwrap(), entry);
+        assert!(repo.path(OLD).exists() && repo.path(extra).exists() && !repo.path(NEW).exists());
+    }
+    repo.write(INTRO, "");
+    repo.stage();
+    ok(&repo, &["check", "--fix"]);
+    assert!(!repo.path(OLD).exists() && !repo.path(extra).exists() && repo.path(NEW).exists());
+}
+
+/// A replay may recompute register indexes. It cannot replace a historical
+/// edition with today's prose, even if it would now generate different files.
+#[test]
+fn historical_editions_are_not_rewritten() {
+    let repo = fixture();
+    ok(&repo, &["index"]);
+    repo.write(OLD, "Earlier edition");
+    repo.stage();
+    repo.git(&["commit", "-qm", "Record an earlier edition"]);
+    let generated = knowledge_architect_check::commands::generated_files_of_commit(
+        &repo.dir,
+        "HEAD",
+        &[],
+        &mut [],
+    )
+    .unwrap();
+    assert!(!generated.iter().any(
+        |(path, _)| path.starts_with(".knowledge-architect/handbook")
+            || path == std::path::Path::new("AGENTS.md")
+    ));
+    assert_ne!(repo.run(&["check"]).2, 0);
+}
+
+#[test]
+fn deleting_entry_and_source_does_not_cancel_ownership() {
+    let repo = fixture();
+    ok(&repo, &["index"]);
+    fs::remove_file(repo.path("AGENTS.md")).unwrap();
+    fs::remove_file(repo.path(INTRO)).unwrap();
+    repo.stage();
+    for args in [&["check"][..], &["check", "--staged"]] {
+        let (out, err, code) = repo.run(args);
+        assert!(
+            code != 0 && format!("{out}{err}").contains("introduction.md"),
+            "{out}{err}"
+        );
+    }
+}

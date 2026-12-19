@@ -259,9 +259,14 @@ pub fn unmerged(root: &Path) -> io::Result<Vec<PathBuf>> {
 /// filter. Each refusal's message ends with the change to the index that lifts it; a failure of
 /// git carries git's own reason, which names its repair, as for a held index lock.
 ///
+/// It is [`stage_edition`] with nothing retired, which also refuses a path named twice and a path
+/// under another the edition writes or the index holds.
+///
 /// # Errors
 ///
 /// - a path the index holds as a directory, a symlink or a gitlink, with nothing staged;
+/// - a path named twice, a path under another of `files`, or a path under an entry the index
+///   holds, with nothing staged, as [`stage_edition`] says;
 /// - a failure of any git invocation, carrying git's reason, as [`Invocation::output`] says.
 ///   Before the `--index-info` write, nothing is staged; a failure of the second write, which
 ///   sets the skip-worktree bit again, leaves the entries staged and the bit cleared.
@@ -273,31 +278,137 @@ pub fn unmerged(root: &Path) -> io::Result<Vec<PathBuf>> {
 /// When the operating system cannot create the thread that writes git's input, as
 /// [`Invocation::output`] says.
 pub fn stage_generated(root: &Path, files: &[(PathBuf, String)]) -> io::Result<()> {
-    if files.is_empty() {
+    stage_edition(root, files, &[])
+}
+
+/// Stage writes and retirements together. Only named regular files can
+/// be retired. Disk contents remain untouched, including unstaged edits.
+///
+/// # Errors
+/// Conflicting paths, missing or nonregular retirements, or an error
+/// staging bytes as described in [`stage_generated`].
+///
+/// # Panics
+/// When the OS cannot create the thread writing Git input.
+pub fn stage_edition(
+    root: &Path,
+    files: &[(PathBuf, String)],
+    retired: &[PathBuf],
+) -> io::Result<()> {
+    if files.is_empty() && retired.is_empty() {
         return Ok(());
     }
+    // Each path once, `true` where the edition writes it: two lines naming one path would leave
+    // the last one standing, which git takes in order with nothing saying so.
+    let mut edition: BTreeMap<&Path, bool> = BTreeMap::new();
+    let changes = files.iter().map(|(rel, _)| (rel.as_path(), true));
+    for (rel, written) in changes.chain(retired.iter().map(|rel| (rel.as_path(), false))) {
+        match edition.insert(rel, written) {
+            Some(before) if before == written => {
+                return Err(io::Error::other(format!(
+                    "{} is named twice in one edition, and only one of its changes could be \
+                     staged: name each path once",
+                    named(rel)
+                )))
+            }
+            Some(_) => {
+                return Err(io::Error::other(format!(
+                    "{} is both written and retired in one edition: write it, or retire it, not \
+                     both",
+                    named(rel)
+                )))
+            }
+            None => {}
+        }
+    }
+    for (rel, _) in files {
+        if let Some(ancestor) = rel
+            .ancestors()
+            .skip(1)
+            .find(|a| edition.get(a) == Some(&true))
+        {
+            return Err(io::Error::other(format!(
+                "{} and {} are both written in one edition, and a file at the first would hold \
+                 the second under it: write only one of them",
+                named(ancestor),
+                named(rel)
+            )));
+        }
+    }
+    let retiring = |rel: &Path| edition.get(&rel) == Some(&false);
     let prefix = git(root).args(["rev-parse", "--show-prefix"]).output()?;
     let prefix = prefix.strip_suffix(b"\n").unwrap_or(&prefix).to_vec();
+    // The entries at a written path's ancestors are asked for too: `--index-info` would replace a
+    // file there with the directory the written path needs.
+    let ancestors: std::collections::BTreeSet<&Path> = files
+        .iter()
+        .flat_map(|(rel, _)| rel.ancestors().skip(1))
+        .filter(|a| !a.as_os_str().is_empty())
+        .collect();
     let mut asked: Vec<OsString> = vec!["--literal-pathspecs".into(), "ls-files".into()];
     asked.extend(["-s", "-z", "--"].map(OsString::from));
-    asked.extend(files.iter().map(|(rel, _)| rel.as_os_str().to_os_string()));
+    asked.extend(
+        edition
+            .keys()
+            .chain(&ancestors)
+            .map(|rel| rel.as_os_str().to_os_string()),
+    );
     let staged = git(root).args(asked).output()?;
-    let modes: BTreeMap<PathBuf, String> = nul_separated(&staged)
+    // Each entry's mode, blob id and stage, `<mode> <oid> <stage>` then a tab and the path. An
+    // unmerged path is listed once per stage, and its last stage stands for it.
+    let held: BTreeMap<PathBuf, (String, String, String)> = nul_separated(&staged)
         .into_iter()
         .filter_map(|line| {
-            let space = line.iter().position(|b| *b == b' ')?;
             let tab = line.iter().position(|b| *b == b'\t')?;
-            Some((
-                as_path(&line[tab + 1..]),
-                String::from_utf8_lossy(&line[..space]).into_owned(),
-            ))
+            let fields: Vec<String> = line[..tab]
+                .split(|b| *b == b' ')
+                .map(|f| String::from_utf8_lossy(f).into_owned())
+                .collect();
+            let [mode, oid, stage] = <[String; 3]>::try_from(fields).ok()?;
+            Some((as_path(&line[tab + 1..]), (mode, oid, stage)))
         })
         .collect();
+    let mut removals = Vec::new();
+    for rel in retired {
+        match held.get(rel) {
+            // A pathspec naming a directory matches the entries under it.
+            None if held.keys().any(|staged| staged.starts_with(rel)) => {
+                return Err(io::Error::other(format!(
+                    "{} is a directory in the index, and retiring it would remove every entry \
+                     under it: retire each file under it by its own path",
+                    named(rel)
+                )))
+            }
+            None => {
+                return Err(io::Error::other(format!(
+                    "{} is not in the index, and there is no file to retire: retire only a path \
+                     the index holds",
+                    named(rel)
+                )))
+            }
+            Some((_, _, stage)) if stage != "0" => {
+                return Err(io::Error::other(format!(
+                    "{} is unmerged in the index, and retiring it would discard its conflict: \
+                     resolve the conflict and stage its resolution first",
+                    named(rel)
+                )))
+            }
+            Some((mode, _, _)) if !matches!(mode.as_str(), "100644" | "100755") => {
+                return Err(io::Error::other(format!(
+                    "{} is staged as a symlink or a gitlink, mode {mode}, and an edition retires \
+                     a regular file alone: remove that entry from the index with `git rm \
+                     --cached`",
+                    named(rel)
+                )))
+            }
+            Some((_, oid, _)) => removals.push((rel, oid)),
+        }
+    }
     for (rel, _) in files {
         // A pathspec naming a directory matches the entries under it.
-        if modes
+        if held
             .keys()
-            .any(|staged| staged != rel && staged.starts_with(rel))
+            .any(|staged| staged != rel && staged.starts_with(rel) && !retiring(staged))
         {
             return Err(io::Error::other(format!(
                 "{} is a directory in the index, and staging a file there would replace its \
@@ -306,9 +417,9 @@ pub fn stage_generated(root: &Path, files: &[(PathBuf, String)]) -> io::Result<(
                 named(rel)
             )));
         }
-        if let Some(mode) = modes
+        if let Some((mode, _, _)) = held
             .get(rel)
-            .filter(|m| !matches!(m.as_str(), "100644" | "100755"))
+            .filter(|(m, _, _)| !matches!(m.as_str(), "100644" | "100755"))
         {
             return Err(io::Error::other(format!(
                 "{} is staged as a symlink or a gitlink, mode {mode}, and a generated file's text \
@@ -316,15 +427,37 @@ pub fn stage_generated(root: &Path, files: &[(PathBuf, String)]) -> io::Result<(
                 named(rel)
             )));
         }
+        if let Some((ancestor, (mode, _, _))) = rel
+            .ancestors()
+            .skip(1)
+            .filter(|a| !retiring(a))
+            .find_map(|a| held.get_key_value(a))
+        {
+            return Err(io::Error::other(format!(
+                "{} is an entry in the index, mode {mode}, and staging {} under it would remove \
+                 that entry: retire it in the same edition, or remove it from the index with \
+                 `git rm --cached`",
+                named(ancestor),
+                named(rel)
+            )));
+        }
     }
     let mut info = Vec::new();
+    // The retirements first, so a write the edition places where a retired entry stood finds
+    // nothing in its way. Mode 0 removes the entry whatever the id names.
+    for (rel, oid) in removals {
+        info.extend_from_slice(format!("0 {oid}\t").as_bytes());
+        info.extend_from_slice(&prefix);
+        info.extend_from_slice(&path_bytes(rel));
+        info.push(0);
+    }
     for (rel, text) in files {
         let oid = git(root)
             .args(["hash-object", "-w", "--stdin"])
             .stdin(text.as_bytes().to_vec())
             .output()?;
         let oid = String::from_utf8_lossy(&oid).trim().to_string();
-        let mode = modes.get(rel).map(String::as_str).unwrap_or("100644");
+        let mode = held.get(rel).map_or("100644", |(m, _, _)| m.as_str());
         info.extend_from_slice(format!("{mode} {oid}\t").as_bytes());
         info.extend_from_slice(&prefix);
         info.extend_from_slice(&path_bytes(rel));
@@ -333,17 +466,20 @@ pub fn stage_generated(root: &Path, files: &[(PathBuf, String)]) -> io::Result<(
     // `--index-info` writes each entry with no flags, so an entry a sparse checkout marked
     // skip-worktree, outside its cone, would come back reported deleted from the working tree.
     // The bit is read before the write and set again after it, a second write: a failure between
-    // the two leaves the bit cleared, as a run did before it was kept.
-    let mut asked: Vec<OsString> = vec!["--literal-pathspecs".into(), "ls-files".into()];
-    asked.extend(["-v", "-z", "--"].map(OsString::from));
-    asked.extend(files.iter().map(|(rel, _)| rel.as_os_str().to_os_string()));
-    let tagged = git(root).args(asked).output()?;
+    // the two leaves the bit cleared, as a run did before it was kept. Only the written paths are
+    // asked, since `ls-files` with no pathspec lists every entry, and a retired one is gone.
     let mut skipped = Vec::new();
-    for (tag, path) in tagged_entries(&tagged)? {
-        // `S` is skip-worktree, and `s` skip-worktree with assume-unchanged beside it.
-        if matches!(tag, b'S' | b's') {
-            skipped.extend_from_slice(path);
-            skipped.push(0);
+    if !files.is_empty() {
+        let mut asked: Vec<OsString> = vec!["--literal-pathspecs".into(), "ls-files".into()];
+        asked.extend(["-v", "-z", "--"].map(OsString::from));
+        asked.extend(files.iter().map(|(rel, _)| rel.as_os_str().to_os_string()));
+        let tagged = git(root).args(asked).output()?;
+        for (tag, path) in tagged_entries(&tagged)? {
+            // `S` is skip-worktree, and `s` skip-worktree with assume-unchanged beside it.
+            if matches!(tag, b'S' | b's') && !retiring(&as_path(path)) {
+                skipped.extend_from_slice(path);
+                skipped.push(0);
+            }
         }
     }
     git(root)
@@ -1105,5 +1241,76 @@ mod tests {
             snapshot_entries(repo, Source::Index).is_err(),
             "a `U` row is refused"
         );
+    }
+
+    /// The claim: an edition from a project in a subdirectory of its repository writes and
+    /// retires at the project's paths in one write, and leaves every working file as it was, the
+    /// retired one still on disk.
+    #[test]
+    fn an_edition_writes_and_retires_at_the_projects_paths() {
+        let scratch = scratch_repository("stage-edition");
+        let repo = scratch.path();
+        let project = repo.join("proj");
+        write(&project, "docs/kept.md", "# Old\n");
+        write(&project, "docs/gone.md", "# Gone\n");
+        write(repo, "docs/gone.md", "# Outside the project\n");
+        git(repo).args(["add", "-A"]).output().expect("staged");
+        stage_edition(
+            &project,
+            &[
+                (PathBuf::from("docs/kept.md"), "# New\n".to_string()),
+                (PathBuf::from("docs/added.md"), "# Added\n".to_string()),
+            ],
+            &[PathBuf::from("docs/gone.md")],
+        )
+        .expect("staged");
+        let listed = git(repo)
+            .args(["ls-files", "-z"])
+            .paths()
+            .expect("a listing");
+        assert_eq!(
+            listed,
+            ["docs/gone.md", "proj/docs/added.md", "proj/docs/kept.md"]
+                .map(PathBuf::from)
+                .to_vec(),
+            "the retirement at the project's path, not the repository root's"
+        );
+        assert_eq!(
+            blobs(&project, Source::Index, &[PathBuf::from("docs/kept.md")])
+                .expect("the staged blob")
+                .get(Path::new("docs/kept.md"))
+                .map(String::as_str),
+            Some("# New\n")
+        );
+        assert_eq!(
+            std::fs::read_to_string(project.join("docs/kept.md")).expect("the working file"),
+            "# Old\n",
+            "the written file's working bytes are untouched"
+        );
+        assert_eq!(
+            std::fs::read_to_string(project.join("docs/gone.md")).expect("the working file"),
+            "# Gone\n",
+            "the retired file stays on disk"
+        );
+        assert!(!project.join("docs/added.md").exists());
+    }
+    #[test]
+    fn refusing_a_retirement_leaves_the_entire_index_intact() {
+        let scratch = scratch_repository("retire");
+        let repo = scratch.path();
+        write(repo, "keep.md", "original");
+        write(repo, "dir/file.md", "inside");
+        link_file("keep.md", repo.join("link.md"));
+        git(repo).args(["add", "-A"]).output().unwrap();
+        let index = || git(repo).args(["ls-files", "-s"]).output().unwrap();
+        let original = index();
+        for rel in ["dir", "absent", "keep.md", "link.md"] {
+            let change = [(PathBuf::from("keep.md"), "edited".into())];
+            assert!(
+                stage_edition(repo, &change, &[PathBuf::from(rel)]).is_err(),
+                "{rel}"
+            );
+            assert_eq!(index(), original);
+        }
     }
 }

@@ -538,10 +538,13 @@ fn fix_then_check(
     // writes no generated file, the staged side is not computed either: a staged tree whose
     // generated files cannot be computed, such as one whose changelog the working tree has
     // already repaired, refuses nothing this run would do.
+    let listed = apply::Listed::new(manifest, &gathered.inputs(), &generated);
     let written_here: Vec<&Path> = fixes
         .iter()
         .map(|fix| fix.path())
-        .filter(|path| generated.iter().any(|(rel, _)| rel == path))
+        .filter(|path| {
+            generated.iter().any(|(rel, _)| rel == path) || listed.retired.iter().any(|r| r == path)
+        })
         .collect();
     if staged_differs && !written_here.is_empty() {
         let staged = match history::staged_generated(manifest.root(), checker, extensions) {
@@ -584,7 +587,7 @@ fn fix_then_check(
             working_tree(manifest),
         )));
     }
-    let listed = apply::Listed { generated };
+
     let applied = match apply::apply(
         manifest.root(),
         &fixes,
@@ -653,7 +656,7 @@ fn index_working(
         .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
 
     // **It writes only where the bytes differ**, per `design@check@index-takes-no-dry-run`.
-    let fixes: Vec<crate::model::Fix> = generated
+    let mut fixes: Vec<crate::model::Fix> = generated
         .iter()
         .filter(|(rel, text)| {
             std::fs::read_to_string(manifest.root().join(rel))
@@ -666,9 +669,13 @@ fn index_working(
             text: text.clone(),
         })
         .collect();
-    let listed = apply::Listed {
-        generated: generated.clone(),
-    };
+    let listed = apply::Listed::new(manifest, &gathered.inputs(), &generated);
+    fixes.extend(
+        listed
+            .retired
+            .iter()
+            .map(|path| crate::model::Fix::Remove { path: path.clone() }),
+    );
     let applied = apply::apply(
         manifest.root(),
         &fixes.iter().collect::<Vec<_>>(),
@@ -692,6 +699,11 @@ fn index_working(
             outcome.files.push((rel, IndexState::Rewritten));
         } else {
             break;
+        }
+    }
+    for done in applied.done {
+        if let FixedFile::Retired(path) = done {
+            outcome.files.push((path, IndexState::Retired));
         }
     }
     Ok(outcome)
@@ -742,7 +754,7 @@ fn check_destinations(
                 "name the generated file by a path under the project's root",
             )
         })?;
-        if !dir.is_dir() {
+        if !dir.is_dir() && !apply::owned(manifest, rel) {
             return Err((
                 format!(
                     "{}: the directory this file is generated into is not there.",

@@ -9,6 +9,7 @@ pub(crate) mod changelog;
 pub(crate) mod citation_free;
 pub(crate) mod finding;
 pub(crate) mod generated;
+pub(crate) mod handbook;
 pub(crate) mod lists;
 pub(crate) mod references;
 pub(crate) mod registers;

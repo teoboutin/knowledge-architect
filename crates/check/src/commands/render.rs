@@ -46,6 +46,7 @@ fn check(outcome: &CheckOutcome) -> ExitCode {
     // Each file written is listed before the report, so a session sees what to commit.
     for fixed in &outcome.fixed {
         match fixed {
+            FixedFile::Retired(rel) => outln!("fixed: retired {}", slashed(rel)),
             FixedFile::Regenerated(rel) => outln!("fixed: wrote {} (regenerated)", slashed(rel)),
         }
     }
@@ -282,6 +283,7 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
 fn index(outcome: &IndexOutcome) -> ExitCode {
     for (rel, state) in &outcome.files {
         let word = match state {
+            IndexState::Retired => "retired",
             IndexState::Current => "already current",
             IndexState::Rewritten => "rewritten",
             IndexState::Staged => "staged",

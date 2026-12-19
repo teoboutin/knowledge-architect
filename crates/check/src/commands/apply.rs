@@ -21,6 +21,29 @@ pub(crate) struct Listed {
     /// The generated files, each with the bytes its generator computed over the tree, which a fix
     /// may write and no other.
     pub generated: Vec<(PathBuf, String)>,
+    pub retired: Vec<PathBuf>,
+    handbook: bool,
+}
+
+pub(super) fn owned(manifest: &crate::Manifest, rel: &Path) -> bool {
+    crate::model::handbook::classify(manifest, rel) == Some(crate::model::handbook::Kind::Generated)
+}
+impl Listed {
+    pub(super) fn new(
+        manifest: &crate::Manifest,
+        inputs: &crate::check::Inputs,
+        generated: &[(PathBuf, String)],
+    ) -> Self {
+        Self {
+            generated: generated.to_vec(),
+            retired: crate::check::handbook::retired(
+                manifest,
+                inputs,
+                generated.iter().map(|(rel, _)| rel),
+            ),
+            handbook: manifest.handbook(),
+        }
+    }
 }
 
 /// What `apply` did: each file written, in the order it did, and the failure that
@@ -70,11 +93,18 @@ pub(crate) fn apply(
                 })
                 .collect();
             let mut applied = Applied::default();
-            match crate::git::stage_generated(root, &staged) {
+            let remove = listed
+                .retired
+                .iter()
+                .filter(|rel| paths.contains_key(rel.as_path()))
+                .cloned()
+                .collect::<Vec<_>>();
+            match crate::git::stage_edition(root, &staged, &remove) {
                 Ok(()) => applied.done.extend(
                     staged
                         .into_iter()
-                        .map(|(rel, _)| FixedFile::Regenerated(rel)),
+                        .map(|(rel, _)| FixedFile::Regenerated(rel))
+                        .chain(remove.into_iter().map(FixedFile::Retired)),
                 ),
                 Err(e) => applied.failure = Some(e.to_string()),
             }
@@ -97,9 +127,14 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     // entry, configuration or private data. Check both destinations here.
     let folded = path.as_os_str().to_ascii_lowercase();
     let lower = Path::new(&folded);
-    if lower.iter().any(|part| part == ".git")
+    let handbook_page = listed.handbook
+        && (path == Path::new("AGENTS.md") || path.starts_with(crate::model::handbook::OUTPUT));
+    if (!handbook_page
+        && (lower.starts_with("agents.md") || lower.starts_with(crate::model::handbook::OUTPUT)))
+        || lower.iter().any(|part| part == ".git")
         || [
-            "agents.md",
+            ".knowledge-architect/handbook-src",
+            ".knowledge-architect/history",
             ".gitignore",
             "knowledge-architect.toml",
             ".knowledge-architect/local.md",
@@ -114,6 +149,9 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     }
     // Compared component by component, so a listed path matches the same path spelled with the
     // system's other separator on Windows.
+    if matches!(fix, Fix::Remove { .. }) && listed.retired.iter().any(|rel| rel == path) {
+        return Ok(());
+    }
     let expected = listed
         .generated
         .iter()
@@ -155,6 +193,9 @@ fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
                 at.display()
             ));
         }
+        if at != root.join(rel) && !meta.is_dir() {
+            return Err(format!("expected a directory at {}", at.display()));
+        }
         if at == root.join(rel) {
             if !meta.is_file() {
                 return Err(format!("expected a regular file at {}", at.display()));
@@ -178,6 +219,21 @@ fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
     Ok(())
 }
 
+// Publish one complete page at a time. Never truncate a previously
+// readable entry point if the new content cannot be written in full.
+fn replace_page(path: &Path, text: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let temporary = path.with_extension(format!("klarch-{}.tmp", std::process::id()));
+    let mut file = std::fs::File::create_new(&temporary)?;
+    let result = file.write_all(text.as_bytes());
+    drop(file);
+    let result = result.and_then(|()| std::fs::rename(&temporary, path));
+    if result.is_err() {
+        let _ = std::fs::remove_file(temporary);
+    }
+    result
+}
+
 /// Write in the working tree, in the order of `listed`, stopping at the first failure.
 fn into_working_tree(root: &Path, paths: &BTreeMap<&Path, &Fix>, listed: &Listed) -> Applied {
     let mut applied = Applied::default();
@@ -185,11 +241,36 @@ fn into_working_tree(root: &Path, paths: &BTreeMap<&Path, &Fix>, listed: &Listed
         let Some(Fix::Write { text, .. }) = paths.get(rel.as_path()) else {
             continue;
         };
-        if let Err(e) = std::fs::write(root.join(rel), text) {
+        let publish = || {
+            if listed.handbook && rel.starts_with(crate::model::handbook::OUTPUT) {
+                if let Some(parent) = rel.parent() {
+                    std::fs::create_dir_all(root.join(parent))?;
+                }
+            }
+            if listed.handbook
+                && (rel.starts_with(crate::model::handbook::OUTPUT)
+                    || rel == Path::new("AGENTS.md"))
+            {
+                replace_page(&root.join(rel), text)
+            } else {
+                std::fs::write(root.join(rel), text)
+            }
+        };
+        if let Err(e) = publish() {
             applied.failure = Some(format!("{}: {e}", slashed(rel)));
             return applied;
         }
         applied.done.push(FixedFile::Regenerated(rel.clone()));
+    }
+    for rel in &listed.retired {
+        if !matches!(paths.get(rel.as_path()), Some(Fix::Remove { .. })) {
+            continue;
+        }
+        if let Err(e) = std::fs::remove_file(root.join(rel)) {
+            applied.failure = Some(format!("{}: {e}", slashed(rel)));
+            return applied;
+        }
+        applied.done.push(FixedFile::Retired(rel.clone()));
     }
     applied
 }

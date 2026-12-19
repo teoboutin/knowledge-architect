@@ -40,6 +40,8 @@ impl Judgement {
 /// A file `check --fix` wrote, in the order it did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FixedFile {
+    /// An obsolete handbook file removed from the selected tree.
+    Retired(PathBuf),
     /// A generated file, written with what the tree needs.
     Regenerated(PathBuf),
 }
@@ -171,6 +173,8 @@ impl CommitsOutcome {
 /// What `index` did with one generated file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IndexState {
+    /// Removed from the selected tree.
+    Retired,
     /// The file already held what the tree needs, and was not written.
     Current,
     /// The file was written into the working tree.
