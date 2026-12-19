@@ -15,7 +15,9 @@ pub(crate) mod finding;
 mod tree;
 
 use finding::CommitsFinding;
-pub(super) use tree::{check_staged, generated_list, index_staged, staged_generated};
+pub(super) use tree::{
+    check_staged, generated_list, index_staged, migration_tree, staged_generated,
+};
 use tree::{commit_tree, Assembly, Depth};
 pub use tree::{generated_files_of_commit, NotGenerated};
 

@@ -230,6 +230,8 @@ pub enum Outcome {
     Index(IndexOutcome),
     /// What `model` dumped.
     Model(ModelDump),
+    /// What still uses the migration window.
+    Migration(super::Migration),
 }
 
 impl From<CheckOutcome> for Outcome {

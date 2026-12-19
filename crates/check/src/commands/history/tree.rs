@@ -654,6 +654,27 @@ pub(in crate::commands) fn check_staged(
     ))
 }
 
+/// Read the index without requiring a fully migrated or passing tree.
+pub(in crate::commands) fn migration_tree(
+    root: &Path,
+    checker: &[&Path],
+    extensions: &mut [Box<dyn Extension>],
+) -> Result<(Manifest, Model, Survey), String> {
+    let (inside, _) = crate::model::listing::snapshot_checker_dirs(root, checker)
+        .map_err(|e| format!("cannot read the project root: {e}"))?;
+    let inside: Vec<_> = inside.iter().map(PathBuf::as_path).collect();
+    let tree = commit_tree(
+        root,
+        Source::Index,
+        &inside,
+        extensions,
+        Depth::References,
+        Purpose::Check,
+    )
+    .map_err(|e| e.refusal("cannot inventory the staged tree", check::Judged::Index))?;
+    Ok((tree.manifest, tree.model, tree.survey))
+}
+
 /// `index --staged`: write each generated file the tree git's index would commit needs into the
 /// index, and touch no working-tree file.
 ///

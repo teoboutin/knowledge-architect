@@ -840,3 +840,143 @@ fn a_plan_owns_its_documents_and_links_to_unchecked_material() {
     let out = run(&["check", "--staged"], 1);
     assert!(out.contains("survey.md") && out.contains(steps), "{out}");
 }
+
+/// The stdout of `klarch migration` with `args`, which succeeds and leaves the working files
+/// and git's index as they were.
+fn migration(project: &Sandbox, args: &[&str]) -> String {
+    use support::fixtures::{index_lines, working_files};
+    let files = working_files(project);
+    let index = index_lines(project);
+    let mut all = vec!["migration"];
+    all.extend_from_slice(args);
+    let (out, err, code) = project.run(&all);
+    assert_eq!(code, 0, "{all:?}\n{out}{err}");
+    assert_eq!(working_files(project), files, "{all:?} changed a file");
+    assert_eq!(index_lines(project), index, "{all:?} changed the index");
+    out
+}
+
+/// The claim: `migration --staged` reads the index and `migration` the working tree, so a
+/// legacy home whose deletion is staged and whose file is back in the working tree is reported
+/// by the second alone; the other legacy home is reported by both.
+#[test]
+fn migration_reads_the_staged_or_the_working_tree() {
+    let project = Sandbox::new("migration-staged", "core");
+    let home = "docs/tripwires.md";
+    let text = std::fs::read_to_string(project.path(home)).unwrap();
+    std::fs::remove_file(project.path(home)).unwrap();
+    project.stage();
+    project.write(home, &text);
+    let staged = migration(&project, &["--staged"]);
+    assert!(!staged.contains(home), "{staged}");
+    assert!(staged.contains("docs/rejected.md"), "{staged}");
+    let working = migration(&project, &[]);
+    assert!(
+        working.contains(home) && working.contains("docs/rejected.md"),
+        "{working}"
+    );
+}
+
+/// The claim: a location's explicit opt-in to a legacy register is reported even when its home
+/// holds no entry.
+#[test]
+fn migration_reports_an_empty_location_opt_in() {
+    let project = Sandbox::new("migration-location", "core");
+    let manifest = "knowledge-architect.toml";
+    let text = std::fs::read_to_string(project.path(manifest)).unwrap();
+    project.write(
+        manifest,
+        &format!("{text}\n[locations.rules]\npath = 'rules'\nregisters = ['tripwire']\n"),
+    );
+    std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
+    project.write("rules/tripwires.md", "# Tripwires\n");
+    project.stage();
+    let out = migration(&project, &[]);
+    assert!(
+        out.lines()
+            .any(|l| l.contains(manifest) && l.contains("rules") && l.contains("tripwire")),
+        "{out}"
+    );
+    assert!(!out.contains("docs/tripwires.md"), "{out}");
+}
+
+/// The claim: old instruction references are grouped by target, each target named once with
+/// the `file:line` of every use.
+#[test]
+fn migration_groups_old_instruction_references_by_target() {
+    let project = Sandbox::new("migration-references", "core");
+    project.write(
+        "notes.md",
+        "# Notes\n\nSee `skill@former-skill@part-one`.\nAnd `instructions@old-section`.\n",
+    );
+    project.write(
+        "guide/usage.md",
+        "# Usage\n\n`skill@former-skill@part-one` again.\n",
+    );
+    project.stage();
+    let out = migration(&project, &[]);
+    for target in ["skill@former-skill@part-one", "instructions@old-section"] {
+        assert_eq!(out.matches(target).count(), 1, "{target}\n{out}");
+    }
+    for site in ["notes.md:3", "guide/usage.md:3", "notes.md:4"] {
+        assert!(out.contains(site), "{site}\n{out}");
+    }
+}
+
+/// The claim: an issue in the legacy Summary and Details shape is reported, and an issue in the
+/// current shape beside it is not.
+#[test]
+fn migration_reports_a_legacy_issue_and_not_a_new_one() {
+    let project = Sandbox::new("migration-issues", "core");
+    project.write(
+        "docs/open-issues/an-old-entry.md",
+        support::fixtures::STAGED_ENTRY,
+    );
+    project.write(
+        "docs/open-issues/a-new-entry.md",
+        "---\nkind: task\n---\n# A new entry\n\nIt is current.\n",
+    );
+    project.stage();
+    let out = migration(&project, &[]);
+    assert!(out.contains("an-old-entry"), "{out}");
+    assert!(!out.contains("a-new-entry"), "{out}");
+}
+
+/// An unreadable source can hide references. Preserve the rest of the report.
+#[test]
+fn migration_reports_incomplete_scans() {
+    let project = Sandbox::new("migration-gap", "core");
+    std::fs::write(project.path("broken.md"), [0xff]).unwrap();
+    project.stage();
+    for args in [vec!["migration"], vec!["migration", "--staged"]] {
+        let (out, err, code) = project.run(&args);
+        assert_eq!(code, 1, "{out}{err}");
+        assert!(
+            out.contains("Scan incomplete")
+                && out.contains("broken.md")
+                && out.contains("docs/rejected.md"),
+            "{out}"
+        );
+    }
+}
+
+/// A caller of a retiring definition and a link that will break when its home
+/// disappears are both useful to an adopter, for different reasons.
+#[test]
+fn migration_distinguishes_citations_and_navigation() {
+    let project = Sandbox::new("migration-callers", "core");
+    project.write(
+        "README.md",
+        "# Core\n\n[Alternatives](docs/rejected.md)\n\n`rejected@core-mock@other-way`\n",
+    );
+    let out = migration(&project, &[]);
+    assert!(
+        out.contains("docs/rejected.md:3  defines other-way"),
+        "{out}"
+    );
+    assert!(
+        out.contains("README.md:5  cites rejected@core-mock@other-way"),
+        "{out}"
+    );
+    assert!(out.contains("README.md:3  docs/rejected.md"), "{out}");
+}
