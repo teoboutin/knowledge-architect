@@ -94,7 +94,7 @@ pub struct Filter {
     /// Select one worker scope.
     #[arg(long)]
     worker: Option<String>,
-    /// Limit to one kind such as note, report or prompt.
+    /// Use worker for the assignment and outcome inventory, or a kind such as note or report.
     #[arg(long)]
     kind: Option<String>,
     /// Limit to a main session call, or a worker call with --worker.
@@ -118,7 +118,7 @@ fn through(latest: bool) -> Result<Option<i64>, String> {
         .transpose()
 }
 
-fn summary(record: &Record) -> String {
+fn summary(journal: &Journal, record: &Record) -> String {
     let detail = match &record.event {
         Event::Note { text, .. } => format!("note {text}"),
         Event::Request {
@@ -132,13 +132,32 @@ fn summary(record: &Record) -> String {
             observation,
         } => {
             let label = match observation {
-                WorkerEvent::Report { .. } => "report",
-                WorkerEvent::Prompt { .. } => "prompt",
-                WorkerEvent::Gap { .. } => "gap",
-                WorkerEvent::Assignment { .. } => "assignment",
-                WorkerEvent::Confirmed { .. } => "native session",
+                WorkerEvent::Receipt { code, detail } => format!(
+                    "exit {} {}",
+                    code.map_or_else(|| "unknown".into(), |c| c.to_string()),
+                    detail.as_deref().unwrap_or("")
+                ),
+                WorkerEvent::Report { .. } => "report".into(),
+                WorkerEvent::Prompt { .. } => "prompt".into(),
+                WorkerEvent::Gap { reason } => format!("gap {reason}"),
+                WorkerEvent::Assignment { brief, .. } => {
+                    let description = journal
+                        .read(brief)
+                        .ok()
+                        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+                        .and_then(|value| {
+                            Some(format!(
+                                "{} {}",
+                                value["role"].as_str()?,
+                                value["scope"].as_str()?
+                            ))
+                        })
+                        .unwrap_or_else(|| "unavailable".into());
+                    format!("assignment {description}")
+                }
+                WorkerEvent::Confirmed { .. } => "native session".into(),
             };
-            format!("{label} {conversation} exchange {exchange} attempt {attempt}")
+            format!("{conversation} exchange {exchange} attempt {attempt} {label}")
         }
     };
     let excerpt: String = detail.chars().take(144).collect();
@@ -193,7 +212,7 @@ impl Filter {
             text.push_str("No matching observations")
         }
         for record in records {
-            text.push_str(&summary(&record));
+            text.push_str(&summary(&journal, &record));
         }
         Ok(text)
     }
@@ -248,7 +267,7 @@ impl JournalCommand {
                 let record = journal.get(id)?.ok_or("unknown observation")?;
                 let mut text = journal.detail(&record)?;
                 for related in journal.related(&record, through)? {
-                    text.push_str(&format!("\nRelated {}", summary(&related)))
+                    text.push_str(&format!("\nRelated {}", summary(&journal, &related)))
                 }
                 Ok(text)
             }

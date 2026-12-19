@@ -114,6 +114,13 @@ pub enum WorkerEvent {
         /// Diagnostic from the original observation.
         reason: String,
     },
+    /// Runner observation, independent of any answer or its quality.
+    Receipt {
+        /// Process exit code when known.
+        code: Option<i32>,
+        /// Failure or recovery explanation.
+        detail: Option<String>,
+    },
 }
 
 /// One immutable original with local order and source identity.

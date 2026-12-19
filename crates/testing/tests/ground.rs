@@ -46,7 +46,7 @@ fn install(bin: &Path, provider: &str) {
         bin,
         provider,
         r#"while IFS= read -r line; do
-    case "$line" in edition-*) printf '%s\n' "$line" >>"$bin/editions";; esac
+    case "$line" in Role\ instructions\ changed*) printf changed >"$bin/changed";; edition-*) printf '%s\n' "$line" >>"$bin/editions";; esac
 done"#,
     );
 }
@@ -935,11 +935,20 @@ fn supervised_followup_survives_the_starting_cli() {
         fs::read_to_string(bin.join("editions")).unwrap(),
         "edition-A\nedition-B\n"
     );
+    assert!(bin.join("changed").is_file());
     fs::remove_dir(&unavailable).unwrap();
     // Two catch-up reads of both replies are still two observations.
     for _ in 0..2 {
         assert_eq!(run(&["show", id]), second);
     }
+    let (inventory, err, status) = run_with_env(
+        &repo.dir,
+        &["journal", "list", "--operation", id, "--kind", "worker"],
+        &[("PATH", &bin)],
+    );
+    assert_eq!(status, 0, "{err}");
+    assert_eq!(inventory.matches("exit 0").count(), 2, "{inventory}");
+    assert!(inventory.contains("inspect changes"), "{inventory}");
     check_independent_reports(&repo.dir, &operations);
     let launches = fs::read_to_string(bin.join("launches")).unwrap();
     assert_eq!(launches.lines().count(), 2);
@@ -1589,6 +1598,8 @@ fn journal_export_uses_the_review_prefix_and_redacts_selected_material() {
     let text=[
         json!({"type":"session_meta","payload":{"id":"native","cwd":"/repo","source":"exec"}}),
         json!({"type":"event_msg","payload":{"type":"item_completed","item":{"type":"AgentMessage","content":"first proposal from example@invalid.example"}}}),
+        json!({"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","content":"unattributed input"}}}),
+        json!({"type":"event_msg","payload":{"type":"item_completed","item":{"type":"ContextCompaction"}}}),
         json!({"type":"response_item","payload":{"type":"function_call","name":"read","call_id":"f","arguments":"private arguments"}})
     ].iter().map(|row|format!("{row}\n")).collect::<String>();
     fs::write(&source.path, &text).unwrap();
@@ -1617,10 +1628,24 @@ fn journal_export_uses_the_review_prefix_and_redacts_selected_material() {
             .unwrap()
     };
     assert!(!invoke(false, &["transcript"]).status.success());
+    let dialogue = invoke(true, &["transcript", "--conversation"]);
+    let view = String::from_utf8_lossy(&dialogue.stdout);
+    assert!(
+        view.contains("first proposal")
+            && !view.contains("later revision")
+            && !view.contains("private arguments"),
+        "{dialogue:?}"
+    );
+    assert!(
+        view.contains("[compaction]") && !view.contains("unattributed input"),
+        "{view}"
+    );
     let read = invoke(true, &["transcript", "--latest", "--tool", "f"]);
     let shown = String::from_utf8_lossy(&read.stdout);
     assert!(
-        shown.contains("later revision") && shown.contains("private arguments"),
+        shown.contains("later revision")
+            && shown.contains("private arguments")
+            && shown.contains("unattributed input"),
         "{read:?}"
     );
     let args = [

@@ -59,5 +59,14 @@ pub(super) fn offer(root: &Path, db: &Store, op: &OperationId, only: Option<&Att
             };
             save(&format!("observation/{}", o.identity), event);
         }
+        if let Some(receipt) = a.receipt {
+            save(
+                "receipt",
+                WorkerEvent::Receipt {
+                    code: receipt.code,
+                    detail: receipt.detail,
+                },
+            );
+        }
     }
 }

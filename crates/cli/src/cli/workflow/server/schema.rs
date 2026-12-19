@@ -79,7 +79,7 @@ pub(super) fn tools(operations: bool) -> Value {
         ),
         tool(
             "journal_transcript","Read selected native messages. Use latest to include later evidence.",
-            json!({"family":text,"from":{"type":"integer","minimum":1},"to":{"type":"integer","minimum":1},"tool":list,"latest":{"type":"boolean"}}),&[]
+            json!({"family":text,"from":{"type":"integer","minimum":1},"to":{"type":"integer","minimum":1},"tool":list,"conversation":{"type":"boolean","description":"Focus on owner and agent messages."},"latest":{"type":"boolean"}}),&[]
         ),
         tool(
             "journal_note",

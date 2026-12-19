@@ -564,11 +564,18 @@ impl Operation {
                     .map(|s| resolve(manifest, &s))
                     .transpose()?
                     .unwrap_or_else(|| previous.subject.clone());
+                let prior_instructions = brief.instructions.clone();
                 if let Some(text) = instructions {
                     brief.handbook_role = false;
                     brief.instructions = text;
                 } else if brief.handbook_role && subject != previous.subject {
                     brief.instructions = committed_role(manifest, &subject, &brief.role)?;
+                }
+                if brief.instructions != prior_instructions {
+                    brief.scope.push_str(&format!(
+                        "\nRole instructions changed since the exchange at {}. Use the complete revised {} instructions above for this assignment at {subject}.",
+                        previous.subject, brief.role
+                    ));
                 }
                 let job = Assignment {
                     brief,
