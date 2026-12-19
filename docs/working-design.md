@@ -3720,6 +3720,50 @@ fallibility where intervention would cost more than it helps. A useful
 practice can deserve a reference without becoming a shared requirement.
 Keep the distinction between an observed result and a predicted benefit.
 
+#### Preserving reports and learning over time (Q585–589)
+
+The owner often sought feedback before releases to learn how newly
+introduced methods worked. In their experience, offering a retrospective
+at merge regardless of events, together with the compulsory questionnaire,
+produced too many reports. Uniform processing made large batches expensive.
+Keep collecting an observation independent of deciding when to act on it.
+
+Separate audiences. A project may want local feedback on its own practices
+and a contributor may want to share experience of the common methods or
+tools. Produce either report, both or neither according to purpose. A
+discussion and an immediate local improvement can suffice. Respect local
+collection and archive preferences. For an owner developing both klarch
+and adopting projects, feedback can reach the maintainer locally.
+
+Use freely organized Markdown. Identify the circumstances and relevant
+versions where known. Keep useful supporting evidence and qualifications.
+Short identifiers can make it much easier for the owner to discuss several
+observations. Offer them when helpful without requiring an identifier scheme.
+Prepare a self-contained shareable account when appropriate. Keep private
+project material local and obtain authorization before external transmission.
+
+Preserve reports selected for the repository as frozen historical evidence
+under the project's publication policy. Keep the report recognizable as
+an account of the conditions at the time. Record later interpretations,
+corrections and decisions separately. A local original can remain private
+even when an approved extract enters Git.
+
+Use ordinary investigation, design, issues and planning for intake.
+Compare the reported conditions with the current version. Examine the
+interaction of local and shared instructions. Look for independent
+occurrences of a common cause across reports. Work by subject over time.
+A large investigation can use a working document. Retire the compulsory
+committed analysis per received file and per-finding outcome ledger.
+
+Preserve the distinction between mistakes caught during work and problems
+that escaped. Retire automatic escalation after a fixed recurrence count
+and routine tallies of review rounds, repair commits and owner corrections.
+Start a measurement with a decision it could inform. Identify observations
+that could discriminate between explanations, collect them mechanically
+where useful and preserve limits on interpretation. Reconsider collection
+when its purpose disappears. Reconcile existing series and open issues
+without invalidating observations made under the earlier procedure.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
