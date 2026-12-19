@@ -1990,8 +1990,8 @@ findings from forty entries without writing thirty-seven negative verdicts.
 Show which assignments returned, what was incomplete and any gaps the
 workers identified. A returned report alone cannot establish that every
 entry was understood. Where the requested product is an individual
-classification for each entry, offer a structured artifact and check its
-coverage against the selected entries.
+classification for each entry, a purpose-specific operation can check
+a structured artifact against the selected entries.
 
 Retire the current seeded expansion policy and mandatory verdicts.
 Keep useful operations such as finding both incoming and outgoing citations,
@@ -2041,6 +2041,34 @@ policy. Move the reason to examine a particular register and the conditions
 that call for it into project guidance. Account for existing declarations
 during migration so the project can preserve the intent. Add named
 collections only if actual use warrants them.
+
+#### Preparing assignments for one investigation operation (Q390–393)
+
+Use one orchestration for exploratory search and systematic examination.
+Express the difference in the briefs. Accept ordinary text, references to
+existing documents such as a working design and supplementary material
+prepared by the main session. A question with no selected corpus should
+reach an investigator without requiring a worklist.
+
+| Preparation | Example |
+| --- | --- |
+| Independent briefs | Examine competing explanations for a regression. |
+| Shared question with different perspectives | Consider usability, architecture and migration. |
+| Shared question with partitions | Look for obsolete assumptions across components. |
+| Explicit coverage request | Reconsider every goal against the proposed classification. |
+
+For a partition, provide navigable scratch files. An assignment can point
+to an inventory of subjects, titles, identifiers and locations and a
+searchable collection of selected entries. Let the investigator decide
+how to read them and where else to look. Keep the question and the route
+to these materials clear in the initial prompt. Avoid filling context
+with the entire partition before the investigator can make that choice.
+
+Use ordinary reports by default. Defer a general mechanism for declaring
+classification schemes and report validators. A concrete operation that
+uses structured results can supply its own format and validator. Earlier
+examples of checked classification files illustrate that capability.
+They impose no file contract on ordinary investigations.
 
 ## Remaining design work
 
