@@ -80,6 +80,9 @@ pub enum Operation {
         #[arg(long)]
         #[serde(default)]
         replace: bool,
+        /// Override the role explicitly for this and subsequent exchanges.
+        #[arg(long)]
+        instructions: Option<String>,
         /// Replacement subject revision.
         #[arg(long)]
         subject: Option<String>,
@@ -140,9 +143,9 @@ pub struct Start {
     #[arg(long)]
     #[serde(default)]
     classify: bool,
-    /// Full role instructions.
+    /// Explicit alternative to the subject commit’s handbook role.
     #[arg(long)]
-    instructions: String,
+    instructions: Option<String>,
     /// One assignment per occurrence, in report order.
     #[arg(long, required = true)]
     task: Vec<String>,
@@ -175,6 +178,42 @@ pub struct Start {
 
 fn session() -> String {
     super::journal::context().family.unwrap_or_default()
+}
+
+fn committed_role(manifest: &Manifest, subject: &str, role: &str) -> Result<String, String> {
+    use knowledge_architect_git::{self as git, EntryKind, Source};
+    let id = role.strip_prefix("project/").unwrap_or(role);
+    if id.is_empty()
+        || !id
+            .bytes()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+    {
+        return Err(
+            "give a role id such as project/expert or provide explicit --instructions".into(),
+        );
+    }
+    let path = std::path::PathBuf::from(knowledge_architect_model::handbook::OUTPUT)
+        .join(format!("roles/{role}.md"));
+    let source = Source::Commit(subject);
+    let root = manifest.root();
+    let regular = git::snapshot_entries(root, source)
+        .map_err(|e| e.to_string())?
+        .iter()
+        .any(|entry| {
+            let item = entry.entry();
+            item.rel == path && item.kind == EntryKind::File
+        });
+    let missing = || {
+        format!("missing or unreadable role {} at {subject}. Choose an available role or supply explicit --instructions.",path.display())
+    };
+    if !regular {
+        return Err(missing());
+    }
+    git::blobs(root, source, std::slice::from_ref(&path))
+        .map_err(|e| e.to_string())?
+        .remove(&path)
+        .filter(|text| !text.trim().is_empty() && !text.contains('\0'))
+        .ok_or_else(missing)
 }
 
 fn resolve(manifest: &Manifest, revision: &str) -> Result<String, String> {
@@ -225,11 +264,10 @@ impl Operation {
                 };
                 if task.is_empty()
                     || task.iter().any(|t| t.trim().is_empty())
-                    || [&summary, &role, &instructions]
-                        .iter()
-                        .any(|s| s.trim().is_empty())
+                    || instructions.as_ref().is_some_and(|s| s.trim().is_empty())
+                    || [&summary, &role].iter().any(|s| s.trim().is_empty())
                 {
-                    return Err("give a summary, role, instructions and at least one task".into());
+                    return Err("give a summary, role and at least one task. Explicit instructions must be nonempty".into());
                 }
                 Workers::single(manifest, &worker, &model, true)?;
                 let target = Target {
@@ -237,6 +275,11 @@ impl Operation {
                     model,
                 };
                 let subject = resolve(manifest, subject.as_deref().unwrap_or("HEAD"))?;
+                let handbook_role = instructions.is_none();
+                let instructions = match instructions {
+                    Some(text) => text,
+                    None => committed_role(manifest, &subject, &role)?,
+                };
                 let base = base.map(|s| resolve(manifest, &s)).transpose()?;
                 let contract=match purpose{
                     Purpose::Search=>"Report relevant evidence, source locations and gaps in coverage.",
@@ -283,6 +326,7 @@ impl Operation {
                     .into_iter()
                     .map(|scope| Assignment {
                         brief: Brief {
+                            handbook_role,
                             journal_through: None,
                             native_through: None,
                             inputs: Default::default(),
@@ -464,6 +508,7 @@ impl Operation {
                 message,
                 carry,
                 replace,
+                instructions,
                 subject,
                 base,
             } => {
@@ -515,13 +560,20 @@ impl Operation {
                         .ok_or_else(|| format!("no supplement {name:?} on this exchange"))?;
                     brief.inputs.insert(name, id.clone());
                 }
+                let subject = subject
+                    .map(|s| resolve(manifest, &s))
+                    .transpose()?
+                    .unwrap_or_else(|| previous.subject.clone());
+                if let Some(text) = instructions {
+                    brief.handbook_role = false;
+                    brief.instructions = text;
+                } else if brief.handbook_role && subject != previous.subject {
+                    brief.instructions = committed_role(manifest, &subject, &brief.role)?;
+                }
                 let job = Assignment {
                     brief,
                     target: previous.target,
-                    subject: subject
-                        .map(|s| resolve(manifest, &s))
-                        .transpose()?
-                        .unwrap_or(previous.subject),
+                    subject,
                     base: base
                         .map(|s| resolve(manifest, &s))
                         .transpose()?

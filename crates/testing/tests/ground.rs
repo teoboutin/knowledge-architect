@@ -42,6 +42,16 @@ fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
 /// The PATH contains only the requested clients and git. Record launches
 /// separately from sign-in checks so a replay cannot hide another call.
 fn install(bin: &Path, provider: &str) {
+    install_with_prompt(
+        bin,
+        provider,
+        r#"while IFS= read -r line; do
+    case "$line" in edition-*) printf '%s\n' "$line" >>"$bin/editions";; esac
+done"#,
+    );
+}
+
+fn install_with_prompt(bin: &Path, provider: &str, consume_prompt: &str) {
     let encoded = |reply: &str| serde_json::to_string(reply).unwrap();
     let seed = encoded("## Seed doubts\nnone\n## Omissions\nnone\n## Outside findings\nnone");
     let search = encoded(REPORT);
@@ -59,7 +69,7 @@ case "$1 $2" in
         test ! -f "$bin/signed-out"; exit ;;
 esac
 read -r role
-while read -r line; do :; done
+{consume_prompt}
 printf '%s %s %s\n' '{provider}' "$role" "$*" >>"$bin/launches"
 case "$role" in
     draft-l1-1)
@@ -854,6 +864,13 @@ fn supervised_followup_survives_the_starting_cli() {
         assert_eq!(code, 0, "{output}{err}");
         output
     };
+    let role = ".knowledge-architect/handbook/roles/project/independent.md";
+    for body in ["edition-A", "edition-B"] {
+        repo.write(role, body);
+        repo.stage();
+        repo.git(&["commit", "-qm", body]);
+    }
+    repo.write(role, "edition-dirty");
     let args = [
         "start",
         "--worker",
@@ -861,22 +878,33 @@ fn supervised_followup_survives_the_starting_cli() {
         "--purpose",
         "review",
         "--role",
-        "independent",
+        "project/independent",
         "--task",
         "inspect changes",
-        "--instructions",
-        "check compatibility",
+        "--subject",
+        "HEAD~1",
         "--summary",
         "review HEAD",
     ];
     let preview = run(&args);
     assert!(preview.contains("inspect changes"));
-    assert!(!bin.join("launches").exists());
+    assert!(preview.contains("edition-A") && !preview.contains("edition-B"));
     // Keep the journal unavailable for both turns. A lost offer must never
     // prevent the worker returning or cause the operation to run again.
     let operations = repo.path(".knowledge-architect/state/operations");
     let unavailable = operations.join("journal.sqlite");
     fs::create_dir_all(&unavailable).unwrap();
+    let mut missing = args;
+    *missing.last_mut().unwrap() = "missing edition";
+    missing[10] = "HEAD~2";
+    let (_, err, code) = run_with_env(
+        &repo.dir,
+        &[&["operation"][..], &missing, &["--launch"]].concat(),
+        &[("PATH", &bin)],
+    );
+    assert_ne!(code, 0);
+    assert!(err.contains("--instructions"), "{err}");
+    assert!(!bin.join("launches").exists());
     let started = run(&[&args[..], &["--launch"]].concat());
     let id = started.split_whitespace().nth(1).unwrap();
     let first = run(&["wait", id, "--seconds", "10"]);
@@ -897,10 +925,16 @@ fn supervised_followup_survives_the_starting_cli() {
         "1",
         "--message",
         "check again",
+        "--subject",
+        "HEAD",
     ]);
     let second = run(&["wait", id, "--seconds", "10"]);
     assert_eq!(second.matches(REPORT).count(), 2, "{second}");
     assert_eq!(run(&["show", id]), second);
+    assert_eq!(
+        fs::read_to_string(bin.join("editions")).unwrap(),
+        "edition-A\nedition-B\n"
+    );
     fs::remove_dir(&unavailable).unwrap();
     // Two catch-up reads of both replies are still two observations.
     for _ in 0..2 {
@@ -1067,7 +1101,6 @@ fn worker_check_and_collection_use_the_frozen_selection() {
     for program in ["systemd-run", "systemctl"] {
         std::os::unix::fs::symlink(format!("/usr/bin/{program}"), bin.join(program)).unwrap();
     }
-    install(&bin, "codex");
     let run = |args: &[&str]| {
         let (output, err, code) = run_with_env(
             &repo.dir,
@@ -1077,8 +1110,6 @@ fn worker_check_and_collection_use_the_frozen_selection() {
         assert_eq!(code, 0, "{output}{err}");
         output
     };
-    let worker = bin.join("codex");
-    let script = fs::read_to_string(&worker).unwrap();
     let checks = r#"prompt=$(/usr/bin/cat)
 check=$(printf '%s\n' "$prompt" | /usr/bin/grep '^./klarch-check ')
 /usr/bin/grep -q 'top-goal' inputs/register/inventory.md
@@ -1094,11 +1125,7 @@ case "$*" in
         /bin/sh -c "$check" || exit 36
         printf '## incomplete\n\ndraft\n' >classification.md ;;
 esac"#;
-    fs::write(
-        &worker,
-        script.replace("while read -r line; do :; done", checks),
-    )
-    .unwrap();
+    install_with_prompt(&bin, "codex", checks);
     let args = [
         "start",
         "--worker",

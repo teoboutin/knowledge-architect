@@ -32,6 +32,9 @@ pub struct Brief {
     pub native_through: Option<String>,
     /// Responsibility of this worker.
     pub role: String,
+    /// If set, read the role again from the next subject on reassessment.
+    #[serde(default)]
+    pub handbook_role: bool,
     /// Method or project brief from the selected revision.
     pub instructions: String,
     /// Requested report.
