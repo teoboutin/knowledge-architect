@@ -60,37 +60,6 @@ pub struct Attempt {
 }
 
 impl Store {
-    /// Claim a ready attempt. Only the successful caller may launch.
-    ///
-    /// # Errors
-    /// The attempt is unavailable or the commit failed. Do not launch on error.
-    pub fn claim(&self, id: &AttemptId, runner: &str, scope: &str) -> Result<(), String> {
-        if runner.is_empty() || scope.is_empty() {
-            return Err("missing runner or supervision identity".into());
-        }
-        let sql = "UPDATE attempts SET runner=?,scope=?,claimed=unixepoch()
-            WHERE conversation=? AND position=? AND number=? AND runner IS NULL AND conversation IN
-            (SELECT c.id FROM conversations c JOIN operations o ON c.operation=o.id WHERE o.project=?)";
-        let changed = self
-            .db
-            .execute(
-                sql,
-                params![
-                    runner,
-                    scope,
-                    id.exchange.conversation.0,
-                    id.exchange.position,
-                    id.number,
-                    self.project
-                ],
-            )
-            .map_err(message)?;
-        if changed != 1 {
-            return Err("attempt absent or already claimed, reconcile before retry".into());
-        }
-        Ok(())
-    }
-
     /// Save a single fact. Reusing an observation identity requires identical content.
     ///
     /// # Errors

@@ -40,7 +40,7 @@ fn git(dir: &Path, args: &[&str]) {
 }
 
 /// A repository with committed projects `a` and `b` and a linked checkout of it.
-fn checkouts() -> (tempfile::TempDir, tempfile::TempDir, PathBuf) {
+pub(super) fn checkouts() -> (tempfile::TempDir, tempfile::TempDir, PathBuf) {
     let main = repo();
     for project in ["a", "b"] {
         fs::create_dir_all(main.path().join(project)).unwrap();
@@ -205,4 +205,39 @@ fn recent_is_limited_by_session_and_project() {
     assert_eq!(summary.description, "review a");
     assert_eq!(summary.driver, Sample::NAME);
     assert_eq!(summary.version, Sample::VERSION);
+}
+
+#[test]
+fn upgrade_counts_existing_uncertain_claims() {
+    let dir = repo();
+    let mut store = Store::open(dir.path()).unwrap();
+    let (first, id) = start(&mut store);
+    assert_eq!(
+        store.claim(&id, "runner", "scope").unwrap(),
+        Claim::Acquired
+    );
+    store
+        .db
+        .execute_batch(
+            "DROP VIEW occupied_workers; DROP INDEX occupied; DROP TABLE capacity;
+        ALTER TABLE operations DROP COLUMN workers;
+        ALTER TABLE operations DROP COLUMN cancelled;
+        PRAGMA user_version=1;",
+        )
+        .unwrap();
+    drop(store);
+    assert!(Store::existing(dir.path()).is_err());
+    let mut store = Store::open(dir.path()).unwrap();
+    assert!(!store.cancelled(first.operation()).unwrap());
+    assert_eq!(
+        store
+            .db
+            .query_row("SELECT workers FROM capacity", [], |row| row
+                .get::<_, u32>(0))
+            .unwrap(),
+        20
+    );
+    store.set_capacity(1.try_into().unwrap()).unwrap();
+    let (_, next) = start(&mut store);
+    assert_eq!(store.claim(&next, "new", "other").unwrap(), Claim::Queued);
 }

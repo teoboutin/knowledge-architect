@@ -197,7 +197,7 @@ impl Store {
         if tx
             .execute(
                 "UPDATE operations SET revision=?,checkpoint=?
-           WHERE project=? AND id=? AND driver=? AND version=? AND revision=?",
+           WHERE project=? AND id=? AND driver=? AND version=? AND revision=? AND (cancelled=0 OR ?)",
                 params![
                     revision,
                     bytes,
@@ -205,7 +205,7 @@ impl Store {
                     operation.0,
                     D::NAME,
                     D::VERSION,
-                    previous.revision
+                    previous.revision, actions.is_empty()
                 ],
             )
             .map_err(message)?
