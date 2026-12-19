@@ -130,7 +130,7 @@ pub(in crate::cli) fn embedded(
             let response = match locate() {
                 #[cfg(target_os="linux")]
                 Ok((manifest,current)) if current==start && name.starts_with("operation_") && prefix.is_some()=>{
-                    Response{work:None,outcome:operation(&manifest,prefix.unwrap_or_default(),name,args,&mut last)}
+                    Response{work:None,outcome:operation(&manifest,prefix.unwrap_or_default(),name,args,&mut last,checker)}
                 }
                 Ok((mut manifest, current)) if current == start => {
                     let request: Request = serde_json::from_value(json!({(name):args}))
@@ -160,6 +160,7 @@ fn operation(
     name: &str,
     mut args: serde_json::Value,
     last: &mut Option<knowledge_architect_methodology::Document>,
+    checker: &[&Path],
 ) -> Result<super::Page, String> {
     use knowledge_architect_methodology::Document;
     if name == "operation_page" {
@@ -178,7 +179,7 @@ fn operation(
     }
     fields.insert("action".into(), json!(name.strip_prefix("operation_")));
     let request: cli::Operation = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    let text = request.execute(manifest, prefix, true)?;
+    let text = request.execute(manifest, prefix, true, checker)?;
     let document = Document {
         revision: name.into(),
         summary: "Use operation_page with next for further pages.".into(),

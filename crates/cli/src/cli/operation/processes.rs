@@ -88,7 +88,8 @@ pub(in crate::cli) fn internal(
             .request
             .target;
         let worker = Workers::single(manifest, &target.harness, &target.model, false)?;
-        let result = investigations::run_one(&mut db, &op, &id, &worker, Duration::from_secs(900));
+        let result =
+            investigations::run_one(&mut db, &op, &id, &worker, Duration::from_secs(900), prefix);
         db.notify(&op);
         result
     } else {

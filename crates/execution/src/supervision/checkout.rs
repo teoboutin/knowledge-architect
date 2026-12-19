@@ -172,6 +172,26 @@ impl Run {
         };
         let (_, scratch, _, _): (serde_json::Value, PathBuf, PathBuf, PathBuf) =
             decode(&db.read(location)?)?;
+        for o in &saved.observations {
+            if let Fact::Capture(label, id) = &o.fact {
+                if let Some(name) = label.strip_prefix("expected/") {
+                    let identity = format!("draft/{name}");
+                    if saved.observations.iter().any(|o| o.identity == identity) {
+                        continue;
+                    }
+                    let output: knowledge_architect_agents::OutputFile = decode(&db.read(id)?)?;
+                    let fact = match output.collect(
+                        &scratch,
+                        knowledge_architect_agents::DRAFT_LIMIT,
+                        |_| Ok(()),
+                    ) {
+                        Ok(draft) => Fact::Capture(identity.clone(), db.put(&draft.bytes)?),
+                        Err(error) => Fact::Gap(format!("missing draft {name}: {error}")),
+                    };
+                    self.save(db, &identity, fact)?;
+                }
+            }
+        }
         let found = knowledge_architect_agents::Supplements::collect(&scratch, LIMIT, 512);
         let mut inventory = Attachments {
             gaps: found.gaps,
@@ -188,5 +208,25 @@ impl Run {
         }
         let id = db.put(&encode(&inventory)?)?;
         self.save(db, "supplements", Fact::Capture("supplements".into(), id))
+    }
+}
+
+impl Runner {
+    /// Preserve the required file location across runner loss. The driver
+    /// evaluates the collected bytes independently of any worker claim.
+    ///
+    /// # Errors
+    /// Unrepresentable file name or storage failure.
+    pub fn expect_output(
+        &self,
+        db: &mut Store,
+        output: &knowledge_architect_agents::OutputFile,
+    ) -> Result<(), String> {
+        let name = format!(
+            "expected/{}",
+            output.path.to_str().ok_or("non-UTF8 output name")?
+        );
+        let id = db.put(&encode(output)?)?;
+        self.0.save(db, &name, Fact::Capture(name.clone(), id))
     }
 }

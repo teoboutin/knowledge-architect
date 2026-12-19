@@ -93,6 +93,13 @@ pub enum Command {
     Operation(Operation),
     #[cfg(target_os = "linux")]
     #[command(hide = true)]
+    /// Inspect one assignment from an attempt-owned executable.
+    InternalCheck {
+        /// Digest of the original worksheet.
+        digest: String,
+    },
+    #[cfg(target_os = "linux")]
+    #[command(hide = true)]
     /// Internal coordinator or single-runner mode.
     InternalWorker {
         /// Durable operation to coordinate.
@@ -661,7 +668,7 @@ pub fn run(
     let manifest = &configured;
     match command {
         #[cfg(target_os = "linux")]
-        Command::Operation(_) | Command::InternalWorker { .. } => {
+        Command::Operation(_) | Command::InternalCheck { .. } | Command::InternalWorker { .. } => {
             Err("use cli::Embedding::dispatch for operations".into())
         }
         Command::Mcp => unreachable!("checked above"),

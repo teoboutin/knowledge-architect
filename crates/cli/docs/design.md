@@ -208,6 +208,13 @@ paging a result must never authorize a launch. Keep the most recent
 operation response available for MCP paging so that a later arrival
 cannot move the boundary between pages.
 
+A register partition reads the invoking working tree. A worker
+inspects a concrete commit that can differ from that tree. State both
+sources in the assignment. Preview the distribution before dispatch
+and offer a fingerprint over the resolved jobs, including their input
+digests. A caller can require that fingerprint at launch when the
+selection must stay fixed, or submit the current selection directly.
+
 ### Name a worker's cost and access on every route that can launch one `##launching-routes-say-so`
 
 The help of `review`, `audit`, `ground`, `resume`, `operation start`,

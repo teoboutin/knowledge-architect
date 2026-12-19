@@ -84,6 +84,7 @@ fn internal() {
             &serde_json::from_str(&id).unwrap(),
             &Fixture(root),
             Duration::from_secs(30),
+            &[],
         )
         .unwrap();
     } else {

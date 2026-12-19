@@ -14,9 +14,13 @@ These probes cover protocol behaviour only.
 The driver takes explicit roles, text and selected input files. A
 controlled follow-up carried one nested reproducer into fresh scratch
 and returned a second version. Both remained readable. Per-assignment
-preparation runs under the same supervision as the worker. Remaining
-work includes partitions, checked files and connection
-to the review and search methods.
+preparation runs under the same supervision as the worker. The investigation
+path partitions a working tree register independently of the worker
+checkout revision. An optional worksheet trial detected an edit after
+a successful local check and repaired the preserved draft after the
+invoking tree changed. An explicit replacement creates a new native
+conversation when continuation is unavailable. Integration with the
+review and search methods still belongs to phase 6.
 The committed handbook and final transition off Work come later.
 
 The earlier delivery prototype is the baseline. This milestone

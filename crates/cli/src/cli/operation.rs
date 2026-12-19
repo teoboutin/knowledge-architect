@@ -3,7 +3,10 @@ use super::{ground::Workers, Manifest};
 use clap::Subcommand;
 use knowledge_architect_agents::{AttemptId, ConversationId, ExchangeId, OperationId, Target};
 use knowledge_architect_execution::{Attempt, Fact, Store};
-use knowledge_architect_orchestration::investigations::{self, Assignment, Batch, Brief, Purpose};
+use knowledge_architect_local_state::Artifact;
+use knowledge_architect_orchestration::investigations::{
+    self, Assignment, Batch, Brief, Purpose, Worksheet,
+};
 use serde::Deserialize;
 use std::num::NonZeroU32;
 use std::time::Duration;
@@ -18,51 +21,7 @@ pub enum Operation {
     /// Preview independent assignments. With --launch, start paid workers
     /// that run shell commands and edit their leased checkout, which release discards.
     /// Each launch is a new operation. After a lost response use list and show.
-    Start {
-        /// Search or review.
-        #[arg(long,value_parser=["search","review"])]
-        purpose: String,
-        /// Provider selected for each assignment.
-        #[arg(long,value_parser=["claude","codex"])]
-        worker: String,
-        /// Optional model for this operation.
-        #[arg(long)]
-        model: Option<String>,
-        /// Short description for discovery.
-        #[arg(long)]
-        summary: String,
-        /// Responsibility shared by these workers.
-        #[arg(long)]
-        role: String,
-        /// Full role instructions.
-        #[arg(long)]
-        instructions: String,
-        /// One assignment per occurrence, in report order.
-        #[arg(long, required = true)]
-        task: Vec<String>,
-        /// Commit or ref to inspect. Defaults to HEAD.
-        #[arg(long)]
-        subject: Option<String>,
-        /// Optional comparison commit or ref.
-        #[arg(long)]
-        base: Option<String>,
-        /// Maximum concurrent workers in this operation.
-        #[arg(long)]
-        parallel: Option<NonZeroU32>,
-        /// Copy this file to inputs/ by basename for each worker. Repeat to add files.
-        #[arg(long)]
-        #[serde(default)]
-        material: Vec<String>,
-        /// Before task N run Bash in its checkout, e.g. --prepare '1=cargo test --no-run'.
-        /// These commands run serially and share each worker's timeout.
-        #[arg(long, value_name = "N=COMMAND")]
-        #[serde(default)]
-        prepare: Vec<String>,
-        /// Authorize dispatch.
-        #[arg(long)]
-        #[serde(default)]
-        launch: bool,
-    },
+    Start(Box<Start>),
     /// Inspect all exchanges and execution observations without launching.
     Show {
         /// Operation identifier.
@@ -102,6 +61,10 @@ pub enum Operation {
         #[arg(long)]
         #[serde(default)]
         carry: Vec<String>,
+        /// Start a fresh conversation with selected material instead of native continuation.
+        #[arg(long)]
+        #[serde(default)]
+        replace: bool,
         /// Replacement subject revision.
         #[arg(long)]
         subject: Option<String>,
@@ -125,6 +88,74 @@ pub enum Operation {
         /// Positive worker count.
         workers: NonZeroU32,
     },
+}
+
+/// One set of independent assignments and shared launch options.
+#[derive(clap::Args, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Start {
+    /// Search or review.
+    #[arg(long,value_parser=["search","review"])]
+    purpose: String,
+    /// Provider selected for each assignment.
+    #[arg(long,value_parser=["claude","codex"])]
+    worker: String,
+    /// Optional model for this operation.
+    #[arg(long)]
+    model: Option<String>,
+    /// Short description for discovery.
+    #[arg(long)]
+    summary: String,
+    /// Responsibility shared by these workers.
+    #[arg(long)]
+    role: String,
+    /// Partition this register from the invoking working tree for a single task.
+    #[arg(long)]
+    register: Option<String>,
+    /// Limit the register to one component or location anchor.
+    #[arg(long)]
+    anchor: Option<String>,
+    /// Select an exact level-two heading containing level-three entries.
+    #[arg(long)]
+    heading: Option<String>,
+    /// Upper bound on partition count. Defaults to one.
+    #[arg(long)]
+    partitions: Option<NonZeroU32>,
+    /// Require a worksheet with a section for every assigned record.
+    #[arg(long)]
+    #[serde(default)]
+    classify: bool,
+    /// Full role instructions.
+    #[arg(long)]
+    instructions: String,
+    /// One assignment per occurrence, in report order.
+    #[arg(long, required = true)]
+    task: Vec<String>,
+    /// Commit or ref to inspect. Defaults to HEAD.
+    #[arg(long)]
+    subject: Option<String>,
+    /// Optional comparison commit or ref.
+    #[arg(long)]
+    base: Option<String>,
+    /// Maximum concurrent workers in this operation.
+    #[arg(long)]
+    parallel: Option<NonZeroU32>,
+    /// Copy this file to inputs/ by basename for each worker. Repeat to add files.
+    #[arg(long)]
+    #[serde(default)]
+    material: Vec<String>,
+    /// Before task N run Bash in its checkout, e.g. --prepare '1=cargo test --no-run'.
+    /// These commands run serially and share each worker's timeout.
+    #[arg(long, value_name = "N=COMMAND")]
+    #[serde(default)]
+    prepare: Vec<String>,
+    /// Refuse changed assignments, revisions or file contents since a preview.
+    #[arg(long)]
+    expect: Option<String>,
+    /// Authorize dispatch.
+    #[arg(long)]
+    #[serde(default)]
+    launch: bool,
 }
 
 fn session() -> String {
@@ -152,24 +183,32 @@ impl Operation {
         manifest: &Manifest,
         prefix: &[&str],
         mcp: bool,
+        checker: &[&std::path::Path],
     ) -> Result<String, String> {
         let root = manifest.root();
         match self {
-            Self::Start {
-                purpose,
-                worker,
-                model,
-                summary,
-                role,
-                instructions,
-                task,
-                subject,
-                base,
-                parallel,
-                material,
-                prepare,
-                launch,
-            } => {
+            Self::Start(args) => {
+                let Start {
+                    purpose,
+                    worker,
+                    model,
+                    summary,
+                    role,
+                    instructions,
+                    task,
+                    subject,
+                    base,
+                    parallel,
+                    material,
+                    register,
+                    anchor,
+                    heading,
+                    partitions,
+                    classify,
+                    prepare,
+                    launch,
+                    expect,
+                } = *args;
                 let purpose = match purpose.as_str() {
                     "search" => Purpose::Search,
                     "review" => Purpose::Review,
@@ -210,11 +249,33 @@ impl Operation {
                         return Err(format!("duplicate input name {name}"));
                     }
                 }
+                let mut task = task;
+                let parts = if let Some(register) = register {
+                    if task.len() != 1 {
+                        return Err("give a single task for register partitioning".into());
+                    }
+                    let parts = knowledge_architect_query::partitions(
+                        manifest,
+                        checker,
+                        &register,
+                        anchor.as_deref(),
+                        heading.as_deref(),
+                        partitions.unwrap_or(NonZeroU32::MIN),
+                    )?;
+                    task.resize(parts.len(), task[0].clone());
+                    parts
+                } else {
+                    if anchor.is_some() || heading.is_some() || classify || partitions.is_some() {
+                        return Err("select a register to partition or classify".into());
+                    }
+                    vec![]
+                };
                 let mut jobs = task
                     .into_iter()
                     .map(|scope| Assignment {
                         brief: Brief {
                             inputs: Default::default(),
+                            worksheet: None,
                             preparation: None,
                             role: role.clone(),
                             instructions: instructions.clone(),
@@ -226,6 +287,26 @@ impl Operation {
                         base: base.clone(),
                     })
                     .collect::<Vec<_>>();
+                for (job, part) in jobs.iter_mut().zip(&parts) {
+                    job.brief.scope.push_str(&format!("\nFocus on the {} entries in inputs/register/inventory.md. Search their bodies in inputs/register/collection.md. These come from the invoking working tree and may differ from the checkout revision. Follow relevant leads elsewhere.",part.ids.len()));
+                    job.brief.inputs.insert(
+                        "register/inventory.md".into(),
+                        Artifact::of(part.inventory.as_bytes()),
+                    );
+                    job.brief.inputs.insert(
+                        "register/collection.md".into(),
+                        Artifact::of(part.collection.as_bytes()),
+                    );
+                    if classify {
+                        job.brief.worksheet = Some(Worksheet {
+                            ids: part.ids.clone(),
+                            draft: None,
+                        });
+                    }
+                }
+                if !parts.is_empty() && files.contains_key("register") {
+                    return Err("input name register reserved for the selected corpus".into());
+                }
                 for spec in prepare {
                     let (number, script) = spec.split_once('=').ok_or("expected N=COMMAND")?;
                     let job = number
@@ -254,6 +335,12 @@ impl Operation {
                     preview.push_str(&format!("Comparison {base}\n"))
                 }
                 for (i, job) in jobs.iter().enumerate() {
+                    if let Some(part) = parts.get(i) {
+                        preview.push_str(&format!(
+                            "Working tree selection (classification required: {classify})\n{}",
+                            part.inventory
+                        ));
+                    }
                     if let Some(script) = &job.brief.preparation {
                         preview.push_str(&format!(
                             "Before task {} run in checkout (Bash): {script}\n",
@@ -268,23 +355,36 @@ impl Operation {
                     ))
                 }
                 for (name, bytes) in &files {
-                    let id = knowledge_architect_local_state::Artifact::of(bytes);
+                    let id = Artifact::of(bytes);
+                    for job in &mut jobs {
+                        job.brief.inputs.insert(name.clone(), id.clone());
+                    }
                     preview.push_str(&format!(
                         "inputs/{name} ({} bytes, {})\n",
                         id.length(),
                         id.digest()
                     ));
                 }
+                let fingerprint = Artifact::of(
+                    &serde_json::to_vec(&(purpose, parallel, &jobs)).map_err(|e| e.to_string())?,
+                );
+                if expect
+                    .as_deref()
+                    .is_some_and(|expected| expected != fingerprint.digest())
+                {
+                    return Err("assignment changed since preview. No operation started".into());
+                }
                 if !launch {
-                    preview.push_str("Use the displayed commit IDs for an unchanged selection at launch. Each launch starts another paid operation. If the response is lost, list operations before retrying.\n");
+                    preview.push_str(&format!("To require these exact assignments at launch, pass --expect {}. Otherwise launch reads the current selection again. Each launch starts another paid operation. If the response is lost, list operations before retrying.\n",fingerprint.digest()));
                     return Ok(preview);
                 }
                 let mut db = Store::open(root)?;
-                for (name, bytes) in files {
-                    let id = db.put(&bytes)?;
-                    for job in &mut jobs {
-                        job.brief.inputs.insert(name.clone(), id.clone());
-                    }
+                for part in parts {
+                    db.put(part.inventory.as_bytes())?;
+                    db.put(part.collection.as_bytes())?;
+                }
+                for bytes in files.values() {
+                    db.put(bytes)?;
                 }
                 let batch = Batch::start(&mut db, &session(), &summary, purpose, &jobs, parallel)?;
                 processes::wake(prefix, manifest, &db, batch.operation())
@@ -330,6 +430,7 @@ impl Operation {
                 position,
                 message,
                 carry,
+                replace,
                 subject,
                 base,
             } => {
@@ -347,24 +448,36 @@ impl Operation {
                 let attachments =
                     knowledge_architect_execution::supervision::Attachments::load(&db, &previous)?
                         .unwrap_or_default();
+                let draft = Worksheet::submitted(&previous);
                 let previous = previous.request;
                 let mut brief: Brief = serde_json::from_slice(&db.read(&previous.brief)?)
                     .map_err(|e| e.to_string())?;
                 brief.scope = message;
-                brief.inputs.clear();
+                if let Some(sheet) = &mut brief.worksheet {
+                    if draft.is_some() {
+                        sheet.draft = draft;
+                    }
+                    brief.scope.push_str("\nContinue classifying the original invoking tree selection under inputs/register/.");
+                }
+                brief.inputs.retain(|name, _| name.starts_with("register/"));
                 brief.preparation = None;
+                for name in &carry {
+                    if name == "register" || name.starts_with("register/") {
+                        return Err("supplement would overwrite the assigned corpus".into());
+                    }
+                }
+                if !carry.is_empty() {
+                    brief.scope.push_str(&format!(
+                        "\nSelected files from your previous exchange at {}.",
+                        previous.subject
+                    ));
+                }
                 for name in carry {
                     let id = attachments
                         .files
                         .get(&name)
                         .ok_or_else(|| format!("no supplement {name:?} on this exchange"))?;
                     brief.inputs.insert(name, id.clone());
-                }
-                if !brief.inputs.is_empty() {
-                    brief.scope.push_str(&format!(
-                        "\nSelected files from your previous exchange at {}.",
-                        previous.subject
-                    ));
                 }
                 let job = Assignment {
                     brief,
@@ -378,7 +491,11 @@ impl Operation {
                         .transpose()?
                         .or(previous.base),
                 };
-                investigations::follow_up(&mut db, &op, &exchange, &job)?;
+                if replace {
+                    investigations::replace(&mut db, &op, &exchange, &job)?;
+                } else {
+                    investigations::follow_up(&mut db, &op, &exchange, &job)?;
+                }
                 processes::wake(prefix, manifest, &db, &op)
             }
         }

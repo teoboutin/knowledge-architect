@@ -61,6 +61,8 @@ mod changelog;
 mod graph;
 mod id;
 mod output;
+mod partition;
+pub use partition::{partitions, Partition};
 mod rows;
 mod selection;
 pub use selection::UNCERTAIN_PREFIX;

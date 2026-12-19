@@ -1039,3 +1039,144 @@ case "$role" in
     let launches = fs::read_to_string(bin.join("launches")).unwrap();
     assert_eq!(launches.lines().count(), 2, "{launches}");
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+#[allow(clippy::print_stderr, reason = "explain a skipped platform trial")]
+fn worker_check_and_collection_use_the_frozen_selection() {
+    if !std::process::Command::new("systemctl")
+        .args(["--user", "show", "--property=Version"])
+        .output()
+        .is_ok_and(|o| o.status.success())
+    {
+        eprintln!("Skipping worker dispatch trial without a user manager");
+        return;
+    }
+    let (repo, bin) = fixture("worksheet", &["codex"]);
+    for program in ["systemd-run", "systemctl"] {
+        std::os::unix::fs::symlink(format!("/usr/bin/{program}"), bin.join(program)).unwrap();
+    }
+    install(&bin, "codex");
+    let run = |args: &[&str]| {
+        let (output, err, code) = run_with_env(
+            &repo.dir,
+            &[&["operation"][..], args].concat(),
+            &[("PATH", &bin)],
+        );
+        assert_eq!(code, 0, "{output}{err}");
+        output
+    };
+    let worker = bin.join("codex");
+    let script = fs::read_to_string(&worker).unwrap();
+    let checks = r#"prompt=$(/usr/bin/cat)
+check=$(printf '%s\n' "$prompt" | /usr/bin/grep '^./klarch-check ')
+/usr/bin/grep -q 'top-goal' inputs/register/inventory.md
+/usr/bin/grep -q 'one two three' inputs/register/collection.md
+case "$*" in
+    *"resume "*)
+        /usr/bin/grep -q 'incomplete' classification.md
+        printf '## goal@top-goal\n\ncurrent\n' >classification.md
+        /bin/sh -c "$check" || exit 34 ;;
+    *)
+        if /bin/sh -c "$check"; then exit 35; fi
+        printf '## goal@top-goal\n\ncurrent\n' >classification.md
+        /bin/sh -c "$check" || exit 36
+        printf '## incomplete\n\ndraft\n' >classification.md ;;
+esac"#;
+    fs::write(
+        &worker,
+        script.replace("while read -r line; do :; done", checks),
+    )
+    .unwrap();
+    let args = [
+        "start",
+        "--worker",
+        "codex",
+        "--purpose",
+        "search",
+        "--role",
+        "classify",
+        "--task",
+        "judge relevance",
+        "--instructions",
+        "classify",
+        "--summary",
+        "coverage",
+        "--register",
+        "goal",
+        "--classify",
+    ];
+    let preview = run(&args);
+    let digest = preview
+        .split("--expect ")
+        .nth(1)
+        .unwrap()
+        .split('.')
+        .next()
+        .unwrap();
+    let launch = [&args[..], &["--expect", digest, "--launch"]].concat();
+    let original = fs::read(repo.path("docs/goals.md")).unwrap();
+    repo.write(
+        "docs/goals.md",
+        "# Goals\n\n### One goal `##top-goal`\n\nchanged body\n",
+    );
+    let (out, err, code) = run_with_env(
+        &repo.dir,
+        &[&["operation"][..], &launch].concat(),
+        &[("PATH", &bin)],
+    );
+    assert_ne!(code, 0);
+    assert!(format!("{out}{err}").contains("assignment changed"));
+    assert!(!bin.join("launches").exists());
+    fs::write(repo.path("docs/goals.md"), original).unwrap();
+    let started = run(&launch);
+    let id = started.split_whitespace().nth(1).unwrap();
+    let first = run(&["wait", id, "--seconds", "10"]);
+    assert!(first.contains("missing section goal@top-goal"), "{first}");
+    assert!(first.contains(REPORT), "{first}");
+    assert!(!first.contains("Combined classification"));
+    let draft = first
+        .lines()
+        .find_map(|line| line.strip_prefix("draft/classification.md "))
+        .unwrap();
+    let conversation = first
+        .split("Conversation ")
+        .nth(1)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap();
+    repo.write(
+        "docs/goals.md",
+        "# Goals\n\n### Another `##other`\n\nnew text\n",
+    );
+    run(&[
+        "continue",
+        id,
+        conversation,
+        "1",
+        "--message",
+        "repair the draft",
+    ]);
+    let second = run(&["wait", id, "--seconds", "10"]);
+    assert!(second.contains("reports received"), "{second}");
+    let result = second
+        .lines()
+        .find_map(|line| line.strip_prefix("Combined classification (section coverage checked) "))
+        .unwrap();
+    assert_eq!(
+        fs::read_to_string(result).unwrap().trim(),
+        "## goal@top-goal\n\ncurrent"
+    );
+    assert_eq!(
+        fs::read_to_string(draft).unwrap(),
+        "## incomplete\n\ndraft\n"
+    );
+    assert_eq!(
+        fs::read_to_string(bin.join("launches"))
+            .unwrap()
+            .lines()
+            .count(),
+        2
+    );
+}
