@@ -48,3 +48,16 @@ silently change the basis of an incorporated decision. Allow termination
 and release observations after sealing. Recheck the report and count of
 append-only observations in the incorporation transaction. If a reader
 missed an observation, require a new decision from current evidence.
+
+### Reserve worker capacity when claiming an attempt `##worker-capacity`
+
+Count occupied attempts across the clone in the same write transaction
+that grants a runner its claim. Parallel coordinators can both observe
+the last free place before either commits. A per-operation limit can
+reduce the share taken by one investigation. The starting clone limit
+of twenty is an owner preference, open to tuning with local experience.
+
+Cancellation blocks new dispatch. It does not show that an existing
+process has stopped. Count a claim until termination is established and
+any checkout lease has been released, even if its coordinator or runner disappeared.
+A conversation awaiting judgement after cleanup occupies no place.

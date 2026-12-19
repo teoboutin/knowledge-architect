@@ -5,6 +5,8 @@
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod attempts;
+mod capacity;
+pub use capacity::Claim;
 mod checkpoints;
 mod database;
 

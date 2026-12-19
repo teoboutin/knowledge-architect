@@ -29,13 +29,21 @@ fn contender() {
     let runner = std::process::id().to_string();
     if point == "uncommitted" {
         let _tx = store.db.unchecked_transaction().unwrap();
-        store.claim(&id, &runner, &runner).unwrap();
+        assert_eq!(
+            store.claim_in(&_tx, &id, &runner, &runner).unwrap(),
+            Claim::Acquired
+        );
         std::process::exit(42);
     }
-    if let Err(error) = store.claim(&id, &runner, &runner) {
-        assert!(error.contains("already claimed"), "{error}");
-        assert_eq!(point, "race");
-        return;
+    match store.claim(&id, &runner, &runner) {
+        Ok(Claim::Acquired) => (),
+        Ok(Claim::Queued) if point == "capacity" => return,
+        Ok(other) => panic!("unexpected {other:?}"),
+        Err(error) => {
+            assert!(error.contains("already claimed"), "{error}");
+            assert_eq!(point, "race");
+            return;
+        }
     }
     if point == "committed" {
         std::process::exit(42)
@@ -106,4 +114,79 @@ fn only_an_uncommitted_claim_allows_another_runner() {
         assert_eq!(saved[1].request, saved[0].request);
         assert!(saved[1].claim.is_none());
     }
+}
+
+#[test]
+fn separate_projects_in_linked_checkouts_compete_for_one_place() {
+    let (main, _keep, feature) = database::checkouts();
+    let paths = [main.path().join("a"), feature.join("b")];
+    let mut a = Store::open(&paths[0]).unwrap();
+    let mut b = Store::open(&paths[1]).unwrap();
+    start(&mut a);
+    start(&mut b);
+    a.set_capacity(1.try_into().unwrap()).unwrap();
+    let children = paths.each_ref().map(|p| launch(p, "capacity"));
+    for mut child in children {
+        assert!(child.wait().unwrap().success());
+    }
+    assert_eq!(
+        paths.iter().filter(|p| p.join("launches").exists()).count(),
+        1
+    );
+}
+
+#[test]
+fn waiting_for_an_answer_does_not_consume_a_released_place() {
+    let dir = repo();
+    let mut store = Store::open(dir.path()).unwrap();
+    let actions: Vec<_> = (0..3)
+        .map(|_| Action::Start(store.conversation_id().unwrap(), request(&store)))
+        .collect();
+    let op = store.submit("session", "ask", Sample(0), &actions).unwrap();
+    let jobs = store.attempts(op.operation()).unwrap();
+    let [a, b, c] = [&jobs[0].id, &jobs[1].id, &jobs[2].id];
+    store
+        .limit(op.operation(), Some(2.try_into().unwrap()))
+        .unwrap();
+    let other_store = Store::open(dir.path()).unwrap();
+    let claim = |id, name| other_store.claim(id, name, name).unwrap();
+    assert_eq!(claim(a, "a"), Claim::Acquired);
+    assert_eq!(claim(b, "b"), Claim::Acquired);
+    assert_eq!(claim(c, "c"), Claim::Queued);
+    store
+        .observe(a, "a", &fact("held", Fact::Acquired("slot".into())))
+        .unwrap();
+    store
+        .observe(
+            a,
+            "a",
+            &fact("answer", Fact::Answer(store.put(b"question").unwrap())),
+        )
+        .unwrap();
+    store
+        .finish(
+            a,
+            "a",
+            &Receipt {
+                code: Some(0),
+                detail: None,
+            },
+        )
+        .unwrap();
+    store
+        .observe(a, "a", &fact("stop", Fact::Stopped("verified".into())))
+        .unwrap();
+    assert_eq!(claim(c, "c"), Claim::Queued);
+    store
+        .observe(a, "a", &fact("free", Fact::Released("slot".into())))
+        .unwrap();
+    assert_eq!(claim(c, "c"), Claim::Acquired);
+    assert!(store.claim(a, "again", "again").is_err());
+    let (other, id) = start(&mut store);
+    store.cancel(other.operation()).unwrap();
+    assert_eq!(
+        store.claim(&id, "runner", "scope").unwrap(),
+        Claim::Cancelled
+    );
+    assert!(store.advance(&other, Sample(1), &[], &actions).is_err());
 }

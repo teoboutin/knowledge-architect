@@ -79,7 +79,10 @@ fn checkpoint_and_followups_are_indivisible() {
         0
     );
     assert_eq!(store.attempts(initial.operation()).unwrap().len(), 1);
-    store.claim(&id, "runner", "scope").unwrap();
+    assert_eq!(
+        store.claim(&id, "runner", "scope").unwrap(),
+        Claim::Acquired
+    );
     let report = Receipt {
         code: Some(0),
         detail: None,
@@ -118,7 +121,10 @@ fn collection_survives_the_driver() {
     let (initial, id) = start(&mut coordinator);
     drop(coordinator);
     let mut runner = Store::open(dir.path()).unwrap();
-    runner.claim(&id, "runner", "scope").unwrap();
+    assert_eq!(
+        runner.claim(&id, "runner", "scope").unwrap(),
+        Claim::Acquired
+    );
     let answer = fact("one", Fact::Answer(runner.put(b"text").unwrap()));
     runner.observe(&id, "scope", &answer).unwrap();
     runner.observe(&id, "scope", &answer).unwrap();
@@ -163,7 +169,10 @@ fn continuation_needs_a_confirmed_and_stopped_predecessor() {
             std::slice::from_ref(&next),
         )
     };
-    store.claim(&id, "runner", "scope").unwrap();
+    assert_eq!(
+        store.claim(&id, "runner", "scope").unwrap(),
+        Claim::Acquired
+    );
     store
         .observe(
             &id,
@@ -217,7 +226,10 @@ fn the_driver_must_observe_the_final_output_and_lease_state() {
     let dir = repo();
     let mut store = Store::open(dir.path()).unwrap();
     let (initial, id) = start(&mut store);
-    store.claim(&id, "runner", "scope").unwrap();
+    assert_eq!(
+        store.claim(&id, "runner", "scope").unwrap(),
+        Claim::Acquired
+    );
     let lease = fact("lease", Fact::Acquired("slot".into()));
     let release = fact("release", Fact::Released("slot".into()));
     assert!(store.observe(&id, "other", &lease).is_err());
@@ -259,8 +271,11 @@ fn independent_conversations_claim_in_parallel_and_requests_survive_retries() {
         .unwrap();
     let jobs = store.attempts(initial.operation()).unwrap();
     let id = &jobs[0].id;
-    store.claim(id, "first", "one").unwrap();
-    other.claim(&jobs[1].id, "second", "two").unwrap();
+    assert_eq!(store.claim(id, "first", "one").unwrap(), Claim::Acquired);
+    assert_eq!(
+        other.claim(&jobs[1].id, "second", "two").unwrap(),
+        Claim::Acquired
+    );
     let requested = fact("handle", Fact::Requested("native".into()));
     store.observe(id, "one", &requested).unwrap();
     store
@@ -282,7 +297,10 @@ fn independent_conversations_claim_in_parallel_and_requests_survive_retries() {
         .advance(&initial, Sample(1), &[&saved[0]], &[follow])
         .unwrap();
     let retry = &store.attempts(initial.operation()).unwrap()[2].id;
-    store.claim(retry, "third", "three").unwrap();
+    assert_eq!(
+        store.claim(retry, "third", "three").unwrap(),
+        Claim::Acquired
+    );
     assert!(store
         .observe(
             retry,

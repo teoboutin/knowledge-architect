@@ -1,7 +1,7 @@
 use super::*;
 
 const APPLICATION: i64 = 0x4b4c4558;
-const VERSION: i64 = 1;
+const VERSION: i64 = 2;
 
 /// A connection restricted to one project's operations in this clone.
 pub struct Store {
@@ -20,6 +20,9 @@ fn format(db: &Connection, initialize: bool) -> Result<(), String> {
     if (app, version) == (APPLICATION, VERSION) {
         return Ok(());
     }
+    if !initialize && (app, version) == (APPLICATION, 1) {
+        return Err("open the execution store for writing once to upgrade schema 1".into());
+    }
     if initialize
         && (app, version) == (0, 0)
         && !db
@@ -32,11 +35,14 @@ fn format(db: &Connection, initialize: bool) -> Result<(), String> {
             .map_err(message)?;
         db.pragma_update(None, "application_id", APPLICATION)
             .map_err(message)?;
-        db.pragma_update(None, "user_version", VERSION)
-            .map_err(message)?;
-        return Ok(());
+    } else if !initialize || (app, version) != (APPLICATION, 1) {
+        return Err(format!("incompatible execution database (application {app}, schema {version}). Keep the state directory and reopen with a compatible binary."));
     }
-    Err(format!("incompatible execution database (application {app}, schema {version}). Keep the state directory and reopen with a compatible binary."))
+    db.execute_batch(include_str!("capacity.sql"))
+        .map_err(message)?;
+    db.pragma_update(None, "user_version", VERSION)
+        .map_err(message)?;
+    Ok(())
 }
 
 impl Store {
