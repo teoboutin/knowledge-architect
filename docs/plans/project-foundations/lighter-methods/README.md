@@ -25,13 +25,10 @@ the work.
    `path@methodology@src/introduction.rs`. Update this checkout's AGENTS.md in the same
    commit. The checker compares the block to the template, so changing either one alone
    fails verification.
-2. Keep project conditions discoverable on a fresh start. The `repository` addition in
-   `path@agent-config@methodology.toml` delivers the repository guide, release routing
-   and the publication boundary through session guidance. If the introduction stops
-   requiring the session read at start, move these conditions into the project prose after
-   the managed block, where setup preserves project bytes. A contributor must know that
-   publication needs separate owner authorization before deciding whether to consult the
-   release instructions.
+2. Keep project conditions discoverable on a fresh start. The earlier session
+   addition delivered the repository guide, release routing and publication
+   boundary. The handbook now carries them in the project introduction from
+   `path@agent-config@handbook-src/introduction.md`.
 3. Rewrite the orientation units in `OrientArgs::run` in `path@cli@src/cli/ground.rs` and
    the session guidance in `path@methodology@src/guidance/session.txt`. Today both tell the
    agent to open obligations with evidence and run verify. End the general duty to maintain
@@ -100,7 +97,7 @@ the work.
 
 ## Fixtures
 
-Use this checkout's own entry block, `path@agent-config@methodology.toml` and
+Use this checkout's own introduction, `path@agent-config@handbook-src/methodology.toml` and
 `path@agent-config@guide.md`, with the previous block kept as a before copy for the
 agent-text comparison. Use the core test project's AGENTS.md and the in-memory cases already
 in `path@methodology@src/introduction.rs`. Mechanical tests need no authenticated harness.

@@ -1,0 +1,101 @@
+# Plan around the work
+
+Ask who needs to understand, coordinate, continue or evaluate this work.
+A short explanation in the discussion can be enough for a repair. If a
+decision must survive an interruption, several people need to act on it
+or a change is hard to evaluate as a whole, start a working document
+during [design](../methods/design.md).
+
+Revise the explanation as choices settle. Group related subjects and put
+corrections where the reader will need them. Keep alternatives and reasons
+that clarify the choice, including the limits of what the owner endorsed.
+Distinguish examples and leads from agreed requirements. A survey result
+may deserve preservation while its implications are still open.
+
+## Give the next contributor a way in
+
+Start a directory under `docs/plans/<id>/` with a README.md and a level-one
+title. Explain the outcome, why it matters, what is ready and where to
+begin. Use relative links for more detailed documents. Run `cargo klarch index`
+to refresh discovery. Cite the plan as `plan@plans@<id>`. Where a reader
+needs to address a particular heading, append two hash signs and a unique slug in
+backticks to its title and use `item@<id>@<slug>`. Slugs are unique
+across the plan.
+
+Keep supplementary material such as a raw investigation or measurements
+in `material/`. Link to it and explain its relevance. The checker can
+check the link while leaving quoted records and arbitrary file contents
+alone. Keep active instructions in the checked documents.
+
+## Decide how to carry it out
+
+Walk a representative change through the tree. Resolve consequential
+architecture choices and schedule worthwhile preparation, such as separating
+logic buried in a large parser before adding a second input format.
+For each important dependency ask what would let someone proceed safely.
+
+| Dependency | One possible approach |
+| --- | --- |
+| Technical | Establish a shared representation before implementing operations on it. |
+| Knowledge | Test an uncertain external behaviour before relying on it. |
+| Decision | Set aside the part awaiting a ruling and proceed independently elsewhere. |
+| Migration | Prepare readers before producing data in the new format. |
+| Verification | Build a way to observe a failure alongside the first use. |
+| Coordination | Agree on an interface so separate contributors can work in parallel. |
+
+Which surprising result would invalidate the most later work? Seek it
+early, while changing direction is cheap.
+
+Choose steps that concentrate attention on coherent changes. Explain how
+to integrate their results. Decide when to establish a property before
+depending on it, when independent judgement can still change direction,
+when a state is useful to other contributors and when it is suitable for
+release. These can be different points.
+
+For example, integrate an independently useful reader early. If repeated
+integration would require temporary compatibility work throughout a
+refactor, keep a longer branch with focused verification and review along
+the way. Explain intermediate inconsistencies, what each checkpoint
+establishes and what remains to check together. Leave room to decide later
+steps after an experiment. A working example in the plan is illustrative.
+Verify it against the real code before relying on it.
+
+## Examine the plan while it can change
+
+For a substantial discussion, two independent readings answer different
+questions.
+
+| Reader | What to examine |
+| --- | --- |
+| Cold reader | With just the plan and project, can someone start the work, make the intended choices and judge the result? Keep this reading independent of the discussion. |
+| Transcript reader | Against the original discussion, what purpose, qualification, reason or unresolved choice was lost or overstated? |
+
+Use [review](../methods/review.md) in proportion to the consequences.
+A plan can merge separately to support several branches or invite scrutiny
+before a costly change. It can also evolve with the implementation.
+
+## Maintain direction and retire finished work
+
+Keep a short progress summary current when what a contributor can use,
+what depends on it or what remains unresolved changes. If reordering
+would break a promise such as continuous compatibility, revisit the
+decision. Ordinary reorganizations can proceed within existing discretion.
+
+| Home | What a reader comes to learn |
+| --- | --- |
+| Issue | What remains unresolved or worth pursuing? |
+| Plan | How do we intend to carry out this undertaking? |
+| Optional roadmap | Why pursue it, why now and what should precede it? |
+
+Update or propose roadmap priorities as knowledge changes. Link the
+relevant work and explain the tradeoff, possibly for a group of items.
+Distinguish a recommendation from an owner commitment about release scope.
+A plan can take over an idea with its leads. Keep a defect visible until
+resolved, even when a repair is planned.
+
+[Transfer knowledge](../methods/record.md) as it becomes useful.
+Before retiring a plan, ask what would become hard to recover tomorrow.
+Move lasting reasons and established findings to maintained homes, leave
+unfinished work with leads in issues or other plans, repair incoming
+references and preserve selected historical context. Earlier versions
+remain available in Git.

@@ -1,0 +1,73 @@
+# Adopt or upgrade knowledge-architect
+
+The committed handbook works before the project builds. Read AGENTS.md
+for the project introduction and pinned command. If the command fails,
+check the selected checkout, Rust toolchain, Cargo aliases, workspace
+membership, dependency pins and lockfile. Consult machine notes when
+present. Keep the last edition readable during repair. Verify which
+version produced it before relying on version-specific advice.
+
+## Choose a starting point
+
+For a standalone installation choose the release you intend to use.
+Install its binary with `cargo install knowledge-architect --version '=X.Y.Z' --locked`
+after replacing X.Y.Z. Check `klarch --version` and `klarch init --help`.
+Use a version that includes the capabilities this project needs.
+
+For a new Rust workspace, `klarch init --rust PATH` supplies an unpublished
+maintenance crate, pinned dependencies and Cargo aliases. Commit the
+workspace lockfile. For an existing workspace try the scaffold in a
+separate empty location and integrate the relevant files deliberately.
+Use `klarch init` without `--rust` for the documentation layout alone.
+Choose the actual command with `--command`. Inspect existing paths and
+preserve local work before adopting. Resolve uncertain ownership with
+the owner before an irreversible change.
+
+For a custom maintenance binary, pass its linked library inventory,
+extensions and command prefix to `cli::Embedding::dispatch`. Use the same
+prefix and package for any gates invoking the checker. A project can
+configure the gates library independently. Keep checkout-sensitive builds
+separate or arrange for Cargo to rebuild when the checkout changes.
+
+## Make the first contribution possible
+
+Discuss enough [foundations](../references/foundations.md) to guide
+initial work. Keep empty register homes ready for discoveries. For an
+existing project locate earlier material, investigate callers and behaviour
+and ask the owner about consequential gaps. The owner chooses how much
+older knowledge to recover. An empty record provides little evidence
+that no constraints exist.
+
+Put project guidance in the [editable sources](../references/handbook.md).
+Record machine-specific information in the ignored local file named in
+AGENTS.md. Keep credentials outside project guidance. For managed operations
+configure the installed providers in knowledge-architect.toml, for example
+
+```toml
+[agents]
+harness = ["claude", "codex"]
+```
+
+Choose the providers the project actually uses. Check local authentication,
+the Linux user service manager and the permissions workers will inherit.
+The operator arranges suitable isolation. Preview assignments before a paid
+launch. Verify the setup from a fresh checkout by reading the introduction,
+following links to local additions and running the pinned check.
+
+## Upgrade deliberately
+
+Read intervening migration notes. Check which consumers, generated files
+and old data are affected. Align the executable, project pin, maintenance
+dependencies and lockfile. Finish active operations before an incompatible
+state change. Run `cargo klarch setup --handbook` to preview adoption of
+the committed edition. Inspect the proposed ownership and additions.
+Repeat with `--apply` when ready. The generator owns the whole handbook
+directory and root entry. Edit the sources instead.
+
+Distinguish mechanical conversion from judgement. For instance, inventory
+old rejected alternatives and references, then ask which tradeoffs explain
+a current choice. Use `cargo klarch migration` during the compatibility
+window. Inspect converted material and repair references before retiring
+a legacy home. Run `cargo klarch index`, inspect differences and run
+`cargo klarch check`. Verify affected behaviour from the consumer's side.
+Widen the investigation when consequences are pervasive or hard to bound.
