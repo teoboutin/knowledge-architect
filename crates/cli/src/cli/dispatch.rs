@@ -26,6 +26,14 @@ impl Embedding<'_> {
         extensions: &mut [Box<dyn Extension>],
     ) -> Result<ExitCode, String> {
         match command {
+            #[cfg(target_os = "linux")]
+            Command::InternalCheck { digest } => {
+                knowledge_architect_orchestration::investigations::Worksheet::check_local(
+                    Path::new("."),
+                    &digest,
+                )?;
+                return Ok(ExitCode::SUCCESS);
+            }
             Command::Mcp => {
                 return workflow::embedded(
                     self.libraries,
@@ -63,7 +71,7 @@ impl Embedding<'_> {
                 return Ok(ExitCode::SUCCESS);
             }
             Command::Operation(request) => {
-                let text = request.execute(&manifest, self.prefix, false)?;
+                let text = request.execute(&manifest, self.prefix, false, self.checker)?;
                 output::write(format_args!("{text}\n"));
                 return Ok(ExitCode::SUCCESS);
             }

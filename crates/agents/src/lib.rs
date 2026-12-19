@@ -18,6 +18,8 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
 mod exchange;
 mod files;
+/// Maximum collected bytes for one required worker file.
+pub const DRAFT_LIMIT: usize = 16 * 1024 * 1024;
 pub use files::{Draft, OutputFile, Supplements};
 mod identity;
 pub use exchange::{interpret, Binding, Conversation, Decoder, Prepared, Reply, QUESTION};

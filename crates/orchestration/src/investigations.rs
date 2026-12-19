@@ -7,6 +7,8 @@ use knowledge_architect_execution::{
 use knowledge_architect_local_state::Artifact;
 use serde::{Deserialize, Serialize};
 use std::num::NonZeroU32;
+mod classification;
+pub use classification::Worksheet;
 
 /// The two purposes share execution. Neither a search nor a review
 /// establishes correctness by completing.
@@ -30,6 +32,9 @@ pub struct Brief {
     pub contract: String,
     /// Individual question, including limits on investigation.
     pub scope: String,
+    /// Optional per-entry classification of a frozen partition.
+    #[serde(default)]
+    pub worksheet: Option<Worksheet>,
     /// Optional checkout preparation for this exchange only.
     #[serde(default)]
     pub preparation: Option<String>,
@@ -39,7 +44,7 @@ pub struct Brief {
 }
 
 /// A selected assignment before publishing it.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Assignment {
     /// Exact worker text.
     pub brief: Brief,
@@ -92,7 +97,17 @@ impl Assignment {
             subject: self.subject.to_ascii_lowercase(),
             base: self.base.as_ref().map(|s| s.to_ascii_lowercase()),
             brief: db.put(&serde_json::to_vec(brief).map_err(|e| e.to_string())?)?,
-            evidence: brief.inputs.values().cloned().collect(),
+            evidence: brief
+                .inputs
+                .values()
+                .chain(
+                    brief
+                        .worksheet
+                        .iter()
+                        .filter_map(|sheet| sheet.draft.as_ref()),
+                )
+                .cloned()
+                .collect(),
         })
     }
 }
@@ -121,6 +136,8 @@ pub struct Outcome {
     pub answers: Vec<Artifact>,
     /// Interpretation of the answer.
     pub delivery: Delivery,
+    /// A mechanically complete classification, independent of the text reply.
+    pub classification: Option<Artifact>,
     /// Diagnostics, including partial capture.
     pub gaps: Vec<String>,
 }
@@ -147,6 +164,8 @@ pub struct Member {
 /// One group in selection order.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Batch {
+    /// All current worksheets in assignment order after reports and section checks succeed.
+    pub combined: Option<Artifact>,
     /// Reason for dispatch.
     pub purpose: Purpose,
     /// Results never change order when the arrival order changes.
@@ -155,7 +174,7 @@ pub struct Batch {
 
 impl Driver for Batch {
     const NAME: &'static str = "investigations";
-    const VERSION: u32 = 3;
+    const VERSION: u32 = 4;
 }
 
 impl Batch {
@@ -190,7 +209,11 @@ impl Batch {
         db.submit_limited(
             session,
             description,
-            Self { purpose, members },
+            Self {
+                purpose,
+                members,
+                combined: None,
+            },
             &actions,
             workers,
         )
@@ -266,7 +289,15 @@ fn outcome(db: &Store, attempt: &Attempt) -> Option<Outcome> {
     if held || !stopped {
         return None;
     }
+    let classification = match classification::evaluate(db, attempt) {
+        Ok(file) => file,
+        Err(errors) => {
+            gaps.extend(errors);
+            None
+        }
+    };
     Some(Outcome {
+        classification,
         attempt: attempt.id.clone(),
         receipt,
         delivery: if texts.len() == answers.len() {
@@ -297,6 +328,25 @@ pub fn collect(db: &mut Store, op: &OperationId) -> Result<Checkpoint<Batch>, St
     if consumed.is_empty() {
         return Ok(checkpoint);
     }
+    if let Some(files) = state
+        .members
+        .iter()
+        .map(|m| {
+            let outcome = m.outcome.as_ref()?;
+            if outcome.needs_attention() {
+                return None;
+            }
+            outcome.classification.as_ref()
+        })
+        .collect::<Option<Vec<_>>>()
+    {
+        let mut combined = vec![];
+        for file in files {
+            combined.extend(db.read(file)?);
+            combined.extend(b"\n\n");
+        }
+        state.combined = Some(db.put(&combined)?);
+    }
     db.advance(&checkpoint, state, &consumed, &[])
 }
 
@@ -311,6 +361,30 @@ pub fn follow_up(
     previous: &ExchangeId,
     assignment: &Assignment,
 ) -> Result<Checkpoint<Batch>, String> {
+    resubmit(db, op, previous, assignment, false)
+}
+
+/// Explicitly reconstruct one branch with a new conversation and selected
+/// material. Earlier exchanges remain available under the prior identity.
+///
+/// # Errors
+/// The exchange is stale or unfinished, or the new request cannot be published.
+pub fn replace(
+    db: &mut Store,
+    op: &OperationId,
+    previous: &ExchangeId,
+    assignment: &Assignment,
+) -> Result<Checkpoint<Batch>, String> {
+    resubmit(db, op, previous, assignment, true)
+}
+
+fn resubmit(
+    db: &mut Store,
+    op: &OperationId,
+    previous: &ExchangeId,
+    assignment: &Assignment,
+    replacement: bool,
+) -> Result<Checkpoint<Batch>, String> {
     let checkpoint = db.checkpoint::<Batch>(op)?;
     let mut state = checkpoint.state.clone();
     let member = state
@@ -318,12 +392,24 @@ pub fn follow_up(
         .iter_mut()
         .find(|m| &m.exchange == previous && m.outcome.is_some())
         .ok_or("expected a collected current exchange")?;
-    member.exchange.position = previous
-        .position
-        .checked_add(1)
-        .ok_or("exchange sequence exhausted")?;
+    let action = if replacement {
+        let mut job = assignment.clone();
+        job.brief.scope=format!("Reconstructed context from conversation {} exchange {}. You have only the selected evidence and this request.\n{}",previous.conversation.0,previous.position,job.brief.scope);
+        let id = db.conversation_id()?;
+        member.exchange = ExchangeId {
+            conversation: id.clone(),
+            position: 1,
+        };
+        Action::Start(id, job.freeze(db)?)
+    } else {
+        member.exchange.position = previous
+            .position
+            .checked_add(1)
+            .ok_or("exchange sequence exhausted")?;
+        Action::Continue(previous.clone(), assignment.freeze(db)?)
+    };
     member.outcome = None;
-    let action = Action::Continue(previous.clone(), assignment.freeze(db)?);
+    state.combined = None;
     db.advance(&checkpoint, state, &[], &[action])
 }
 

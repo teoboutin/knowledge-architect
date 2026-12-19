@@ -77,6 +77,29 @@ pub(super) fn wait(
             );
             for a in db.attempts(id)? {
                 text.push_str(&render(&db, &a, cancelled)?);
+                if let Some(outcome) = batch
+                    .state
+                    .members
+                    .iter()
+                    .filter_map(|m| m.outcome.as_ref())
+                    .find(|o| o.attempt == a.id)
+                {
+                    for gap in &outcome.gaps {
+                        if !a
+                            .observations
+                            .iter()
+                            .any(|o| matches!(&o.fact,Fact::Gap(g) if g==gap))
+                        {
+                            text.push_str(&format!("Collection: {gap}\n"));
+                        }
+                    }
+                }
+            }
+            if let Some(file) = &batch.state.combined {
+                text.push_str(&format!(
+                    "Combined classification (section coverage checked) {}\n",
+                    db.inspection_path(file).display()
+                ));
             }
             return Ok(text);
         }
@@ -141,6 +164,9 @@ fn render(db: &Store, a: &Attempt, cancelled: bool) -> Result<String, String> {
                 "Preparation log {}\n",
                 db.inspection_path(id).display()
             )),
+            Fact::Capture(name, id) if name.starts_with("draft/") => {
+                text.push_str(&format!("{name} {}\n", db.inspection_path(id).display()))
+            }
             Fact::Capture(name, id) if name == "prompt" => {
                 text.push_str(&format!("Prompt {}\n", db.inspection_path(id).display()))
             }

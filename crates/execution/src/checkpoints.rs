@@ -307,7 +307,7 @@ fn schedule(tx: &Connection, operation: &OperationId, actions: &[Action]) -> Res
                     .exists(params![previous.conversation.0, request.target.harness])
                     .map_err(message)?;
                 if !valid {
-                    return Err("continuation needs a matching confirmed native handle".into());
+                    return Err("continuation needs a matching confirmed native handle. Inspect the attempt or explicitly request a replacement conversation".into());
                 }
                 (
                     &previous.conversation,

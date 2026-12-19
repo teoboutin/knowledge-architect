@@ -369,6 +369,19 @@ exchange in fresh scratch. This lets a reviewer repeat an experiment
 without carrying forward an altered checkout or overwriting the first
 reproducer.
 
+A partition focuses attention. Only a request for an individual
+classification requires a section per assigned entry. Bind that check
+to the selected identifiers in the original brief and the investigation
+format version. Changing the validator incompatibly requires a new
+version. Keep a worker's local check independent of the reviewed
+checkout by copying the invoking executable into that attempt's scratch
+with its command prefix. A rebuild can replace the original path.
+
+Collect the actual bytes after the worker stops, even after a successful
+local check. Preserve invalid drafts for correction and only combine
+complete reports in selection order. The check can establish that every
+heading has text. It cannot establish that the classification was sound.
+
 ### Recover from durable requests `##coordinator-recovery`
 
 Elect a temporary coordinator with an operation lock released on exit.

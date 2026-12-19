@@ -22,6 +22,7 @@ fn repo() -> tempfile::TempDir {
 fn assignment(scope: &str, subject: &str) -> Assignment {
     Assignment {
         brief: Brief {
+            worksheet: None,
             preparation: None,
             inputs: Default::default(),
             role: "searcher".into(),
@@ -159,6 +160,22 @@ fn a_question_does_not_stall_siblings_and_a_follow_up_keeps_order() {
         .map(|r| String::from_utf8(store.read(r).unwrap()).unwrap())
         .collect();
     assert_eq!(texts, ["report A", "report B", "report C"]);
+    // C returned no confirmed native identity. Only an explicit replacement can proceed.
+    assert!(follow_up(&mut store, &op, &c.exchange, &jobs[2]).is_err());
+    let fresh = replace(&mut store, &op, &c.exchange, &jobs[2])
+        .unwrap()
+        .state;
+    assert_ne!(
+        fresh.members[2].exchange.conversation,
+        c.exchange.conversation
+    );
+    assert_eq!(&fresh.members[..2], &done.members[..2]);
+    assert!(replace(&mut store, &op, &c.exchange, &jobs[2]).is_err());
+    let replacement = store.attempts(&op).unwrap().pop().unwrap();
+    let brief: Brief =
+        serde_json::from_slice(&store.read(&replacement.request.brief).unwrap()).unwrap();
+    assert!(brief.scope.contains(&c.exchange.conversation.0));
+    assert!(replacement.binding.confirmed.is_none());
 }
 
 #[test]

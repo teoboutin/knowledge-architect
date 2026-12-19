@@ -18,6 +18,7 @@ fn prepare(
     attempt: &Attempt,
     backend: &dyn Backend,
     timeout: Duration,
+    prefix: &[&str],
 ) -> Result<Invocation, String> {
     let request = &attempt.request;
     let brief: Brief =
@@ -63,6 +64,11 @@ fn prepare(
         .as_deref()
         .map(|base| format!("\nCompare against {base}."))
         .unwrap_or_default();
+    let mut outputs = vec![];
+    if let Some(sheet) = brief.worksheet {
+        scope.push_str("\nFill the worksheet with one classification per heading. Keep the ## headings unchanged. Prefix quoted headings with > so they cannot start a section. The check verifies section coverage only.");
+        outputs.push(sheet.prepare(db, runner, &environment.scratch, prefix)?);
+    }
     let checkout = environment.checkout.clone();
     let mut prepared = backend.prepare(&WorkerRequest {
         conversation,
@@ -74,7 +80,7 @@ fn prepare(
         revision: format!("{}{comparison}", request.subject),
         scope,
         environment,
-        outputs: vec![],
+        outputs,
         timeout,
     })?;
     prepared.command.env("KLARCH_WORKER_ATTEMPT", runner.unit());
@@ -96,6 +102,7 @@ pub fn run_one(
     id: &AttemptId,
     backend: &dyn Backend,
     timeout: Duration,
+    prefix: &[&str],
 ) -> Result<(), String> {
     let batch = db.checkpoint::<Batch>(op)?;
     if !batch
@@ -114,7 +121,7 @@ pub fn run_one(
     let Reservation::Ready(mut runner) = supervision::reserve(db, op, id)? else {
         return Ok(());
     };
-    match prepare(db, &mut runner, &attempt, backend, timeout) {
+    match prepare(db, &mut runner, &attempt, backend, timeout, prefix) {
         Ok(invocation) => runner.execute_after(
             db,
             invocation.prepared,
