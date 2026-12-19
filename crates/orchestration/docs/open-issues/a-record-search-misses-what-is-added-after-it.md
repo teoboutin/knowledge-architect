@@ -48,27 +48,24 @@ An entry a search grades `unrelated` is read by the session only by its line, so
 work unweighed, and is found only by a review after the work exists, where it costs rework instead
 of a ruling, against `goal@coherence-across-contributions`.
 
-## Possible resolution
+## What changed during the foundations refactor
 
-The design discussion that reopens decision “one-record-searcher” on the causes the
-tripwire's response named: the size of an agent's load, a split of a search unit, the reading, the
-quotation a verdict rests on, or a thread or a fix on a subject the search's work did not cover;
-the decision kept, changed or reversed there, with
-the former rejected “conformance-reader-at-the-checkpoint” weighed again.
+The initial inventory covered 636 design entries and 64 foundations across
+twelve assignments. Later work grew to include replacing Work, changing how
+workers receive instructions and adopting a committed handbook. We reused
+the inventory as leads and checked local subjects against the actual changes.
 
-## Re-entry
+Following citations caught broken links. It could not find every assumption
+that survived in prose. After Work was removed, integration review still
+found an argument in `design@harnesses@worker-selection` prescribing how to create it. Checking
+the handbook against the discussion also found missing instructions for
+finding preserved evidence, although the journal operations worked.
 
-The next design discussion whose own work includes reopening
-decision “one-record-searcher”, which the owner schedules.
-
-The design discussion of the milestone on split guidelines and plan directories met the earlier
-re-entry point, which also named the next discussion that changes the grounding's steps; on the
-owner's word, given as its Q6, the reopening was kept out of that milestone. The discussion of
-the record search's saved workflow, whose spec the commit "[plans] The spec of the record search's
-saved workflow, with the closing sections and the verdict order a passing `worklist --verify`
-writes" added, met it too: on the owner's word, given as that spec's Q1, the reopening of
-decision “one-record-searcher” was kept out of that work, which rewrote only where the
-dispatch lives.
+Try another search when a change alters who relies on a result, when a
+mechanism disappears, or when a previously separate purpose enters scope.
+Search for earlier names as well as current identifiers. Compare independent
+exploration with bounded partitions on real changes. These examples cannot
+establish how many misses a full repeat search would have prevented.
 
 ## Supplement
 

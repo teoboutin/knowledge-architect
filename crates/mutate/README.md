@@ -5,6 +5,10 @@ command noticed, and put the file back. It is the check that a test discriminate
 work that is not committed yet. A project's maintenance crate runs it as `cargo x mutate`, per the
 setup guidance on a Rust project; why the tool is shaped this way is `register@mutate@design`.
 
+In a Git repository without the maintenance crate or a project manifest,
+use the standalone binary. Substitute `klarch mutate` for `cargo x mutate`
+in the commands below, including `klarch mutate restore` for recovery.
+
 ```sh
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> [opts] -- <command>
 cargo x mutate run --file <F> --patch <P.diff>            [opts] -- <command>

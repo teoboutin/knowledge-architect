@@ -68,3 +68,24 @@ For a later trial, require an explicit consumer exercise at each new
 boundary, a recoverable list of inconsistencies with expiry points, and
 a plan for dividing final coverage before the range becomes expensive.
 The experiment does not decide when to waive the usual per-slice process.
+
+## Experience from foundations and operations
+
+We kept both migrations on one branch. Seven structural checkpoints were
+folded together so the checker and surviving records crossed the transition
+together. Later work kept the old delivery usable until a complete handbook
+could replace it. Temporary compatibility for adopters survived even though
+our project stopped using it. The working design also gave the owner a way
+to revisit earlier answers during a long discussion.
+
+Intermediate review isolated mistakes in publication, leasing and recovery.
+Five integration assignments with at most three running exposed a different
+problem. Several workers could read the source yet could not reach journal
+evidence using the instructions they received. A subsequent sandbox trial
+also found the first repair depended on visibility of the runner process.
+Test the actual combination earlier when one new capability depends on another.
+
+Compare the cost of overlapping investigations with the risk of carrying
+obsolete explanations into integration. See
+`issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+We did not measure a saving against separate branches or repeated searches.

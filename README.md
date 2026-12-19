@@ -87,7 +87,7 @@ isolation on the host. Launching workers can spend provider quota.
 | Tool | What it helps you do |
 | --- | --- |
 | [Gates](crates/gates/README.md) | Give contributors one way to run the project's checks and locate failures. |
-| [Targeted mutation testing](crates/mutate/README.md) | Introduce a chosen fault, run a test and restore the file. |
+| [Targeted mutation testing](crates/mutate/README.md) | Use `klarch mutate run` to introduce a chosen fault, run a test and restore the file. |
 | [Git history](crates/history/README.md) | Inspect and reorganize changes for review, even in a repository without a klarch manifest. |
 
 ## Explore the project

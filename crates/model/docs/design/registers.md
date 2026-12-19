@@ -9,6 +9,10 @@ The manifest of the tree under inspection selects temporary compatibility throug
 `[project] legacy-records = true`. Inferring it from a binary version, an installed
 handbook or the checkout would let one revision change how another is checked.
 
+Disabling the flag here leaves the released checker available to adopters
+still migrating. Revisit retirement after both this project and Thaum
+have upgraded. See `issue@model@retiring-legacy-records`.
+
 - Keep old rejected alternatives and tripwires addressable where their homes still
   exist, including explicit locations. Discover each from the observed paths so a
   component can retire its last entry without leaving an empty home behind.
@@ -100,8 +104,7 @@ named `assumption` is a declaration on a built-in, so it sets nothing.
 
 An assumption records a condition or an ordinary expectation that decisions rely on, and a reader
 meeting contrary evidence checks where it applies and revisits what relies on it. A principle's
-reader instead weighs a departure, and a goal's asks the owner, as the distinctions in
-`plan@plans@project-foundations` explain. One register for both premises and guidance would hide that
+reader instead weighs a departure, and a goal's asks the owner. One register for both premises and guidance would hide that
 difference from the reader who acts on contrary evidence, which is the nearest rival. A premise
 that a single design accounts for stays in that design. The register exists for a premise several
 decisions share, often across Components, which is why its home is the root's and its scope is a
@@ -171,8 +174,7 @@ The scope rules in `design@model@design-principles` and the target rules in
 combinations in these two modules. Wording, exit policy and what a selection does with an uncertain
 reading are the callers'. The rival, each caller reading the parsed items itself, is what the record
 search did before: it took the backticked items of a principle's list, so a misspelled Component
-name silently left the principle out of an otherwise successful worklist, as
-`plan@plans@project-foundations` reports. One reading gives the checker and the search the same answer.
+name silently left the principle out of an otherwise successful worklist. One reading gives the checker and the search the same answer.
 On this checkout the typed readings reproduced every scope, Component set, reliance list and target
 spelling of the former readings, with no model problem, per the census in the message of the commit
 "[model] Read foundational scopes and reliance as typed declarations".

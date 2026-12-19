@@ -3,9 +3,10 @@ kind: opportunity
 ---
 # A project cannot reuse our bundling passes to ship its own skills through its binary
 
-The owner reported interest in reusing the assembly of versioned agent instructions in other
-projects. A project can supply additions to klarch under `design@methodology@project-additions`.
-Shipping skills with another project's own binary remains a separate use case.
+The owner now expects detailed command help to suffice for most individual
+tools. Revisit only with a concrete need for a larger, separately delivered
+methodology. A project can already supply additions to the handbook under
+`design@methodology@project-additions`.
 
 ## Context
 

@@ -13,7 +13,6 @@
 | observation | [A finding with no place, raised over a commit's tree by `commits`, may name no commit](a-placeless-finding-of-a-commit-s-tree-names-no-commit.md) |
 | observation | [The lints on ids may cost as much as their bound of 10%](the-lints-on-ids-may-cost-as-much-as-their-bound.md) |
 | opportunity | [Whether a manifest key declaring a Component internal, with a check refusing a changelog entry in it, is built for every project](a-manifest-key-could-declare-a-component-internal-and-refuse-its-changelog-entries.md) |
-| opportunity | [A level-two section of a plan's `README.md` that the fixed list does not name passes the check](a-plan-readme-s-level-two-section-outside-the-fixed-list-passes.md) |
 | opportunity | [A quotation beside a reference is not checked against the entry it cites](a-quotation-beside-a-reference-is-not-checked-against-its-entry.md) |
 | opportunity | [A refusal of `check --fix` is a string, so a caller tells its kind and its paths by text](a-refusal-of-check-fix-is-text.md) |
 | opportunity | [A submodule is a project of its own, or nothing, and the tool has no model for either](a-submodule-is-a-project-of-its-own.md) |
@@ -41,4 +40,5 @@
 | question | [The rule that an extension reads a snapshot through `check`'s batch reader names no rival it defeats](the-batch-reader-rule-for-an-extension-names-no-rival.md) |
 | question | [No head argues that a relocation of a project's documents must cost mechanical edits alone, nor defines a relocation](the-cost-of-a-relocation-is-bounded-by-no-argued-head.md) |
 | question | [Does the `"self"` pin hold where a project commits a copy of the checker's crate and builds from it](the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker.md) |
+| question | [Which commands need to refuse another checkout’s binary?](where-to-refuse-foreign-builds.md) |
 | question | [Whether a branch that makes the checker stricter is rare in this repository](whether-stricter-checker-changes-are-rare-in-this-repository.md) |

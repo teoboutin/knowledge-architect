@@ -51,7 +51,7 @@ cargo klarch id <id>…                  whether each id is free, or every entit
 cargo klarch issues [anchor] [--kind k] [--group g] [text …]
                                        every issue entry, one row each
 cargo klarch tripwires [anchor] [--guarding <ref>] [text …]
-                                       every tripwire entry, and what each guards
+                                       legacy tripwire entries and what each guards
 cargo klarch index                     regenerate every generated index in place
 cargo klarch index --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
@@ -144,7 +144,8 @@ whole. An entry with no supplement, and an entry reached by its path, print whol
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
 
 **`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
-anchor, id, title, last change — sorted by kind then id. **`tripwires [anchor] [--guarding <ref>]
+anchor, id, title, last change — sorted by kind then id. With legacy records enabled,
+**`tripwires [anchor] [--guarding <ref>]
 [text …]`** prints one row per tripwire entry — anchor, id, title, and every reference the
 entry carries to what it guards — sorted by anchor then id. What a tripwire guards is an entry of
 any register but `issue`, `tripwire` and `rejected`: a decision, a goal, or an entry of a register
