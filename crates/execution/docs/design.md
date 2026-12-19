@@ -29,6 +29,13 @@ a conversation, only the last incorporated, stopped attempt may have a
 successor. A retry keeps the original exchange. New instructions start
 another position.
 
+Keep the native handle unique within its harness. Two test workers
+reported the same session ID during a sandbox probe. Rejecting the
+second binding as a storage error stranded its checkout because replay
+encountered the same conflict. Report a gap and retain the capture so
+collection can finish without granting continuation on someone else's
+conversation.
+
 ### A claim can outlive its runner `##conditional-launch`
 
 One update records a runner and unique scope only for an unclaimed attempt.

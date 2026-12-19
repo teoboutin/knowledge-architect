@@ -384,3 +384,32 @@ fn separate_attempts_reuse_target_but_never_scratch() {
     assert!(!other.scratch.join("note").exists());
     assert!(env.scratch.join("note").exists());
 }
+
+#[test]
+fn repeated_session_across_workers_does_not_strand_the_second_claim() {
+    if !available() {
+        return;
+    }
+    let dir = repo();
+    let mut db = Store::open(dir.path()).unwrap();
+    for first in [true, false] {
+        let (initial, id) = start(&mut db);
+        let Reservation::Ready(runner) = reserve(&db, initial.operation(), &id).unwrap() else {
+            panic!()
+        };
+        let mut job = prepare(dir.path(), "cat; echo answer");
+        job.expected = None;
+        runner
+            .execute(&mut db, job, Duration::from_secs(10))
+            .unwrap();
+        let saved = db.attempts(initial.operation()).unwrap().remove(0);
+        assert!(saved.receipt.is_some());
+        assert_eq!(saved.binding.confirmed.is_some(), first);
+        assert_eq!(
+            saved.observations.iter().any(
+                |o| matches!(&o.fact, Fact::Gap(msg) if msg.contains("conflicting native session"))
+            ),
+            !first
+        );
+    }
+}
