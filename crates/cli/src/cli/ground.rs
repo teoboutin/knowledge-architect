@@ -292,8 +292,9 @@ impl OrientArgs {
         let mut doc = engine::candidates(&works)?;
         doc.units
             .insert(0, format!("Project checkout {}", root.display()));
-        doc.units.insert(0,format!("Start with guidance --activity session. Ask for the activity at hand using one of {}. For search guidance use --purpose design, audit or intake. Preview review or audit with --scope FILE --preview before dispatch. Use record to open obligations with evidence and verify to run the working checker on a clean commit. Resolve concerns with evidence. Read every page of the returned instructions.",json(&Activity::MAIN)?));
-        doc.units.insert(0,"Use ground for a new search with the original work. It launches enabled workers. Choose --worker and --seed-worker with ground. Inspect a Work id before resuming it. Use inspect --source with a question's digest to read it. Give the main session's reasoned ruling through resume. Escalate irreversible decisions to the owner.".into());
+        doc.units.insert(0, format!("Use guidance --activity NAME for {}. Start with session for project conditions. Read every page, including additions.", json(&Activity::MAIN)?));
+        doc.units.insert(1, "Investigate directly or use ground with --purpose design, audit or intake. Ask independent readers directly or preview review or audit with --scope FILE --preview. Dispatch launches paid workers.".into());
+        doc.units.insert(2, "Run check, commits and project gates directly. Work is optional. For an existing operation inspect its id before resuming. Use inspect --source with a question's digest, then answer through resume. Escalate irreversible choices to the owner.".into());
         render(doc, self.cursor.as_deref())
     }
 }

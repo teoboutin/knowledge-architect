@@ -58,6 +58,7 @@ Use these project homes alongside recording guidance.
 
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
+| context, review and owner rulings behind a substantial goal change | branch history, for example the commit adopting the change | keep the approved direction in the goal home |
 | decisions governing instructions delivered to adopting projects | `register@methodology@design` | the decision changes |
 | what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` | the issue closes |
 | how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` | the contract changes |
@@ -86,7 +87,6 @@ quality of synthetic work.
 ```sh
 ls docs/retrospective-reports/    # the retrospective analyses whose outcomes are not all carried out
 ls docs/audit-reports/            # the audit report files whose outcomes are not all carried out
-ls docs/goal-reviews/             # the records of goal-setting batches whose goals are not all ruled
 ```
 
 ## Verify mechanically
@@ -257,16 +257,15 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 
 4. **Work is reviewed before any merge to main.**
 
-- **Once the branch's work is done and nothing waits on the owner's word, run the review, then
-  the steps of point 5 through the merge, without asking the owner first.** This bullet is this
-  file's own: the owner's standing instruction for every branch. A merge is no action that cannot
-  be undone, so
-  `goal@the-owner-decides` leaves it to the project; without this instruction the harness asks
-  before a merge to main. Something waits on the owner's word while a question, a default or a
-  review item put to the owner has no answer, or the owner asked
-  to see the work first.
-- A repair, a repaired commit message and the record of the review land as
-  review guidance requires. Use point 2 to append or fold repairs so each commit passes.
+- Obtain independent scrutiny of the branch before merging. Ask independent readers
+  directly or use the managed review operation. Choose coverage according to the
+  consequences. A single reader checking an issue against its source can be enough.
+  The managed operation has its own evidence requirements when selected.
+- Verify findings against their sources. Check repairs and any new risks they introduce.
+  Use point 2 to append or fold repairs so each commit passes.
+- Once the branch is ready, proceed through point 5 without asking again. Wait if the
+  owner asked to see the result first or if a question put to them remains open.
+  This standing permission to integrate does not authorize publication.
 - Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft,
   with its title and body given so that no prompt waits: `gh pr create --fill`, or
   `gh pr create --title <title> --body <body>`, per `design@knowledge-architect@ci-trigger-shape`.

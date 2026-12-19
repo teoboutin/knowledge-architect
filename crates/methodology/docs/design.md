@@ -74,18 +74,30 @@ conflicted with the project's pool rules. The owner gave project rules
 precedence where they spoke. Report an actual conflict with a binding
 harness constraint to the main session for resolution.
 
-The methodology can delegate a mechanism to the harness. Using its
-worker dispatch or file reader avoids reimplementing the host and leaves
-the project's evidence requirements intact. A mechanism's refusal remains
-a blockage. General delegation of requirements to outside instructions
-would make the workflow depend on absent configuration, contrary to
-`goal@agents-get-a-complete-workflow`. Do not provide a replacement
-operation. Where a capability cannot run, preserve the unresolved
-obligation and expose the reason.
+Distinguish four sources of requirements.
+
+| Source | What to follow |
+| --- | --- |
+| Project requirements | Respect owner reservations, repository rules and operating conditions. |
+| Shared instructions | Investigate before action, involve owners in consequential choices, preserve useful knowledge, verify results and obtain independent scrutiny. Choose techniques according to risk. |
+| Operation contracts | Meet the inputs and recovery conditions of an operation when choosing it. For example, managed merge review needs session evidence. |
+| Mechanical integration checks | Pass the checks the project requires, whichever techniques supplied the work. |
+
+Turning a useful technique into a universal requirement makes exceptions
+accumulate as different tasks expose its limits. A one-issue branch can
+receive meaningful independent scrutiny directly. Requiring a managed
+operation there would make assembling its evidence part of every such
+change. The existence of a ledger entry alone establishes nothing about
+the quality of the investigation.
+
+A failed operation still needs reconciliation. Check for running workers,
+preserve their results and disclose any remaining gap. Use another approach
+when it can meet the responsibility safely. A project's explicit requirement
+for a specific method still applies.
 
 ### Derive review assignments from observations `##review-axes`
 
-Retain review applicability and checkpoint responsibilities as executable selections. Require the main
+For managed review derive the assignments from the supplied scope. Require the main
 session to explain the observed facts, omissions and boundary coverage.
 A path can establish that a Rust file changed. It cannot establish that
 a decision was made and lost. Always include an independent consistency
@@ -173,8 +185,11 @@ decision depends.
 
 Agents need the project's command and the boundary of required work even before
 they know how to reach the tools. Put the entry instructions first in AGENTS.md.
-Give examples for discovery, activity guidance and recovery. Keep the procedures
-behind the command so each activity can select its own material.
+Route directly to session guidance so repository conditions arrive before work
+starts. Name the optional operations separately. Listing previous Work through
+orient can help recovery but carries no information a new task must supply.
+Consult the activity on entry and revisit it when conditions change. Interleaving
+two familiar activities does not by itself warrant another read.
 
 Share one comparison between setup and checking. Accept the exact opening block
 with LF or CRLF and preserve subsequent project bytes. A surviving marker elsewhere,
@@ -294,12 +309,11 @@ See `rejected@methodology@owner-words-quoted-in-head`,
 
 ### Choose the bounded route after grounding `##bounded-path-in-design`
 
-Require a single branch and PR and evidence that each affected function and contract
-survives. Quote the existing rule admitting each observable change. A listed kind can
-admit another member, but a consumer forced to make a new decision needs planning.
-The time a change emerged and the number of decisions predict neither loss. A settled
-change can still owe a design entry. A new member beyond an owner's explicit list still
-needs their word unless the rule admitting it is clear.
+Choose a direct change when the outcome and consequences are sufficiently clear.
+A small change transferring a choice to consumers may need substantial discussion.
+A larger mechanical edit may leave every judgement in place. Ask whether
+planning would help coordination or preserve a difficult handoff. A settled
+change can still yield knowledge worth keeping.
 See `rejected@methodology@every-decision-through-design-skill`,
 `rejected@methodology@member-routed-by-approval-scope`,
 `rejected@methodology@bounded-by-three-conditions`,
@@ -383,8 +397,9 @@ main text, because a reader deciding whether to open the supplement otherwise mi
 
 ### Match the plan to its landing units `##spec-and-milestone`
 
-A spec carries one implementation branch. For several landings keep shared constraints
-at milestone level and put short-lived design with the slice using it. Audit with both.
+Use one plan shape across branch arrangements. A plan can itself organise changes
+and explain why they land together or separately. Keep shared constraints at the
+level where they can be understood and link to details needed for individual steps.
 A separate step plan or repeating the milestone in each slice creates another authority
 that the next design change must update. Keep unscheduled leads in issues. A roadmap
 can order them without precommitting their solution.
@@ -395,8 +410,8 @@ See `rejected@methodology@spec-plus-detailed-plan`,
 
 ### Review the plan before implementation and remove it after harvest `##plan-lifetime`
 
-Normally merge the plan independently so a reader can challenge it before implementation
-makes a reversal expensive. Identify needed moves and conformance work before dependent
+Seek early challenge where implementation would make reversal expensive.
+A separate plan merge is one way to do that. Identify needed moves and conformance work before dependent
 changes. Review the surviving record with the plan still available as evidence and remove
 it separately. Otherwise a final omission can disappear with its source.
 See `rejected@methodology@conformance-in-the-harvest`,
@@ -427,7 +442,9 @@ See `rejected@methodology@owner-rules-each-tripwire`,
 
 ### Review the transcript after resolving other findings `##transcript-review-last-before-merge`
 
-An initial reading can recover missing obligations before dispatch. Only the closing
+Managed merge review reserves a closing transcript pass. For direct review,
+scale the comparison to the exchange and the consequences of misrepresenting it.
+An initial reading can recover missing commitments before dispatch. Only the closing
 pass can compare the exchange with how the session disposed of the findings. Check
 for omitted work or knowledge, invented facts or overstated owner direction, and
 actions the owner should have been told about. Report discrepancies with evidence.
@@ -437,8 +454,9 @@ See `rejected@methodology@transcript-reviewer-reports-every-clause`.
 ### Check repairs against the scope actually changed `##review-repair-appended-or-folded`
 
 Append repairs unless the project's history rules require folding. Correct a wrong
-surviving message in place. Review the resulting changes, including repairs to the
-record. In the first goals slice, the 2026-11-11 W2 observation attributed all eight
+surviving message in place. Recheck the original failure and any new risks, including repairs to the
+record. Seek further independent scrutiny where a repair changes the substance.
+A mechanical spelling correction rarely justifies repeating every earlier review. In the first goals slice, the 2026-11-11 W2 observation attributed all eight
 record defects found on another pass to otherwise exempt repairs. Neither change
 that triggered the pass had defects.
 
@@ -519,19 +537,22 @@ A new project can state goals before it has any design or evidence of use.
 See `rejected@methodology@goal-measured-by-evidence-from-use` and
 `rejected@methodology@goal-measure-in-what-the-project-builds`.
 
-### Review the whole set under goal-setting and count blockers on old wording `##goal-review-stops-on-old-wording`
+### Review the whole goal draft against owner intent `##goal-review-stops-on-old-wording`
 
-Every goal goes to the owner, even an unchanged one. An audit’s separate
-route for settled repairs would bypass that ruling. See
-`rejected@methodology@goal-set-review-as-an-audit-axis`. In this repository’s
+Give the owner the complete draft and bring unresolved readings back for
+their judgement. Reviewers compare the draft against the owner's reasoning.
+They can use examples to distinguish conflicting interpretations. A boundary
+report per goal can drive progressively more specification even when the owner
+wants direction. Preserve context and major choices without requiring round counts.
+See `rejected@methodology@goal-set-review-as-an-audit-axis`.
+
+In this repository’s
 whole-set review after revising the standard, 25 of 28 blocking or asking
 findings in round three concerned round two’s edits. Blockers on unchanged
 wording fell from three to one before the owner stopped. This supports
 separating edits from unchanged wording and leaves reaching zero unproved.
-Count blockers on every route, including unresolved owner questions.
-Return a stalled count or only contradictions to the owner. Ending rounds
-bounds effort and leaves the last findings and unreviewed changes visible
-for ruling and merge review. See `path@methodology@docs/grounding/goal-standard.md`,
+Reassess substantive edits and decide what another round could establish.
+See `path@methodology@docs/grounding/goal-standard.md`,
 `rejected@methodology@goal-review-stop-over-all-wording` and
 `rejected@methodology@goal-review-stop-at-a-fifth`.
 
@@ -634,8 +655,10 @@ comes back per `design@methodology@at-least-one-independent-verification`.
 
 ### Ground a concrete proposal before settling decisions `##record-searched-before-the-work`
 
-Read the relevant record while exploring. Run the design search against
-the emerging draft once it can be challenged and before closing threads.
+Read the relevant record while exploring. Challenge the emerging proposal
+before settling it. Search directly, enlist independent readers or use the
+managed search. Reuse earlier investigation where it still answers the question.
+Repeat it when premises or affected callers have changed enough to matter.
 An opening question cannot reveal which alternative a shape revives.
 The owner reported approving a proposal that contradicted an unread
 head. Searching the first proposal alone misses later changes in scope.
