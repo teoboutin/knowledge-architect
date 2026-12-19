@@ -20,9 +20,9 @@ of the draft with discussion from Q93 through Q597
 recovered qualifications and examples. Earlier foundations material remains
 in the existing milestone and the proposed registers.
 
-1. Agent execution and journal responsibilities are settled. Reconcile the
-   handbook and documentation model next, then important typed interfaces,
-   test boundaries and migration.
+1. Execution, journal and handbook responsibilities are settled. Reconcile
+   adoption and documentation model interfaces, then test boundaries and
+   migration.
 2. Revise project foundations and write the enabling milestone for agent
    operations and delivery. Give them one implementation sequence. Retain
    enough deliberation to explain alternatives, uncertainties and failure
@@ -1935,8 +1935,7 @@ including the introduction and instructions for repairing the problem.
 
 Generate and track the entire root AGENTS.md. This revises the earlier
 idea of editing project prose directly after a managed prefix. Keep the
-two introductions separately authored. Show where to edit the sources
-in a generated-file notice. Assemble in this order.
+two introductions separately authored. Assemble in this order.
 
 1. Shared rationale and responsibilities.
 2. Project introduction from handbook-src/introduction.md under agent
@@ -2027,8 +2026,9 @@ Keep two sibling directories under the agent configuration directory.
 Use handbook-src for the project introduction, methodology.toml, Markdown
 additions, specialized methods, references and fragments. Use handbook
 for generated documents alone. Keep machine notes, local state and
-historical evidence outside both. Make authorship apparent in the
-generated notice and point contributors to the relevant editable source.
+historical evidence outside both. Explain the editable sources in the
+authoring reference. Avoid repeating maintenance instructions in documents
+that agents read in ordinary work.
 
 Exercise duplicate identifiers, unknown and recursive fragments and unreadable
 or ambiguous source declarations in setup and staged validation.
@@ -2053,7 +2053,7 @@ instructions with the assignment. Compare the role portion of a captured
 prompt with the generated document for the same inputs. Verify that
 assignment-specific material stays out of the committed handbook.
 
-#### Reconciling the model and handbook (proposal, Q602–606)
+#### Reconciling the model and handbook (Q602–606)
 
 **One edition from one selection of inputs**
 
@@ -2094,15 +2094,15 @@ refusal before writes and an I/O failure partway through publication.
 For example, rename a project method only in the Git index. Leave unstaged
 edits in the old generated file. Staged generation should update its catalog,
 add the new destination and retire the staged copy of the old one while
-leaving the edits on disk alone. Identify generated files by a recognizable
-notice in the reserved destination. Propose reporting uncertain ownership
-without removing the file. Try a handwritten file there and a collision
-with an extension output. Keep migration of an existing root introduction
-an explicit setup operation.
+leaving the edits on disk alone. After adoption, the whole handbook directory
+belongs to the generator. Retire obsolete files there by location alone,
+including a regular file without a generated notice. Reject competing
+claims to destinations, such as an extension output in the handbook.
+Keep migration of an existing root introduction an explicit setup operation.
 
 **Which edition applies?**
 
-| Question | Proposed source |
+| Question | Source |
 | --- | --- |
 | Is the current installation up to date? | The invoking distribution's bundled sources and the selected project's inputs. |
 | Does staged generation see the right project? | Read all project inputs and existing outputs from the index. |
@@ -2120,10 +2120,79 @@ an explicit alternative. Avoid silently substituting another edition.
 There is a further distinction when developing knowledge-architect itself.
 The executable is built from the checkout. Its bundled Markdown can differ
 from the staged edition of our own distribution. The existing build origin
-check establishes a location, not equality of contents. Propose treating
-the running bundle as the tool input and verifying publication from a clean
+check establishes only a location. Treat the running bundle as the tool
+input and verify publication from a clean
 checkout of the resulting commit. Exercise an unstaged edit to a bundled
 method separately from an unstaged edit to an adopter's project addition.
+
+#### Recognizing adoption without reading a notice (proposal, Q607)
+
+The root AGENTS.md sits outside the owned handbook directory. Today the
+history reader distinguishes shared instructions from earlier layouts by
+the first line of AGENTS.md. A project can already have its own file at
+that path. Keep the old test for the old layout alone.
+
+Propose an explicit handbook layout declaration in the project manifest.
+It identifies the format and grants the generator the root destination
+alongside the dedicated directory. During adoption preview any transfer
+of existing prose and conflicts in that directory before taking ownership.
+Thereafter missing sources or outputs are diagnosable even if both the
+introduction source and the generated file disappear. Inferring adoption
+from those files alone would lose that distinction. Explain ownership in
+setup, authoring guidance and repair diagnostics. Keep the generated
+introduction and worker texts free of file management notices.
+
+#### Reading project knowledge during change (proposal, Q608–610)
+
+**Represent observations before depending on them**
+
+A model can faithfully describe conflicting definitions. It should be
+hard to accidentally use one of those definitions as the unique meaning
+of an identifier. A different problem arises when an entry is identifiable
+but its applicability cannot be read. Its text can still help a reader.
+
+| What the caller needs | What can establish it | What remains open |
+| --- | --- | --- |
+| The observed sites for a name | The entity inventory retains the sites it found. | Missing inputs and ambiguous definitions. |
+| A unique entry in a structurally checked tree | The existing manifest, tree and definition checks succeeded. | Whether its scope and references are well formed. |
+| The scope or direct premises an author declared | The relevant typed reader succeeded. | Whether the scope is appropriate or the dependency is true. |
+| A conclusion for this change | Examine the argument, circumstances and contrary evidence. | State the remaining uncertainty where consequential. |
+
+In an isolated Git index, two assumptions with the same identifier gave
+definition findings at both sites and stopped the next phase. Giving the
+second a distinct identifier exposed its invalid component in the scope
+list. Preserve that order for checking. This exercise concerned the staged
+checker. It establishes nothing about coverage of every query.
+
+Today the foundation check builds anchors and entities and returns unit
+on success. Some callers construct them again. The generic records listing
+uses the first site per identity. An exploratory listing, such as issues,
+can call it without the foundation check. Preserve useful exploration
+during edits. For affected queries expose ambiguity with its sites when
+it matters and avoid making a global check a condition of looking around.
+
+Try returning a view from the successful structural check. Keep its
+indexes with the model and manifest they describe. Accept that view in
+operations that need the guarantee, starting with one real caller. Avoid
+a second parsed project, an unrestricted constructor for the guarantee
+or a requirement to migrate every query at once. Check whether an extension
+can change the inputs after the view is built.
+
+**Typed readings and small projects**
+
+Use Stage I's foundation entries as an example. Keep the original record
+accessible alongside a typed reading or located problems. For optional
+reliance distinguish no declaration, a readable declaration and a broken
+one. Treat an absent list as no assertion about dependencies. Add typed
+access where the revised checks or exploration actually use the distinction.
+Custom registers can still use the common record representation.
+
+Extend the existing test project helper to express the cases needed by
+these readers. Derive expected identities, locations and links from the
+fixture declarations independently of the production indexes. Allow raw
+source for malformed examples. Compare selected in-memory cases with real
+Git trees, including staged variants. Keep the broader validator and public
+construction interface deferred as in the earlier oracle investigation.
 
 ### Investigation (Q376–379)
 
