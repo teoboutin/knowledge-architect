@@ -3447,6 +3447,45 @@ free text. The main session assesses findings and decides what further
 work or owner involvement is needed. Completion of the operation alone
 establishes no verdict on readiness.
 
+#### Review scope and continuation (Q549–553)
+
+Start with committed revisions. Resolve the subject and any comparison
+to concrete commits for the assignment. Show the reviewer what is under
+examination and give a concise change summary when relevant. Let them
+explore the actual files, commits, patches and evidence in their own
+checkout. Avoid preparing the entire patch for every reader. The invoking
+checkout can be dirty and work can continue there. Make clear which
+revision a report covers. Leave review of uncommitted changes for later.
+
+Use the reviewed revision's project guidance by default. The owner recalls
+reviewers running from main under the installed skills and being asked
+to read their brief from the branch. Deliver the relevant brief directly.
+Assume good faith. When assessing changes to the methodology itself,
+consider comparing both editions and examining whether the change would
+weaken useful scrutiny.
+
+Keep individual conversations available for follow-up after the group
+finishes, subject to native continuation availability.
+
+| Purpose | Example request |
+| --- | --- |
+| Clarification | Explain which intended use the counterexample affects. |
+| Further investigation | Check whether another caller can encounter the same failure. |
+| Reassessment | Examine the repair at a new revision against the original concern. |
+
+The owner expects that the original reviewer may be especially well
+placed to reassess a repair because they remember why the concern
+mattered. This is a judgement to try in practice. A fresh reader can
+still help when the original interpretation itself is in doubt. Decide
+whether to invite examination before supplying the author's argument
+or to discuss competing interpretations directly.
+
+Exercise a dispatch at A with unrelated edits present, a move of the
+invoking checkout to B while the reviewer runs, then a targeted follow-up
+at B in a replacement slot. Check the revision, comparison, role text
+and checkout received on each exchange. Retain the original report
+against A and leave other completed reviewers alone.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
