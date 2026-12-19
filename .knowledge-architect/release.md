@@ -51,7 +51,7 @@ guidance for any code repair.
    `design@<anchor>@<id>` or `goal@<id>`, or paths and register homes every
    conforming project has, such as `register@goal`. Distinguish source comments,
    tests and migration input from delivered instructions.
-5. Check every handoff. Compare activity names and commands with `cargo klarch orient`,
+5. Check every handoff. Compare methods and commands with `AGENTS.md` and `cargo klarch --help`,
    `cargo klarch --help` and each command's help. Check MCP tool names against the
    server's tools list. Check crate names against the workspace inventory. Every required
    project document must have a creation route through setup or the supplied guidance.
@@ -86,9 +86,8 @@ guidance for any code repair.
    repository pins itself, so each release triggers the recheck ordinarily due at
    a pin move. Repeat the local iteration and CI measurements with the current
    profile and with workspace crates at level 1. Apply the head's reopening condition
-   under design guidance. Under issues guidance count the forthcoming tag as an
-   occasion for each applicable tripwire. Carry out any resulting exit on this
-   branch, so review covers the deletion. Open no branch between merge and tag.
+   under design guidance. Revisit known risks whose assessment depends on
+   a release and record any change at the relevant subject. Open no branch between merge and tag.
 
    Run `cargo --locked x gates --merge-ready`, push and follow review guidance for
    the merge. Also review changelogs over the separate full range from the previous

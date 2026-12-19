@@ -1,16 +1,17 @@
 # Retrospective reports
 
-This directory holds the analyses of the files of findings this repository receives: the workflow
-files of retrospectives and of project audits, from this repository or from a project that uses
-the workflow, and this repository's own retrospective project files. One file per received file,
-named by its stem. Each analysis checks every finding of that file against the tree, the
-registers, the goals and the design, proposes an action, and records its outcome: the session's decision with its ground, or the
-owner's ruling where the outcome is the owner's. The
-decision is `design@knowledge-architect@committed-findings-analysis`, and the procedure is
-intake guidance, with what `path@agent-config@intake.md`
-adds.
+Keep selected reports from real work in `reports/` as received. Include
+only material approved for this repository. Preserve provenance such as
+the source project, date and version when available. Put context that
+arrives later, corrections and analysis beside this collection, outside
+the frozen files.
 
-An analysis leaves the directory once its outcomes are carried out, as
-intake guidance says. So on the main branch this directory holds only the analyses whose
-outcomes are not all carried out, and `git log -- docs/retrospective-reports/` lists every analysis
-there has been.
+When the first report creates that directory, add
+the project-relative path of that directory to the manifest's walk exclusions.
+Old references can then stand as written while this introduction and
+current analyses remain checked. Search the files directly with
+`rg PATTERN docs/retrospective-reports/`. Check the relevant version
+before drawing conclusions about today's methods.
+
+See `path@agent-config@intake.md` for selecting reports and investigating
+a subject across them. Earlier analyses remain in Git history.

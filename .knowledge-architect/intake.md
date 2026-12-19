@@ -1,62 +1,36 @@
-# Retrospective intake at knowledge-architect
+# Learning from received reports
 
-Read with `cargo klarch guidance --activity intake` when the owner asks for action or
-advice on a received report and while carrying out its analysis. This repository is the
-upstream. Resolve common workflow and checker findings here. Omit the sending steps
-under `design@knowledge-architect@workflow-findings-stay-here`.
+This repository is upstream for the workflow and checker. Investigate
+reports about either from any project, and local reports about this
+project. Route a defect directly to its source or open an issue here.
+A fix or issue already carrying the observation usually suffices.
 
-## Identify the files
+## Select material for a question
 
-- Analyse a workflow report from any project, whether written by a retrospective or the
-  workflow axis of an audit. Accept names ending in `-klarch-workflow.md` and earlier
-  `<date>-<project>[-<subject>]-workflow.md` names.
-- Analyse this project's own `<date>-knowledge-architect[-<subject>].md` report too.
-- Read another project's companion project report locally for context only. Leave its
-  findings to that project. Keep everything beyond what its workflow report discloses
-  out of the analysis and shared materials. Omit the other project's paths, design heads
-  and internal details even when explaining an interaction. Describe the role of the
-  affected text in words.
+Start with the decision or problem. For example, when a reviewer misses
+an important decision, find out whether the reviewer could discover it
+with the instructions and tools available at the time.
 
-## Compare and route
+- Look across reports by subject. Earlier workflow files may end in
+  `-workflow.md` or `-klarch-workflow.md`. Another project's companion
+  project report can give local context. Leave its findings and private
+  details with that project.
+- Leave private collections in place. Ask before publishing. Preserve
+  selected shareable reports under
+  `path@knowledge-architect@docs/retrospective-reports/` following its
+  introduction. Receiving one creates no obligation to analyse it.
+- Identify the revision of the workflow from the report where possible.
+  The source project's commit identifies its tree. Its pin or committed
+  instructions can identify what agents received. Compare with current
+  delivery before proposing a change.
 
-Identify the comparison commit with `git describe --tags origin/main`. Read the blamed
-source at the workflow version named in the report and compare it with the current
-source. Use this repository's release tag for a released version and the identified
-commit for a self-build. For older versions inspect the source used to assemble the
-installed text at that revision. Another project's starting commit belongs to its own
-repository. Leave that checkout alone.
+## Explain what happened
 
-Apply development guidance to fixes in the methodology and checker sources. Edit common
-instructions at their source in `path@methodology@src/`. Decide each outcome under
-`design@knowledge-architect@committed-findings-analysis`. Handle now, open an issue or
-explain why no change is needed. If work outgrows this branch, name its issue or plan
-in the outcome. Keep the public analysis under
-`path@knowledge-architect@docs/retrospective-reports/` until every outcome is carried out.
+Distinguish a mistake caught during the work from one that reached the
+result. Investigate what helped catch it and what it cost. Count examples
+only when the comparison could change a decision. A recurring difficulty
+may point to an unnecessary requirement.
 
-## Preserve standing answers
-
-Give each standing answer its own section. In the commit that writes the analysis also
-record the following evidence.
-
-- Add review costs to `issue@methodology@the-review-cost-counts-are-not-compared-yet`,
-  one line per branch with the report stem.
-- Add a missed entry bearing on work added after the search as an instance of
-  `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
-- Verify caught slips under `design@knowledge-architect@received-caught-slips-tallied`.
-  Give the answer one shared Default and Outcome. Tally each row by instruction and file
-  stem in `issue@methodology@caught-slips-are-tallied-by-instruction`. Use a checked
-  reference if the instruction has a surviving referenceable section, otherwise describe
-  the instruction in words. Where an issue already covers that instruction's delivery
-  or collects instances of its act, add the row there instead.
-
-For workflow rows include the reported knowledge-architect version. Count distinct
-received workflow files since the instruction's last delivery change. On recurrence
-in at least two files open a design issue on delivery and move its rows there unless
-already covered. For our own project instructions use the same tally with the starting
-main commit and count project reports separately.
-
-## Close
-
-Follow intake guidance for removing completed analyses and marking and moving originals.
-Apply it to every analysed workflow file and our own analysed project file. Leave another
-project's companion report unmarked and in place.
+Keep later analysis separate from the report. Record useful results at
+the subject they change, including the owner's reasons when those shaped
+the outcome. Leave uncertain explanations as leads.

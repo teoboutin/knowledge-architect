@@ -1,7 +1,9 @@
 # Roadmap
 
-The order in which the owner wants known work done. Each row cites an issue entry or a plan
-document; the procedure that edits it is planning guidance.
+Use this list to choose what to tackle next. Explain why an item matters
+and why it belongs ahead of another when the order affects the choice.
+Update it as priorities emerge. Propose changes to explicit owner
+priorities for discussion.
 
 ## In order
 

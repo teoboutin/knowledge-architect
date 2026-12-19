@@ -3,7 +3,7 @@
 ## Status and audience
 
 Phase 2 has an independent investigation path through `operation`
-and MCP. The original ground and review paths remain available.
+and MCP. Phase 6 retired the original ground and review paths.
 Controlled processes exercised runner and coordinator loss, concurrent
 recovery and checkout reuse. A generated maintenance binary dispatched
 a second worker after its executable path was replaced. Claude and Codex
@@ -19,9 +19,8 @@ path partitions a working tree register independently of the worker
 checkout revision. An optional worksheet trial detected an edit after
 a successful local check and repaired the preserved draft after the
 invoking tree changed. An explicit replacement creates a new native
-conversation when continuation is unavailable. Integration with the
-review and search methods still belongs to phase 6.
-The committed handbook and final transition off Work come later.
+conversation when continuation is unavailable. Search and review now use the same driver.
+Partitioning also works independently with all worker providers disabled.
 
 Phase 3 has typed native observations and `operation inspect`. A read
 of both saved continuation trials yielded messages and tool activity.
@@ -29,9 +28,8 @@ The next read returned no new events. The journal now records worker
 material, documentation queries and submissions. Reviewers can inspect
 a shared cutoff and ask for newer material. Selected observations and
 native messages can be exported as redacted Markdown. The historical
-quotation exemption covers current and range checks. The handbook
-and the actual review methods still need to point reviewers to this
-material as those methods replace the old Work commands.
+quotation exemption covers current and range checks. The review method points to these sources. The conversation view
+separates what participants saw from additional tool evidence.
 
 Phase 4 has the edition assembler, working and staged publication, historical
 reading, adoption preview and role selection from the assigned commit. A
@@ -39,8 +37,10 @@ controlled reviewer received two different committed editions on successive
 turns despite a third edition in the working tree. Standalone mutation and
 recovery work from a subdirectory without a project manifest. Phase 5 supplies the
 methods and roles. Initialization and this checkout both use the handbook.
-The old delivery commands remain during the transition.
-Remove static guidance commands when their callers move in phase 6.
+Phase 6 removed Work and static guidance commands. A staged check in
+a new project caught an obsolete citation in a maintained introduction
+and ignored its frozen counterpart under a walk exclusion. Text search
+still found both. Future real-task trials can test the methods in use.
 
 The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the

@@ -1,6 +1,6 @@
 # knowledge-architect
 
-The Rust workspace checks project records and delivers the workflow through the CLI and MCP.
+The Rust workspace checks project records and publishes the project handbook and provides tools through the CLI and MCP.
 The goals are the project's, stated in the root's goals home, `register@goal`: a Component states none.
 
 The repository is a virtual workspace with Components:
@@ -16,9 +16,11 @@ The repository is a virtual workspace with Components:
 | `query` | crates/query | package `knowledge-architect-query`: the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, behind a typed API |
 | `transcript` | crates/transcript | package `knowledge-architect-transcript`: the library that reads an agent harness's session transcripts, behind a typed API |
 | `worktree-pool` | crates/worktree-pool | package `knowledge-architect-worktree-pool`: the library that manages the clone's shared worktrees, with permanent detached slots leased to agents and feature worktrees for sessions |
-| `work` | crates/work | package `knowledge-architect-work` stores clone-local Work, obligations, evidence and pending operations |
+| `local-state` | crates/local-state | shared clone storage and immutable files |
+| `execution` | crates/execution | worker supervision and recovery |
+| `journal` | crates/journal | searchable observations from a session and its workers |
 | `agents` | crates/agents | package `knowledge-architect-agents` defines independent worker requests and outcomes |
-| `methodology` | crates/methodology | package `knowledge-architect-methodology` selects and delivers guidance |
+| `methodology` | crates/methodology | package `knowledge-architect-methodology` assembles the handbook |
 | `orchestration` | crates/orchestration | package `knowledge-architect-orchestration` coordinates project activities and evidence |
 | `harnesses` | crates/harnesses | shared decisions about adapting harnesses |
 | `claude` | crates/harnesses/claude | package `knowledge-architect-claude` runs local Claude Code workers |
@@ -66,7 +68,7 @@ Use these project homes alongside recording guidance.
 | what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose interface a consumer meets the change through, per `design@knowledge-architect@entry-owning-component`, for a change of the consumer interface that `design@knowledge-architect@this-repository-s-consumer-interface` lists: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them | a released section's content never changes; its structure may, and the `Next release` section may change at any time, per `design@knowledge-architect@changelog-section-fixed-at-release` |
 | a finding read outside this project, in another project's source or documentation or in a specification, that a decision here leans on; a figure measured in another project is not this row's | `docs/grounding/<subject>.md` in the Component the decision belongs to | the source is superseded, or a better one lands |
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool | the tool is retired |
-| the analysis of a workflow file or an audit file this repository receives, or of its own retrospective project file, the outcome of each finding, and the owner's ruling on each one the owner holds, including project retrospectives | one file per received file in `path@knowledge-architect@docs/retrospective-reports/`, per `design@knowledge-architect@committed-findings-analysis`, written using intake guidance and `path@agent-config@intake.md` | the commit that carries out its last outcome, or a later commit of the same branch, deletes it |
+| selected retrospective reports | `path@knowledge-architect@docs/retrospective-reports/`, following `path@agent-config@intake.md` | preserve as received |
 
 **Never record a number that will go stale, unless staleness is the point.** A figure carries the
 claim it supports, the command that re-takes it, and the direction that would reopen the argument.
@@ -85,7 +87,7 @@ quality of synthetic work.
 - Before diagnosing anything as a problem, run also:
 
 ```sh
-ls docs/retrospective-reports/    # the retrospective analyses whose outcomes are not all carried out
+ls docs/retrospective-reports/    # selected historical reports
 ls docs/audit-reports/            # the audit report files whose outcomes are not all carried out
 ```
 
@@ -260,7 +262,6 @@ plain `--continue` deletes every line of the message opening with `#`. The range
 - Obtain independent scrutiny of the branch before merging. Ask independent readers
   directly or use the managed review operation. Choose coverage according to the
   consequences. A single reader checking an issue against its source can be enough.
-  The managed operation has its own evidence requirements when selected.
 - Verify findings against their sources. Check repairs and any new risks they introduce.
   Use point 2 to append or fold repairs so each commit passes.
 - Once the branch is ready, proceed through point 5 without asking again. Wait if the
@@ -301,7 +302,9 @@ gh pr merge <branch> --rebase                    # no `--delete-branch`: the exi
                                                  # while the main checkout holds main is unmeasured
 ```
 
-Then follow the checkout exit in session guidance and delete the remote branch with
+After confirming the merge, check for uncommitted changes and local files worth keeping.
+Return to the principal checkout. Remove the finished feature worktree with
+`git worktree remove <path>` only when clean. Delete the merged remote branch with
 `git push origin --delete <branch>`.
 
 - The check `check` of the pull request's head is read, rather than `gh run list --commit`, which
