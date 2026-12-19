@@ -1,0 +1,21 @@
+version = 2
+
+[[addition]]
+id = "rust"
+target = "methods/implement"
+source = "additions/rust.md"
+
+[[addition]]
+id = "standards"
+target = "methods/review"
+source = "additions/standards.md"
+
+[[addition]]
+id = "checker-rules"
+target = "references/audit"
+source = "additions/checker-rules.md"
+
+[[addition]]
+id = "received-reports"
+target = "references/retrospective"
+source = "additions/received-reports.md"

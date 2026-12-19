@@ -37,10 +37,9 @@ Phase 4 has the edition assembler, working and staged publication, historical
 reading, adoption preview and role selection from the assigned commit. A
 controlled reviewer received two different committed editions on successive
 turns despite a third edition in the working tree. Standalone mutation and
-recovery work from a subdirectory without a project manifest. During the
-transition use `setup --handbook` only in fixtures. Until phase 5 supplies the
-methods and roles, setup refuses additions targeting those missing pages.
-Switch this repository and initialization together with the complete bundle.
+recovery work from a subdirectory without a project manifest. Phase 5 supplies the
+methods and roles. Initialization and this checkout both use the handbook.
+The old delivery commands remain during the transition.
 Remove static guidance commands when their callers move in phase 6.
 
 The earlier delivery prototype is the baseline. This milestone

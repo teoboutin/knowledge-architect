@@ -1,0 +1,122 @@
+# Design with the owner
+
+Help the owner shape the result and understand how it will work. Someone
+returning to the project should be able to explain why the design fits,
+where it could fail and how we expect to know. [Investigate](../methods/investigate.md)
+what the decision depends on. Keep exploring as new questions arise.
+
+## Decide what needs discussion
+
+| Situation | How to proceed |
+| --- | --- |
+| The choice belongs to the owner | Obtain a ruling or explicit delegation where appropriate. Preserve current commitments until the owner changes them. |
+| Participation could materially improve understanding or direction | Discuss while the alternatives are still open, even if you could make the choice yourself. |
+| You have discretion and the choice affects the owner's understanding | Decide, then explain the reasons and consequences to the owner. |
+| Routine implementation detail | Exercise judgement and proceed. |
+
+A large migration might follow an understood design. A tiny change in
+rounding can decide whether a scientific result is reliable. Ask what
+opportunity to influence the outcome would be lost by waiting. Check for
+lasting commitments, new representations, changes in responsibility and
+effects on correctness, performance or trust.
+
+Recover the purpose of an earlier choice, explicit reservations
+and commitments others now rely on.
+Prior approval alone gives an existing design no extra merit. Compare
+solutions for the same uses and conditions. Then assess transition risks,
+costs and timing. Extensive documentation work may call for staging the
+change. Keep a better direction visible even if it must wait.
+
+Use [project foundations](../references/foundations.md) for a new
+project or broad redirection. For a single disputed commitment use the
+same authority tests and ruling process within this discussion.
+
+## Develop the alternatives
+
+Walk through an ordinary use or failure. Who notices, what do they lose
+and what have they tried? Invite corrections. Separate the **intention**
+(what to accomplish), **preference** (what someone values independently)
+and **premise** (what they expect to be true). Ask what would still matter
+if the proposed solution were unnecessary. Check technical premises.
+
+When a word needs repeated qualifications, compare two cases where the
+same argument leads to different answers. Name the distinction and test
+whether it helps decide another case. For example, a **slot** is a reusable
+checkout. A **lease** gives a worker temporary use of it. Ending a lease
+can discard edits while retaining the slot's build cache. Give a concept
+a name when it improves reasoning. Use simple headings or question numbers
+when people just need to find their place in a discussion.
+
+Compare like things in a table. Explain how unlike things relate in
+prose or a diagram. When the choices seem artificially narrow, reverse
+an assumption, change the representation or reuse a capability. Avoid
+inventing competitors just to fill a list.
+
+Try moving a responsibility to a different participant or time, separating
+things that change independently, or removing a requirement to see what
+breaks. Generating guidance before consultation, for instance, lets a
+contributor read it while the build is broken. Explain what favours the
+strongest alternative and what would change your recommendation.
+
+Try the reason for a choice on another decision. Look for a case where
+it would mislead. If the reasoning transfers, propose a principle now,
+with a method for applying it and limits. [Preserve](../methods/record.md)
+a useful local reason with the decision it explains.
+
+## Design behaviour and implementation together
+
+Trace a request from its origin. At each step ask what is known, who
+decides, what happens outside the program and what the caller learns.
+Vary the example. If a coordinator stops after dispatch, how can its
+replacement avoid paying twice? Revisit the interface if the architecture
+suggests a better way to meet the need.
+
+Explain the main component responsibilities, interfaces between them,
+data representations and testing approach. For an important algorithm,
+walk through the steps or pseudocode, practical approximations and
+exceptional cases. Discuss how to tell whether the code implements it.
+
+| Perspective | Question |
+| --- | --- |
+| Model | What data do we operate on and what keeps it consistent? |
+| Input | What operation is requested, independently of how the request arrived? |
+| Logic | How can small pure operations compose to determine the outcome? |
+| Render | How will we communicate or materialize that outcome? |
+
+Try to exclude inconsistent states through types. Choose runtime checks
+where necessary and represent unknown outcomes explicitly. Ask what
+each component needs to know and what should change independently.
+
+These perspectives can coexist in one component. For effects, try
+representing state and requested actions as data. A backend performs an
+action and returns an event. Exercise the transition with constructed
+events, then test the real effect separately. See [architecture](../references/architecture.md)
+for worked cases and [test oracles](../references/oracles.md) for
+ways to distinguish a correct result from a plausible mistake.
+
+Trace a representative change through the existing code. Would unrelated
+concerns need to change together? Decide now whether to separate them.
+For example, isolate parsing before adding a second input format if that
+would let both formats exercise the same logic. Schedule useful preparation
+in the [plan](../methods/plan.md).
+
+## Keep the discussion coherent
+
+For substantial work update a shared working document along the way.
+Integrate corrections where readers will use them. Keep the current
+proposal, reasons, alternatives, dependencies and unresolved questions
+easy to find. Occasionally look at the whole. Which earlier choices
+have lost their purpose? Could two responsibilities now be one?
+
+When the stakes warrant it, imagine a faithful implementation that still
+disappoints. Test a doubtful premise, revisit a misunderstood need with the
+owner or identify an observation that would justify reconsideration.
+An outlying failure can call for clarifying the supported conditions.
+
+Imagine two competent implementers working independently. Where could
+their results differ in ways that matter? Settle those choices before
+delegation. Leave ordinary implementation freedom elsewhere.
+Stop when the next undertaking can proceed responsibly and
+its dependencies are clear. A discussion can also end in a correction,
+a deferred idea or a decision to leave things alone. If a premise changes,
+revisit affected choices and keep independent work moving.
