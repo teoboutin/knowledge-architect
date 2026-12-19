@@ -350,6 +350,7 @@ dependencies = [
  "knowledge-architect-execution",
  "knowledge-architect-git",
  "knowledge-architect-history",
+ "knowledge-architect-journal",
  "knowledge-architect-local-state",
  "knowledge-architect-methodology",
  "knowledge-architect-model",
@@ -471,6 +472,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "knowledge-architect-journal"
+version = "0.12.0"
+dependencies = [
+ "knowledge-architect-local-state",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "knowledge-architect-local-state"
 version = "0.12.0"
 dependencies = [
@@ -550,6 +562,7 @@ dependencies = [
  "knowledge-architect",
  "knowledge-architect-check",
  "knowledge-architect-gates",
+ "knowledge-architect-journal",
  "knowledge-architect-model",
  "serde_json",
  "tempfile",

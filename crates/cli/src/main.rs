@@ -132,6 +132,13 @@ fn main() -> ExitCode {
         ),
         (
             library(
+                knowledge_architect_journal::CRATE_DIR,
+                knowledge_architect_journal::PACKAGE,
+            ),
+            knowledge_architect_journal::component_dir(),
+        ),
+        (
+            library(
                 knowledge_architect_local_state::CRATE_DIR,
                 knowledge_architect_local_state::PACKAGE,
             ),

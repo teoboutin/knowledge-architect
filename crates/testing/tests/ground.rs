@@ -872,6 +872,11 @@ fn supervised_followup_survives_the_starting_cli() {
     let preview = run(&args);
     assert!(preview.contains("inspect changes"));
     assert!(!bin.join("launches").exists());
+    // Keep the journal unavailable for both turns. A lost offer must never
+    // prevent the worker returning or cause the operation to run again.
+    let operations = repo.path(".knowledge-architect/state/operations");
+    let unavailable = operations.join("journal.sqlite");
+    fs::create_dir_all(&unavailable).unwrap();
     let started = run(&[&args[..], &["--launch"]].concat());
     let id = started.split_whitespace().nth(1).unwrap();
     let first = run(&["wait", id, "--seconds", "10"]);
@@ -896,6 +901,12 @@ fn supervised_followup_survives_the_starting_cli() {
     let second = run(&["wait", id, "--seconds", "10"]);
     assert_eq!(second.matches(REPORT).count(), 2, "{second}");
     assert_eq!(run(&["show", id]), second);
+    fs::remove_dir(&unavailable).unwrap();
+    // Two catch-up reads of both replies are still two observations.
+    for _ in 0..2 {
+        assert_eq!(run(&["show", id]), second);
+    }
+    check_independent_reports(&repo.dir, &operations);
     let launches = fs::read_to_string(bin.join("launches")).unwrap();
     assert_eq!(launches.lines().count(), 2);
     assert!(launches.lines().nth(1).unwrap().contains("resume local"));
@@ -1179,4 +1190,29 @@ esac"#;
             .count(),
         2
     );
+}
+
+#[cfg(target_os = "linux")]
+fn check_independent_reports(project: &Path, operations: &Path) {
+    use knowledge_architect_journal::{Event, Journal, WorkerEvent};
+    let journal = Journal::existing(project).unwrap().unwrap();
+    let reports = (1..=journal.position().unwrap())
+        .filter_map(|id| match journal.get(id).unwrap()?.event {
+            Event::Worker {
+                observation: WorkerEvent::Report { file },
+                ..
+            } => Some(file),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(reports.len(), 2);
+    assert_eq!(reports[0], reports[1]);
+    // The test project has no native transcript. Set the execution
+    // database aside as well and retrieve the original through the journal.
+    fs::rename(
+        operations.join("execution.sqlite"),
+        operations.join("held.sqlite"),
+    )
+    .unwrap();
+    assert_eq!(journal.read(&reports[0]).unwrap(), REPORT.as_bytes());
 }
