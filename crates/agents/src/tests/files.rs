@@ -90,8 +90,13 @@ fn prepare_copies_template_or_draft_without_overwriting() {
     let s = dir.path();
     let templated = output("out/a.md", Some(b"template"));
     templated.prepare(s, None).unwrap();
-    assert!(fails(templated.prepare(s, Some(b"draft")), "out/a.md"));
-    assert_eq!(fs::read(s.join("out/a.md")).unwrap(), b"template");
+    let destination = s.join("out").join("a.md");
+    let error = templated.prepare(s, Some(b"draft")).unwrap_err();
+    assert!(
+        error.contains(&destination.display().to_string()),
+        "{error}"
+    );
+    assert_eq!(fs::read(destination).unwrap(), b"template");
     let reused = output("b.md", Some(b"template"));
     reused.prepare(s, Some(b"draft")).unwrap();
     assert_eq!(fs::read(s.join("b.md")).unwrap(), b"draft");
