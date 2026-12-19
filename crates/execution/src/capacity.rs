@@ -139,3 +139,19 @@ impl Store {
         Ok(Claim::Acquired)
     }
 }
+
+impl Store {
+    /// Estimate how many runners to start. Every runner still claims atomically.
+    ///
+    /// # Errors
+    /// The operation or its current capacity cannot be read.
+    pub fn available(&self, operation: &OperationId) -> Result<u32, String> {
+        self.db.query_row(
+            "SELECT CASE WHEN o.cancelled THEN 0 ELSE max(0,min(
+                capacity.workers - (SELECT count(*) FROM occupied_workers),
+                coalesce(o.workers,capacity.workers) - (SELECT count(*) FROM occupied_workers WHERE operation=o.id)
+            )) END FROM operations o CROSS JOIN capacity WHERE o.project=? AND o.id=?",
+            params![self.project,operation.0],|row|row.get(0)
+        ).map_err(message)
+    }
+}

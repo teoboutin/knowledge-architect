@@ -29,4 +29,5 @@ pub use worker::{
 mod inspect;
 pub use inspect::{candidates, inspect};
 
+pub mod investigations;
 pub mod review;

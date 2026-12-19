@@ -150,7 +150,7 @@ impl Runner {
             if old.binding.confirmed.is_none() {
                 run.save(db, "requested", Fact::Requested(expected.clone()))?;
             } else if old.binding.confirmed.as_ref() != Some(expected) {
-                return Err("wrong continuation".into());
+                return Runner(run).refuse(db, "wrong continuation".into());
             }
         }
         let mut stream = capture::Stream::default();
@@ -260,4 +260,83 @@ pub fn reconcile(
         }
     }
     run.collect(db, capture::Stream::default(), decoder, &receipt)
+}
+
+/// Holds the single coordinator position for an operation. Rust opens the
+/// file close-on-exec, so independent runner processes cannot keep it alive.
+#[must_use]
+pub struct Coordinator(fs::File);
+
+impl Store {
+    /// Elect a coordinator before starting any children. Inspecting its
+    /// checkpoint first ensures compatibility and project ownership.
+    ///
+    /// # Errors
+    /// Unknown operation, incompatible checkpoint or unavailable local lock.
+    pub fn coordinate<D: Driver>(&self, op: &OperationId) -> Result<Option<Coordinator>, String> {
+        self.checkpoint::<D>(op)?;
+        if op.0.len() != 32 || !op.0.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err("invalid operation id".into());
+        }
+        let path = self
+            .location
+            .directory()
+            .join(format!("coordinator-{}.lock", op.0));
+        let file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path)
+            .map_err(message)?;
+        match file.try_lock() {
+            Ok(()) => Ok(Some(Coordinator(file))),
+            Err(fs::TryLockError::WouldBlock) => Ok(None),
+            Err(error) => Err(message(error)),
+        }
+    }
+}
+
+impl Coordinator {
+    /// Surrender ownership before checking once more for concurrent input.
+    ///
+    /// # Errors
+    /// The operating system could not unlock the operation.
+    pub fn release(self) -> Result<(), String> {
+        self.0.unlock().map_err(message)
+    }
+}
+
+impl Runner {
+    /// Report a failure preparing an unlaunched attempt.
+    ///
+    /// # Errors
+    /// The pool still needs reconciliation or storage failed.
+    pub fn refuse(self, db: &mut Store, reason: String) -> Result<(), String> {
+        let run = self.0;
+        run.recover_take(db)?;
+        run.save(
+            db,
+            "stopped",
+            Fact::Stopped("runner refused before starting a worker".into()),
+        )?;
+        db.finish(
+            &run.id,
+            &run.unit,
+            &Receipt {
+                code: None,
+                detail: Some(reason),
+            },
+        )?;
+        run.release(db)
+    }
+}
+
+/// Check whether an interrupted coordinator's runner could still launch.
+///
+/// # Errors
+/// Invalid or unreadable local process identity.
+pub fn runner_gone(attempt: &Attempt) -> Result<bool, String> {
+    let (runner, _) = attempt.claim.as_ref().ok_or("attempt is still queued")?;
+    let owner: scope::Identity = serde_json::from_str(runner).map_err(message)?;
+    owner.runner_gone()
 }

@@ -517,7 +517,9 @@ name = "knowledge-architect-orchestration"
 version = "0.12.0"
 dependencies = [
  "knowledge-architect-agents",
+ "knowledge-architect-execution",
  "knowledge-architect-git",
+ "knowledge-architect-local-state",
  "knowledge-architect-methodology",
  "knowledge-architect-query",
  "knowledge-architect-work",
