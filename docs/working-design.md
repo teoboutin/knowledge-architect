@@ -3028,7 +3028,7 @@ both source locations and one graph edge. Keep the existing checks on
 the list's form and targets. Revisit guidance, diagnostics and the query
 assumption that every declared premise already appears in the prose.
 
-#### Rejected alternatives (investigation before deciding placement)
+#### Rejected alternatives (investigation and Q500–504)
 
 Revisit `issue@knowledge-architect@a-rejected-entry-could-sit-under-the-head-it-lost-to`.
 It proposed moving alternatives under the corresponding design entry
@@ -3062,6 +3062,47 @@ reports 3 action verdicts among 985 neighbouring alternatives in design
 searches and 4 among 525 in audits, at about 5% of the words graded in
 each setting. This measures the old search's separate grading. It cannot
 tell us how often reading an argument prevented a mistaken proposal.
+
+Retire the separate rejected register in this undertaking. This reopens
+the earlier foundations plan's deferral of that work. Preserve what
+examining an alternative established. The fact that it lost a discussion
+rarely tells us where that knowledge belongs. Give particular attention
+to attractive alternatives that another contributor is likely to propose
+and whose drawbacks would be difficult to rediscover.
+
+| What remains useful? | Where might a reader need it? |
+| --- | --- |
+| A trade-off explaining the current choice | Alongside the choice and its reasons |
+| A surprising constraint | Where the constraint is established, with its local consequences in the design |
+| An investigation with independent value or an explanation of a deliberate absence | An ordinary design entry answering that question |
+| A lesson guiding future choices across subjects | A principle, if it meets the usual criteria |
+| An opportunity worth pursuing under changed conditions | An issue or the conditions for reconsidering the current choice |
+| How participants arrived at the decision | Deliberation and history |
+
+Use headings and prose that make the alternative's status clear even
+when a reader arrives through search. Preserve qualifications, including
+where an alternative would work better. For instance, explain the cost
+of recreating worktrees with the reasons for slot persistence. Other
+subjects can point there. A shared alternative needs a discoverable home
+for its reasoning, which the same placement method can provide.
+Defer new mechanical relationships to the semantic relations work.
+
+During migration, inventory existing entries and callers before removing
+support for the old kind. Work by subject, checking shared arguments
+and references from principles, issues, code, plans and tripwires too.
+Redirect each useful reference by its purpose. A past rejection may now
+be the adopted choice. Reassess the grounds before carrying them forward.
+Keep historical evidence intelligible without treating it as current advice.
+
+Coordinate the final removal with the model's built-in register set,
+scaffolding, reference checks including orphan detection, search grouping
+and grading, audit selection, fixtures, instructions and project homes.
+Check that a new project needs no rejected home and that an old citation
+left behind during migration is discoverable. Verify a shared alternative,
+one previously cited only by a principle and an explanation of a deliberate
+absence. Replace the old search's automatic attachment and separate grading
+with ordinary discovery of the relevant subjects. Reconcile both open
+issues above and their closure criteria with the new design.
 
 ## Remaining design work
 
