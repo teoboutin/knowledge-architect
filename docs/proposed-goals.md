@@ -1,0 +1,218 @@
+# What knowledge-architect is for
+
+We help people develop and maintain substantial software projects with AI
+agents over many years. A single owner or a small team should be able to
+direct the work, understand the software and keep changing it with confidence.
+
+A new agent may know nothing of yesterday's discussion. Even the person who
+explained an important constraint may forget it between visits to a project.
+As the software grows, a change in one component can break a promise made
+elsewhere that nobody involved in the change remembers.
+
+We bring two kinds of knowledge together to address this problem.
+
+| | Methodological knowledge | Project knowledge |
+| --- | --- | --- |
+| What does it explain? | How to investigate, design, implement, verify and review software. | What this project is for, how it works, and why particular choices matter. |
+| Who supplies it? | We share methods across projects. Each project can adapt them. | The project's owners, contributors and agents establish it through their work. |
+| What do we provide? | Guidance and tools for doing the work and learning from experience. | A documentation model and tools for recording, checking and exploring that knowledge. |
+
+The methods help contributors recognize what future work will need. The
+knowledge they preserve gives the next contributor better grounds for deciding
+what to change, what to keep and what to question.
+
+These goals state what we want to achieve. Some capabilities are still to be built.
+An owner is the person or group responsible for a project's direction.
+
+When purposes compete, preserve the owner's authority. Protect the quality
+and continuity of development when pursuing efficiency. Where the needs of
+substantial, long-lived projects conflict with convenience for smaller or
+shorter-lived work, give the former priority. Weigh other trade-offs in the
+design at hand.
+
+## A. Sustained development
+
+### A1. Keep a project coherent across successive contributions
+
+Help each contributor understand how a proposed change affects the rest of the
+project, preserve the commitments that still matter and deliberately revise
+those that no longer serve its purposes. This must remain possible when the
+project is too large for any one contributor to understand in full.
+
+### A2. Enable extensive agent assistance with limited supervision
+
+Let individuals and small teams entrust substantial engineering work to agents.
+Owners should be able to concentrate their attention on domain questions,
+direction and consequential choices without having to supervise routine work.
+
+### A3. Make development economical over the project's lifetime
+
+Reduce the human effort, inference costs, repeated investigation and maintenance
+burden of sustained development. A saving today must leave contributors able to
+understand, investigate and verify their work well enough to keep the project sound.
+
+## B. Owners and agents working together
+
+### B1. Preserve the owner's direction and authority
+
+Keep owners in control of their project's purposes and irreversible
+commitments. Enable them to set and revise goals, reserve choices and
+deliberately delegate decisions. Owners must be able to reconsider a goal
+when its consequences become apparent.
+
+### B2. Give owners visibility into decisions agents make
+
+Help owners understand the decisions agents make on their behalf that affect
+the project's direction, design or use. Make the reasons and consequences
+clear enough for owners to recognize a departure from their understanding,
+challenge the reasoning and redirect the work.
+
+### B3. Make agents effective design counterparts
+
+Agents should bring knowledge the owner may lack, investigate alternatives,
+challenge premises and explain the consequences of proposals from either side.
+Help both participants discover better solutions through the exchange.
+
+### B4. Involve owners in consequential design
+
+Bring owners into the discussion of intended behaviour and implementation
+architecture while they can still shape both. Participation
+helps owners understand what they are building and discover whether their goals
+are leading in the right direction.
+
+The understanding they need depends on the application. It can include how
+responsibilities are divided, what interfaces components expose, how they
+represent data, where knowledge lives and why the tests warrant confidence. In scientific software it can also include the
+algorithms, practical departures from theory and evidence of what the code
+actually computes.
+
+## C. Knowledge of the project
+
+### C1. Preserve the knowledge future contributors will need
+
+Help projects retain knowledge that general expertise or inspection of the
+current implementation alone cannot reliably or economically recover. This includes:
+
+- who uses the software, for what purposes and under what conditions
+- domain knowledge and constraints, including facts supplied by owners
+- what investigations established, where the information came from and what
+  remains uncertain
+- what was decided, the reasons for it and what might warrant reconsideration
+- unresolved problems and promising ideas for future work.
+
+### C2. Maintain the integrity of project knowledge
+
+Help contributors detect and resolve obsolete, unsupported or contradictory
+claims. When the record and implementation disagree, help them establish
+which needs to change and what else depends on the disputed claim.
+
+### C3. Make relevant knowledge discoverable and usable by agents and tools
+
+Enable agents to find the knowledge that matters to a question, including
+connections across components. Represent project knowledge in a form
+that tools can examine, select and combine for the work at hand, including
+knowledge specific to one project.
+
+### C4. Help people explore and understand a project
+
+Let readers navigate its documentation, trace the reasoning behind decisions,
+follow relationships and reach the relevant implementation. A reader should
+be able to start with a question without already knowing where the answer lives.
+
+### C5. Help projects publish documentation for independent readers
+
+Enable projects to reach people outside their development environment.
+Include documentation written for users, who may need to understand what
+the software does and how to interpret its results without learning how the
+project is developed.
+
+## D. Methods and tools for developing software
+
+### D1. Provide usable methods for the activities we support
+
+Give agents enough guidance to undertake each activity without requiring
+every adopting project to invent the method for itself. Owners should be
+able to discover and understand the methods, examine the instructions that
+apply to a particular activity or assignment and adapt them to their project.
+
+### D2. Help projects develop good software
+
+Share engineering knowledge and examples that contributors can use across
+projects to design software they can maintain and evolve. Help them
+choose an architecture, establish how to test it and check that the resulting
+implementation behaves as intended. Apply the same care to tests and tools
+that the project itself relies on.
+
+### D3. Make agent contributions understandable and reviewable by people
+
+Help contributors organize changes and their history so that a person can
+follow what changed, examine the reasoning and assess the consequences,
+even when agents produce changes faster than that person can read them.
+
+### D4. Learn from development experience across projects
+
+Use experience from real projects to improve the methods and tools we share.
+Make it easy for adopters to contribute observations voluntarily, including
+failures, unnecessary work and techniques that proved useful.
+
+### D5. Preserve the practical benefits of native agent delegation
+
+Let a main agent undertake substantial work with independent agents while
+remaining available to the owner and free to pursue other work. Aim for
+operational quality comparable to delegation within the supported harnesses.
+This includes the ability to investigate independently, work concurrently
+and continue an exchange without needlessly repeating the investigation.
+
+### D6. Let knowledge-architect developers compose operations programmatically
+
+Enable our developers to combine agent judgement with mechanical operations
+in the same activity. For example, a tool could collect independent findings,
+resolve references against the project record and send the resulting questions
+back to the investigators. Developers should be able to reuse these capabilities
+across methods and supported harnesses.
+
+## E. Intended projects and adoption
+
+### E1. Serve primarily Rust projects developed with substantial agent assistance
+
+Focus on projects built with Rust and Cargo, including projects with parts
+in other languages. Give particular attention to the needs of individuals
+and small teams developing large projects.
+
+### E2. Support multiple agent harnesses
+
+Allow a project to use any supported harness on its own or several in
+combination. Preserve the essential capabilities of the methodology across
+these choices while allowing each harness to use its particular strengths.
+
+### E3. Make adoption accessible to new and existing projects
+
+Give owners and agents a clear way to start using the methods and tools,
+including when much of an existing project's knowledge remains undocumented.
+A team can begin applying the methods while it recovers that knowledge.
+
+### E4. Accommodate needs specific to an individual project
+
+Let projects represent their domain knowledge, introduce checks of their own
+and adapt the shared methods to their circumstances. Keep what can be learned
+and reused across projects accessible to the next adopter.
+
+## F. Independently useful engineering tools
+
+Projects should be able to use each of these tools without adopting our
+documentation model or development methodology.
+
+### F1. Give a Rust project a common way to run its verification gates
+
+Let the project bring its verification procedures together so that people
+and agents can discover how to run them and understand the results.
+
+### F2. Support targeted mutation testing
+
+Let developers and agents choose particular changes to introduce and
+establish whether the project's tests detect them.
+
+### F3. Help people and agents examine and reshape Git history
+
+Make it practical to investigate how a branch evolved and reorganize its
+changes into a history that readers can follow and review.
