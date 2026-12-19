@@ -1791,27 +1791,42 @@ itself is unreadable, distinguish a shared-only view from project guidance.
 A failure to assemble a new introduction should leave the existing file
 intact.
 
-#### Generating the root introduction (Q356 proposal)
+#### Generating the root introduction (Q356, Q359–362)
 
-Reconsider editing project prose in the root file directly. The owner
-proposes composing a tracked root AGENTS.md from a shared introduction,
-a project-authored Markdown source under the agent configuration directory
-and the current catalog. This would make new capabilities visible at
-session start even when the reader never requests a listing. Keep the
-two introductions separately authored as agreed in Q340.
+Generate and track the entire root AGENTS.md. This revises the earlier
+idea of editing project prose directly after a managed prefix. Keep the
+two introductions separately authored. Show where to edit the sources
+in a generated-file notice. Assemble in this order.
 
-Use the same catalog data for listings and the generated document. Give
-methods and references short descriptions that help readers recognize
-a use case. Keep project context ahead of the lists and retain more
-specific leads inside relevant methods. Generating the file establishes
-what the project offers a harness. Setup still needs to check what the
-harness actually loads.
+1. Shared rationale and responsibilities.
+2. Project introduction from introduction.md in the agent configuration
+   directory. Use the same Markdown assembly, including fragments and
+   source-only `%%` comments, as for the shared methodology.
+3. All shared and project methods and references with short descriptions
+   from the same catalog used for runtime listings.
+4. Practical tool discovery and local configuration.
 
-Decide how setup transfers existing project prose before regenerating.
-Check that a staged catalog change uses staged sources alone. The history
-reader currently recognizes the shared layout by the first line of the
-root file. Preserve recognition of past layouts and avoid rewriting an
-old introduction using a later binary's catalog.
+A new capability should be visible even when the reader never requests a
+listing. Retain more specific leads inside relevant methods. The owner
+expects little growth in methods. If references eventually dominate the
+introduction, consider advertising broad reference categories there and
+keeping the complete list available on demand. Check separately what
+the harness actually loads.
+
+Project prose is optional. Give adopters an obvious place to write it.
+Propose creating the source during setup with a short authoring comment
+and requiring its presence thereafter so accidental deletion is visible.
+Allow empty and comment-only introductions. The current Markdown expansion
+rejects empty results. Keep that diagnostic for methods and references.
+
+Use ordinary index generation and check, including staged versions.
+Preview setup's transfer of existing project prose before regenerating.
+Exercise adding a project method only in the index while the working
+tree has different content. A source comment alone should leave the
+generated document unchanged. The history reader currently recognizes
+the shared layout by the first line of the root file. Preserve recognition
+of past layouts and avoid rewriting an old introduction using a later
+binary's catalog.
 
 ## Remaining design work
 
