@@ -226,12 +226,11 @@ test architecture earns confidence. In scientific work also explain algorithms,
 practical departures from theory and how to establish that the code implements
 the intended algorithm. These examples calibrate depth for different applications.
 
-### Operating assumptions and their boundaries (Q236–242)
+### Operating assumptions and their boundaries (Q236–245)
 
-The owner accepted the substance of S1–S6 in
-`path@knowledge-architect@docs/proposed-assumptions.md`. The proposed split
-of S4 separates availability of authority from cooperation. Examine the
-revised wording before migration. The labels are for discussion. Map actual
+The owner accepted the substance of S1–S7 in
+`path@knowledge-architect@docs/proposed-assumptions.md`. S4a and S4b separate
+availability of authority from cooperation. The labels are for discussion. Map actual
 component applicability and durable identities before installation.
 
 - Describe how to recognize the main agent's capabilities. Model names
@@ -284,7 +283,7 @@ Preserve the reasons at the point where they affect the new design.
 | The owner reads summary tables, corrects misreadings and ends discussions explicitly | Preserve the risks in attribution and recording guidance. Check what an answer actually covers. No promise of perfect owner attention or explicit closure. |
 | The owner may reopen a thread and changes decisions through reasons | Preserve reconsideration in design guidance. Distinguish changed preferences from claims about the world. The owner need not prove a preference. |
 | The owner states goals early and existing intent is discoverable | Preserve uncertainty in design and adoption. An incomplete record can be the starting point. |
-| Sessions end between tasks, discussions fit one session and branches span few sessions | Keep risks to continuity and transcript coverage in planning, review and journal design. S2 precludes depending on memory or guaranteed owner recovery. |
+| Sessions end between tasks, discussions fit one session and branches span few sessions | S7 keeps the ordinary coordination pattern. Check actual continuity and transcript coverage in planning, review and journal design. S2 precludes depending on memory or guaranteed owner recovery. |
 
 For a proposed safeguard, identify the actual loss and ask whether it can
 also occur with willing participants. For instance, an unanswered question
@@ -294,6 +293,54 @@ without protecting anything further. Apply the same reasoning to reviewer
 findings. State any narrower technical operating conditions where the
 affected component relies on them. Good faith in discussion supplies no
 evidence that a file, command or input is safe.
+
+S7 simplifies coordination within an activity. S2 explains why the results
+still need to be intelligible to a fresh reader. A shared record of every
+session's progress would impose reconciliation work even on unrelated
+activities and could carry stale conclusions into another change. Start
+with the main conversation and its workers. Follow the actual scope of the
+work when it crosses that boundary.
+
+### Proposed principles and the earlier rules
+
+The discussion draft in `path@knowledge-architect@docs/proposed-principles.md`
+groups recurring choices by the kind of judgement involved. These guide
+our own design. Decide separately which methods to teach adopters. For
+example, a reviewer of our methodology can apply P9 to a new requirement.
+An adopter using that method need only understand what matters and why.
+
+The sixteen expectations above and the following twenty-four rules cover
+the earlier register. Use the prior principles table in the foundations
+milestone to locate the individual identities. These destinations are
+provisional until we examine the uses. Moving an exact guarantee into a
+component's design leaves the guarantee in force.
+
+| Earlier rules | Where to carry the reasoning |
+| --- | --- |
+| Compiled-in project facts and pure generated files | P19. Keep exact input sets and regeneration contracts with the model and generators. |
+| History bounded by the branch | P11 and P15. Specify actual coverage in checker and gate design. Allow deliberate historical investigation. |
+| A finding identifies the repair | P10 and P15. Distinguish causes when the remedy differs. |
+| Safe automatic fixes | P17. Keep the byte comparison and eligibility rules with the checker. |
+| Repository storage | P4. Preserve the choice and its trade-offs in storage design. |
+| Plain text as a citation repair | P6. Preserve useful relationships. Specify their spelling with citation design. |
+| Installed instructions work for adopters | P10. Try the instructions with only the information the adopter has. |
+| Review by the writer's criteria | P16. Separate a challenge to a criterion from a violation. |
+| Ask by reliance and check where cheaper | P2, P8, P10 and P11. Explain the dependency and choose when to check it in the relying tool. |
+| Platform coverage and future breaking changes | P2 and P1 respectively. Keep the support matrix, merge and release requirements and present 0.x migration policy in design. |
+| Workflow within expectations | P2 and the operating assumptions. Examine the loss a safeguard would prevent. |
+| Exit codes and failed Git or Cargo calls | P15. Preserve command contracts and specific error propagation. |
+| Argument refusal before writes | P17. Keep exact refusal guarantees with the CLI. |
+| One command per question | P19. CLI and MCP can expose the same computation. |
+| Judgement under uncertainty and protection of project writes | P8 and P17. Specify ownership tests at the operation. |
+| Printed path separators and the Git library boundary | Keep the interface convention and architecture decision in their respective designs. |
+| Integration tests through public interfaces | P20. Exercise the consumer's actual use. |
+| Code within component operating conditions | P2 and P17. Keep narrower premises where relied upon. Examine the actual protection a guard provides and its cost. |
+
+Repository storage lets a contributor search and check the record beside
+the matching code, take both to another host and work without network
+access. It avoids managing another service. The owner accepts the extra
+cost of a branch to file an issue. Revisit the trade-off if the material
+becomes too large to carry with a checkout.
 
 ### How to treat the current citations
 
