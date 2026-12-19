@@ -696,7 +696,7 @@ generalizing. Preserve these capabilities in the detailed plan.
   main agent. Cancelling a wait leaves execution alone. Defer richer native
   notifications and optimization of shared caching across independent workers.
 
-### Proposed component boundaries for agent operations
+### Component boundaries for agent operations (Q273–276)
 
 A reviewer asks for clarification while a second reviewer finishes. The
 first question leaves part of the review open. The second report remains
@@ -712,9 +712,12 @@ alongside unrelated obligations. Removing obligations still leaves the need
 to know whether a paid attempt started, what it returned and when its
 checkout can be reused.
 
-Group decisions by what a maintainer needs to understand together. The
-following boundaries propose ownership of those decisions. Crate names
-and the precise Rust interfaces remain open.
+Separate orchestration and execution into crates. Give methodology the
+reasoning and recommendations for selecting investigations. Orchestration
+conducts the selected investigations. Design around concurrent review and
+multi-step investigations before extracting shared abstractions. Keep
+execution and journal persistence logically independent even if they share
+storage infrastructure. Crate names and precise interfaces remain open.
 
 | Component | Question it answers | In the example |
 | --- | --- | --- |
@@ -742,6 +745,55 @@ examine the requested continuation without running it. Separately exercise
 the executor with a controlled process and a real checkout, including loss
 of the coordinator after launch. This tests different failure modes from
 an ordinary successful exchange with a harness.
+
+#### Proposal for a reviewer follow-up
+
+The existing WorkerSession collects events for one attempt. A Claude
+launch allocates a new UUID. The Codex decoder learns a thread identifier
+from the stream. Both adapters parse the worker's text into WorkerResponse
+inside provider decoding. A reply that fails this second parse can disappear
+from the returned events even when the provider delivered useful text.
+The shared process driver currently decodes captured output after exit.
+
+Use a concrete follow-up to test the replacement. A reviewer reports a
+defect in A. The main agent asks whether B fixes it. The launch fails
+before a process starts, then a later attempt succeeds. The caller loses
+the response and requests the result again.
+
+| Identity | What it distinguishes | In this example |
+| --- | --- | --- |
+| Operation | The coordinated review | One review may involve several reviewers. |
+| Conversation | One worker's continuing context | The same reviewer can recall its reasoning about A. |
+| Exchange | A particular request and the observations answering it | The review of A and the comparison with B are distinct requests. |
+| Attempt | One effort to execute that request | Both attempts to ask about B belong to the same exchange. |
+
+An exchange can be identified by its position within a conversation.
+It need not become another object a caller must manage. Preserve the
+subject revision, comparison base when relevant, request and evidence
+references. Reassign temporary resources per attempt. Keep the provider's
+continuation handle separate from our identity and distinguish a requested
+handle from one the harness has confirmed.
+
+Reading the report after a lost response should perform no launch.
+If a request may already have reached the provider, reconcile what is
+known before considering another paid attempt. Sending a clarification
+after a malformed reply is a new exchange. A missing native conversation
+may justify a replacement with selected material and explicit provenance.
+Do not silently substitute one for the other.
+
+Separate what the harness reported from what the operation can conclude.
+
+| Question | Responsibility |
+| --- | --- |
+| Which conversation responded and what text arrived? | The adapter decodes provider events, preserving observations even if a later event contradicts successful delivery. |
+| Did the process exit and can its resources be released? | Execution checks process supervision and what may still be running. |
+| Is the text a question, report or other usable response? | A shared interpreter checks the requested response format while preserving the original text. |
+| Does it address the assigned question about B? | The operation applies its own checks and leaves substantive judgement to the receiving agent. |
+
+Exercise the separation with a correctly delivered response in the wrong
+format, a valid response followed by an execution error and a successful
+follow-up in a different slot. In each case inspect what can be recovered,
+which conclusions remain justified and whether another launch is requested.
 
 ### Evidence to preserve during planning
 
