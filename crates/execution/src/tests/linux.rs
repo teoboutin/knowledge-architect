@@ -122,11 +122,16 @@ fn runner_loss_does_not_lose_the_live_session_or_launch_again() {
     runner.kill().unwrap();
     runner.wait().unwrap();
     assert!(reconcile(&mut db, op, &id, &mut Lines)
-        .unwrap_err()
-        .contains("still active"));
+        .unwrap()
+        .is_pending());
     assert_eq!(held().len(), 1);
     fs::write(dir.path().join("finish"), "").unwrap();
-    until(|| reconcile(&mut db, op, &id, &mut Lines).is_ok());
+    until(|| {
+        matches!(
+            reconcile(&mut db, op, &id, &mut Lines),
+            Ok(std::task::Poll::Ready(()))
+        )
+    });
     assert!(held().is_empty());
     let saved = db.attempts(op).unwrap().remove(0);
     assert_eq!(saved.receipt.unwrap().code, None);

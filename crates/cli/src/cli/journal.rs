@@ -160,7 +160,11 @@ fn summary(journal: &Journal, record: &Record) -> String {
             format!("{conversation} exchange {exchange} attempt {attempt} {label}")
         }
     };
-    let excerpt: String = detail.chars().take(144).collect();
+    let mut chars = detail.chars();
+    let mut excerpt: String = chars.by_ref().take(144).collect();
+    if chars.next().is_some() {
+        excerpt.push('…');
+    }
     format!(
         "{}  {}  {}{}\n",
         record.id,

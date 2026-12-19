@@ -292,6 +292,7 @@ fn operation_material_carries_one_selected_supplement() {
     fs::write(bin.join("original"), original).unwrap();
     // PATH holds only the fixture's clients, so use absolute tool paths.
     let checks = r#"fail() { printf '%s\n' "$1" >>"$bin/failed"; exit 1; }
+./journal list --kind worker --latest --operation "$KLARCH_OPERATION" > /dev/null || fail "journal helper"
 case "$*" in
     *"resume "*)
         /usr/bin/cmp -s inputs/case/repro "$bin/original" || fail "carried bytes differ"
@@ -784,6 +785,7 @@ fn journal_mcp_rejects_malformed_arguments_and_pages() {
     assert!(read.contains("END-MARK") && read.contains("chat"));
     let manual = journal(&repo.dir, &bin, &[], &["list", "--manual"]).unwrap();
     assert_eq!(listed(&manual), 1, "{manual}");
+    assert!(manual.contains('…'), "{manual}");
     assert!(!bin.join("launches").exists());
 }
 

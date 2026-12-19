@@ -12,6 +12,42 @@ struct Invocation {
     preparation: Option<String>,
 }
 
+// Invoke the supervising binary even when the checkout has no build or
+// the installed klarch predates the journal. Keep the helper local to this
+// attempt and preserve the embedding's argument boundaries.
+fn journal_helper(
+    env: &knowledge_architect_agents::WorkerEnvironment,
+    prefix: &[&str],
+) -> Result<(), String> {
+    use std::fs;
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    fn quote(s: &str) -> String {
+        format!("'{}'", s.replace('\'', "'\"'\"'"))
+    }
+    let exe = fs::metadata("/proc/self/exe").map_err(|e| e.to_string())?;
+    let command = format!(
+        r#"#!/bin/sh
+set -eu
+cd {}
+exec 3</proc/{}/exe
+test "$(/usr/bin/stat -Lc '%d:%i' /proc/self/fd/3)" = '{}:{}'
+exec /proc/self/fd/3 {} journal "$@"
+"#,
+        quote(env.checkout.to_str().ok_or("non-UTF8 checkout")?),
+        std::process::id(),
+        exe.dev(),
+        exe.ino(),
+        prefix
+            .iter()
+            .map(|arg| quote(arg))
+            .collect::<Vec<_>>()
+            .join(" ")
+    );
+    let path = env.scratch.join("journal");
+    fs::write(&path, command).map_err(|e| e.to_string())?;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).map_err(|e| e.to_string())
+}
+
 fn prepare(
     db: &mut Store,
     runner: &mut Runner,
@@ -47,13 +83,12 @@ fn prepare(
     }
     let mut scope = brief.scope;
     if let Some(at) = brief.journal_through {
-        scope.push_str(&format!("\nLocal journal through observation {at} at dispatch. Use journal list --kind worker for assignments, reports, gaps and exit observations. Read an original with journal show ID. Use --latest to include later observations."));
-    }
-    if brief.journal_through.is_some() {
+        journal_helper(&environment, prefix)?;
+        scope.push_str(&format!("\nFrom scratch, use ./journal list --kind worker for earlier assignments, reports and gaps through observation {at}. This view can be empty. It excludes this batch and late publications. Use ./journal show ID for an original. Add --latest to include later evidence."));
         scope.push_str(if brief.native_through.is_some(){
-            "\nUse journal transcript --conversation for owner and agent messages up to dispatch. Omit --conversation for context or add --latest for later evidence."
+            "\nUse ./journal transcript --conversation --from 1 --to 100 for owner and agent messages through dispatch. Advance the inclusive native line range as needed. Omit --conversation for surrounding events. Check for truncation."
         }else{
-            "\nNo verified native position at dispatch. If the source becomes available, use journal transcript --latest."
+            "\nNo verified native position at dispatch. If the source becomes available, use ./journal transcript --latest --from 1 --to 100."
         });
     }
     if !brief.inputs.is_empty() {
@@ -236,7 +271,9 @@ pub fn coordinate(
                     match decoder(a).and_then(|mut stream| {
                         supervision::reconcile(db, op, &a.id, stream.as_mut())
                     }) {
-                        Ok(()) => {
+                        // Both a still-active scope and a newly released slot
+                        // require another scheduling pass.
+                        Ok(_) => {
                             blocked.remove(&a.id);
                             active = true;
                         }

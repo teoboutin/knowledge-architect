@@ -234,14 +234,18 @@ impl Runner {
 /// Recover only after excluding the original runner. Replay the bounded files
 /// through a fresh decoder for this invocation. Never execute a stored command.
 ///
+/// Returns pending while the worker scope can still write. Keep the
+/// lease and poll again even if there are no other runners left.
+///
 /// # Errors
-/// A live runner or scope, missing evidence or interrupted collection.
+/// A live runner, missing evidence or interrupted collection.
 pub fn reconcile(
     db: &mut Store,
     operation: &OperationId,
     id: &AttemptId,
     decoder: &mut dyn Decoder,
-) -> Result<(), String> {
+) -> Result<std::task::Poll<()>, String> {
+    use std::task::Poll;
     let old = attempt(db, operation, id)?;
     let (runner, unit) = old.claim.ok_or("unclaimed attempt")?;
     let owner: scope::Identity = serde_json::from_str(&runner).map_err(message)?;
@@ -266,10 +270,10 @@ pub fn reconcile(
         if db.cancelled(operation)? {
             scope::stop(&run.unit)?;
         }
-        return Err("worker scope still active, retain checkout".into());
+        return Ok(Poll::Pending);
     }
     if old.receipt.is_some() {
-        return run.release(db);
+        return run.release(db).map(Poll::Ready);
     }
     run.recover_take(db)?;
     let mut receipt = Receipt {
@@ -284,6 +288,7 @@ pub fn reconcile(
         }
     }
     run.collect(db, capture::Stream::default(), decoder, &receipt)
+        .map(Poll::Ready)
 }
 
 /// Holds the single coordinator position for an operation. Rust opens the
