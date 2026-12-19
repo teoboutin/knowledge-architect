@@ -133,6 +133,14 @@ impl Store {
         self.location.put(bytes)
     }
 
+    /// Local inspection path. Use read for verified input to another operation.
+    pub fn inspection_path(&self, id: &Artifact) -> std::path::PathBuf {
+        self.location
+            .directory()
+            .join("artifacts")
+            .join(id.digest())
+    }
+
     /// Load and verify immutable data.
     ///
     /// # Errors

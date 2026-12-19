@@ -30,6 +30,9 @@ pub struct Brief {
     pub contract: String,
     /// Individual question, including limits on investigation.
     pub scope: String,
+    /// Selected immutable inputs relative to the fresh inputs directory.
+    #[serde(default)]
+    pub inputs: std::collections::BTreeMap<String, Artifact>,
 }
 
 /// A selected assignment before publishing it.
@@ -47,6 +50,17 @@ pub struct Assignment {
 
 fn commit(s: &str) -> bool {
     matches!(s.len(), 40 | 64) && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn validate_input(path: &str) -> Result<(), String> {
+    if path.split('/').any(|p| matches!(p, "" | "." | ".."))
+        || path.chars().any(char::is_control)
+        || path.contains('\\')
+        || path.contains(':')
+    {
+        return Err(format!("invalid input name {path:?}"));
+    }
+    Ok(())
 }
 
 impl Assignment {
@@ -67,12 +81,15 @@ impl Assignment {
         {
             return Err("missing worker assignment".into());
         }
+        for path in brief.inputs.keys() {
+            validate_input(path)?;
+        }
         Ok(Request {
             target: self.target.clone(),
             subject: self.subject.to_ascii_lowercase(),
             base: self.base.as_ref().map(|s| s.to_ascii_lowercase()),
             brief: db.put(&serde_json::to_vec(brief).map_err(|e| e.to_string())?)?,
-            evidence: vec![],
+            evidence: brief.inputs.values().cloned().collect(),
         })
     }
 }
@@ -135,7 +152,7 @@ pub struct Batch {
 
 impl Driver for Batch {
     const NAME: &'static str = "investigations";
-    const VERSION: u32 = 1;
+    const VERSION: u32 = 2;
 }
 
 impl Batch {

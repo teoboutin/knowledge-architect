@@ -38,6 +38,20 @@ fn prepare(
             },
         )?;
     }
+    let mut scope = brief.scope;
+    if !brief.inputs.is_empty() {
+        let folder = environment.scratch.join("inputs");
+        std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
+        scope.push_str("\nSelected evidence in this scratch directory (inspect before use):");
+        for (name, id) in &brief.inputs {
+            validate_input(name)?;
+            let dest = folder.join(name);
+            std::fs::create_dir_all(dest.parent().ok_or("missing input parent")?)
+                .map_err(|e| e.to_string())?;
+            std::fs::write(&dest, db.read(id)?).map_err(|e| e.to_string())?;
+            scope.push_str(&format!("\ninputs/{name}"));
+        }
+    }
     let comparison = request
         .base
         .as_deref()
@@ -51,7 +65,7 @@ fn prepare(
         instructions: brief.instructions,
         contract: brief.contract,
         revision: format!("{}{comparison}", request.subject),
-        scope: brief.scope,
+        scope,
         environment,
         outputs: vec![],
         timeout,

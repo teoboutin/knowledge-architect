@@ -361,6 +361,14 @@ result as it becomes available, preserving selection order for the
 combined report. A complete group still calls for judgement about
 what the reports establish.
 
+Keep the delivered prompt and selected input bytes with the attempt.
+Publish a separate inventory of voluntary supplements after the worker
+stops. A missing attachment can limit an investigation without erasing
+the reply. A continuation receives only selected files from the prior
+exchange in fresh scratch. This lets a reviewer repeat an experiment
+without carrying forward an altered checkout or overwriting the first
+reproducer.
+
 ### Recover from durable requests `##coordinator-recovery`
 
 Elect a temporary coordinator with an operation lock released on exit.
