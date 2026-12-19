@@ -1,0 +1,294 @@
+# Working design for project foundations and agent operations
+
+Discussion draft after Stage I, starting at commit 266025191. No implementation
+has begun on the combined redesign. Keep this document current during discussion.
+Transfer its decisions, grounds, alternatives and outstanding questions into the
+two plans before submitting them for review. A reader of either finished plan
+should be able to work without this draft or the conversation.
+
+The milestone `milestone@plans@project-foundations` holds the original design, the A–F
+inventory and notes through Q141. Its four harvested slices stand. The sequence
+below supersedes its proposed execution order for the remaining slices.
+Question numbers locate discussion, including qualifications in both the
+proposal and reply. They confer no authority on their own.
+
+## Why these changes belong together
+
+The project ships methods for developing software. It also gives each adopter
+a way to maintain its own domain knowledge. The methods help contributors
+recognize what to preserve. The resulting record helps the next contributor
+work effectively without sharing the previous contributor's memory.
+
+A small team can build more than any member can hold in mind. Even an owner
+can forget why a particular operating condition matters after switching projects.
+A new agent can make an impressive isolated change while missing its effect on
+a distant component. Over many contributions, missing knowledge and inadequate
+verification can compound. Design for that sequence of contributions.
+
+Structure has different costs in the two products. A typed declaration of
+reliance makes an otherwise invisible dependency available to tools. Requiring
+an agent to declare that it considered the dependency provides little assurance
+that it understood the consequence. Give the reviewer the means to examine
+the consequence independently.
+
+## Agreed execution strategy (Q215–225)
+
+Finish design and write both plans first. Review and merge the planning work
+separately. Revise foundations and add a milestone for agent operations and
+methodology delivery. Give the plans one integration sequence and implement
+both on one long-lived branch.
+
+The following phases describe dependencies. Set the detailed slices during
+design. Give each checkpoint a claim that can be examined on its own.
+
+| Phase | Result to examine | Focus of independent scrutiny |
+| --- | --- | --- |
+| 0 | Revised goals, principles, assumptions and introductions | Owner intent, lost commitments and unintended constraints |
+| 1 | Consequential conflicts repaired, remaining uses identified | Which arguments lose their basis and what readers would infer |
+| 2 | Concurrent, resumable agent operations | Execution safety, cost, recovery and backend capabilities |
+| 3 | Typed transcripts and passive journal | Attribution, omissions and loss of source material |
+| 4 | Discoverable methods and human inspection | Entry experience, clarity and actual delivered material |
+| 5 | Redesigned methods including planning and review | Useful judgement, owner participation and preservation |
+| 6 | Integrated methods and operations, obsolete Work interfaces removed | Real use, cost and failure handling |
+| 7 | Record reconsidered by component and subject | Missing knowledge, pruning, surviving reasons and citations |
+| 8 | Public introduction and integrated result | Cross-component effects, adoption, history, tests and gates |
+
+Use the new foundations early so that design and reviewers can rely on the same
+commitments. Revisit them with the revised methods in phase 7. Waiting until then
+to establish them would leave the old readings governing their own replacement.
+A separate implementation merge between the milestones would require substantial
+temporary guidance and compatibility work.
+
+Iterate especially across phases 4–6. Use independent readers appropriate to
+each checkpoint and occasional transcript reviews. Preserve the cold reading
+of plans. Distinguish expected migration failures from new regressions by saving
+the initial diagnostics and comparing changes at checkpoints. Identify the
+remaining repair and where it belongs. Aim for passing final gates and history
+checks. Revisit disproportionate history repair with the owner if encountered.
+An intermediate inconsistency grants no exception to final integration by itself.
+
+## Foundations to carry forward
+
+Keep the six groups and existing candidate meanings in the milestone's mapping
+tables. The following changes concern coverage. Exact wording, grouping and
+individual destinations still need examination with the owner.
+
+| Group | Consequence of the discussion |
+| --- | --- |
+| A · Sustained development | Include solo owners and small teams maintaining substantial projects over many sessions. Judge economy over that lifetime, preserving investigation, understanding and verification. |
+| B · Collaboration | Give owners the opportunity to participate in consequential design reasoning. Preserve authority, visibility into delegated choices and a capable counterpart as distinct needs. |
+| C · Project knowledge | Preserve knowledge that even its contributor could lose. Keep developer navigation and publication for other readers, including users, independent of a particular interface. |
+| D · Development methods | Include the owner's ability to inspect the methods that guide agents. Give agents access to independent workers with operational quality comparable to native subagents. Enable our developers to compose agent and mechanical operations programmatically. |
+| E · Adoption | Keep primarily Rust, mixed-language projects, combinations of supported harnesses and project customization. Separate the development host from the platforms on which software builds or runs. |
+| F · Independent tools | Retain gates, targeted mutation testing and Git history tools. No general public workflow programming framework is implied. |
+
+### First whole-home proposal (Q226–230)
+
+Read `path@knowledge-architect@docs/proposed-goals.md` together. The letters
+and numbers are discussion labels. Choose durable identities with the caller
+migration. The owner accepted these distinctions before seeing this wording.
+
+- B4 makes participation a purpose independent of authority, reporting and
+  the quality of the agent's contribution. A detailed report delivered after
+  design can serve B2 and D3 while falling short of B4.
+- D1 includes owner access to the actual methods. D5 concerns the agent's
+  ability to delegate effectively. D6 concerns our developers' ability to
+  compose operations. It creates no commitment to expose a consumer SDK.
+- A3 concerns cost over a project's lifetime. Carry two principles forward.
+  For economy of work, look for repeated investigations, unnecessary paid
+  launches and predictable steps that tools can perform. For economy of
+  knowledge and delivery, apply the three questions in the delivery section.
+- Keep the platform and harness choices below in design. A project may
+  deliver software on Windows while running its agent orchestration on Linux.
+  Support for a main session alone makes no promise of native worker
+  continuation from that harness.
+
+The draft leaves the precise scope of decision reporting to method design.
+Keep the owner's reservations about adding harnesses and changing supported
+scope visible during migration. Use the limited priorities agreed at Q61.
+Give long-lived projects priority in a conflict with convenience for smaller
+work. Ease of adopting a new requirement in an existing project does not by
+itself decide its worth. Preserve the distinction between helping a project
+adopt the methods and taking responsibility for reconstructing its past.
+
+### Owner participation (Q101–102)
+
+A questionnaire can collect missing facts. An explanation after implementation
+can describe a result. Neither gives the owner the same opportunity to discover
+that a goal leads astray, challenge a choice or learn through making it together.
+Preserve that opportunity without demanding approval of routine implementation.
+
+For this project, discuss component responsibilities, public API shapes including
+those of internal crates, data representations, knowledge locations and how the
+test architecture earns confidence. In scientific work also explain algorithms,
+practical departures from theory and how to establish that the code implements
+the intended algorithm. These examples calibrate depth for different applications.
+
+### Operating conditions and decisions to separate
+
+- The main agent can exercise substantial judgement and verify delegated work.
+  Routine operations can proceed without continuous human approval. Consumers
+  supply trust or isolation. Keep permissions distinct from decision authority.
+- Maintain the existing expectations about Git, ordinarily linear history,
+  the owner's ability to settle reserved questions and the adopter's responsibility
+  for reconstructing undocumented history. Revisit a shared premise when its
+  evidence changes. Keep premises local to one design with that design.
+- Keep the workspace building and gates running on Linux, Windows and macOS.
+  Design agent orchestration for Linux. Reconcile the existing universal
+  platform principle early. No restriction follows on adopter delivery targets.
+- Distinguish a main harness, a fully integrated journal source and a worker
+  backend. Require reliable session association for full journal integration
+  and native continuation for full worker support. Maintain the supported
+  combinations in design. Avoid binding a goal to today's provider list.
+
+### How to treat the current citations
+
+At the Stage I tip, the model lists 483 exact spans naming the 24 goals and
+457 naming the 40 principles across 286 documents in total. These include
+inventory references. They are leads, not 940 independent arguments to rewrite.
+The initial assumptions home is empty.
+
+Preserve a baseline and group callers by subject. Check what inference each
+reference supports. Retain the identity when the meaning survives. Where it
+changes, reconsider the argument and any displaced knowledge. Remove empty
+citations. Preserve historical identity in historical accounts. A statement
+that an owner chose a design does not by itself need a citation to owner
+authority. Check whether our instructions would recreate that habit.
+
+## Decisions constraining the enabling milestone
+
+### Review and preservation (Q153–182)
+
+Remove the durable identity of a general undertaking, obligations and required
+dispositions. Keep state needed to run an operation safely. A recorded assertion
+of compliance cannot establish sound work.
+
+Prepare the scope of change and discover available evidence. Give reviewers the
+subjects to examine and access to the material they may need. Leave investigation
+to them, including targeted trials in disposable checkouts with reusable builds.
+The implementer runs ordinary gates. Independent examination checks the resulting
+project, including consequences outside the supplied knowledge. Use the transcript
+to find overlooked work, overstatements of the owner's words, unsupported claims
+and actions the owner should have heard about. Investigate the use of a method
+when evaluating that method. Avoid treating compliance as an end of every review.
+
+Keep three independent ways to preserve information.
+
+- Observe what happened mechanically, especially worker requests and responses.
+- Allow a voluntary text observation, optionally bookmarking an earlier exchange,
+  several sources or a deliberately saved experimental artifact. Require no
+  later disposition. Consult observations when deciding what to preserve.
+- Record enduring knowledge directly, including after discussions without a plan
+  or code change. Keep future implementation claims in plans until true at merge.
+  Investigate existing disagreements between the record and implementation.
+
+Maintain what remains useful for future work. Preserve selected historical
+evidence for its investigative value, including substantial design discussions.
+Use a conventional location independent of plans in Git history, under project
+publication policy with proportionate screening. Explain how to retrieve material
+manually. Keep automatic historical indexing and durable links to archived
+exchanges out of the initial scope. When revisiting a reply, recover the actual
+question it answered. Never inject historical notes as standing instructions.
+
+### Journal and transcript (Q183–191)
+
+Default to the current session, its workers and operations. Allow explicitly
+selected earlier sessions. Defer broad cross-session discovery and sharing.
+Use a typed representation of sources, actors, positions, events and relationships.
+Represent missing information and incomplete live observations explicitly.
+
+Give each useful invocation a local identity. Several can share a shell call.
+Record confirmed launch relationships and distinguish inferred associations.
+Accept session-family identity where actor identity is unavailable. Refine later
+when possible. Avoid adding receipts to ordinary CLI output.
+
+Retain assignments, meaningful inputs and results, questions, reports and
+failures independently of native transcript retention. Capture independently
+what would be hard to recover elsewhere. Preserve optional journal information
+separately from execution recovery. Missing journal capture should leave ordinary
+operations usable. Refresh disposable indexes on demand, initially allowing
+rebuilds. No automatic retirement of journal information initially.
+
+### Execution (Q192–208)
+
+Compose mechanical work, including filesystem operations between worker steps,
+with independent investigations. Use an operation, its worker conversations
+and their individual attempts as distinct identities. Keep the operation logic
+testable over constructed inputs and events. Design around real operations before
+generalizing. Preserve these capabilities in the detailed plan.
+
+- Run independent workers concurrently within resource bounds. A question
+  suspends only work that needs the answer. Preserve useful responses including
+  malformed ones. Avoid automatic paid retries for presentation errors.
+- Resume individual conversations natively for answers, clarifications and
+  examination of repairs. Distinguish the revision examined at each exchange.
+  State when a replacement has to reconstruct context. Reassign the environment
+  explicitly, including scratch, checkout, target and obsolete paths.
+- Use an ephemeral coordinator and independent runners that can preserve
+  results after coordinator failure. Prevent duplicate paid launches. Distinguish
+  absence of evidence from evidence that no launch occurred. Reconcile uncertain
+  workers before reusing a lease. Released pool slots remain disposable.
+- Investigate systemd user scopes as the primary Linux supervision mechanism.
+  Resolve fallback and availability requirements during architecture design.
+  Process lifetime management protects resources. Host isolation remains the
+  consumer's responsibility.
+- Default to waiting for completion, failure or a need for intervention.
+  Allow waiting for new partial results. A background wait can notify the
+  main agent. Cancelling a wait leaves execution alone. Defer richer native
+  notifications and optimization of shared caching across independent workers.
+
+### Evidence to preserve during planning
+
+Local Linux observations from Claude Code 2.1.347 and Codex CLI 0.179.0.
+Recheck when relying on version-sensitive details. These probes examined harness
+behaviour. They did not evaluate engineering quality on artificial assignments.
+
+| Probe | Observation and limit |
+| --- | --- |
+| Invocation attribution | Claude Bash shared a session ID between parent and native child. Claude MCP also supplied a tool ID. Codex exposed shell and MCP call IDs. Nested launches could inherit unrelated parent identifiers. Redirected output lost printed receipts. |
+| Transcript fidelity | The original Codex transcript retained MCP arguments and results missing from our full rendering. Client refusal could leave a transcript attempt without server execution. |
+| Indexing | A prototype indexed roughly 102 MB of one real session with about 3.6 MB of offsets, kinds and IDs. It did less work than the Rust reader. Measure the actual representation before optimizing. |
+| Continuation | Codex reused a reassigned path when resumed from a new directory without an explicit working root. With explicit environment reassignment both harnesses resumed in replacement checkouts, retained prior information and showed cache reads. Shared material alone did not reliably produce additional cache hits across different assignments. |
+| Concurrency and interruption | On both harnesses one conversation continued while another worker ran. Killing Claude's process group left a command able to write later. Stopping a transient systemd user scope stopped the command in a separate trial. |
+| Recovery | Two mechanical workers survived a killed coordinator. A partial waiter received one result. A replacement coordinator combined both results with one launch apiece. Still test interrupted claims, lost runner identities and delivery failures. |
+
+### Method delivery and economy (Q209–214, Q218)
+
+Give the managed introduction a short map of responsibilities, activities,
+capabilities and the pinned command. Preserve project prose directly in the
+root file. Remove mandatory orientation and session calls. Provide optional
+environment diagnosis. Make machine notes discoverable even when an agent
+incorrectly believes it knows the environment.
+
+| Material | How to use it |
+| --- | --- |
+| Shared responsibilities | Establish what development must accomplish. |
+| Methods | Require consultation for the activity. Exercise judgement over techniques and make binding responsibilities distinguishable. |
+| References | Offer worked examples and deeper engineering guidance where useful. |
+| Tool instructions | Explain invocation, results and recovery through help, schemas and diagnostics. |
+
+Use one substantive methodology with suitable CLI and MCP presentations.
+Support direct method lookup, explanations of selection, inspection by role,
+readable Markdown export and inspection of actual assignments. Keep large
+agent results recoverable across truncation. Give the requested information
+first. Do not make an owner reconstruct instructions by simulating an operation.
+
+Apply economy in order. Decide what knowledge earns maintenance. Select what
+helps this reader now. Only then shorten expression, checking that the reader
+can still distinguish the conditions, reasons and consequences. Restore headings,
+lists, tables and worked examples where compression obscured a method. A longer
+reference can reduce routine delivery cost while improving difficult cases.
+
+## Remaining design work
+
+1. Examine the A–F changes with the owner and distinguish commitments from
+   proposed principles, operating expectations and implementation decisions.
+2. Design components, crate responsibilities, typed interfaces and test seams.
+3. Detail execution, recovery, platform conditions and worker contracts.
+4. Detail the journal, provenance, preservation and exploration interfaces.
+5. Design introduction, rendering, discovery, customization and owner inspection.
+6. Rework the individual methods, including planning and review. Keep the wider
+   audit redesign, semantic relations and retrieval optimization for later.
+7. Reconcile both plans, checkpoint claims, transition rules, verification and
+   final integration. Check against the original exchanges and independently
+   examine the plans without access to those exchanges before implementation.
