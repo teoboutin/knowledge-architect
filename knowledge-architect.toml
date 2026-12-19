@@ -41,6 +41,7 @@ components = [
     "crates/create",
     "crates/testing",
     "crates/history",
+    "crates/local-state",
     "crates/work",
     "crates/agents",
     "crates/harnesses",
