@@ -52,9 +52,12 @@ fn separate_runner() {
     let mut db = Store::open(project).unwrap();
     let op = db.recent("session", 1).unwrap().remove(0).operation;
     let id = db.attempts(&op).unwrap().remove(0).id;
-    let Reservation::Ready(runner) = reserve(&db, &op, &id).unwrap() else {
+    let Reservation::Ready(mut runner) = reserve(&db, &op, &id).unwrap() else {
         panic!()
     };
+    if db.attempts(&op).unwrap()[0].request.subject != "revision" {
+        runner.checkout(&mut db, None).unwrap();
+    }
     let worker = prepare(
         project,
         r#"
@@ -91,7 +94,7 @@ fn runner_loss_does_not_lose_the_live_session_or_launch_again() {
     }
     let dir = repo();
     let mut db = Store::open(dir.path()).unwrap();
-    let (initial, id) = start(&mut db);
+    let (initial, id) = pinned(dir.path(), &mut db);
     let op = initial.operation();
     let mut runner = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "tests::linux::separate_runner"])
@@ -102,13 +105,29 @@ fn runner_loss_does_not_lose_the_live_session_or_launch_again() {
     assert!(reconcile(&mut db, op, &id, &mut Lines)
         .unwrap_err()
         .contains("runner can still launch"));
+    let unit = db.attempts(op).unwrap()[0]
+        .claim
+        .as_ref()
+        .unwrap()
+        .1
+        .clone();
+    let held = || {
+        knowledge_architect_worktree_pool::worker_leases(
+            dir.path(),
+            unit.trim_end_matches(".scope"),
+        )
+        .unwrap()
+    };
+    assert_eq!(held().len(), 1);
     runner.kill().unwrap();
     runner.wait().unwrap();
     assert!(reconcile(&mut db, op, &id, &mut Lines)
         .unwrap_err()
         .contains("still active"));
+    assert_eq!(held().len(), 1);
     fs::write(dir.path().join("finish"), "").unwrap();
     until(|| reconcile(&mut db, op, &id, &mut Lines).is_ok());
+    assert!(held().is_empty());
     let saved = db.attempts(op).unwrap().remove(0);
     assert_eq!(saved.receipt.unwrap().code, None);
     assert!(saved
@@ -281,4 +300,82 @@ fn truncated_diagnostics_do_not_erase_the_reply() {
         .observations
         .iter()
         .any(|o| matches!(&o.fact,Fact::Gap(s) if s.contains("stderr"))));
+}
+
+fn pinned(dir: &Path, db: &mut Store) -> (Checkpoint<Sample>, AttemptId) {
+    fs::write(
+        dir.join(".gitignore"),
+        "/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n/target/\n",
+    )
+    .unwrap();
+    database::git(dir, &["add", ".gitignore"]);
+    database::git(dir, &["commit", "-qm", "fixture"]);
+    let mut req = request(db);
+    req.subject = String::from_utf8(
+        Command::new("git")
+            .current_dir(dir)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .into();
+    let action = Action::Start(db.conversation_id().unwrap(), req);
+    let initial = db
+        .submit("session", "checkout", Sample(0), &[action])
+        .unwrap();
+    let id = db.attempts(initial.operation()).unwrap().remove(0).id;
+    (initial, id)
+}
+
+#[test]
+fn separate_attempts_reuse_target_but_never_scratch() {
+    if !available() {
+        return;
+    }
+    let dir = repo();
+    let mut db = Store::open(dir.path()).unwrap();
+    let (initial, id) = pinned(dir.path(), &mut db);
+    let first = initial.operation();
+    let Reservation::Ready(mut runner) = reserve(&db, first, &id).unwrap() else {
+        panic!()
+    };
+    let (env, _) = runner.checkout(&mut db, None).unwrap();
+    assert!(runner.checkout(&mut db, None).is_err());
+    let mut worker = prepare(
+        dir.path(),
+        r#"mkdir -p "$CARGO_TARGET_DIR"; echo cache > "$CARGO_TARGET_DIR/cache"; echo note > note; cat"#,
+    );
+    env.apply(&mut worker.command);
+    runner
+        .execute(&mut db, worker, Duration::from_secs(10))
+        .unwrap();
+    let saved = db.attempts(first).unwrap().remove(0);
+    assert!(saved
+        .observations
+        .iter()
+        .any(|o| matches!(o.fact, Fact::Released(_))));
+    fs::write(env.checkout.join("edit"), "edit").unwrap();
+    let mut request = saved.request;
+    request.subject.make_ascii_uppercase();
+    let action = Action::Start(db.conversation_id().unwrap(), request);
+    let second = db
+        .submit("session", "checkout", Sample(0), &[action])
+        .unwrap();
+    let id = db.attempts(second.operation()).unwrap().remove(0).id;
+    let Reservation::Ready(mut runner) = reserve(&db, second.operation(), &id).unwrap() else {
+        panic!()
+    };
+    let (other, _) = runner.checkout(&mut db, None).unwrap();
+    assert_eq!(other.checkout, env.checkout);
+    assert!(!other.checkout.join("edit").exists());
+    assert_eq!(
+        fs::read_to_string(other.target.join("cache")).unwrap(),
+        "cache\n"
+    );
+    assert_ne!(other.scratch, env.scratch);
+    assert!(!other.scratch.join("note").exists());
+    assert!(env.scratch.join("note").exists());
 }

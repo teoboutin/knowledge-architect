@@ -8,6 +8,8 @@ pub struct Store {
     pub(super) db: Connection,
     pub(super) project: String,
     pub(super) location: Location,
+    #[cfg(target_os = "linux")]
+    pub(super) checkout: std::path::PathBuf,
 }
 
 fn format(db: &Connection, initialize: bool) -> Result<(), String> {
@@ -51,6 +53,8 @@ impl Store {
     /// # Errors
     /// The location is unsafe, the format is unknown or SQLite refuses the transaction.
     pub fn open(project: &Path) -> Result<Self, String> {
+        #[cfg(target_os = "linux")]
+        let checkout = project.canonicalize().map_err(message)?;
         let location = Location::open(project)?;
         location.database_present()?;
         let mut db = Connection::open(location.database()).map_err(message)?;
@@ -77,6 +81,8 @@ impl Store {
             db,
             project,
             location,
+            #[cfg(target_os = "linux")]
+            checkout,
         })
     }
 
@@ -97,6 +103,8 @@ impl Store {
         )
         .map_err(message)?;
         format(&db, false)?;
+        #[cfg(target_os = "linux")]
+        let checkout = project.canonicalize().map_err(message)?;
         let project = db
             .query_row(
                 "SELECT id FROM projects WHERE prefix=?",
@@ -109,6 +117,8 @@ impl Store {
             db,
             project,
             location,
+            #[cfg(target_os = "linux")]
+            checkout,
         }))
     }
 

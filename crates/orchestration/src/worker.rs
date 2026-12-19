@@ -12,6 +12,42 @@ use knowledge_architect_worktree_pool::{lease, parse_agent, release_take, worker
 use serde::{Deserialize, Serialize};
 use std::{io::Write, path::Path, sync::atomic::AtomicBool, time::Duration};
 
+/// Report outstanding launches from the previous dispatcher before a batch
+/// uses the same pool. Never translate old Work into new launch requests.
+///
+/// # Errors
+/// Cannot inspect the pool or the existing Work store.
+pub fn outstanding_workers(root: &Path) -> Result<Vec<String>, String> {
+    let mut warnings = Vec::new();
+    for (name, lease) in knowledge_architect_worktree_pool::active_leases(root)? {
+        if name.starts_with("worker-") {
+            warnings.push(format!(
+                "Existing worker {name} holds take {} slot {} with scratch {}",
+                lease.take,
+                lease.slot,
+                lease.scratch.display()
+            ));
+        }
+    }
+    if let Some(store) = Store::existing(root)? {
+        for work in store.candidates()? {
+            for op in work.operations() {
+                if op.actions().any(|(action, _, status)| {
+                    action.effect == Effect::Launch
+                        && matches!(status, Status::Running(_) | Status::Uncertain)
+                }) {
+                    warnings.push(format!(
+                        "Inspect outstanding launch {} in Work {}",
+                        serde_json::to_string(op.id()).map_err(|e| e.to_string())?,
+                        serde_json::to_string(work.id()).map_err(|e| e.to_string())?
+                    ));
+                }
+            }
+        }
+    }
+    Ok(warnings)
+}
+
 /// Bound into every launch input. An operation reserved under an earlier
 /// contract never acquires the current tools or brief on resume.
 const LAUNCH: &str = "worker/launch/v3";
@@ -847,6 +883,10 @@ fn uncertain_endings_retain_the_lease() {
             continue;
         };
         assert_eq!(held.len(), 1, "{events:?}");
+        assert!(outstanding_workers(dir.path())
+            .unwrap()
+            .iter()
+            .any(|w| w.contains(&held[0].take)));
         assert!(matches!(status, Status::Failed(_)), "{status:?}");
         let warning = run.warnings.join("\n");
         assert!(

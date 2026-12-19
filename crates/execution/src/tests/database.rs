@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Run git in `dir`, isolated from the caller's repository and hooks.
-fn git(dir: &Path, args: &[&str]) {
+pub(super) fn git(dir: &Path, args: &[&str]) {
     let mut command = Command::new("git");
     for var in [
         "GIT_DIR",

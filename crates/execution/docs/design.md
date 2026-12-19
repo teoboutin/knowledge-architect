@@ -92,3 +92,18 @@ final unterminated record only after complete capture. Retain the native
 identity as soon as the adapter confirms it and preserve the reply even
 when a later failure makes the result questionable. A recovered answer
 cannot supply missing evidence of exit status.
+
+### Bind checkout ownership to the attempt `##attempt-lease`
+
+Name the pool holder from the unique scope committed before allocation.
+This lets recovery find a lease even if allocation never returned. Git
+preparation runs before the worker enters its scope. If the pool holds
+the lease but execution never recorded delivery, investigate whether
+Git has finished before releasing that slot.
+
+After delivery keep the take until collection and confirmed termination.
+Serialize recovery of its physical unlock and release only the matching
+take and slot. If a runner disappears between unlocking and recording
+release, absence of the old lease lets recovery complete the receipt.
+The slot keeps the build target for later assignments. Scratch belongs
+to the take and remains available after release.
