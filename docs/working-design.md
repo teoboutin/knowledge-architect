@@ -915,14 +915,51 @@ out of automatic collection. When another operation needs a supplement,
 let the caller select it and preserve the version actually passed on.
 A later use can give an originally optional file a specific role.
 
-### Proposed programming model for composition
+### Purpose-specific Rust drivers (Q300–303)
 
-Use an ordinary Rust function for each operation's decisions. Given
-typed state and an event, return the next state and any actions now ready.
-Make waiting questions and available results readable from that state.
-Keep decisions about dependencies in the operation. Give the executor
-the actions it can perform independently. It need not understand review
-findings, coverage of a search or the meaning of a reproducer.
+Make it easy for a knowledge-architect developer to add an orchestration
+that uses what the tools know about a project. Write a Rust driver for
+one purpose, such as a record search. The driver decides which work is
+ready. Share capabilities for operating on the record, running workers,
+collecting files and continuing conversations. A workflow language, an
+external script format, a general dependency graph and the ability to
+invoke another complete orchestration as a child are outside this scope.
+
+Use a tree of tasks to reason about concurrency. The driver can start a
+group of independent investigations and join their results where a step
+needs them together. A branch can itself do several things in sequence or
+open a smaller group. A join is local to the group that needs it. A question
+in one branch must leave unrelated branches able to proceed, including
+those still queued for capacity. Surface the question immediately.
+
+For example, consider this possible organization of a record search.
+
+```text
+Search
+  Prepare the selection from the project model
+  Investigate in parallel
+    A   Read entries → ask for judgement → continue → check file
+    B   Read entries → check file
+    C   Read entries → check file
+  Join the required reports
+  Combine and publish in assignment order
+```
+
+If only two workers can run, A waiting for judgement should free capacity
+for C once A's process and resources are reconciled. A waiting conversation
+needs its identity and earlier exchange. It need not keep a running process
+or the previous checkout. Expose B and C as they finish. An incomplete
+report can warrant intervention even after all workers have stopped.
+The driver decides whether the available results suffice to proceed.
+
+#### Proposed implementation approach
+
+Write the normal path in the vocabulary of the activity. Keep selection,
+validation and aggregation as ordinary functions over typed inputs. Give
+the driver a small number of calls for externally visible effects. Use
+operation-specific state or action types where they clarify an actual
+decision. Avoid requiring every driver to encode each function call as a
+command and implement a second interpreter for those commands.
 
 | Example | What operation logic decides | What needs an external action |
 | --- | --- | --- |
@@ -938,11 +975,9 @@ checks one report independently and combines a complete set in assignment
 order. Use this as a test case for the programming model without committing
 to the old selection or reporting policy.
 
-Consider two independent searches. One worker asks a question. The other
-finishes and its file passes validation. Expose that result immediately.
-Keep the combined output pending until its required inputs exist. On the
-answer, continue only the questioning conversation. Completing the reports
-in the opposite order should produce the same combined output. A failed
+Exercise the example with the reports arriving in different orders.
+After stopping and restoring the coordinator while A waits, B and C should
+remain available. Answering A continues only that conversation. A failed
 validation leaves a usable draft and diagnostic. It cannot itself request
 another paid launch.
 
@@ -953,12 +988,13 @@ space and supply the changed revision. The worker can examine and run
 the reproducer without publishing it, reusing the original checkout or
 asking the main agent to perform the file transfer. Keep both observations.
 
-Start with these concrete transitions and ordinary typed Rust values.
-Persist data needed to resume, including action identity and the input
-version. Keep open files, live processes and closures outside saved state.
-Extract shared operations when a second use clarifies their meaning.
-Defer a generic dependency graph or workflow language unless the first
-implementations reveal a concrete need.
+Keep the tree as a way to express the driver's control flow. Persist the
+decisions needed for recovery, such as the frozen selection, group members,
+exchange identities and accepted results. A replacement coordinator can
+reconstruct which work is ready from that data. Keep open files, live
+processes and closures outside saved state. Do not recover by blindly
+repeating a driver from its first external effect. Test whether the same
+small set of execution capabilities suffices for both examples.
 
 ### Boundary between agents and execution (Q286–289)
 
