@@ -1706,6 +1706,44 @@ real dependencies from incidental prescriptions such as one branch per
 slice, a fresh full search at each step or postponing recording until
 the plan is removed.
 
+#### Delivering and inspecting methods (Q347–350)
+
+Give the main session a coherent method by default, including applicable
+project additions. Describe circumstances and alternatives in the method.
+When every technique reads as an order, delivering an irrelevant technique
+can misdirect work. The previous approach tried to select precisely by
+asking the agent to encode its circumstances in Work. This made the agent
+describe a situation so that a mechanical selector could approximate a
+judgement the agent was already equipped to make. Sending a second agent
+to infer the same circumstances from the transcript would also add cost.
+
+Make deeper material independently discoverable. Give the reader enough
+information to decide which leads to follow. For example, in a design
+method a visible section on implementation choices could offer these
+illustrative routes.
+
+| When this comes up | What the reference helps you do | Reference |
+| --- | --- | --- |
+| An operation combines decisions with processes or filesystem changes | Separate pure decisions from external actions and test transitions with constructed inputs | Implementation architecture |
+| A test passes but might miss the defect it is meant to guard against | Choose a change that would violate the claim and check whether the test detects it | Targeted mutation testing |
+
+Use the same explanations in discovery and at the point of use where
+helpful. A passing mention of a title in unrelated prose can leave the
+reader unaware that the reference addresses their problem.
+
+Reserve most dynamic assembly for assignments. The driver knows the role,
+subject, questions and available investigation material. Combine these
+with shared worker guidance and project additions. A reader should be able
+to inspect a role without launching a worker and recover a particular
+delivered assignment from the journal.
+
+Provide direct lookup and complete Markdown export with an index, methods,
+references, role instructions and identifiable project additions. Use the
+same underlying content for consultation and export. Check that a human
+can see the whole method without reconstructing the sequence of calls an
+agent might make. For a particular earlier exchange consult its recorded
+delivery, since the current method may have changed.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
