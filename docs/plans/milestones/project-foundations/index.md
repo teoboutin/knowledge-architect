@@ -1,20 +1,23 @@
 **Generated — do not edit.** `cargo klarch index`
 
-15 entries
+18 entries
 
 | title |
 | --- |
 | [Reconsider the technical consequences](design-consequences/README.md) |
-| [Design behaviour and implementation architecture](design-engineering/README.md) |
+| [Investigate and design with the owner](design-engineering/README.md) |
 | [Reconcile the project before integration](final-reconciliation/README.md) |
 | [Establish and reconsider project foundations](foundations-activity/README.md) |
-| [Deliver methodological references independently](guidance-delivery/README.md) |
-| [Select, organize and maintain project knowledge](knowledge-recording/README.md) |
+| [Make the handbook usable from the first session](guidance-delivery/README.md) |
+| [Choose implementation and verification techniques](implementation-practice/README.md) |
+| [Preserve useful knowledge as it emerges](knowledge-recording/README.md) |
 | [Repair relationships without recreating empty citations](knowledge-relationships/README.md) |
+| [Apply lighter methods to this project](lighter-methods/README.md) |
 | [Reconsider the methodology record subject by subject](methodology-record/README.md) |
-| [Preserve deliberation and reconcile progressive recording](planning-execution/README.md) |
+| [Develop a plan that can guide its own execution](planning-execution/README.md) |
 | [Establish the project's foundations](project-record/README.md) |
-| [Align review and audit with the revised knowledge model](review-audit/README.md) |
+| [Transition registers and plans structurally](register-transition/README.md) |
+| [Review independently and learn from actual work](review-audit/README.md) |
 
 ## harvested
 

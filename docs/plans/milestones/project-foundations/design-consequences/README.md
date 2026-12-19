@@ -32,8 +32,8 @@ Keep the work on the coordinated branch.
 
 ## Claims
 
-- Follow the Git operation boundary through `path@work@src/store.rs` and
-  `path@orchestration@src/review/snapshot.rs`. Check that both consumers can find
+- Trace the former Git operation boundary through `path@work@src/store.rs` and
+  `path@orchestration@src/review/snapshot.rs`. Follow their successors after Work retires. Check that callers can find
   the rule even though the old principle's component list omits them. A valid
   declaration can still be incomplete.
 

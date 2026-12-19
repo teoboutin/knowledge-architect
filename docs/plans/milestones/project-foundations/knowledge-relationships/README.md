@@ -35,6 +35,13 @@ each affected subject. Finish the cross-project pass here.
    references. Update lists, indexes, issue links and roadmap references. Check the
    branch again for uses introduced during the migration.
 
+6. Finish the migration inventory. Review surviving old issue kinds, instruction
+   references, plan targets, tripwire and rejection references and explicit
+   register declarations. Resolve useful knowledge before removing the old homes.
+   In this repository remove the legacy option and verify the actual tree,
+   its staged equivalent and the relevant history. Keep the release capability
+   available for adopters.
+
 ## Claims
 
 - Compare representative callers of a split entry. A global rename that resolves but

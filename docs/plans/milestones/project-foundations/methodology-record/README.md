@@ -6,10 +6,10 @@ foundation citations. The resulting edits may be selective.
 
 ## Builds
 
-Examine the search subjects for changed terminology and dependencies. Keep
-the general search policy and the question of searcher count open for their
-owner-scheduled discussion. The local execution experiment establishes no
-general rule.
+Phase 7. Use the earlier inventory to identify changed terminology and
+dependencies. Refresh it for additions since planning. Examine the effects
+of removing the former search procedure, including the treatment of seeds,
+whole-register selection and independent examination of omissions.
 
 1. Enumerate the live headings in `register@methodology@design`. Assign one level-two
    subject at a time, splitting a long subject by reader question. For each group read
@@ -29,7 +29,7 @@ general rule.
    its old claim of authority goes away.
 4. Compare the groups across design, recording, planning, execution, review and audit.
    In particular reconcile delegation, reversals, evidence, reliance on assumptions and
-   the timing of recording. Repair Stage II instructions and assignments that would
+   the timing of recording. Repair phase 5 instructions and assignments that would
    regenerate an abandoned requirement. Recheck the affected outputs and callers.
 
 ## Claims

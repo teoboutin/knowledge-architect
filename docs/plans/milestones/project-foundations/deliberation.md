@@ -1,5 +1,9 @@
 # Discussion of project foundations
 
+These threads cover the earlier design. Use the milestone's shared
+sequence and active slices for the subsequent revisions, including
+the decision to implement both milestones together.
+
 The exchange linked from the milestone uses source message numbers. The owner opened the inquiry at L27091. The agent developed proposals in the messages identified below. Each ruling incorporates the owner’s qualifications. Later threads refine earlier ones. The decision groups follow the milestone sequence.
 
 ## Threads

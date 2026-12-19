@@ -6,11 +6,11 @@ for cross-slice decisions, review and final reconciliation.
 
 ## Builds
 
-1. Introduce the foundations activity through `path@methodology@src/guidance.rs` and the
-   shipped text, replacing the dedicated goal-setting procedure. Check old activity names
-   in serialized project additions, orientation, setup and saved requests. Publish the
-   spelling change and migration instructions. Never let a former project addition
-   silently disappear. Verify the advertised names in CLI help and MCP discovery.
+1. Replace the old goal setting procedure with the foundations method
+   in the handbook. Map old project additions during adoption. Check the
+   introduction, design method, setup advice and reviewer briefs for
+   surviving routes to the retired procedure.
+
 2. In ordinary design teach discovery and classification. Send project establishment,
    broad redirection and whole-set reconsideration to foundations. Keep an individual
    change in its surrounding discussion. Share the commitment examination and ruling
@@ -48,16 +48,10 @@ for cross-slice decisions, review and final reconciliation.
   fails and which observations would undermine future reliance. Distinguish a
   required condition from an ordinary case.
 
-- Retain the report action `goal-setting` for conflicting goals. It signals the need
-  to settle owner intent. Replace the old `goals` activity in instructions and
-  dispatch. Route an individual conflict to design with the owner and a broad
-  reconsideration to foundations. Exercise both cases, including reading a frozen
-  report with that action. Do not equate the stored token with an activity id.
+- Try a project that extended goal setting. Preserve the local reasoning
+  and distinguish a current route to design from the wording of a frozen
+  report. Verify discovery by a reader who starts with the root file.
 
-- Extend `activity_scope` in `path@methodology@src/tests.rs` and exercise
-  `path@methodology@src/project.rs` with both current and retired addition targets.
-  Check discovery, selection and explicit migration behaviour through both transports.
-  A stale enum variant accepted by configuration but absent from delivery must fail.
 - Read the delivered procedure against the actual evolution of the linked-site goal.
   Human exploration and publication can survive a rendering change. The reviewer
   must identify a lost purpose if publication disappears, while admitting freedom of
