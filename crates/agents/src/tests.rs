@@ -3,6 +3,7 @@ use super::*;
 
 fn request() -> WorkerRequest {
     WorkerRequest {
+        outputs: vec![],
         conversation: Conversation::Start,
         target: Target {
             harness: "scripted".into(),
@@ -252,3 +253,5 @@ fn reassessment_keeps_the_context_across_a_launch_failure() {
         [Some("defect"), None, Some("resolved")]
     );
 }
+
+mod files;

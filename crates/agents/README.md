@@ -19,3 +19,9 @@ This library is internal to knowledge-architect.
 
 `path@agents@src/lib.rs` exports `CRATE_DIR` and `PACKAGE` for the
 binary's build origin check and `component_dir` for its source walk.
+
+For a file-producing exchange, describe the paths and local checks in
+`WorkerRequest::outputs`. Use `OutputFile::prepare` before launch and
+`OutputFile::collect` once the writer has stopped. Inspect the returned
+draft even on a failed verdict. Use `Supplements::collect` to gather
+optional evidence separately.

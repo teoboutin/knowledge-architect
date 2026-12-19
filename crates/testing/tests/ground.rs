@@ -42,9 +42,7 @@ fn fixture(tag: &str, harnesses: &[&str]) -> (Sandbox, PathBuf) {
 /// The PATH contains only the requested clients and git. Record launches
 /// separately from sign-in checks so a replay cannot hide another call.
 fn install(bin: &Path, provider: &str) {
-    let encoded = |reply: &str| {
-        serde_json::to_string(&serde_json::json!({"report":reply}).to_string()).unwrap()
-    };
+    let encoded = |reply: &str| serde_json::to_string(reply).unwrap();
     let seed = encoded("## Seed doubts\nnone\n## Omissions\nnone\n## Outside findings\nnone");
     let search = encoded(REPORT);
     let review = encoded("KEY\n## Coverage\n- consistency\n## Checks\nRead the changed record\n## Outside\nRead its callers\n## Findings\n- docs/goals.md | missing reason | new paragraph\n- docs/design.md | caller relies on goal | first head\n## Gaps\nnone\n## End review");

@@ -17,6 +17,8 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
 mod exchange;
+mod files;
+pub use files::{Draft, OutputFile, Supplements};
 mod identity;
 pub use exchange::{interpret, Binding, Conversation, Decoder, Prepared, Reply, QUESTION};
 pub mod process;
@@ -105,6 +107,8 @@ pub struct WorkerRequest {
     pub scope: String,
     /// Scratch, checkout and build settings of the lease.
     pub environment: WorkerEnvironment,
+    /// Named files to return alongside the worker's text.
+    pub outputs: Vec<OutputFile>,
     /// Budget for one invocation.
     pub timeout: Duration,
 }
@@ -114,7 +118,7 @@ impl WorkerRequest {
     /// contract for a CLI worker. Keep the shared text ahead of revision,
     /// scope and the volatile environment.
     pub fn prompt(&self) -> String {
-        format!(
+        let mut prompt = format!(
             r#"{}
 
 {}
@@ -132,7 +136,9 @@ You start in your scratch directory. Run project commands in the checkout named
 under Environment. Keep CARGO_TARGET_DIR and CARGO_BUILD_JOBS for project builds.
 Edits, staging and commits in the checkout are disposable. The checkout is
 reclaimed after you reply, with everything in it except the build output.
-Keep findings in your reply or in scratch. Never change shared Git
+For optional supporting files, use the supplements directory in scratch.
+Put only evidence intended for collection there. Leave out private inputs
+and build products. Keep the main findings in your reply. Never change shared Git
 configuration, stashes, remotes or references, and never push. If an
 experiment needs Git metadata writes the checkout refuses, create a
 repository in scratch with its own target directory. Launch another agent or paid
@@ -162,7 +168,15 @@ Build jobs: {}"#,
             self.environment.checkout.display(),
             self.environment.target.display(),
             self.environment.jobs,
-        )
+        );
+        for output in &self.outputs {
+            prompt.push_str(&format!(
+                "\n\nWrite {} in scratch. Check it before returning with\n{}",
+                output.path.display(),
+                output.check
+            ));
+        }
+        prompt
     }
 
     /// Reject incomplete inputs before a backend can launch.
@@ -173,6 +187,14 @@ Build jobs: {}"#,
     /// budget is zero.
     pub fn validate(&self) -> Result<(), String> {
         self.conversation.handle(&self.target.harness)?;
+        for (i, file) in self.outputs.iter().enumerate() {
+            file.validate()?;
+            if self.outputs[..i].iter().any(|other| {
+                other.path.starts_with(&file.path) || file.path.starts_with(&other.path)
+            }) {
+                return Err("overlapping output destinations".into());
+            }
+        }
         if [
             &self.target.harness,
             &self.attempt,

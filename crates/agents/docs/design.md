@@ -124,3 +124,21 @@ conduct. Role guidance supplies independence rules and evidence.
 
 - `design@agents@worker-request`
 - `design@agents@worker-response`
+
+### Separate expected files from voluntary evidence `##worker-files`
+
+Name each expected output relative to the attempt's scratch space. Offer
+the local check command with the assignment. Apply the operation's same
+validator to the submitted bytes even when the worker reports a pass.
+An individual check can run before peers finish. Check relationships
+over the complete set separately. Keep the submitted bytes on a failed
+verdict. A follow-up can start with a copy in fresh scratch without
+changing the earlier draft.
+
+A supplemental reproducer can span several files. Collect only the
+dedicated supplements directory and keep relative names. Skip hidden
+entries and Cargo targets, refuse redirection, and report gaps when the
+caller's collection limits are reached. The worker must keep unrelated
+inputs and build products elsewhere. Never infer permission to execute a
+file from its presence. Missing supplemental evidence leaves the text
+answer available.

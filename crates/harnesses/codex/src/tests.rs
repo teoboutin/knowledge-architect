@@ -20,6 +20,7 @@ fn fixture() -> (TempDir, WorkerRequest) {
     fs::create_dir(&environment.scratch).unwrap();
     fs::create_dir(&environment.checkout).unwrap();
     let req = WorkerRequest {
+        outputs: vec![],
         conversation: Conversation::Start,
         target: Target {
             harness: "codex".into(),
