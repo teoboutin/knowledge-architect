@@ -1828,6 +1828,48 @@ the shared layout by the first line of the root file. Preserve recognition
 of past layouts and avoid rewriting an old introduction using a later
 binary's catalog.
 
+#### Reading a method and exploring a result (Q363–366)
+
+Present coherent Markdown. In a bounded response, put the completion
+indicator at the end. When more remains, replace it with an actionable
+continuation instruction. Keep precise positions and content identities
+out of the ordinary prose. A missing ending suggests possible truncation.
+Avoid asking a reader to verify byte counts or digests.
+
+Offer uninterrupted reading for humans. Supporting an external programming
+interface for methodology consumption is a separate question with no
+established need. For large investigation results, present an overview
+that helps the reader choose what to examine. Make details individually
+accessible. Transport boundaries cannot determine relevance.
+
+Reconsider the division between methods and references as each is
+rewritten. For example, setup can help an adopter choose what to install
+and how to verify it. A reference can walk through Cargo aliases, pinning
+and checkout-specific build configuration.
+
+#### Reading the assembled methodology without a build (proposal)
+
+Before commit 25ec38900 this repository carried 37 Markdown files under
+the installed skill and agent directories, totalling 913,757 bytes. The
+design skill alone occupied 71,388 bytes. A contributor could inspect
+those instructions in a checkout or on GitHub without running a tool.
+With most selection left to readers, the assembled common methods and
+project additions are again predictable from the tracked sources and
+pinned distribution.
+
+Consider committing the readable Markdown export as a generated directory.
+Link to individual documents from the root catalogs. Include the reusable
+part of each worker role. Keep particular assignments and later exchanges
+in execution and the journal. Make a fresh checkout with no usable build
+a test of discovery, including the instructions for repairing the build.
+
+Use the same assembly for generation and runtime consultation. Distinguish
+the committed edition from a preview of changed sources. Keep generated
+diffs local to changed documents. Avoid timestamps and repeated global
+revision identifiers. Check additions, changes and retired files against
+the selected tree. Keep prior editions readable in history without
+regenerating them with today's executable.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
