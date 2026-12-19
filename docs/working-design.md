@@ -3593,6 +3593,54 @@ the rejected register involves several distinct questions.
 | What requires judgement? | Decide which reasoning remains useful and where readers will need it. |
 | How can we assess the result? | Check references and examine whether shared arguments remain discoverable. |
 
+#### Installation and command ownership (Q569–573)
+
+Keep the standalone klarch executable. Recommend a Cargo workspace with
+an unpublished maintenance binary, pinned dependencies, a committed
+lockfile and Cargo aliases for full Rust adoption. The owner sees no
+clearly better arrangement at present. The committed handbook remains
+readable before the first successful build.
+
+Let the embedding program supply its configuration, extensions and
+command prefix. Move command dispatch and exceptional cases such as
+initialization, manifest-free history, MCP startup, version and checkout
+checks and internal execution modes behind a small library entry point.
+Exercise both a standalone invocation with no prefix and an embedded
+one with a project-selected prefix. Update the generated maintenance
+binary and its compiled example together.
+
+Expose mutation and restoration through the standard executable without
+requiring the documentation manifest. Keep the independent library and
+embedding option. Keep gates as a configurable Rust library. Show how
+to compose gates without the documentation checker as well as how to
+include it in a full adoption. Defer a declarative gate language.
+
+Keep Rust extensions working for now. The owner identifies Thaum's
+enforced verbatim citations as the current reason for this interface
+and would prefer eventually covering such needs through built-in
+capabilities and manifest declarations. Revisit this with
+`issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+Preserve the ability to use the knowledge model from project tools
+independently of how checks are extended.
+
+#### Executable replacement probe
+
+On Linux with Cargo and rustc 1.98.0, build a small release binary in
+an isolated target directory. Run it with a klarch prefix and hold it
+on standard input after saving the executable path. Change the embedded
+version string, rebuild and ask the original process to spawn a runner
+with that prefix. Repeat after cleaning that target directory.
+
+| Direct launch by the original process | After rebuild | After cleaning |
+| --- | --- | --- |
+| Path saved before replacement | New version | Missing file |
+| Path returned by current_exe after replacement | Missing file, name ended in (deleted) | Same failure |
+| /proc/self/exe | Original version | Original version |
+
+This tests direct child launches while the original process lives. It
+does not establish recovery through another invocation, an intervening
+launcher or compatibility of stored operation state across upgrades.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
