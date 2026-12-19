@@ -2483,6 +2483,47 @@ consequences and independent guarantees. Consider refusal or accepting a
 known limitation as well as supporting recovery. In particular, distinguish
 loss of deliberately disposable state from loss of work entrusted to a tool.
 
+#### Choosing verification for a purpose (Q437–441)
+
+Help the implementer reason through these questions. They guide judgement
+without requiring a written answer per edit.
+
+1. What property matters, and why?
+2. Under which circumstances must it hold?
+3. What could cause it to fail?
+4. How can we establish that it holds?
+5. What additional confidence would an automated regression test provide?
+6. How can we establish that the test detects the intended failure?
+
+Distinguish inspecting a particular edit from testing a general behaviour.
+A contributor can read a new table row, run the existing completeness
+check and inspect the assembled output. A new test that repeats the row
+might only require updating two copies during the next legitimate change.
+
+The owner recalls mutation testing initially discouraging weak tests.
+Making targeted mutation easier while requiring evidence for each claim
+may have encouraged low-value experiments. This is a proposed explanation
+for the observed choices. Two historical examples illustrate why the
+file extension alone says little. Commit d04705b91 reports changing a
+package include list to ship test fixtures. Commit 64d050636 reports a
+development dependency that escaped detection and a subsequent test for
+the dependency rule. Distinguish whether the rule matters, whether the
+check can detect its violation and whether repeating the experiment for
+another change would teach us anything.
+
+Teach establishing guarantees by construction in the architecture
+reference. For instance, driving a legal sequence establishes how a state
+was reached. The appropriate representation depends on what consumers
+actually need. Where a constraint is difficult to encode, consider how
+to detect its violation at a meaningful point in the computation.
+
+For an adverse condition, consider supporting it, recovering, refusing,
+accepting a limitation or removing the capability. Check which guarantees
+still apply and what the user stands to lose. When fixes repeatedly
+reconstruct missing history or defend against conditions no intended use
+produces, both implementers and reviewers should question the capability,
+its promise and the underlying goal. Surface a doubtful goal to the owner.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
