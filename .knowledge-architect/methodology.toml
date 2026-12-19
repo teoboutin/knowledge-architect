@@ -21,7 +21,7 @@ id = "standards"
 activity = "review"
 role = "main"
 text = """
-Include .knowledge-architect/guide.md in project standards and .knowledge-architect/development.md for Rust. On a release branch also follow .knowledge-architect/release.md for the additional changelog axis, its standards and the comparison from the previous release tag.
+For direct readers and managed review alike, include .knowledge-architect/guide.md in project standards and .knowledge-architect/development.md for Rust. On a release branch also follow .knowledge-architect/release.md for the additional changelog axis, its standards and the comparison from the previous release tag.
 """
 
 [[addition]]

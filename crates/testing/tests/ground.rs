@@ -720,7 +720,7 @@ text = """%% suppressed marker
     assert!(out.contains("Question "), "{out}{err}");
     let delivered = fs::read_to_string(bin.join("delivered")).unwrap();
     for marker in [
-        "Establish what is owed",
+        "You can meet all five responsibilities without creating Work",
         "Doubt seeds",
         "Recheck diagnosed lines",
         "## spec-first",

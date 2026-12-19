@@ -225,7 +225,7 @@ text = "project-marker"
             .collect::<String>();
         assert!(documents.insert(text), "{activity:?}");
         if activity == Activity::Bounded {
-            assert!(body.contains("reopening design"));
+            assert!(body.contains("return to design"));
         }
     }
     assert_eq!(documents.len(), 16);

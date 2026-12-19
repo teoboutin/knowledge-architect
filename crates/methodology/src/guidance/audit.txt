@@ -1,6 +1,9 @@
+## Choose the scope
+A focused investigation can use direct inspection and independent readers. Identify the question, inspect the relevant record and follow the consequences of what you find. Report the limits of coverage. Use the managed audit below for a systematic pass over a whole axis. Its dispatch and Work requirements apply only on that route.
+
 ## Choose the pass
 
-Audit one whole project axis on owner request. Adoption ends the document move with design-record. At a pin move, for each axis named in crossed Migration entries open one root todo, or prove an empty corpus in the commit. Ask at merge which to run next, without a default. Run when the owner schedules it, from merged main, closing its todo. Use a separate branch unless the owner combines work. A branch review or a judgement of touched heads cannot establish project coverage. Before measuring, show the owner what figures would establish which conclusions. Rule checks and convergence counts need no precommitment.
+Audit one whole project axis on owner request. Adoption ends the document move with design-record. At a pin move, for each axis named in crossed Migration entries open a root task, or prove an empty corpus in the commit. Ask at merge which to run next, without a default. Run when the owner schedules it, from merged main, closing its task. Use a separate branch unless the owner combines work. A branch review or a judgement of touched heads cannot establish project coverage. Before measuring, show the owner what figures would establish which conclusions. Rule checks and convergence counts need no precommitment.
 
 ## Freeze scope and dispatch
 
