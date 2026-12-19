@@ -2217,6 +2217,48 @@ implementation freedom where the difference has no material consequence.
 A diagnostic can be incidental in one tool and a consequential user
 interface in another.
 
+#### Keeping a discussion coherent and recognizing convergence (Q409–413)
+
+Maintain a shared explanation of the current proposal, reasons, alternatives,
+dependencies, open questions and consequential uncertainties. A short
+conversation may suffice. For substantial discussions, revise the working
+document as understanding changes. Incorporate corrections where readers
+will use them. The transcript preserves the course of the exchange.
+
+Occasionally reconsider the emerging design as a whole. Ask which earlier
+choices have lost their justification, which responsibilities now overlap
+and whether the combination has become harder to explain than the problem
+warrants. For example, once contributors could judge the applicability
+of complete methods, the case for assembling guidance at every consultation
+weakened. This reopened how the entire methodology should be delivered.
+
+A premortem can help with consequential choices, costly transitions and
+failures that might remain hidden. Imagine faithful implementation followed
+by disappointing results. What could explain them?
+
+| Concern | Useful response |
+| --- | --- |
+| The implementation could depart from the design | Choose a check that detects the mistake. |
+| A technical premise could be false | Seek a discriminating observation or experiment. |
+| The design could serve the wrong need | Revisit the intended use with the owner. |
+| The method could disappoint in practice | Identify what experience would justify reconsideration. |
+| A failure arises outside intended conditions | Examine whether accommodating that case is worthwhile. |
+
+Use the technique where it helps. Preserve material findings without
+requiring an inventory of imagined failures. For example, a perfectly
+implemented obligation system can still impose excessive paperwork.
+
+Judge convergence against the next meaningful undertaking. Can a
+contributor responsibly proceed, knowing which questions remain open
+and what depends on them? A settled architecture can support a first
+implementation step while later design questions await an experiment.
+A discussion can also end with a decision to retain current behaviour,
+a knowledge correction, a parked idea or a question awaiting the owner.
+
+When a material premise or reason changes, revisit the affected choices
+and their consequences. Later decisions can make an earlier one redundant
+even if all original facts remain true. Keep independent work moving.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
