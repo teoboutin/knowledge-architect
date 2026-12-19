@@ -432,6 +432,7 @@ pub struct Anchors {
     registers: Registers,
     /// Historical definitions, historical silence, or actionable migration findings.
     sections: SectionPolicy,
+    handbook: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -443,6 +444,11 @@ enum SectionPolicy {
 }
 
 impl Anchors {
+    /// Links in editable handbook sources resolve at each publication site.
+    pub fn handbook_source(&self, path: &Path) -> bool {
+        self.handbook && path.starts_with(crate::handbook::SOURCE)
+    }
+
     /// The anchors of one tree: the components and locations its manifest declares, then the
     /// anchor `plans`, one per plan, and one per entry of a declared Directory register.
     ///
@@ -502,6 +508,7 @@ impl Anchors {
         Self {
             list,
             registers,
+            handbook: manifest.handbook(),
             sections: if manifest.shared_entry() && manifest.legacy_records() {
                 SectionPolicy::Migration
             } else if manifest.shared_entry() {
@@ -527,6 +534,7 @@ impl Anchors {
         Self {
             list,
             registers,
+            handbook: false,
             sections: SectionPolicy::Absent,
         }
     }

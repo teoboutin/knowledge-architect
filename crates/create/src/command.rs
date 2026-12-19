@@ -254,7 +254,9 @@ pub fn init(
         documents.extend(rust_files(&root, &name)?);
     }
     refuse_unwritable(&root, &root.join("AGENTS.md"))?;
-    let edition = crate::setup::initial(&parsed, repository)?;
+    let edition = crate::setup::initial(&parsed, repository, |path| {
+        path == Path::new(MANIFEST_NAME) || documents.iter().any(|doc| doc.rel.starts_with(path))
+    })?;
     for component in &components {
         if [
             crate::model::handbook::SOURCE,
