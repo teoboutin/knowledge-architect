@@ -1080,7 +1080,9 @@ JoinSet. Both produced A, C, B, follow-up in three runs each. This tested
 scheduling feasibility. It measured neither throughput nor recovery and
 did not exercise a harness or a real lease.
 
-Prefer ordinary synchronous Rust for initial drivers. Start only as many
+#### Scheduling and limits (Q308–311)
+
+Use ordinary synchronous Rust for initial drivers. Start only as many
 independent runners as the operation can admit. Use channels or process
 notifications to wake a coordinator and check persisted outcomes on wake
 and after interruption. A missing notification must not lose a result.
@@ -1094,15 +1096,31 @@ these calls and independent processes. Reconsider it if multiplexing many
 live streams or handling concurrent transport requests becomes a substantial
 part of the implementation. The current MCP server handles calls serially.
 A long wait there would block inspection and cancellation from that client.
-Consider short bounded waits there and a cancellable background CLI wait.
+Bound MCP waits and allow a longer background CLI wait. Ending a wait
+leaves the operation running. Cancelling workers is a separate request.
 
-Treat worker concurrency and build parallelism separately. The pool divides
-available CPU parallelism by the number of agents in a single lease request.
-A runner leasing one slot at a time gets the full count. With concurrent
-runners, pass a build allowance based on the intended concurrency instead.
-Keep local builds available in every slot. Decide whether independent
-operations in one clone should share a limit and how to expose it. A limit
-on active workers does not bound the total number of paid launches.
+Default to 20 concurrent workers across klarch operations in a clone,
+including linked worktrees and parallel main sessions. Allow local
+configuration and a smaller limit on an individual operation. Count active
+attempts, including those whose coordinator has exited. A conversation
+waiting for an answer after its process stops consumes no worker capacity.
+Exercise the shared limit with two coordinators racing for the last place.
+
+Most investigations involve reading and writing text. Twenty is the
+owner's starting preference, not a measured machine capacity. Keep the
+responsibility narrow. Klarch coordinates the launches it requests and
+the slots it leases. Users choose workloads suitable for their machines.
+A driver anticipating expensive builds can request fewer simultaneous
+workers. Avoid a general scheduler with task weights, machine load
+monitoring or accounting for unrelated sessions. Concurrency alone gives
+no bound on total paid launches.
+
+Keep local builds available in every slot. Today the pool divides build
+parallelism across a single take. A separate take per runner loses that
+sharing. When planning a batch of concurrent builds, preserve the simple
+job count calculation using the planned batch parallelism. Dividing by
+the clone ceiling would penalize even a lone builder. The pool's earlier
+experience with concurrent cold builds motivates keeping this precaution.
 
 ### Boundary between agents and execution (Q286–289)
 
