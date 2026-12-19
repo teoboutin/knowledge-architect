@@ -112,6 +112,8 @@
 
 #### knowledge-architect
 
+- minor: use `klarch mutate run` and `klarch mutate restore`
+  without a documentation manifest. Paths and commands start at the Git worktree root.
 - minor: on Linux, preview and launch independent investigations
   with `operation` or the matching MCP tools. Paid dispatch needs a running
   systemd user manager. Inspect, continue or cancel by operation ID.

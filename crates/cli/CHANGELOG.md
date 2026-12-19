@@ -65,6 +65,8 @@ Versions with no category and no class: 0.1.0.
   selection uses the same root entry. `check --fix` repairs only generated
   files and never removes harness files.
 
+- New features, minor: use `klarch mutate run` and `klarch mutate restore`
+  without a documentation manifest. Paths and commands start at the Git worktree root.
 - New features, minor: on Linux, preview and launch independent investigations
   with `operation` or the matching MCP tools. Paid dispatch needs a running
   systemd user manager. Inspect, continue or cancel by operation ID.

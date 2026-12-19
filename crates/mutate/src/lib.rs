@@ -27,6 +27,13 @@
 // cargo configuration sees it unset, and still compiles.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+/// Build location for the standard executable's checkout inventory.
+#[doc(hidden)]
+pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
+/// Package name for the standard executable's checkout inventory.
+#[doc(hidden)]
+pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
+
 mod harness;
 mod print;
 mod run;

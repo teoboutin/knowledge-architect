@@ -34,6 +34,11 @@ impl Embedding<'_> {
                 )?;
                 return Ok(ExitCode::SUCCESS);
             }
+            Command::Mutate { command } => {
+                let root = mutation_root()?;
+                refuse_a_foreign_build(&root, self.libraries, self.packages)?;
+                return Ok(knowledge_architect_mutate::run(&root, &command));
+            }
             Command::Mcp => {
                 return workflow::embedded(
                     self.libraries,

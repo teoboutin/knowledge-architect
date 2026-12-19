@@ -205,6 +205,13 @@ pub enum Command {
     /// target directory and a build job count, the leases released, the slots listed, the unused
     /// ones pruned; and a feature worktree made on a new branch for a session's work.
     Worktree(WorktreeArgs),
+    /// Run or restore a targeted mutation. Paths and commands start at the Git worktree root.
+    /// No project manifest is needed.
+    Mutate {
+        #[command(subcommand)]
+        /// Apply one mutation or recover from an interrupted run.
+        command: knowledge_architect_mutate::MutateCommand,
+    },
     /// The commands over a branch's git history, which also run in a repository with no
     /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD;
     /// the messages of commits replaced, every tree kept; commits moved, gathered or folded into
@@ -767,6 +774,9 @@ pub fn run(
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
+        Command::Mutate { command } => {
+            Ok(knowledge_architect_mutate::run(&mutation_root()?, &command))
+        }
         Command::History(args) => {
             // Before the top level is asked of git, as the history crate refuses before git runs.
             knowledge_architect_history::refuse_index_file()?;
@@ -1009,6 +1019,13 @@ pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
         Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,
         Ok(manifest) => !in_the_work_tree(manifest.root()),
     }
+}
+
+fn mutation_root() -> Result<std::path::PathBuf, String> {
+    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+    knowledge_architect_git::top_level(&cwd)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "mutate requires a Git worktree".into())
 }
 
 /// Whether `root` lies at or below the top level of the git work tree the working directory is
