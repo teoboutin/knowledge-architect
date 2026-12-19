@@ -3149,6 +3149,51 @@ tests and existing citations. Exercise migration of a continuing silent
 risk, actionable follow-up and a watch made obsolete by this redesign.
 Check that a new project needs neither retired home.
 
+### Tracking issues (Q510–514)
+
+Keep issues in the repository so unresolved questions, problems and
+opportunities travel with the project. Maintained knowledge explains
+what contributors need to understand. An issue preserves what remains
+unresolved or worth pursuing. A plan describes how to undertake work,
+the roadmap explains priorities and ordering, and the journal and
+history help recover what happened.
+
+Choose the kind by the reason to keep the issue. These are the proposed
+default names for the agreed distinctions.
+
+| Kind | Purpose | Useful leads |
+| --- | --- | --- |
+| Defect | Preserve a known problem requiring correction. | Expected and observed behaviour, reproduction conditions and what would demonstrate a repair |
+| Observation | Preserve a potentially significant finding of uncertain interpretation. | Circumstances, evidence, uncertainty and what might distinguish explanations |
+| Question | Identify something worth establishing through investigation or discussion. | What answer would change a decision and how to obtain it |
+| Opportunity | Preserve a possible improvement without committing to it. | Intended benefit, applications, alternatives and limitations |
+| Task | Preserve work the project intends to undertake. | Intended result, constraints and what remains to do |
+
+Help a new reader understand what was found or proposed, why it matters
+and how to pursue it. Preserve costly leads and uncertainty. Tailor the
+depth to the evidence and consequences. An incidental observation should
+be inexpensive to file without undertaking a new investigation to do so.
+
+Any kind can require design. Reconsider old design issues as questions
+or opportunities according to purpose. Check whether each old todo
+expresses actual intent or only a possibility. Avoid inferring commitment
+from having recorded an idea.
+
+The owner reports that deferred issues have been difficult to schedule
+and have added procedural work. Retire that separate kind. Describe
+timing in ordinary prose where useful for any kind. Distinguish a
+prerequisite, a convenient occasion, a deadline and a reason for priority.
+Preserve genuine commitments where contributors planning the affected
+work will find them. Revisit
+`issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review`
+when reconciling review with this change.
+
+For example, `issue@transcript@redact-on-list-and-search` depends on
+whether those outputs enter project history. Check whether there is
+independent work to pursue or whether the useful knowledge is the
+condition under which the redaction design needs reconsideration.
+Relabelling every deferred issue as a task would lose that distinction.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
