@@ -372,20 +372,9 @@ authority. Check whether our instructions would recreate that habit.
   Treat these as candidates. Preserve the owner's tentative observation that agents
   sometimes charge for reversal itself, particularly during implementation.
 
-- Distinguish the existing owner ranking in
-  `design@knowledge-architect@capability-cost-before-migration` from the treatment
-  of documentation effort during design. Examine loss of a consumer capability,
-  a mechanical migration and a costly migration after a stable release. Ask which
-  priority the owner would retain independently. The owner kept the existing head until this reconsideration. Earlier guidance
-  treated any cross-decision ranking as a goal because deleting the owner's
-  preference left no argument. Draft that interpretation. Test it against
-  the new distinction between a binding priority and defeasible guidance.
-  Get the owner's ruling before changing its authority. If adopted as a goal,
-  revise or remove the head and revisit claims inherited from
-  the former principle `no-future-breaking-cost-argument`. Otherwise record the ruling
-  and retain the reasoning in the appropriate home. A general preference for migration during experimentation
-  cannot establish a permanent commitment.
-
+- The owner reserved the ranking for stable releases until the project
+  approaches stability. Retain the current 0.x design authority. Follow
+  `issue@knowledge-architect@migration-cost-at-stability` when revisiting it.
 
 - Compare each proposed purpose against both a design satisfying it by other means and
   an example that defeats it. A formulation that rules out a compatible mixed-language

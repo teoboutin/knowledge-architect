@@ -6,7 +6,7 @@ Stage I landed. Its four harvested slices establish typed foundations,
 registration, checking, exploration and the initial root migration.
 The remaining work and `plan@plans@agent-operations` share one
 implementation branch. The structural opening and 0a are complete. The new homes are in place.
-Phase 1 is checking consequential dependencies. Follow the shared sequence
+Phases 0b and 1 are complete. Phase 2 has begun. Follow the shared sequence
 below. Treat the older deliberation and inventories as evidence of how the
 design evolved. Later decisions here supersede the sequence and procedures
 in the original Stage II and III proposals.

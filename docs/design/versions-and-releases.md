@@ -348,7 +348,9 @@ could be breaking gives no reason by itself to keep a worse design today.
 Documentation effort can affect scheduling. Keep the opportunity visible
 when deferring a better solution.
 
-Compare consumer costs in this order.
+Apply the following order during 0.x. The owner reserved the priority for
+stable releases until the project approaches stability. See
+`issue@knowledge-architect@migration-cost-at-stability`.
 
 - **What a consumer could no longer do** once the change lands, and why a consumer would want to
   do it: a use the change removes, named with the use it served. This is the cost to measure and
