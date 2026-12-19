@@ -113,15 +113,22 @@ fn until(mut f: impl FnMut() -> bool) {
     }
 }
 
-#[test]
 #[allow(clippy::print_stderr, reason = "report absence of a user manager")]
-fn coordinator_loss_and_racing_recovery() {
+fn has_manager() -> bool {
     if !Command::new("systemctl")
         .args(["--user", "show", "--property=Version"])
         .output()
         .is_ok_and(|o| o.status.success())
     {
         eprintln!("Skipping coordinator trial without a systemd user manager");
+        return false;
+    }
+    true
+}
+
+#[test]
+fn coordinator_loss_and_racing_recovery() {
+    if !has_manager() {
         return;
     }
     let (dir, _, _) = crate::ground::tests::repository();
@@ -166,4 +173,72 @@ fn coordinator_loss_and_racing_recovery() {
     let mut roles: Vec<_> = launches.lines().collect();
     roles.sort_unstable();
     assert_eq!(roles, ["A", "B", "C", "follow"]);
+}
+
+#[test]
+fn preparation_serializes_only_the_builds() {
+    if !has_manager() {
+        return;
+    }
+    let (dir, _, _) = crate::ground::tests::repository();
+    let root = dir.path();
+    let mut db = Store::open(root).unwrap();
+    let subject = knowledge_architect_git::rev_parse(root, "HEAD").unwrap();
+    let mut jobs = ["one", "two", "free", "broken"].map(|role| assignment(role, &subject));
+    for job in &mut jobs[..2] {
+        job.brief.preparation = Some(
+            r#"
+            set -eu
+            test -f .git
+            test -n "$CARGO_TARGET_DIR"
+            mkdir "$BUILD_ROOT/busy"
+            echo "$CARGO_TARGET_DIR" >> "$BUILD_ROOT/built"
+            while ! test -e "$BUILD_ROOT/go"; do sleep 0.1; done
+            rmdir "$BUILD_ROOT/busy"
+            echo ready
+        "#
+            .into(),
+        );
+    }
+    jobs[3].brief.preparation = Some("echo failure >&2; exit 1".into());
+    let initial = Batch::start(&mut db, "group", "prepare", Purpose::Review, &jobs, None).unwrap();
+    let mut driver = child(root).env("BUILD_ROOT", root).spawn().unwrap();
+    let starts = || std::fs::read_to_string(root.join("starts")).unwrap_or_default();
+    until(|| {
+        root.join("busy").exists()
+            && starts().contains("free")
+            && db
+                .attempts(initial.operation())
+                .unwrap()
+                .iter()
+                .filter(|a| {
+                    a.observations
+                        .iter()
+                        .any(|o| matches!(o.fact, Fact::Acquired(_)))
+                })
+                .count()
+                == 4
+    });
+    assert_eq!(starts(), "free\n");
+    std::fs::write(root.join("go"), "").unwrap();
+    until(|| driver.try_wait().unwrap().is_some());
+    assert!(driver.wait().unwrap().success());
+    let state = db.checkpoint::<Batch>(initial.operation()).unwrap().state;
+    for member in &state.members[..3] {
+        assert_eq!(delivered(member), Some(Delivery::Report), "{member:?}");
+    }
+    let failure = state.members[3].outcome.as_ref().unwrap();
+    assert!(
+        failure.gaps.iter().any(|g| g.contains("preparation")),
+        "{failure:?}"
+    );
+    assert!(!starts().contains("broken"));
+    let targets = std::fs::read_to_string(root.join("built")).unwrap();
+    assert_eq!(
+        targets
+            .lines()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        2
+    );
 }

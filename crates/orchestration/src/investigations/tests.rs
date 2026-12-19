@@ -22,6 +22,7 @@ fn repo() -> tempfile::TempDir {
 fn assignment(scope: &str, subject: &str) -> Assignment {
     Assignment {
         brief: Brief {
+            preparation: None,
             inputs: Default::default(),
             role: "searcher".into(),
             instructions: "method".into(),

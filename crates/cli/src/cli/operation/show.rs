@@ -137,6 +137,10 @@ fn render(db: &Store, a: &Attempt, cancelled: bool) -> Result<String, String> {
                 }
                 Err(error) => text.push_str(&format!("Unreadable answer: {error}\n")),
             },
+            Fact::Capture(name, id) if name == "preparation" => text.push_str(&format!(
+                "Preparation log {}\n",
+                db.inspection_path(id).display()
+            )),
             Fact::Capture(name, id) if name == "prompt" => {
                 text.push_str(&format!("Prompt {}\n", db.inspection_path(id).display()))
             }
