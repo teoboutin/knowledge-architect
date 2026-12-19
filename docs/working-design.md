@@ -410,10 +410,33 @@ a method needs before placing another restriction on changing it.
 P9 illustrates this with the old recording question. P13 distinguishes
 a proposal worth trying from a claim of demonstrated effectiveness.
 
-During design, notice when naming a distinction changes how participants
-can reason about the problem. Keep the names with the comparison and an
-example while the reason for distinguishing them is clear. During recording,
-ask which future choice becomes easier with those terms. A table helps
+#### Discover concepts during design (Q259–261)
+
+The owner drew an analogy with mathematics. A name with a clear definition
+lets people reason about a concept and its relationships without retracing
+the examples that led them to it. Later discussions can examine what
+follows from the definition, challenge a premise or apply the idea elsewhere.
+
+Teach this alongside discovering principles. When two participants keep
+qualifying the same word or an argument works in one example and fails in
+another, try naming what differs. Define each term well enough to decide
+which applies in a new case. Try a case where one property holds without
+the other. Keep the distinction if it helps someone draw a better conclusion.
+
+For example, a numerical solver may report convergence when its residual
+falls below a threshold. Accuracy concerns how close the computed solution
+is to the intended answer. A solver can satisfy the stopping criterion on
+a coarse mesh while the discretization error remains large. The distinction
+suggests varying the mesh resolution before tightening the solver tolerance.
+These meanings belong with the numerical method that uses them.
+
+Keep definitions with the knowledge they clarify. The same technique works
+across the foundational categories. Include short comparisons where readers
+will use them. For larger ones, explain when to consult the reference and
+how to find it.
+
+Keep the names with a comparison and an example while the reason for
+distinguishing them is clear. A table helps
 when readers can compare the same properties across cases. Use prose for
 a causal argument and a diagram when the relationships carry the meaning.
 
