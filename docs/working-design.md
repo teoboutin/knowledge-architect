@@ -726,7 +726,7 @@ code can attach the actual response to the same invocation.
 | Example | Useful contribution |
 | --- | --- |
 | Search or review | Scope, selection, assignments, exchanges, reports and combined result |
-| Guidance | Request and instructions as delivered, so a later investigation can examine the wording in effect then |
+| Worker guidance | Actual assignment delivered, including dynamic inputs. For ordinary handbook reading see Q367–370. |
 | Documentation query | Query and result |
 | Voluntary note | Text and available provenance |
 | Continuation | Link to the result and the portion returned |
@@ -1580,9 +1580,9 @@ incorrectly believes it knows the environment.
 | References | Offer worked examples and deeper engineering guidance where useful. |
 | Tool instructions | Explain invocation, results and recovery through help, schemas and diagnostics. |
 
-Use one substantive methodology with suitable CLI and MCP presentations.
-Support direct method lookup, explanations of selection, inspection by role,
-readable Markdown export and inspection of actual assignments. Keep large
+Use the committed handbook for direct lookup of methods, references and
+worker roles. Reserve CLI and MCP for operations. Make the actual assignment
+available separately from the reusable role. Keep large
 agent results recoverable across truncation. Give the requested information
 first. Do not make an owner reconstruct instructions by simulating an operation.
 
@@ -1737,26 +1737,24 @@ with shared worker guidance and project additions. A reader should be able
 to inspect a role without launching a worker and recover a particular
 delivered assignment from the journal.
 
-Provide direct lookup and complete Markdown export with an index, methods,
-references, role instructions and identifiable project additions. Use the
-same underlying content for consultation and export. Check that a human
-can see the whole method without reconstructing the sequence of calls an
-agent might make. For a particular earlier exchange consult its recorded
-delivery, since the current method may have changed.
+Provide the complete assembled Markdown in the handbook with an index,
+methods, references, role instructions and identifiable project additions.
+Check that a human can see the whole method without reconstructing the
+sequence of calls an agent might make.
 
 #### Project customization (Q351–354)
 
 Author project guidance in tracked Markdown files. Use the methodology
 TOML manifest to declare the sources and where they participate. Preserve
 authoring comments and reusable fragments. A contributor should be able
-to see the assembled result through ordinary consultation and export.
+to see the assembled result in the generated handbook.
 
 | Project intent | Mechanism | How a reader finds it |
 | --- | --- | --- |
 | Explain local verification requirements | Extend the implementation method | Appears with that method as project guidance |
-| Ask an adversarial reviewer to inspect an extra failure mode | Extend a named worker role | Appears in the role preview and assignment |
+| Ask an adversarial reviewer to inspect an extra failure mode | Extend a named worker role | Appears in the handbook role and assignment |
 | Explain how the project evaluates a numerical approximation | Publish a project reference | Listed and retrievable alongside shared references |
-| Guide contributors introducing a new numerical algorithm | Publish a specialized project method | Discovered at runtime by the same method list and lookup as shared methods |
+| Guide contributors introducing a new numerical algorithm | Publish a specialized project method | Linked alongside shared methods in the generated catalog |
 
 Extending a method helps a reader who has already chosen the activity.
 A separately discoverable method serves a purpose the contributor can
@@ -1779,17 +1777,15 @@ both origins in one catalog for each kind.
 Use common Markdown assembly for bundled and project sources. Move
 substantial instructions out of Rust strings. Preserve `%%` authoring
 comments in source files, including the project introduction. Omit
-comments from deliveries and rendered exports. Exercise fragment expansion
+comments from assignments and the handbook. Exercise fragment expansion
 and comments through both sources and keep examples inside code fences
 unambiguous. The owner valued this facility in the earlier skill suite.
 
 Check the full catalog, sources and extension targets against the tree
-under examination, including staged versions. During consultation, report
-a broken source clearly and keep independent material available. Never
-present a method missing a declared addition as complete. If the manifest
-itself is unreadable, distinguish a shared-only view from project guidance.
-A failure to assemble a new introduction should leave the existing file
-intact.
+under examination, including staged versions. Report broken sources during
+generation and checking. Never publish a method missing a declared addition
+as complete. A failed assembly should leave the previous edition readable,
+including the introduction and instructions for repairing the problem.
 
 #### Generating the root introduction (Q356, Q359–362)
 
@@ -1803,7 +1799,7 @@ in a generated-file notice. Assemble in this order.
    directory. Use the same Markdown assembly, including fragments and
    source-only `%%` comments, as for the shared methodology.
 3. All shared and project methods and references with short descriptions
-   from the same catalog used for runtime listings.
+   linked directly to the assembled documents.
 4. Practical tool discovery and local configuration.
 
 A new capability should be visible even when the reader never requests a
@@ -1836,9 +1832,9 @@ continuation instruction. Keep precise positions and content identities
 out of the ordinary prose. A missing ending suggests possible truncation.
 Avoid asking a reader to verify byte counts or digests.
 
-Offer uninterrupted reading for humans. Supporting an external programming
-interface for methodology consumption is a separate question with no
-established need. For large investigation results, present an overview
+Ordinary Markdown files already provide uninterrupted reading. Apply
+these transport considerations to dynamic results. There is no established
+need for an external programming interface for methodology consumption. For large investigation results, present an overview
 that helps the reader choose what to examine. Make details individually
 accessible. Transport boundaries cannot determine relevance.
 
@@ -1847,7 +1843,7 @@ rewritten. For example, setup can help an adopter choose what to install
 and how to verify it. A reference can walk through Cargo aliases, pinning
 and checkout-specific build configuration.
 
-#### Reading the assembled methodology without a build (proposal)
+#### Reading the assembled methodology without a build (Q367–371)
 
 Before commit 25ec38900 this repository carried 37 Markdown files under
 the installed skill and agent directories, totalling 913,757 bytes. The
@@ -1857,18 +1853,45 @@ With most selection left to readers, the assembled common methods and
 project additions are again predictable from the tracked sources and
 pinned distribution.
 
-Consider committing the readable Markdown export as a generated directory.
-Link to individual documents from the root catalogs. Include the reusable
-part of each worker role. Keep particular assignments and later exchanges
-in execution and the journal. Make a fresh checkout with no usable build
-a test of discovery, including the instructions for repairing the build.
+Generate and commit a handbook in every adopting project. Link directly
+from the root catalogs to the assembled methods and references. Include
+the reusable instructions for each worker role in the handbook. Keep the
+actual assignments and exchanges in execution and the journal. Make a
+fresh checkout with no usable build a test of discovery, including the
+instructions for repairing the build.
 
-Use the same assembly for generation and runtime consultation. Distinguish
-the committed edition from a preview of changed sources. Keep generated
-diffs local to changed documents. Avoid timestamps and repeated global
-revision identifiers. Check additions, changes and retired files against
-the selected tree. Keep prior editions readable in history without
-regenerating them with today's executable.
+Ordinary Markdown reading replaces static CLI and MCP lookup, listing,
+preview and export proposals. Keep the executable for operations such
+as generation, checking, investigation and dynamic worker dispatch.
+
+| Question | Where to investigate |
+| --- | --- |
+| What methods were available in the committed project? | Read the handbook at that revision, including the project's additions. |
+| What did an agent consult? | Inspect the native transcript if diagnosing a failure warrants it. A read may be missing or partial. |
+| What was the worker actually asked to do? | Inspect the assignment preserved in the journal. |
+
+The owner rarely needs to reconstruct individual consultations. Accept
+the limits of transcript evidence. Do not instrument file reads or ask
+agents to log them. Keep generated diffs local to changed documents.
+Avoid timestamps and repeated global revision identifiers. Check additions,
+changes and retired files against the selected tree. Keep prior editions
+readable without regenerating them with today's executable.
+
+#### Separating project sources from the handbook (proposal)
+
+Keep two sibling directories under the agent configuration directory.
+Use handbook-src for the project introduction, methodology.toml, Markdown
+additions, specialized methods, references and fragments. Use handbook
+for generated documents alone. Keep machine notes, local state and
+historical evidence outside both. Make authorship apparent in the
+generated notice and point contributors to the relevant editable source.
+
+The current checker restricts relative Markdown links to navigation
+homes. Account for navigation from AGENTS.md to the handbook and from
+methods to references. Exercise a project addition reused in documents
+at different depths. Verify the destination in each assembled document,
+including in a staged tree, without treating a navigation link as a
+claim that one decision depends on another.
 
 ## Remaining design work
 
