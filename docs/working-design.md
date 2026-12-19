@@ -402,6 +402,73 @@ access. It avoids managing another service. The owner accepts the extra
 cost of a branch to file an issue. Revisit the trade-off if the material
 becomes too large to carry with a checkout.
 
+### Preserve useful distinctions from design discussions (Q256–258)
+
+The owner recalls using a strict evidence requirement to contain the
+effects of overly prescriptive methods. Reconsider how much authority
+a method needs before placing another restriction on changing it.
+P9 illustrates this with the old recording question. P13 distinguishes
+a proposal worth trying from a claim of demonstrated effectiveness.
+
+During design, notice when naming a distinction changes how participants
+can reason about the problem. Keep the names with the comparison and an
+example while the reason for distinguishing them is clear. During recording,
+ask which future choice becomes easier with those terms. A table helps
+when readers can compare the same properties across cases. Use prose for
+a causal argument and a diagram when the relationships carry the meaning.
+
+Make clear when a list is illustrative, when cases overlap and when the
+system actually defines a closed set. A useful vocabulary need not become
+a required classification, a form for agents to fill or a new type in code.
+
+| Distinction | Where the comparison helps |
+| --- | --- |
+| Methodological knowledge and project knowledge | Explain the product in the README alongside the relationship graph. See the draft goal introduction. |
+| Goals, grounding, assumptions, principles and decisions | Teach classification by the question answered and by what would challenge the answer. Preserve the foundations milestone comparison. |
+| Requirement, method, capability and reference | Apply P9 in delivery design and make the distinction apparent to adopters choosing how to work. A project can impose its own requirements. |
+| Mechanical operation, investigation, judgement and creative design | Use P10 when authoring or reviewing guidance, including an adopter's additions. |
+| Economy of knowledge, delivery and expression | Use P12 to locate savings and examine what could be lost at each step. |
+| Harness behaviour, instruction following and engineering quality | Use P13 to choose evidence when evaluating proposed changes to methods. |
+
+The following examples belong with the relevant activities. Offer each
+comparison where it informs the reader's judgement.
+
+#### Recording and design
+
+A broadly reasonable inference can fail because of local knowledge.
+These examples illustrate subjects to explore across the five kinds of
+knowledge. They do not require a separate entry for each subject.
+
+| Subject | Plausible inference | What could change the choice |
+| --- | --- | --- |
+| Compatibility | Preserve existing behaviour. | No external consumer relies on it yet. |
+| Robustness | Repair invalid inputs automatically. | A correction could invalidate a scientific result. |
+| Performance | Optimize for small inputs. | Production workloads contain hundreds of millions of elements. |
+| Correctness | Accept small numerical differences. | A conservation property must hold. |
+| Maintainability | Abstract over several implementations. | A single implementation must remain easy to inspect. |
+| Scope | Accept several common formats. | The tool exists to interoperate with one specific format. |
+
+#### Independent review
+
+Two different questions shape an investigation. Which direction should the
+reviewer look, and what are they trying to establish? Try combining them.
+
+| Direction | Verification | Judgement |
+| --- | --- | --- |
+| Inward, starting with supplied knowledge | Does the implementation enforce the stated limit? | Is the response to exceeding that limit appropriate? |
+| Outward, exploring beyond it | Does another caller pass values beyond the assumed range? | Does that caller reveal a use the design should accommodate? |
+
+One reviewer can move between these questions. The table implies no
+particular number of reviewers or passes.
+
+#### Choosing where information belongs
+
+| | Maintained knowledge | Historical evidence | Local journal |
+| --- | --- | --- | --- |
+| Purpose | Guide future changes | Recover earlier circumstances | Help investigate current work |
+| How to rely on it | Consider its kind and present applicability | Establish what happened then | Check the observation and its context before reuse |
+| Where to look | Current project tree | Explicit investigation of Git history | Relevant session and its workers |
+
 ### How to treat the current citations
 
 At the Stage I tip, the model lists 483 exact spans naming the 24 goals and
