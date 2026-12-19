@@ -95,6 +95,21 @@ impl Store {
         state: D,
         actions: &[Action],
     ) -> Result<Checkpoint<D>, String> {
+        self.submit_limited(session, description, state, actions, None)
+    }
+
+    /// Submit an operation and its optional concurrency limit atomically.
+    ///
+    /// # Errors
+    /// Encoding, storage or any requested action fails.
+    pub fn submit_limited<D: Driver>(
+        &mut self,
+        session: &str,
+        description: &str,
+        state: D,
+        actions: &[Action],
+        workers: Option<std::num::NonZeroU32>,
+    ) -> Result<Checkpoint<D>, String> {
         let bytes = encode(&state)?;
         self.validate_inputs(actions)?;
         let tx = self
@@ -103,15 +118,15 @@ impl Store {
             .map_err(message)?;
         let operation = tx
             .query_row(
-                "INSERT INTO operations(project, session, summary, driver, version, checkpoint)
-           VALUES(?,?,?,?,?,?) RETURNING id",
+                "INSERT INTO operations(project, session, summary, driver, version, checkpoint, workers)
+           VALUES(?,?,?,?,?,?,?) RETURNING id",
                 params![
                     self.project,
                     session,
                     description,
                     D::NAME,
                     D::VERSION,
-                    bytes
+                    bytes, workers.map(std::num::NonZeroU32::get)
                 ],
                 |row| row.get(0).map(OperationId),
             )

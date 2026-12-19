@@ -1,0 +1,209 @@
+//! One coordinator per operation. The process owning an individual attempt
+//! remains independent of both the coordinator and the original caller.
+use super::*;
+use knowledge_architect_agents::{Backend, Conversation, Decoder, Prepared, WorkerRequest};
+use knowledge_architect_execution::supervision::{self, Reservation, Runner};
+use std::process::Child;
+use std::time::Duration;
+
+fn prepare(
+    db: &mut Store,
+    runner: &mut Runner,
+    attempt: &Attempt,
+    backend: &dyn Backend,
+    timeout: Duration,
+) -> Result<Prepared, String> {
+    let request = &attempt.request;
+    let brief: Brief =
+        serde_json::from_slice(&db.read(&request.brief)?).map_err(|e| e.to_string())?;
+    if backend.target(&brief.role) != request.target {
+        return Err("selected worker changed".into());
+    }
+    let conversation = if attempt.id.exchange.position == 1 && attempt.id.number == 1 {
+        Conversation::Start
+    } else {
+        Conversation::Continue(attempt.binding.clone())
+    };
+    conversation.handle(&request.target.harness)?;
+    backend.preflight(&brief.role)?;
+    let (environment, warnings) = runner.checkout(db, None)?;
+    if !warnings.is_empty() {
+        let artifact = db.put(warnings.join("\n").as_bytes())?;
+        db.observe(
+            &attempt.id,
+            runner.unit(),
+            &knowledge_architect_execution::Observation {
+                identity: "pool".into(),
+                fact: Fact::Capture("pool warnings".into(), artifact),
+            },
+        )?;
+    }
+    let comparison = request
+        .base
+        .as_deref()
+        .map(|base| format!("\nCompare against {base}."))
+        .unwrap_or_default();
+    let mut prepared = backend.prepare(&WorkerRequest {
+        conversation,
+        target: request.target.clone(),
+        attempt: runner.unit().into(),
+        role: brief.role,
+        instructions: brief.instructions,
+        contract: brief.contract,
+        revision: format!("{}{comparison}", request.subject),
+        scope: brief.scope,
+        environment,
+        outputs: vec![],
+        timeout,
+    })?;
+    prepared.command.env("KLARCH_WORKER_ATTEMPT", runner.unit());
+    Ok(prepared)
+}
+
+/// Execute once in a dedicated process. A saturated claim leaves the
+/// assignment queued. No error authorizes a replacement launch.
+///
+/// # Errors
+/// Incompatible operation, unavailable supervisor or interrupted execution.
+pub fn run_one(
+    db: &mut Store,
+    op: &OperationId,
+    id: &AttemptId,
+    backend: &dyn Backend,
+    timeout: Duration,
+) -> Result<(), String> {
+    let batch = db.checkpoint::<Batch>(op)?;
+    if !batch
+        .state
+        .members
+        .iter()
+        .any(|m| m.exchange == id.exchange && m.outcome.is_none())
+    {
+        return Err("attempt is not pending in this investigation".into());
+    }
+    let attempt = db
+        .attempts(op)?
+        .into_iter()
+        .find(|a| &a.id == id)
+        .ok_or("missing attempt")?;
+    let Reservation::Ready(mut runner) = supervision::reserve(db, op, id)? else {
+        return Ok(());
+    };
+    match prepare(db, &mut runner, &attempt, backend, timeout) {
+        Ok(prepared) => runner.execute(db, prepared, timeout),
+        Err(reason) => runner.refuse(db, reason),
+    }
+}
+
+fn reap(children: &mut Vec<(AttemptId, Child)>) -> Result<Vec<AttemptId>, String> {
+    let mut failed = vec![];
+    let mut i = 0;
+    while i < children.len() {
+        if let Some(status) = children[i].1.try_wait().map_err(|e| e.to_string())? {
+            let (id, _) = children.swap_remove(i);
+            if !status.success() {
+                failed.push(id)
+            }
+        } else {
+            i += 1
+        }
+    }
+    Ok(failed)
+}
+
+/// Start pending branches and incorporate results independently. Dropping
+/// this process leaves children running and the durable claims intact.
+///
+/// # Errors
+/// Incompatible state, failed spawn or lost supervision. Preserve the
+/// operation id and inspect the saved assignments before recovery.
+pub fn coordinate(
+    db: &mut Store,
+    op: &OperationId,
+    mut spawn: impl FnMut(&AttemptId) -> Result<Child, String>,
+    decoder: impl Fn(&Attempt) -> Result<Box<dyn Decoder>, String>,
+) -> Result<(), String> {
+    let mut children = vec![];
+    let mut blocked = std::collections::HashMap::new();
+    while let Some(guard) = db.coordinate::<Batch>(op)? {
+        let revision = loop {
+            let previous = db.checkpoint::<Batch>(op)?;
+            let current = match collect(db, op) {
+                Ok(result) => result,
+                Err(_) if db.checkpoint::<Batch>(op)?.revision() != previous.revision() => continue,
+                Err(error) => return Err(error),
+            };
+            let failed = reap(&mut children)?;
+            let attempts = db.attempts(op)?;
+            let cancelled = db.cancelled(op)?;
+            let pending: Vec<_> = attempts
+                .iter()
+                .filter(|a| a.incorporated.is_none())
+                .collect();
+            for id in failed {
+                if pending.iter().any(|a| a.id == id && a.claim.is_none()) {
+                    blocked.insert(id, "runner exited before claiming the attempt".to_string());
+                }
+            }
+            blocked.retain(|id, _| pending.iter().any(|a| &a.id == id));
+            let mut active = !children.is_empty();
+            let starting = children
+                .iter()
+                .filter(|(id, _)| pending.iter().any(|a| a.id == *id && a.claim.is_none()))
+                .count();
+            let mut places = (db.available(op)? as usize).saturating_sub(starting);
+            for a in pending {
+                if children.iter().any(|(id, _)| id == &a.id) {
+                    continue;
+                }
+                if a.claim.is_some() {
+                    if !supervision::runner_gone(a)? {
+                        active = true;
+                        continue;
+                    }
+                    match decoder(a).and_then(|mut stream| {
+                        supervision::reconcile(db, op, &a.id, stream.as_mut())
+                    }) {
+                        Ok(()) => {
+                            blocked.remove(&a.id);
+                            active = true;
+                        }
+                        Err(error) => {
+                            blocked.insert(a.id.clone(), error);
+                        }
+                    }
+                } else if !cancelled && !blocked.contains_key(&a.id) {
+                    if places > 0 {
+                        match spawn(&a.id) {
+                            Ok(child) => {
+                                children.push((a.id.clone(), child));
+                                places -= 1;
+                                active = true;
+                            }
+                            Err(error) => {
+                                blocked.insert(a.id.clone(), error);
+                            }
+                        }
+                    } else if blocked.is_empty() {
+                        active = true
+                    }
+                }
+            }
+            if !active {
+                break current.revision();
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        };
+        // Input can arrive just as the old coordinator decides to leave.
+        // Its successor either acquired the lock or published before this read.
+        guard.release()?;
+        if db.checkpoint::<Batch>(op)?.revision() == revision {
+            break;
+        }
+    }
+    if blocked.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("inspect interrupted workers: {blocked:?}"))
+    }
+}

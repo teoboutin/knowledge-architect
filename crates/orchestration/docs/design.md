@@ -343,3 +343,30 @@ Check scope again before every repair, even an automatic format retry.
 - `design@orchestration@evidence-selection`
 - `design@orchestration@review-scope`
 - `design@orchestration@audit-scope`
+
+## Independent investigations
+
+### Keep each report with its assignment `##independent-investigations`
+
+A search or review selects an ordered group of assignments. Publish the
+selection and concurrency limit together. Each assignment has its own
+conversation, so a question suspends only that branch. A reply to a
+question names the exact exchange it addresses. A second delivery of
+that reply cannot answer the next question.
+
+Keep the process receipt, original replies, missing evidence and
+interpretation separate. A failed exit can still leave an important
+report. A clean exit can leave a question or no answer. Collect each
+result as it becomes available, preserving selection order for the
+combined report. A complete group still calls for judgement about
+what the reports establish.
+
+### Recover from durable requests `##coordinator-recovery`
+
+Elect a temporary coordinator with an operation lock released on exit.
+Each independent runner still claims before launch. A replacement can
+encounter both running workers and unclaimed assignments. It can start
+the latter and reconcile the former without repeating a paid request.
+A coordinator that finds nothing more to do releases its lock before
+checking the revision again. Otherwise it can miss an answer published
+just as a competing coordinator observes that the lock is held.
