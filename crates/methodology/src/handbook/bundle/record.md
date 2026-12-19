@@ -6,6 +6,19 @@ you, what the owner took for granted, what took effort to establish and
 what makes an attractive alternative unsuitable here. Keep a working note
 when you cannot yet tell what deserves a lasting home.
 
+| Where | Purpose | How to rely on it |
+| --- | --- | --- |
+| Maintained knowledge | Guide future changes | Check its kind and present applicability. |
+| Historical evidence | Recover earlier circumstances | Establish what happened then. |
+| Local journal | Investigate current work | Verify the observation and its context before reuse. |
+
+For a tentative lead try
+`{{command}} journal note 'Check the timeout premise' --source 'experiment at revision …'`.
+A source can point to a saved artifact. Save the artifact separately.
+A note needs no disposition. Keep standing instructions and contracts in
+the maintained project. Autonomous harness memory can keep directing
+work toward an API long after it disappeared.
+
 ## Classify, weigh, then place
 
 First ask what kind of claim you have. A goal binds because the owner
@@ -144,3 +157,21 @@ meet the need or the concern may have lost its purpose. Explain what
 resolved it, preserve remaining leads and repair references before removal.
 A planned repair alone leaves a defect open. Refresh listings with
 `{{command}} index`.
+
+## Keep the circumstances of a decision
+
+Normally preserve the useful exchanges from a substantial design
+discussion. Focus on questions a future investigation might ask. Which
+problem prompted the change? What did the owner actually agree to?
+Include enough of the question to interpret a short answer. For other
+work, choose evidence when reconstructing the sequence would be valuable.
+
+Use `{{command}} journal export --help` to select observations and native
+transcript ranges. Inspect the redacted result under the project's
+publication policy. Check attribution and flag gaps or later corrections.
+Commit the selection under .knowledge-architect/history/ and remove it
+in a later commit. Keep both commits through integration. If the project
+squashes changes, agree on a lasting location first.
+
+A historical exchange can explain how an idea arose. Preserve the reasons
+that still justify a choice in the maintained record itself.

@@ -6,7 +6,16 @@ use knowledge_architect_execution::supervision::{self, Reservation, Runner};
 use std::process::Child;
 use std::time::Duration;
 
+struct JournalBinary(std::path::PathBuf);
+
+impl Drop for JournalBinary {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 struct Invocation {
+    _journal: Option<JournalBinary>,
     prepared: Prepared,
     checkout: std::path::PathBuf,
     preparation: Option<String>,
@@ -18,25 +27,24 @@ struct Invocation {
 fn journal_helper(
     env: &knowledge_architect_agents::WorkerEnvironment,
     prefix: &[&str],
-) -> Result<(), String> {
+) -> Result<JournalBinary, String> {
     use std::fs;
-    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    use std::os::unix::fs::PermissionsExt;
     fn quote(s: &str) -> String {
         format!("'{}'", s.replace('\'', "'\"'\"'"))
     }
-    let exe = fs::metadata("/proc/self/exe").map_err(|e| e.to_string())?;
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let exe = JournalBinary(env.scratch.join("journal-bin"));
+    fs::copy("/proc/self/exe", &exe.0).map_err(|e| e.to_string())?;
     let command = format!(
         r#"#!/bin/sh
 set -eu
+case "$1" in list|show|search|transcript) ;; *) exit 2 ;; esac
 cd {}
-exec 3</proc/{}/exe
-test "$(/usr/bin/stat -Lc '%d:%i' /proc/self/fd/3)" = '{}:{}'
-exec /proc/self/fd/3 {} journal "$@"
+exec {} {} journal "$@"
 "#,
-        quote(env.checkout.to_str().ok_or("non-UTF8 checkout")?),
-        std::process::id(),
-        exe.dev(),
-        exe.ino(),
+        quote(root.to_str().ok_or("non-UTF8 launch directory")?),
+        quote(exe.0.to_str().ok_or("non-UTF8 scratch")?),
         prefix
             .iter()
             .map(|arg| quote(arg))
@@ -45,7 +53,8 @@ exec /proc/self/fd/3 {} journal "$@"
     );
     let path = env.scratch.join("journal");
     fs::write(&path, command).map_err(|e| e.to_string())?;
-    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).map_err(|e| e.to_string())
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).map_err(|e| e.to_string())?;
+    Ok(exe)
 }
 
 fn prepare(
@@ -82,8 +91,11 @@ fn prepare(
         )?;
     }
     let mut scope = brief.scope;
+    let journal = brief
+        .journal_through
+        .map(|_| journal_helper(&environment, prefix))
+        .transpose()?;
     if let Some(at) = brief.journal_through {
-        journal_helper(&environment, prefix)?;
         scope.push_str(&format!("\nFrom scratch, use ./journal list --kind worker for earlier assignments, reports and gaps through observation {at}. This view can be empty. It excludes this batch and late publications. Use ./journal show ID for an original. Add --latest to include later evidence."));
         scope.push_str(if brief.native_through.is_some(){
             "\nUse ./journal transcript --conversation --from 1 --to 100 for owner and agent messages through dispatch. Advance the inclusive native line range as needed. Omit --conversation for surrounding events. Check for truncation."
@@ -144,6 +156,7 @@ fn prepare(
         prepared.command.env("KLARCH_NATIVE_THROUGH", position);
     }
     Ok(Invocation {
+        _journal: journal,
         prepared,
         checkout,
         preparation: brief.preparation,

@@ -56,4 +56,4 @@ Publication requires separate authorization from the owner.
 
 ## Local tools
 
-Read the [handbook index](.knowledge-architect/handbook/README.md) for worker roles. Run `cargo klarch --help` for operations. Check `.knowledge-architect/local.md` for machine-specific instructions if present.
+Read the [handbook index](.knowledge-architect/handbook/README.md) for worker roles. Run `cargo klarch --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.
