@@ -3,6 +3,11 @@ use super::*;
 
 fn request() -> WorkerRequest {
     WorkerRequest {
+        conversation: Conversation::Start,
+        target: Target {
+            harness: "scripted".into(),
+            model: None,
+        },
         attempt: "one".into(),
         role: "search".into(),
         instructions: "read".into(),
@@ -23,11 +28,11 @@ fn environment(root: PathBuf) -> WorkerEnvironment {
     }
 }
 
-fn replay(events: Vec<Event>) -> WorkerSession {
+fn replay(events: Vec<Event>) -> AttemptEvents {
     let request = request();
-    let mut session = WorkerSession::new(request.attempt.clone());
+    let mut session = AttemptEvents::new(request.attempt.clone());
     Scripted(events.clone())
-        .run(&request, &AtomicBool::new(false), &mut |e| {
+        .exchange(&request, &AtomicBool::new(false), &mut |e| {
             session.observe(&request.attempt, e)
         })
         .unwrap();
@@ -43,7 +48,7 @@ fn exit_is_not_delivery() {
     use Event::*;
     let started = Started("process".into());
     let ok = Exited(Some(0));
-    let report = Reply(WorkerResponse::Report("report".into()));
+    let report = Reply("report".into());
     assert_eq!(
         replay(vec![
             started.clone(),
@@ -52,7 +57,7 @@ fn exit_is_not_delivery() {
             ok.clone()
         ])
         .response(),
-        Some(&WorkerResponse::Report("report".into()))
+        Some("report")
     );
     assert!(replay(vec![started.clone(), ok.clone()])
         .response()
@@ -78,51 +83,35 @@ fn exit_is_not_delivery() {
     }
 }
 
-/// A question or partial reply is available without counting as a report.
-/// Mutation caught by accepting an empty report.
+/// Only a standalone marker at the beginning requests intervention.
 #[test]
-fn missing_content_is_incomplete() {
-    for wire in [
-        r#"{"unfinished":"cargo test still running in the checkout"}"#,
-        r#"{"partial":"read one file"}"#,
-        r#"{"refusal":"scope"}"#,
-        r#"{"question":{"question":"which?","alternatives":["one"],"evidence":"conflict"}}"#,
+fn intervention_preserves_original_text() {
+    let prose = "Result\n[klarch:question]\nexample";
+    assert_eq!(interpret(prose), Reply::Text(prose));
+    let original = " \n[klarch:question]\r\nWhich?\nFindings";
+    assert_eq!(
+        interpret(original),
+        Reply::Question {
+            original,
+            body: "Which?\nFindings"
+        }
+    );
+    for damaged in [
+        "",
+        "[klarch:question]\n ",
+        "[klarch:question",
+        "[klarch:question] what?",
+        "[klarch:qustion]",
     ] {
-        let reply: WorkerResponse = serde_json::from_str(wire).unwrap();
-        let session = replay(vec![
-            Event::Started("a".into()),
-            Event::Reply(reply.clone()),
-            Event::Exited(Some(0)),
-        ]);
-        assert_eq!(session.response(), Some(&reply));
-        assert!(!matches!(reply, WorkerResponse::Report(_)));
+        assert_eq!(interpret(damaged), Reply::Ambiguous(damaged));
     }
-    assert!(replay(vec![
-        Event::Started("a".into()),
-        Event::Reply(WorkerResponse::Report(" ".into())),
-        Event::Exited(Some(0))
-    ])
-    .response()
-    .is_none());
-    assert!(serde_json::from_str::<WorkerResponse>(r#"{"report":"x","partial":"y"}"#).is_err());
-    assert!(replay(vec![
-        Event::Started("a".into()),
-        Event::Reply(WorkerResponse::Unfinished("\n".into())),
-        Event::Exited(Some(0))
-    ])
-    .response()
-    .is_none());
 }
 
-/// The prompt names the unfinished reply ahead of partial ones, the
-/// obligation to finish and every leased path after the shared text.
-/// Mutation caught by dropping the target from the brief.
 #[test]
 fn brief_carries_the_environment() {
     let req = request();
     let prompt = req.prompt();
-    let unfinished = prompt.find(r#"{"unfinished":"#).unwrap();
-    assert!(unfinished < prompt.find(r#"{"partial":"#).unwrap());
+    assert!(prompt.contains(QUESTION));
     assert!(prompt.contains("Finish or stop every command you started"));
     let shared = prompt.find("Input revision").unwrap();
     for path in [
@@ -170,23 +159,23 @@ fn environment_is_validated() {
 /// Mutation caught by dropping attempt comparison.
 #[test]
 fn dispatch_and_correlation() {
-    let mut session = WorkerSession::new("one".into());
+    let mut session = AttemptEvents::new("one".into());
     assert!(session.observe("two", Event::Timeout).is_err());
     let mut backend = Scripted(vec![Event::Started("a".into()), Event::Exited(Some(0))]);
     let mut req = request();
     let cancel = AtomicBool::new(true);
     backend
-        .run(&req, &cancel, &mut |e| session.observe("one", e))
+        .exchange(&req, &cancel, &mut |e| session.observe("one", e))
         .unwrap();
     assert_eq!(session.events(), [Event::Cancelled]);
     cancel.store(false, Ordering::Relaxed);
     req.scope.clear();
     assert!(backend
-        .run(&req, &cancel, &mut |_| panic!("unexpected launch"))
+        .exchange(&req, &cancel, &mut |_| panic!("unexpected launch"))
         .is_err());
     let mut calls = 0;
     assert!(backend
-        .run(&request(), &cancel, &mut |_| {
+        .exchange(&request(), &cancel, &mut |_| {
             calls += 1;
             Err("write failed".into())
         })
@@ -196,3 +185,70 @@ fn dispatch_and_correlation() {
 
 #[cfg(unix)]
 mod supervision;
+
+/// Follow up on a changed revision after a failed launch. A replay uses
+/// the recorded attempts and has no access to the backend.
+#[test]
+fn reassessment_keeps_the_context_across_a_launch_failure() {
+    let conversation = ConversationId("review".into());
+    let mut recorded = Vec::new();
+    let mut binding = Binding {
+        harness: "scripted".into(),
+        requested: None,
+        confirmed: None,
+        location: None,
+    };
+    for (position, number, revision, outcome) in [
+        (1, 1, "A", Some("defect")),
+        (2, 1, "B", None),
+        (2, 2, "B", Some("resolved")),
+    ] {
+        let id = AttemptId {
+            exchange: ExchangeId {
+                conversation: conversation.clone(),
+                position,
+            },
+            number,
+        };
+        let mut req = request();
+        req.attempt = serde_json::to_string(&id).unwrap();
+        req.revision = revision.into();
+        if position == 2 {
+            req.scope = "Check the repair at B".into();
+            req.environment = environment(req.environment.scratch.join("another-slot"));
+            req.conversation = Conversation::Continue(binding.clone());
+            assert_eq!(
+                req.conversation.handle("scripted").unwrap(),
+                Some("confirmed")
+            );
+            assert!(req.prompt().contains("another-slot"));
+        }
+        let events = match outcome {
+            Some(answer) => vec![
+                Event::Started("process".into()),
+                Event::Session("confirmed".into()),
+                Event::Reply(answer.into()),
+                Event::Exited(Some(0)),
+            ],
+            None => vec![Event::NotStarted("missing client".into())],
+        };
+        let mut attempt = AttemptEvents::new(req.attempt.clone());
+        Scripted(events)
+            .exchange(&req, &AtomicBool::new(false), &mut |event| {
+                if let Event::Session(handle) = &event {
+                    binding.confirmed = Some(handle.clone());
+                }
+                attempt.observe(&req.attempt, event)
+            })
+            .unwrap();
+        recorded.push((id, attempt));
+    }
+    assert_eq!(recorded[1].0.exchange, recorded[2].0.exchange);
+    assert_eq!(
+        recorded
+            .iter()
+            .map(|(_, a)| a.response())
+            .collect::<Vec<_>>(),
+        [Some("defect"), None, Some("resolved")]
+    );
+}

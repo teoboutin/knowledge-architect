@@ -30,22 +30,26 @@ represents observations directly, without a clock or process simulation.
 
 ### Distinguish response from verification `##worker-response`
 
-Keep launch, provider session, cache observations, response and process
-exit distinct. A successful process can omit a result. A failed one can
-leave valuable evidence. Offer a response only for a single valid reply
-between launch and clean exit with no contrary observations. Retain the
-events in all cases. Questions, partial coverage, refusals and unfinished
-work do not satisfy a report contract. The caller judges content and
-coverage even after a successful delivery.
+An answer, a successful process and a valid result are three different
+claims. Retain the original text even if a later record contradicts
+successful delivery. Only offer a single cleanly delivered answer to the
+current automatic report parser. The reader can investigate the rest
+through the event history. Only the consumer knows what makes a review
+or search response useful.
 
-A worker that cannot finish what it started replies
-`{"unfinished":"what is still running and where"}` with a nonempty
-string. List it ahead of questions and partial replies in the brief. It
-announces live effects, unlike a question, which implies none. The
-caller keeps the checkout leased until the activity is inspected and
-stopped. A surviving descendant observed by the supervisor ends the
-observations with `Surviving`, which withholds the response even after
-a clean exit and a reply.
+Use ordinary text. Requiring every worker to encode a long report as a
+JSON string makes otherwise useful work depend on escaping and on a
+classification the caller is better placed to make. One distinction changes
+control flow. A worker needing judgement puts `[klarch:question]` alone on
+the first nonblank line. Keep malformed markers and empty requests visible
+as ambiguous. A later example of the marker has no such effect.
+
+A conversation belongs to the provider. A requested handle alone cannot
+show that context exists. Prepare a continuation only for a matching
+confirmed handle. A replacement starts separately with selected material
+and explicit provenance. Recompute the working directory, arguments and
+environment on every attempt because the previous checkout may already
+belong to someone else.
 
 ### Supervise a single local worker process `##cli-supervision`
 
@@ -101,8 +105,7 @@ normal delivery rules still apply.
 
 Deliver the conditions every worker shares in `WorkerRequest::prompt`,
 before revision and scope, in shell-neutral words. They govern the
-environment of `design@agents@worker-request` and lead to the unfinished
-reply of `design@agents@worker-response`:
+environment of `design@agents@worker-request` and the response boundary of `design@agents@worker-response`:
 
 | Condition | Reason |
 | --- | --- |
@@ -112,7 +115,7 @@ reply of `design@agents@worker-response`:
 | Never change shared Git configuration, stashes, remotes or references, never push | The object store and references are shared with every checkout of the clone |
 | Use a repository in scratch with its own target where Git metadata writes are refused | Write access to the whole Git directory is never granted |
 | Require explicit delegation for additional agents or paid services and ask before disproportionate work | Tool access cannot establish authority to incur a cost |
-| Finish or stop every command before replying, otherwise reply unfinished | Another lease can destroy live work in a reclaimed checkout |
+| Finish or stop every command before replying, otherwise identify remaining activity and its location | Another lease can destroy live work in a reclaimed checkout |
 
 The consumer provides isolation. These conditions rely on the worker's
 conduct. Role guidance supplies independence rules and evidence.

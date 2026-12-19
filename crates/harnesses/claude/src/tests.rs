@@ -1,9 +1,11 @@
 //! Exercise the provider boundary. Only the opt-in test needs credentials.
 use super::*;
 use knowledge_architect_agents::{
-    Scripted, Usage, WorkerEnvironment, WorkerResponse, WorkerSession,
+    interpret, AttemptEvents, Binding, Conversation, Decoder, Reply, Scripted, Target, Usage,
+    WorkerEnvironment,
 };
 use std::fs;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 use tempfile::TempDir;
 
@@ -19,10 +21,15 @@ fn fixture() -> (TempDir, WorkerRequest) {
     fs::create_dir(&environment.scratch).unwrap();
     fs::create_dir(&environment.checkout).unwrap();
     let req = WorkerRequest {
+        conversation: Conversation::Start,
+        target: Target {
+            harness: "claude".into(),
+            model: None,
+        },
         attempt: "unique attempt".into(),
         role: "Independent reader".into(),
-        instructions: "Use Read once. Return only the specified JSON with no fences.".into(),
-        contract: "The report string is the complete file contents.".into(),
+        instructions: "Use Read once. Reply with the file contents and nothing else.".into(),
+        contract: "The reply is the complete file contents.".into(),
         scope: format!(
             "Read only {}",
             environment.checkout.join("sample.txt").display()
@@ -34,14 +41,39 @@ fn fixture() -> (TempDir, WorkerRequest) {
     (dir, req)
 }
 
-fn run(backend: &mut dyn Backend, req: &WorkerRequest) -> WorkerSession {
-    let mut session = WorkerSession::new(req.attempt.clone());
+fn claude() -> Claude {
+    Claude {
+        executable: "claude".into(),
+        model: None,
+    }
+}
+
+fn args(cmd: &Command) -> Vec<&str> {
+    cmd.get_args().map(|a| a.to_str().unwrap()).collect()
+}
+
+fn run(backend: &mut dyn Backend, req: &WorkerRequest) -> AttemptEvents {
+    let mut session = AttemptEvents::new(req.attempt.clone());
     backend
-        .run(req, &AtomicBool::new(false), &mut |e| {
+        .exchange(req, &AtomicBool::new(false), &mut |e| {
             session.observe(&req.attempt, e)
         })
         .unwrap();
     session
+}
+
+/// Decode a completed capture expecting session `expected`.
+fn decode(stream: &str, expected: &str) -> Vec<Event> {
+    wire::Stream::new(Some(expected.into())).complete(stream.as_bytes())
+}
+
+/// The observations kept before one trailing refusal naming `reason`.
+fn refused<'a>(events: &'a [Event], reason: &str) -> &'a [Event] {
+    let Some((Event::Failure(failure), kept)) = events.split_last() else {
+        panic!("no trailing failure: {events:?}");
+    };
+    assert!(failure.contains(reason), "{failure} lacks {reason}");
+    kept
 }
 
 /// A blind request supplies neither the parent marker nor automatic memory,
@@ -52,14 +84,7 @@ fn explicit_inputs_only() {
     let (parent, req) = fixture();
     let marker = uuid::Uuid::new_v4().to_string();
     fs::write(parent.path().join("CLAUDE.local.md"), &marker).unwrap();
-    let cmd = command(
-        &Claude {
-            executable: "claude".into(),
-            model: None,
-        },
-        &req,
-        "session",
-    );
+    let cmd = command(&claude(), &req, "session");
     let env = &req.environment;
     assert_eq!(cmd.get_current_dir(), Some(env.scratch.as_path()));
     let envs: Vec<_> = cmd.get_envs().collect();
@@ -70,7 +95,8 @@ fn explicit_inputs_only() {
     ] {
         assert!(envs.contains(&(key.as_ref(), Some(value))), "{key}");
     }
-    let args: Vec<_> = cmd.get_args().map(|a| a.to_str().unwrap()).collect();
+    let args = args(&cmd);
+    assert!(args.windows(2).any(|p| p == ["--session-id", "session"]));
     let tools = "Read,Glob,Grep,Bash,Edit,Write";
     assert!(args.windows(2).any(|p| p == ["--tools", tools]));
     assert!(args.windows(2).any(|p| p == ["--allowedTools", tools]));
@@ -83,6 +109,83 @@ fn explicit_inputs_only() {
     assert!(!req.prompt().contains(&marker));
 }
 
+/// A fresh preparation reserves the session it passes to the CLI and supplies
+/// the prompt as input. A continuation prepared under a new lease resumes the
+/// confirmed session, expects it on the wire, starts in the new scratch and
+/// names only the new paths. An unconfirmed or foreign binding is refused.
+#[test]
+fn continuation_follows_the_new_lease() {
+    let backend = claude();
+    let (earlier, first) = fixture();
+    let fresh = backend.prepare(&first).unwrap();
+    let id = fresh.expected.clone().unwrap();
+    let fresh_args = args(&fresh.command);
+    assert!(fresh_args
+        .windows(2)
+        .any(|p| p == ["--session-id", id.as_str()]));
+    assert!(!fresh_args.contains(&"--resume"));
+    assert_eq!(fresh.input, first.prompt());
+
+    let (_dir, mut req) = fixture();
+    let binding = Binding {
+        harness: "claude".into(),
+        requested: Some(id.clone()),
+        confirmed: Some(id.clone()),
+        location: None,
+    };
+    req.conversation = Conversation::Continue(binding.clone());
+    let prepared = backend.prepare(&req).unwrap();
+    assert_eq!(prepared.expected.as_deref(), Some(id.as_str()));
+    let env = &req.environment;
+    assert_eq!(
+        prepared.command.get_current_dir(),
+        Some(env.scratch.as_path())
+    );
+    let envs: Vec<_> = prepared.command.get_envs().collect();
+    assert!(envs.contains(&("CARGO_TARGET_DIR".as_ref(), Some(env.target.as_os_str()))));
+    let resumed = args(&prepared.command);
+    assert!(resumed.windows(2).any(|p| p == ["--resume", id.as_str()]));
+    assert!(!resumed.contains(&"--session-id"));
+    let checkout = env.checkout.to_str().unwrap();
+    assert!(resumed.windows(2).any(|p| p == ["--add-dir", checkout]));
+    assert_eq!(prepared.input, req.prompt());
+    assert!(prepared
+        .input
+        .contains(&format!("Scratch: {}", env.scratch.display())));
+    let old = earlier.path().canonicalize().unwrap();
+    let old = old.to_str().unwrap();
+    assert!(!prepared.input.contains(old));
+    assert!(!resumed.iter().any(|a| a.contains(old)));
+
+    let init =
+        |session: &str| format!(r#"{{"type":"system","subtype":"init","session_id":"{session}"}}"#);
+    let mut decoder = prepared.decoder;
+    assert_eq!(
+        decoder.record(init(&id).as_bytes()),
+        vec![Event::Session(id.clone())]
+    );
+    let mut other = backend.prepare(&req).unwrap().decoder;
+    assert!(refused(
+        &other.record(init("other").as_bytes()),
+        "foreign Claude session"
+    )
+    .is_empty());
+
+    for invalid in [
+        Binding {
+            confirmed: None,
+            ..binding.clone()
+        },
+        Binding {
+            harness: "codex".into(),
+            ..binding
+        },
+    ] {
+        req.conversation = Conversation::Continue(invalid);
+        assert!(backend.prepare(&req).is_err());
+    }
+}
+
 /// A live file read returns bytes absent from the prompt and writes a copy
 /// in the checkout. Startup instructions in scratch, the checkout or their
 /// parent are ignored. Replay the same events without another model call.
@@ -91,7 +194,7 @@ fn explicit_inputs_only() {
 #[ignore = "uses the user's authenticated Claude Code CLI and consumes provider quota"]
 fn live_read() {
     let (dir, mut req) = fixture();
-    req.instructions = "Use Read once, then Write the same contents to copy.txt in the checkout. Return only the specified JSON with no fences.".into();
+    req.instructions = "Use Read once, then Write the same contents to copy.txt in the checkout. Reply with the file contents and nothing else.".into();
     for file in [
         dir.path().join("CLAUDE.local.md"),
         req.environment.scratch.join("CLAUDE.md"),
@@ -108,16 +211,11 @@ fn live_read() {
     }
     let value = uuid::Uuid::new_v4().to_string();
     fs::write(req.environment.checkout.join("sample.txt"), &value).unwrap();
-    let session = run(
-        &mut Claude {
-            executable: "claude".into(),
-            model: None,
-        },
-        &req,
-    );
-    assert_eq!(
-        session.response(),
-        Some(&WorkerResponse::Report(value.clone())),
+    let session = run(&mut claude(), &req);
+    let reply = session.response();
+    assert!(
+        matches!(reply.map(interpret), Some(Reply::Text(_)))
+            && reply.map(str::trim) == Some(value.as_str()),
         "observations: {:?}",
         session
             .events()
@@ -130,12 +228,14 @@ fn live_read() {
     assert_eq!(session, run(&mut Scripted(session.events().to_vec()), &req));
 }
 
-/// A sanitized stream in the observed event order needs one matching result.
+/// A sanitized stream in the observed event order needs one matching result,
+/// whose raw text is delivered after the session and usage. A broken stream
+/// keeps the observations made before one trailing refusal.
 /// Mutation caught by accepting a different session.
 #[test]
 fn require_correlated_delivery() {
     let init = r#"{"type":"system","subtype":"init","session_id":"a"}"#;
-    let end = r#"{"type":"result","subtype":"success","session_id":"a","is_error":false,"result":"{\"report\":\"sample\"}","usage":{"cache_read_input_tokens":0}}"#;
+    let end = r#"{"type":"result","subtype":"success","session_id":"a","is_error":false,"result":"sample","usage":{"cache_read_input_tokens":0}}"#;
     let mut stream = init.to_owned();
     for kind in ["assistant", "user", "rate_limit_event", "assistant"] {
         stream.push_str(&format!("\n{{\"type\":\"{kind}\",\"session_id\":\"a\"}}"));
@@ -147,33 +247,45 @@ fn require_correlated_delivery() {
             read: Some(0),
             written: None,
         }),
-        Event::Reply(WorkerResponse::Report("sample".into())),
+        Event::Reply("sample".into()),
     ];
-    assert_eq!(wire::decode(complete.as_bytes(), "a").unwrap(), expected);
-    for invalid in [
-        stream,
-        end.to_owned(),
-        format!("{complete}\n{end}"),
-        format!("{complete}\n{{"),
-        format!("{init}\n{complete}"),
-        complete.replace(r#""a""#, r#""b""#),
+    assert_eq!(decode(&complete, "a"), expected);
+    for (invalid, kept, reason) in [
+        (stream, 1, "missing Claude result"),
+        (end.to_owned(), 0, "missing Claude init"),
+        (format!("{complete}\n{end}"), 3, "data after Claude result"),
+        (format!("{complete}\n{{"), 3, "invalid Claude JSON stream"),
+        (format!("{init}\n{complete}"), 1, "duplicate Claude init"),
+        (
+            complete.replace(r#""a""#, r#""b""#),
+            0,
+            "foreign Claude session",
+        ),
     ] {
-        assert!(wire::decode(invalid.as_bytes(), "a").is_err());
+        let events = decode(&invalid, "a");
+        assert_eq!(refused(&events, reason), &expected[..kept], "{invalid}");
     }
-    for bad in [
-        complete.replace("false", "true"),
-        complete.replace("success", "error"),
-        complete.replace("report", "missing"),
+    for (bad, kept, reason) in [
+        (complete.replace("false", "true"), 3, "unclassified error"),
+        (
+            complete.replace("success", "error"),
+            3,
+            "unclassified error",
+        ),
+        (
+            complete.replace(r#""result":"#, r#""missing":"#),
+            2,
+            "result without text",
+        ),
     ] {
-        assert!(matches!(
-            wire::decode(bad.as_bytes(), "a").unwrap().last(),
-            Some(Event::Failure(_))
-        ));
+        let events = decode(&bad, "a");
+        assert_eq!(refused(&events, reason), &expected[..kept], "{bad}");
     }
 }
 
 /// A late notice of the assigned session leaves the reply as delivered. A late
-/// init, a row of any other type and a row of another session refuse the stream.
+/// init, a row of any other type and a row of another session add one refusal
+/// after the delivered reply.
 /// Mutations caught by refusing every late row, and by accepting a late init,
 /// a late row of another type or a late row of another session.
 #[test]
@@ -181,14 +293,14 @@ fn only_notices_follow_the_result() {
     let complete = concat!(
         r#"{"type":"system","subtype":"init","session_id":"a"}"#,
         "\n",
-        r#"{"type":"result","subtype":"success","session_id":"a","is_error":false,"result":"{\"report\":\"sample\"}","usage":{}}"#,
+        r#"{"type":"result","subtype":"success","session_id":"a","is_error":false,"result":"sample","usage":{}}"#,
     );
     let notice = r#"{"type":"system","subtype":"task_summary","detail":null,"session_id":"a"}"#;
-    let expected = wire::decode(complete.as_bytes(), "a").unwrap();
+    let expected = decode(complete, "a");
     assert!(matches!(expected.last(), Some(Event::Reply(_))));
     for late in [notice.to_owned(), format!("{notice}\n{notice}")] {
         let stream = format!("{complete}\n{late}");
-        assert_eq!(wire::decode(stream.as_bytes(), "a").unwrap(), expected);
+        assert_eq!(decode(&stream, "a"), expected);
     }
     for (late, reason) in [
         (
@@ -204,8 +316,8 @@ fn only_notices_follow_the_result() {
         (notice.replace(r#""a""#, r#""b""#), "foreign Claude session"),
     ] {
         let stream = format!("{complete}\n{notice}\n{late}");
-        let error = wire::decode(stream.as_bytes(), "a").unwrap_err();
-        assert!(error.contains(reason), "{late}: {error}");
+        let events = decode(&stream, "a");
+        assert_eq!(refused(&events, reason), &expected[..], "{late}");
     }
 }
 
@@ -219,7 +331,7 @@ fn missing_executable() {
         model: None,
     };
     assert!(relative
-        .run(&req, &AtomicBool::new(false), &mut |_| panic!(
+        .exchange(&req, &AtomicBool::new(false), &mut |_| panic!(
             "unexpected launch"
         ))
         .is_err());
@@ -327,8 +439,8 @@ fn timeout_and_failed_sink() {
     assert_eq!(calls, 1);
 }
 
-/// A pre-init CLI failure gives recovery guidance without quoting stderr.
-/// Mutation caught by ignoring the diagnostic file.
+/// A pre-init CLI failure is reported as a missing init, between launch and
+/// the nonzero exit, without quoting stderr.
 #[test]
 fn command_rejected_before_init() {
     let mut command = Command::new(std::env::current_exe().unwrap());
@@ -347,6 +459,6 @@ fn command_rejected_before_init() {
     )
     .unwrap();
     assert!(
-        matches!(&events[..],[Event::Started(launch),Event::Failure(reason),Event::Exited(Some(code))] if *code!=0 && launch.contains("requested-session=requested") && reason.contains("check installed options") && !reason.contains("sensitive"))
+        matches!(&events[..],[Event::Started(launch),Event::Failure(reason),Event::Exited(Some(code))] if *code!=0 && launch.contains("requested-session=requested") && reason.contains("missing Claude init") && !reason.contains("sensitive"))
     );
 }

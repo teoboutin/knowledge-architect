@@ -209,7 +209,7 @@ fn continuation_needs_a_confirmed_and_stopped_predecessor() {
         .is_err());
     let attempts = store.attempts(initial.operation()).unwrap();
     assert_eq!(attempts[1].id.exchange.position, 2);
-    assert_eq!(attempts[1].binding, Some(("native".into(), None)));
+    assert_eq!(attempts[1].binding.confirmed.as_deref(), Some("native"));
 }
 
 #[test]

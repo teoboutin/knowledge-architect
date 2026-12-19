@@ -19,10 +19,13 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
 mod wire;
 
-use knowledge_architect_agents::{Backend, Event, WorkerRequest};
+#[cfg(test)]
+use knowledge_architect_agents::Event;
+use knowledge_architect_agents::{Backend, Prepared, WorkerRequest};
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(test)]
+use std::sync::atomic::AtomicBool;
 
 /// A separately installed Codex executable. Authentication remains
 /// entirely within the CLI. This adapter does not read or forward tokens.
@@ -32,8 +35,6 @@ pub struct Codex {
     /// Optional model chosen for this assignment.
     pub model: Option<String>,
 }
-
-type Sink<'a> = dyn FnMut(Event) -> Result<(), String> + 'a;
 
 fn command(backend: &Codex, request: &WorkerRequest) -> Command {
     let mut command = Command::new(&backend.executable);
@@ -54,6 +55,12 @@ fn command(backend: &Codex, request: &WorkerRequest) -> Command {
     if let Some(model) = &backend.model {
         command.arg(format!("--model={model}"));
     }
+    command.arg("-C").arg(&request.environment.scratch);
+    if let knowledge_architect_agents::Conversation::Continue(binding) = &request.conversation {
+        if let Some(id) = &binding.confirmed {
+            command.arg("resume").arg(id);
+        }
+    }
     command.arg("-");
     command
 }
@@ -73,30 +80,25 @@ impl Backend for Codex {
         )
     }
 
-    fn run(
-        &mut self,
-        request: &WorkerRequest,
-        cancel: &AtomicBool,
-        emit: &mut Sink<'_>,
-    ) -> Result<(), String> {
+    fn prepare(&self, request: &WorkerRequest) -> Result<Prepared, String> {
         request.validate()?;
         if !self.executable.is_absolute()
             && self.executable.file_name() != Some(self.executable.as_os_str())
         {
             return Err("use a command name or absolute executable path".into());
         }
-        if cancel.load(Ordering::Relaxed) {
-            return emit(Event::NotStarted("cancelled before spawn".into()));
+        if request.target != self.target(&request.role) {
+            return Err("worker target changed".into());
         }
-        knowledge_architect_agents::process::execute(
-            &mut command(self, request),
-            &request.prompt(),
-            "codex",
-            request.timeout,
-            cancel,
-            emit,
-            wire::decode,
-        )
+        let resume = request.conversation.handle(&request.target.harness)?;
+        let command = command(self, request);
+        let expected = resume.map(str::to_owned);
+        Ok(Prepared {
+            command,
+            input: request.prompt(),
+            decoder: Box::new(wire::Stream::new(expected.clone())),
+            expected,
+        })
     }
 }
 

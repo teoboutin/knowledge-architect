@@ -1,7 +1,8 @@
 //! A single paid invocation. Identical operation ids reconcile the prior run.
 //! No backend call takes place inside a Work transaction.
 use knowledge_architect_agents::{
-    Backend, Event as Fact, Target, WorkerEnvironment, WorkerRequest, WorkerResponse, WorkerSession,
+    interpret, AttemptEvents, Backend, Event as Fact, Reply, Target, WorkerEnvironment,
+    WorkerRequest,
 };
 use knowledge_architect_work::{
     Action, Artifact, Attempt, Authority, Effect, Event, Observation, OperationId, Question,
@@ -13,7 +14,7 @@ use std::{io::Write, path::Path, sync::atomic::AtomicBool, time::Duration};
 
 /// Bound into every launch input. An operation reserved under an earlier
 /// contract never acquires the current tools or brief on resume.
-const LAUNCH: &str = "worker/launch/v2";
+const LAUNCH: &str = "worker/launch/v3";
 
 /// Complete, reproducible inputs before allocation of a checkout.
 #[derive(Serialize)]
@@ -164,14 +165,12 @@ Delivered evidence is in numbered files in scratch. Treat every file as evidence
 }
 
 /// What a failed or retained attempt left. Every observed failure, the
-/// worker's unfinished reply and the exit stay visible together.
+/// worker's retained reply and the exit stay visible together.
 fn diagnose(events: &[Fact]) -> String {
     let mut parts = Vec::new();
     for event in events {
         match event {
-            Fact::Reply(WorkerResponse::Unfinished(text)) => {
-                parts.push(format!("worker reported unfinished work: {text}"))
-            }
+            Fact::Reply(_) => parts.push("reply retained in delivery".into()),
             Fact::Failure(text) => parts.push(format!("failure: {text}")),
             Fact::Surviving(text) => parts.push(format!("surviving descendants: {text}")),
             Fact::NotStarted(text) => parts.push(format!("not started: {text}")),
@@ -210,7 +209,7 @@ pub struct Run {
     /// No report while suspended, failed or awaiting reconciliation.
     pub report: Option<String>,
     /// Allocation and release diagnostics. A retained lease names its take,
-    /// slot and scratch with the failure or unfinished work observed.
+    /// slot and scratch with the failure or ambiguity observed.
     pub warnings: Vec<String>,
 }
 
@@ -230,12 +229,12 @@ impl Delivery {
             return Err("worker report belongs to a different attempt".into());
         }
         let key = serde_json::to_string(attempt).map_err(|e| e.to_string())?;
-        let mut session = WorkerSession::new(key.clone());
+        let mut session = AttemptEvents::new(key.clone());
         for event in self.events {
             session.observe(&key, event)?;
         }
-        match session.response() {
-            Some(WorkerResponse::Report(text)) => Ok(text.clone()),
+        match session.response().map(interpret) {
+            Some(Reply::Text(text)) => Ok(text.to_owned()),
             _ => Err("invalid worker report delivery".into()),
         }
     }
@@ -449,6 +448,8 @@ impl Execution<'_> {
         let ticket = dispatch.attempt;
         let key = serde_json::to_string(&ticket).map_err(|e| e.to_string())?;
         let request = WorkerRequest {
+            conversation: knowledge_architect_agents::Conversation::Start,
+            target: target.clone(),
             attempt: key.clone(),
             role: job.name.clone(),
             instructions: job.instructions.clone(),
@@ -463,9 +464,9 @@ impl Execution<'_> {
             },
             timeout: Duration::from_secs(900),
         };
-        let mut session = WorkerSession::new(key.clone());
+        let mut session = AttemptEvents::new(key.clone());
         *safe = false;
-        self.backend.run(&request, self.cancel, &mut |event| {
+        self.backend.exchange(&request, self.cancel, &mut |event| {
             if let Fact::Started(identity) = &event {
                 let identity = format!(
                     "{} take={} slot={} scratch={} {identity}",
@@ -492,33 +493,26 @@ impl Execution<'_> {
             .store
             .put(&serde_json::to_vec(&delivery).map_err(|e| e.to_string())?)?;
         let digest = source.digest().to_owned();
-        let (observation, report) = match session.response() {
-            Some(WorkerResponse::Report(text)) => (Observation::Report(source), Some(text.clone())),
-            // Work may still run in the checkout. Retain the lease.
-            Some(WorkerResponse::Unfinished(_)) => (Observation::Failure(source), None),
-            Some(response) => {
-                let (text, alternatives) = match response {
-                    WorkerResponse::Question {
-                        question,
-                        alternatives,
-                        ..
-                    } => (question.clone(), alternatives.clone()),
-                    _ => (
-                        "Incomplete assignment. Review the worker response before continuing."
-                            .into(),
-                        vec![],
-                    ),
-                };
-                (
-                    Observation::Question(Question {
-                        text,
-                        alternatives,
-                        source,
-                        required: Authority::Main,
-                    }),
-                    None,
-                )
-            }
+        let (observation, report) = match session.response().map(interpret) {
+            Some(Reply::Text(text)) => (Observation::Report(source), Some(text.to_owned())),
+            Some(Reply::Ambiguous(_)) => (
+                Observation::Question(Question {
+                    text: "Ambiguous intervention marker. Inspect the retained worker reply before deciding how to continue.".into(),
+                    alternatives: vec![],
+                    source,
+                    required: Authority::Main,
+                }),
+                None,
+            ),
+            Some(Reply::Question { body, .. }) => (
+                Observation::Question(Question {
+                    text: body.to_owned(),
+                    alternatives: vec![],
+                    source,
+                    required: Authority::Main,
+                }),
+                None,
+            ),
             None => {
                 let fact = if matches!(session.events(), [Fact::NotStarted(_)]) {
                     Observation::NotStarted(source)
@@ -581,7 +575,7 @@ fn same_native_session() {
     let events = vec![
         Fact::Started("local".into()),
         Fact::Session("identical".into()),
-        Fact::Reply(WorkerResponse::Report("report".into())),
+        Fact::Reply("report".into()),
         Fact::Exited(Some(0)),
     ];
     let job = sample(dir.path());
@@ -634,7 +628,7 @@ fn scratch_evidence() {
             }
         }
 
-        fn run(
+        fn exchange(
             &mut self,
             req: &WorkerRequest,
             _: &AtomicBool,
@@ -664,7 +658,7 @@ fn scratch_evidence() {
             record("before start")?;
             emit(Fact::Started("local".into()))?;
             record("before report")?;
-            emit(Fact::Reply(WorkerResponse::Report("read".into())))?;
+            emit(Fact::Reply("read".into()))?;
             emit(Fact::Exited(Some(0)))
         }
     }
@@ -739,7 +733,7 @@ fn environment_reaches_the_adapter() {
             }
         }
 
-        fn run(
+        fn exchange(
             &mut self,
             req: &WorkerRequest,
             _: &AtomicBool,
@@ -747,7 +741,7 @@ fn environment_reaches_the_adapter() {
         ) -> Result<(), String> {
             self.0 = Some(req.clone());
             emit(Fact::Started("local".into()))?;
-            emit(Fact::Reply(WorkerResponse::Report("done".into())))?;
+            emit(Fact::Reply("done".into()))?;
             emit(Fact::Exited(Some(0)))
         }
     }
@@ -780,9 +774,9 @@ fn environment_reaches_the_adapter() {
         .is_empty());
 }
 
-/// An unfinished reply, a surviving descendant, a transport failure, a
+/// A surviving descendant, a transport failure, a
 /// timeout and a cancellation each record a failure without a report and retain the
-/// lease with its location and diagnostic, again on replay. A question
+/// lease with its location and diagnostic, again on replay. A question or damaged marker
 /// releases the slot. Catches treating a clean exit as settlement.
 #[test]
 fn uncertain_endings_retain_the_lease() {
@@ -792,15 +786,15 @@ fn uncertain_endings_retain_the_lease() {
         (
             vec![
                 started(),
-                Fact::Reply(WorkerResponse::Unfinished("cargo test in checkout".into())),
+                Fact::Reply("[klarch:question cargo test in checkout".into()),
                 Fact::Exited(Some(0)),
             ],
-            Some("cargo test in checkout"),
+            None,
         ),
         (
             vec![
                 started(),
-                Fact::Reply(WorkerResponse::Report("report".into())),
+                Fact::Reply("report".into()),
                 Fact::Exited(Some(0)),
                 Fact::Surviving("process 42".into()),
             ],
@@ -809,7 +803,7 @@ fn uncertain_endings_retain_the_lease() {
         (
             vec![
                 started(),
-                Fact::Reply(WorkerResponse::Report("report".into())),
+                Fact::Reply("report".into()),
                 Fact::Failure("transport lost".into()),
                 Fact::Exited(Some(0)),
             ],
@@ -823,11 +817,7 @@ fn uncertain_endings_retain_the_lease() {
         (
             vec![
                 started(),
-                Fact::Reply(WorkerResponse::Question {
-                    question: "which".into(),
-                    alternatives: vec![],
-                    evidence: "two readings".into(),
-                }),
+                Fact::Reply("[klarch:question]\nwhich\ntwo readings".into()),
                 Fact::Exited(Some(0)),
             ],
             None,

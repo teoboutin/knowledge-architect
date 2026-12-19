@@ -81,13 +81,12 @@ Keep access control with the host and require isolation where the
 consequences demand it.
 
 A lost caller can reconnect to the recorded outcome. Only proof that
-nothing started permits a second launch of that operation. Preserve a
-worker's question, refusal or partial result for the main session and
-release its checkout. A question alone implies no live process. Under
-`design@agents@worker-response` no reply accompanies a failure. Record
-an unfinished reply, a surviving descendant, a timeout, a cancellation after possible launch
-or any other failure as a failure without a report. Keep the lease and
-name the take, slot, scratch and diagnostic in the warnings of the run.
+nothing started permits a second launch of that operation. Route an explicit question to the main session.
+Under `design@agents@worker-response` the adapter can retain text alongside
+a failure. Keep that evidence without treating it as a settled report.
+Bring an ambiguous marker to the main session for interpretation. For a surviving descendant, timeout, cancellation after
+possible launch or other failure, keep the lease and name the take, slot,
+scratch and diagnostic in the warnings of the run.
 Check cancellation before allocation. The adapter can still report
 that cancellation prevented spawning. Only a definite absence of launch
 allows another attempt. A replay names the recorded launch identity and
@@ -97,7 +96,7 @@ repeat them when they refuse the missing report.
 The main session inspects the attempt, waits for or stops its activity
 as authorised and then releases the matching take. A new investigation
 needs a fresh operation. Never replay a paid launch to recover a report.
-Release after a report, question, partial or refusal ends a complete
+Release after a text answer or question ends a complete
 exchange, or before launch when preparation fails. Leave the scratch
 files for the existing pool retention policy. Report release problems
 alongside the result so cleanup cannot turn a delivered answer into a

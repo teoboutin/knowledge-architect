@@ -4,8 +4,11 @@
 
 ### Use a separate print invocation `##independent-print`
 
-Start the installed binary in print mode with a new UUID and a prompt
-containing the assignment. Leave sign-in to the user and that binary per
+Start a new conversation with a fresh UUID. For an explicit follow-up,
+pass the confirmed worker UUID to `--resume` in a new print invocation.
+A two-turn probe with Claude Code 2.1.353 recovered a random key supplied
+only on the first turn and reported the second scratch directory from
+`pwd`. Leave sign-in to the user and that binary per
 `design@harnesses@adapter-boundary`. See the provider's [usage guidance](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
 and [authentication conditions](https://code.claude.com/docs/en/legal-and-compliance).
 A local execution probe gives no assurance for other deployments or terms.
@@ -44,9 +47,9 @@ recovery. Reusing the main conversation would compromise independence.
 
 Emit the process id and requested session id together at launch. Include
 them even in the first sink error so a caller can locate surviving evidence.
-Confirm the session only after parsing its stream. Require the init
-and exactly one result to identify the assigned session. A result declaring
-success must also deliver a recognizable response. Keep process exit
+Confirm the session at a matching init. Require one correlated result.
+Retain its original text even when the result declares a failure.
+Keep process exit
 separate per `design@agents@worker-response`. Ignore unneeded event
 metadata. Reject a broken stream, and after the result any row but a
 late notice, as `path@claude@src/wire.rs` defines and argues. Inspect the session

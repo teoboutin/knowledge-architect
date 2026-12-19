@@ -1,9 +1,8 @@
 //! Resolve both roles before creating Work. A missing client blocks only
 //! the next launch for that role, so replay can remain offline.
 use super::{GroundArgs, Manifest};
-use knowledge_architect_agents::{Backend, Event, Target, WorkerRequest};
+use knowledge_architect_agents::{Backend, Prepared, Target, WorkerRequest};
 use knowledge_architect_model::{ManifestFinding, ModelFinding};
-use std::sync::atomic::AtomicBool;
 
 pub(super) struct Workers<'a> {
     manifest: &'a Manifest,
@@ -127,12 +126,7 @@ impl Backend for Workers<'_> {
         self.enabled(role, &current)
     }
 
-    fn run(
-        &mut self,
-        request: &WorkerRequest,
-        cancel: &AtomicBool,
-        emit: &mut dyn FnMut(Event) -> Result<(), String>,
-    ) -> Result<(), String> {
-        select(&request.role, &mut self.seed, &mut self.search).run(request, cancel, emit)
+    fn prepare(&self, request: &WorkerRequest) -> Result<Prepared, String> {
+        select(&request.role, &self.seed, &self.search).prepare(request)
     }
 }
