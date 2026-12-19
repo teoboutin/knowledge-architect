@@ -2976,6 +2976,50 @@ owner when the stakes warrant it. Uncertainty can warrant investigation
 without protecting an entry indefinitely. Apply ordinary decision
 authority to removals. Attribution alone reserves no decision to the owner.
 
+#### Writing useful citations (Q491–495)
+
+Try completing “The cited knowledge matters here because …”. Check that
+the source actually supports the inference. An owner's authority to
+choose does not establish which option they preferred. The same goal
+could explain why the methodology reserves a decision to the owner.
+
+| Illustrative purpose | What does the link let someone do? |
+| --- | --- |
+| Justification | Identify a premise behind the reasoning. |
+| Explanation | Understand the subject in greater depth. |
+| Verification | Check a particular factual claim. |
+| Navigation | Reach related knowledge likely to be needed next. |
+| Impact discovery | Find something to reconsider if the target changes. |
+
+These uses overlap. A citation in code can help a reader starting from
+the design find the affected implementation even when the code is
+self-explanatory. During migration look for missing useful connections
+as well as misleading and redundant ones. Judge the resulting record
+by what people can establish and discover. Set no citation count target.
+
+Explain the local consequence. Refer to the maintained premise. For
+example, tell reviewers to copy a reproducer they want to share out of
+a disposable slot before release. Point to the release contract for why
+that matters. Reproducing the cleanup algorithm there invites drift.
+
+Keep the optional reliance declaration. Ask whether losing a premise
+would require reconsidering the entry's reasoning or applicability.
+A declaration identifies that dependence. An absent declaration leaves
+the question open. A pointer or comparison alone implies no reliance.
+
+**Open refinement to Q494.** Allow the list to supply the only citation
+to a premise. Explain the connection in prose when a reader could
+reasonably misunderstand what depends on what or why. A repeated
+identifier alone cannot establish that the dependency was argued.
+
+This would revise `design@model@relies-on-list`. The current model
+reports an uncited premise and the checker surfaces it. Exercise a
+list-only reference through typed reading, checking, incoming references
+and graph traversal. Check that adding a useful inline citation preserves
+both source locations and one graph edge. Keep the existing checks on
+the list's form and targets. Revisit guidance, diagnostics and the query
+assumption that every declared premise already appears in the prose.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
