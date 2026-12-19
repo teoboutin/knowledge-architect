@@ -66,6 +66,16 @@ be likely to misunderstand, repeat or undo without the knowledge in question?
 What unnecessary constraint might they infer if we keep it? Use both answers
 when deciding what deserves a place in the record.
 
+For a principle or decision worth keeping, preserve the reasoning a reader
+would need to challenge it. Try explaining the same choice from a different
+premise. If a change in circumstances would lead the two readers to different
+conclusions, make clear which premise actually mattered and why.
+
+For example, someone might infer that we keep issues in the repository
+because we lack a suitable issue tracker. A new tracker would answer that
+concern while leaving us with another service to manage and a need for
+offline access. The location of the files alone cannot settle the question.
+
 Bound an investigation by the question that justified it. When it also
 establishes something useful for another purpose, weigh the cost of
 rediscovering it. A costly finding can deserve preservation before anyone
@@ -94,18 +104,28 @@ A convincing justification devised today can support a new decision.
 Attributing it to the original decision would give future readers false
 confidence about what was examined then.
 
-### P6. Give structure and citations a concrete use
+### P5a. Structure knowledge where it helps people exercise judgement
 
-Look for judgements worth making once so that future contributors can use
-them repeatedly. When an author identifies a dependency, recording it
-explicitly can let a tool find affected decisions after a change. Even
-an empty register can help a contributor recognize a kind of knowledge
-worth preserving and see where to put it.
+Look for places where expressing a judgement once lets others build on it.
+An author who identifies a dependency can record it explicitly so a tool
+can find affected decisions after a change. Future reviewers can then spend
+their attention on whether those decisions still hold.
+
+Ask what the structure lets someone do later. A declaration that the author
+examined all dependencies tells a reviewer little about which ones mattered
+or what the author missed. Requiring such declarations can draw attention
+away from the investigation. Prefer evidence the work already produces.
+
+### P6. Give structure and citations a concrete use
 
 Before requiring a field, classification or relationship, show what a
 contributor or tool can do with it. Ask what could be missed if it were
 absent and what a mistaken declaration would cause. Check whether a tool
 can actually establish the property a reader might infer from its verdict.
+
+Include the effect on what contributors think to record. Even an empty
+register can help someone recognize a kind of knowledge worth preserving
+and see where to put it.
 
 Cite a source where it supports a particular inference, helps someone find
 needed context or lets a tool follow a meaningful relationship. Test the
@@ -159,10 +179,7 @@ a technique compulsory, consider the cost and exceptions it introduces for
 work unlike the case in which it succeeded.
 
 Demand stronger reasons as recurring cost or restrictions on judgement
-increase. Apply this test to tools too. A structured declaration of a
-dependency can guide future searches. Requiring an agent to declare that
-it examined the dependencies tells us little about what it missed.
-Prefer evidence the work already produces.
+increase. Apply this test to requirements imposed by tools too.
 
 ### P10. Give readers a way to reach the result
 

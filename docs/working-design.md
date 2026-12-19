@@ -315,6 +315,39 @@ Requiring exhaustive exclusions makes ordinary engineering choices hard
 to defend and encourages speculative safeguards. An unexpected case can
 still expose a missing premise or a violation of an unconditional guarantee.
 
+The owner accepted separate principles for structuring knowledge while
+preserving judgement (P5a) and tracing losses between recording and use
+(P12a). Keep repository storage and its rationale in design (Q249–251).
+
+#### Can a new reader challenge the actual reasoning? (Q252)
+
+When composing or reviewing a principle, ask what direction it gives,
+why that helps, how to apply it and where its reasoning stops holding.
+Use these questions to find gaps. Let the explanation take the form that
+best conveys the relationships.
+
+Replace the current test of what the writer could recover from files or
+a command. A writer who already knows the argument can easily retrace it.
+A reader can derive a different argument consistent with every visible
+choice. Defeating that argument later could convince the reader to reverse
+a choice whose actual grounds still hold. Conversely, an invented defence
+could keep a choice in place after its grounds have disappeared.
+
+For a retained decision or principle, identify what the available evidence
+actually establishes. Can a reader tell which consideration carried the
+choice and why? Try varying a premise that would favour a plausible rival
+explanation. Preserve the distinction where it changes the judgement.
+An existing explanation can supply it. A known tie, preference or unresolved
+question can be the honest answer. Keep a new justification distinguishable
+from the original grounds.
+
+Apply this during design while the reasons are available, and again when
+selecting and reviewing durable knowledge. The value of preserving a reason
+does not depend on predicting a particular future reversal. Leave the full
+course of deliberation to history.
+
+#### Disposition of existing principles
+
 The sixteen expectations above and the following twenty-four rules cover
 the earlier register. Use the prior principles table in the foundations
 milestone to locate the individual identities. These destinations are
