@@ -1961,6 +1961,45 @@ was selected nor that its implications were understood. Preserve the
 ability to distribute examination of a whole declared corpus. Distinguish
 the scope requested, the material assigned and what was reported.
 
+#### Exploring and examining the record (Q380–384)
+
+| | Exploratory search | Systematic examination |
+| --- | --- | --- |
+| Purpose | Discover relevant knowledge | Examine a specified body of knowledge |
+| Selection | Follow promising leads and contrary evidence | Establish the corpus explicitly |
+| Divide work by | Question or perspective | Partition of the corpus |
+| Return | Findings and remaining uncertainty | Findings and an account of coverage |
+| Risk to manage | Missing a consequential connection | Spending attention on irrelevant material |
+
+Either approach can be used by a contributor working alone. When delegating
+an ordinary investigation, prefer exploratory search. For example, ask
+one investigator how a generated handbook would interact with document
+checking and another what could go wrong during upgrades. Let them choose
+where to read, including code, history and records outside the initial
+leads. No mandatory independent review of a seed list precedes this work.
+
+Use systematic examination when the question calls for coverage. Revisiting
+every goal during the foundations redesign is one example. Keep selection
+and partitioning useful independently of dispatch. Support an entire
+register, a component or subject and the complete design record. Make
+the scope clear when a project has custom registers.
+
+Separate findings from accounting for coverage. A worker can report three
+findings from forty entries without writing thirty-seven negative verdicts.
+Show which assignments returned, what was incomplete and any gaps the
+workers identified. A returned report alone cannot establish that every
+entry was understood. Where the requested product is an individual
+classification for each entry, offer a structured artifact and check its
+coverage against the selected entries.
+
+Retire the current seeded expansion policy and mandatory verdicts.
+Keep useful operations such as finding both incoming and outgoing citations,
+listing candidate entries and grouping related material for reading. A
+citation can lead to relevant knowledge in either direction. A fixed hop
+count cannot establish where relevance ends. Separate corpus membership
+from helpful reading context. Revisit retrieval algorithms with the later
+work on semantic relationships.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
