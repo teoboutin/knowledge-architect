@@ -15,6 +15,7 @@ use std::{
 };
 
 mod adopt;
+pub(crate) use adopt::initial;
 const LOCAL: &str = ".knowledge-architect/local.md";
 const STATE: &str = ".knowledge-architect/state";
 const RULES: [&str; 3] = [
@@ -25,7 +26,7 @@ const RULES: [&str; 3] = [
 
 #[derive(Debug)]
 pub(crate) struct Edit {
-    path: PathBuf,
+    pub(crate) path: PathBuf,
     before: Option<String>,
     after: String,
 }
@@ -291,6 +292,9 @@ pub(crate) fn update(
 
 pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
     let path = root.join(&edit.path);
+    if let Some(parent) = edit.path.parent() {
+        fs::create_dir_all(root.join(parent)).map_err(message)?;
+    }
     let mut tmp = tempfile::NamedTempFile::new_in(root).map_err(message)?;
     tmp.write_all(edit.after.as_bytes()).map_err(message)?;
     tmp.as_file().sync_all().map_err(message)?;
@@ -310,9 +314,6 @@ pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
 
 fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
     for edit in &plan.edits {
-        if let Some(parent) = edit.path.parent() {
-            fs::create_dir_all(root.join(parent)).map_err(message)?;
-        }
         apply_edit(root, edit)?;
     }
     for rule in RULES {

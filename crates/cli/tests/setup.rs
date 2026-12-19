@@ -254,6 +254,18 @@ fn old_and_new() {
     let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     run(dir.path(), &["init", "example"], 0);
     let root = &dir.path().join("example");
+    // Reconstruct a checkout that predates handbook ownership.
+    let manifest = root.join("knowledge-architect.toml");
+    fs::write(
+        &manifest,
+        fs::read_to_string(&manifest)
+            .unwrap()
+            .replace("handbook = \"v1\"\n", ""),
+    )
+    .unwrap();
+    for dir in ["handbook", "handbook-src"] {
+        fs::remove_dir_all(root.join(".knowledge-architect").join(dir)).unwrap();
+    }
     fs::write(root.join("AGENTS.md"), "# Existing project instructions\n").unwrap();
     fs::write(root.join("CLAUDE.md"), format!("@{PRIMER}\n")).unwrap();
     fs::write(
@@ -367,12 +379,12 @@ fn missing_entry_never_reactivates_installation() {
     fs::create_dir_all(local.parent().unwrap()).unwrap();
     fs::write(&local, "Preserve my work.\n").unwrap();
     git(root, &["add", "."]);
-    for flag in ["--fix", "--staged"] {
-        let report = run(root, &["check", flag], 1);
-        assert!(report.contains("ambiguous root introduction"), "{report}");
-        assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
-        assert!(!root.join(PRIMER).exists());
-    }
+    let report = run(root, &["check", "--staged"], 1);
+    assert!(report.contains("AGENTS.md"), "{report}");
+    run(root, &["check", "--fix"], 0);
+    assert!(root.join("AGENTS.md").exists());
+    assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
+    assert!(!root.join(PRIMER).exists());
     run(root, &["install-agent-skills"], 2);
     assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
 }

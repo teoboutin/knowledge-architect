@@ -244,15 +244,30 @@ pub fn init(
         ));
     }
     let run_git = git_rule(&root, args.vcs)?;
-    if !run_git {
-        refuse_ignored(&root, &components)?;
-    }
+    let repository = if run_git {
+        None
+    } else {
+        refuse_ignored(&root, &components)?
+    };
     let mut documents = owed_documents(&parsed, &root, |_| true)?;
     if args.rust {
         documents.extend(rust_files(&root, &name)?);
     }
     refuse_unwritable(&root, &root.join("AGENTS.md"))?;
-    let entry = crate::setup::entry(&parsed)?;
+    let edition = crate::setup::initial(&parsed, repository)?;
+    for component in &components {
+        if [
+            crate::model::handbook::SOURCE,
+            crate::model::handbook::OUTPUT,
+        ]
+        .iter()
+        .any(|dir| Path::new(component).starts_with(dir))
+        {
+            return Err(format!(
+                "{component} belongs to the handbook. Choose another Component directory."
+            ));
+        }
+    }
     let mut rules = Vec::new();
     if args.rust {
         rules.push(&TARGET_RULE);
@@ -264,7 +279,7 @@ pub fn init(
     let mut destinations: Vec<PathBuf> = documents.iter().map(|d| d.rel.clone()).collect();
     destinations.push(PathBuf::from(MANIFEST_NAME));
     destinations.push(PathBuf::from(".gitignore"));
-    destinations.push(PathBuf::from("AGENTS.md"));
+    destinations.extend(edition.iter().map(|edit| edit.path.clone()));
     refuse_overlaps(&destinations)?;
     refuse_present_indexes(&parsed, &root, |_| true)?;
     let enclosing = root
@@ -296,11 +311,9 @@ pub fn init(
                 format!("{MANIFEST_NAME} appeared during the run: it is left as found")
             })?;
         log.push(format!("wrote    {MANIFEST_NAME}"));
-        if let Some(edit) = &entry {
+        for edit in &edition {
             crate::setup::apply_edit(&root, edit)?;
-            log.push("wrote    AGENTS.md".into());
-        } else {
-            log.push("kept     AGENTS.md".into());
+            log.push(format!("wrote    {}", slashed(&edit.path)));
         }
         write_documents(&root, &documents, &mut log)?;
         let in_repository =
@@ -1105,13 +1118,13 @@ fn git_rule(root: &Path, vcs: Option<Vcs>) -> Result<bool, String> {
 /// is git's listing, so the check would report every file written there missing, with no repair
 /// but the ignore rule. A repository `init` creates holds no rule yet, so the caller asks only
 /// where it creates none.
-fn refuse_ignored(root: &Path, components: &[String]) -> Result<(), String> {
+fn refuse_ignored<'a>(root: &'a Path, components: &[String]) -> Result<Option<&'a Path>, String> {
     let existing = root
         .ancestors()
         .find(|dir| dir.is_dir())
         .ok_or_else(|| format!("no directory at or above {} exists", root.display()))?;
     if !crate::git::inside_work_tree(existing).map_err(|e| e.to_string())? {
-        return Ok(());
+        return Ok(None);
     }
     let from_existing = |dir: &Path| -> String {
         let rel = dir.strip_prefix(existing).unwrap_or(dir);
@@ -1131,7 +1144,7 @@ fn refuse_ignored(root: &Path, components: &[String]) -> Result<(), String> {
             ));
         }
     }
-    Ok(())
+    Ok(Some(existing))
 }
 
 /// The manifest `init` writes: the minimal one, named, pinned, and listing the
@@ -1149,6 +1162,7 @@ fn manifest_text(name: &str, command: Option<&str>, components: &[String]) -> St
         "[project]\n\
          name = {}\n\
          checker-version = {}\n\
+         handbook = \"v1\"\n\
          {command}\
          components = [{components}]\n\
          \n\
@@ -1191,7 +1205,11 @@ mod tests {
     #[test]
     fn legacy_manifest_is_read_only() {
         let root = tempfile::TempDir::with_prefix("klarch-old-manifest-").unwrap();
-        let m = Manifest::parse_legacy(root.path(), &manifest_text("example", None, &[])).unwrap();
+        let m = Manifest::parse_legacy(
+            root.path(),
+            &manifest_text("example", None, &[]).replace("handbook = \"v1\"\n", ""),
+        )
+        .unwrap();
         let error = new_component(&m, Path::new("service"), &[], &mut []).unwrap_err();
         assert!(error.contains("historical manifest"), "{error}");
         assert_eq!(root.path().read_dir().unwrap().count(), 0);

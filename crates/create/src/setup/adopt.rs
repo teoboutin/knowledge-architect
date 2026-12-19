@@ -8,26 +8,59 @@ use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade};
 
 const OLD: &str = ".knowledge-architect/methodology.toml";
 
-pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {
+pub(crate) fn initial(manifest: &Manifest, repository: Option<&Path>) -> Result<Vec<Edit>, String> {
     let root = manifest.root();
+    if read(root, Path::new(OLD))?.is_some() {
+        return Err(format!("inspect {OLD} before initialization. Move existing additions aside and integrate them in {SOURCE}."));
+    }
+    let (mut files, entry) = files(manifest, repository, None)?;
+    files.push(entry);
+    Ok(files)
+}
+
+fn files(
+    manifest: &Manifest,
+    repository: Option<&Path>,
+    legacy: Option<&str>,
+) -> Result<(Vec<Edit>, Edit), String> {
+    let root = manifest.root();
+    super::directory(&root.join(".knowledge-architect"))?;
+    let mut edits = Vec::new();
+    let prefix = repository
+        .map(|dir| root.strip_prefix(dir).map_err(message))
+        .transpose()?
+        .unwrap_or(Path::new(""));
     for dir in [SOURCE, OUTPUT] {
-        if metadata(&root.join(dir))?.is_some()
-            || git::indexed_under(root, Path::new(dir))
-                .map_err(message)?
-                .is_some()
-        {
+        let tracked = repository
+            .map(|base| git::indexed_under(base, &prefix.join(dir)))
+            .transpose()
+            .map_err(message)?
+            .flatten();
+        if metadata(&root.join(dir))?.is_some() || tracked.is_some() {
             return Err(format!(
                 "inspect {dir} and move existing material aside before adoption"
             ));
         }
     }
+    let visible = |rel: &Path| -> Result<(), String> {
+        if let Some(base) = repository {
+            let name = slashed(&prefix.join(rel));
+            if git::ignores(base, &name).map_err(message)?
+                || git::gitignore_files_cover(base, &name).map_err(message)?
+            {
+                return Err(format!("make {name} visible to Git before setup"));
+            }
+        }
+        Ok(())
+    };
     let entry = Path::new("AGENTS.md");
+    visible(entry)?;
     let before = read(root, entry)?;
-    let legacy = read(root, Path::new(OLD))?;
+
     let sources = upgrade(
         manifest.command(),
         before.as_deref().unwrap_or_default(),
-        legacy.as_deref(),
+        legacy,
     )?;
     let mut edition = assemble(&bundled(), &sources, manifest.command())?;
     let entry_text = edition
@@ -38,18 +71,28 @@ pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String
         .map(|(key, text)| (Path::new(SOURCE).join(key), text))
         .chain(edition)
     {
-        let name = slashed(&path);
-        if git::ignores(root, &name).map_err(message)?
-            || git::gitignore_files_cover(root, &name).map_err(message)?
-        {
-            return Err(format!("make {name} visible to Git before setup"));
-        }
-        plan.edits.push(Edit {
+        visible(&path)?;
+        edits.push(Edit {
             path,
             before: None,
             after,
         });
     }
+    Ok((
+        edits,
+        Edit {
+            path: entry.into(),
+            before,
+            after: entry_text,
+        },
+    ))
+}
+
+pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {
+    let root = manifest.root();
+    let legacy = read(root, Path::new(OLD))?;
+    let (files, entry) = files(manifest, Some(root), legacy.as_deref())?;
+    plan.edits.extend(files);
     let path = Path::new(MANIFEST_NAME);
     let text = read(root, path)?.ok_or("missing project manifest")?;
     let mut doc = text.parse::<toml_edit::DocumentMut>().map_err(message)?;
@@ -64,11 +107,7 @@ pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String
         before: Some(text),
         after,
     });
-    plan.edits.push(Edit {
-        path: entry.into(),
-        before,
-        after: entry_text,
-    });
+    plan.edits.push(entry);
     if let Some(old) = legacy {
         plan.retire.push((OLD.into(), old));
     }

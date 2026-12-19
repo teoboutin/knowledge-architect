@@ -510,8 +510,12 @@ fn existing_documents_are_kept() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("kept     README.md"), "{out}");
     let entry = std::fs::read_to_string(scratch.path("AGENTS.md")).unwrap();
-    assert!(entry.starts_with("<!-- knowledge-architect:begin -->"));
-    assert!(entry.ends_with(prose));
+    assert!(entry.contains(&prose.replace("\r\n", "\n")));
+    assert!(std::fs::read_to_string(
+        scratch.path(".knowledge-architect/handbook-src/introduction.md")
+    )
+    .unwrap()
+    .ends_with(prose));
     assert_eq!(
         std::fs::read_to_string(scratch.path("README.md")).unwrap(),
         "# Mine\n\nMy own words.\n"
@@ -563,7 +567,10 @@ fn outside_a_worktree_the_run_stops_before_the_indexes() {
     assert!(out.contains("git init"), "{out}");
     assert!(scratch.path("p/docs/goals.md").is_file());
     let entry = std::fs::read_to_string(scratch.path("p/AGENTS.md")).unwrap();
-    assert!(entry.contains("`klarch orient`"));
+    assert!(entry.contains(".knowledge-architect/handbook/methods/design.md"));
+    assert!(scratch
+        .path("p/.knowledge-architect/handbook/references/setup.md")
+        .is_file());
     assert!(!scratch.path("p/CLAUDE.md").exists());
     assert!(!scratch.path("p/.claude").exists());
     assert!(!scratch.path("p/docs/open-issues/index.md").exists());
@@ -1655,4 +1662,15 @@ fn init_respects_nested_checkouts() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("nested repository"), "{err}");
     assert_eq!(listing(scratch.dir()), before);
+}
+
+#[test]
+fn nested_init_checks_the_edition_before_creating_the_destination() {
+    let scratch = Scratch::new("hidden-edition");
+    git(scratch.dir(), &["init", "-q"]);
+    scratch.write(".gitignore", "/p/.knowledge-architect/handbook/roles/\n");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "p"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("roles/"), "{err}");
+    assert!(!scratch.path("p").exists());
 }
