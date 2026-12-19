@@ -3104,6 +3104,51 @@ absence. Replace the old search's automatic attachment and separate grading
 with ordinary discovery of the relevant subjects. Reconcile both open
 issues above and their closure criteria with the new design.
 
+#### Premortems, failure indicators and monitoring (Q505–509)
+
+The owner recalls early premortems revealing gaps in apparently settled
+designs. They have not seen one reopen a design for a long time and
+suspect that more thorough discussions explain the change. They still
+find other outcomes valuable. The pressure to preserve every result led
+to tripwires. Narrowing admission, especially to silent failures, appears
+to have curbed accumulation. The owner has seen no tripwire fire since
+that refinement. These observations establish no frequency or guarantee
+that a particular design would withstand a premortem.
+
+Keep the premortem as a design technique. Use what it reveals to improve
+the design, investigate a premise, choose a test or guard, clarify intended
+conditions or identify an observation that would warrant reconsideration.
+It can inform work even when the design stands. Revisit
+`issue@methodology@whether-a-premortem-cause-still-reopens-a-decided-thread`
+during migration. Removing the fixed convergence step changes the reason
+to investigate its timing. Distinguish retiring that question from having
+measured the historical results it asks about.
+
+Separate knowing how a decision could fail from undertaking to monitor
+it. Ask what future observation would undermine an important premise.
+When an event's significance could easily be missed, explain the connection
+where readers learn about the assumption or design. For example, two
+successful checks on different machines can still report different file
+counts for the same commit. Preserve why this warrants comparing what Git
+supplied to each walk. A count discrepancy alone cannot identify its cause.
+If a reliable check is worthwhile, build or plan it. Open an issue when
+there is actual follow-up worth pursuing. Preserve whatever evidence
+would help someone resume it.
+
+Retire the separate tripwire register, counting and expiration procedures,
+and blanket inspection at merge. Avoid recreating them as deferred issues
+for every imagined failure. Of 30 level-two entries in this project's
+tripwire homes outside tests, 25 are in methodology, three in model and
+two at root. Reconsider them with the subjects they guard. For example,
+the watch on which design entry cites a rejected alternative loses its
+original purpose when that register retires.
+
+Coordinate removal with the model and scaffolding, query and CLI including
+`tripwires --guarding`, worklist attachments, audit and review guidance,
+tests and existing citations. Exercise migration of a continuing silent
+risk, actionable follow-up and a watch made obsolete by this redesign.
+Check that a new project needs neither retired home.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
