@@ -1,10 +1,12 @@
 //! Assemble an edition solely from the selected tree and the pinned bundle.
 //! Each source set gets its own fragments, so project declarations cannot
 //! accidentally change a shared fragment with the same name.
+mod upgrade;
 use crate::project::{name, Expander};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
+pub use upgrade::upgrade;
 
 /// Source files relative to their source directory.
 pub type Sources = BTreeMap<String, String>;
