@@ -697,10 +697,10 @@ leaves the journal copy available without duplicating the bytes. Exercise
 independent retention and loss of the native source. Keep original
 observations separate from disposable indexes and derived views.
 
-#### Where to capture a response (proposal)
+#### Where to capture a response (Q323–326)
 
-Consider a search that produces three pages. The full result exists
-before the first page is requested. The caller pipes that page through
+Consider a search that produces three pages. The search computes
+the full result before returning the first page. The caller pipes that page through
 head and never asks for the others. A reviewer needs to distinguish
 three observations.
 
@@ -716,6 +716,27 @@ separately. For MCP, capture the tool name, arguments and tool result.
 Exclude unrelated shell state and protocol traffic. Record known write
 failures. A successful write cannot establish what the model read.
 Link subsequent page requests to the result without repeating it.
+
+Each capability selects the meaningful observations it contributes while
+it has access to typed inputs and outcomes. Centralizing this decision in
+a list of CLI commands would duplicate knowledge of what each operation
+produces and miss calls through other interfaces. The shared delivery
+code can attach the actual response to the same invocation.
+
+| Example | Useful contribution |
+| --- | --- |
+| Search or review | Scope, selection, assignments, exchanges, reports and combined result |
+| Guidance | Request and instructions as delivered, so a later investigation can examine the wording in effect then |
+| Documentation query | Query and result |
+| Voluntary note | Text and available provenance |
+| Continuation | Link to the result and the portion returned |
+
+Exclude ordinary journal and transcript consultation from automatic
+capture. Recording the investigation of earlier activity among the
+events under investigation would obscure them and recursively duplicate
+results. Native transcripts may still show those calls. Help, polling
+and waiting ordinarily add no information worth retaining. A new report
+remains worth recording even if the caller learns about it by polling.
 
 ### Execution (Q192–208)
 
