@@ -288,5 +288,33 @@ pub fn bundled() -> Sources {
     macro_rules! files{
         ($($path:literal),+$(,)?)=>{ Sources::from([$(($path.into(),include_str!(concat!("handbook/bundle/",$path)).into())),+]) };
     }
-    files!("methodology.toml", "introduction.md", "authoring.md")
+    files!(
+        "architecture-role.md",
+        "architecture.md",
+        "audit.md",
+        "authoring.md",
+        "cold.md",
+        "correctness.md",
+        "design.md",
+        "findings.md",
+        "fitness.md",
+        "foundations-role.md",
+        "foundations.md",
+        "general.md",
+        "implement.md",
+        "introduction.md",
+        "investigate.md",
+        "knowledge.md",
+        "methodology.toml",
+        "oracles.md",
+        "plan.md",
+        "record.md",
+        "retrospective.md",
+        "review.md",
+        "searcher.md",
+        "seed-reviewer.md",
+        "setup.md",
+        "specification.md",
+        "transcript.md",
+    )
 }

@@ -1,0 +1,146 @@
+# Preserve knowledge as it emerges
+
+A future contributor may know the technology well and still misunderstand
+this project's users, environments or priorities. Notice what surprised
+you, what the owner took for granted, what took effort to establish and
+what makes an attractive alternative unsuitable here. Keep a working note
+when you cannot yet tell what deserves a lasting home.
+
+## Classify, weigh, then place
+
+First ask what kind of claim you have. A goal binds because the owner
+requires it. A principle offers transferable reasoning. An assumption
+states a condition we rely on. Grounding tells us what was observed,
+reported or inferred. A design explains a subject and the choices behind
+it. See [foundations](handbook:references/foundations.md) for how to
+challenge each and when to seek an owner ruling.
+
+Then weigh the value of preserving it.
+
+- **Consequence of omission.** What could a later reader break,
+  misunderstand or spend time rediscovering?
+- **Difficulty of recovery.** Would they suspect it mattered, know
+  where to look and be able to establish it reliably?
+- **Cost of preservation.** Could this account drift, hide a more
+  important point or make an incidental choice look binding?
+
+A reader might infer several plausible reasons for the same code. Preserve
+the actual reasoning behind a choice worth keeping. A preference, a tie
+between adequate solutions or unresolved doubt can be part of that account.
+Check a rationale formed during implementation against alternatives and
+evidence. If the original reason is unknown, say so. Distinguish your
+present justification from what anyone decided earlier. Attribute claims
+accurately and preserve uncertainty as knowledge changes hands.
+
+| What you encounter | Possible response |
+| --- | --- |
+| A settled principle or assumption already guides work | Explain its basis, scope, application and limits now. |
+| A record conflicts with reality | Expose the discrepancy in an issue while establishing which side needs correction. |
+| A decision awaits implementation | Keep intended behaviour in the plan. Prepare records alongside code on the branch and check what is true before integration. |
+| An investigation establishes more than you needed | Preserve costly reusable findings with their sources and conditions. |
+| An implementation detail matters only at its use | Explain a surprising mechanism locally or a caller obligation in API documentation. |
+
+These are examples. A routine search command might add little. Unusual
+flags needed to reproduce a measurement can be essential.
+
+## Write for a question a reader will bring
+
+A **subject** is a coherent question about the design. Give it one
+addressable explanation, possibly covering several choices with different
+grounds. Use a level-two grouping for related subjects and a level-three
+entry with a stable slug. A useful title lets readers anticipate the
+answer. Explain how the parts fit, which properties matter to preserve,
+and why. Describing today's mechanism creates no promise to keep it.
+
+Keep pieces together when they explain one another. Separate them when
+readers ask distinct questions, changes are independent or a precise
+address would help. Read each proposed entry alone. How much must the
+reader reconstruct or skim past? Give understanding priority.
+
+Keep the account with the component responsible for its truth. Use a
+common enclosing component for shared responsibility. Give other readers
+the local consequence and a route to the maintained claim. For example,
+tell a reviewer to copy a reproducer out before a disposable checkout
+is reclaimed and point to the cleanup contract.
+
+Explain an attractive alternative likely to come up again alongside
+the choice it helps explain. Make its status clear to someone arriving
+through search. Give a shared constraint or comparison a discoverable
+home where several subjects can refer to it. A deliberate absence can deserve its own subject. If a silent
+failure would undermine an important premise, explain the observation
+that should prompt reconsideration there. Build a check or open an issue
+if specific follow-up is worthwhile.
+
+## Connect and maintain the account
+
+Ask what a link lets a reader establish, verify, find or reconsider.
+Cite the particular premise or explanation. A general goal about owner
+participation rarely explains an individual choice the owner made.
+Use `{{command}} show` to inspect the target and incoming references.
+Search by concept too. Tests and other callers can rely on a premise
+without citing it.
+
+Where a design, principle or assumption depends directly on another
+such entry, ask whether losing that premise would require reconsideration.
+An optional final declaration can express this connection by itself.
+
+```markdown
+**Relies on:**
+
+- `assumption@<id>`
+- `design@<component>@<id>`
+```
+
+Explain an unclear connection in prose. If A relies on B and B on C,
+declare A's reliance on C when it also matters independently. Silence
+leaves the question open.
+
+Keep a slug through a reversal while it still identifies the subject.
+Reconsider it if the scope changes or it now implies a false answer.
+At completion compare the proposal with what you learned and actually built.
+On a change of meaning check the conclusions readers still draw, even
+when identifiers survive. Redirect links by purpose after a split or
+merger. Look into history before losing a surprising constraint. Remove
+obsolete material and expose remaining discrepancies. Run
+`{{command}} check` for mechanical problems. A resolving link can still
+support a mistaken inference.
+
+## Track unfinished work
+
+Use the responsible component's open issues directory. Give the file a
+stable slug, a kind in frontmatter, a useful title and enough introductory
+prose to judge relevance before any further heading.
+
+```markdown
+---
+kind: observation
+---
+# Different file counts for the same commit
+
+Two machines reported success with different counts. We have yet to
+establish whether Git supplied the same files to both walks.
+```
+
+| Kind | Why open it? |
+| --- | --- |
+| Defect | A known problem needs correction. Give expected and observed behaviour. |
+| Observation | A finding may matter but its interpretation is uncertain. |
+| Question | An answer would inform a decision. |
+| Opportunity | An improvement looks promising without a commitment to pursue it. |
+| Task | Intent is established and work remains. |
+
+File an incidental observation with what you know. It can wait for
+investigation. A **lead** is a promising direction to examine. A lead
+in an issue, a plan example or a reviewer's suggested fix gains no
+authority from appearing there. Distinguish it from the
+observation, a possible explanation and the desired outcome. Preserve
+ideas along the way, optionally under Leads. Say what would distinguish
+explanations and what affects timing. Put detailed measurements or
+reproduction notes in an optional final level-two Supplement. Keep
+essential qualifications in the introduction or main account.
+
+When revisiting an issue, check what still matters. Another solution may
+meet the need or the concern may have lost its purpose. Explain what
+resolved it, preserve remaining leads and repair references before removal.
+A planned repair alone leaves a defect open. Refresh listings with
+`{{command}} index`.

@@ -1,6 +1,124 @@
 version = 2
 
+[fragments]
+findings = "findings.md"
+
+[[method]]
+id = "investigate"
+description = "Explain behaviour, diagnose a problem or find what a decision depends on"
+source = "investigate.md"
+
+[[method]]
+id = "design"
+description = "Explore alternatives with the owner and design the implementation"
+source = "design.md"
+
+[[method]]
+id = "plan"
+description = "Organize work, preserve the discussion and choose checkpoints"
+source = "plan.md"
+
+[[method]]
+id = "implement"
+description = "Change code, verify behaviour and present the changes"
+source = "implement.md"
+
+[[method]]
+id = "record"
+description = "Decide which knowledge to keep and maintain decisions and issues"
+source = "record.md"
+
+[[method]]
+id = "review"
+description = "Arrange independent scrutiny, check the owner account and judge findings"
+source = "review.md"
+
+[[reference]]
+id = "foundations"
+description = "Establish or reconsider goals, principles and operating assumptions"
+source = "foundations.md"
+
+[[reference]]
+id = "architecture"
+description = "Design representations, pure operations, effects and consumer interfaces"
+source = "architecture.md"
+
+[[reference]]
+id = "oracles"
+description = "Choose comparisons, test the checks and investigate surviving mutations"
+source = "oracles.md"
+
+[[reference]]
+id = "audit"
+description = "Examine existing knowledge and recurring problems across changes"
+source = "audit.md"
+
+[[reference]]
+id = "retrospective"
+description = "Learn from real work and assess earlier reports"
+source = "retrospective.md"
+
+[[reference]]
+id = "setup"
+description = "Adopt or upgrade, recover a broken build and configure workers"
+source = "setup.md"
+
 [[reference]]
 id = "handbook"
-description = "Change the project introduction, add local methods or repair an edition"
+description = "Change local instructions and publish a new edition"
 source = "authoring.md"
+
+[[role]]
+id = "searcher"
+description = "Investigate a question or examine a collection"
+source = "searcher.md"
+
+[[role]]
+id = "seed-reviewer"
+description = "Challenge the selection for an investigation"
+source = "seed-reviewer.md"
+
+[[role]]
+id = "general"
+description = "Check a change from the perspectives that matter"
+source = "general.md"
+
+[[role]]
+id = "fitness"
+description = "Judge the result against intended use"
+source = "fitness.md"
+
+[[role]]
+id = "correctness"
+description = "Look for consequential failures and verification gaps"
+source = "correctness.md"
+
+[[role]]
+id = "architecture"
+description = "Assess responsibilities, interfaces and change costs"
+source = "architecture-role.md"
+
+[[role]]
+id = "knowledge"
+description = "Check the reasoning and discoverability of project knowledge"
+source = "knowledge.md"
+
+[[role]]
+id = "cold"
+description = "Use a document independently of its authors"
+source = "cold.md"
+
+[[role]]
+id = "specification"
+description = "Derive expectations before looking at the implementation"
+source = "specification.md"
+
+[[role]]
+id = "transcript"
+description = "Compare what the owner heard with the work and evidence"
+source = "transcript.md"
+
+[[role]]
+id = "foundations"
+description = "Examine commitments against owner intent and their interactions"
+source = "foundations-role.md"
