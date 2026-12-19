@@ -79,3 +79,20 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// This crate's package name, as its `Cargo.toml` declares it.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
+
+/// Apply the same user and project redactions as transcript display to
+/// a selected excerpt. Return diagnostics separately for local inspection.
+///
+/// # Errors
+/// User redaction configuration or required context is unavailable.
+pub fn redact_excerpt(root: &std::path::Path, text: &str) -> Result<(String, String), String> {
+    let mut rules = redact::Redaction::from_env(&[root.to_path_buf()])?;
+    let result = rules.text(text);
+    let mut notes = rules
+        .notes()
+        .into_iter()
+        .map(|(_, text)| text)
+        .collect::<Vec<_>>();
+    notes.push(rules.counts_line().1);
+    Ok((result, notes.join("\n")))
+}

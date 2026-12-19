@@ -284,6 +284,7 @@ impl Operation {
                     .map(|scope| Assignment {
                         brief: Brief {
                             journal_through: None,
+                            native_through: None,
                             inputs: Default::default(),
                             worksheet: None,
                             preparation: None,
@@ -399,7 +400,9 @@ impl Operation {
                 if purpose == Purpose::Review {
                     let through = knowledge_architect_journal::Journal::existing(root)
                         .and_then(|journal| journal.map_or(Ok(0), |j| j.position()));
+                    let position = super::journal::native::boundary(&session());
                     for job in &mut jobs {
+                        job.brief.native_through = position.clone();
                         job.brief.journal_through =
                             Some(through.as_ref().copied().unwrap_or_default());
                         if through.is_err() {

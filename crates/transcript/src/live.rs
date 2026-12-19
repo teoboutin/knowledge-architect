@@ -141,20 +141,60 @@ impl Source {
         }
     }
 
-    /// Inspect a snapshot. Set finished only when the writer has stopped.
+    /// Identify the last complete record without interpreting the conversation.
+    /// The reader verifies both the native id and this fingerprint on use.
     ///
     /// # Errors
-    /// Missing, replaced, truncated or contradictory source.
-    pub fn read(&self, after: Option<&Position>, finished: bool) -> Result<Snapshot, String> {
+    /// The source is not readable.
+    pub fn mark(&self) -> Result<Position, String> {
+        let (meta, bytes) = self.bytes(None)?;
+        let end = bytes.iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1);
+        Ok(self.position(&meta, &bytes[..end]))
+    }
+
+    fn bytes(&self, limit: Option<&Position>) -> Result<(std::fs::Metadata, Vec<u8>), String> {
         let file = std::fs::File::open(&self.path).map_err(|e| e.to_string())?;
         let meta = file.metadata().map_err(|e| e.to_string())?;
         if !meta.is_file() {
             return Err("expected a transcript file".into());
         }
         let mut bytes = Vec::new();
-        file.take(meta.len())
+        file.take(limit.map_or(meta.len(), |p| p.bytes as u64).min(meta.len()))
             .read_to_end(&mut bytes)
             .map_err(|e| e.to_string())?;
+        if let Some(pos) = limit {
+            if bytes.len() != pos.bytes
+                || self.position(&meta, &bytes).fingerprint != pos.fingerprint
+            {
+                return Err("native evidence changed before the review boundary".into());
+            }
+        }
+        Ok((meta, bytes))
+    }
+
+    /// Read only the original records present at dispatch.
+    ///
+    /// # Errors
+    /// Missing, changed or contradictory native source.
+    pub fn through(&self, position: &Position) -> Result<Snapshot, String> {
+        self.decode_range(None, position.finished, Some(position))
+    }
+
+    /// Inspect a snapshot. Set finished only when the writer has stopped.
+    ///
+    /// # Errors
+    /// Missing, replaced, truncated or contradictory source.
+    pub fn read(&self, after: Option<&Position>, finished: bool) -> Result<Snapshot, String> {
+        self.decode_range(after, finished, None)
+    }
+
+    fn decode_range(
+        &self,
+        after: Option<&Position>,
+        finished: bool,
+        limit: Option<&Position>,
+    ) -> Result<Snapshot, String> {
+        let (meta, bytes) = self.bytes(limit)?;
         let start = after.map_or(0, |p| p.bytes);
         if let Some(position) = after {
             if start > bytes.len()
@@ -214,7 +254,9 @@ impl Source {
         let (entries, inventory) = self.decode(rows, skip)?;
         for (category, what, line) in inventory.unknown_lines {
             if category == "Codex" && what == codex::PENDING_CALL {
-                if !finished || (line <= skip && after.is_some_and(|p| p.finished)) {
+                if (!finished && limit.is_none())
+                    || (line <= skip && after.is_some_and(|p| p.finished))
+                {
                     continue;
                 }
             } else if line <= skip {

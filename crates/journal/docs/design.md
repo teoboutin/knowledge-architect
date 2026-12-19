@@ -26,3 +26,22 @@ editing or collecting the original evidence again.
 **Relies on:**
 
 - `design@local-state@immutable-publication`
+
+### Distinguish availability from delivery `##review-scope`
+
+A reviewer starting late could otherwise see another reviewer's findings
+as evidence the implementer had. Take one journal position and a native
+prefix at group dispatch. Check the original file identity and bytes
+before interpreting that prefix. An unavailable source is a gap. Allow
+explicit inspection of later evidence, including a source found later.
+
+A shell call may run several queries. Give each invocation its own identity.
+Keep the request and response distinct so that a broken pipe can coexist
+with a complete answer. A successful write cannot establish what a reader
+saw. Keep transport traffic and journal consultation out of this record.
+The latter would recursively reproduce observations on every lookup.
+
+The history directory holds quotations. Checking them as maintained
+citations would either prevent quoting past mistakes or require editing
+the evidence as references change. Leave these files in the tree listing
+but outside the current and historical content walks.

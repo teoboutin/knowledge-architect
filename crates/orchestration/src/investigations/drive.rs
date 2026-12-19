@@ -49,6 +49,13 @@ fn prepare(
     if let Some(at) = brief.journal_through {
         scope.push_str(&format!("\nLocal journal through observation {at} at dispatch. Use journal list or search for evidence if useful. Use --latest to include later observations."));
     }
+    if brief.journal_through.is_some() {
+        scope.push_str(if brief.native_through.is_some(){
+            "\nUse journal transcript for selected messages up to dispatch, or --latest to inspect later evidence."
+        }else{
+            "\nNo verified native position at dispatch. If the source becomes available, use journal transcript --latest."
+        });
+    }
     if !brief.inputs.is_empty() {
         let folder = environment.scratch.join("inputs");
         std::fs::create_dir(&folder).map_err(|e| e.to_string())?;
@@ -90,12 +97,16 @@ fn prepare(
         .command
         .env("KLARCH_WORKER_ATTEMPT", runner.unit())
         .env_remove("KLARCH_JOURNAL_THROUGH")
+        .env_remove("KLARCH_NATIVE_THROUGH")
         .env_remove("KLARCH_PARENT_FAMILY")
         .env_remove("CODEX_TOOL_CALL_ID");
     if let Some(at) = brief.journal_through {
         prepared
             .command
             .env("KLARCH_JOURNAL_THROUGH", at.to_string());
+    }
+    if let Some(position) = brief.native_through {
+        prepared.command.env("KLARCH_NATIVE_THROUGH", position);
     }
     Ok(Invocation {
         prepared,

@@ -27,6 +27,9 @@ pub struct Brief {
     /// Last journal entry visible by default to this review, fixed at dispatch.
     #[serde(default)]
     pub journal_through: Option<i64>,
+    /// Native source position for the same review, if available.
+    #[serde(default)]
+    pub native_through: Option<String>,
     /// Responsibility of this worker.
     pub role: String,
     /// Method or project brief from the selected revision.

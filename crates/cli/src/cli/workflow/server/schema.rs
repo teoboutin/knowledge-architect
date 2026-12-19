@@ -78,6 +78,10 @@ pub(super) fn tools(operations: bool) -> Value {
             &["id"],
         ),
         tool(
+            "journal_transcript","Read selected native messages. Use latest to include later evidence.",
+            json!({"family":text,"from":{"type":"integer","minimum":1},"to":{"type":"integer","minimum":1},"tool":list,"latest":{"type":"boolean"}}),&[]
+        ),
+        tool(
             "journal_note",
             "Save a tentative lead with optional sources.",
             json!({"text":text,"source":list}),

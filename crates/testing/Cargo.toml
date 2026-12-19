@@ -18,6 +18,7 @@ knowledge-architect-check = { path = "../check", version = "=0.12.0" }
 
 [dev-dependencies]
 knowledge-architect-journal = { path = "../journal" }
+knowledge-architect-transcript = { path = "../transcript" }
 # What the integrated tests drive. By path alone, so `cargo publish` drops it and this crate's
 # place in the publish order owes nothing to `cli`, whose own graph holds nothing of this crate.
 knowledge-architect = { path = "../cli" }

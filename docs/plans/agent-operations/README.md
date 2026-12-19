@@ -25,8 +25,13 @@ The committed handbook and final transition off Work come later.
 
 Phase 3 has typed native observations and `operation inspect`. A read
 of both saved continuation trials yielded messages and tool activity.
-The next read returned no new events. The passive journal and historical
-export are still to come.
+The next read returned no new events. The journal now records worker
+material, documentation queries and submissions. Reviewers can inspect
+a shared cutoff and ask for newer material. Selected observations and
+native messages can be exported as redacted Markdown. The historical
+quotation exemption covers current and range checks. The handbook
+and the actual review methods still need to point reviewers to this
+material as those methods replace the old Work commands.
 
 The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the

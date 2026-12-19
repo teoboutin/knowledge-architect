@@ -146,6 +146,18 @@ fn parsed_prose(files: Vec<(PathBuf, String)>) -> Vec<Document> {
         .collect()
 }
 
+/// Historical quotations stay in the file listing for retrieval but
+/// do not define or cite current project knowledge.
+pub fn historical_excerpt(rel: &Path) -> bool {
+    rel.strip_prefix(".knowledge-architect/history")
+        .is_ok_and(|suffix| {
+            suffix
+                .components()
+                .all(|c| matches!(c, std::path::Component::Normal(_)))
+                && !suffix.as_os_str().is_empty()
+        })
+}
+
 /// Whether the file `rel` is material of a plan: any file under a plan's `material/`, where the
 /// project has the anchor `plans`. Material adds no definitions and leaves the content walk
 /// entirely; it stays in the listing, so a link into it still resolves. `rel` is
@@ -255,7 +267,12 @@ impl Model {
         generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
         // A plan's material leaves the walk by construction and is read for nothing; the
         // listing still holds it, so a link into it resolves.
-        generated.extend(files.iter().filter(|f| plan_material(manifest, f)).cloned());
+        generated.extend(
+            files
+                .iter()
+                .filter(|f| plan_material(manifest, f) || historical_excerpt(f))
+                .cloned(),
+        );
         for path in walk::live_files(root, walk_config, &files, &generated) {
             let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
             let text = match std::fs::read_to_string(&path) {
