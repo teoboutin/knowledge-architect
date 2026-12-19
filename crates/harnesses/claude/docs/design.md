@@ -23,8 +23,8 @@ Start in scratch under `design@agents@worker-request` and add the
 checkout, and a target outside it, with `--add-dir`. Offer and allow
 `Read,Glob,Grep,Bash,Edit,Write` under `--permission-mode dontAsk`, which
 denies any other request instead of asking. File edits stay within the
-working directories. Shell commands receive the assigned Cargo target
-and job count. The shell is not confined, so the consumer provides host
+working directories. Shell commands receive the assigned Cargo target.
+The shell is not confined, so the consumer provides host
 isolation. A restriction that blocks ordinary investigation is reported
 through the launch diagnostic or a worker gap and reopens this decision,
 never a silent switch to fewer tools or wider permissions.

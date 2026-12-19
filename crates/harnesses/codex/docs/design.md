@@ -26,7 +26,7 @@ that text. Confirm the handle on the matching thread start.
 Start in scratch under `design@agents@worker-request` and add the checkout,
 and a target outside it, with `--add-dir`. The sandbox then lets shell
 commands and edits write scratch, the checkout and its target. Shell
-commands inherit the assigned Cargo target and job count. The sandbox
+commands inherit the assigned Cargo target. The sandbox
 disables network access, so a build needs its dependencies available
 offline. It keeps `.git` paths read-only and leaves a linked checkout's
 private Git directory outside the writable set, so staging and commits

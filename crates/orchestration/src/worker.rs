@@ -461,7 +461,6 @@ impl Execution<'_> {
                 scratch: slot.scratch.clone(),
                 checkout: slot.path.clone(),
                 target: slot.target.clone(),
-                jobs: slot.jobs,
             },
             timeout: Duration::from_secs(900),
         };
@@ -720,9 +719,9 @@ fn scratch_evidence() {
     assert_eq!(input["evidence"][2]["handling"], "optional");
 }
 
-/// The adapter receives the leased checkout, its target and job count,
-/// and starts from scratch. The brief names the pinned commit and the
-/// catalogue. Catches passing the checkout as scratch or dropping the target.
+/// The adapter receives the leased checkout and its target, and starts
+/// from scratch. The brief names the pinned commit and the catalogue.
+/// Catches passing the checkout as scratch or dropping the target.
 #[test]
 fn environment_reaches_the_adapter() {
     struct Probe(Option<WorkerRequest>);
@@ -767,7 +766,7 @@ fn environment_reaches_the_adapter() {
         knowledge_architect_git::rev_parse(&env.checkout, "HEAD").unwrap(),
         job.commit
     );
-    assert!(env.jobs > 0 && env.target.is_absolute());
+    assert!(env.target.is_absolute());
     assert!(req.scope.contains(&job.commit) && req.scope.contains("material-1.md"));
     assert!(req.prompt().contains(&env.checkout.display().to_string()));
     assert!(worker_leases(dir.path(), &worker_name(&id))

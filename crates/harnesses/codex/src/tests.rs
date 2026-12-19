@@ -15,7 +15,6 @@ fn fixture() -> (TempDir, WorkerRequest) {
         scratch: root.join("scratch"),
         checkout: root.join("checkout"),
         target: root.join("checkout/target"),
-        jobs: 2,
     };
     fs::create_dir(&environment.scratch).unwrap();
     fs::create_dir(&environment.checkout).unwrap();
@@ -181,7 +180,7 @@ fn fresh_command() {
     assert_eq!(cmd.get_current_dir(), Some(env.scratch.as_path()));
     let envs: Vec<_> = cmd.get_envs().collect();
     assert!(envs.contains(&("CARGO_TARGET_DIR".as_ref(), Some(env.target.as_os_str()))));
-    assert!(envs.contains(&("CARGO_BUILD_JOBS".as_ref(), Some("2".as_ref()))));
+    assert!(!envs.iter().any(|(key, _)| *key == "CARGO_BUILD_JOBS"));
     let args = args(cmd);
     assert_eq!(args[0], "exec");
     assert_eq!(args.last(), Some(&"-"));
