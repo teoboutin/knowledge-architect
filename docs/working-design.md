@@ -817,20 +817,21 @@ when a later event leaves the attempt uncertain. Keep a small shared way
 to request judgement. Introduce further annotations only where the
 recipient can explain what it will do differently with the information.
 
-#### Proposal for the first reply protocol
+#### A single intervention marker (Q281–283)
 
 For ordinary review, give the reader the text in full or a way to retrieve
 it in full. An unmarked reply establishes only that text arrived. It can
 include findings, qualifications, incomplete work and unanswered questions.
 No special spelling is required to report that nothing was found.
 
-Consider one optional marker on the first nonblank line of the final reply.
-A worker that needs a decision writes `[klarch:question]` and explains
-what it needs in the body. It can include findings already established.
+Use one optional marker on the first nonblank line of the final reply.
+A worker that needs intervention explains the question or blockage in
+the body alongside any findings already established. The proposed
+spelling is `[klarch:question]`.
 Recognize the marker only in the designated position. A quoted example
 later in a report or in tool output should have no effect.
 
-On a confirmed question, notify the main session and let unrelated work
+On a recognized request, notify the main session and let unrelated work
 continue. Keep the answer and any paid continuation under caller control.
 If the marker is malformed or the body is missing, expose the ambiguity
 with the text. A reader can follow up on any exchange even when the worker
@@ -842,12 +843,13 @@ a small heading with an identifier followed by prose. The tool can supply
 the identifiers and check them against the assignment. Keep unrecognized
 or ambiguous passages visible. Do not silently attribute them or count a
 missing section as a negative finding. Leave section syntax to a concrete
-consumer. Ordinary reviews need none.
+consumer. Ordinary reviews need none. Keep the shared protocol limited
+to intervention.
 
 Test recognition on unmarked prose, code examples containing markers,
 a question accompanied by findings, an empty marked reply and a damaged
 annotation. Verify that every original reply remains retrievable, that only
-the intended question interrupts a wait and that interpreting the text
+a recognized request signals intervention from the text and that interpreting the text
 alone cannot trigger another paid attempt.
 
 ### Evidence to preserve during planning
@@ -864,6 +866,44 @@ behaviour. They did not evaluate engineering quality on artificial assignments.
 | Continuation | Codex reused a reassigned path when resumed from a new directory without an explicit working root. With explicit environment reassignment both harnesses resumed in replacement checkouts, retained prior information and showed cache reads. Shared material alone did not reliably produce additional cache hits across different assignments. |
 | Concurrency and interruption | On both harnesses one conversation continued while another worker ran. Killing Claude's process group left a command able to write later. Stopping a transient systemd user scope stopped the command in a separate trial. |
 | Recovery | Two mechanical workers survived a killed coordinator. A partial waiter received one result. A replacement coordinator combined both results with one launch apiece. Still test interrupted claims, lost runner identities and delivery failures. |
+
+### Planning as the discussion develops (owner observation at Q281–283)
+
+The owner used this evolving document to recover what we had discussed,
+what we chose, what was already done and what still needed attention.
+Those questions recur during the discussion itself. Waiting until the end
+to assemble a plan would have left them to the conversation and memory.
+The owner valued being able to change the shape of the explanation freely.
+This is experience from one long discussion. A small decision can go
+straight to its enduring home.
+
+For the planning redesign, try maintaining the explanation while choices
+are made. Group related decisions with their reasons, examples and open
+questions. Mark a proposal as tentative wherever a reader might mistake
+it for a choice. When ready to implement, read from the position of a
+contributor who missed the discussion. Supply the missing order, concrete
+work, verification and unresolved dependencies. Reuse the explanation
+where possible so the writer need not reconstruct it and the owner need
+not compare two independently maintained accounts.
+
+Distinguish three uses of structure when deciding what to keep.
+
+| Use | Example in the present implementation | What to examine |
+| --- | --- | --- |
+| Discover and relate documents | Plan directories identify milestones and slices. The harvested location changes how files are checked. | Which documents should be discoverable, editable and subject to current checks? |
+| Address a particular item | A slug under Threads, Arguments, Criteria or Acceptance criteria can serve as a citation target within a plan. | Which references actually help a contributor follow an argument or locate a commitment? |
+| Prompt consideration of a subject | The checker expects eighteen ordered headings in a milestone or standalone spec and five in a slice. | Does a reader or tool use the position or presence of this section? Would an example or a design question help the author more? |
+
+The foundations milestone uses thread and argument citations in its
+deliberation. This shows a use for addressable items without establishing
+a need for the complete outline. Test readiness by having an independent
+reader explain how to carry out the work and identify unresolved choices.
+A complete list of headings cannot establish that the reasoning is sound.
+
+The existing checker still applies to the two plans being prepared.
+Consider how much of this draft can become their actual text. Revisit
+the outline in the later planning redesign unless its cost warrants
+changing the agreed order of work.
 
 ### Method delivery and economy (Q209–214, Q218)
 
