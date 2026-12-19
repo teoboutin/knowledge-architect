@@ -556,6 +556,7 @@ a required classification, a form for agents to fill or a new type in code.
 | Distinction | Where the comparison helps |
 | --- | --- |
 | Methodological knowledge and project knowledge | Explain the product in the README alongside the relationship graph. See the draft goal introduction. |
+| Observation, interpretation, desired outcome and lead | Help authors and readers of issues, plans and review findings distinguish what is established from what to investigate. |
 | Goals, grounding, assumptions, principles and decisions | Teach classification by the question answered and by what would challenge the answer. Preserve the foundations milestone comparison. |
 | Requirement, method, capability and reference | Apply P9 in delivery design and make the distinction apparent to adopters choosing how to work. A project can impose its own requirements. |
 | Mechanical operation, investigation, judgement and creative design | Use P10 when authoring or reviewing guidance, including an adopter's additions. |
@@ -3219,15 +3220,38 @@ have overtaken the original question. A proposed investigation can lose
 its purpose without having answered the question. Say which happened.
 A different repair can satisfy the same need.
 
-**Leads.** The owner reports that agents sometimes treat the former
-closure section as authority for the exact fix. A lead is an idea about
-what to investigate or how to solve a problem that still needs examination.
+#### Leads across activities (Q520–523)
+
+A **lead** is a promising direction that still needs examination.
+The owner reports that agents sometimes treat the former closure section
+as authority for the exact fix. Teach this distinction when writing and
+reading issues. Several of these can occur in a single paragraph.
+
+| Concept | Question | How to use it |
+| --- | --- | --- |
+| Observation | What did someone encounter? | Check the evidence and its scope. |
+| Interpretation | What might explain it? | Examine competing explanations. |
+| Desired outcome | What would improve the situation? | Establish whether it remains desirable and sufficient. |
+| Lead | What investigation or solution might help? | Evaluate it alongside other possibilities. |
+
 Preserve promising ideas whenever they arise, including after filing.
-Make their tentative status clear. Explain what made a lead promising
-and what remains uncertain when that would help someone evaluate it.
-Before relying on it, recover the underlying need and check the idea
-against current evidence. Carry that distinction through summaries,
-planning and review.
+Recommend an optional Leads section for substantial proposals. Mention
+a short lead naturally in prose. Give the heading no mechanical role.
+Explain what makes a direction promising and what remains uncertain
+when that will help someone evaluate it.
+
+For example, `issue@git@history-rs-is-past-one-read` reports a reviewer
+hitting a tool's reading limit. Moving tests to another file might help
+with that limit. Whether the module's responsibilities are difficult to
+understand and whether moving tests would help with that question still
+need investigation.
+
+Keep a lead's status apparent through summaries and handoffs. An idea
+in an issue, a plan's illustrative example or a reviewer's proposed fix
+gains no authority by appearing there. Examine the reasons and evidence.
+Distinguish a proposal from a choice actually settled in design. In
+review, judge whether the finding holds separately from whether the
+suggested repair serves the intended purpose.
 
 ## Remaining design work
 
