@@ -2070,6 +2070,43 @@ uses structured results can supply its own format and validator. Earlier
 examples of checked classification files illustrate that capability.
 They impose no file contract on ordinary investigations.
 
+### Design discussion and owner participation (Q394–398)
+
+Help participants understand the problem, discover solutions, choose a
+direction for reasons they can examine, understand the implementation
+and acquire knowledge useful beyond this decision. What the owner learns
+through participation matters even when the technically preferable choice
+is clear. The depth depends on the application, as illustrated in Q101–102.
+
+Judge involvement for the decision at hand throughout the undertaking.
+An extensive refactor can follow an understood design. A small repair can
+expose a consequential choice. Use these distinctions to decide how to
+respond without asking for a classification of every implementation detail.
+
+| Situation | Response |
+| --- | --- |
+| The choice belongs to the owner | Obtain a decision or explicit delegation where appropriate. |
+| Participation could materially improve understanding or direction | Discuss while the owner can still shape the alternatives. |
+| The agent has discretion and the choice matters to the owner's understanding | Decide and explain the reasons and consequences. |
+| Routine implementation detail | Exercise discretion. |
+
+Ask what changes for users and future contributors. Look for lasting
+commitments, new concepts or representations, redistribution of component
+responsibilities and material effects on performance, reliability,
+correctness or verification. Would the owner expect to understand this
+part of the project? What opportunity to influence it would be lost by
+waiting until implementation was complete? Learn those expectations from
+the owner and the project record.
+
+When reconsidering an earlier choice, recover what the owner wanted,
+which decisions they reserved and which commitments others now depend on.
+Preserve those constraints. Prior approval alone neither reserves future
+decisions nor counts against a better alternative. Compare the designs
+under the same conditions, then assess the risks, costs and timing of a
+transition. Reconsider the involvement needed in light of the consequences
+today. A change can warrant discussion even where the agent has authority
+to make it.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
