@@ -5,6 +5,10 @@ happened. An immediate discussion or a local improvement can be enough.
 Separate feedback about this project from experience useful to people
 maintaining shared tools and guidance.
 
+When trying a new method, invite feedback from real work before release.
+Ask the question the experiment can answer. For example, which preparation
+helped a reviewer start investigating? Stop asking when the experiment ends.
+
 Try whichever questions illuminate the experience.
 
 - What helped someone notice a mistake or make a better choice?

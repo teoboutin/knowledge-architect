@@ -85,8 +85,10 @@ The attempt timeout includes waiting for serial preparation and the
 preparation itself. Allow for both when sizing a batch.
 
 A reviewer may have no build of the assigned revision. Give it a
-`./journal` helper in scratch that enters the checkout and runs the
-supervisor's own executable with its embedding arguments. Check the
-open executable's identity before use in case the runner disappeared.
-This keeps investigation independent of PATH and of building the project.
-The helper expires with the runner. Follow-ups receive their own.
+`./journal` helper in scratch that runs read commands from the launch
+directory with the embedding arguments. On this project the binary
+refuses to run from another checkout. The installed Codex sandbox also
+hid the supervisor's process directory in a shell probe. Copy the
+running executable into scratch before dispatch and discard it when
+the runner exits. A killed runner can leave that copy until scratch
+is pruned. Follow-ups receive their own.

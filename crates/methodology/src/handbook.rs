@@ -210,7 +210,7 @@ pub fn assemble(bundle: &Sources, project: &Sources, command: &str) -> Result<Ed
     }
     root.push('\n');
     root.push_str(&assembly.catalog(&format!("{ROOT}/"), false));
-    root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` for machine-specific instructions if present.\n"));
+    root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.\n"));
     let mut edition = Edition::new();
     edition.insert("AGENTS.md".into(), root);
     edition.insert(

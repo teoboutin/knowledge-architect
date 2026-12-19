@@ -23,6 +23,13 @@ you would judge an alternative. Check local guidance for knowledge specific
 to this project, including custom registers. Empty homes tell you little
 about what the owner needs.
 
+To recover how an earlier choice arose, try
+`git log --diff-filter=A -- .knowledge-architect/history/` and read a
+selection with `git show COMMIT:PATH`. Compare it with the project at that
+revision before applying it today. For the current session try
+`cargo klarch journal search 'term'` and inspect the original with
+`cargo klarch journal show ID`. Missing results can reflect gaps in capture.
+
 Follow the relevant behaviour across component boundaries. Search for
 names from both sides of an interface, earlier names in history, and terms
 a user would use to describe the effect. Read the relevant design subjects

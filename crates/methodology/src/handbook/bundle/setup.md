@@ -7,6 +7,12 @@ membership, dependency pins and lockfile. Consult machine notes when
 present. Keep the last edition readable during repair. Verify which
 version produced it before relying on version-specific advice.
 
+Keep standing project instructions in the repository. Disable autonomous
+harness memory for contracts that could change unnoticed. When upgrading
+from docs/plans/milestones/ or docs/plans/specs/, follow the release's
+plan migration instructions before regenerating indexes. Move each
+continuing plan separately, even with legacy record support enabled.
+
 ## Choose a starting point
 
 For a standalone installation choose the release you intend to use.
