@@ -1,7 +1,7 @@
 //! Read a family source up to the exact prefix recorded for a review.
 //! Nothing discovered later is silently counted as available then.
 use super::{context, variable};
-use knowledge_architect_transcript::{Event, Native, Position, Source, Tail};
+use knowledge_architect_transcript::{Actor, Event, Native, Position, Source, Tail};
 
 fn find(family: &str) -> Result<Source, String> {
     let (provider, id) = family
@@ -33,6 +33,10 @@ pub struct Extract {
     /// Last source line, inclusive.
     #[arg(long)]
     to: Option<usize>,
+    /// Focus on owner and agent messages, with interruption and compaction markers.
+    #[arg(long)]
+    #[serde(default)]
+    conversation: bool,
     /// Include these tool calls and their results by native call id.
     #[arg(long)]
     #[serde(default)]
@@ -86,6 +90,10 @@ impl Extract {
         if snapshot.tail != Tail::Complete {
             text.push_str(&format!("\nIncomplete tail: {:?}\n", snapshot.tail));
         }
+        let mut excluded = 0;
+        if self.conversation {
+            text.push_str("Conversation view. Attribution follows the source and does not prove display. Omit --conversation to inspect context and uncertain messages.\n");
+        }
         let mut skipped = 0;
         let mut shown = 0;
         for row in snapshot.events {
@@ -103,6 +111,15 @@ impl Extract {
                         continue;
                     }
                     serde_json::to_string_pretty(&row.evidence.event).map_err(|e| e.to_string())?
+                }
+                Event::Message if matches!(row.evidence.actor, Actor::Agent | Actor::Owner) => {
+                    row.text
+                }
+                Event::Compaction if self.conversation => "[compaction]".to_string(),
+                Event::Notice(kind) if kind == "interrupt" => row.text,
+                _ if self.conversation => {
+                    excluded += 1;
+                    continue;
                 }
                 _ => row.text,
             };
@@ -124,6 +141,12 @@ impl Extract {
         text.push_str(&format!(
             "\n{shown} observations selected. {skipped} tool observations omitted in range.\n"
         ));
+        if excluded > 0 {
+            text.push_str(&format!(
+                "{excluded} context or unattributed observations omitted.\n"
+            ));
+        }
+        text.push_str("Use --from and --to with inclusive native line numbers to inspect adjacent exchanges.\n");
         Ok(text)
     }
 }

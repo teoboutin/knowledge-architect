@@ -47,11 +47,11 @@ fn prepare(
     }
     let mut scope = brief.scope;
     if let Some(at) = brief.journal_through {
-        scope.push_str(&format!("\nLocal journal through observation {at} at dispatch. Use journal list or search for evidence if useful. Use --latest to include later observations."));
+        scope.push_str(&format!("\nLocal journal through observation {at} at dispatch. Use journal list --kind worker for assignments, reports, gaps and exit observations. Read an original with journal show ID. Use --latest to include later observations."));
     }
     if brief.journal_through.is_some() {
         scope.push_str(if brief.native_through.is_some(){
-            "\nUse journal transcript for selected messages up to dispatch, or --latest to inspect later evidence."
+            "\nUse journal transcript --conversation for owner and agent messages up to dispatch. Omit --conversation for context or add --latest for later evidence."
         }else{
             "\nNo verified native position at dispatch. If the source becomes available, use journal transcript --latest."
         });
