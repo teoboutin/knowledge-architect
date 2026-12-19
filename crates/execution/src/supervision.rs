@@ -6,6 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 mod capture;
+mod checkout;
 mod scope;
 
 const LIMIT: usize = 16 * 1024 * 1024;
@@ -112,7 +113,8 @@ impl Run {
             "stopped",
             Fact::Stopped("runner excluded and worker scope inactive".into()),
         )?;
-        db.finish(&self.id, &self.unit, receipt)
+        db.finish(&self.id, &self.unit, receipt)?;
+        self.release(db)
     }
 
     fn wait_idle(&self) -> Result<bool, String> {
@@ -243,8 +245,9 @@ pub fn reconcile(
         return Err("worker scope still active, retain checkout".into());
     }
     if old.receipt.is_some() {
-        return Ok(());
+        return run.release(db);
     }
+    run.recover_take(db)?;
     let mut receipt = Receipt {
         code: None,
         detail: Some("runner lost, exit unknown".into()),
