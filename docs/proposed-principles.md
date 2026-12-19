@@ -220,6 +220,13 @@ A single method can do several of these. For example, representing an
 external action as data suggests a different architecture. Trying a failed
 action then helps test whether recovery is understandable and reliable.
 
+When a choice turns on a distinction, give readers terms they can reuse.
+Define them and show a case where the difference changes what to do.
+For example, a slot is a reusable checkout and a lease gives one worker
+temporary use of it. Releasing a lease allows the next worker to reuse
+the checkout and its build cache. Deleting the checkout would defeat
+that purpose.
+
 Try the instruction from the intended reader's position. Could an agent in
 an adopting project recognize the occasion without our private context?
 Can a project owner find out what the agent was told? If the answer depends
@@ -325,8 +332,9 @@ mutable facts at the point where a stale observation could cause loss.
 
 If the tool cannot establish what is safe, preserve what it found and
 return the uncertainty for investigation. Keep irreversible decisions
-with the owner. A released, verified disposable slot and an unrecognized
-directory call for different treatment even when their contents look alike.
+with the owner. A verified slot can contain disposable scratch work after
+release. That permission to discard scratch work says nothing about a
+similar-looking directory whose ownership is unknown.
 
 ### P18. Separate execution permissions from decision authority
 
@@ -342,9 +350,8 @@ another worker even on a machine where both are fully trusted.
 
 Look for facts that vary between adopting projects. Establish where each
 comes from. Share the computation across interfaces that answer the same
-question. A check,
-an investigation and a human-readable view should agree on what the project
-declares even when their presentations differ.
+question. A check, an investigation and a human-readable view should agree
+on what the project declares even when their presentations differ.
 
 For generated material, identify the inputs needed to reproduce it. Keep
 handwritten content distinguishable so that regeneration can safely replace
