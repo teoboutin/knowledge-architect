@@ -208,9 +208,9 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
 - Met by the agents of this repository's second pruning pass, for the pass to judge:
   - `design@knowledge-architect@toolchain-is-pinned` is cited by no text, which test 2 reads as one
     site at most.
-  - The `rejected` entries of `register@gates@rejected` on cross-clippy give a ground that no
+  - The `rejected` entries of former register / gates / rejected on cross-clippy give a ground that no
     recording test admits.
-  - `rejected@create@init-git-init-anywhere-outside-a-worktree`: the commit "[check, cli, create,
+  - former rejected / create / init-git-init-anywhere-outside-a-worktree: the commit "[check, cli, create,
     gates, history, model, mutate, query, testing, transcript] The design and rejected homes of the
     other crates attribute the owner only by the table" turned the owner's choice of a refusal over
     following `cargo init` into a plain argument; whether it is a fork's choice, owed the weak form,

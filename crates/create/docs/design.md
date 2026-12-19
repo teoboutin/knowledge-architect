@@ -177,8 +177,12 @@ cleanup of a mistaken run is not `git clean`, which deletes both. Whether PATH i
 is asked through `path@git@src/repository.rs`, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`.
 
-The designs this decision did not keep: `rejected@create@init-git-init-anywhere-outside-a-worktree`
-and `rejected@create@init-refused-outside-a-repository-root`.
+The rival that refuses `init` wherever PATH is outside a git repository, or is not its root,
+refuses a legal layout, since a project in a subdirectory of a repository passes the check, and a
+new or empty directory outside every repository loses nothing to `git init`. The kept rule does not
+spare every mistaken run a messy cleanup: `design@create@init-asks-no-confirmation` and
+`design@create@init-keeps-existing-files` answer that by keeping or refusing what a run would
+overwrite, not by refusing the place.
 
 **Relies on:**
 
@@ -192,7 +196,7 @@ and `rejected@create@init-refused-outside-a-repository-root`.
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
-reads, in the ignored pool, Work state or machine file at the project root, is refused by `new-component`
+reads, in the ignored pool, local state or machine file at the project root, is refused by `new-component`
 and `init --component` alike. Compare these reserved paths without regard
 to ASCII case so a new Component cannot alias storage on another platform.
 Only a current declaration can authorize scaffolding. Even before `init` writes the ignore rule, it knows that the
@@ -264,7 +268,8 @@ tables, and its first check reports each, with its repair, per
 `design@model@an-extension-claims-its-manifest-tables`. The owner reported that a project with an
 extension would not need to run `klarch init`, so a hook would serve no adoption the owner expects.
 
-The design this decision did not keep: `rejected@create@init-extension-hook`.
+The rival, a hook through which an extension contributes its manifest tables to `init`, would add
+to the extension interface for a case the check already reports with its repair.
 
 **Relies on:**
 

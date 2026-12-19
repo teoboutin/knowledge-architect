@@ -59,8 +59,8 @@ State a tool's conditions where the tool relies on them. If review finds an
 exclusion that ordinary use actually encounters, revisit both the implementation
 and the disputed boundary. Ask the owner where the intended use is unclear.
 Referring every hypothetical exclusion for approval would spend the owner's
-time on cases the record and evidence already settle, as discussed in
-`rejected@knowledge-architect@exclusion-put-to-the-owner`.
+time on cases the record and evidence already settle, repeat that investigation, and still miss
+exclusions nobody thought to question.
 
 The nearest rival, a root head with the condition "while a
 command runs, no other process writes the refs, the index or the files it reads or writes", does not
@@ -157,7 +157,7 @@ A project-relative path that a tool of knowledge-architect prints, or writes in 
 suggests, is spelled with `/` on every system the tools run on, per
 `design@knowledge-architect@platforms-served`, whatever call prints it. That the path is
 project-relative is what decides. An absolute path, or one the user gave, is printed as the system
-writes it, as the paths of the `--out` directory of `worklist` are, and a manifest row or a listed
+writes it, and a manifest row or a listed
 name that the model refuses is printed as it was written. Which function spells such a path, and in
 which crates, is `design@knowledge-architect@a-printed-path-is-spelled-where-it-is-printed`.
 

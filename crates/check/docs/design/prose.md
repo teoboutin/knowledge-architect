@@ -36,8 +36,15 @@ for my $f (@files) { next if grep { $f eq $_ || index($f, s{\.rs$}{/}r) == 0 } k
     print "$f:$.: $_" if !m{^\s*//} && /"(?:[^"\\]|\\.)*\b(?:design|rejected|issue|tripwire|goal|principle|path|register|skill|primer|agent|spec|milestone|planned|instructions|thread|argument|criterion|acceptance)@[a-z0-9*][a-z0-9*-]*(?![^\s`]*<)/ } }'
 ```
 
-The designs this decision did not keep: `rejected@check@fixture-marker-macro`,
-`rejected@check@literals-as-data-in-every-crate` and `rejected@check@no-string-literal-read`.
+**Three rivals.** A fixture marker, a macro whose token tree the checker reads as data, frees
+every fixture but needs a convention at each one, which a rule by the directory a file sits in
+does not; it is the fallback should a literal outside the tool ever need rule-shaped bytes as
+data where no binding can hold it. Literals as data in every `cfg(test)` module of every crate
+would cover zero members outside the tool today, and a rule cited in another crate's unit test
+would be checked by nothing: the tool's own directories over every crate's test modules, which no
+goal ranks, is the owner's ranking. Reading no string literal anywhere would leave unread the 17
+assertion messages in the tests of thaum's `thaum-testing` crate that cite a rule behind a marker
+and are checked today.
 
 **Relies on:**
 
@@ -137,8 +144,6 @@ another relative path is refused. `klarch` does this in
 `path@testing@tests/binary.rs`; an extension binary does it in its own suite, because only it
 links its extension's library.
 
-The design this decision did not keep: `rejected@check@run-time-checker-directory-discovery`.
-
 ### The manifest pins the checker's version, every binary that dispatches a command of the checker refuses to run over a project it does not satisfy, and a binary that dispatches none makes no call `##installed-binary-version-check`
 
 Every manifest declares `[project] checker-version`: the exact version of the checker the project
@@ -206,8 +211,14 @@ from where the running binary was built, which names no project, per
 `design@model@nothing-of-a-project-is-compiled-in`. Anywhere else each is refused, so no value of
 the key switches a real project's pin off, the stance `design@check@the-regime-has-no-opt-out`
 takes for rules over documents. A copy of a mock project outside its library carries the version.
-The same values accepted wherever they are written are
-`rejected@check@sentinels-accepted-everywhere`, which this decision did not keep.
+Accepting the same values wherever a manifest writes them would make a fixture manifest and this
+repository's own pin read the same in every copy, need no build to confirm anything, and work
+wherever an extension keeps its mock projects. It loses because a value open to every project is
+an opt-out: an agent stuck on the refusal could write `"fixture"` in a real manifest, and the pin
+the key exists for would be silently off. Doubt remains: the review of this rule found two
+layouts that confirmed a sentinel on a real project, a root that is an extension's crate and a
+registry inside the tree, and closed each by its own rule; a third would argue for accepting the
+values everywhere again.
 
 **Relies on:**
 

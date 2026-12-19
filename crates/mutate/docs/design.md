@@ -14,8 +14,12 @@ it to the live tree; the tool chooses no site and generates no mutant. The value
 mutation its author writes against a claim, the plausible wrong implementation the claim is about,
 and a tool that generates its own mutants answers another question: whether some mutant of a
 function survives, not whether the test written for one claim catches the wrong implementation of
-that claim. That is why cargo-mutants, which generates its own, is no substitute,
-`rejected@mutate@cargo-mutants-instrument`, and why thaum's sweep, which enumerates the
+that claim. That is why cargo-mutants, which generates its own, by default replacing a function's body, is no
+substitute: a function with one tested branch and five untested ones can read as covered, a
+mutation the author wrote cannot be expressed at all, and it is an external install that a
+project's build does not pin. Running it over a branch's changed code, as a source of leads beside
+the hand mutation, is another question, which this head does not settle. It is also why thaum's
+sweep, which enumerates the
 invariant-check sites of one directory of its engine, is not taken in: a generic sweep would need
 each project to declare its sites and its mutation, a recorded list that no second project has asked
 for. One mutation per run over a recorded list of
@@ -149,7 +153,15 @@ never remove content the run did not itself put there, which is what lets a muta
 uncommitted work, per `design@knowledge-architect@no-operation-loses-content`, and what
 `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` asks of the crate's own
 writes. Holding the mutation
-in a worktree instead is `rejected@mutate@worktree-holds-the-mutation`.
+in a worktree instead, so that it could never touch uncommitted work, loses on build cost alone: a
+worktree created for a run carries no `target/` directory, so every mutation check would pay a full
+cold build of the workspace, on the mid-work case the tool exists for. It was measured in thaum by
+dispatching an agent into an isolated worktree and reading `git status`, `git rev-parse HEAD` and
+`ls -d target` inside it. That a worktree cannot see uncommitted work is no reason, since a tool can
+copy the modified files in, so a shape that removed the cold build would reopen the choice. The
+slots of `worktree-pool` that an isolated reviewer runs in fall outside it: a slot persists with its
+build between leases, and a mutation run there is governed by
+`design@mutate@discard-is-the-callers-word`.
 
 The patch is the fallback, and its bound is measured: `git apply -R` matches the hunk's three
 context lines, so any edit inside them makes it refuse; `-C1` narrows the match to one line either
@@ -168,8 +180,13 @@ bound. Every failure of either is a refusal that writes nothing.
 A restore that refuses leaves the record standing, and the caller drops it with `--discard` once
 they have unwound the mutation themselves. `--discard` writes no file, so it cannot be wrong about
 the tree. A test that answers "somewhere in this file" where the question is "at this position"
-clears a record over a live mutation, and the record is the only copy of the pre-image:
-`rejected@mutate@forward-apply-check-proof`.
+clears a record over a live mutation, and the record is the only copy of the pre-image. Such a test
+was adopted first, in thaum where the tool was built: after a refused restore unwound with the
+`git apply -R` the tool offers, it applied its own patch forward with `git apply --check` to notice
+that the mutation had gone. A reproduction refuted it: `git apply` places a hunk at any offset, so
+a command that duplicated the pre-mutation region satisfied the check while the mutant sat
+untouched at its site, and the tool reported the record cleared, deleted the pre-image and exited 0
+with the mutation live.
 
 The rule binds this crate. Outside it, one boundary applies: a slot of `worktree-pool` that its
 holder released. The release relinquishes the slot's whole contents, its mutation record and the

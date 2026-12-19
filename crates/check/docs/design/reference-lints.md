@@ -29,9 +29,15 @@ today.
 The owner reported a span copied from that far back as unlikely, and a slip of the same shape, such
 as a thread's name written as a backticked `#<slug>` in a plan document, as very likely caught by
 review. The form read by no lint over a lint that reports it, which no goal ranks: the owner's
-ranking. The lint not kept, which reported the span wherever it named something of this project, is
-`rejected@check@retired-slug-reference-reported`; one reporting every such span, another tool's
-notation included, is `rejected@check@retired-slug-reference-always-reported`. Another tool's
+ranking. The lint not kept reported the span wherever its id was an entry some register defines or its word
+an anchor or a kind, so that a slug reference the migration to the `@` grammar missed, or one copied
+out of a history that holds the form, would be checked. thaum's history holds the form in 63 of
+the 500 messages before its commit e95c4210, "[knowledge] Record the core and family split: three
+new heads, five rewritten in place", as this command counts, run in thaum:
+`git rev-list -500 e95c4210^ | while read c; do git log -1 --format=%B $c | grep -qP '\x60(\.?[A-Za-z0-9][A-Za-z0-9._-]*)?#[a-z0-9][a-z0-9-]{2,}\x60' && echo; done | wc -l`.
+One reporting every such span, another tool's notation included, found a single finding in the
+census of the commit "Report an unanchored path or a retired slug form only where it names
+something of this project", an issue number. Another tool's
 notation stays silent so that a project that never used the form does not rewrite its own notation
 to pass, which serves `goal@accessible-adoption`. A span of this form that reaches the
 main branch past a review, naming a live entry, defeats the owner's premise and reopens the choice.
@@ -112,7 +118,9 @@ trees are listed in one finding.
 **A bare id is a pointer written with no kind.** Silent, it dangles unseen when the entry is renamed
 or deleted. The reference costs the kind and its anchor, and `show` then lists the text among what
 cites the entry, per `principle@purpose-of-structure-and-citations`. The nearest rival, no finding and a
-listing of such spans, leaves every such pointer silent: `rejected@check@bare-id-listing-only`.
+listing of such spans in `show`, leaves every such pointer silent until a reviewer reads it: the
+census found the bare ids to be pointers, one here and about 11 in thaum, against 3 in thaum that
+were not.
 
 **The match is exact against the table.** A crate's name, an id of another project and an id whose
 entry has left are silent, so the lint reports no span that names nothing here. Every id has two
@@ -165,8 +173,10 @@ was a pointer written in words. Its scripts are in no tree, and the built lint i
 re-take it with `cargo klarch check` over a tree that has not rewritten its plain ids, such as
 another project's at its upgrade, sorting this lint's findings; a finding on a word that is no
 pointer and whose slug names no subject reopens the repair that renames the entry. The rival, a
-listing of such words in `show`, would
-leave those pointers unchecked: `rejected@check@plain-word-mention`. A slug kept as a concept index,
+listing of such words in `show`, rested on the noise of a first census, 713 plain hits in thaum
+and none meant as a pointer in the sample, and would leave those pointers unchecked; it is the
+first candidate where the owner rules a finding of this lint to be on a word that is neither a
+pointer nor a subject slug. A slug kept as a concept index,
 so that a term's mentions read as its pointers, buys little: a pointer should be a
 reference, and `show` lists every citation of an entry. Its cost is bounded by
 `design@check@id-lints-cost-bound`.

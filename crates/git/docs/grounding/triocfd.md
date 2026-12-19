@@ -5,7 +5,7 @@ port, at revision 40a08434ea9a5ebc1af93627f734e6ff3dce1d34 of the triocfd reposi
 
 ## How its rebase driver leaves a rewrite
 
-It grounds `rejected@git@scripted-rebase-replays-the-commits`, on the one advantage a rebase has
+It grounds `design@git@replay-and-fold-answer-one-commit-at-a-time`, on the one advantage a rebase has
 over a merge per commit: a run that resumes after a stop.
 
 - **`checkout_branch`**, in

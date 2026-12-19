@@ -57,7 +57,7 @@ Plans can now cite one another's items under `design@model@plan-item-scope`.
 The historical concern remains for a reader outside the plans.
 
 - "The retired slug reference reported whatever it names",
-  `rejected@check@retired-slug-reference-always-reported`: a backticked `#<id>` is often another
+  `design@check@hash-slug-span-read-by-no-lint`: a backticked `#<id>` is often another
   project's notation, such as an issue number. A check limited to a plan document's own item ids,
   inside that document, does not meet that argument: its set of ids is the plan's own.
 - `design@check@hash-slug-span-read-by-no-lint`, by which no lint reads a backticked `#<id>`: no
@@ -84,8 +84,8 @@ takes for a reference. The discussion this entry asks for weighs it beside the f
 ## Why it matters
 
 A wrong or stale item name in a commit message or a design head is a pointer nobody revisits,
-against `principle@purpose-of-structure-and-citations`. No tripwire watches it:
-`tripwire@model@candidate-rule-silence` watches the silence of a backticked span meant as a
+against `principle@purpose-of-structure-and-citations`.
+`design@model@at-span-candidate-rule` describes the silence of a backticked span meant as a
 reference, and leaves out the backticked `#<id>`, whose silence
 `design@check@hash-slug-span-read-by-no-lint` decides. A finding on a plain `#<id>` changes that
 head.

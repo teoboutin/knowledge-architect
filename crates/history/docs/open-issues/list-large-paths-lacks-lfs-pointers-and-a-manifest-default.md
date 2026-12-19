@@ -33,5 +33,5 @@ files are all larger or smaller than 512 KiB passes `--min-bytes` on every call.
 ## Possible resolution
 
 The LFS section built in `list-large-paths`, with its threshold and its tests, or recorded as a
-design not kept in `register@history@rejected` with its reason; and the manifest key built, its
+decision against it in `register@history@design` with its reason; and the manifest key built, its
 grammar recorded where the manifest's built-in tables are decided, or recorded as not kept.

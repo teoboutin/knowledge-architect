@@ -16,8 +16,19 @@ the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the too
 document out of every check. What leaves the walk does so by the manifest or by the layout the tool
 fixes: a declared row, an exclusion derived from a declaration, as for generated indexes, or the frozen
 location of the plans layout, as the files of a harvested slice are. That is what a hand-rolled
-matcher cannot promise, and it is the property the whole walk is chosen for; the matcher and the
-three things it could not do are `rejected@model@hand-rolled-gitignore-matcher`.
+matcher cannot promise, and it is the property the whole walk is chosen for.
+
+**The rival, a hand-rolled gitignore matcher reading the root file alone, with the walk pruning
+what it covered**, needed no `git` on the path and no process per run, and its supported subset was
+chosen against thaum's own file. It lost on three counts, each measured against the tree rather than
+argued: a tracked live document left the walk and the inverse assertion when one root ignore line
+matched its bare name at any depth, reproduced with a one-line `.gitignore` over a copy of
+`path@testing@tests/projects/minimal/`; a nested `.gitignore` was not honoured at all, so a project
+needing one had to declare the path in the manifest; and every pattern the matcher could not
+honour — a negation, `**`, `?`, a character class — had to be refused by name, because dropping an
+ignore rule makes the walk read more than it should and dropping a negation makes it read less, and
+both are silent. Git answers all three by construction, and the walked-file count over thaum's tree
+was identical under the two.
 
 A tracked path the working tree does not hold, a deletion nobody has staged, stays in the walk and
 is reported, for the same property: dropping it would take a live document out of every check on
@@ -28,6 +39,16 @@ read a snapshot instead, from git objects alone, per `design@check@staged-tree-s
 `design@check@a-commit-message-is-a-document`. Only the historical
 reader has an additional exclusion for an installed suite, per
 `design@check@installed-files-outside-the-walk`.
+
+**The cost is a walk that depends on the git installed and on the per-clone configuration it
+reads.** The two loud cases are answered: no binary and no worktree are exit 2, per
+`design@git@failed-git-is-an-error`, and the per-user ignore file is pinned away, per
+`design@git@per-user-ignore-file-pinned`. The quiet case remains: two machines running one commit
+and reading a different set of files, with both runs green. If counts differ, compare Git versions and
+the two file lists. The count in `design@check@summary-prints-the-walked-file-count`
+can expose a discrepancy even when neither checkout reports a finding.
+Check each clone's exclude file as well. See
+`issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`.
 
 ### Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `##every-declared-path-is-checkable`
 

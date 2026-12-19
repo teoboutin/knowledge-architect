@@ -10,7 +10,7 @@ wording no longer holds. None belongs to the branch reviewed.
 
 Reported on 2026-12-17. The first five were read against the tree at the filing. The last two were not.
 
-- `tripwire@knowledge-architect@caught-slip-rows-never-meet` may have fired:
+- former tripwire / knowledge-architect / caught-slip-rows-never-meet may have fired:
   `issue@methodology@caught-slips-are-tallied-by-instruction` holds a row under "a deferred trigger" and one
   under "trigger-test" of the same former skill. That both name one instruction is inferred from the
   names.

@@ -55,7 +55,14 @@ the gate, would resolve and fetch for a run whose report the gate then stops.
 The checks cross the phases — what `registers`
 asserts sits in phases 2 and 4, what `references` asserts in 3 and 4 — so a selection could be
 honoured only with a second bookkeeping saying which part of a check a stop withheld. The
-selection, and what it bought, is `rejected@check@only-flag-check-subset`.
+selection by `--only`, one family per check, let a reviewer run the checks of its own axis and a
+run that read no rule text resolve no release. Every consumer was a reviewer on a tree the gate
+already passes, where the selected and the full run print one verdict, and resolving releases at
+the last phase, per `design@check@an-extension-prepares-once-the-first-three-phases-pass`, gives
+every early stop the no-network property the selection gave one run. What it bought was measured,
+a full run over thaum's tree against a references-only one with the GNU time command, in the
+message of the change that removed it; a full run over thaum's tree growing past a few seconds
+reopens it.
 
 ### Enforce every rule applicable to the selected document `##the-regime-has-no-opt-out`
 

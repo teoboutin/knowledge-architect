@@ -24,14 +24,17 @@ an empty answer on a failure.
 
 `read_manifest` refuses a field it reads whose value has a type Cargo refuses for it, each type as
 `path@cargo-reader@docs/grounding/cargo-manifest.md` records it, and reads a table whose `workspace`
-is `true` as inheriting whatever other key it holds, as Cargo 1.98 reads it, measured there; that
-measurement is why `rejected@cargo-reader@a-key-beside-workspace-refused` lost. It judges no
+is `true` as inheriting whatever other key it holds, as Cargo 1.98 reads it, measured there
+over `version = { workspace = true, other = 1 }`, whose package Cargo reports with the workspace's
+version: a reader that refused such a table would declare no package for a manifest Cargo builds.
+It judges no
 combination: a manifest Cargo refuses for a combination, such as `publish = true` with no
 `version`, is read without error, so a read that succeeds does not say that Cargo accepts the
 manifest. Which combinations Cargo refuses is a property of a Cargo version, as `version`, optional
-since Cargo 1.75, shows: a reader that refused them would answer for one Cargo, the premise that
-`design@cargo-reader@a-manifest-is-read-as-written` stands on, and why
-`rejected@cargo-reader@combinations-refused` lost. A key the reader does not read is ignored,
+since Cargo 1.75, shows: before it, a manifest with no `version` was refused whatever its
+`publish`. A reader that refused the combinations would answer for the Cargo it was written for,
+whatever Cargo its caller runs, the premise that
+`design@cargo-reader@a-manifest-is-read-as-written` stands on. A key the reader does not read is ignored,
 whatever its value, so a manifest Cargo accepts is never refused for a field no caller asked about.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 
@@ -49,7 +52,9 @@ Cargo's is applied, and `Package::inherit` replaces each `Workspace` with the va
 one `path@cargo-reader@docs/grounding/cargo-manifest.md` records. Cargo's defaults are a property of a
 Cargo version, as that file reads in the `version` field,
 optional since Cargo 1.75: a reader that applied them would answer for one Cargo, whatever Cargo
-its caller runs. That is why `rejected@cargo-reader@cargo-defaults-applied` lost. What Cargo makes
+its caller runs: reading an absent `version` as `0.0.0`, or an absent `publish` as published or
+not by whether `version` is set, takes the defaults of a Cargo at or after 1.75, before which the
+same manifest was refused. What Cargo makes
 of the facts, such as whether it would publish a package, is the caller's, read from the same
 grounding file.
 
@@ -62,10 +67,9 @@ prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Cargo r
 of such a manifest where it sets no `edition`, as measured there, so a read of it as a manifest with
 no package would be an empty answer about a package Cargo reads, against
 `design@cargo-reader@failed-cargo-is-an-error`, and the checker's search for a second checkout of
-the same tool, `design@check@a-foreign-build-is-refused`, would miss one holding it:
-`rejected@cargo-reader@project-table-read-as-no-package`. A refusal of the table loses for the
-same reason, an error on a manifest whose package Cargo reports:
-`rejected@cargo-reader@project-table-refused`. Cargo's refusal of `[project]` under
+the same tool, `design@check@a-foreign-build-is-refused`, would miss one holding it. A refusal of the table loses for the
+same reason, an error on a manifest whose package Cargo reports, which no caller can repair in a
+project it does not own. Cargo's refusal of `[project]` under
 the 2024 edition depends on a second field, `edition`, so the read takes no account of it, per
 `design@cargo-reader@a-field-is-refused-by-its-type`.
 

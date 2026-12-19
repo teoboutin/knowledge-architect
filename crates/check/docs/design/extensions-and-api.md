@@ -87,8 +87,11 @@ This is what keeps `check` free of any one project's subject, which
 `goal@project-specific-capabilities` requires. A model generic over an extension's
 observation type would carry a type parameter into every check signature for the same data, and
 a type-erased slot per document would hold it inside `check` behind a downcast that can fail at
-run time, where the extension keeps it with its type checked at compile time. The first is
-`rejected@check@model-generic-over-extension`.
+run time, where the extension keeps it with its type checked at compile time. The first,
+`Model<E>`, would scan each document once with the extension's observations typed beside
+`check`'s, but at the split 18 of the 28 Rust files of `check`'s library and binary named `Model`,
+`Document`, `Observation` or `Located` (`git grep -lwE`), and two extensions would need a
+hand-written composition of their two types.
 
 **The cost is the extension's own scans.** Each document is still read once and parsed once, per
 `design@check@model-then-checks`, and an extension scans the parse as often as its checks
@@ -172,7 +175,9 @@ over an incomplete model), and an extension's tests all build on it. `check --st
 `Inputs`, which `design@knowledge-architect@ne-minimal` makes impossible for a literal. A new input is then a
 change inside the gathering that reads it. A test that wants an input to differ from the tree's makes that state in a copy of a mock project.
 
-The design this decision did not keep: `rejected@check@inputs-struct-literal`.
+The rival, a struct literal of `Inputs` in each caller, accepting a break per new input, lost on
+the checker surface of v0.1, which added two inputs and broke all five literals in thaum's rules
+extension; each later input would do the same.
 
 **Relies on:**
 

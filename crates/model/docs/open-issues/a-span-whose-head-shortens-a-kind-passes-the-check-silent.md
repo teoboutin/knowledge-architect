@@ -6,8 +6,7 @@ kind: defect
 A plan document cited 30 of its own arguments as `arg@<plan>@arg-<n>`, a span whose head, `arg`,
 is the kind `argument` cut short. `cargo klarch check` passed with no finding: the head is neither a
 kind nor an anchor, so the candidate rule reads the span as no reference. A reviewer found it by
-reading. `tripwire@model@candidate-rule-silence` fired on it, and this entry is the response its
-firing names for a decision not reopened in the same change.
+reading. This illustrates the silent failure in `design@model@at-span-candidate-rule`.
 
 ## Context
 

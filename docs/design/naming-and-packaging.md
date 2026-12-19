@@ -12,8 +12,8 @@ crate may sit in a directory named by what it does rather than by its package, c
 package knowledge-architect. The cost: a reference says `cli` where cargo says
 `-p knowledge-architect`.
 
-The design this decision did not keep:
-`rejected@knowledge-architect@crate-directory-named-after-project`.
+The checker's crate in crates/knowledge-architect was refuted by that run, not by argument: the
+directory's basename and the project's name are the same anchor.
 
 **Relies on:**
 
@@ -112,7 +112,10 @@ on each form listed.
 entry**, as a change of guidance does, per `design@knowledge-architect@skill-change-is-a-patch`: it
 is owed for what agents do, not for the form. General checker diagnostics stay outside the workflow protocol. Data a consumer needs is offered by the Rust library, as the finding types are, per
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
-`rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
+no machine-readable form of the checker's output, such as JSON, is consumer interface: no goal
+names a consumer that reads the checker's output from another language, the library already gives
+a consumer every finding as data, and the owner reported, as a judgement of expected use, that such
+a form would serve little or no purpose.
 
 The nearest rival names each form the shared guidance has an agent read and act on, since a change
 of such a form would change what a project's agents do. It loses because the form and the text ship
@@ -138,7 +141,11 @@ against, its crate root re-exporting the items of `check`'s module `run`. `model
   runs with `-D warnings`, so an item is public only through the facade.
 - **A public signature keeps its types public**, or the compiler reports it.
 
-The design this decision did not keep: `rejected@knowledge-architect@module-tree-as-public-api`.
+The nearest rival, the implementation's module tree as the public API with only its visibility
+narrowed, would teach a consumer the internal layout and compute the public surface from the whole
+tree: thaum's rules extension at thaum's e98e296 named 13 of the 16 modules public at 465ff35, the
+distinct names `git grep -o "documentation::[a-z_]*"` prints over its tools/rules-corpus, the
+function `component_dir` aside.
 
 ### A crate an extension is written against groups its facade in role modules, one per kind of use `##facade-role-modules-per-kind-of-use`
 
@@ -210,7 +217,9 @@ After 1.0 the attribute decides minor against major for every added variant, so 
 re-examined before the project leaves 0.x. When it leaves is
 `design@knowledge-architect@stays-at-zero-x`.
 
-The design this decision did not keep: `rejected@knowledge-architect@non-exhaustive-on-growing-enums`.
+The nearest rival, `#[non_exhaustive]` on every public enum expected to grow, assumed the attribute
+prevents breakage: it relabels a break that hits only the consumers who opted into an exhaustive
+match, and removes that option from every consumer.
 
 **Relies on:**
 
@@ -228,9 +237,10 @@ tree judged. A repair that depends on the cause is a brick, or one variant per c
 knowledge-architect raises `Custom`. The enums are exhaustive, per
 `design@knowledge-architect@ne-minimal`.
 
-- **A kind and a text built at the site, beside it, lose**,
-  `rejected@knowledge-architect@finding-kind-beside-its-text`: the site writes both, so a kind can
-  disagree with its text, and a test of the kind passes over a wrong text.
+- **A kind, as a string `{ check, name }` or as an enum, beside a text built at the site, loses**:
+  the site writes both, so a kind can disagree with its text, and a test of the kind passes over a
+  wrong text; a kind held as a string also fails silently when it is renamed, as the classifiers
+  that told a finding by its text did.
 - **One renderer of every variant, in `check` or in `cli`, loses**: it would put the words
   of a cause in the lints of the checks, since `show` and a writer's refusal print the words of
   `model`'s variants with no check linked, per `design@model@cause-words-in-the-resolver`; and in
@@ -320,8 +330,10 @@ first fact as this repository does, so the model holds one changelog per publish
 The nearest rival is the incumbent of this shape: one changelog shared by every crate, copied into
 each package, which keeps one file to write and gives each crate the whole history. The decision
 stands against it on the second fact, a shared file that grows in every package at every release,
-which holds whoever reads it; the first fact adds the reader by hand,
-`rejected@knowledge-architect@shared-changelog-in-every-crate`. A copy of the
+which holds whoever reads it; the first fact adds the reader by hand. A doubt remains on this
+design: an entry placed in a crate whose consumers do not meet the change is seen by none of them,
+and no check tells a misplaced entry from a placed one, where the shared file put every entry
+before every reader. A copy of the
 whole project's changelog in one package alone, the binary's, as its CHANGELOG.md or as a second
 file beside it, keeps the crates' own files and loses on the second fact: it is a second copy of a
 file that grows with every release, and the pin move does not read it, per
@@ -357,11 +369,14 @@ in plain words that name nothing the page cannot show.
 The pinned executable supplies common guidance over CLI and MCP. A project commits
 the checked introduction, which names its command, and its own additions.
 `design@knowledge-architect@version-lockstep` keeps the procedure with the commands
-it describes. A separate marketplace distribution would require synchronizing two
-versions in every consumer, against `design@knowledge-architect@adopter-upgrades`.
-
-The design this decision did not keep:
-`rejected@knowledge-architect@workflow-as-marketplace-plugin`.
+it describes. The rival, the workflow as a Claude Code plugin published on a marketplace, the harness's way to
+distribute skills, was designed in full: a marketplace in this repository, the plugin pinned to
+each release's tag and sha, and a hook printing the primer and warning on a version mismatch. It
+lost on three facts. Two artifacts, the crate and the plugin, had to be released in step, against
+`design@knowledge-architect@adopter-upgrades`, and a release had to edit the marketplace after
+tagging. The harness's plugin cache is per user, so two projects on one machine needing two
+versions was never shown to work. And a version mismatch could only be warned about, where an
+installed file can be checked. A custom marketplace gave no discoverability in exchange.
 
 **Relies on:**
 

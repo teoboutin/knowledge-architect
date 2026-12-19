@@ -301,9 +301,9 @@ principles and assumptions containing each exact backticked reference.
 | Three | 1 |
 
 One alternative is cited solely by a principle,
-`rejected@knowledge-architect@exclusion-put-to-the-owner`. The remaining
+former rejected / knowledge-architect / exclusion-put-to-the-owner. The remaining
 217 have design callers. Three entries cite
-`rejected@worktree-pool@worktree-made-and-removed-per-review`, which
+former rejected / worktree-pool / worktree-made-and-removed-per-review, which
 itself refers back to the slot persistence reasoning. These counts
 describe explicit links from those registers. They cannot establish
 independent usefulness or account for all callers during migration.

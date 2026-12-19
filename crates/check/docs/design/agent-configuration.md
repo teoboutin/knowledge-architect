@@ -22,7 +22,10 @@ An empty selection lets a project run checks independently of worker
 execution. It does not remove any current documentation requirement,
 per `design@knowledge-architect@development-scope`.
 
-The design this decision did not keep: `rejected@check@claude-md-in-every-component`.
+A CLAUDE.md required in every Component, whatever the project declares, would give each
+Component a place for its contracts but split the authority for them. Implementation
+constraints stay with the code, and rationale with the records that grounding selects,
+including on bounded work. A local constraint that escapes both paths reopens it.
 
 ### Judge a shared root entry and its project additions in the last phase `##shared-entry`
 
@@ -45,9 +48,24 @@ path checks, Git answers effective coverage from the working tree.
 Refuse listed private paths even in historical trees with no index.
 Repairs need judgements about ownership. Keep them out of automatic
 fixes and direct the main session to `design@create@setup-ownership`.
-Avoid hooks per `rejected@check@session-start-hook-primer` and avoid
-inferring active instructions from arbitrary Markdown as in
-`rejected@check@import-in-prose-by-parser`.
+No session-start hook delivers the introduction. A project can configure
+its own, but a hook needs client-specific configuration and startup
+behaviour for each harness, and one on a single client cannot deliver a
+shared obligation reliably; the same tracked introduction reached Claude
+Code and Codex without a hook. A session that cannot discover the
+required workflow reopens this.
+
+Only the exact first line identifies adoption, and no line below it is
+read as an active instruction. A line below the first counts only where
+the harness evaluates it, outside every fence, indented code block and
+comment, so the check would have to read the file as the harness's
+parser does, which is not documented as CommonMark. A hand-written
+scanner of fences and comments passed three shapes the harness does not
+evaluate: a four-backtick fence holding a three-backtick line, a
+three-backtick line with an info string read as a close, and a comment
+opened mid-line. A CommonMark parser is right only as far as it matches
+the harness's, and the last line is no exception, since an unclosed
+fence runs to the end of the document.
 
 ### Every project declares and ignores the pool directory `##worktree-pool-ignored`
 

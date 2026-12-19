@@ -13,60 +13,31 @@ heading that names the design not kept, its slug last, and its body opens with a
 whole with every text that cites it, and a plan item, a review finding, a commit message or a head
 can name one design.
 
-The original choice served `goal@preserve-project-knowledge`, which asks that future contributors
-can know what was decided and the reasons for it, and a design not kept, with why it lost, is part of
-those reasons; and it served `goal@discover-and-use-project-knowledge`, which asks that agents find
-the knowledge that matters to a question and that tools can examine and select it: an entry with no
-slug can be cited by nothing, and `show` prints an entry whole only when it is one. The home stays apart from the design home: an agent reading a
-decision file partly, by grep, could take a rejected design for what is built, and separating the
-two at the level of the files keeps a grep hit on one from reading as the other. The nearest rival,
-the paragraphs of a compiled document with `show` printing each one that cites a head, delivers only
-to a session that runs `show` on the right head, and leaves nothing for an item, a finding or a
-message to cite. The name is `rejected`, which gives a shorter citation, and the owner reported
-finding a register of alternatives alone a bit odd; the home is named after it, which reads better
-and avoids a confusion point. Which designs earn an entry is
-recording guidance.
+Separate files once helped distinguish an alternative from the active
+choice in a grep result. They also made it harder to find the tradeoff
+when reading the choice. Keep the distinction explicit in the subject
+itself as entries migrate.
 
-The design this decision did not keep: `rejected@check@kind-named-rejected-alternative`.
+### Leave historical watch horizons unchecked `##tripwire-horizon-unchecked`
 
-### The checker does not check a tripwire's horizon line, for now `##tripwire-horizon-unchecked`
+The checker does not inspect the Watches until line of a legacy tripwire.
+Its presence would tell us little about whether the event occurred. The
+owner saw no need for a line check. References remain checkable during
+migration. Preserve useful warning signs with the choice they qualify.
 
-A tripwire's `**Watches until:**` line, which issues guidance gives every
-entry, is written and read by the sessions and the reviewers that the workflow sends, and
-no check of `check` reads it. Whether a horizon has passed is an event over the history the checker
-does not judge. A presence check of the line, which a labelled line the model parses as it parses
-the lists of `design@model@relies-on-list` would serve, loses to the line kept out of the checker
-for now, which no goal ranks: the owner's ranking, on the owner's report that such a check is not
-yet needed. The tripwire axis of the project audit brings every entry to the line, per
-audit guidance, and the standing-state reviewer reads each entry written
-after it, per review guidance.
+### Report alternatives orphaned during migration `##orphan-rejected-entry`
 
-### A `rejected` entry that no design entry, no principle and no assumption cites is a finding `##orphan-rejected-entry`
+For each legacy rejected entry the last phase looks for a citation
+inside a design entry, principle or assumption, across all anchors.
+Report a missing citation at the definition. A mention in an issue,
+goal or commit message alone cannot show where the reasoning belongs.
+Several subjects can depend on the same explanation. Check the other
+callers before moving it.
 
-The last phase reports, at its definition site, every `rejected` entry that no entry of a `design`
-register, no principle and no assumption cites inside its own section, in any anchor. A citation from any other text, a goal, an
-issue, a tripwire, another `rejected` entry, or a design home outside its entries, does not count.
-The finding names the repair: cite it from the design head, the principle or the assumption whose
-argument covers it, or from a head
-of absence that records the decision not to build it; or, where no head's argument covers it any
-longer, delete it, which recording guidance asks of
-an entry no head cites: the history keeps it. It is raised over a tree in
-`path@check@src/check/references.rs`, not over a commit message, which holds no design entry.
-
-It serves `design@check@meaning-of-a-pass`: a head cites the designs its argument
-covers, per recording guidance, and this check is what makes every
-`rejected` entry reachable from the text a design session reads, the head, rather than only from
-`show`. Only a citation from a design entry counts among the texts of a Component, over a citation
-from a goal counting too: the owner ranked writing a head of absence for a design not built above
-an entry that a goal alone makes reachable, which no goal ranks. A principle's citation counts too,
-since a principle stands on its argument like a head and the designs it did not keep are `rejected`
-entries it cites, per recording guidance. Each citation counts by the reference rule of recording
-guidance. An assumption's citation counts for the same reason,
-since an assumption argues why it is believed and may cite the premise it set aside, per
-`design@model@assumption-register`. Entries of several kinds may support one `rejected` entry,
-which stays in the shared register, so removing one supporter leaves it reachable from the others.
-
-The design this decision did not keep: `rejected@check@entry-reachable-by-citing-a-goal`.
+This preserves the old reachability check during conversion. When a
+decision changes, integrate any reasoning worth keeping at the subject
+and retire the separate entry. Creating a decision solely to satisfy
+this check would defeat the purpose of migration.
 
 ### A register instance's own options sit beside it, in `register.toml` `##instance-options-beside-the-instance`
 

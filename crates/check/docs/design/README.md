@@ -2,8 +2,8 @@
 
 Recorded intent for this tool: how it is built internally, and why. Present tense, each decision
 carrying a slug anchor, cited from elsewhere with `check` as its component. The designs this
-Component did not keep are `register@check@rejected`, each cited by the heads whose argument covers
-it, and recording guidance owns the shape.
+Component did not keep are argued in the heads whose subject they touch, each with what would
+reopen it, and recording guidance owns the shape.
 
 **What belongs here:** a decision that does **not** survive deleting this tool. How it works and
 how the pieces inside divide the work belongs here.

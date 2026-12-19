@@ -99,7 +99,7 @@ The candidates:
 
 1. a pre-commit hook running `cargo klarch check --staged`, which the retrospective of the slice
    that put `cli` on top proposes, and itself calls weak: it stops the commit whatever the shell
-   chained. Against it: the per-clone configuration that `rejected@check@commit-msg-hook` counted,
+   chained. Against it: the per-clone configuration that former rejected / check / commit-msg-hook counted,
    "per-clone configuration every clone had to install and every session had to check", and repeated verification on every commit. It does not
    bring back that rejected design, which judged messages, and `check --staged` run from a
    pre-commit hook judges the tree the commit records, per `design@git@index-file-variable-kept`;

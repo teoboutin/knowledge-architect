@@ -125,7 +125,7 @@ the standing-state reviewer found it. The session rewrote the twelve paths by a 
 to the plain path of each plan's directory, again beside that issue. The file proposes a check over
 every `**Watches until:**` line reporting a path-shaped span the tree does not hold, a scoped form
 of the question this entry's closing names; it meets `design@check@tripwire-horizon-unchecked` and
-`rejected@check@every-path-shaped-span-reported`.
+`design@check@unanchored-path-first-segment-here`.
 
 ## Why it matters
 

@@ -135,7 +135,7 @@ a lint the workspace's table gains later not reaching it unless that copy is edi
 The nearest rival, a table of the documentation lints in the manifest of each crate that warns on
 them, whatever set of crates that is, would repeat every lint of the table in each such manifest,
 `unsafe_code` included, since cargo refuses a crate's `[lints]` that takes the workspace's table and
-adds lints of its own, and the crates would stop sharing one table, `rejected@knowledge-architect@lint-table-per-published-crate`.
+adds lints of its own, and the crates would stop sharing one table.
 Observed on cargo 1.98.0, and re-taken by a workspace whose one member declares
 `[lints] workspace = true` and, beside it, `[lints.rust] missing_docs = "warn"`: `cargo check` fails
 to load the member's manifest, with "cannot override `workspace.lints` in `lints`".
@@ -217,9 +217,11 @@ files make one: `CARGO_TARGET_TMPDIR` in `path@testing@tests/checks_over_mocks.r
 A failed assertion unwinds the test, which drops the guard and skips every statement after the
 assertion, so a removal written at the end of the test, the nearest rival, is not run by the test
 that fails. A guard in a `static` is never dropped, so a copy that the tests of one process share
-through one stays after them, and a `static` holds computed results alone. The crate testdir,
-`rejected@knowledge-architect@testdir-for-test-directories`, holds no guard and keeps the directories of
-the last runs. A killed process drops nothing: what it leaves is
+through one stays after them, and a `static` holds computed results alone. The crate testdir, read
+in `path@knowledge-architect@docs/grounding/temporary-directory-crates.md`, holds no guard and keeps
+the directories of the last runs, eight by default and at least one by the type of its count, so a
+run that passes leaves its files; its default place is the target directory, and it brings
+`cargo_metadata` and `sysinfo` into each package's tests. A killed process drops nothing: what it leaves is
 `design@knowledge-architect@nothing-sweeps-a-killed-run`, and the prefix is how a directory its tests
 made is found. The name `tempfile` gives by default says nothing of whose a directory is. A directory
 `/tmp/klarch` shared by every run needs writing rights arranged between the users of a machine, and
@@ -295,7 +297,7 @@ The rivals that remove a killed run's files:
     makes such a directory needs it;
   - a race between the moment a process creates its lock file and the moment it locks it, when another
     process's sweep could take the lock and remove a directory in use, which needs a retry and a test;
-- `rejected@knowledge-architect@testdir-for-test-directories`, which removes by count, and loses to
+- the crate testdir, which removes by count, and loses to
   `design@knowledge-architect@scratch-removed-by-a-guard`.
 
 The sweep is all that a crate of ours would factor, so its cost falls on the sweep alone. `tempfile`
@@ -357,8 +359,9 @@ review guidance, for the rebuilds it saves and for the build lock two checkouts 
 on. `design@check@a-foreign-build-is-refused` stays the detector. The cost is a rebuild at each
 switch between checkouts that share a target directory. A single checkout pays nothing.
 
-The design this decision did not keep:
-`rejected@knowledge-architect@build-tied-to-cargo-manifest-dir`.
+Tying the build to `CARGO_MANIFEST_DIR`, which every crate already reads, was refuted by the same
+run: a binary printing `env!("CARGO_MANIFEST_DIR")` was not rebuilt in the second copy and printed
+the first copy's directory.
 
 ### The dev profile builds every dependency at opt-level 1 `##dev-deps-opt-level`
 
@@ -375,8 +378,9 @@ level of the workspace's own crates is `design@knowledge-architect@workspace-cra
 The standing argument is a measurement of one development iteration: an edit inside a function body,
 the build of the test binaries, then one run of the suite. With the dependencies at 1 the iteration
 is shorter than with every crate at 0: the suite runs shorter, and the build after an edit takes as
-long, since an edit inside the workspace rebuilds no dependency. The dependencies at 2 lose,
-`rejected@knowledge-architect@dependencies-at-opt-level-2`. Building the tests in release instead
+long, since an edit inside the workspace rebuilds no dependency. The dependencies at 2 lose:
+with them the iteration was no shorter than at 1, and the clean build of the tests took longer.
+Building the tests in release instead
 loses on the release build required for maintenance commands, since `cargo test --release` writes in the
 directory of the running `cargo x`. The cost accepted is a longer clean build of the dependencies.
 
@@ -403,8 +407,9 @@ its gates in CI, at the occasion the measurement procedure gives, which for this
 repository is each release, per `path@agent-config@release.md`.
 
 The standing argument is the two measurements. The workspace at 1,
-`rejected@knowledge-architect@dev-profile-opt-level`, gives the shorter local iteration, a suite
-shorter by more than the build after each edit grows, and the longer CI run: CI rebuilds the
+measured on one machine and in CI, gives the shorter local iteration, a suite
+shorter by more than the build after each edit grows, and the longer CI run, the build of the tests
+longer on each system, cold and warm, by more than the spread between samples, and so the Linux job: CI rebuilds the
 workspace's crates on every run, warm or cold, since its cache holds the dependencies alone, so
 every run pays their build with optimisation, while on Linux's runners the suite runs no shorter
 beyond the spread between samples. The two point to different levels, so the choice is the owner's,

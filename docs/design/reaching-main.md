@@ -92,7 +92,9 @@ if contributors start depending on the other systems for regular development.
 
 The cost accepted: a failure that only Windows or macOS shows stays on main until a fix lands, found
 on the pull request just after the merge rather than before it. Linux alone over every system
-blocking, `rejected@knowledge-architect@every-system-blocks-a-merge`: the owner ranked the merge's
+blocking, whose premise, that a state of main failing on one system is one a target project on that
+system cannot take, does not hold here, since a target project takes a published version, which
+passed the gates on the three systems: the owner ranked the merge's
 wait, which the owner reported the other systems slowed a little bit, above finding a defect that
 only Windows or macOS shows before the merge rather than on the pull request just after it, which no
 goal ranks. The wait it saves: among the 883 runs of `ci.yml`
@@ -116,9 +118,14 @@ and it blocks no merge, since Linux alone blocks one, per `design@knowledge-arch
 A failure that one of those systems alone shows is then seen on the pull request that caused it,
 and read after the merge, per `design@knowledge-architect@post-merge-platform-read`, while the work's
 context is at hand. Its run passes no `--merge-ready`, since its job can start after the merge,
-per `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The nearest rival, `rejected@knowledge-architect@other-systems-weekly-on-main`,
+per `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The nearest rival, Linux alone on each pull request with Windows and macOS run weekly on main, near
+a release and by hand on a branch judged sensitive to the platform,
 finds such a failure up to a week later, among a week of merges, and needs a judgement of when to
-start a run by hand. The cost is the runner time of two more systems on each
+start a run by hand: over the 18 runs of `ci.yml` with the three systems, from 2026-11-25 to
+2026-12-01, one pull request had such a defect, run 46517048652 on Windows, which clippy for Windows
+run on Linux had passed. A scheduled workflow runs on the default branch alone, and is turned off
+after 60 days with no activity in a public repository, per
+`path@knowledge-architect@docs/grounding/github-actions.md`. The cost is the runner time of two more systems on each
 pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a
 defect on the pull request that caused it, with no judgement of when to start a run, above the
 runner minutes the schedule saves, which no goal ranks.
@@ -148,8 +155,10 @@ still saves, for its own later runs, which restore it before main's, and the act
 after a restore that matched the key in full, printing "Cache up-to-date.", as run 47883197270 of
 `ci.yml` does: so a pull request saves a cache only where its key differs from main's, a change of
 `Cargo.lock`, a manifest or a toolchain, which its later runs then restore. The nearest rival,
-`rejected@knowledge-architect@save-on-main-alone`, rebuilds the dependencies such a pull request
-changes on each of its later runs. When a pull request closes, merged or not,
+a save on main alone, by the action's `save-if`, rebuilds the dependencies such a pull request
+changes on each of its later runs, where run 47883197270, at a new head of a pull request, restored
+in full the cache run 47875879133 saved at its previous head; and the storage it would spare is a
+copy of main's key, which a pull request no longer saves once main holds the cache. When a pull request closes, merged or not,
 `path@knowledge-architect@.github/workflows/cache-cleanup.yml` deletes the caches of its merge ref,
 which no later run reads, so they do not compete with main's for the storage until their eviction,
 as GitHub's guide on managing caches advises against the eviction of the default branch's caches,
@@ -196,9 +205,18 @@ GitHub's `on.pull_request` has no filter on the draft state: its filters are `ty
 a run started by `types: [ready_for_review]` alone, starts no run on a push to a ready pull request,
 and a ruleset that requires a context no run reports leaves the merge blocked until the pull request
 is turned back to a draft and marked ready after every push; its one gain, the draft pull request as
-a view of the work under way, the owner reported not using. The other rivals are
-`rejected@knowledge-architect@ci-skips-a-draft` and
-`rejected@knowledge-architect@ready-and-dispatched-runs`.
+a view of the work under way, the owner reported not using. Another rival opens a draft pull request at a branch's first push, and CI skips each run while it is
+a draft: among the 883 runs of `ci.yml` from 2026-10-15 to 2026-12-01, 776 were skipped on a draft,
+and a skipped job reports `success`, which `gh pr checks` and a watch without `--exit-status` take
+for a pass, as the script in the message of the commit "[plans, knowledge-architect, agent-skills,
+xtask] A spec: CI runs on a pull request opened when the work is ready, Linux alone blocks a merge,
+and a release waits for the three systems" re-takes. Another starts CI when a pull request is
+marked ready, and otherwise by hand with `workflow_dispatch`, to save a run on each push: the checks
+of a run started by `workflow_dispatch` on a pull request's head branch satisfy no required status
+check of a branch ruleset, even where they pass on its head commit, per the same file, so a pull
+request pushed to after it was marked ready could not merge; and what it saves is small once Linux
+alone is required, the wait of a run on Linux, which `design@knowledge-architect@blocking-jobs`
+measures.
 
 **Relies on:**
 

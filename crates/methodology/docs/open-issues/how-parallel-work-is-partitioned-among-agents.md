@@ -26,7 +26,7 @@ steps.
 The facts a design starts from:
 
 - A fresh worktree carries no `target/` directory, measured in
-  `rejected@mutate@worktree-holds-the-mutation`, so the first build in it is a cold build.
+  former rejected / mutate / worktree-holds-the-mutation, so the first build in it is a cold build.
 - Parallel target directories filled a shared tmpfs, per
   `issue@mutate@an-environment-failure-reads-as-caught`.
 - Agents sharing one tree are safe only while their parts touch disjoint files: an amend, a rebase

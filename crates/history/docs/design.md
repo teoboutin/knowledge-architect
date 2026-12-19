@@ -2,7 +2,7 @@
 
 How history is built, and why. Each level-three heading is one decision with its standing
 argument. What the Component is for is `design@knowledge-architect@history-crate`; the designs it
-did not keep are `register@history@rejected`.
+did not keep are argued as rivals in the heads they lost to.
 
 ## Dependencies
 
@@ -240,8 +240,9 @@ regeneration writes keeps the merged tree, per
 `design@history@generated-files-regenerated-through-a-hook`; any other conflict refuses the plan, exit 1, naming the commit and the paths, with no ref moved and the
 working tree untouched, and the agent falls back to a hand rebase. The run leaves no stopped rebase,
 checks nothing out while it replays, runs no hook of the project, and needs no sequence editor. The
-rivals, a scripted `git rebase -i` and `git replay`, are `rejected@git@scripted-rebase-replays-the-commits`
-and `rejected@git@git-replay-replays-the-commits`; the history crate composing the loop from
+rivals, a scripted `git rebase -i`, which runs the project's hooks and leaves a stopped rebase
+when killed, and `git replay`, an interface git marks experimental, lose as
+`design@git@replay-and-fold-answer-one-commit-at-a-time` argues; the history crate composing the loop from
 `merge_tree` and the writes of commits itself loses to
 `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, since a replay is an operation in git's
 terms. Measured by `cargo test -p knowledge-architect-history --test matches_rebase`: on the four histories

@@ -6,7 +6,10 @@
 
 `path@model@src/lib.rs` names every public item, in the root or in a role module whose body is in that
 file, and every other module is private. So the surface is read in one file, and moving an item between
-files changes no public path, which `rejected@knowledge-architect@module-tree-as-public-api` refuses to give up.
+files changes no public path. The rival, the implementation's module tree as the public API with only its
+visibility narrowed, would teach a consumer the internal layout, as thaum's rules extension at its e98e296 named 13 of
+the 16 modules public at 465ff35, would make moving an item between files a library break, and would compute the
+surface from the whole module tree rather than read it in one file.
 `unreachable_pub` refuses a `pub` item no role module names, and a unit test refuses a `pub mod <name>;`
 and a glob, on which the lint is silent. A method of a named type is public through its type, and the
 facade does not list it.

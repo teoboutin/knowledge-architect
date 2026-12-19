@@ -1,7 +1,6 @@
 # Design
 
-How the command line is built, and why. The designs this Component did not keep are
-`register@cli@rejected`.
+How the command line is built, and why.
 
 ## The commands
 

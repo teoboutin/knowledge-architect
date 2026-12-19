@@ -1,8 +1,7 @@
 # The model: design
 
 Recorded intent for what knowledge-architect reads of a project: how it is built internally, and why.
-The designs this Component did not keep are `register@model@rejected`, each cited by the heads whose
-argument covers it, and recording guidance owns the shape.
+Look beside the decision for alternatives that explain why it stands.
 
 The heads are grouped by subject, one subdocument per subject, listed below. A subject heading carries
 no decision; each decision is one level-three head below it.

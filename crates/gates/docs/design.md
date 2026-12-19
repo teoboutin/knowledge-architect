@@ -3,8 +3,7 @@
 The library that runs a project's merge gates: every check a branch must pass before it merges,
 run in order, with complete logs, distilled failures and one verdict from each gate's own result. That it is
 a published library of its own, which a project's maintenance crate calls, is
-`design@knowledge-architect@gates-crate`. The designs
-it did not keep are `register@gates@rejected`, each cited by the heads whose argument covers it.
+`design@knowledge-architect@gates-crate`.
 
 **What belongs here:** how the gates run. Which gates a project runs is that project's own; this
 repository's are `design@xtask@gates-list-primary-home`.
@@ -84,10 +83,13 @@ project for which it comes to fail on something outside knowledge-architect drop
 and loses little: what it reports, the other system's own gates report later.
 
 The nearest rival keeps the gate in this repository's list alone, so each project that wants one
-finds again what `design@gates@cross-clippy-stub` holds,
-`rejected@gates@cross-clippy-in-one-list-alone`. In the recommended list it would fail in every
-project until the target is installed, and in every project whose crates refuse the stub,
-`rejected@gates@cross-clippy-in-the-recommended-list`.
+finds again what `design@gates@cross-clippy-stub` holds: that a stub serves as the compiler, in
+which spelling of its variables, and that `sccache` refuses it. Its one gain, that the gate's
+function would join no public API and the library would hold nothing that rests on the `cc` crate,
+does not pay for that. In the recommended list every project that takes the list would get the gate
+with no edit, but it would fail in every project until the target's standard library is installed,
+and in every project whose crates refuse the stub, as `openssl` and `aws-lc-rs` did when it was
+measured.
 
 **Relies on:**
 
@@ -180,15 +182,15 @@ CARGO_ENCODED_RUSTDOCFLAGS="$(printf '%s\037%s' -D warnings)" RUSTDOCFLAGS="--cf
 ```
 
 Row 1 defeats the nearest rival, a plain `cargo doc` with an ask that each project declares its
-`[lints.rustdoc]` levels: a project that has not yet followed the ask gets a gate that passes on a
-broken link, `rejected@gates@plain-cargo-doc-with-a-lints-ask`. Rows 5 and 6 defeat the deny
-passed through cargo's configuration, which an exported `RUSTDOCFLAGS` drops with no sign,
-`rejected@gates@deny-through-build-rustdocflags`. Row 8 defeats the deny passed through
-`RUSTDOCFLAGS` in the gate's environment, which an exported `CARGO_ENCODED_RUSTDOCFLAGS`, even
-empty, drops with no sign, `rejected@gates@deny-through-rustdocflags`; rows 9 and 10 show that the
-deny through `CARGO_ENCODED_RUSTDOCFLAGS` holds over an exported `RUSTDOCFLAGS` and a configured
-flag. Row 7 rules out the `test` gate as the carrier of the check,
-`rejected@gates@link-check-in-the-test-gate`.
+`[lints.rustdoc]` levels: a project that has not yet followed the ask gets a gate that passes on the
+broken link it exists to fail. Rows 5 and 6 defeat the deny passed through cargo's
+`build.rustdocflags`, in a configuration file or by `--config`, which an exported `RUSTDOCFLAGS`
+drops with no sign. Row 8 defeats the deny passed through `RUSTDOCFLAGS` in the gate's environment,
+which an exported `CARGO_ENCODED_RUSTDOCFLAGS`, even empty, drops with no sign, since a gate's child
+inherits every variable its caller exported but `RUSTC_BOOTSTRAP` and the ones the gate sets; rows 9
+and 10 show that the deny through `CARGO_ENCODED_RUSTDOCFLAGS` holds over an exported
+`RUSTDOCFLAGS` and a configured flag. Row 7 rules out the `test` gate as the carrier of the check:
+`cargo test --doc` does not report a link that names nothing.
 
 The costs accepted:
 
@@ -306,11 +308,23 @@ why extending the helper does not serve it. git reads no `RUSTC_BOOTSTRAP`.
 The spawn helper, `design@gates@one-spawn-helper`, reads a child's stdout and stderr concurrently
 through two pipes into one buffer. Reading both pipes concurrently is what prevents the deadlock
 where the child blocks writing a pipe nobody drains. Two pipes have none of the three losses a
-regular file shared by both streams showed: it lost output written through /dev/stdout and output
-of a descendant that outlives the child, and a killed run left the file behind to fail a later run,
-as the rejected alternative on it records.
+regular file shared by both streams showed.
 
-The design this decision did not keep: `rejected@gates@streams-through-one-file`.
+That rival's one reason was a child that refuses a pipe on stdout, which the checker's `check` did
+for a while; no child refuses one now. Its one gain is that both streams keep the order the child
+wrote them in. It was built, with the file in the system temporary directory, opened in append mode
+for both streams and read back by polling, and an adversarial review reproduced three losses the
+pipes do not have:
+
+- a child that reopens its standard output by the device path, /dev/stdout, truncates the capture:
+  `sh -c 'echo first-line-that-is-long; echo b > /dev/stdout; echo c'` captured `b` and `c` alone;
+- output a descendant writes after the child exits is dropped:
+  `sh -c '(sleep 0.3; echo late) & echo early'` captured `early` alone;
+- a killed run leaves the file behind, and since the name was the process id and a counter,
+  created with `create_new`, a later run that reuses the process id fails every gate.
+
+No gate child did any of the three, so the losses are latent. They are what a reintroduction has to
+answer.
 
 ### Every gate runs; nothing fails fast by default `##gates-run-all`
 
@@ -473,7 +487,7 @@ The gate asks git through the git library, `worktree_clean`, `hidden_index_entri
 `design@knowledge-architect@gates-asks-git-through-the-git-library`.
 
 The nearest rival, `git status` alone, passes an edit behind a mark, which the measurement above
-shows: `rejected@gates@git-status-alone-as-the-clean-tree`. The project root's subtree alone, in
+shows. The project root's subtree alone, in
 place of the whole worktree, passes a hidden edit outside a root below the worktree's top.
 
 **Relies on:**

@@ -14,8 +14,8 @@ a commit holds with LF. Under an exact comparison the check of a project fails o
 at each generated index, with nothing changed. The test
 `a_clone_that_converts_line_endings_holds_current_generated_files` of `path@testing@tests/binary.rs`
 clones a project under that setting, and fails when `current` compares exactly. What the comparison
-gives up is a drift of line endings alone, which `index` writes over. The exact
-comparison is `rejected@check@generated-file-compared-by-exact-bytes`.
+gives up is a drift of line endings alone, which `index` writes over; an exact
+comparison would name it, at the cost above.
 
 The nearest rival asks that each project declare its line endings: it adds an ask, and the check fails
 on such a clone until the ask is followed. Two other scopes lose to heads that stand. Under the check
@@ -110,7 +110,12 @@ Verifying is not `index`'s question. The `generated` check of `cargo klarch chec
 and it names the first line at which the committed file and the regenerated one disagree, per
 `principle@one-computation-per-answer`.
 
-The design this decision did not keep: `rejected@check@index-diff-with-write-flag`.
+The rival, the `cargo fmt` / `cargo fmt --check` shape, an `index` that prints the diff it would
+apply and a `--write` that applies it, lost to a survey of prior art: `fmt`, `gofmt` and
+`prettier` each build the check into the generator because none of them had a separate verifier
+to build it into. Here the `generated` check already names the first differing line, so a second
+command answering the same question in its own format would leave nothing to say which of the
+two was right.
 
 **Relies on:**
 
@@ -250,9 +255,9 @@ to remove one. A fix that applies itself would bypass that check.
 A second repair pass before the model is complete could disagree with the
 final findings and would operate without a sound list of generated files.
 A failed write exits as `design@check@fix-exit-code-after-a-write` says. The check stays the only
-verifier: `--fix` only writes between two checks, so the rejected design of an `index` that prints
+verifier: `--fix` only writes between two checks, so the design not kept of an `index` that prints
 a diff and a `--write` that applies it, a second command answering whether a file is current in its
-own format, `rejected@check@index-diff-with-write-flag`, is not reopened.
+own format, per `design@check@a-generated-file-s-currency-is-the-check-s-question`, is not reopened.
 
 **Relies on:**
 

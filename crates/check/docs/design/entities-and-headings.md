@@ -38,10 +38,10 @@ none of this project's heads either.
 
 The rule is a check, not a rule the goal reviewer applies alone, since it is mechanical, per
 `principle@tools-and-judgement`, and the same in every project, per
-`design@check@the-regime-has-no-opt-out`. Its nearest rival, the one-way rule over every citation,
-`rejected@check@citation-direction-checked`, covered every document for an acyclicity that only the
+`design@check@the-regime-has-no-opt-out`. Its nearest rival, the one-way rule over every citation, from goals down to
+issues, covered every document for an acyclicity that only the
 record search's clusters would use. This rule covers the goals home alone and stands on the
-stability of goals, which that entry's reason does not reach, since its reason names the clusters'
+stability of goals, which that rival's reason does not reach, since its reason names the clusters'
 acyclicity alone. It is the one exception to `design@check@no-citation-direction-rule`. A
 relocation still edits no document: the goals home cites the root, which no manifest edit moves.
 
@@ -59,4 +59,10 @@ which statement depends on the other.
 
 A goals home is the one place a direction is checked, for a reason of its own, the stability of a
 goal, per `design@check@goals-home-cites-only-goals-and-root-homes`.
-The design this decision did not keep: `rejected@check@citation-direction-checked`.
+The rival, a checked rule that citations run one way, from goals down to issues, buys only
+acyclicity, since clustering reads an edge either way, and acyclicity serves only a transitive
+membership that merges the clusters. It would have failed 287 edges of this repository at ed9dd60
+and 591 of thaum's at edd2cb5d, a design head citing the designs it did not keep and a goal
+refining another among them, as counted with the scripts the message of the commit "[review]
+Repairs of the transcript review of one search of the whole record, with the scripts of its
+measurements" holds.

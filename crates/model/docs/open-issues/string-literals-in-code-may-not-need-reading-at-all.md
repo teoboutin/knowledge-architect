@@ -37,7 +37,7 @@ comments unchecked.
 
 - `design@model@grammars-not-prefixes`: reading every literal as data lost 32 citations in thaum's
   tree, assertion messages citing a rule for a human to read on failure.
-- `rejected@check@no-string-literal-read`: 17 assertion messages in thaum's `thaum-testing` crate
+- `design@check@checker-source-literals-are-data`: 17 assertion messages in thaum's `thaum-testing` crate
   cite a rule behind a marker. Both figures were measured in thaum, and neither was taken again for
   this entry.
 
@@ -80,7 +80,7 @@ names a file or a directory of the tree.
 - the exemption, `design@check@checker-source-literals-are-data`, and its compiled lists,
   `design@check@checker-directories-are-compiled-in`, which every new crate of the checker extends,
   with the designs each rejected;
-- the binding rule's special cases in the extractor, and `rejected@model@every-literal-read-as-prose`;
+- the binding rule's special cases in the extractor, and `design@model@grammars-not-prefixes`;
 - a finding on a fixture wherever an extension's or a tool's test expects rule-shaped text outside
   those lists.
 
@@ -91,7 +91,7 @@ one included, that writes no such literal.
 ## Why it matters
 
 It strains `design@model@grammars-not-prefixes` and `design@check@checker-source-literals-are-data`,
-and it would reverse `rejected@check@no-string-literal-read` if the discussion ends that way. A
+and it would reverse `design@check@checker-source-literals-are-data` if the discussion ends that way. A
 citation written in a literal that nothing reads dangles silently when its entry is renamed, which
 `goal@documentation-stays-consistent` counts against. Against that, each test
 that expects a rule-shaped text outside the compiled lists owes a binding, an exclusion from the walk
