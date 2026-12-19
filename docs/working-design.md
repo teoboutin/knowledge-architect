@@ -1906,6 +1906,61 @@ instructions with the assignment. Compare the role portion of a captured
 prompt with the generated document for the same inputs. Verify that
 assignment-specific material stays out of the committed handbook.
 
+### Investigation (Q376–379)
+
+Investigate relevant project knowledge sufficiently before relying on a
+decision. Choose techniques according to the question. No particular form
+of record search applies to every investigation. A defect report may
+first need reproduction. An explanation for a prospective user may be
+complete without any proposed change.
+
+These purposes can overlap and change as the investigator learns.
+
+| Purpose | Question | Example |
+| --- | --- | --- |
+| Understanding | How does this work? | Trace citation resolution. |
+| Diagnosis | Why did this happen? | Explain why an apparently valid citation fails. |
+| Grounding | What knowledge should inform a decision? | Find commitments constraining a change to the checker. |
+| Impact analysis | What else could this affect? | Locate consumers of a representation. |
+| Verification | Is a particular claim justified? | Check whether a documented limitation still exists. |
+| Exploration | What possibilities have we overlooked? | Examine alternative representations. |
+
+Organize guidance around four recurring questions. Use them to help a
+reader pursue the investigation without requiring a written response.
+
+- **What would we like to establish?** Identify the uncertainty and how
+  resolving it could affect the work. Refine an imprecise question as
+  evidence emerges.
+- **Where could the relevant knowledge reside?** Consult goals and
+  assumptions for intended uses and conditions, principles for criteria,
+  decisions and rejected alternatives for reasoning. Check actual behaviour
+  in code and experiments, and expectations in tests. Follow issues for
+  limitations and history for earlier circumstances. External sources and
+  contributors may hold facts the tree cannot supply.
+- **What could change our understanding?** Look for contrary evidence,
+  explanations with different consequences and effects beyond the initial
+  scope. Seek an observation that distinguishes plausible explanations.
+- **Have we established enough?** Identify what remains uncertain and
+  which conclusions depend on it. Keep those limits visible in the answer.
+
+| Reason to extend an investigation | How to judge the next step |
+| --- | --- |
+| Uncertainty | Would resolving a remaining doubt change the answer or repair? |
+| Consequences | Could a plausible mistake silently invalidate many records or break a distant caller? |
+| Opportunity | Would a modest additional check during costly exploration establish something valuable for future work? |
+
+Stop when further work is unlikely to change the decision, support a
+needed claim or produce knowledge worth its cost. Bound the investigation
+itself. Preserve useful findings already obtained even if they reach
+beyond its initial purpose.
+
+The current record search selects from seeds, neighbours, attached entries
+and scope rules, then partitions the selection and checks reports. A report
+for every selected entry establishes neither that every relevant entry
+was selected nor that its implications were understood. Preserve the
+ability to distribute examination of a whole declared corpus. Distinguish
+the scope requested, the material assigned and what was reported.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
