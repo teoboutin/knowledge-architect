@@ -1,18 +1,17 @@
 # knowledge-architect-agents
 
-Create a `WorkerRequest` with an opaque attempt key, shared instructions,
-revision, scope, contract, time budget and a `WorkerEnvironment` holding
-the lease's scratch, checkout, target and build job count. Use a new
-`WorkerSession` per attempt. Pass each `Event` from `Backend::run` to
-the journal and session as it arrives. Inspect the event history when
-`response` returns no answer. A `WorkerResponse::Report` is ready for
-verification. Other responses need judgement or follow-up. Keep the
-checkout leased after `WorkerResponse::Unfinished`, an `Event::Surviving`,
-a timeout or a cancellation until the activity is inspected.
+Supply a `WorkerRequest` with its assignment, attempt key, target and
+leased environment. Choose `Conversation::Start` for an independent context.
+Use `Conversation::Continue` with the worker's confirmed binding for a
+follow-up. Explicitly identify any reconstructed context and its sources
+when a replacement must start from selected material.
 
-For a local CLI, apply `WorkerEnvironment::apply` to the provider's
-command, then pass it, `WorkerRequest::prompt()` and the decoder to
-`process::execute` in `path@agents@src/process.rs`.
+`Backend::prepare` builds a command, input and decoder without spawning.
+`Backend::exchange` drives the current local process bridge. Collect
+`Event` values in one `AttemptEvents` per attempt. Inspect its events even
+when `response` returns nothing. A protocol failure can follow useful text.
+Use `interpret` to distinguish an ordinary answer from a request for
+judgement. The caller verifies the actual report.
 
 Use `Scripted` to exercise callers with the same observations, including
 `Usage` when available. All these types live in `path@agents@src/lib.rs`.

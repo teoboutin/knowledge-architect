@@ -146,7 +146,15 @@ pub fn execute(
         .and_then(|bytes| decode(&bytes))
     {
         Ok(events) => {
-            for event in events {
+            let diagnostics = diagnostic.metadata().is_ok_and(|m| m.len() > 0);
+            for mut event in events {
+                if let Event::Failure(reason) = &mut event {
+                    if diagnostics {
+                        reason.push_str(
+                            ", CLI wrote diagnostics, check installed options and sign-in locally",
+                        );
+                    }
+                }
                 emit(event)?;
             }
         }

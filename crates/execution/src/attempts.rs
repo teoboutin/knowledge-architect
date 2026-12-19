@@ -1,4 +1,5 @@
 use super::*;
+use knowledge_architect_agents::Binding;
 
 /// A runner's independently recorded observation.
 #[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
@@ -48,8 +49,8 @@ pub struct Attempt {
     pub request: Request,
     /// Runner and supervision scope, absent before a claim.
     pub claim: Option<(String, String)>,
-    /// Confirmed native identity and location of the conversation.
-    pub binding: Option<(String, Option<String>)>,
+    /// Current conversation identity, including any unconfirmed request.
+    pub binding: Binding,
     /// Facts in collection order.
     pub observations: Vec<Observation>,
     /// Report from the runner or recovery.
@@ -269,7 +270,7 @@ impl Store {
             return Err("unknown operation".into());
         }
         let sql = "SELECT a.conversation,a.position,a.number,e.request,a.runner,a.scope,
-            c.confirmed,c.location,a.finished,a.incorporated FROM attempts a
+            c.confirmed,c.location,a.finished,a.incorporated,c.harness,c.requested FROM attempts a
             JOIN exchanges e USING(conversation,position) JOIN conversations c ON c.id=a.conversation
             WHERE c.operation=? ORDER BY a.rowid";
         let mut query = tx.prepare(sql).map_err(message)?;
@@ -292,7 +293,7 @@ impl Store {
                 });
             }
             let handle: Option<String> = row.get(6).map_err(message)?;
-            let location = row.get(7).map_err(message)?;
+            let location: Option<String> = row.get(7).map_err(message)?;
             let receipt: Option<Vec<u8>> = row.get(8).map_err(message)?;
             result.push(Attempt {
                 id: AttemptId {
@@ -307,7 +308,12 @@ impl Store {
                     .get::<_, Option<String>>(4)
                     .map_err(message)?
                     .zip(row.get(5).map_err(message)?),
-                binding: handle.map(|h| (h, location)),
+                binding: Binding {
+                    harness: row.get(10).map_err(message)?,
+                    requested: row.get(11).map_err(message)?,
+                    confirmed: handle,
+                    location: location.map(Into::into),
+                },
                 observations,
                 receipt: receipt.as_deref().map(decode).transpose()?,
                 incorporated: row.get(9).map_err(message)?,

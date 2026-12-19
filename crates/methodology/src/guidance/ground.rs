@@ -50,7 +50,7 @@ pub(super) fn builtin(purpose: Purpose) -> Vec<Builtin> {
             "Check conclusions independently or delegate that check. Read entries \
             needing action whole. Inspect lighter verdicts for hidden demands and \
             reopen doubtful downgrades. Carry decisions, search evidence and outside \
-            findings into the durable record. An unfinished reply, timeout or \
+            findings into the durable record. A timeout or \
             cancellation keeps the worker's lease. Inspect the take, slot and \
             scratch, establish that its activity stopped, then release the take. \
             Continue with a fresh operation, never a replayed launch.",

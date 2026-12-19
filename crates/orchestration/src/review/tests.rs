@@ -2,7 +2,7 @@
 //! scripted client knows only the materials for its own assignment.
 use super::*;
 use crate::{ground::tests::repository, Execution};
-use knowledge_architect_agents::{Backend, Event, Target, WorkerRequest, WorkerResponse};
+use knowledge_architect_agents::{Backend, Event, Target, WorkerRequest};
 use knowledge_architect_methodology::review::{Change, Moment};
 use knowledge_architect_work::{Answer, Authority, Store, Work};
 use std::{path::Path, sync::atomic::AtomicBool};
@@ -117,7 +117,7 @@ impl Backend for Workers {
             model: None,
         }
     }
-    fn run(
+    fn exchange(
         &mut self,
         req: &WorkerRequest,
         _: &AtomicBool,
@@ -167,9 +167,9 @@ impl Backend for Workers {
         self.calls
             .push((req.role.clone(), req.attempt.clone(), files.join("\n")));
         let reply = if self.first_partial && self.calls.len() == 1 {
-            WorkerResponse::Partial("partial-marker".into())
+            "[klarch:question]\npartial-marker".into()
         } else if self.malformed {
-            WorkerResponse::Report("bad format".into())
+            "bad format".into()
         } else {
             let gaps = if self.gap {
                 "- missing evidence"
@@ -181,10 +181,10 @@ impl Backend for Workers {
             } else {
                 "none"
             };
-            WorkerResponse::Report(format!(
+            format!(
                 "{key}\n## Coverage\n{coverage}\n## Checks\npeer-marker {}\n## Outside\nchecked callers\n## Findings\n{finding}\n## Gaps\n{gaps}\n## End review",
                 req.role
-            ))
+            )
         };
         emit(Event::Started("local".into()))?;
         emit(Event::Reply(reply))?;

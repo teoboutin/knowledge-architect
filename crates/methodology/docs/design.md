@@ -229,8 +229,7 @@ A report can arrive while a command it started still runs, and an
 earlier session removed worktrees still in use after a dispatcher
 returned. Release lets the next take discard the slot under
 `design@worktree-pool@release-relinquishes-the-slot`, so main review
-and grounding guidance carry the reconciliation. An unfinished reply,
-timeout, cancellation, missing terminal evidence or surviving process
+and grounding guidance carry the reconciliation. A timeout, cancellation, missing terminal evidence or surviving process
 keeps the lease. Main inspects the attempt, establishes that activity
 stopped, releases the take and starts a fresh operation, since
 `design@orchestration@worker-invocation` keeps the failed launch. Replaying a

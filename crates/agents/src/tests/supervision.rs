@@ -16,7 +16,7 @@ fn supervise(script: &str, timeout: Duration, cancel: bool) -> Vec<Event> {
     let env = environment(dir.path().to_owned());
     std::fs::create_dir(&env.scratch).unwrap();
     let mut events = Vec::new();
-    let mut session = WorkerSession::new("one".into());
+    let mut session = AttemptEvents::new("one".into());
     execute(
         &mut shell(script, &env),
         "",
@@ -29,10 +29,7 @@ fn supervise(script: &str, timeout: Duration, cancel: bool) -> Vec<Event> {
         },
         |bytes| {
             let text = String::from_utf8_lossy(bytes).into_owned();
-            Ok(vec![Event::Reply(match text.strip_prefix("unfinished:") {
-                Some(rest) => WorkerResponse::Unfinished(rest.into()),
-                None => WorkerResponse::Report(text),
-            })])
+            Ok(vec![Event::Reply(text)])
         },
     )
     .unwrap();
@@ -45,12 +42,12 @@ fn supervise(script: &str, timeout: Duration, cancel: bool) -> Vec<Event> {
     events
 }
 
-fn response(events: &[Event]) -> Option<WorkerResponse> {
-    let mut session = WorkerSession::new("one".into());
+fn response(events: &[Event]) -> Option<String> {
+    let mut session = AttemptEvents::new("one".into());
     for event in events {
         session.observe("one", event.clone()).unwrap();
     }
-    session.response().cloned()
+    session.response().map(str::to_owned)
 }
 
 /// A clean exit with a reply and no remaining group member delivers.
@@ -80,11 +77,7 @@ fn clean_exit_in_the_environment() {
             events.push(e);
             Ok(())
         },
-        |bytes| {
-            Ok(vec![Event::Reply(WorkerResponse::Report(
-                String::from_utf8_lossy(bytes).into(),
-            ))])
-        },
+        |bytes| Ok(vec![Event::Reply(String::from_utf8_lossy(bytes).into())]),
     )
     .unwrap();
     let expected = format!("{}|{}|3|none", env.scratch.display(), env.target.display());
@@ -92,7 +85,7 @@ fn clean_exit_in_the_environment() {
         &events[..],
         [Event::Started(_), Event::Reply(_), Event::Exited(Some(0))]
     ));
-    assert_eq!(response(&events), Some(WorkerResponse::Report(expected)));
+    assert_eq!(response(&events), Some(expected));
 }
 
 /// A missing executable starts nothing.
@@ -120,8 +113,7 @@ fn no_launch() {
     assert!(matches!(&events[..], [Event::NotStarted(_)]));
 }
 
-/// A reported unfinished job is delivered as such and never as a report.
-/// Mutation caught by decoding unfinished work as a report.
+/// Preserve the exact reply for interpretation by the caller.
 #[test]
 fn reported_unfinished_work() {
     let events = supervise(
@@ -131,7 +123,7 @@ fn reported_unfinished_work() {
     );
     assert_eq!(
         response(&events),
-        Some(WorkerResponse::Unfinished("build in checkout".into()))
+        Some("unfinished:build in checkout".into())
     );
 }
 

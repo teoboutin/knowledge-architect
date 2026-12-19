@@ -8,5 +8,5 @@ its reason holds, and is marked `void` when it no longer does.
 
 `live`. Earlier workers returned while commands they had started kept running, and a session then
 removed checkouts still in use. A clean exit or a report says nothing of descendants. Retain the
-lease on an unfinished reply, a surviving group member, a timeout, a cancellation or missing
+lease on a surviving group member, a timeout, a cancellation or missing
 terminal evidence.

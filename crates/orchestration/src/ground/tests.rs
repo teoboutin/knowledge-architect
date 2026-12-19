@@ -230,7 +230,7 @@ fn account_for_each_graded_identity() {
 #[test]
 fn recover_invocations() {
     use crate::{Assignment, Execution};
-    use knowledge_architect_agents::{Event as Fact, Scripted, Usage, WorkerResponse};
+    use knowledge_architect_agents::{Event as Fact, Scripted, Usage};
     use std::sync::atomic::AtomicBool;
 
     let (dir, store, work) = repository();
@@ -263,7 +263,7 @@ fn recover_invocations() {
             read: Some(19),
             written: Some(5),
         }),
-        Fact::Reply(WorkerResponse::Report("complete".into())),
+        Fact::Reply("complete".into()),
         Fact::Exited(Some(0)),
     ];
     let done = invoke(&absent.work, &id, events.clone());
@@ -287,17 +287,13 @@ fn recover_invocations() {
         &id,
         vec![
             start.clone(),
-            Fact::Reply(WorkerResponse::Question {
-                question: "which?".into(),
-                alternatives: vec![],
-                evidence: "two".into(),
-            }),
+            Fact::Reply("[klarch:question]\nwhich?\ntwo".into()),
             Fact::Exited(Some(0)),
         ],
     );
     assert!(asked.report.is_none());
     let (_, q) = asked.work.operations()[1].questions().next().unwrap();
-    assert_eq!(q.text, "which?");
+    assert_eq!(q.text, "which?\ntwo");
     assert!(String::from_utf8(store.read(&q.source).unwrap())
         .unwrap()
         .contains("two"));
@@ -324,7 +320,7 @@ fn recover_invocations() {
 #[test]
 fn resume_with_repair() {
     use crate::{Execution, Grounding, Selection};
-    use knowledge_architect_agents::{Backend, Event as Fact, WorkerRequest, WorkerResponse};
+    use knowledge_architect_agents::{Backend, Event as Fact, WorkerRequest};
     use knowledge_architect_methodology::{Project, Purpose};
     use knowledge_architect_work::{Answer, Authority};
     use std::{path::PathBuf, sync::atomic::AtomicBool};
@@ -340,7 +336,7 @@ fn resume_with_repair() {
             }
         }
 
-        fn run(
+        fn exchange(
             &mut self,
             req: &WorkerRequest,
             _: &AtomicBool,
@@ -372,7 +368,7 @@ fn resume_with_repair() {
                 _ => panic!("duplicate invocation"),
             };
             emit(Fact::Started("process".into()))?;
-            emit(Fact::Reply(WorkerResponse::Report(response)))?;
+            emit(Fact::Reply(response))?;
             emit(Fact::Exited(Some(0)))
         }
     }
