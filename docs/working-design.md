@@ -2733,7 +2733,7 @@ verification details when informative. Avoid a routine account of the
 development process. Preserve reasoning future work needs in the
 knowledge record even when the commit message explains it too.
 
-#### Interfaces and compatibility (Q466–469)
+#### Interfaces and compatibility (Q466–470)
 
 | Concept | Question |
 | --- | --- |
@@ -2760,10 +2760,43 @@ Prefer changing both sides together when practical. A temporary adapter
 can simplify migration when several consumers need to move independently.
 Identify what would let the project retire it.
 
-**Proposal for Q470.** Include a worked Rust example in the architecture
+Include a worked Rust example in the architecture
 reference. Trace an internal type through re-exports, identify what a
 downstream caller can rely on, document that contract and exercise it
 through the supported path. Defer a broader Rust API guide.
+
+### Recording knowledge (foundations Q55, Q73–83)
+
+Capture useful knowledge as it arises. A discussion can establish a
+principle or uncover a mistaken premise even when no implementation
+follows. Preserve a reason while participants can still distinguish what
+they observed, inferred, preferred and left uncertain. At completion,
+reconcile what was proposed with what was learned and built.
+
+| Situation | What can enter the shared record now? |
+| --- | --- |
+| A principle or operating assumption already guides work | Explain its grounds, scope and limits as soon as it is settled. |
+| An existing claim conflicts with what we find | Expose the discrepancy in an issue while investigating whether to change the record, the implementation or both. |
+| A proposed change awaits implementation | Keep the intended behaviour in the plan. A branch can prepare the record alongside the code. Check what is true before integrating it. |
+
+Use three distinct judgements when preserving something.
+
+1. **Classification.** What does this tell us? Distinguish the kind of
+   knowledge from its subject. A compatibility concern might express an
+   owner goal, an observation about a consumer or a decision about migration.
+2. **Retention.** What might a future contributor miss, misunderstand or
+   need to rediscover? What unwarranted constraint could this account
+   suggest? Preserve consequential reasoning even when another argument
+   for the same choice seems easy to reconstruct.
+3. **Placement.** Where would someone facing that question find the
+   answer? Keep explanations together when readers need them together.
+   Separate material that people use or revise independently.
+
+Architecture can be worth explaining even when nobody disputed a choice.
+Distinguish descriptions from commitments where confusing them would
+affect future work. Preserve the actual basis for a choice, including a
+tie, preference or remaining doubt. Avoid inventing rivals to justify a
+decision or demanding an account of every detail left out.
 
 ## Remaining design work
 
