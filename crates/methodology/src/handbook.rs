@@ -280,3 +280,11 @@ fn navigation(
 
 #[cfg(test)]
 mod tests;
+
+/// Sources shipped with this build, independent of the checkout being read.
+pub fn bundled() -> Sources {
+    macro_rules! files{
+        ($($path:literal),+$(,)?)=>{ Sources::from([$(($path.into(),include_str!(concat!("handbook/bundle/",$path)).into())),+]) };
+    }
+    files!("methodology.toml", "introduction.md", "authoring.md")
+}

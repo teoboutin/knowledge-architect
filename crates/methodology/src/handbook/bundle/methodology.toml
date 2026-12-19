@@ -1,0 +1,6 @@
+version = 2
+
+[[reference]]
+id = "handbook"
+description = "Change the project introduction, add local methods or repair an edition"
+source = "authoring.md"

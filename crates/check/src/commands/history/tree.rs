@@ -737,7 +737,10 @@ pub(in crate::commands) fn index_staged(
     // keeps is refused by `git::stage_generated`, which asks the index itself.
     for (rel, _) in &generated {
         let dir = rel.parent().unwrap_or(Path::new(""));
-        if !dir.as_os_str().is_empty() && !assembly.survey.directories.contains(dir) {
+        if !dir.as_os_str().is_empty()
+            && !assembly.survey.directories.contains(dir)
+            && !crate::commands::apply::owned(&assembly.manifest, rel)
+        {
             return Err(format!(
                 "{}: the directory this file is generated into is not in the staged tree. \
                  Nothing was written.\n       stage a file under that directory, or give the \
@@ -755,9 +758,15 @@ pub(in crate::commands) fn index_staged(
         failure: None,
     };
     let mut stale = Vec::new();
-    let mut listed = crate::commands::apply::Listed::default();
+    let listed =
+        crate::commands::apply::Listed::new(&assembly.manifest, &assembly.inputs(), &generated);
+    stale.extend(
+        listed
+            .retired
+            .iter()
+            .map(|rel| crate::model::Fix::Remove { path: rel.clone() }),
+    );
     for (rel, text) in generated {
-        listed.generated.push((rel.clone(), text.clone()));
         if assembly.committed.get(&rel) == Some(&text) {
             outcome.files.push((rel, IndexState::Current));
         } else {
@@ -785,6 +794,7 @@ pub(in crate::commands) fn index_staged(
     outcome
         .files
         .extend(applied.done.into_iter().map(|done| match done {
+            crate::commands::FixedFile::Retired(rel) => (rel, IndexState::Retired),
             crate::commands::FixedFile::Regenerated(rel) => (rel, IndexState::Staged),
         }));
     // **A working copy out of date for the working tree is named.** No working-tree file is
@@ -1038,6 +1048,26 @@ pub(in crate::commands) fn generated_list(
         return Err(refused);
     }
     generated.extend(crate::model::changelog::assembled_file(manifest, model));
+    let edition =
+        check::handbook::edition(manifest, model, inputs, generated.iter().map(|(p, _)| p))
+            .map_err(|why| Refused {
+                why,
+                repair: "repair the handbook sources and conflicting paths before regenerating"
+                    .into(),
+            })?;
+    // Publish content before navigation. A later I/O failure should not
+    // send readers to a new page that was never written.
+    let mut pages = edition.into_iter().collect::<Vec<_>>();
+    pages.sort_by_key(|(rel, _)| {
+        if rel == Path::new("AGENTS.md") {
+            2
+        } else if rel.ends_with("README.md") {
+            1
+        } else {
+            0
+        }
+    });
+    generated.extend(pages);
     Ok(generated)
 }
 

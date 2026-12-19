@@ -43,6 +43,7 @@
 //! | [`table`] | the entity table, the anchors, and the records over them |
 //! | [`resolve`] | what a reference names, or why it names nothing |
 //! | [`generated`] | the files the checker generates and the paths they sit at |
+//! | [`handbook`] | ownership and collection of handbook sources and outputs |
 //! | [`foundation`] | phases 1 to 3: whether the model can be trusted |
 //! | [`extension`] | what an extension gives phase 1 |
 //! | [`changelog`] | a crate's changelog: the crates that hold one, its parse, its preamble and the assembled file |
@@ -59,10 +60,15 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 mod changelogs;
 mod citation_free;
 mod contribution;
+mod edition;
 mod entity;
 mod finding;
 mod foundations;
-pub mod handbook;
+
+/// Source and output ownership for projects that adopt the handbook.
+pub mod handbook {
+    pub use crate::edition::{classify, from_documents, Files, Kind, OUTPUT, SOURCE};
+}
 mod index;
 mod manifest;
 mod model;

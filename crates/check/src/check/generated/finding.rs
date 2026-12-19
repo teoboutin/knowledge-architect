@@ -10,6 +10,10 @@ use crate::model::RenderContext;
 /// what it would be generated as now. Its source is the file.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum GeneratedFinding {
+    /// An obsolete file in the owned handbook.
+    Retired,
+    /// The project sources did not produce a complete edition.
+    Handbook(String),
     /// The file is absent, git listing it or not.
     Missing {
         /// What writes it.
@@ -66,6 +70,13 @@ impl GeneratedFinding {
     /// them.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
+            GeneratedFinding::Retired => (
+                "this file no longer belongs to the handbook edition".into(),
+                super::index_repair(context),
+            ),
+            GeneratedFinding::Handbook(reason) => {
+                ("cannot assemble the handbook".into(), reason.clone())
+            }
             GeneratedFinding::Missing { repair } => (
                 "the generated file is missing".to_string(),
                 repair.text(context),

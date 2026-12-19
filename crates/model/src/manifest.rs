@@ -806,7 +806,7 @@ impl Manifest {
     }
 
     /// The files each configured extension generates.
-    pub(crate) fn extension_generated(&self) -> &[PathBuf] {
+    pub fn extension_generated(&self) -> &[PathBuf] {
         &self.extension_generated
     }
 

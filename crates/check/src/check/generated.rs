@@ -86,6 +86,58 @@ pub(crate) fn check(
             &mut findings,
         );
     }
+    if manifest.handbook() {
+        let config = Path::new(".knowledge-architect/handbook-src/methodology.toml");
+        if inputs.compare_entry {
+            match super::handbook::edition(
+                manifest,
+                model,
+                inputs,
+                extension_files.iter().map(|f| &f.rel),
+            ) {
+                Ok(edition) => {
+                    for path in super::handbook::retired(manifest, inputs, edition.keys()) {
+                        let mut found = Found::in_file(GeneratedFinding::Retired, &path);
+                        found.fix = Some(Fix::Remove { path });
+                        findings.push(found.into());
+                    }
+                    for (path, text) in edition {
+                        compare(
+                            &path,
+                            &text,
+                            inputs,
+                            GeneratedRepair::Index,
+                            true,
+                            &mut findings,
+                        );
+                    }
+                }
+                Err(reason) => {
+                    findings.push(Found::in_file(GeneratedFinding::Handbook(reason), config).into())
+                }
+            }
+        } else {
+            for rel in [
+                "AGENTS.md",
+                ".knowledge-architect/handbook/README.md",
+                ".knowledge-architect/handbook-src/introduction.md",
+                ".knowledge-architect/handbook-src/methodology.toml",
+            ] {
+                let path = Path::new(rel);
+                if !inputs.present.contains(path) || inputs.directories.contains(path) {
+                    findings.push(
+                        Found::in_file(
+                            GeneratedFinding::Handbook(format!(
+                                "missing historical handbook file {rel}"
+                            )),
+                            path,
+                        )
+                        .into(),
+                    );
+                }
+            }
+        }
+    }
     findings
 }
 
@@ -122,7 +174,8 @@ pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
     matches!(
         finding,
         Finding::Generated(Found {
-            kind: GeneratedFinding::Missing { .. }
+            kind: GeneratedFinding::Retired
+                | GeneratedFinding::Missing { .. }
                 | GeneratedFinding::Unreadable { .. }
                 | GeneratedFinding::Directory { .. }
                 | GeneratedFinding::OutOfDate { .. },
