@@ -1,7 +1,8 @@
 # Rust development here
 
-Apply even to a Rust edit inside another task. Read the owning Component's
-design, issues and tripwires. Follow the diagnostic listings, Git procedure and
+Scale verification to the behaviour at risk. Inspect the owning Component's
+relevant design and issues. For a mechanical list addition, inspecting the
+resulting output may suffice. Follow the diagnostic listings, Git procedure and
 mechanical checks in `path@agent-config@guide.md`. A green Rust gate alone
 cannot validate CI, instructions or agent configuration.
 
