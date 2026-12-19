@@ -61,15 +61,20 @@ now available. Silence about a proposed interpretation supplies no approval.
 
 ### P4. Preserve what helps a future contributor decide
 
-Imagine the next change to this subject. What would a capable contributor
-be likely to misunderstand, repeat or undo without the knowledge in question?
-What unnecessary constraint might they infer if we keep it? Use both answers
-when deciding what deserves a place in the record.
+Start with the judgement a future contributor will face. What would
+help them recognize a constraint, distinguish alternatives or avoid
+repeating an investigation? Consider what they might misunderstand or
+undo without that knowledge and what unnecessary constraint they might
+infer from the way we express it.
 
-For a principle or decision worth keeping, preserve the reasoning a reader
-would need to challenge it. Try explaining the same choice from a different
-premise. If a change in circumstances would lead the two readers to different
-conclusions, make clear which premise actually mattered and why.
+For a fact about the implementation, ask where a reader could verify it
+and what would lead them to look there. Sometimes the most useful thing
+to preserve is why the fact matters and how to check it.
+
+Once a principle or decision merits a place in the record, preserve what
+determined the choice and why, even when it seems unlikely to be challenged.
+Try explaining the same choice from a different premise. Would the two
+explanations lead readers to different conclusions if circumstances changed?
 
 For example, someone might infer that we keep issues in the repository
 because we lack a suitable issue tracker. A new tracker would answer that
@@ -138,10 +143,12 @@ Identify where a change to the claim must be made. Prefer directing readers
 there or deriving the other presentations from it. A reference beside a
 handwritten restatement cannot keep the two in agreement.
 
-Keep a local explanation when it gives a particular audience something
-useful, such as the consequence for an adopter. Check what happens if the
-underlying claim changes. If every reader must still look it up before using
-the explanation, reconsider what the restatement saves.
+Explain the local consequence even when readers need the source too.
+For example, the slot design can establish when a checkout becomes
+disposable. Review guidance should explain why a reviewer who wants to share
+a reproducer should copy it out before release. Repeat enough of the premise
+to make that connection clear. Check which advice would need to change
+if the premise changed.
 
 ## Shaping the methodology
 
