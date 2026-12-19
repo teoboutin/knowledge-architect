@@ -771,6 +771,36 @@ a native child sharing the parent's session identifier and a manual
 invocation between them. Check default visibility and explicit retrieval
 before and after a transcript supplies additional reliable identifiers.
 
+#### Exploring observations (Q331–334)
+
+| Journal operation | Use |
+| --- | --- |
+| List | Discover the activity in a selected scope |
+| Show | Inspect an observation, its provenance and nearby links |
+| Search | Find observations by text, regular expression and typed filters |
+| Note | Leave a voluntary text observation, optionally with sources |
+
+Show a short description and a usable identifier for each related item.
+For example, a reviewer can follow a discussion to an investigation,
+inspect its assignment and open one report. Let the caller decide which
+links to follow. Keep independent transcript listing, reading and search
+available for sessions outside journal coverage. Share the transcript
+model and rendering across both routes. Defer more advanced retrieval.
+
+At review dispatch, mark the point up to which journal exploration
+defaults for that review. This keeps the reviewer's investigation and
+concurrent findings out of the initial material. Allow explicit access to
+later activity. Applying a default scope requires neither copying the
+journal nor stopping new observations.
+
+A possible implementation takes one journal position before dispatching
+the first member of a review group. A reviewer queued behind a build
+would then start with the same scope as an immediate launch. For native
+sources use known positions where available and expose gaps. A source
+discovered later may describe earlier work. Keep it discoverable without
+silently treating it as material available at dispatch. Test with an
+early report, a delayed reviewer and a transcript found after both start.
+
 ### Execution (Q192–208)
 
 Compose mechanical work, including filesystem operations between worker steps,
