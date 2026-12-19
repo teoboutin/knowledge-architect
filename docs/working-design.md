@@ -2561,6 +2561,59 @@ how to find candidate oracles, assess independence, choose a comparison,
 control cost and reproduce failures. Retain the broader investigation
 in `issue@methodology@testing-infrastructure-guidance`.
 
+#### Sharing engineering experience and evaluating oracles (Q447–450)
+
+The owner wants a central place to keep useful engineering techniques
+for reuse across current and future projects. Keep a technique available
+as a reference when it helps with a particular problem. Teach it in the
+method itself when it changes how contributors ordinarily approach the
+activity. For example, separating drivers from oracles can change the
+first question an implementer asks about an escaped defect. Worked
+strategies for designing reusable oracles deserve depth in the reference.
+
+| Dimension | Question to ask |
+| --- | --- |
+| Property | Which violations can the check recognize, and what could still be wrong when it passes? |
+| Reach | Which situations and executions actually exercise the check? |
+| Independence | Which mistaken assumptions or computations could affect both the implementation and the expected answer? |
+
+Exercise important oracles themselves. Supply a deliberate violation and
+a nearby legitimate case. Where constructing the violation directly
+would bypass the mechanism under examination, introduce a plausible
+fault and check that the intended oracle detects it.
+
+#### Feasibility in the documentation model (Q450 investigation)
+
+Distinguish a bad document from a bad representation of that document.
+Two definitions of one identifier are a project defect. Keeping both
+sites so the checker can diagnose them is correct model behaviour.
+Silently losing one during indexing would be a model defect.
+
+The test-only Project helper in `path@model@src/model/project.rs`
+already constructs heading entries from declarations. It produces source
+documents from which the production readers derive their indexes. The
+disk and memory comparison in `path@model@src/model.rs` checks records,
+edges and incoming citations for two components using the same local id.
+The three helper tests and that comparison passed during this investigation.
+The comparison catches differences between input paths. Shared scanning
+can still give both readers the same wrong answer. The tests also check
+specific expected sites and links independently.
+
+Start with these fixtures when evolving typed entries. Try deriving
+expected identities and citation destinations from the inputs supplied
+to the helper before rendering, then comparing them with observations
+from the reader. Include missing targets and duplicate sites. Limit the
+comparison to properties the fixture declares. Free prose can introduce
+additional references, and a model assembled from documents lacks parts
+of a checkout's listing. Avoid demanding that all test fixtures represent
+complete projects.
+
+The existing design permits a focused experiment without reopening the
+whole model. Reconsider its interfaces if a useful check cannot observe
+the necessary facts. Defer a general validator or new construction API
+if it would require substantial additional work. Keep concrete findings
+and outstanding opportunities with the model work.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
