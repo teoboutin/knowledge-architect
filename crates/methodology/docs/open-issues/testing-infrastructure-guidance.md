@@ -5,13 +5,28 @@ kind: question
 
 ## Summary
 
-The owner has additional material on testing infrastructure to consider separately from the first two methodological references.
+Consider which testing strategies deserve guidance beyond the planned
+initial reference, especially when working with interacting systems.
 
 ## Details
 
 ### What
 
-Recover that material with the owner. Examine actual projects where unit, integration and whole-system tests require different fixtures, state construction, or external resources. Compare repeatable use of real files and repositories with separating expensive or unavailable operations.
+The owner supplied an agent-assisted overview titled “Software Testing:
+Methods & Glossary” and expanded it with experience from several projects.
+Ask the owner for the overview if revisiting its examples. It offers leads
+for investigation. The owner has more experience with reusable oracles
+than with continuously running services coordinating concurrent work
+across several protocols.
+
+The initial reference is to cover drivers, oracles, invariants, verification
+scopes, testable interfaces and targeted mutation. Revisit broader topics
+when an actual project gives us experience to examine. Candidates include
+checking expectations across service boundaries, reproducing failures
+under concurrency and observing behaviour under sustained load. Examine
+how fixtures, state construction and external resources differ between
+individual components and complete systems. Compare using real files and
+repositories with isolating expensive or unavailable operations.
 
 ### Why it matters
 

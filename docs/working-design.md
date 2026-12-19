@@ -2524,6 +2524,43 @@ reconstruct missing history or defend against conditions no intended use
 produces, both implementers and reviewers should question the capability,
 its promise and the underlying goal. Surface a doubtful goal to the owner.
 
+#### Designing useful oracles (Q442–446)
+
+Teach the distinction in the implementation method. A driver brings the
+system into a situation. An oracle judges some property of the result or
+state. When a defect escapes, ask whether the tests failed to reach the
+situation or failed to recognize what happened. Another example using
+the same incomplete check can miss the same defect.
+
+| Approach | Question | Example |
+| --- | --- | --- |
+| Prevent by construction | Can the representation or interface exclude the defect? | Derive a game state through legal play. |
+| Detect through observation | What could reveal a violation wherever it occurs? | Compare an incrementally updated view with a fresh projection. |
+| Exercise through testing | Which executions would expose it? | Vary the actions that change what each player can see. |
+
+These approaches can reinforce one another. For example, after a player
+loses sight of an entity, replay the delivered updates and compare the
+result with the view computed from current state. Reuse this check across
+scripted games and generated sequences. Compare at the points where the
+views should agree. A final comparison alone can miss a transient error.
+Agreement cannot establish that the projection itself implements the
+visibility rules correctly. Test those rules independently.
+
+Use targeted mutation when the answer could change confidence or the
+verification strategy. Replace blanket mutation requirements for changed
+logic. Check that the selected test ran against the intended change and
+failed for the relevant reason. For a surviving mutation, examine whether
+the driver reached it, whether its effect was observable, whether the
+oracle could detect it and whether the distinction matters. Reconsider
+the property itself before prescribing another test.
+
+Give the first testing reference particular depth on reusable oracles,
+invariants, testable interfaces, verification scopes, complementary
+techniques and targeted mutation. Include worked examples and explain
+how to find candidate oracles, assess independence, choose a comparison,
+control cost and reproduce failures. Retain the broader investigation
+in `issue@methodology@testing-infrastructure-guidance`.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
