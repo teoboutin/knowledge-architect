@@ -3253,6 +3253,49 @@ Distinguish a proposal from a choice actually settled in design. In
 review, judge whether the finding holds separately from whether the
 suggested repair serves the intended purpose.
 
+### Independent review (Q524–528)
+
+Choose the conditions for review by asking what independent examination
+could reveal. Giving a reviewer the author's full interpretation and an
+exhaustive itinerary can reproduce the author's blind spots.
+
+| Source of value | How to make use of it |
+| --- | --- |
+| Different understanding | Let the reader interpret the task or interface from the material available to its intended audience. |
+| Different exploration | Let reviewers choose which dependencies, examples and counterexamples to pursue. |
+| Freedom from commitment | Invite someone who has no investment in the chosen approach to challenge it. |
+| Concentrated attention | Give a difficult concern enough room for sustained investigation. |
+| Different information | Let a cold reader try to use a plan before learning what the authors meant. |
+
+Teach the inward and outward perspectives alongside the comparison of
+verification and judgement earlier in this document. The same reviewer
+can examine both. For example, check whether tests exercise promised
+behaviour, then seek consequential mistakes those tests could miss.
+A separate reader can help when an independent starting point matters.
+
+Use understanding, assessment and challenge together. Establish the
+purpose and applicable operating conditions. Judge how well the result
+serves them. Seek evidence that could defeat the reasoning or expose a
+failure. Question the author's interpretation too. An adversarial case
+outside intended use matters when it exposes a mistaken exclusion or
+another consequence that matters within the project's responsibilities.
+A counterexample alone cannot settle what the project should support.
+
+Help the recipient judge a finding.
+
+- What is established? Distinguish a demonstrated defect, a plausible
+  risk, an uncertainty, a disagreement about design and an opportunity.
+- Why does it matter here? Identify the affected use, commitment, reader
+  or future change and the consequence for them.
+- What follows? Distinguish necessary correction, useful investigation,
+  an improvement that can wait and information worth communicating.
+  Evaluate a suggested repair separately from the finding.
+
+Use these questions to guide reasoning and ordinary textual reports.
+A valuable review may find nothing to change. Welcome worthwhile leads
+without making every improvement a condition of integration or treating
+the volume of findings as evidence of thoroughness.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
