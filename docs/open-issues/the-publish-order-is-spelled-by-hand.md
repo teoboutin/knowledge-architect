@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: observation
 ---
 # The order in which the release publishes the crates is spelled by hand in the release workflow
-
-## Summary
 
 The release workflow lists the published crates, in publish order, twice, and spells the order in
 a comment. Each list is
 written by hand, so a crate added, renamed or given a new dependency leaves them stale until
 someone notices.
 
-## Details
-
-### What
+## Context
 
 The workflow repeats the order in these places.
 
@@ -64,13 +60,13 @@ normal and build dependencies from the dev-dependencies, which a publish does no
 (`not established`: which kinds Cargo's publish of a workspace member requires to be published
 first).
 
-### Why it matters
+## Why it matters
 
 A list that drifted publishes a crate before one it depends on, and the release stops part-way,
 against `goal@coherence-across-contributions`; four sessions met a hand-written
 crate list that had drifted.
 
-### What would close it
+## Possible resolution
 
 One source of the publish order that the release workflow runs, such as a `cargo x` command that
 prints the crates under crates/ in dependency order, with a test over this workspace; the two loops

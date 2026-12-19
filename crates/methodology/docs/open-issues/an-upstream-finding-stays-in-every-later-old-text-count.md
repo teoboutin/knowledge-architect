@@ -3,8 +3,6 @@ kind: defect
 ---
 # In an adopting project, a finding sent upstream is counted again as a violation left on old text at every later pass
 
-## Summary
-
 Determine how workflow audit counts treat unrepaired upstream causes when a consumer cannot edit the delivered text.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -17,9 +15,7 @@ Point 4 of skill “knowledge-architect-project-audit / audit-method” counts i
 old text, since it is on no kept list and no issue entry holding a reason to wait records it. The count on old text then
 cannot fall below the number of such findings, however well the project's own repairs converge.
 
-## Details
-
-### What
+## Context
 
 Established by reading the installed project-audit skill, not observed in a run: this repository
 edits the installed text at its source, so no pass here sends a finding upstream.
@@ -56,7 +52,7 @@ axis on its corpus until one pass sends a finding upstream; the next pass's re-c
 kept list point 4 names, confirms the same finding on the same installed words, and the pass's
 commit message counts it on old text.
 
-### Why it matters
+## Why it matters
 
 decision “audit-passes-repeat-while-the-count-falls” makes the fall of the count on old
 text the convergence signal that decides whether a pass follows, and
@@ -65,7 +61,7 @@ edit in the project. Together they let a pass fail to converge on findings the p
 repair, so the owner is asked about a non-convergence that the method itself produced, and may stop
 an audit that was converging on the project's own text.
 
-### What would close it
+## Possible resolution
 
 A decided way to count a finding sent upstream at later passes, recorded in the design homes and
 in the installed skill: either a finding sent upstream joins the kept list given to every later

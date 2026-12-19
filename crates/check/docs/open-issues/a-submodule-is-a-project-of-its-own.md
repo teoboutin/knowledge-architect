@@ -1,18 +1,14 @@
 ---
-kind: deferred
+kind: opportunity
 ---
 # A submodule is a project of its own, or nothing, and the tool has no model for either
-
-## Summary
 
 The walk reads nothing under a submodule's gitlink entry and names it as a phase-2 finding, and
 an `exclude` row is the declared silence. Behind the finding is a question the tool has not
 decided: what a submodule is to a project this tool checks. Two answers are defensible, and this
 entry parks both until a project needs a submodule that uses the tool itself.
 
-## Details
-
-### What
+## Context
 
 A submodule is a checkout of another repository at a path of this one, recorded in the tree as
 one gitlink entry naming a commit. `git ls-files` lists the entry and never descends, so the
@@ -37,14 +33,14 @@ Two readings of what a submodule is, either of which would give the tool a rule:
 The suspected mechanism, in one sentence: the tool models one manifest per walk, and a
 submodule is a second manifest inside the first's tree.
 
-### Why it matters
+## Why it matters
 
 A project vendored as a submodule is conformant by vacuum until its gitlink is excluded, and the
 finding is what says so. The cost of deciding early is a design discussion and a modelling
 change nobody needs yet; the cost of deciding late is nil while no checked project needs a
 submodule that uses the tool.
 
-### Trigger
+## When to revisit
 
 A project needs a submodule that is itself checked by this tool: a project of the owner's, or a
 request from a user of the tool. Whoever adds that submodule has to decide how its documents are

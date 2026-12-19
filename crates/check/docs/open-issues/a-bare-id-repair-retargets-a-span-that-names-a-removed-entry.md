@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The repair of a bare id names only the live entry, where the span names an entry the work removed
-
-## Summary
 
 A backticked span that is exactly an id the entity table defines is a finding whose repair is to
 write that entity's reference. Where the span stands in a record of a deliberation naming, by its
@@ -12,9 +10,7 @@ to retarget the sentence to the live entity, which
 recording guidance forbids. The finding names one cause
 where two need different repairs.
 
-## Details
-
-### What
+## Context
 
 Recording guidance lets a record of a deliberation, a plan document, a committed file
 that leaves once its outcomes are carried out, or a commit message, name by its bare slug in
@@ -53,7 +49,7 @@ finding names the reference of the only entity that holds the id now.
 Re-entry point: the next change to `design@check@backticked-bare-id` or to the text of the repair
 that `id_finding` names, or a second instance in a received retrospective file.
 
-### Why it matters
+## Why it matters
 
 `design@check@finding-names-the-repair` asks a finding to name each cause with its repair "when several
 causes can produce the finding and each needs a different repair";
@@ -61,7 +57,7 @@ causes can produce the finding and each needs a different repair";
 it. A writer who follows the repair makes a sentence about a removed entry false, against
 `design@model@what-the-model-represents`.
 
-### What would close it
+## Possible resolution
 
 A design discussion that picks one of these, through the reversal
 check of `design@check@backticked-bare-id`, and then its build:

@@ -1,16 +1,12 @@
 ---
-kind: todo
+kind: observation
 ---
 # A failed worker leaves the caller to reconstruct the recovery commands
-
-## Summary
 
 Check whether callers can recover from a failed operation without guessing
 when to release a retained slot.
 
-## Details
-
-### What
+## Context
 
 The previous implementation is gone. The current `operation show` and
 `operation wait` output includes a diagnostic path, receipt, gaps and
@@ -29,12 +25,12 @@ and the failure was recorded. The steps it took to go on:
 started. The error gives no direct route to those instructions. A successful process exit alone
 does not establish that the slot can be released.
 
-### Why it matters
+## Why it matters
 
 The session that meets the failure has to reconstruct the next commands, against
 `goal@usable-development-methods`. A slot nobody releases stays out of the pool.
 
-### What would close it
+## Possible resolution
 
 Exercise a failed delivery with a known exit and a lost runner whose
 worker may still be alive. Check that the caller can distinguish them,

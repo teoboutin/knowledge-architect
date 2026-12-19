@@ -3,8 +3,6 @@ kind: defect
 ---
 # A manifest held as a symbolic link passes `check` and is refused by `check --staged` and `commits`; the owner is inclined to refuse every symbolic link, early and with no row to silence it
 
-## Summary
-
 When knowledge-architect.toml at a project's root is a symbolic link to a manifest file, the
 readers disagree. `check` reads the working tree through the filesystem, follows the link and
 passes. `check --staged` and `commits` read a snapshot and refuse the tree, telling the project to
@@ -16,9 +14,7 @@ project-wide, early, before or at the walk, under every condition, with no `skip
 row to silence one. This is work for a later branch, and it reverses part of
 `design@model@links-are-no-documents`.
 
-## Details
-
-### What
+## Context
 
 Three readers of one tree:
 
@@ -75,7 +71,7 @@ project is asked to do.
   which excludes a platform. That reading, with its rival, is argued in
   `design@knowledge-architect@platforms-served`.
 
-### Why it matters
+## Why it matters
 
 `design@model@links-are-no-documents` argues that `check` and `commits` agree by construction on a
 link, since the listing classifies an entry by its mode before either reader touches a byte. Under
@@ -85,7 +81,7 @@ branch, against `goal@documentation-stays-consistent`. The skipped comparison of
 the silence `staged_generated`'s doc comment names as the failure it guards: a partial commit
 recorded with the generated files of the wrong tree.
 
-### What would close it
+## Possible resolution
 
 On a later branch: the reversal of the declared-silence half of
 `design@model@links-are-no-documents` under design guidance, weighing the cost

@@ -3,8 +3,6 @@ kind: question
 ---
 # A changelog crate whose changelog no citation-free glob matches may hold a reference, and the assembled changelog copies it
 
-## Summary
-
 The changelog checks read the changelog of every changelog crate, while the citation-free level
 `all` reaches a file only through a glob of `[walk.citation-free]`. Nothing ties the two sets
 together. In this repository the glob matches the CHANGELOG.md of each directory of crates/, so a changelog crate whose
@@ -12,9 +10,7 @@ directory is outside crates/ would hold a reference, resolving, with no finding,
 root CHANGELOG.md would copy it. Should the checker read every changelog crate's changelog at the
 level `all`, or report one that no glob of that level matches?
 
-## Details
-
-### What
+## Context
 
 - The row in knowledge-architect.toml: `all = ["crates/*/CRATES-IO.md", "crates/*/CHANGELOG.md"]`
   under `[walk.citation-free]`. It follows the directory layout. The changelog crates follow
@@ -37,14 +33,14 @@ level `all`, or report one that no glob of that level matches?
 - Ruled out: the removed xtask test `every_published_crate_carries_the_root_changelog`, which
   looked only under crates/, never guarded this.
 
-### Why it matters
+## Why it matters
 
 `design@knowledge-architect@changelogs-hold-no-citation` states that each crate's changelog is
 matched by a glob of the level `all`, since a changelog is read where no reference resolves. That
 holds of this repository's crates by the layout alone. A changelog crate outside the glob ships a
 reference that names nothing to a consumer, and no check reports it.
 
-### What would close it
+## Possible resolution
 
 A ruling, through design guidance, between three shapes: the checker reads every changelog
 crate's changelog at the level `all` whatever `[walk.citation-free]` says, with a test over a mock

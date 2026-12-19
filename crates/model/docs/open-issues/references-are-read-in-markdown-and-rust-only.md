@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # References are read in Markdown and Rust files only
-
-## Summary
 
 The walk parses two file kinds, Markdown and Rust source. A reference written in a comment of any
 other language is never read: it is not checked, `show` does not list it, and a deleted or renamed
@@ -12,9 +10,7 @@ installed saved workflows and the code in another language that a platform it is
 requires, get the document checks and none of the
 code-comment checks.
 
-## Details
-
-### What
+## Context
 
 `LIVE_SUFFIXES` in `path@model@src/walk.rs` lists the suffixes the walk reads, `md` and `rs`. The
 Rust grammar is what tells the reader which byte ranges of a source file are prose. Each further
@@ -54,7 +50,7 @@ audit found one such pointer already broken, a prompt naming a point the section
   a restatement in any language; its repair, a pointer in the comment, is a reference this entry
   leaves unread.
 
-### Why it matters
+## Why it matters
 
 Every target project's code is Rust, per `goal@rust-projects`, but
 it holds files in other languages that a reference can sit in: the installed saved workflows, which
@@ -66,7 +62,7 @@ comment. In such a file that instruction produces references nothing reads, and 
 tell the agent to grep instead. A project in another language is no target project, so it is no
 case of this entry.
 
-### What would close it
+## Possible resolution
 
 The walk reads the comments of at least one further language, chosen by the manifest, with a test
 over a mock project in that language in which a dangling reference in a comment is reported. Or

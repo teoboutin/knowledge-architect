@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A one-time technical setup that every target project would gain from has no worked-out place from which a project gets it
-
-## Summary
 
 Follow the next cross-project technical practice through setup, pin upgrades and prerequisites before settling delivery.
 
@@ -14,9 +12,7 @@ A technical practice can be set up once in a project, such as a development depe
 that requires it, and would serve every target project. Nothing works out where a project gets one:
 where an agent meets it at the moment its problem appears.
 
-## Details
-
-### What
+## Context
 
 The instance: this repository's tests hold their scratch directories in guards of the `tempfile`
 crate, per `design@knowledge-architect@scratch-removed-by-a-guard`, and a `disallowed-methods` row of
@@ -87,19 +83,19 @@ for a practice no checker rule delivers, as each instance above.
 Suspected mechanism: the places that carry a practice are tied to an activity, a setup, a pin move or
 a change of code, and the problem a one-time setup answers is met during any of them.
 
-### Why it matters
+## Why it matters
 
 `former goal generic-tools-and-procedures-are-shipped` ships the generic part of a tool once
 knowledge-architect's owner takes it in. With no place to ship it from, each project meets the same
 problem and solves it on its own, or not at all. The place may be an installed instruction, which
 `former goal only-needed-instructions` weighs.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that argues the place, or argues that
 no place is owed, and the first instance carried through what it decides.
 
-### Re-entry point
+## Re-entry point
 
 The discussion of the next practice of this kind, a one-time technical setup that a session or the
 owner proposes for more than one project.

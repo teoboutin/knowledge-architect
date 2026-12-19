@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Heads written with more than one decision, or telling their past, recur as caught slips
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -14,9 +12,7 @@ retrospective files of 2026-11-26 to 2026-12-07 name a slip against it, caught b
 18 lines; two of their files are no older than the last change of where it is delivered, so the
 instruction recurs under `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction: "**A head holds one decision**, by the test of one decision of the partition step",
 and "A head is written **as if the design had always been so**". Several files report the bundle
@@ -81,7 +77,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 Each bundle costs a re-review round, and a bundle that survives puts two decisions under one slug,
 so a later reversal of one moves the other, against `goal@coherence-across-contributions`. Under the
@@ -89,7 +85,7 @@ lapse rule of skill “knowledge-architect-agent-configuration / admission-stand
 recurs at one point of delivery is repaired by moving where the instruction is delivered, and this
 recurrence is its evidence.
 
-### What would close it
+## Possible resolution
 
 The discussion decides whether the test is delivered at the repair of a head, such as in the review
 skill's repair step, or rules that the decision-record reviewer is the delivery and none is worth

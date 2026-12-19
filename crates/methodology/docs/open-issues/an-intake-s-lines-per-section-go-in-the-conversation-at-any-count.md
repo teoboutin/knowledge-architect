@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # An intake's lines per section go in the conversation at any count
-
-## Summary
 
 Reconsider owner delivery at high volume using the observed 438 lines and current pending-outcomes list.
 
@@ -15,9 +13,7 @@ intake of forty files that made 438 lines, and the session wrote them to a file 
 with a summary by outcome kind. Whether the conversation still serves the instruction's reason at
 hundreds of lines is not measured, and every rival changes the words of a head.
 
-## Details
-
-### What
+## Context
 
 The instruction, skill “knowledge-architect-retrospective-intake / analysis-and-ruling”: "Then give
 the owner the full path of each file, and in the conversation one line per section: its ids, its
@@ -66,14 +62,14 @@ which changes the same section of the skill and the intake heads; its design dis
 skill “knowledge-architect-design”, since a file in place of the conversation contradicts the words
 of decision “intake-outcome-authority”, per the backstop of skill “knowledge-architect-decision-recording / what-earns-a-head”.
 
-### Why it matters
+## Why it matters
 
 The head's reason is that the owner sees every finding before the merge, per
 `goal@owner-direction-and-authority`. A message the owner cannot read whole defeats it as surely as a summary
 does; a session that moves the lines to a file meanwhile acts against the skill's words. Until the
 entry closes, an intake gives the lines in the conversation, as the sentence says.
 
-### What would close it
+## Possible resolution
 
 The measurement of whether a message of several hundred lines reaches the owner whole and readable
 in the harness, then a decision among the rivals, recorded in

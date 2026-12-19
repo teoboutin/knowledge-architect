@@ -3,8 +3,6 @@ kind: question
 ---
 # The retrospective intake's searches of the history assume a full clone
 
-## Summary
-
 Historical attribution during intake still needs a way to disclose incomplete or shallow history.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ and reads a version by its `git describe` count. In a shallow clone, `git log -S
 boundary commit where the commit sought is absent, with no error. Does the intake need the shallow
 clone's rule that the horizon-counting agents carry?
 
-## Details
-
-### What
+## Context
 
 The two agents that count a tripwire's horizon host
 file “fragments/shallow-history.md”: in a shallow clone they report each horizon they
@@ -39,14 +35,14 @@ fail silently.
 The fragment's wording does not fit the intake as it stands: it tells an agent that cannot write
 to report, and the intake is a session that can run `git fetch --unshallow` itself.
 
-### Why it matters
+## Why it matters
 
 An intake that dates a finding from the boundary commit reads the blamed text at the wrong version,
 and may judge a finding repaired or still standing wrongly. That strains
 `principle@start-from-adopter-needs`: in a project whose
 clone holds part of its history, check b does not give the result it intends.
 
-### What would close it
+## Possible resolution
 
 A retrospective file that reports an intake run in a shallow clone, or a session that met the
 silent result, and then a sentence in check b with its own wording, through

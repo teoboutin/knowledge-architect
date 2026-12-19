@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A session editing decisions during another activity may miss recording guidance
-
-## Summary
 
 Session guidance covers all writes. Bounded work, harvest and review repair also
 call for recording guidance at the act, under `design@methodology@one-home-for-head-rules`.
@@ -22,9 +20,7 @@ them heads that reached the main branch unflagged by any review. The primer is r
 session's start; the write comes later, inside another task. Where to deliver the load at the
 moment of the write is a design question.
 
-## Details
-
-### What
+## Context
 
 The instruction, unchanged from before `v0.11.0` to `v0.11.0-412`:
 file “content/PRIMER.md”, "skill “knowledge-architect-decision-recording”: before
@@ -93,7 +89,7 @@ Re-entry point: a change to the transcript review checks, session routing or
 delivery of recording guidance, or the design discussion of the agent-config entry above.
 A further instance is added here, as evidence, and reopens nothing by itself.
 
-### Why it matters
+## Why it matters
 
 A head written without the skill's tests can record a decision with no rival weighed, against
 `goal@preserve-project-knowledge`, and settle a question that is the owner's without
@@ -101,7 +97,7 @@ its reaching the owner, against `goal@owner-direction-and-authority`, as
 decision “design-home-write-loads-recording” argues. Two such heads reached the main
 branch.
 
-### What would close it
+## Possible resolution
 
 A decision and delivered prompt covering the remaining writes inside another task,
 a check that finds the miss before merge, or a reasoned ruling that neither merits its cost.

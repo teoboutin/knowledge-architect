@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # How should a session survey prior art?
-
-## Summary
 
 Prior-art investigation still needs a decision on methodology beyond when to propose it.
 
@@ -15,9 +13,7 @@ project that installs the workflow ran one: two open engines read from shallow c
 quoted with line numbers. The owner took in the generic part of that procedure at the intake of
 forty-seven files, and reports having plans for it.
 
-## Details
-
-### What
+## Context
 
 - The design skill, skill “knowledge-architect-design”, proposes a survey and gives no procedure
   for one; a finding read in another project goes to a grounding file of its Component, per the root
@@ -39,13 +35,13 @@ forty-seven files, and reports having plans for it.
     needs it. In that session it found three concepts a goal needed that the design lacked, after a
     design grounded in a partial reading of the earlier system.
 
-### Why it matters
+## Why it matters
 
 A survey read by each session in its own way leaves each step to the session, which
 `principle@tools-and-judgement` and
 `design@knowledge-architect@shared-product-scope` take from it once the owner takes the procedure in.
 
-### What would close it
+## Possible resolution
 
 A procedure designed under skill “knowledge-architect-design”, on the owner's plans, and shipped
 in the installed text.

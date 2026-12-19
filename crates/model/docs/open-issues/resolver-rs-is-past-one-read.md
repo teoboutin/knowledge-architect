@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # `resolver.rs` is past one read
-
-## Summary
 
 `path@model@src/resolver.rs` is more than a session reads whole in one pass: a Read with no range
 returns it cut short. The size signal for a split of development guidance
@@ -12,9 +10,7 @@ documentation lints name, wrote only documentation and weighed no split, so the 
 the design or the planning of the next work that changes the file's code, per
 issues guidance.
 
-## Details
-
-### What
+## Context
 
 - **Size.** A Read of the file with no range returned lines 1 to 1394 of 2687, with the message
   "showing lines 1-1394 of 2687 total (40936 tokens, cap 25000)", measured after that documentation
@@ -42,23 +38,23 @@ edits would hide them, which the commit "[model, check, query, create, xtask] A 
 printed with slashes on every system, by one function of the model" argues. The weighing passes to the next
 work that changes the file's code after it.
 
-### Why it matters
+## Why it matters
 
 A review of a change to the file reads in parts a file it cannot read whole, which
 development guidance names as the failure a split prevents.
 
-### What would close it
+## Possible resolution
 
 A split of the module planned and committed before the next work that changes its code, as
 development guidance requires for a split; or that work's argued
 decision that no split pays, weighing the size signal against the signals against a split.
 
-### Suspected mechanism
+## Suspected mechanism
 
 Each new refusal adds a variant of `enum Cause`, its arm and its words to the one module, and the
 works that added them weighed no split.
 
-### Re-entry point
+## Re-entry point
 
 The design discussion or the planning of the next work that changes the code of
 `path@model@src/resolver.rs`.

@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # `init` folds a `..` that follows a symlink without the filesystem, and `cargo init` gives no single behaviour to follow
-
-## Summary
 
 `init link/../x`, where `link` is a symlink to a directory elsewhere, creates `x` beside `link`, since
 `lexical` in `path@create@src/command.rs` folds `..` as text. `cargo init` follows the link when it
@@ -11,9 +9,7 @@ creates the directory and folds the path as text when it writes `Cargo.toml`, an
 `design@create@init-follows-cargo-init` names no behaviour to follow here, and which one `init`
 takes is a decision nobody has made.
 
-## Details
-
-### What
+## Context
 
 The instance: `lexical` folds every `.` and `..` of PATH "without asking the filesystem, which may
 not hold it yet", as its doc comment says. For `link/../x`, with `link` a symlink to
@@ -49,7 +45,7 @@ Found by the adversarial review of the slice that moved the commands out of the 
 reported `lexical` as departing from `design@create@init-follows-cargo-init`; the measurement above
 shows that `cargo init` itself takes both readings.
 
-### Why it matters
+## Why it matters
 
 `design@create@init-follows-cargo-init` makes a choice `cargo init` already makes the same way in
 `init`; here `cargo init` makes two, and one of them fails, so the head cannot be applied, and
@@ -57,7 +53,7 @@ shows that `cargo init` itself takes both readings.
 expecting the kernel's reading gets a project in another directory than the one the link reaches,
 with no message saying so.
 
-### What would close it
+## Possible resolution
 
 A design discussion, under design guidance, that picks among the shapes above
 and records the departure from `cargo init` in the head that makes it, with a test of `init` over a

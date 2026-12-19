@@ -3,16 +3,12 @@ kind: defect
 ---
 # An extension's generated file names one repair whatever tree the run judges, so under `check --staged` it cannot name `index --staged`
 
-## Summary
-
 The `generated` check takes the action of an extension's generated file from the extension, as a
 fixed `&'static str`. The register indexes name `index` or `index --staged` by the tree the run
 judges; an extension's file cannot, so under `check --staged` its finding names a repair that
 leaves the staged tree as it was, or no command at all.
 
-## Details
-
-### What
+## Context
 
 - `Generated` in `path@check@src/extension.rs` is a public struct an extension returns from
   `Prepared::generated`, with three public fields: `rel`, `text`, and `action: &'static str`, "What
@@ -37,14 +33,14 @@ leaves the staged tree as it was, or no command at all.
 
 Established by reading the code above; not reproduced by a run.
 
-### Why it matters
+## Why it matters
 
 `design@check@finding-names-the-repair` asks a finding's action to name the repair, and under
 `check --staged` the action an extension can give names a repair that does not clear the finding,
 or none. The two findings a reader meets on one run, an index's and an extension file's, then name
 different repairs for files that one command, `index --staged`, writes.
 
-### What would close it
+## Possible resolution
 
 The `generated` check names, for an extension's file, the repair `index_action` names for the
 tree the run judges, with a binary test over an extension's stale file under `check`,

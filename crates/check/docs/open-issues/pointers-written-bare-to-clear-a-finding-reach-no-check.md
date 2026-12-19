@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -15,9 +13,7 @@ been met seven times with no discussion. Of the first three, the finding on a re
 first, references in the checker's syntax with their backticks removed, and neither of the other
 two: a bare path, and the bare name of a skill still to be created, which no table defines.
 
-## Details
-
-### What
+## Context
 
 The instances:
 
@@ -131,7 +127,7 @@ every `**Watches until:**` line reporting a path-shaped span the tree does not h
 of the question this entry's closing names; it meets `design@check@tripwire-horizon-unchecked` and
 `rejected@check@every-path-shaped-span-reported`.
 
-### Why it matters
+## Why it matters
 
 A pointer written bare is read by no check, so it dangles unseen when its target moves, against
 `goal@documentation-stays-consistent`. Of the first three instances, the two later each had a
@@ -139,7 +135,7 @@ repair in reach, a checked form or an admitted bare name, which the finding's me
 or no text gave; so did the instances of the second slice of the goals' milestone and of the intake
 of twenty files, whose checked form already existed, while the fourth met a form the checker lacks.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that keeps
 `design@knowledge-architect@plain-text-is-no-repair` with its reasons, or changes it: at least, whether a

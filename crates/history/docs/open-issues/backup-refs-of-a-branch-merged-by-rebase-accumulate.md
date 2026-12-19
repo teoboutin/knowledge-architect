@@ -3,8 +3,6 @@ kind: question
 ---
 # The backup refs of a branch merged by a rebase merge hold commits no ref holds, so `backups` never drops them
 
-## Summary
-
 Each `klarch history reword --apply` leaves a backup ref under `refs/klarch-history/`, whose old
 commits no other ref holds once the rewritten branch is pushed, and none ever will once the branch
 reaches the main branch by a rebase merge, whose commits take new ids. So `klarch history backups`
@@ -13,9 +11,7 @@ name. The backup refs of every merged branch then accumulate in each clone that 
 `backups` drop a backup ref whose commits' changes all reached the main branch, or does a procedure
 remove them?
 
-## Details
-
-### What
+## Context
 
 `design@history@old-head-kept` has every rewrite create
 `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>` at the old head, and no command
@@ -43,7 +39,7 @@ Not established: how many backup refs a clone gathers over a year of work, and w
 costs anything measurable (the refs are loose files under `.git/refs/klarch-history/` until
 `git pack-refs` packs them, and they keep their commits from `git gc`).
 
-### Why it matters
+## Why it matters
 
 Each backup ref keeps the old commits of a rewrite reachable, so `git gc` never removes them, and
 `backups` lists them all on every run, each marked as the only holder of its commits, which reads
@@ -54,7 +50,7 @@ list to show only what matters can reach that state only through `git update-ref
 branch as a holder only of the very commits it reaches, not of commits whose changes it carries
 under other ids.
 
-### What would close it
+## Possible resolution
 
 One of:
 

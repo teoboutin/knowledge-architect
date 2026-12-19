@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The refusal of a plan's file cited by its path from the plans anchor names no relative link, even in the plan's own `README.md`
-
-## Summary
 
 A `path` reference from the `plans` anchor to a file inside a plan's directory, such as
 `path@plans@specs/<spec>/deliberation.md`, written in that spec's own `README.md`, is refused with
@@ -12,9 +10,7 @@ It does not name the relative navigation link by which that `README.md` reaches 
 which the repair of the same pointer written at the plan's own anchor, `path@<spec>@deliberation.md`,
 names there.
 
-## Details
-
-### What
+## Context
 
 - The site: `anchored_target` in `path@model@src/resolver.rs` returns `Cause::PlanDocumentByPath`
   where `plan_document` names a plan for the target, before the deepest-anchor rule; that cause's
@@ -36,14 +32,14 @@ names there.
   the form, and gives the clause only for a plan the tree holds, since a link to a deleted plan's
   file dangles.
 
-### Why it matters
+## Why it matters
 
 `design@check@finding-names-the-repair` asks a refusal to name the repair of its case; from a plan's
 own `README.md`, the one form legal for a file beside it is the relative link, so a session met by
 this refusal there may write the pointer in words, which `design@knowledge-architect@plain-text-is-no-repair`
 refuses as a repair, against `goal@documentation-stays-consistent`.
 
-### What would close it
+## Possible resolution
 
 `PlanDocumentByPath` carries the plan's directory and the target where the plan exists and the
 reference is a `path` one, and its repair gains the same clause as `AtSpec`'s under the same site

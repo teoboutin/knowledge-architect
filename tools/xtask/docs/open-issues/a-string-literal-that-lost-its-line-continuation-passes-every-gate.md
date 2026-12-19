@@ -3,16 +3,12 @@ kind: question
 ---
 # A Rust string literal that lost its line continuation passes every gate
 
-## Summary
-
 A double-quoted string literal of the Rust source that holds a line break with no backslash before
 it keeps the line break and the next line's indentation in its value. Rustfmt, clippy and the test
 suite pass it. Can a gate or a test refuse such a literal without refusing those that mean their
 line break?
 
-## Details
-
-### What
+## Context
 
 The instances, in the changelog-command branch of this repository, 2026-11-27, P2 of
 2026-11-27-knowledge-architect-changelog-command-slice: two messages written in the branch held a
@@ -38,12 +34,12 @@ expected text in a test. Where the second count is zero, or each such literal ca
 way at no cost, a test in the workspace that refuses the first kind is cheap; otherwise the rule
 that tells the two apart is the question.
 
-### Why it matters
+## Why it matters
 
 A finding's or a message's text is part of what a consumer reads, and a lost continuation puts a run
 of spaces into it that no gate reports; each of the four instances cost a review finding.
 
-### What would close it
+## Possible resolution
 
 The count above, and then a test or a gate that refuses a lost continuation, with a test of its own
 shown to fail on a literal that lost one; or the count showing that no rule tells the two kinds

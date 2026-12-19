@@ -3,8 +3,6 @@ kind: question
 ---
 # Does upstream reporting cover published libraries?
 
-## Summary
-
 The reporting route names methodology and checker. Decide coverage of published libraries.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ maintenance crate, and the gates library where it runs the recommended gates com
 and the library that reads Cargo through the checker, which depends on them, without owning them. Whether a finding whose fix lies in
 one of those libraries takes the same route is not stated.
 
-## Details
-
-### What
+## Context
 
 The head reads: "The set is closed to the two: the installed text, which the project never edits,
 [...] and the checker it pins are the text and code a project takes from the workflow without owning
@@ -30,7 +26,7 @@ the same way, and every target project's maintenance crate runs it, since the ha
 ask, per decision “hand-mutation-ask”. Found at that slice's design audit, by the record
 search, which graded the head `bears`.
 
-### Why it matters
+## Why it matters
 
 A finding on a library a project pins and cannot edit takes, under the current text, one of the
 outcomes the head argues each loses such a finding: handled now with nothing the project can edit,
@@ -38,7 +34,7 @@ or an issue in a register the upstream cannot read. It strains
 decision “installed-fix-goes-upstream” and
 `goal@the-workflow-improves-through-real-use`.
 
-### What would close it
+## Possible resolution
 
 A reading of the head's argument against a finding on the gates library: if the argument covers it,
 the head and the primer's section name the published libraries in their set, through

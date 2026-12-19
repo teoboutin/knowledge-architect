@@ -1,9 +1,7 @@
 ---
-kind: deferred
+kind: opportunity
 ---
 # Whether a manifest key declaring a Component internal, with a check refusing a changelog entry in it, is built for every project
-
-## Summary
 
 A project records which of its Components are internal in design heads alone, per
 recording guidance, and nothing mechanical keeps a changelog
@@ -11,9 +9,7 @@ entry out of an internal Component's changelog. The rival that head weighs, a ke
 declaring a Component internal with a check refusing a changelog entry in its changelog, stays an
 open question until a shipped changelog procedure is designed.
 
-## Details
-
-### What
+## Context
 
 - The shape: a key of the manifest, such as `consumer-interface = false` on a Component's
   declaration, and a check of the `changelog` family that reports an entry under `Next release` in
@@ -28,7 +24,7 @@ open question until a shipped changelog procedure is designed.
 - Not established: how often an entry leaks into an internal crate's changelog under the rule of
   `design@knowledge-architect@entry-owning-component`; no leak is recorded yet.
 
-### Why it matters
+## Why it matters
 
 An entry in an internal crate's changelog tells a consumer to plan for a change it never meets, and
 a release reviewer reads it as a missing or wrong entry only where the reviewer is run. The check
@@ -36,7 +32,7 @@ would make that a finding every run reports, at the cost of a checker feature ev
 declares `[changelog]` carries. It strains
 recording guidance, whose ranking it would reverse.
 
-### Trigger
+## When to revisit
 
 The design discussion of
 `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`, whose own work

@@ -3,16 +3,12 @@ kind: defect
 ---
 # Outside Unix a gates run refuses no pipe, and on a Windows console a cut character can lose the live echo
 
-## Summary
-
 `design@gates@gates-refuse-a-pipe` says that a gates run whose stdout is a pipe is refused outside GitHub
 Actions. Outside Unix the code asks nothing and refuses nothing. Under `--full`, on a Windows console, a
 chunk of a child's output cut inside a character can lose the rest of the live echo. Two tests are skipped
 on Windows for the first.
 
-## Details
-
-### What
+## Context
 
 - `stdout_is_a_pipe` of `path@gates@src/gates.rs` is compiled for Unix, where it asks whether stdout is a
   FIFO, and answers `false` on every other system. So on Windows `cargo x gates | Select-String x` runs
@@ -28,7 +24,7 @@ Skipped on Windows for this entry, in `path@xtask@tests/gates_bin.rs`:
 
 Ruled out: under GitHub Actions a pipe is accepted on every system, so CI is not concerned.
 
-### Why it matters
+## Why it matters
 
 The refusal protects a person or an agent who filters the report from taking the filter's exit code for the
 gates' verdict. On Windows that protection is missing, so `design@gates@gates-refuse-a-pipe` does not hold
@@ -36,7 +32,7 @@ there.
 The owner left development on Windows for later, while a project developed there is one that
 `design@knowledge-architect@platforms-served` serves.
 
-### What would close it
+## Possible resolution
 
 The pipe told on Windows, with the two tests run there; or the head narrowed to Unix by an argument. For the
 echo, a chunk cut at a character's end, or a console written as text.

@@ -3,17 +3,13 @@ kind: question
 ---
 # Whether `reword` warns on, or refuses, a new message that is not valid UTF-8 under a UTF-8 header or none
 
-## Summary
-
 `klarch history reword` writes a new message byte for byte from a file, and checks it against no
 encoding where the named commit carries a UTF-8 `encoding` header or none. The commit then asserts
 UTF-8 for bytes that nothing checked, while `git commit` and `git commit-tree` warn on a message
 that does not look like valid UTF-8. Whether `reword` warns, refuses, or writes such a message
 silently is undecided.
 
-## Details
-
-### What
+## Context
 
 `reword` refuses a named commit whose `encoding` header names another encoding than UTF-8, per
 `design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8`, since it cannot know the
@@ -40,14 +36,14 @@ printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\n\ncaf\xe9\n'
 git hash-object -t commit -w ../o                              # an id, no warning, exit 0
 ```
 
-### Why it matters
+## Why it matters
 
 The argument of `design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8` against
 writing the message under another header, a commit that asserts an encoding nothing checked, holds
 under a UTF-8 header too. A caller whose message file is in another encoding gets, with no word, a
 commit whose message every reader decodes wrongly, where git's porcelain would have warned.
 
-### What would close it
+## Possible resolution
 
 The question judged under design guidance: a check of the message against UTF-8
 built in `reword`'s plan, as a warning or as a refusal with its exit code, with its tests; or the

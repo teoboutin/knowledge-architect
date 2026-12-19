@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # How much does distributing tripwire guidance across activities cost the reader?
-
-## Summary
 
 Evaluate tripwire lifecycle delivery across design, recording and audit for actual shared-reader cost.
 
@@ -16,9 +14,7 @@ a decision and tracking an issue. The admission test is a fragment that five ski
 ship whole. Tripwires may be an activity of their own, whose text would be one skill loaded at the
 moments that apply it: a premortem judged, a tripwire fired or met, a tripwire audited.
 
-## Details
-
-### What
+## Context
 
 Measured in the installed copies on the branch that added the shape of a change, with
 `awk '/^## /{p=index($0,s)>0} p' s=<slug> <file> | wc -l`:
@@ -51,7 +47,7 @@ The owner reported that tripwires are now rarely written, since the tripwire sta
 while recording a decision and tracking an issue are frequent acts, so most sessions that load those
 two skills never apply the tripwire text they carry.
 
-### Why it matters
+## Why it matters
 
 An instruction delivered in a skill whose act does not apply it costs every session that loads that
 skill without the occasion, and a group split over two skills is a chance that a session applies one
@@ -59,14 +55,14 @@ part without the other, two kinds of cause of decision “root-cause-repair”. 
 between the skills of two activities, or a new skill, is a design decision, which the audit sends
 to the owner.
 
-### What would close it
+## Possible resolution
 
 A design discussion, under skill “knowledge-architect-design”, that decides whether tripwires are an
 activity of their own under decision “one-skill-per-activity”: either a skill is written,
 the tripwire text moves into it and the heads above are rewritten, or the discussion records why the
 text stays where it is, and this entry closes.
 
-### Re-entry point
+## Re-entry point
 
 The next pass of the agentic-workflow axis, whose lens L10 walks the subject of tripwires across
 every text, or the next design discussion that moves tripwire text between skills.

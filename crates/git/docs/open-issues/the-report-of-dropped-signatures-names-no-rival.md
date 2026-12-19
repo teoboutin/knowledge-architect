@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: question
 ---
 # The rule that a rewrite names each commit whose signature it dropped names no rival it defeats
-
-## Summary
 
 `design@git@a-rewrite-names-each-commit-whose-signature-it-dropped` states that each rewrite of
 `git` answers the old commits whose signature it dropped, and that the history crate prints them,
 but names no rival the rule defeats and no fact that defeats it. Its standing argument is therefore
 incomplete, per the design entry requirements in recording guidance.
 
-## Details
-
-### What
+## Context
 
 The head was split out of `design@git@a-rewritten-commit-drops-its-signature` by step 2 of
 the slice #replay-and-gather of `plan@plans@history-commands`, a relocation that adds no argument, as
@@ -23,19 +19,19 @@ the caller no sign of which commits lost a signature, since the new object carri
 says one was dropped. That sentence is the session's argument, derived from the code of
 `CommitObject::rewritten`, and no record argued it.
 
-### Why it matters
+## Why it matters
 
 A head with no rival cannot be reversed by a better argument against it, since no argument is
 recorded to defeat. The replay and the fold of the history commands join `reword` among the
 rewrites the head binds.
 
-### What would close it
+## Possible resolution
 
 The rival argued, by design guidance or a design-record audit, and written into the head with the
 fact that defeats it; or, where no rival survives the argument, the head judged to earn no entry,
 its sentence moved beside the code it governs.
 
-### Re-entry point
+## Re-entry point
 
 The next pass of the design-record axis of a project audit over `git`,
 or the next design work that changes what a rewrite reports.

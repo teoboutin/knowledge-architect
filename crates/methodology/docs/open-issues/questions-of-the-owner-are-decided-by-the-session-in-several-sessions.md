@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A question or a default put to the owner is recorded as decided by the session, in several sessions
-
-## Summary
 
 Attribution fields alone cannot confer authority.
 
@@ -16,9 +14,7 @@ retrospective files of 2026-11-26 to 2026-12-07 name a slip against it, caught b
 three are no older than the last change of where it is delivered, so the instruction recurs under
 `design@knowledge-architect@received-caught-slips-tallied`.
 
-## Details
-
-### What
+## Context
 
 The instruction: "A default put to the owner is built, and the branch that builds it merges once the
 owner has ruled on it", and the list of what the owner answers: a goal to set or change, a fact
@@ -57,7 +53,7 @@ Source: the answers on caught slips of the files above, routed here, in place of
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 
-### Why it matters
+## Why it matters
 
 A question of the owner decided by the session takes from the owner a ruling
 primer “question-authority” reserves to the owner, against `principle@scope-of-a-decision`. Under the lapse
@@ -65,7 +61,7 @@ rule of skill “knowledge-architect-agent-configuration / admission-standard”
 one point of delivery is repaired by moving where the instruction is delivered, and this recurrence
 is its evidence.
 
-### What would close it
+## Possible resolution
 
 The discussion decides a delivery at the moment a record is written from a report or a default, or
 rules that none is worth its cost; the decision is recorded and this entry closes.

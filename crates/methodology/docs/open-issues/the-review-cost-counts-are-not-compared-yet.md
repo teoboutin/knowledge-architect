@@ -1,9 +1,7 @@
 ---
-kind: deferred
+kind: observation
 ---
 # The review-cost counts that retrospectives report are not compared across branches yet
-
-## Summary
 
 Keep cross-branch review cost counts. Current retrospective asks for them and local intake records them.
 
@@ -16,9 +14,7 @@ decision “review-cost-counts”. This entry holds the series, the figures take
 question included, until a comparison across branches shows whether the workflow lowers the cost of a
 change.
 
-## Details
-
-### What
+## Context
 
 The counts reach this repository in the answers of received workflow files, and
 skill “klarch-retrospective-intake” adds each branch's counts to the series in `## Supplement`. No comparison has been made, so
@@ -26,7 +22,7 @@ whether the workflow lowers the cost of a change, which `principle@lifetime-cost
 and whether the dispatches of decision “review-cadence” are too many, has no
 measurement.
 
-### Why it matters
+## Why it matters
 
 Until the counts are compared across branches, whether the workflow lowers the review rounds, the
 repairs and the corrections that cost the efficiency `principle@lifetime-cost-of-work` is there
@@ -36,7 +32,7 @@ weighs, is argued from intuition. The compared counts are also the evidence
 of the workflow. The count of drift corrections would also measure the supervision
 `goal@extensive-agent-assistance` saves.
 
-### Trigger
+## When to revisit
 
 The decision on a proposal to add or cut workflow text, or to change when a review runs, that
 argues from review cost, where the decision turns on that cost; or the owner's request for the
@@ -44,7 +40,7 @@ comparison. The discussion or the intake that decides such a proposal runs the c
 series in `## Supplement`, and this entry closes with it. A proposal that arrives and is sent to another
 discussion, or that loses on a fact no count bears on, is no occasion.
 
-### Occasions judged none
+## Occasions judged none
 
 Each was judged against the series as it stood then: the first after the counts of the intake of
 twenty files, 2026-11-14 to 2026-11-25; the second and the third after the decision-record rounds

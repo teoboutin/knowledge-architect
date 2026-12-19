@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # An extension cannot see which register, anchor or entry a document belongs to
-
-## Summary
 
 The public API gives an extension the documents and their observations, and nothing of the entity
 table or the anchors. An extension that checks issue entries or design homes has to recognise them
@@ -11,9 +9,7 @@ by path shape, and misses every register home the manifest places elsewhere. The
 narrow read-only view over publishing the internals, which no goal ranks: the session's ranking. No
 work is scheduled for it yet.
 
-## Details
-
-### What
+## Context
 
 What `Prepared::check` receives is `Model`, `Manifest` and `Inputs`, each through the facade of
 `design@check@the-facade-publishes-what-a-consumer-needs`. That facade offers no anchor, no register and no `Entities`; `model` publishes
@@ -60,7 +56,7 @@ This entry records an instance of an intended consumer, an extension's author, n
 facade of `design@check@the-facade-publishes-what-a-consumer-needs`, re-exported by `cli`, does not
 publish.
 
-### Why it matters
+## Why it matters
 
 It strains `design@check@the-facade-publishes-what-a-consumer-needs`, whose membership leaves an extension nothing to ask these
 questions with. `goal@project-specific-capabilities` has a project add its checks "with what knowledge-architect provides, and with no change to knowledge-architect".
@@ -68,7 +64,7 @@ An extension that has to guess membership from paths
 quietly breaks where the manifest says something else. For a project that runs one, a relocation that
 `design@check@deepest-anchor-wins` makes one line of the manifest then also needs an edit of the extension.
 
-### What would close it
+## Possible resolution
 
 An extension depending on `knowledge-architect-model` is no option: that crate is internal, per
 `design@knowledge-architect@this-repository-s-consumer-interface`.

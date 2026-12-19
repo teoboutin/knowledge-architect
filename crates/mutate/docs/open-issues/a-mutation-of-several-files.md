@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A mutation spanning several files cannot be applied in one run
-
-## Summary
 
 A wrong implementation can span several files, such as a trait's declaration and its implementation
 in two modules. The crate applies a mutation to the one file `--file` names, and refuses a `--patch`
 that names any other file, per `design@mutate@one-file-per-run`, which states that limit as the
 current state of the tool and not as its scope.
 
-## Details
-
-### What
+## Context
 
 `run` takes one `--file`; its record holds one pre-image, one mutant and one patch; `restore`
 compares and writes back one file. A wrong implementation across two files can be checked today
@@ -49,14 +45,14 @@ projects that use the workflow:
   of 2026-11-27-thaum-cost-parts-klarch-workflow, checker 0.10.0). A `--patch` naming several files
   is one shape of the closing below.
 
-### Why it matters
+## Why it matters
 
 A crate that applies a mutation of several files over one limited to one file, which no goal
 ranks: the owner's ranking, per `design@mutate@one-file-per-run`. Until this is built, a claim whose
 wrong implementation spans files has no mutation check by the tool, and a session falls back to a
 hand procedure, which `design@mutate@one-command-owns-the-interval` argues against.
 
-### What would close it
+## Possible resolution
 
 A run that takes several files, or a `--patch` naming several, records the pre-image and the
 mutant of each before touching any, restores each by comparison, and is tested by a mutation of

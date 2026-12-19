@@ -3,17 +3,13 @@ kind: defect
 ---
 # `transcript list --branch` lists a session that did no work on the branch
 
-## Summary
-
 `list --branch` counts a session on every branch its lines' `gitBranch` field carries. A session
 that shares the main checkout with the next one carries, in its last lines, the branch the next
 session checked out, and is listed on it though it did no work there. Three transcript reviewers
 had to read such a session to rule it out. The fix changes what
 `design@transcript@branch-sessions-by-git-branch-or-worktree` says `--branch` computes.
 
-## Details
-
-### What
+## Context
 
 - `design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch`, and `search --branch` alike,
   computes the sessions that worked on a branch from the `gitBranch` field every chain line carries,
@@ -63,14 +59,14 @@ in the worktree of `feat/x`, reproduced over the fixture of `path@testing@tests/
 the second name only while the first one's directory exists. That cause is fixed in worktree-pool, by
 `issue@worktree-pool@two-branch-names-share-one-feature-worktree-directory-once-the-first-is-removed`.
 
-### Why it matters
+## Why it matters
 
 The transcript review finds a branch's sessions by the listing, per
 review guidance; a false listing sends the reviewer to read a
 session that did no work there, and a reviewer that does not read it may take its lines as the
 branch's.
 
-### What would close it
+## Possible resolution
 
 The design discussion of `issue@transcript@list-branch-misses-a-session-that-worked-in-a-worktree`,
 under design guidance, rewriting what `design@transcript@branch-sessions-by-git-branch-or-worktree`

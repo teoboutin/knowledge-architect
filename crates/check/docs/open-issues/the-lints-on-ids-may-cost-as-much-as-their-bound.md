@@ -3,17 +3,13 @@ kind: observation
 ---
 # The lints on ids may cost as much as their bound of 10%
 
-## Summary
-
 `design@check@id-lints-cost-bound` reopens the scan of the lints on ids when `klarch check` over
 this repository takes more than 10% longer than the same commit built with the lints' arms and the
 scanner's reading for them removed. Three takes of that measurement on one machine gave 8.8% to
 10.6%, so the bound sits inside the instrument's spread. Whether the bound is crossed is not
 established.
 
-## Details
-
-### What
+## Context
 
 The measurement, as the head states it: `klarch check` over this repository, release build, median
 of five runs on one machine, against a baseline built with these removed:
@@ -82,14 +78,14 @@ that scan's share (assumption; the share is not measured).
 It does not reproduce one way: take 2 crosses 10% and takes 1 and 3 do not. What would make it so:
 more takes, alternating the two binaries, until the median's spread clears 10% one way.
 
-### Why it matters
+## Why it matters
 
 It bears on `design@check@id-lints-cost-bound`: a ratio above 10% reopens the scan of the lints on
 ids, `design@check@reference-shape-outside-span`, `design@check@backticked-bare-id` and
 `design@check@plain-word-lint`. A bound that the instrument's spread straddles cannot tell whether
 the head fires.
 
-### What would close it
+## Possible resolution
 
 The head's measurement re-taken until its result is clear of 10%: below it, the entry is deleted;
 above it, the scan is reopened as the head says. A baseline that keeps the scan of backticked bare

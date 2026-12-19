@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A generated index that conflicts at a rebase stop cannot always be regenerated
-
-## Summary
 
 The project procedure in `path@agent-config@guide.md`, resolves a rebase's conflict in a
 generated file by regenerating it with `cargo klarch index`. Where the rebased commit's model is
@@ -11,9 +9,7 @@ incomplete, `index` writes nothing, per `design@knowledge-architect@a-writer-ref
 cannot run and the conflict is resolved by hand. Where it can run, a session still regenerates and
 amends at each stop by a script of its own.
 
-## Details
-
-### What
+## Context
 
 The instances, from the retrospective files received at the intake of seventy-nine files:
 
@@ -62,14 +58,14 @@ The shapes the files propose, each with what it changes:
 Re-entry point: the next rebase that stops on a generated file whose `index` refuses, or the owner's
 word, for a design discussion.
 
-### Why it matters
+## Why it matters
 
 A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
 wrong count that only the per-commit gate found, after the rebase. It strains
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and `principle@tools-and-judgement` where the
 regeneration at each stop recurs.
 
-### What would close it
+## Possible resolution
 
 A design discussion that picks a shape above, or keeps the refusal
 with a stated answer to the two instances, built under development guidances with a test that

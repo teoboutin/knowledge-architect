@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No command lists the texts that cite any of a set of entries, nor names the entry that holds each citation
-
-## Summary
 
 `show` prints the file and line of every reference to one entry. It does not name the entry that
 holds the reference, and it takes one entry per call. Two work lists need more: the texts citing
 any entry whose head changed in a range of commits, and the head that cites a given `rejected`
 entry.
 
-## Details
-
-### What
+## Context
 
 What the commands print today:
 
@@ -60,7 +56,7 @@ heading above it. The narrowest shape that serves it, and the first list as well
 `design@check@orphan-rejected-entry` already maps a citation to the design entry whose section holds
 it. Analysed at the intake of 2026-10-24.
 
-### Why it matters
+## Why it matters
 
 `goal@discover-and-use-project-knowledge` has a session changing an item able to list what to read again, and
 `design@methodology@at-least-one-independent-verification` has a session read two listings: for
@@ -70,7 +66,7 @@ entries. That costs one call per entry and a hand mapping, and a mapping done by
 entry. The scripts that mapping took are a task of the kind
 `principle@tools-and-judgement` gives the published checker.
 
-### What would close it
+## Possible resolution
 
 A command, or a filter of an existing one, that serves both work lists above: the texts citing any
 entry of a set or of a range's changed heads, each named by the entry that holds the citation, one

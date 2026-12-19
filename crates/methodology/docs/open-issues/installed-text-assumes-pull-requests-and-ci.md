@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Which instructions assume pull requests and CI?
-
-## Summary
 
 Check how design, setup and execution work without pull requests or CI, including bounded changes.
 
@@ -14,9 +12,7 @@ decision “installed-text-requires-no-ci-and-no-pull-request” decides that th
 text requires neither continuous integration nor a pull request, and that no installed instruction
 outside an offered shape assumes either. The installed text still assumes both in several places.
 
-## Details
-
-### What
+## Context
 
 - The installed primer's coined terms define a spec as "the plan document of work done in one branch
   and one pull request", and the planning skill's terms as work done "in one branch and one PR", a
@@ -31,13 +27,13 @@ line breaks, since wrapped prose splits "pull request" over two lines, lists eve
 skill's paragraph on a project that squashes a branch holds one more. These are the sites found
 while the goals were reviewed, not a full census (assumption).
 
-### Why it matters
+## Why it matters
 
 A target project that runs no pull request and no CI, as thaum and rootpoint merge locally, reads
 instructions that do not apply to it. While they stand, the installed text departs from
 decision “installed-text-requires-no-ci-and-no-pull-request”.
 
-### What would close it
+## Possible resolution
 
 Each such instruction is rewritten so that it assumes neither, or moved into an offered shape that a
 project takes or leaves as a whole; the search above returns no site outside an offered shape.

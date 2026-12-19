@@ -3,17 +3,13 @@ kind: observation
 ---
 # The test of a refusal before the write fails when the suite runs as root, which a file's mode does not stop
 
-## Summary
-
 `a_refusal_before_the_write_leaves_no_record` of `path@mutate@tests/modes.rs` sets the target's mode
 to 0o000, then to 0o444, and expects each run to be refused, exit 2. The test failed in a run of
 `cargo x gates` on a cloud container that ran as root, exit 0 where 2 was expected. Root reads and
 writes a file whatever its mode bits, so the refusal the test expects never comes. Not reproduced
 on a machine run as a user.
 
-## Details
-
-### What
+## Context
 
 - Seen: the test gate of `cargo x gates`, run as root in a cloud container with git 2.43.0, failed
   this test, the run exiting 0 where the test asserts 2. The log of that run is not kept.
@@ -25,12 +21,12 @@ on a machine run as a user.
   `CAP_DAC_OVERRIDE`, as root has, is refused neither. Whether root runs the suite anywhere but in
   such a container is not established.
 
-### Why it matters
+## Why it matters
 
 A contributor or a CI runner that runs the suite as root meets a failing test whose cause is the
 user it runs as, and no defect of the hand mutation. The gates then fail on every branch there.
 
-### What would close it
+## Possible resolution
 
 A run as root of `cargo test -p knowledge-architect-mutate --test modes a_refusal_before_the_write_leaves_no_record`
 that shows the mechanism, then either a skip of the two modes when the test runs as root, saying so

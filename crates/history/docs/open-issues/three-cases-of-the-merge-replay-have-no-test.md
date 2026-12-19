@@ -1,17 +1,13 @@
 ---
-kind: todo
+kind: observation
 ---
 # Three cases of the merge replay have no test: a named move that changes the tree at HEAD, a swap of two commits with one subject, and the lines a plan prints
-
-## Summary
 
 Slice 2 of `plan@plans@history-commands` built `move-commits` and `squash-scattered` on the
 merge replay of `design@history@a-tree-changing-rewrite-replays-by-merge-tree`. Three cases that its
 code handles have no test that would fail against a wrong implementation.
 
-## Details
-
-### What
+## Context
 
 - **A move of named commits whose merge changes the tree at HEAD.** The verification of
   `design@history@a-replay-is-verified-before-the-move` refuses it, exit 1, no ref moved. The test
@@ -24,14 +20,14 @@ code handles have no test that would fail against a wrong implementation.
   the `plan:`, `→` and `(moved here)` lines of `move-commits` and `squash-scattered`, which an
   agent reads to judge a plan before `--apply`.
 
-### Why it matters
+## Why it matters
 
 A change that breaks one of these cases passes the gates: a move that writes another tree at HEAD
 would then be found only by the verification itself, a swap could exchange two messages, and a plan
 could print another order than the one `--apply` writes, which `design@history@report-before-apply`
 forbids.
 
-### What would close it
+## Possible resolution
 
 A test for each case, each shown to discriminate by a recorded mutation: a move of named commits
 whose merge changes the tree at HEAD, refused in the plan run and with `--apply`; a swap of two

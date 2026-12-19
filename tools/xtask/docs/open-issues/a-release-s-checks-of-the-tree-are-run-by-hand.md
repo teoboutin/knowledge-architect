@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A release's checks of the shipped text, of crates.io and of the package lists are run by hand
-
-## Summary
 
 Steps 4 to 7 of `path@agent-config@release.md` check the shipped text, query crates.io for each crate and
 compare each crate's package list with the list the step names. Each result follows from the tree,
@@ -11,9 +9,7 @@ the skill's rules and crates.io's answer, with no judgement, and a session carri
 every release. The procedure is this repository's own, so its command is this tool's, per
 `design@xtask@a-local-task-is-the-maintenance-tool-s`.
 
-## Details
-
-### What
+## Context
 
 The checks, in `path@agent-config@release.md`:
 
@@ -38,7 +34,7 @@ Instance: the standing answer on work done by script or by hand of the retrospec
 2026-12-01-knowledge-architect-release-0-11-0-klarch-workflow, which says of the first group "a
 release preflight command could compute all of them".
 
-### Why it matters
+## Why it matters
 
 The checks recur at every release and follow from the tree, a task
 `principle@tools-and-judgement` gives a tool once the owner takes it in; each is a
@@ -47,7 +43,7 @@ added, and a published version never changes; a crate missed in the crates.io qu
 another account holds, fails its upload after the crates before it in the order of
 `design@knowledge-architect@partial-publish-rerun` are published.
 
-### What would close it
+## Possible resolution
 
 A `cargo x` command, a release preflight, that runs the checks of steps 4 to 7 and prints each
 finding, with a test over this workspace; the skill's steps naming it in place of the hand checks.

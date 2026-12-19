@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # No audit pass reads only the entries a change of the rules affects
-
-## Summary
 
 Selective audits on a pin move need justified subset selection and evidence of coverage beyond full-axis runs.
 
@@ -16,9 +14,7 @@ decision “audit-triggers”, and that axis reads its whole corpus. A change th
 few entries of one kind then costs every adopting project a pass over all of them. Should a
 Migration entry be able to name a pass narrowed to the entries the change affects?
 
-## Details
-
-### What
+## Context
 
 The instance: the change that named the grounds for a Component, recorded in
 decision “component-cut-grounds”, changed a default criterion that each head arguing a
@@ -68,14 +64,14 @@ entry, never by the rule a change touched, so a Migration entry can trigger only
 The re-entry point: the design discussion of the next change whose Migration entry would name an
 audit axis's section.
 
-### Why it matters
+## Why it matters
 
 A pass whose cost is out of proportion to what it changes is the cost
 `rejected@methodology@head-repaired-only-when-touched` keeps open as a doubt on the owner's reading
 time, and an owner who finds it too long may skip it, leaving the record under the old rules. It
 strains decision “audit-triggers”.
 
-### What would close it
+## Possible resolution
 
 A decision recorded in decision “audit-triggers” or the audit method: either a Migration
 entry may name a pass narrowed to the entries a change affects, with how that selection is stated

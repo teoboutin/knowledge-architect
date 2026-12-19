@@ -1,17 +1,13 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The record search's selection could follow the `**Relies on:**` lists alone once they are complete
-
-## Summary
 
 The retired seeded search treated pointers and premises alike.
 A future exploration tool could prioritize dependencies expressed in
 `**Relies on:**` lists. Whether that improves retrieval remains open.
 
-## Details
-
-### What
+## Context
 
 A stratified sample of the citations between heads, 80 here and 50 in thaum at their heads of
 2026-12-04, found 46% and 50% that express reliance; the rest are pointers, member lists and
@@ -22,12 +18,12 @@ possible omissions from that pass. A list item now counts as a citation on its o
 Following only lists can still miss a dependency expressed only in prose. Compare
 the two selections on the current record before relying on the earlier estimates.
 
-### Why it matters
+## Why it matters
 
 Following every pointer can cost attention without uncovering a constraint.
 Ignoring pointers altogether may hide the evidence that challenges one.
 
-### What would close it
+## Possible resolution
 
 Compare relevance and omissions on real investigations before deciding
 which relationships a search should follow or prioritize.

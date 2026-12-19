@@ -3,8 +3,6 @@ kind: defect
 ---
 # A pathspec variable of the caller's environment reaches every git invocation but the clean, so the checker exits 2
 
-## Summary
-
 `Invocation::run` keeps the four variables that change how git reads a pathspec,
 `GIT_LITERAL_PATHSPECS`, `GIT_GLOB_PATHSPECS`, `GIT_NOGLOB_PATHSPECS` and `GIT_ICASE_PATHSPECS`,
 for every invocation but `clean_untracked` and `clean_slot`, which remove them. With any of the four set, the
@@ -12,9 +10,7 @@ batch `git check-ignore` the checker reads fails, so `klarch check` exits 2 befo
 with two of them measured, the `git check-ignore` of a take fails too, before its first write; two
 of them fail the staging of generated files, and one widens the paths `last_changed` reads.
 
-## Details
-
-### What
+## Context
 
 The invocations of `path@git@src/` that pass a pathspec, outside its tests:
 
@@ -54,7 +50,7 @@ Ruled out: both cleans, which the library runs with the four variables removed t
 `Invocation::env_remove`, and which the test `the_clean_deletes_an_untracked_file_under_literal_pathspecs`
 of `path@git@tests/clean_pathspec.rs` holds.
 
-### Why it matters
+## Why it matters
 
 Each failure is loud, an exit 2 or a refusal that carries git's reason, per
 `design@git@failed-git-is-an-error`, so no verdict is wrong; but a user who sets one of the
@@ -67,7 +63,7 @@ invocation is the set `design@git@git-is-asked-through-invocation` names, beside
 repository on the same ground: an answer about the project's own files whatever the caller's
 environment names.
 
-### What would close it
+## Possible resolution
 
 A decision on the variables for every invocation of the library: removed by `Invocation::run`, as
 `design@git@repository-variables-dropped` removes the repository variables, which widens the set

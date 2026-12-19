@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A `session_cron_carry` line whose `tasks` is not empty is ignored, its content never measured
-
-## Summary
 
 The reader ignores every line of the attachment type `session_cron_carry` on purpose. The one line
 measured holds an empty `tasks`. A line whose `tasks` holds entries would be ignored the same way,
 and no header would name it, though its content has never been read. A check that names such a
 line as a value not recognised would put it in front of a session.
 
-## Details
-
-### What
+## Context
 
 - `KNOWN_ATTACHMENT_TYPES` in `path@transcript@src/inventory.rs` holds `session_cron_carry`. The
   comment at the value gives the measurement: `cargo x transcript-kinds` over every project's files
@@ -27,7 +23,7 @@ line as a value not recognised would put it in front of a session.
   its evidence lands only in transcripts, outside where tripwires are read. A check is possible
   instead, since a script can tell an empty `tasks` from a non-empty one.
 
-### Why it matters
+## Why it matters
 
 What `tasks` carries is not known. The session assumed, from its name and from `wakeup` beside
 it, which carries a wakeup's prompt, that it carries the prompts of scheduled tasks: text an
@@ -37,7 +33,7 @@ relies on for every value the reader does not know, and
 `design@transcript@transcript-format-tolerated-and-reported` says the reader marks values ignored
 on purpose "as measured".
 
-### What would close it
+## Possible resolution
 
 One of these:
 - the reader names a `session_cron_carry` line whose `tasks` is not an empty list among the values

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The design skill's duty to bring back a material finding has no design head
-
-## Summary
 
 Design still asks for the return of a material finding. Resolve its record rationale separately.
 
@@ -15,9 +13,7 @@ all its consequences, and that a material finding comes back to the owner exactl
 default. The planning and plan-execution skills restate it, through a fragment both host. No head of the agent-skills design home records that
 decision, so a head that argues from it can describe it and cannot cite it.
 
-## Details
-
-### What
+## Context
 
 The duty is in skill “knowledge-architect-design / decision-authority”:
 "**Never assume the decision saw all its consequences.**" and "**Material findings come back
@@ -35,14 +31,14 @@ owner's ruling; the head names the design skill's duty in words only. A decision
 review of that change found the gap. The duty is stated at two sites, so test 2, as decision “entry-test-2-counts-each-instruction-text-as-a-site” counts its sites, is expected to admit it; not established
 until the head is written and the tests are applied.
 
-### Why it matters
+## Why it matters
 
 A reversal or a widening of the material-finding duty would leave
 decision “owner-word-holds-as-far-as-its-premise” agreeing with a duty that changed, and
 `cargo klarch show` would not list that head among what the change touches, against
 `goal@coherence-across-contributions`.
 
-### What would close it
+## Possible resolution
 
 A head in register “design” recording the duty and its argument, written under
 skill “knowledge-architect-decision-recording” and argued under skill “knowledge-architect-design”

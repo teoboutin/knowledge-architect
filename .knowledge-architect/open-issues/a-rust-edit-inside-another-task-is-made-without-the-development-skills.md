@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A small Rust edit made inside another task is made without the development skills
-
-## Summary
 
 Test whether development guidance and `path@agent-config@development.md` reach small Rust edits inside other tasks, including repairs delegated by the main session. The observations below concern the earlier installation.
 
@@ -18,9 +16,7 @@ group of a Rust edit names the development skills, loaded when the group starts.
 for a Rust edit made inside any other task, such as a review repair, an intake's outcome, or an edit
 by an agent under a brief.
 
-## Details
-
-### What
+## Context
 
 The instruction and its two deliveries in this repository's own texts, both read at the session's start:
 
@@ -101,7 +97,7 @@ overlay.
 Re-entry point: the owner's word. A further instance is added to the list above, as evidence for
 that discussion, and reopens nothing by itself.
 
-### Why it matters
+## Why it matters
 
 The development skill's grounding reads the record of the code before an edit, per
 the baseline design code-change-reads-its-record; an edit made without it can undo a decision the
@@ -110,7 +106,7 @@ updates every caller and keeps no compatibility shim, which such an edit misses 
 the consumer interface named that miss as a cause of its premortem, folded into this entry, which
 holds its premise.
 
-### What would close it
+## Possible resolution
 
 A design discussion under design guidance that picks a delivery at the moment of
 a Rust edit made inside a task other than bounded work, or rules that none is worth its cost; the delivery written in

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No tool assembles an intake's analyses from its drafts, which the owner takes in
-
-## Summary
 
 Analysis clustering and pointer placement remain manual.
 
@@ -17,9 +15,7 @@ count of `Outcome` lines. Each follows from the drafts and the tree with no judg
 intakes in a row carried them by a script of their own. The owner took the task in at the intake of
 twenty files.
 
-## Details
-
-### What
+## Context
 
 - The rules the scripts applied: skill “knowledge-architect-retrospective-intake / ground-before-judging”
   point 3 (the host by stem, the pointer sections) and
@@ -43,13 +39,13 @@ twenty files.
 - Bearing on it: `issue@methodology@an-intake-s-lines-per-section-go-in-the-conversation-at-any-count`,
   the lines such a tool would write; `principle@tools-and-judgement`.
 
-### Why it matters
+## Why it matters
 
 Every intake of more than a handful of files repeats the assembly, and a hand script can misplace a
 cluster or drop a pointer section; the task is a tool's by `principle@tools-and-judgement`,
 taken in by the owner's choice, per `design@knowledge-architect@shared-product-scope`.
 
-### What would close it
+## Possible resolution
 
 A design argued under skill “knowledge-architect-design” that chooses the tool's shape, a command of
 `klarch` or a step of a saved workflow of the intake, then that tool shipped, and the intake skill

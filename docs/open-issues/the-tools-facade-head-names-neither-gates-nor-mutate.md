@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The facade head names neither `gates` nor `mutate`, two crates whose library is in the consumer interface
-
-## Summary
 
 `design@knowledge-architect@api-facade` makes each crate of the checker's tools a facade, its
 public surface read in its lib.rs and every `pub` item no consumer can reach refused by
@@ -13,9 +11,7 @@ public surface read in its lib.rs and every `pub` item no consumer can reach ref
 `mutate` in the consumer interface, and neither crate is named by the facade head nor carries the
 lint.
 
-## Details
-
-### What
+## Context
 
 At the tip of slice 2 of the milestone of the consumer interface:
 
@@ -32,14 +28,14 @@ library in the consumer interface. Whether `gates` and `mutate`, generic tools u
 that its words do not admit, so it goes to design guidance. A design-record auditor of slice 2 met it and dropped it as outside its axis;
 the transcript review of the slice found the item with no outcome.
 
-### Why it matters
+## Why it matters
 
 A consumer of `gates` or `mutate` reads a public surface that no lint keeps to what the crate
 means to offer, against `goal@targeted-mutation-testing`, whose consumers use these
 libraries directly; and a head that lists the facades leaves two crates of the consumer interface
 unnamed, so a reader cannot tell whether they were weighed.
 
-### What would close it
+## Possible resolution
 
 A decision under design guidance: the facade head widened to every library of
 the consumer interface, with the lint and a facade built in `gates` and `mutate`; or the two crates

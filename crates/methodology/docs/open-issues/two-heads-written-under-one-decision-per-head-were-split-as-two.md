@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Heads written under the one-decision rule were split, or judged, as holding two decisions, so the premise test reads two ways
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -16,9 +14,7 @@ The tripwire that watched this premise fired, and was deleted in the commit that
 The review before the merge of the same branch then kept two of its new heads whole against a
 reviewer's verdict that each holds two decisions, under the writer's reading.
 
-## Details
-
-### What
+## Context
 
 The instances. The first two are heads written after the commit "The harvest of the head-rules
 work: the decisions are recorded, the tripwires written, the issue closed, and the spec leaves"
@@ -49,18 +45,18 @@ did not state. The suspected mechanism: the test asks whether a premise is "stat
 argument, and a writer counts a premise the argument implies, where an auditor counts only one it
 writes.
 
-### Why it matters
+## Why it matters
 
 decision “one-decision-per-head” is the test every head is written and judged by. A
 test two sessions read two ways splits and merges heads back and forth across reviews and audits,
 and each move is a commit that changes no decision.
 
-### What would close it
+## Possible resolution
 
 That discussion's outcome: the test reworded so that the instances above read one way, or a
 ruling that both readings are admitted, recorded in the head.
 
-### Re-entry point
+## Re-entry point
 
 The design discussion that reopens decision “one-decision-per-head”, with the definition
 of a premise the head's argument states among what is argued, as the deleted tripwire's response

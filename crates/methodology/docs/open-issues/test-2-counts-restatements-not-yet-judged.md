@@ -3,8 +3,6 @@ kind: question
 ---
 # Test 2 keeps entries whose second site is a restatement no one has judged justified
 
-## Summary
-
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
@@ -16,9 +14,7 @@ The owner reported that many of these restatements look debatable. The restateme
 decides those that restate information, and every entry now passes the record gate before a
 placement test; the entries are kept until each is judged again.
 
-## Details
-
-### What
+## Context
 
 Entry test 2 of skill “knowledge-architect-decision-recording / what-earns-a-head” counts each text
 that states the instruction as one site. primer “where-knowledge-goes” admits no restatement of a
@@ -32,13 +28,13 @@ head the restatement alone sustains.
 The 46 entries, each with its passing judge's verdict and that judge's reason, are listed under
 `## Supplement`.
 
-### Why it matters
+## Why it matters
 
 If a head stands only on an unjustified restatement, two costs follow. The record carries a head no
 test admits. The restatement can drift from its home, which primer “where-knowledge-goes” exists to
 prevent. Each later pruning pass will disagree on the same entries again.
 
-### What would close it
+## Possible resolution
 
 Take each entry listed under `## Supplement`, and judge it first against the record gate of
 primer “record-gate”, per decision “record-gate”: one that fails it is removed by the session as

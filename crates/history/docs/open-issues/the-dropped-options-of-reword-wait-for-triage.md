@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The options of tcfd's `reword` that `klarch history reword` drops wait for a triage of need
-
-## Summary
 
 `klarch history reword` takes each new message whole, from a file: `--message-for <commit> <file>`,
 repeatable, or `--message-file <file>` with one named commit. The port drops every other way tcfd's
@@ -11,9 +9,7 @@ repeatable, or `--message-file <file>` with one named commit. The port drops eve
 options that lift a refusal `klarch history reword` does not make. Each dropped option waits here
 for a triage of whether a caller needs it.
 
-## Details
-
-### What
+## Context
 
 The options of tcfd's `reword`, in
 `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/reword/command.py`, that the port drops:
@@ -54,14 +50,14 @@ holds outside its work, so its triage meets that decision. The rival D5 weighed:
 kept, for a tag fixed across a range in one call, at the cost of an order-preserving parse of the
 options and about twenty tests.
 
-### Why it matters
+## Why it matters
 
 A caller that would fix one word across the messages of a range writes one file per commit
 instead, a cost each such use pays, under `principle@tools-and-judgement`. Without
 the list, a later session does not know which of tcfd's options were weighed and dropped, and
 which were never read.
 
-### What would close it
+## Possible resolution
 
 Each option judged under design guidance: built in its command, with its tests, or
 recorded as a design not kept in `register@history@rejected` with its reason; `--filter`'s judgement

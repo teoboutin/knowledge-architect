@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # The claim check of a commit message is read at the session's start and needed at each commit that writes no head
-
-## Summary
 
 Check the timing of factual claim verification across execution, review and project commit rules using the original lapses.
 
@@ -21,9 +19,7 @@ history edit still repairs a message, which a delivery at the commit spares. Ele
 report the rule acted on as if absent, in three projects, and twenty-one of the 23 of a later one,
 nine of this repository's ten begun after the restatement among them.
 
-## Details
-
-### What
+## Context
 
 - The rule, "Verify a claim before writing it": "Before each commit, list every factual claim its
   message makes … run or open each against the tree the commit holds … Writing the message from
@@ -79,14 +75,14 @@ The same mechanism, for the rule against a commit or a push chained after a fail
 `issue@methodology@a-command-chained-after-a-failing-check-recurs`, whose re-entry point is this
 discussion, since a delivery at the commit, a hook among them, may serve both.
 
-### Why it matters
+## Why it matters
 
 Each lapse costs an amend or a history edit, and a claim that survives misleads every later reader
 of the history, against `goal@coherence-across-contributions`. Under the lapse rule
 of skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at one
 point of delivery is repaired by moving where the instruction is delivered.
 
-### What would close it
+## Possible resolution
 
 The discussion picks a delivery at the commit, or rules that none is worth its cost: a line printed
 by `check --staged` on its verdict, which changes `design@knowledge-architect@phases-gate-the-report`'s summary; a

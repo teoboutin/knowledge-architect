@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -15,9 +13,7 @@ agents dispatched in parallel, in a shared tree or in a worktree each, who commi
 parts are merged, is decided by no text. The question could be left to design and planning, in a
 later discussion.
 
-## Details
-
-### What
+## Context
 
 The owner's report: in another project of the owner's, the code modules were split into smaller
 units across the whole project by agents dispatched in parallel, one per Component, which made no
@@ -79,12 +75,12 @@ Two records partition work among agents too:
 decision “dispatch-shape”, by which one take gives each agent of a batch a worktree and
 a scratch directory of its own.
 
-### Why it matters
+## Why it matters
 
 A session that partitions work among parallel agents with no design either serialises it, losing the
 time the owner's report shows saved, or lets agents edit one tree and risks the content loss above.
 
-### What would close it
+## Possible resolution
 
 A design discussion, under skill “knowledge-architect-design”, that designs the partition, who
 commits and how the parts are merged, from the facts this entry gives, and records it as a design

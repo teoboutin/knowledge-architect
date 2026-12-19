@@ -3,17 +3,13 @@ kind: defect
 ---
 # A backticked span whose head shortens a kind's name, as `arg@<plan>@<id>` for `argument`, passes the check silent
 
-## Summary
-
 A plan document cited 30 of its own arguments as `arg@<plan>@arg-<n>`, a span whose head, `arg`,
 is the kind `argument` cut short. `cargo klarch check` passed with no finding: the head is neither a
 kind nor an anchor, so the candidate rule reads the span as no reference. A reviewer found it by
 reading. `tripwire@model@candidate-rule-silence` fired on it, and this entry is the response its
 firing names for a decision not reopened in the same change.
 
-## Details
-
-### What
+## Context
 
 Recheck the false-positive argument in the candidate rule. An ordinary mailbox
 with a plus tag still contains only one ASCII at sign. The statement that matching
@@ -47,14 +43,14 @@ narrower widening, a head that is a proper prefix of a known kind's name, report
 this tree or thaum's. A census over both trees, counting the spans whose head is a proper prefix of
 a kind, answers it.
 
-### Why it matters
+## Why it matters
 
 A pointer that the check reads as nothing is dropped from `cargo klarch show`'s list and dangles
 unseen when its target moves, against `goal@documentation-stays-consistent`.
 The plan's harvest reads its argument pointers to find each head's standing argument, so a silent
 pointer loses an argument at the harvest. It strains `design@model@at-span-candidate-rule`.
 
-### What would close it
+## Possible resolution
 
 The candidate rule widened to report a span whose head is a proper prefix of a known kind's name,
 or within a small edit distance of one, with the kind as its repair, under a false-positive census

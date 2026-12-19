@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # No design head argues where the rule against structure the work does not need applies, nor the repair of an instruction for a case judgement handles
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -16,9 +14,7 @@ an instruction, is argued by decision “needless-instruction” for an instruct
 cost no result needed; for one that costs nothing in use and covers a case judgement handles, it is
 not argued, and stays here as statement 4 below.
 
-## Details
-
-### What
+## Context
 
 The statements, verbatim from the goal on the instructions the workflow needs as
 `git show cb8d5a22:crates/agent-skills/docs/goals.md` holds it, each with what it bound:
@@ -53,14 +49,14 @@ occasion.
 The re-entry point: a review or an audit finding judged by whether a fixed sequence, count or
 mapping in the installed text is one the rule bears on.
 
-### Why it matters
+## Why it matters
 
 `principle@economy-of-delivery` has a case that judgement handles well enough
 get no instruction, and it names no structure. While no head says where the rule on structure
 stops, a session can remove as unneeded a structure a command carries out, or keep one that narrows
 what an agent proposes, each on its own reading.
 
-### What would close it
+## Possible resolution
 
 decision “capabilities-not-structure” argues the first three statements, each against
 its rival, or drops it with the reason, through skill “knowledge-architect-design”; the half of the

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Design heads stand on heads they do not cite, so no list names the reliance
-
-## Summary
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
@@ -16,9 +14,7 @@ current arguments before adding anything. The entry is the root's: its lines nam
 `agent-skills`, `model`, `check`, `create`, `git` and the root, so no one Component's register owns
 it.
 
-## Details
-
-### What
+## Context
 
 Each line: the head, the head it stands on, and the sentence of its body that shows it.
 
@@ -66,13 +62,13 @@ Each was judged by one agent of the pass, from the citing head's body; none was 
 reader. The pass covered every design-home file of this repository, so a head missing here is either
 cited where it is relied on or was not judged certain.
 
-### Why it matters
+## Why it matters
 
 A reversal of the head relied on reaches the citing head only through a search: the listing of what
 cites a decision, which the reversal check reads, does not list it, against
 `goal@discover-and-use-project-knowledge`.
 
-### What would close it
+## Possible resolution
 
 Recheck each candidate against the current decisions. Mark direct premises in
 the list and explain connections that would otherwise be unclear. Retire

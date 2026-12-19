@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No command lists the entries two commits differ by
-
-## Summary
 
 The commit message of an audit pass holds its counts and the slugs it created, removed and
 retitled, per audit guidance. Those follow from the
 pass's first and last trees, and no command reads them: the listings read the working tree only.
 Sessions take them by grep, sort and diff between two commits.
 
-## Details
-
-### What
+## Context
 
 What the commands read today: `issues`, `tripwires` and `model` read the working tree;
 `tripwires --help` offers `--guarding` alone; the only command that reads a given commit's tree is
@@ -35,13 +31,13 @@ such lists. `design@check@check-judges-no-given-commit` bars `check` from judgin
 listing judges nothing, so it is not barred. `issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`
 records the lists an audit axis builds before its agents judge, not the counts after a pass.
 
-### Why it matters
+## Why it matters
 
 The counts and slug lists follow from two trees with no judgement, a task
 `principle@tools-and-judgement` gives the published checker, and a
 script written for one pass gave a wrong list with no error.
 
-### What would close it
+## Possible resolution
 
 A command, or an option of `issues`, `tripwires` and a listing of design heads, that prints per
 register the entries created, removed and retitled between two commits, with a test over a mock

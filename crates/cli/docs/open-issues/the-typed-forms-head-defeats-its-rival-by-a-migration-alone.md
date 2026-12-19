@@ -3,8 +3,6 @@ kind: question
 ---
 # The head keeping `Manifest::find` and `cli::locate` beside their typed forms defeats its rival by a migration alone
 
-## Summary
-
 `design@cli@typed-forms-beside-find-and-locate` keeps two forms of the search for the manifest: the
 `String`-error functions `Manifest::find` and `cli::locate`, and the typed ones `Manifest::find_typed`
 and `cli::locate_typed` that answer `FindError`. The only ground it gives against the rival, the two
@@ -13,9 +11,7 @@ answers a `String` error: a migration. It names no use a consumer would lose.
 `design@knowledge-architect@capability-cost-before-migration` ranks a migration as the lowest cost,
 so the head's argument may not stand.
 
-## Details
-
-### What
+## Context
 
 The head's body states one argument against the rival: "The rival, the two functions changed to
 answer `FindError`, breaks the build of every extension binary whose `cli::locate().and_then(...)`
@@ -34,13 +30,13 @@ predicate. The same release range repaired an argument of the same shape on `Ref
 `model`, in the commit "[model, check, cli] Why the assembled changelog has no place for an entry is
 `model`'s, ...", on the ground of the same head.
 
-### Why it matters
+## Why it matters
 
 Two forms of one search are two items of the consumer interface to keep documented and tested, and a
 new caller has to choose between them. If the head's only ground is a migration, the record keeps
 that cost on an argument `design@knowledge-architect@capability-cost-before-migration` ranks last.
 
-### What would close it
+## Possible resolution
 
 The question taken to design guidance, on the head: either the head gains a
 ground that names a use a consumer would lose with the rival, or the head is reversed, the rival

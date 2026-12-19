@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Tools of knowledge-architect run git past the wrapper, whose public interface lacks what they need
-
-## Summary
 
 The git library's public interface does not let every tool of knowledge-architect run every git
 invocation it needs: it keeps private the environment of an invocation, its standard input and its
 exit code as an answer. Fifteen files of the other crates' code, their tests included, start git
 themselves.
 
-## Details
-
-### What
+## Context
 
 What the public interface lacks, in `path@git@src/invocation.rs`: `Invocation::env`, `Invocation::stdin`
 and `Invocation::code` are `pub(crate)`, and so is `Invocation::paths`. A test that commits needs
@@ -48,7 +44,7 @@ of a project's documents is `design@git@the-library-brings-no-parse-of-the-model
 knows nothing of the workflow is argued by no head, per
 `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`.
 
-### Why it matters
+## Why it matters
 
 A tool that cannot reach an invocation through the library keeps a wrapper of git of its own, and
 the environment the library sets for every invocation, per
@@ -59,7 +55,7 @@ repository's configuration. `path@mutate@src/harness.rs` removes none. That no t
 own is a reason for the crate that no head argues yet, per
 `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`.
 
-### What would close it
+## Possible resolution
 
 The public interface of the library carries what these sites need, each addition argued against
 the design heads of `register@git@design`; each site either moves onto it or is left with the

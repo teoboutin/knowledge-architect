@@ -3,16 +3,12 @@ kind: observation
 ---
 # A finding with no place, raised over a commit's tree by `commits`, may name no commit
 
-## Summary
-
 `commits` names the commit of each finding of a commit's tree by setting the commit of the
 finding's `Source`, and a finding with no `Source` keeps none. An extension's `Custom` built with no
 source, over a commit's tree, would then reach the outcome and the printed text with nothing that
 says which commit it belongs to. No `Source` shape names a commit alone. Read in the code, not run.
 
-## Details
-
-### What
+## Context
 
 In `path@check@src/commands/history.rs`, the loop that takes a commit's tree findings into the
 run's sets the commit only `if let Some(source) = f.source_mut()`. A `Finding::Custom` whose
@@ -31,7 +27,7 @@ Not established: whether an extension's finding with no source over a commit's t
 loop. A test would show it: an extension whose tree check returns `Custom::new(.., None, ..)`,
 run by `commits` over two commits, then the outcome's findings read for their commit.
 
-### Why it matters
+## Why it matters
 
 A reader of the output of `commits` over a range sees a failing finding it cannot assign to a
 commit, so it cannot tell which commit to repair. The per-commit verdicts still say which commits failed. Where such a finding reaches the
@@ -39,7 +35,7 @@ loop, the code diverges from `design@model@finding-source-is-data`, under which 
 commit of every finding of a commit's tree, an extension's included: the head stands, so the code is
 the defect.
 
-### What would close it
+## Possible resolution
 
 The test above, run: where it shows no commit, a `Source` shape that names a commit alone, such as
 a `File` whose path is optional or a variant of its own, which `commits` sets for such a finding,

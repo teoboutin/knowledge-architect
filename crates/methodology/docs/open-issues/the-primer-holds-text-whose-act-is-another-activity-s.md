@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Which universal instructions belong in activity guidance?
-
-## Summary
 
 Review the remaining universal instructions against activity-specific duties and the cost of loading session guidance.
 
@@ -18,9 +16,7 @@ how anchors are constructed in its section on the checker's model, and its entry
 skill in the list of installed skills. Each is a move of text between texts that a design head places where it is,
 so each goes to a design discussion, not to an audit's applied outcome.
 
-## Details
-
-### What
+## Context
 
 Measured in the installed primer, file “knowledge-architect/PRIMER.md”, on the branch that moved
 the rules on heads out of the primer, with `awk '/^## /{p=index($0,s)>0} p' s=<slug> <file> | wc -l`
@@ -50,20 +46,20 @@ A lead, wider than a move: the owner reported that most of the anchor detail is 
 occasion, and that a session can find it by investigation when it is. It would remove text from the
 primer, not move it.
 
-### Why it matters
+## Why it matters
 
 Every session pays for each line of the primer, per decision “primer-limit”, and a
 statement no act of the session applies is a size cost with no return; a restatement of another
 text's procedure drifts from its home, against `principle@one-home-for-a-claim`.
 
-### What would close it
+## Possible resolution
 
 For each of the two, a design discussion under skill “knowledge-architect-design” that weighs the
 move against its head and the rejected designs above, and either moves the text to the skill whose
 act applies it, or removes it where no act needs it in the primer, rewriting the head, or records
 why the primer keeps it; then this entry closes.
 
-### Re-entry point
+## Re-entry point
 
 The next design discussion that changes decision “checker-model-in-primer” or
 decision “settled-means-recorded”, which

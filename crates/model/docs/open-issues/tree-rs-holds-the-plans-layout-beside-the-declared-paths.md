@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # `tree.rs` holds the plans layout beside the check of the declared paths, two parts that change apart
-
-## Summary
 
 `path@model@src/tree.rs`, phase 2, holds two parts that change apart: the plans layout's code and
 `declarations`, the check of the paths the manifest declares. That is the second signal for a split
@@ -13,9 +11,7 @@ instances weighed a split of the file and took none, each for the reason it stat
 weighed again at the design or the planning of the next work that changes the file's code, per
 issues guidance.
 
-## Details
-
-### What
+## Context
 
 - **Two parts that change apart.** The plans layout's code, `plan_home`, `plans_layout`,
   `children`, `headed`, `unheaded_plan`, `specs_layout` and `plan_directory`, changes with the
@@ -42,14 +38,14 @@ The instances:
 - the branch that moved the tests of four modules past one read into child modules moved this
   file's tests, and weighed this signal without carrying a split of code, which was not its work.
 
-### Why it matters
+## Why it matters
 
 A review of a change to the plans layout reads `declarations` in the same file, and a change to
 either shows in one file's diff beside the other, which is the failure the second signal of
 development guidance names. `design@methodology@component-cut-grounds`
 asks for units with one purpose.
 
-### What would close it
+## Possible resolution
 
 The plans layout's code moved into a module of its own, planned and committed before the next work
 that changes the file's code, keeping each item’s reach as development guidance requires for a split; or that work's
@@ -57,12 +53,12 @@ argued decision that no split pays. A closure of
 `issue@model@the-plans-layout-is-read-in-three-units` that gathers the layout's reading into one
 unit outside this file closes this entry with it.
 
-### Suspected mechanism
+## Suspected mechanism
 
 Each check of phase 2 was added to the one module of the tree, and the plans layout grew there
 beside the check of the declared paths.
 
-### Re-entry point
+## Re-entry point
 
 The design discussion or the planning of the next work that changes the code of
 `path@model@src/tree.rs`.

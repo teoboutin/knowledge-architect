@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: opportunity
 ---
 # A quotation beside a reference is not checked against the entry it cites
-
-## Summary
 
 A text that quotes an entry in quotation marks beside its reference keeps resolving when the entry
 is reworded, so `cargo klarch check` passes while the quoted words are no longer the entry's. One
@@ -11,9 +9,7 @@ session found three heads quoting a goal whose rewording no longer held the quot
 compares such a quotation with the entry, and the cost of one, its count of sites and its false
 findings on paraphrases, is not measured.
 
-## Details
-
-### What
+## Context
 
 The instance: the workflow file of the first slice of the goals, 2026-11-11, its C3, analysed in the
 section `goal-citers-not-reread` of the analysis of
@@ -42,14 +38,14 @@ the quoted words are a run of the cited entry's text, leaving
 Re-entry point: a design discussion once the census below
 is taken, or on the owner's word.
 
-### Why it matters
+## Why it matters
 
 A quotation that no longer matches attributes to an entry words it does not hold, and a reader who
 trusts the quotation acts on a rule that was reworded, against
 `goal@documentation-stays-consistent`. The re-read of a reworded entry's citers, which the
 instance's other finding asks of a session, finds such a quotation only by reading every citer.
 
-### What would close it
+## Possible resolution
 
 A census of the quotations beside a reference in this tree, and of the share that paraphrase; then
 a design discussion that either ships a lint with a test over a mock project, or rules that the

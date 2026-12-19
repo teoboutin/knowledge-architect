@@ -3,16 +3,12 @@ kind: defect
 ---
 # The liveness of a run is read wrongly outside Linux
 
-## Summary
-
 Outside Linux, `restore` reads whether the run that owns the record still goes on by running
 `kill -0` with the pid the record holds. On macOS the pid of another user's process reads as gone,
 and pid 0 as alive. On Windows pid 0 reads as alive, and whether a live run's pid reads as alive is not
 established: where it reads as gone, `restore` writes over the file of a run that is still going.
 
-## Details
-
-### What
+## Context
 
 The function `process_is_alive` of `path@mutate@src/harness.rs`, called by `owner_is_alive` of the
 same file, asks `/proc` on Linux and runs `kill -0 <pid>` elsewhere, and reads any failure of the
@@ -45,7 +41,7 @@ Ruled out: nothing else of the three tests' paths differed by system, since each
 A lead: the file lock that `issue@mutate@a-reused-pid-reads-as-a-live-run` names replaces the pid, on
 the three systems if the lock behaves as it does on Linux, which is not established.
 
-### Why it matters
+## Why it matters
 
 `restore` over a run that is still going un-mutates its file underneath it, and a live run read from
 another user's pid is cleared the same way. It strains `design@mutate@discard-is-the-callers-word`
@@ -54,7 +50,7 @@ The owner left development on Windows for later, while a project developed there
 `design@knowledge-architect@platforms-served` serves; on macOS the hand
 mutation is to work, its tests included.
 
-### What would close it
+## Possible resolution
 
 A liveness check that gives the right answer on Linux, Windows and macOS, by the lock or another
 means, for another user's process and for pid 0 too, and the two tests above run on Windows.

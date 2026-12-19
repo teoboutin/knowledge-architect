@@ -1,9 +1,7 @@
 ---
-kind: deferred
+kind: opportunity
 ---
 # The citation regime could be offered by `check` over any pinned text
-
-## Summary
 
 thaum verifies every quote of a Comprehensive Rule against a pinned copy of the rules, and that
 machinery is placed in thaum's own extension, not in `check`, by
@@ -12,9 +10,7 @@ a marker, an identifier form, a number grammar, a pinned text parsed into number
 the scope and distance a quote must sit within. A project that cites a specification, a standard
 or a law verbatim could use it. No project using `check` needs it yet.
 
-## Details
-
-### What
+## Context
 
 The mechanism has two parts that separate cleanly:
 
@@ -29,7 +25,7 @@ The mechanism has two parts that separate cleanly:
 Offering the generic part from `check` would mean a corpus trait the extension implements, with
 the marker, the identifier prefix and the number grammar declared rather than compiled in.
 
-### Why it matters
+## Why it matters
 
 `goal@accessible-adoption` serves every target project. A
 project that needs a verbatim-citation check and finds one only inside thaum's extension has to copy
@@ -38,7 +34,7 @@ it, and two copies drift.
 It strains no recorded decision. `design@check@extensions-compiled-into-the-binary`
 already lets an extension carry the whole regime, which is where thaum's design places it.
 
-### Trigger
+## When to revisit
 
 A project using `check` needs to verify verbatim quotes of a pinned external text. The session
 that designs that project's checks is already deciding how such quotes are verified, so the

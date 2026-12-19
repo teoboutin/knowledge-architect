@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # `history reword` names no message or file that cites a subject it rewrites
-
-## Summary
 
 A commit of a branch is cited by its subject, never by its SHA. When `cargo klarch history reword`
 changes a commit's subject, every later message of the branch and every document that cites the
 commit by its old subject goes stale, and nothing says so: sessions search the log and the tree by
 hand. The reword holds both subjects and reads the range, so its plan could name each citation.
 
-## Details
-
-### What
+## Context
 
 - The rule: this repository's root `CLAUDE.md`, `## Git` point 5, names a branch's commit by its
   subject, per `design@knowledge-architect@no-branch-sha-is-cited`; the installed primer counts a
@@ -44,7 +40,7 @@ hand. The reword holds both subjects and reads the range, so its plan could name
   error, per `design@check@failed-git-or-cargo-is-an-error`; what the plan names beside it,
   `issue@history@the-dropped-options-of-reword-wait-for-triage`.
 
-### Why it matters
+## Why it matters
 
 A stale citation by subject names a commit that no longer exists under that subject, and a reader
 of the message or the document cannot find it, against `goal@branch-work-shaped-for-review`. The
@@ -52,7 +48,7 @@ search after each reword follows from the range and the two subjects with no jud
 `principle@tools-and-judgement` gives a tool once knowledge-architect's owner takes
 it in, which the owner did at the intake of seventy-nine files.
 
-### What would close it
+## Possible resolution
 
 The plan of `history reword`, and that of `history squash-scattered` where a fold or a gather
 replaces a subject, with and without `--apply`, names each message of the range and each

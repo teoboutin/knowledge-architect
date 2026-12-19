@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The project audit has three axes, and the other axes the owner named have none
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -16,9 +14,7 @@ collects enough evidence of it; and the session's additions, standing state as a
 records a rule of the primer binds. This entry keeps those axes, and the lessons of the audits run
 by hand before the skill existed that no axis has yet adopted.
 
-## Details
-
-### What
+## Context
 
 The owner reported the gap, before the audit skill existed: the project offered no way to review a
 consumer project as a whole. The owner named such audits **project audits**, apart from reviews.
@@ -152,7 +148,7 @@ it, not whether it is right. The agentic-workflow axis adopted it as the session
 drafts, read after the run, and the design-record axis as its samples of refuted and of conforming
 drafts; it stays open for every axis that has not adopted it.
 
-### Why it matters
+## Why it matters
 
 `goal@documentation-stays-consistent` gives reviews and audits the judging of
 what the documents mean, whether the code departs from what they state and whether two documents
@@ -167,7 +163,7 @@ ground on all of it.
 The design record's self-consistency axis may reuse the design-record axis's preflight, which lists
 every entry of every Component in order, per decision “design-record-axis-dispatch”.
 
-### What would close it
+## Possible resolution
 
 For each axis above, a design discussion under skill “knowledge-architect-design”, the axis on
 whether the goals are met taken up on the owner's word, that decides

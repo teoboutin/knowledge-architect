@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The 74 entries the second judging pass sent to the owner are not yet judged again under the record gate
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -16,9 +14,7 @@ such a report, per decision “session-removes-an-entry-that-fails-its-tests”;
 the owner, any other report of the owner, and a doubt alone still send the removal to the owner.
 Each entry is still to be judged again under that standard.
 
-## Details
-
-### What
+## Context
 
 The two judges of the pass agreed on these verdicts:
 
@@ -30,13 +26,13 @@ The two judges of the pass agreed on these verdicts:
 The 74 entries, each with its two verdicts and the text a judge read as the owner's, are listed
 under `## Supplement`.
 
-### Why it matters
+## Why it matters
 
 These 74 entries stay in the record unjudged under the gate of decision “record-gate”,
 against `principle@preserve-knowledge-for-future-decisions`: each that fails it costs every session that
 reads its design home, and is one more to keep true.
 
-### What would close it
+## Possible resolution
 
 Each entry listed under `## Supplement` is judged again under the record gate and the placement
 tests of skill “knowledge-architect-decision-recording / what-earns-a-head”, or the gate and the doubt

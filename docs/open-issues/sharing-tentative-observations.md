@@ -3,15 +3,11 @@ kind: question
 ---
 # When would sharing tentative observations between sessions justify the risk of stale guidance?
 
-## Summary
-
 Keep automatic sharing out of the initial activity journal. Revisit it if
 independent sessions miss a useful warning or design idea while their work
 overlaps. Deliberate retrieval of historical evidence remains useful separately.
 
-## Details
-
-### What
+## Context
 
 A suspected defect found on one branch might affect another implementation.
 A tentative principle might help a concurrent design discussion. Compare
@@ -28,7 +24,7 @@ with directly related work. In the latter design:
 - Keep observations separate from maintained knowledge. Avoid requiring
   acknowledgements, individual dispositions or ongoing maintenance of notes.
 
-### Why it matters
+## Why it matters
 
 The owner recalls using autonomous harness memory in a small project around
 February–April 2026 with frequent, extensive refactors. After about two weeks,
@@ -41,7 +37,7 @@ may have appeared authoritative. The delivery mechanism and the contribution
 of model capabilities were not established. This experience motivates testing
 what happens when the project changes without anyone updating a note.
 
-### What would close it
+## Possible resolution
 
 Examine real overlapping work. Identify a missed discovery, what would have
 changed and whether deliberate lookup or an ordinary issue could have served

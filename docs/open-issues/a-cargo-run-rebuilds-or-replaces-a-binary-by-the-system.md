@@ -3,16 +3,12 @@ kind: observation
 ---
 # On Windows a working directory spelled another way may rebuild the crates tied to their checkout, and on macOS `cargo run` copies a binary while another runs
 
-## Summary
-
 Two behaviours of cargo were read and not run: the value that ties a build to its checkout follows how the
 working directory is spelled, so on Windows two spellings of one directory may rebuild the crates at each
 change of spelling; and on macOS cargo copies a built binary into place at each run, a fresh one included, so a
 parallel `cargo klarch` can meet a moment with no binary.
 
-## Details
-
-### What
+## Context
 
 - `path@knowledge-architect@.cargo/config.toml` sets `KNOWLEDGE_ARCHITECT_CHECKOUT` to the checkout's root,
   which cargo computes from the path of the configuration file it found, per
@@ -29,12 +25,12 @@ parallel `cargo klarch` can meet a moment with no binary.
 What would make each reproduce: on Windows, `cargo klarch check` run alternately from the two spellings, with
 the rebuilds counted; on macOS, a loop of parallel `cargo klarch` calls.
 
-### Why it matters
+## Why it matters
 
 The first costs a release build at each change of spelling; the second can fail a command that a session runs
 in parallel with another.
 
-### What would close it
+## Possible resolution
 
 Each run as above, and then either a repair of the configuration or of the aliases, or the observation ruled
 out with its evidence.

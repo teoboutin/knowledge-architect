@@ -3,8 +3,6 @@ kind: question
 ---
 # The rule on a measurement admits no form for a count that agents judge item by item
 
-## Summary
-
 A runnable command alone cannot reproduce a judgement-based count.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ command or kept in the message of the commit that took it. A count whose every i
 judgement, such as how many heads state the instance as the rule, has no command and no script. Four
 entries of this repository rest on such a count, so none can meet the rule as written.
 
-## Details
-
-### What
+## Context
 
 The rule is in skill “knowledge-architect-decision-recording / head-shape”, under "What a head stands
 on". The entries that rest on a count judged item by item by read-only agents:
@@ -40,14 +36,14 @@ record of its total. Not established: whether a count of agent judgements can be
 for instance by committing the per-item verdicts with the figure, or whether such a count is
 evidence a head may rest on at all.
 
-### Why it matters
+## Why it matters
 
 A head whose measurement no reader can take again cannot be checked or reopened by a later
 session, against `principle@preserve-uncertainty`, and an audit of the design record
 finds the four entries in breach of a rule that offers no form they could take: the repair has no
 target.
 
-### What would close it
+## Possible resolution
 
 A ruling, under skill “knowledge-architect-design”, on what a head may rest on when its measurement
 is a count of agent judgements: a form the rule admits, such as the per-item verdicts kept in the

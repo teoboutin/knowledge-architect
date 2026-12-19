@@ -503,13 +503,12 @@ Refuse a dangling configuration link because treating a missing target
 as absent configuration would drop the intended protections. Without `--redact`, `show` prints what it prints with no redaction and reads no file of
 the redaction.
 
-It serves `design@knowledge-architect@shared-product-scope`, which gives a recurring task to a tool once
-the owner has taken it in: a committed transcript is stripped of the machine's private data before
-its commit, per execution guidance, and, on the owner's word, the owner
-took in the part of that work a rule decides, so each session gets the same result.
-
-The option is on `show` alone: only `show`'s output is committed, and `list` and `search` print
-for a reader in the session.
+One set of replacements makes exported material easier to screen consistently.
+Among the transcript commands, only `show` offers redaction. Readers use
+`list` and `search` for local discovery. Revisit that choice before
+publishing either output, which can contain home paths, hostnames and
+addresses. Journal exports apply redaction when preparing selected
+material for history.
 
 ### The e-mail addresses, then the owner's terms, then the hostname are the last rows the redaction applies `##email-then-terms-then-hostname`
 

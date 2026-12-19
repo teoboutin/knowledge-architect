@@ -3,8 +3,6 @@ kind: question
 ---
 # Do the heads that argue a Component's existence argue its interface by a second reason to change, which the criteria do not admit?
 
-## Summary
-
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
@@ -16,9 +14,7 @@ skill / knowledge-architect-component-creation / component-criteria says is no g
 verification confirmed it, and the slice's conforming step repaired that head. The same phrase
 stands in seven other heads of `path@knowledge-architect@docs/design/components.md`, not judged.
 
-## Details
-
-### What
+## Context
 
 `grep -n "changes on its own when" docs/design/components.md`, taken on 2026-12-05, returns the
 seven heads, arguing the Components `agent-skills`, `model`, `check`, `query`, `testing`, `gates`
@@ -36,13 +32,13 @@ not verified.
 `design@worktree-pool@pool-depends-on-git-alone` argues for the pool: that a crate must not take
 the dependencies of `check`; whether the two heads apply the dependency ground alike is not judged.
 
-### Why it matters
+## Why it matters
 
 A head that argues a Component on a ground the criteria refuse misleads the next creation or split,
 which reads these heads as the shape to follow, against
 `design@methodology@component-cut-grounds`.
 
-### What would close it
+## Possible resolution
 
 The design-record auditor run on the eight heads, each draft verified, and the conforming edits
 applied, or a verdict that each sentence is a description beside a ground the head argues.

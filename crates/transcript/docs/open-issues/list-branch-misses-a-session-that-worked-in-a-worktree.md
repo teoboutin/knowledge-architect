@@ -3,8 +3,6 @@ kind: defect
 ---
 # `transcript list --branch` misses a session that worked on the branch from a linked worktree
 
-## Summary
-
 `list --branch <branch>` finds the sessions of which at least one chain line carries that branch in
 its `gitBranch` field, or has a `cwd` inside the branch's feature worktree. A session that worked on
 a branch from another linked worktree, one that is not the branch's feature worktree, can carry the
@@ -12,9 +10,7 @@ branch in none of its chain lines, each naming the branch the main checkout had 
 `--branch` then does not list it. Review guidance finds a branch's sessions with `--branch`, so the transcript
 review can miss the session that did the work.
 
-## Details
-
-### What
+## Context
 
 `design@transcript@branch-sessions-by-git-branch-or-worktree`: "`list --branch`, and
 `search --branch` alike, computes the sessions that worked on a branch from the `gitBranch` field every chain line carries, or from a `cwd` inside the branch's
@@ -73,7 +69,7 @@ session do, is not such a case: its lines can carry a `gitBranch` that does not 
 the historical Claude worktree investigation, and their `cwd` lies in the branch's
 feature worktree, which `--branch` matches, tested in `path@testing@tests/transcript.rs`.
 
-### Why it matters
+## Why it matters
 
 The head's premise, that the field or a `cwd` in the branch's feature worktree names the branch a
 session worked on, can fail for work in another linked worktree, as in the thaum instance. Review guidance has the
@@ -81,7 +77,7 @@ dispatcher find the sessions of a branch with `--branch`, so the transcript revi
 session that did the work, where `design@transcript@branch-sessions-by-git-branch-or-worktree` has `list --branch`
 compute the sessions that worked on a branch for that review.
 
-### What would close it
+## Possible resolution
 
 A design discussion, since a fix changes what
 `design@transcript@branch-sessions-by-git-branch-or-worktree` says `--branch` computes, that measures the field over

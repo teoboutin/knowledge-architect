@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-8 entries
+7 entries
 
 | kind | title |
 | --- | --- |
@@ -8,7 +8,6 @@
 | defect | [`transcript list --branch` misses a session that worked on the branch from a linked worktree](list-branch-misses-a-session-that-worked-in-a-worktree.md) |
 | defect | [`transcript show`'s header says "files read" and counts only the shown session's files](show-s-header-counts-the-session-s-files-as-files-read.md) |
 | defect | [On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out](the-transcripts-of-a-windows-machine-can-be-missed.md) |
-| deferred | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
-| deferred | [`--redact` on `transcript list` and `transcript search`, if their output is ever committed](redact-on-list-and-search.md) |
-| todo | [A `session_cron_carry` line whose `tasks` is not empty is ignored, its content never measured](a-session-cron-carry-with-tasks-is-ignored-unread.md) |
-| todo | [The header's closing line, which names every line above it a gap of the command, follows the harness's cuts too](the-header-s-gap-line-reads-as-covering-the-harness-cuts.md) |
+| observation | [The header's closing line, which names every line above it a gap of the command, follows the harness's cuts too](the-header-s-gap-line-reads-as-covering-the-harness-cuts.md) |
+| opportunity | [A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere](a-project-level-redaction-file-beside-the-user-level-one.md) |
+| opportunity | [A `session_cron_carry` line whose `tasks` is not empty is ignored, its content never measured](a-session-cron-carry-with-tasks-is-ignored-unread.md) |

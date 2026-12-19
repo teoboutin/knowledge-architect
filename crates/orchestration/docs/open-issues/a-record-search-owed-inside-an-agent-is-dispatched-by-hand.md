@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # Who takes over when a worker discovers the need for another search?
-
-## Summary
 
 The main session can run `ground`. Verify that a worker discovering another search explicitly returns it to the main session.
 
@@ -17,9 +15,7 @@ session that dispatched the agent could have run the workflow, where it holds th
 opt-in. Whether a session should keep the
 search, or the agent hand it back, is not decided.
 
-## Details
-
-### What
+## Context
 
 - The line, in the steps of the search that the design, plan-execution and retrospective-intake
   skills state: "Where you cannot run the saved workflow: inside an agent, which holds no `Workflow`
@@ -58,14 +54,14 @@ step", opened on the owner's word on the dispatch of the search, kept the issue 
 agent's hand dispatch the searchers alone, the commands and the seed review being a session's own
 steps in an agent too, and held no measured cost to weigh.
 
-### Why it matters
+## Why it matters
 
 A search dispatched by hand inside an agent spends that agent's context on dozens of dispatches the
 saved workflow carries in one run, against decision “search-runs-a-saved-workflow”, where
 the workflow carries the searchers' dispatch. It bears on
 `principle@tools-and-judgement`.
 
-### What would close it
+## Possible resolution
 
 That discussion weighs the instances, with the cost of a hand dispatch inside an agent measured
 against a run of the workflow by the session, and keeps

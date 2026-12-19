@@ -3,8 +3,6 @@ kind: defect
 ---
 # A spec worked without its design audit, as the rule allows, missed a critical gap an audit would have listed
 
-## Summary
-
 Execution still permits skipping a standalone spec audit.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -16,9 +14,7 @@ the commit "[plans] The spec of the graded entries' assembly and of `klarch id` 
 allows, and its review before the merge found a critical gap an audit would have listed: a shape
 the tree refuted. The tripwire that watched this premise fired and left its home.
 
-## Details
-
-### What
+## Context
 
 The spec decided that the assembly of the record search gives a goal by its grades alone, "since the
 session reads every goals home whole". The tree the spec was written against refuted that for one
@@ -44,7 +40,7 @@ Not established: whether a design audit would have found it. The spec's own desi
 review read the spec against the record and the tree and did not; an audit reads the spec against
 the code and the design homes, where the installed planning skill is code of this repository.
 
-### Why it matters
+## Why it matters
 
 It strains the instruction of skill “knowledge-architect-plan-execution / working-a-slice” that skips a
 spec's design audit when the converging session works it on an unmoved main branch, argued in the
@@ -52,7 +48,7 @@ spec's design audit when the converging session works it on an unmoved main bran
 agents build stays within the recorded design: here a review caught the departure, after the work
 was built.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that reopens the condition: a design
 audit for the work of every spec, as for every slice, the first candidate; or keeps it, with this

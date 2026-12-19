@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A deferred issue's trigger, or a re-entry point, brings unrelated work into a design's scope at a bad moment
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -13,9 +11,7 @@ issue that waits for an event, a `deferred` trigger or a `design` entry's re-ent
 whatever work happens to cause the event, and the record search hands it to that work as a
 question to rule before the work starts, whether or not the work is the right place for it.
 
-## Details
-
-### What
+## Context
 
 The owner's report, in the design discussion of
 the milestone on split guidelines and plan directories, attributed with its hedge: in the owner's
@@ -125,7 +121,7 @@ Re-entry point: a design discussion under skill “knowledge-architect-design”
 which the owner holds, since the owner reported the pattern with instances in mind that this entry
 does not hold; the instances the retrospective files add are input to that discussion.
 
-### Why it matters
+## Why it matters
 
 Work pulled into a design by an event it happens to cause is designed at the wrong moment, inside a
 scope that was not built for it, or delays the design that met it, against
@@ -135,7 +131,7 @@ test; a `design` entry's re-entry point is read by no review, as
 `issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review` records, and the record search
 meets it instead.
 
-### What would close it
+## Possible resolution
 
 A design discussion that decides how an issue that waits for an event is met: the trigger test made
 stricter, the search's action on a met trigger changed from a ruling before the work to a report, the

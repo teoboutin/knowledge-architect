@@ -442,11 +442,9 @@ work will find them. Revisit
 `issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review`
 when reconciling review with this change.
 
-For example, `issue@transcript@redact-on-list-and-search` depends on
-whether those outputs enter project history. Check whether there is
-independent work to pursue or whether the useful knowledge is the
-condition under which the redaction design needs reconsideration.
-Relabelling every deferred issue as a task would lose that distinction.
+During migration we moved the condition for redacting transcript
+listings to `design@transcript@show-redacts-private-data`. There is
+no independent task until publication of those outputs is proposed.
 
 #### Issue documents and resolution (Q515–519)
 

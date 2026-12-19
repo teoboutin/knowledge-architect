@@ -1,17 +1,13 @@
 ---
-kind: design
+kind: question
 ---
 # No head argues that a project can run the checker from its git pre-commit hook
-
-## Summary
 
 `design@git@index-file-variable-kept` holds how a pre-commit hook reads the index its commit records. No head argues
 the capability that mechanism serves: that a project can judge a commit's tree from the hook, before the commit
 exists.
 
-## Details
-
-### What
+## Context
 
 The statement nobody has argued, with what it bound:
 
@@ -28,12 +24,12 @@ hook.
 The suspected mechanism: the capability was held as a statement no argument had to defend, so the head on the hook's
 index argued the mechanism alone.
 
-### Why it matters
+## Why it matters
 
 A change that would stop the checker running under a hook's variables is ruled out by `design@git@index-file-variable-kept`
 on a capability no head states, so a session cannot weigh that change against it. It strains that head.
 
-### What would close it
+## Possible resolution
 
 A design discussion raised when a change bears on how the checker runs
 under a hook, or on the owner's word. It argues the capability and its reason against its rival, a checker that

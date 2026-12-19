@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Do transcript reviewers see all independent reports and dispositions?
-
-## Summary
 
 Check that reports and dispositions reach the closing reader even across interruptions. See `design@methodology@review-axes`.
 
@@ -16,9 +14,7 @@ A review whose reviewers a workflow dispatches returns their text to the workflo
 the session, and the script's own return, or the notice that carries it, is what the transcript
 holds. The installed review skill says nothing of a review run so.
 
-## Details
-
-### What
+## Context
 
 The owner took in automated review dispatch at intake of the forty-seven files.
 The session of 2026-11-13 ran eleven axes in separate worktrees. A later manual
@@ -101,14 +97,14 @@ have carried, from the retrospective files received at the intake of seventy-nin
 
 None of the four proposes a change.
 
-### Why it matters
+## Why it matters
 
 The transcript reviewer is the one axis that can see whether the other axes' findings were acted on,
 per decision “transcript-review-last-before-merge”, and it reads them as messages of the
 transcript. A review run by a workflow leaves it the files alone, which a later session may not
 have kept.
 
-### What would close it
+## Possible resolution
 
 The review skill states how a review dispatched by a workflow, and a report that reaches only a
 dispatching subagent, deliver each report to the transcript; or the transcript reviewer's brief

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The walk does not report the untracked files git's per-clone exclude file removes from it
-
-## Summary
 
 The walk is git's listing with the standard ignore rules, which include the per-clone exclude file,
 `.git/info/exclude`. Git offers no way to pin that file, so a line in it takes an untracked
@@ -11,9 +9,7 @@ document out of every check on one clone and not on another, with both runs gree
 reports which files it removed. The missing work is that check. Until it exists,
 `tripwire@model@walked-count-differs-between-machines` watches the symptom.
 
-## Details
-
-### What
+## Context
 
 `git::entries` in `path@git@src/listing.rs` lists the untracked part of the walk with
 `git ls-files -z --others --exclude-standard`. `--exclude-standard` applies three sources of
@@ -41,7 +37,7 @@ Related: another cause of a walk that differs between machines,
 that point git at another repository, which every invocation removes, per
 `design@git@repository-variables-dropped`.
 
-### Why it matters
+## Why it matters
 
 `design@model@git-supplies-the-walk` makes git's listing the walk, and
 `design@git@per-user-ignore-file-pinned` pins the per-user ignore file so that the walked set is a
@@ -52,7 +48,7 @@ finding. This threatens `goal@documentation-stays-consistent`, met while the che
 a tree where any of its three conditions fails: a pass on one clone can judge fewer documents than
 the same commit holds.
 
-### What would close it
+## Possible resolution
 
 The check above, written with a test that adds a line to a sandbox's `.git/info/exclude` and
 asserts the report names the file it removes; and the sentence of

@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A test left out on a system is held to the two kinds that the head on platform skips admits by a review alone, and one reached main
-
-## Summary
 
 `design@knowledge-architect@platform-skips` admits two kinds of test left out on a system:
 development workflow on Windows, and a behaviour a system lacks by nature. Nothing but a reviewer
@@ -11,9 +9,7 @@ reads each mark against them, and a test of product behaviour left out on Window
 reason reached main with slice 3 of the per-crate changelogs. The tripwire that watched this fired,
 and its response asks for this decision to be reopened on a check that lists each mark with its kind.
 
-## Details
-
-### What
+## Context
 
 - The instance: the test `a_symlinked_cargo_toml_is_read_alike_in_the_working_tree_and_the_index`
   of `path@testing@tests/changelog_checks.rs` carried `#[cfg(unix)]` and made its link with
@@ -32,20 +28,20 @@ and its response asks for this decision to be reopened on a check that lists eac
 Suspected mechanism: a mark that leaves a test out is one attribute line, which a review reading
 the test's claim and its code passes over as setup.
 
-### Why it matters
+## Why it matters
 
 A test left out on a system for convenience leaves a product behaviour untested where it is
 shipped, which `design@knowledge-architect@platform-skips` exists to prevent and
 `design@knowledge-architect@platforms-served` makes a cost on every system it serves.
 
-### What would close it
+## Possible resolution
 
 A design discussion that reopens
 `design@knowledge-architect@platform-skips` on the response the tripwire named: a check, such as a
 gate or a test, that lists each mark leaving a test out on a system with the kind it claims, in
 place of the review alone; or an argument that the review suffices, recorded in the head.
 
-### Re-entry point
+## Re-entry point
 
 The design or the planning of the next work that adds a mark leaving a test out on a system, or the
 owner's word.

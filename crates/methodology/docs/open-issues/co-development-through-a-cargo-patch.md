@@ -1,9 +1,7 @@
 ---
-kind: deferred
+kind: opportunity
 ---
 # A project cannot use an unreleased change to a shipped tool through a Cargo patch
-
-## Summary
 
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
@@ -13,9 +11,7 @@ no installed way to build against a branch of knowledge-architect, such as a `[p
 naming that branch. It builds its improvement as a tool of its own meanwhile, per
 decision “upstream-tool-loop”.
 
-## Details
-
-### What
+## Context
 
 A patched build of the checker carries the version of the branch it was built from. Every binary
 refuses a project whose pin it does not satisfy, per decision “exact-pin”, and accepts a
@@ -25,12 +21,12 @@ binary only when its version equals the `check` library's, per
 serves: a pin with a pre-release suffix is refused by the manifest's parse, and the sentinel
 `"self"` is accepted only by a binary built from the tree that holds the pin.
 
-### Why it matters
+## Why it matters
 
 A consumer waiting for a release keeps a tool of its own that duplicates the shipped one, and the
 improvement reaches the shipped tool only when the next release lands.
 
-### Trigger
+## When to revisit
 
 The intake here of a received retrospective workflow file whose finding reports that a consumer
 needed a change to a shipped tool before the next release, and that a tool of its own did not serve:

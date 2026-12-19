@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A commit or a push chained after a failing check recurs, in compound commands that run it whatever the check found
-
-## Summary
 
 A check followed by an unconditional command can still publish a failed commit. Compare these cases with project Git guidance.
 
@@ -16,9 +14,7 @@ check and the commit or the push in one command whose separator runs the second 
 found: fourteen instances in eleven sessions of this repository, six in four sessions of thaum. Each
 is a lapse of a clear instruction; the recurrence is the argument for moving where it is delivered.
 
-## Details
-
-### What
+## Context
 
 The instructions, as they stand:
 
@@ -126,7 +122,7 @@ Source: P1 of the analysis 2026-11-01-knowledge-architect-development-milestone-
 the findings it groups as cluster H2. It is an entry of its own, not instances of the claim-check
 issue, whose title names another instruction.
 
-### Why it matters
+## Why it matters
 
 A push that runs after a failing check publishes a commit the gate refused, and a commit after a
 failing staged check records a tree with findings, each repaired by an amend or a history edit,
@@ -134,7 +130,7 @@ against `goal@coherence-across-contributions`. Under the lapse rule of
 skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at one
 point of delivery is repaired by moving where the instruction is delivered.
 
-### What would close it
+## Possible resolution
 
 The discussion picks a delivery at the commit and at the push among the candidates above, or rules
 that none is worth its cost; the commit rule's delivery is the installed text's or the setup's, and

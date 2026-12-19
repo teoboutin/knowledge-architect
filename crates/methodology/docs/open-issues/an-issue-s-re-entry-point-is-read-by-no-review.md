@@ -3,8 +3,6 @@ kind: question
 ---
 # An issue's re-entry point is read by no review, for a design issue or any kind that carries one
 
-## Summary
-
 Merge checks explicitly name deferred triggers. Decide if design re-entry points also need systematic review.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -17,9 +15,7 @@ carry one too. No review reads them. Should the reviewer read the re-entry point
 that carries one against the change, as it reads a trigger, or should a re-entry point be allowed
 only where the issue-tracking skill gives it?
 
-## Details
-
-### What
+## Context
 
 A re-entry point can name an event a change meets:
 `issue@methodology@the-restatement-rule-names-no-reader-scope` re-enters at "the next review or
@@ -65,7 +61,7 @@ reading of every entry a change opens or closes reaches; it applied the trigger 
 re-entry point, saying this entry leaves its scope there undecided. An entry whose re-entry point a
 change meets without rewriting it would have been read by no review.
 
-### Why it matters
+## Why it matters
 
 decision “standing-state-review-before-every-merge” makes the standing-state review the reader,
 for every change, of what waits for an event. A re-entry point that names such an event and that
@@ -77,7 +73,7 @@ reading a `design` issue's re-entry point: a split issue's re-entry point is the
 planning of the next work that changes its code, and a review that read every re-entry point would
 bring the split back to the review before the merge, where that head keeps it out.
 
-### What would close it
+## Possible resolution
 
 A decision between the two answers, recorded in the head above: the standing-state reviewer reads
 the re-entry point of every entry that carries one against the change, with how it finds the

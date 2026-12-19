@@ -3,8 +3,6 @@ kind: observation
 ---
 # After a run, the target directory holds the last mutant's build until the next build
 
-## Summary
-
 `cargo x mutate run` restores the mutated source file when its command ends, and builds nothing
 after the restore. A binary the command built over the mutant, such as the checker in
 `target/debug/`, stays the mutant's until the next cargo build. A probe run by hand after a run,
@@ -12,9 +10,7 @@ calling that binary directly, runs the mutant and reports a behaviour the restor
 have. The tool's README does not say so. Whether this is a defect of the tool, a gap of its README
 or expected behaviour is not established.
 
-## Details
-
-### What
+## Context
 
 Reported by the adversarial reviewer of the review before the merge of the intake of twenty
 retrospective files, which ran mutations of `path@query@src/id.rs` with `cargo x mutate run` and
@@ -42,14 +38,14 @@ until its next cargo build. The next lease's `take` detaches the slot and cleans
 files, preserving only the assigned `target/` cache. The restore wrote the source fresh, so
 the next cargo build recompiles, and only a binary called without cargo runs the mutant.
 
-### Why it matters
+## Why it matters
 
 A session that probes by hand after a mutation run can take the mutant's behaviour for the code's,
 and record a false observation or a false confirmation of a claim; the reviewer saw it because the
 probe's output contradicted the code it had just read. No recorded decision is strained:
 `design@mutate@one-command-owns-the-interval` bounds what the tool owns to the run.
 
-### What would close it
+## Possible resolution
 
 One of these, decided against `design@mutate@one-command-owns-the-interval`: a sentence in
 `path@mutate@README.md` saying that the target directory holds the last mutant's build after a run

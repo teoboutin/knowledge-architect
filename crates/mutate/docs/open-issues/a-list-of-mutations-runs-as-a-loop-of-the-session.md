@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: opportunity
 ---
 # The hand mutation runs one mutation per invocation, so a list of mutations is a loop each session writes
-
-## Summary
 
 `cargo x mutate run` takes one mutation. A session that shows each claim of a unit of work runs
 dozens, by a shell loop of its own, and filters the output for the verdicts; one filter hid every
 verdict of a batch of eleven. `design@mutate@mutation-command` chose one mutation per run until a
 second real use, which this is, so the choice reopens.
 
-## Details
-
-### What
+## Context
 
 Consider keeping selected mutations alongside the tests expected to detect
 them. A project could then run an occasional unattended batch, checking which
@@ -52,7 +48,7 @@ another session of the same batch are reported with no loop named.
 Re-entry point: the design discussion the reopening opens,
 going to the owner where it ends at a fork again.
 
-### Why it matters
+## Why it matters
 
 Each session writes the loop and its filter again, and a wrong filter hides verdicts, so a claim
 reads as shown, or a batch is run twice; the task follows from the list with no judgement, which
@@ -60,7 +56,7 @@ reads as shown, or a batch is run twice; the task follows from the list with no 
 `design@mutate@mutation-command` already took in, and the verdicts serve
 `goal@the-workflow-leads-to-better-code`.
 
-### What would close it
+## Possible resolution
 
 The discussion rewrites `design@mutate@mutation-command` for a batch of caller-written mutations,
 argued against that head's reason against a generic sweep, built with a test in `path@mutate@tests/modes.rs`

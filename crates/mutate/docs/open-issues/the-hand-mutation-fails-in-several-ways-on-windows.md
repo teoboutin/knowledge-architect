@@ -3,16 +3,12 @@ kind: defect
 ---
 # The hand mutation refuses, misreads or mutates wrongly in several ways on Windows
 
-## Summary
-
 Development on Windows meets the hand mutation in ways of its own: how `--file` is spelled, which
 program a command names, the line endings of a file, the case of `.git`, the printed reverse, and what
 Git Bash makes of an argument. Two of them can give a wrong mutant or a wrong refusal, and most were read
 in the code and not run. Two tests are skipped on Windows for this entry.
 
-## Details
-
-### What
+## Context
 
 Each is of `path@mutate@src/`, read in the code unless it says otherwise:
 
@@ -51,14 +47,14 @@ Ruled out: what the machine's git converts in the scratch repository of a `--pat
 false `SURVIVED`, per `design@mutate@git-converts-no-line-ending`. The liveness of a run is
 `issue@mutate@a-run-s-liveness-is-read-wrongly-outside-linux`.
 
-### Why it matters
+## Why it matters
 
 A mutant that is not the one the caller named gives a verdict over another mutation, against what
 `design@mutate@mutation-command` is for, and a refusal with no right reason stops a claim's check.
 The owner left development on Windows for later, while a project developed there is one that
 `design@knowledge-architect@platforms-served` serves.
 
-### What would close it
+## Possible resolution
 
 Each item above repaired, or refused with its reason, and shown by a test that runs on Windows; the two
 tests run there, with a compiled program for the git that kills its parent, and a link made by a program

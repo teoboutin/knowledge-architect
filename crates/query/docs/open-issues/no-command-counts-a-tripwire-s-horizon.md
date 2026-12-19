@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # No command counts a tripwire's horizon
-
-## Summary
 
 The standing-state reviewer at every merge, and the tripwire auditor at every pass, count each
 tripwire's horizon by hand: `git log -S` on its `Watches until` line for the commit that wrote it,
 then a count of the occasions since. The occasions take a few fixed shapes, which a command could
 count.
 
-## Details
-
-### What
+## Context
 
 Instances:
 
@@ -67,13 +63,13 @@ lines it removes, counting as none; a horizon in free words stays the reviewer's
 owner's ranking; it does not say whether a command that only counts, and judges nothing, is
 covered.
 
-### Why it matters
+## Why it matters
 
 The count follows from the tree and the history with no judgement, per
 `principle@tools-and-judgement`, and is repeated over every tripwire at
 every merge.
 
-### What would close it
+## Possible resolution
 
 A discussion that settles whether a counting command stands against
 `design@check@tripwire-horizon-unchecked`, then either the command, printing per tripwire the writing

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # Which gates must pass before dispatching reviewers?
-
-## Summary
 
 Compare review's gate verification instruction against which checks must actually pass before paid dispatch.
 
@@ -15,9 +13,7 @@ on the tree they read: no line asks that `cargo klarch check`, or the project's 
 commit under review before the reviewers are sent. The owner reported never having seen a session
 send a review over a tree that fails the checker; the installed text does not ask for it.
 
-## Details
-
-### What
+## Context
 
 A search of the installed review skill for "gate" returns one line, which names a gate met before
 the merge as the occasion of a repair; none asks for one before the dispatch:
@@ -30,12 +26,12 @@ fails the checker as a slip the gates before the merge catch, which no rule of t
 asks to happen before the dispatch. In a project that adopts the workflow, a session that sends a
 review over a failing tree leaves its reviewers reading each finding's own repair.
 
-### Why it matters
+## Why it matters
 
 A reviewer that meets a finding of the checker spends its run on what a gate reports for nothing,
 or reports it as a finding of its own axis.
 
-### What would close it
+## Possible resolution
 
 The review skill states that the project's gates pass on the commit under review before any
 reviewer is sent, the gates named as the setup skill names them; or a decision, recorded in

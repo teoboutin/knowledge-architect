@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # `checks_over_mocks.rs`, the tests of the checks over the mock projects, is past one read
-
-## Summary
 
 `path@testing@tests/checks_over_mocks.rs` holds the tests that run the checks in process over the
 mock projects, with the table `PLANTED` of the findings of `planted`. A session cannot read it
@@ -12,9 +10,7 @@ holds, and no signal against a split holds over the whole file. It is weighed ag
 or the planning of the next work that changes the file's code, per
 issues guidance.
 
-## Details
-
-### What
+## Context
 
 - **Size.** A Read of every line, limit 2100, with no size override, was refused: "File content
   (28052 tokens) exceeds maximum allowed tokens (25000)", measured on the branch that made a
@@ -29,21 +25,21 @@ issues guidance.
 The instance: the branch above made no split, since its work was the conversion of every finding,
 and a move beside it would hide the conversion's edits in the diff.
 
-### Why it matters
+## Why it matters
 
 A review of a change to these tests reads in parts a file it cannot read whole, which
 development guidance names as the failure a split prevents.
 
-### What would close it
+## Possible resolution
 
 A split of the file by the mock or the family its tests are about, planned and committed before
 the next work that changes the file's code, as development guidance requires for a split; or that work's argued decision that no split pays.
 
-### Suspected mechanism
+## Suspected mechanism
 
 Each work that adds a check adds its rows and its tests to the one file, and none weighed a split.
 
-### Re-entry point
+## Re-entry point
 
 The design discussion or the planning of the next work that changes the code of
 `path@testing@tests/checks_over_mocks.rs`.

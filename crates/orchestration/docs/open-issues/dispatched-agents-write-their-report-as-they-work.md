@@ -1,9 +1,7 @@
 ---
-kind: deferred
+kind: opportunity
 ---
 # A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps
-
-## Summary
 
 Persisted responses preserve delivered content. Interrupted workers may still lose unpublished work before their final reply.
 
@@ -18,9 +16,7 @@ refined it into a file written as the agent works and annotated by the verifier 
 rather than rewritten. The proposal waits for a real session whose returned report could not be
 acted on without redoing the work.
 
-## Details
-
-### What
+## Context
 
 The owner's report: the weak point of dispatched work is less the judgement of the agent or of its
 verifier than the completeness of the report, since it is often written in one pass at the end; a
@@ -75,14 +71,14 @@ and the verifier's annotation corroborates it from outside the writing agent. Th
 entry's survey found in the agent systems it read, a state corroborated against something outside
 the model, such as git: a verifier is another instance of the model.
 
-### Why it matters
+## Why it matters
 
 A report that omits what its agent established makes the session redo the work, or act on a
 conclusion whose evidence it does not hold, which costs the session the reading the dispatch was to
 spare it. No real session has shown such a report yet, so an instruction now would predict a
 behaviour, which decision “behaviour-additions-need-real-use” refuses.
 
-### Trigger
+## When to revisit
 
 An intake of a retrospective file that names a dispatched agent's report the session could not act
 on without redoing the work, because the report omits something its agent established; a report

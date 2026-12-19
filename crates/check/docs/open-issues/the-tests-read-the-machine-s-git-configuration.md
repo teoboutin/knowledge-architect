@@ -3,17 +3,13 @@ kind: defect
 ---
 # The tests of `check`, `cli` and `testing` read the machine's git configuration, so a machine setting can fail a correct tree
 
-## Summary
-
 Several test helpers of `check`, `cli` and `testing` run git with the machine's own configuration. A global
 `commit.gpgsign` that cannot sign, or a global `core.hooksPath` whose `pre-commit` hook fails,
 fails dozens of tests on a correct tree, and a per-user ignore file decides which fixture files one
 helper stages. Only `Sandbox::git_command` in `path@testing@tests/binary.rs` is isolated, and only for
 the identity.
 
-## Details
-
-### What
+## Context
 
 Measured by the adversarial reviewer of the review before the merge of the branch that gave
 `Sandbox::git_command` the sandbox's identity, at that branch's tip, with the machine's real
@@ -102,7 +98,7 @@ the environment, `GIT_CONFIG_COUNT=1` with `GIT_CONFIG_KEY_0=core.autocrlf` and
 workflows under `path@knowledge-architect@.github/workflows/` set neither; whether a Windows runner ships a system
 attributes file that sets `eol=crlf` is not established.
 
-### Why it matters
+## Why it matters
 
 A contributor or a CI runner with commit signing or a hooks directory set globally sees `check`'s
 suite fail on a correct tree, and a per-user ignore rule can change what a fixture stages, so a test
@@ -110,7 +106,7 @@ can pass or fail by the machine it runs on. The gate `cargo x gates` then report
 no defect of the change under test: on such a machine, its exit code cannot be trusted. It strains
 no recorded decision.
 
-### What would close it
+## Possible resolution
 
 Every helper of the tests of `check`, `cli` and `testing` that runs git goes through one function that isolates the
 configuration a test does not mean to read: the identity as `Sandbox::git_command` does, plus at

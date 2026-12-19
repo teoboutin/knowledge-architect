@@ -1,18 +1,14 @@
 ---
-kind: design
+kind: question
 ---
 # No command applies the repair a finding on a commit message names
-
-## Summary
 
 `commits` reports each reference in a commit message written without backticks or without its kind,
 and names its repair, a respelling with one candidate. Nothing applies it: sessions apply the
 repairs by scripts of their own, then amend and run `commits` again, in a loop. `check --fix`
 writes generated files only, and `commits` takes no `--fix`.
 
-## Details
-
-### What
+## Context
 
 What the commands do today: `commits --help` takes a range and no option;
 `path@check@docs/design/generated-files-and-fixes.md` states that "`commits` judges history and
@@ -73,14 +69,14 @@ closed unbuilt, in the tree of the parent of the commit "[plans, knowledge-archi
 agent-skills, check] The spec of the path quick fixes leaves unbuilt, on the owner's word, with the
 issues on it".
 
-### Why it matters
+## Why it matters
 
 The respellings follow from the finding with no judgement, a task
 `principle@tools-and-judgement` gives the published checker, and each loop
 of script, amend and run repeats per message. A repair mode for a message rewrites the sentence of
 `design@check@check-fix-flag` that "`commits` judges history and takes no `--fix`".
 
-### What would close it
+## Possible resolution
 
 The re-entry point: a design discussion that admits or refuses a
 `commits` output of the repaired message of the newest commit it judged, the respellings alone,

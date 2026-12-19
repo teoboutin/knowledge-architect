@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A retrospective's version line names no harness and no version of it, which a finding on the harness's behaviour needs
-
-## Summary
 
 Missing evidence names a harness. Retrospective version lines still lack required harness identity for other findings.
 
@@ -18,9 +16,7 @@ dispatched agent hands back, can then not be matched to the harness's own report
 changes between versions. The owner reported a proposal, at the intake of twenty files, that the
 line name the exact harness and its version.
 
-## Details
-
-### What
+## Context
 
 - The instruction: file “content/skills/retrospective/SKILL.md”, "Then **the version
   the session used**, in one line", whose two bullets name knowledge-architect's version and the
@@ -34,14 +30,14 @@ line name the exact harness and its version.
   anthropics/claude-code#108513 named the version one of them mentions in another finding, "2.1.321
   and later"; that issue ties the behaviour to a change of the harness's version 2.1.318.
 
-### Why it matters
+## Why it matters
 
 An intake checks a finding against the text at the version its file names; a finding on the
 harness's behaviour has the harness's version as that text, and without it the intake cannot tell
 a repaired behaviour from a standing one, nor report the finding where the harness's maintainers can
 match it.
 
-### What would close it
+## Possible resolution
 
 The retrospective skill's version line naming the harness and its exact version, as the session
 can read them (for Claude Code, the `version` field its transcript records on each line), with the

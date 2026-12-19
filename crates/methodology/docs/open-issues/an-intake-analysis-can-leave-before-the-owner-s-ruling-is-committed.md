@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # An intake's analysis can leave before the owner's ruling in it is committed
-
-## Summary
 
 Intake requires completion before removal.
 
@@ -16,9 +14,7 @@ commit that writes the owner's verbatim ruling into the analysis before the dele
 in the conversation and copied into the analysis by the commit that also carries out its outcome and
 deletes the file sits verbatim in no tree, since a commit message attributes and does not quote.
 
-## Details
-
-### What
+## Context
 
 - The text: skill “knowledge-architect-retrospective-intake / after-the-ruling”, "The analysis is
   committed as soon as it is written, under the project's own branch rules, owner items pending",
@@ -38,13 +34,13 @@ The suspected mechanism, in one sentence: the intake's deletion rule names the l
 and no ruling's commit, so a session that carries out an outcome and records its ruling together
 deletes the file in that same commit.
 
-### Why it matters
+## Why it matters
 
 The owner's verbatim words are kept only in a deliberation record, per skill “knowledge-architect-decision-recording / head-shape”; a lost
 ruling leaves the outcome attributed with no words to check it against, against
 `principle@preserve-uncertainty`.
 
-### What would close it
+## Possible resolution
 
 The installed intake states the order the goal record and the audit record keep: an owner's ruling
 is committed in the analysis before the commit that deletes it, edited as file “CLAUDE.md”

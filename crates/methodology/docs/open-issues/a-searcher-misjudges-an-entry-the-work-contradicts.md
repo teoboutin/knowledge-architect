@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A record searcher grades `unrelated`, `constrains` or `touches` an entry the work contradicts
-
-## Summary
 
 Real undergrading across reports remains a judgement problem even with validated assignment coverage.
 
@@ -18,9 +16,7 @@ work contradicted the entry or had to rewrite it. Each was found later, by revie
 experiment's cross-checkers. A miss by a searcher's judgement has no entry that collects it, while a miss on a
 part added after the search does, so the evidence on the search's recall is read in no one place.
 
-## Details
-
-### What
+## Context
 
 The instances, from this repository's retrospective workflow files:
 
@@ -132,14 +128,14 @@ the former query decision `worklist-bound-is-40000-words`. An intake of a retros
 a miss adds its instance here and is no re-entry point, since an intake's own work does not include
 this discussion.
 
-### Why it matters
+## Why it matters
 
 `former goal records-reach-their-reader` asks that a recorded item reach the work it bears on, and
 the former query decision `worklist-bound-is-40000-words` states that no measurement of recall stands behind the
 bound, which real sessions measure. A miss by judgement that reaches no entry is read again only in
 the archived retrospective files, so the measurement the bound's head asks for is never assembled.
 
-### What would close it
+## Possible resolution
 
 A discussion under skill “knowledge-architect-design” weighs the instances against the searcher's
 grading instructions, in agent “knowledge-architect-record-searcher”, and against the bound, and

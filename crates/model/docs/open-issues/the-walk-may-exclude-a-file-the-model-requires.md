@@ -1,18 +1,14 @@
 ---
-kind: todo
+kind: observation
 ---
 # A row of `[walk]` may keep out a file the model requires, and diagnostics differ
-
-## Summary
 
 Recheck required files against `skip-dirs`, `skip-files` and `exclude`.
 The shared AGENTS.md is checked in the last phase per
 `design@check@shared-entry`. This alone gives no rule covering every
 required input.
 
-## Details
-
-### What
+## Context
 
 - The installed Claude tree reported an excluded root CLAUDE.md in
   phase 2 because its sections defined entities. Shared introductions
@@ -32,14 +28,14 @@ required input.
   the walk; whether the refusal can be decided in phase 1, from the manifest and the harness alone,
   or needs the listing, is not established.
 
-### Why it matters
+## Why it matters
 
 A file a row keeps out is read by no check, and a model built without it lacks what that file
 defines, which every finding computed from it then misses, against
 `principle@incomplete-verification`. One case reported and the rest silent is a rule nobody can
 state from the tree.
 
-### What would close it
+## Possible resolution
 
 A design discussion that lists the files the model
 requires and decides where a row naming one is refused; the refusal built, with a test over a mock

@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # The merge predicate has no command of the tool
-
-## Summary
 
 The merge predicate of the root `CLAUDE.md`, section `## Git`, needs no judgement, takes several
 steps and comes at a recurring moment, and has no command: a session runs it by hand, step by step.
@@ -11,9 +9,7 @@ It is a procedure this repository's own instructions fix, so its command is this
 `design@xtask@a-local-task-is-the-maintenance-tool-s`. The reword of an older commit is
 `klarch history reword`, and the fold of a repair is `klarch history squash-scattered --fixups`.
 
-## Details
-
-### What
+## Context
 
 `path@agent-config@guide.md`, Git, **the merge predicate**, point 5:
 fetch `origin/main`, check that it is an ancestor of HEAD, read `headRefOid` with `gh pr view`,
@@ -63,12 +59,12 @@ the root carry an exit on the conflict, a second watch after an error of `gh`, a
 the platforms read since the intake's branch; a command of the tool would carry the same
 conditions with tests.
 
-### Why it matters
+## Why it matters
 
 The procedure is run by hand at each merge, and a step missed loses a check: a wait that stops on
 a skipped or an in-progress run reads a verdict that is not the head's.
 
-### What would close it
+## Possible resolution
 
 A command of the tool for the merge predicate. Where the tool keeps a command of its own for the
 reword or the fold, it calls `klarch history reword` or `klarch history squash-scattered --fixups`

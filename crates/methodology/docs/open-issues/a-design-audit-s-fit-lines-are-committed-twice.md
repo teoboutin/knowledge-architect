@@ -1,9 +1,7 @@
 ---
-kind: design
+kind: question
 ---
 # A design audit's fit lines are committed twice, whole in its commit's message and as a file of the same commit
-
-## Summary
 
 Does the audit need to repeat fit lines in both the commit message and the file?
 
@@ -16,9 +14,7 @@ measured about 300 lines in each copy. Each copy has a reader the other lacks, s
 needless outright, and no measurement shows which reader the record needs; each fix changes the
 words of a head.
 
-## Details
-
-### What
+## Context
 
 The instruction, skill “knowledge-architect-plan-execution / working-a-slice”, point 2: "The audit's record
 is `fit-lines.md`, whole, the line of each entry given a verdict other than `unrelated`: in the
@@ -81,13 +77,13 @@ Re-entry point: a design discussion under skill “knowledge-architect-design”
 changes the record of a design audit in point 2 of working a slice or in
 decision “design-audit-checks-fit”, or earlier on the owner's word.
 
-### Why it matters
+## Why it matters
 
 Every design audit of every slice pays the second copy, and each later run of `cargo klarch commits`
 and each reviewer of the range reads it, against the efficiency `goal@usable-development-methods`
 asks of the workflow. Dropping a copy without the measurement can lose the reader that copy served.
 
-### What would close it
+## Possible resolution
 
 A decision among the rivals, recorded in decision “design-audit-checks-fit” and point 2
 of working a slice, or a ruling that both copies stay, with the reader each one serves stated in the

@@ -3,17 +3,13 @@ kind: question
 ---
 # Whether a branch that makes the checker stricter is rare in this repository
 
-## Summary
-
 `design@check@every-commit-judged-by-the-tip-checker` weighs its cost on the premise "Checker
 changes are rare and land on branches of their own". The owner reported that this repository keeps
 rewriting its checker, and a count over this repository's merged pull requests found 8 of 25
 touching the checker's source. Whether the changes the premise means, those under which a tree that
 passed before can fail, are rare here is not established.
 
-## Details
-
-### What
+## Context
 
 - The premise, in the head's paragraph on a branch that makes the checker stricter: such a branch
   puts that change in its first commit or is squashed before its review, and the cost is accepted
@@ -29,14 +25,14 @@ passed before can fail, are rare here is not established.
   passed before can fail. A change of the checker's source that adds no finding is outside the
   premise, so the count is an upper bound.
 
-### Why it matters
+## Why it matters
 
 Where branches that make the checker stricter are frequent here, the premise of
 `design@check@every-commit-judged-by-the-tip-checker` is false for this repository, and its cost, a
 history edit on each such branch, falls on many branches; the rival's cost would then be weighed
 again.
 
-### What would close it
+## Possible resolution
 
 A count, over this repository's merged pull requests, of those whose changes to the checker could
 make a tree that passed before fail, read from their changelog entries of the class minor or major

@@ -1,19 +1,15 @@
 ---
-kind: todo
+kind: task
 ---
-# The documents do not yet render as one linked site
+# Help people explore project knowledge and publish documentation
 
-## Summary
+Projects need navigation across a record too large to read in full.
+They also need to reach readers outside the development environment,
+including users who want to understand the software's results. We
+lack tools for these purposes. A linked site is one possible delivery
+for `goal@publish-documentation`.
 
-`goal@publish-documentation` asks that the documents of each target
-project render as one site of that project, each reference rendered as a link to what it names, and
-that a project can host that site when it releases. So the tool that builds the site is one that
-knowledge-architect provides to every target project, not a build of this repository's documents
-alone. Nothing builds it yet.
-
-## Details
-
-### What
+## Approaches to investigate
 
 The owner also suggested a read-only explorer over the project model. Consider
 keyword and slug search, direct navigation to decisions and source, citation
@@ -27,48 +23,25 @@ result, which a target project runs over its own documents and can host when it 
 reported mdbook as a lead, a design lead the goal does not name; nothing about the shape is
 decided.
 
-Two consequences of the goal for that work. A resolving `path` reference to a source file must render as a link, where the site
-holds Markdown documents, so whether the site holds source files or links out of itself is that work's to decide. And the documents of a project
-take in its plan documents, its guidance and its open issues, so as written those are rendered; a narrower set is a design decision that
-work argues against that rival, or a change of the goal that the owner rules. A `path` reference
-to a target the ignore rules cover resolves whether or not the target exists, per
-`design@model@ignored-targets-are-not-asserted`, as the reference to a project's machine-local
-instruction file at its root does, so the site may hold no page to link it to: how such a reference
-renders is that work's to decide too.
+Distinguish local navigation from publication. Decide which documents
+and source files a project wants to share and how to represent links to
+private or absent targets. A path covered by ignore rules may resolve
+even if the file is absent under `design@model@ignored-targets-are-not-asserted`.
 
-### Why it matters
+## Separating presentation from resolution
 
-It is the work that fulfils `goal@publish-documentation`. Until it exists, a
-reader follows a reference by searching for its entry, not by a link.
+A dedicated renderer could choose page layout and link destinations
+without pulling a site generator into extension builds. Investigate
+whether the model's resolution data suffices without the checker.
+For a static build, try this repository as an example and follow the
+links from the reader's point of view.
 
-### What would close it
+## Historical material
 
-The pass and the build, provided to every target project, and run over this repository's own
-documents as a target project's, producing a site in which every reference is a working link.
+Plan material can preserve obsolete references. Consider showing the
+targets at the time or excluding historical files from publication.
 
-### Leads from the design of the Component split
-
-These are leads for this work's own design session:
-
-- **A Component of its own, `render`**, a published crate in crates/render, created by this work,
-  after the milestone has landed. It depends on the milestone's `model` Component alone, plus
-  mdbook: the milestone separates the resolution of a reference from the lints that report a
-  broken one, so the pass that rewrites each reference into a link reads the resolution with no
-  check attached.
-- **It is a Component of its own because it decides a layout**: the page tree, each link's target,
-  and the book's summary. Its mdbook dependency also stays out of every crate an extension builds.
-- The premise that the renderer needs no check is this work's to keep: its design session judges
-  it, as the milestone's acceptance criterion judges it for the commands over the model, and
-  `cargo tree -p knowledge-architect-render` listing no `knowledge-architect-check` would check it.
-
-### A question from the milestone on plan directories
-
-Some files of a plan's directory are frozen, per `design@model@a-harvested-slice-is-frozen`: they leave the walk by construction, so no check judges their references after they are
-written, and one may name an entry a later commit removed. This work decides whether a frozen
-file's links point to their targets as of the commit that froze it, or the frozen files stay out of
-the site, for `goal@publish-documentation`.
-
-### A question from the milestone on per-crate changelogs
+## Per-crate changelogs
 
 Each crate's changelog is matched by a glob of the citation-free level `all` in
 knowledge-architect.toml, so it holds no reference and its spans name entries in words, per

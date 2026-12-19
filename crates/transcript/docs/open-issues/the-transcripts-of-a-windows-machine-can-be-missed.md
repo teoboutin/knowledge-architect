@@ -3,16 +3,12 @@ kind: defect
 ---
 # On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out
 
-## Summary
-
 `transcript` finds the harness's directory through `CLAUDE_CONFIG_DIR` or `HOME`. PowerShell sets neither
 by itself, so the command refuses there. And a session whose directory no longer exists is compared as
 written with a root that Windows spells with a verbatim prefix, so it is left out. The first was read in the
 code, and the second observed on a Windows runner.
 
-## Details
-
-### What
+## Context
 
 - `transcript_dir` of `path@transcript@src/reader/claude.rs` reads `CLAUDE_CONFIG_DIR`, then `HOME`, and
   otherwise answers "neither CLAUDE_CONFIG_DIR nor HOME is set". Windows gives a process `USERPROFILE`;
@@ -30,7 +26,7 @@ Ruled out: a session whose directory exists is found on Windows, its `cwd` made 
 the tests of the binary over the transcripts show there. `transcript_case` of `path@testing@tests/transcript_fixtures/mod.rs`
 makes the worktree's directory on Windows, for this entry.
 
-### Why it matters
+## Why it matters
 
 A retrospective or a review of transcripts on Windows reads nothing, or misses the sessions of removed
 worktrees, the ordinary place of a dispatched agent, with no line saying so, against
@@ -40,7 +36,7 @@ The owner left development on Windows for later, while a project developed there
 and not knowing what Claude Code does on Windows, so how `transcript` can work there needs a design first; the owner
 reported that making development on Windows possible probably needs developing it from Claude Code there.
 
-### What would close it
+## Possible resolution
 
 `USERPROFILE` read where `HOME` is not set, and a comparison that holds one spelling on both sides, with a
 test over a `cwd` that no longer exists, run on Windows, where the test helper makes no directory.

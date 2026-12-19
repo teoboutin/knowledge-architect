@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # When do projects need changes that additive guidance cannot express?
-
-## Summary
 
 Additions support extending guidance. Evaluate the six reported needs to change shared behaviour that an addition cannot override.
 
@@ -18,9 +16,7 @@ whose need is to change or remove one instruction of an installed skill has no s
 This repository already sets installed instructions aside in its root CLAUDE.md, in two cases, so the need
 is met here, not only in an adopting project.
 
-## Details
-
-### What
+## Context
 
 The leads the owner reported, from the owner list of the first run of the agentic-workflow axis
 (F26): a project is allowed to supersede installed text, but this is not recommended. A supersession
@@ -56,7 +52,7 @@ the case of `rejected` entries that lost to its instructions.
 An earlier lead, kept: a patch stored as a diff in the project, applied by the install and checked
 by the check, so that an upgrade either applies it again or reports that it no longer applies.
 
-### Why it matters
+## Why it matters
 
 decision “overlay-by-separate-skills” lets a project add, never contradict. A project
 whose need is a contradiction is left two moves: report it to this repository, or declare
@@ -67,7 +63,7 @@ contradicts it" as written, which the first run of the agentic-workflow axis rep
 retrospective asks about the need at every session, by a standing question of
 skill “knowledge-architect-retrospective / what-it-examines”.
 
-### What would close it
+## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that decides the shape from the
 leads the owner reported, and its work landed: the agent-configuration skill and
@@ -75,7 +71,7 @@ decision “overlay-by-separate-skills” say how a project supersedes installed
 where it documents each supersession, and this repository's root CLAUDE.md documents its two in
 that shape.
 
-### What bears on it
+## What bears on it
 
 A superseding instruction is agent-facing text, so the shape decided writes it under
 skill “knowledge-architect-agent-configuration / admission-standard”, per

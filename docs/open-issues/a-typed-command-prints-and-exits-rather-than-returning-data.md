@@ -1,9 +1,7 @@
 ---
-kind: todo
+kind: opportunity
 ---
 # A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome
-
-## Summary
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
@@ -16,9 +14,7 @@ process exit. `design@knowledge-architect@a-typed-command-returns-its-outcome` s
 commands diverge from, which the checker's own commands, in `path@check@src/commands/mod.rs`, already have: they
 return outcomes, which `check`'s `render` prints.
 
-## Details
-
-### What
+## Context
 
 Measured, for each crate, with `grep -rhE 'out(ln)?!\(' crates/<crate>/src --include=*.rs | wc -l`
 on 2026-12-07: 123 lines print through `out!` or `outln!`, 59 in `query`, 11 in `transcript`, 5 in
@@ -33,7 +29,7 @@ on 2026-12-07: 123 lines print through `out!` or `outln!`, 59 in `query`, 11 in 
 Ruled out at the design audit of the slice that moved the binary to the top: moving `output` to `cli` alone, since
 `cli` sits above this crate, which could not then print.
 
-### Why it matters
+## Why it matters
 
 `design@knowledge-architect@a-typed-command-returns-its-outcome` states the shape these commands diverge from, and
 design / agent-skills / top-level-binary-crate argues, for every project that adopts the workflow, that a frontend that is
@@ -52,7 +48,7 @@ Which printed forms are interface is `design@knowledge-architect@printed-output-
 prints, its exit codes and its verdict line alone. A command that returns data offers it by a library function, and no
 machine-readable form is built, per the same head.
 
-### What would close it
+## Possible resolution
 
 Each typed command of these crates returns a value holding what it found and what it wrote, and a renderer prints it
 and maps it to an exit code, as `check`'s commands do. The binary's suite holds the exit codes unchanged, and a

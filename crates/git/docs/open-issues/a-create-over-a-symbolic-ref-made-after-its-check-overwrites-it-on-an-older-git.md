@@ -3,8 +3,6 @@ kind: question
 ---
 # On git 2.40.0 and 2.43.0, a create replaces a symbolic ref another writer makes between `create_ref`'s check and its write
 
-## Summary
-
 `create_ref` of `path@git@src/refs.rs` refuses a name `git symbolic-ref -q` reads as a symbolic
 ref, then runs `git update-ref --no-deref <name> <id> ""`. git 2.40.0 and 2.43.0 run that create over
 a dangling symbolic ref, exit 0, and replace it with a ref at `<id>`; git 2.53.0 refuses it. So on
@@ -12,9 +10,7 @@ the older gits a dangling symbolic ref another writer makes between the check an
 replaced, a write `design@git@ref-writes-never-overwrite-another-writer` says the library never
 makes. Whether one step can refuse it on those gits is not established.
 
-## Details
-
-### What
+## Context
 
 - Measured on 2026-12-14 with git 2.40.0 and 2.43.0, each built from its release source, and the
   system's 2.53.0: in a new repository, after `git symbolic-ref refs/klarch-test/link
@@ -31,7 +27,7 @@ makes. Whether one step can refuse it on those gits is not established.
   --stdin` exits 0 and replaces it, and so does `git update-ref --no-deref <name> <id>` with an old
   value of forty zeros. Neither closes the race.
 
-### Why it matters
+## Why it matters
 
 `design@git@ref-writes-never-overwrite-another-writer` states that no write of the library overwrites
 what another writer put there, and `design@git@a-ref-write-never-reaches-a-symbolic-ref-s-target`
@@ -39,7 +35,7 @@ states that this issue holds the race open on these gits. The versions between 2
 and 2.41 and 2.42, are not measured. The owner ruled that git 2.43.0, Ubuntu 24.04's, must
 work.
 
-### What would close it
+## Possible resolution
 
 A form of a create that refuses a dangling symbolic ref on git 2.40.0 and 2.43.0, which replaces the
 read before the write, so the race leaves both heads; or the measurement that no form git offers

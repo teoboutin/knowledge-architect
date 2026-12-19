@@ -3,8 +3,6 @@ kind: question
 ---
 # When can a source comment repeat a decision’s argument?
 
-## Summary
-
 Compare owner-only source explanations in Rust, prose and project fragments against the one-home decision rule.
 
 The examples below concern the old installation. References in excerpts are paraphrased.
@@ -15,9 +13,7 @@ record". The primer's rule of one home per durable decision makes a second state
 argument a copy that drifts. Several `%%` lines on the main branch state a head's reason in full
 beside the head's citation.
 
-## Details
-
-### What
+## Context
 
 The routing reviewer of slice 2 of the milestone that shipped the development skill reported five
 `%%` lines of that branch that copied the argument of the head each cited; the branch cut them to
@@ -29,13 +25,13 @@ stands above the goal standard in that source any longer: the standard is a frag
 names by a placeholder line, and the fragment's comment above it cites
 decision “goal-standard-rules” without arguing a rival.
 
-### Why it matters
+## Why it matters
 
 A head reworded later leaves the comment arguing the old reason, and nothing checks that the two
 agree. It strains decision “shipped-text-line-comments” and the primer's
 primer “where-knowledge-goes”.
 
-### What would close it
+## Possible resolution
 
 A reading of decision “shipped-text-line-comments” against the one-home rule: whether a
 `%%` line is a reason recorded at the code, which the primer admits beside a head, or a copy; then
