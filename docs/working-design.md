@@ -2849,6 +2849,55 @@ work changes the judgement even when the kind of detail stays the same.
 These examples grant no general exemption for such details. Avoid
 requiring an explanation for every omission.
 
+#### Organizing design entries by subject (Q476–480)
+
+A **subject** is a coherent question a reader brings to the design.
+Make the entry the unit that answers it. Choose a heading that helps
+readers find the answer and anticipate what they will learn. A question,
+a topic or a statement of behaviour can all work. Keep an addressable
+slug. Several choices with different grounds can contribute to one answer.
+
+| Kind of explanation | Reader's question |
+| --- | --- |
+| Architecture | How do these parts fit together? |
+| Behaviour | What happens in these circumstances? |
+| Commitment | What should future changes preserve? |
+| Reasoning | Why does this design serve the project's purposes? |
+| Constraint | What limits the viable alternatives? |
+| Deliberate absence | Why leave this apparently useful capability out? |
+
+These explanations can coexist. Where a description might appear binding,
+explain which properties matter to preserve and why. A reader can use
+the description of today's mechanism to understand what replacing it
+would affect. Describing it creates no commitment to retain it.
+
+| Consideration | Keep together when… | Separate when… |
+| --- | --- | --- |
+| Understanding | The pieces explain each other. | Readers usually bring distinct questions. |
+| Evolution | Changes call the whole explanation into question. | The parts change independently. |
+| Reference | Readers rely on the combined explanation. | A part needs a precise, independent address. |
+
+Give understanding priority when the signals disagree. Try reading the
+proposed entries in isolation. What would each reader have to reconstruct?
+What unrelated material would they have to work through?
+
+For example, “How do redaction terms match text?” brings together
+`design@transcript@term-matched-literally` and
+`design@transcript@terms-matched-whatever-their-case`. Explain why
+punctuation is literal and why capitalization can vary. The term
+`a.b` matches `A.B` and leaves `axb` alone. The example exercises both
+choices. The mutation command can stay in history. By contrast,
+`design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`
+answers a distinct recovery question for someone investigating a
+checkout left behind after creation failed.
+
+The old guidance assigned much of this organizing role to level-two
+headings above individual decisions. Distinguish the new meaning of
+subject from that historical grouping when revising the foundations
+plan and migrating entries. For example, “The redaction” in the transcript
+design covers matching, configuration, failure behaviour and more.
+Combining that entire section would bury several independent answers.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
