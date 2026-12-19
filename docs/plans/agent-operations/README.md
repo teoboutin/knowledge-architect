@@ -2,8 +2,12 @@
 
 ## Status and audience
 
-The plans have merged. The register transition is in progress.
-Worker implementation follows the foundational changes. The earlier delivery prototype is the baseline. This milestone
+The plans have merged. Phase 2 has reached operation storage. The new
+location and execution crates have been exercised with local processes.
+Native exchange support, supervision and driver integration remain ahead.
+The old path still handles all actual dispatch.
+
+The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the
 shared sequence in the latter for entry conditions and checkpoints. Integrate
 both plans first, then implement together on one long-lived refactor branch.

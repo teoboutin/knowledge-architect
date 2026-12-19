@@ -16,7 +16,9 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 /// The package name declared by this crate.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
+mod identity;
 pub mod process;
+pub use identity::{AttemptId, ConversationId, ExchangeId, OperationId};
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
