@@ -21,7 +21,7 @@ recovered qualifications and examples. Earlier foundations material remains
 in the existing milestone and the proposed registers.
 
 1. Execution, journal, handbook and structural model boundaries are settled.
-   Reconcile the migration window and history checks.
+   Reconcile the transition for active plans and history checks.
 2. Revise project foundations and write the enabling milestone for agent
    operations and delivery. Give them one implementation sequence. Retain
    enough deliberation to explain alternatives, uncertainties and failure
@@ -2261,7 +2261,7 @@ migration. The earlier recommendation to reorder the goal heading change
 addresses only that change. Moving semantic migration of hundreds of
 alternatives to the first commit conflicts with review by subject.
 
-#### A migration window for adopters (Q614, proposal for Q615–618)
+#### A migration window for adopters (Q614–618)
 
 Provide temporary compatibility in the next release for selected older
 shapes. Start from the cost of the adopter's decisions. A change that
@@ -2300,13 +2300,13 @@ alone accounts for 37 occurrences. Removing a reference may remove a useful
 instruction. Group by target to investigate intent and then examine the
 uses. A spelling match cannot establish an appropriate replacement.
 
-**Proposed release boundary**
+**Release boundary**
 
-Try one explicit migration option in the manifest, off for new projects.
+Use a single legacy flag in the manifest, off for new projects.
 Read it from the selected tree. Keep it independent of the handbook
 layout and checker version. Publish a list of supported forms and what
-remains for the adopter. Give older formats a removal plan after experience
-with the upgrade. Avoid a general registry of past product versions.
+remains for the adopter. Reconsider removal after upgrading knowledge-architect and Thaum.
+Leave the date open. Avoid a general registry of past product versions.
 
 - Keep old rejected and tripwire definitions and references resolvable.
   Permit homes to disappear individually as they are emptied. Diagnose
@@ -2322,10 +2322,9 @@ with the upgrade. Avoid a general registry of past product versions.
   both the migration and the final clean tree. Inspect the first parent
   of the transition for message citations. The tip checker reads each
   commit's declaration rather than applying the tip's flag to the range.
-- Treat old instruction citations separately. Investigate reporting their
-  original spellings and sites as unresolved migration work without making
-  them live dependencies on the retired installation. Keep them visible
-  even if tolerated temporarily. Compare with repairing them at upgrade.
+- Accept old instruction citations temporarily and report their original
+  spellings and sites in the inventory as unresolved migration work. Give
+  them no authority as live dependencies on the retired installation.
   Avoid restoring skill installation or relaxing ordinary citation checks.
 
 Changing a pin alone cannot upgrade an embedded Rust client, its extension
@@ -2334,6 +2333,86 @@ a project with an additional register location and an old plan before
 promising an upgrade path. The historical reader for a tree predating the
 option also needs a deliberate test. Keep the bounded history exception
 available if preserving all intermediate formats proves disproportionate.
+
+#### Crossing the migration boundary (proposal, Q619–622)
+
+**Which tree supplies the rules?**
+
+The current history command judges each commit using the invoking checker.
+For a message it can also read the first parent at reference depth. It
+keeps reference failures common to both readings by source position.
+A parent refused at manifest resolution cannot supply that evidence.
+An unknown spelling silently ignored on one side could also conceal a
+broken reference. Exercise references that resolve on one side only and
+references that fail on both sides. Check lints separately.
+
+| Tree | What to exercise |
+| --- | --- |
+| Parent before upgrade | Read the prior layout for references to entries removed in the upgrade. No live adoption inferred from historical files. |
+| First retained upgrade commit | Opt into compatibility. Make required structural edits together, including the goal level, scope label and missing homes where applicable. Keep old identities for subsequent reconsideration. |
+| During migration | Use the new forms for new work. Exercise a mix of old and new issues, plans and references in a working tree, a different index and earlier commits. |
+| Last transition | Remove the option. Check that the parent still resolves a message naming a just-removed record. A stale reference in current prose must fail. |
+
+Distinguish the old installed Claude suite, the current managed introduction
+and the generated handbook. In our own branch, enabling legacy records
+must be possible before the handbook is ready. During implementation
+keep the current introduction usable through the earlier phases. Switch
+ownership in the commit installing the handbook, with the new manifest
+declaration. For adopters upgrading after release, supply the handbook
+during upgrade. Historical support for the older entry layouts does not
+require shipping the old methods.
+
+**Active plans during the window**
+
+A textual scan of tracked Markdown and Rust in Thaum found 538 thread
+and argument references in plans outside harvested slices. Outside plans
+it found 238 spec and milestone occurrences and no thread, argument,
+criterion or acceptance occurrences. This excluded the Claude directory,
+rules archives and surveys and the rules-corpus test projects. The counts
+include examples. Some references point to particular implementation
+slices. Our own live plan documents contain 340 thread and argument
+occurrences by the same count. Preserving whole plans alone would lose
+a great deal of internal navigation.
+
+Let a project finish an existing plan where it stands or migrate one
+plan when revisiting it. During compatibility recognize the existing
+specs and milestones directories alongside new plans directly under
+docs/plans. Reserve those two directory names. Keep present old targets
+resolvable, including harvested definitions, without demanding the old
+outline of a new plan. Give old plans a discoverable place in the index.
+Avoid requiring a rewrite of all the deliberations as part of adopting
+the new tooling. Check references from outside a moving plan as well as
+inside it. Migrate or retire all remaining old plans before disabling
+compatibility.
+
+For a new plan, use a single plan identity and allow explicit heading
+identities unique within that plan across its authored documents. Try
+the spellings `plan@plans@worker-execution` and
+`item@worker-execution@delivery-order` as examples in a test project.
+Keep ordinary headings unrestricted. A plan with the same name as a
+component or another plan would make a bare anchor ambiguous. Follow
+the existing anchor collision rule. Check for collisions with custom
+register names before settling the new spellings.
+
+Use a conversion of an existing plan to test a slice becoming an
+addressable section, two old items with the same slug in different
+registers, a supplementary file containing an apparent definition and a
+previously harvested slice with information the next reader still needs.
+Keep continuing references precise. Let authors use ordinary Markdown
+links for navigation that needs no project-wide identity.
+
+**Migration inventory**
+
+Try a read-only command using the same typed observations as checking.
+Group by migration subject, then by location. For instruction references,
+group repeated occurrences by old target with access to each site.
+Explain what still uses compatibility and why. Include explicit manifest
+opt-ins to retiring registers even if the corresponding homes are empty.
+Avoid treating gaps in the scan as zero results. Running the ordinary
+checker with the option removed establishes readiness to leave the window.
+The inventory need not decide what to preserve or maintain a ledger of
+work done. Exercise it with a staged tree that has already removed a
+legacy home still visible in the checkout.
 
 ### Investigation (Q376–379)
 
