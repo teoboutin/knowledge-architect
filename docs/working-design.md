@@ -3296,6 +3296,47 @@ A valuable review may find nothing to change. Welcome worthwhile leads
 without making every improvement a condition of integration or treating
 the volume of findings as evidence of thoroughness.
 
+#### Organizing review assignments (Q529–533)
+
+Separate three decisions in both the method and orchestration. A
+**responsibility** identifies what to judge. A **technique** helps
+uncover problems. An **assignment** gives one independent reader a
+particular investigation. For example, a reviewer can examine the
+correctness of a parser by devising adversarial inputs.
+
+| Responsibility | Central question |
+| --- | --- |
+| Fitness for purpose | Does the work meet the actual need under intended conditions and serve the project's direction? |
+| Correctness | Does the result work as intended and what supports that confidence? |
+| Design quality | Can people understand, maintain and evolve this design for its intended uses? |
+| Knowledge integrity | Can future contributors find and rely on the understanding they need? |
+| Faithfulness to the undertaking | Did the session address what was requested, respect decisions and accurately represent its work? |
+
+Combine responsibilities where examining the same material helps answer
+several questions. Split one responsibility across readers when useful.
+A cold reader needs an opportunity to judge the material before learning
+the author's interpretation. A specification-first reviewer can derive
+cases before seeing the implementation. Other reasons to separate work
+include giving a substantial investigation sustained attention and seeking
+independent judgements about a consequential choice.
+
+Give sessions concrete examples to adapt when deciding how many readers
+to involve and what to ask them. Avoid turning these into dispatch rules.
+
+| Undertaking | Possible arrangement |
+| --- | --- |
+| Open an issue | One reader checks the substance and whether another contributor can pursue it. |
+| Small correction | One reviewer checks the change, its consequences and verification. |
+| Significant design discussion producing a plan | A cold reader tries to use the plan. A transcript reader compares it with the discussion. |
+| Substantial feature | Give correctness, architecture, project knowledge and the transcript independent attention. |
+| Implementation against an external specification | Add a reader who derives expectations from the specification first. |
+| Large cross-component refactor | Combine focused technical investigations with examination across boundaries, knowledge review and transcript review. |
+
+Keep transcript review recognizable and independently available. A
+coherent result alone cannot reveal an omitted request, a qualification
+lost during recording, an invented attribution or a consequential action
+the owner should have heard about.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
