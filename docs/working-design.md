@@ -20,8 +20,9 @@ of the draft with discussion from Q93 through Q597
 recovered qualifications and examples. Earlier foundations material remains
 in the existing milestone and the proposed registers.
 
-1. Reconcile the proposed components with current crate dependencies. Settle
-   responsibilities, important typed interfaces, test boundaries and migration.
+1. Agent execution and journal responsibilities are settled. Reconcile the
+   handbook and documentation model next, then important typed interfaces,
+   test boundaries and migration.
 2. Revise project foundations and write the enabling milestone for agent
    operations and delivery. Give them one implementation sequence. Retain
    enough deliberation to explain alternatives, uncertainties and failure
@@ -946,7 +947,7 @@ reasoning and recommendations for selecting investigations. Orchestration
 conducts the selected investigations. Design around concurrent review and
 multi-step investigations before extracting shared abstractions. Keep
 execution and journal persistence logically independent even if they share
-storage infrastructure. Crate names and precise interfaces remain open.
+storage infrastructure. The first reconciliation below fixes the responsibilities. Detailed interfaces remain open.
 
 | Component | Question it answers | In the example |
 | --- | --- | --- |
@@ -975,7 +976,7 @@ the executor with a controlled process and a real checkout, including loss
 of the coordinator after launch. This tests different failure modes from
 an ordinary successful exchange with a harness.
 
-#### First reconciliation with the workspace (proposal, Q598–601)
+#### First reconciliation with the workspace (Q598–601)
 
 Trace one review across a caller disconnect. Today the CLI's ground/verify
 module captures the sources and begins a Pass. The pass loads its ordered
@@ -2051,6 +2052,78 @@ at launch. Supplying it directly saves a read and preserves the actual
 instructions with the assignment. Compare the role portion of a captured
 prompt with the generated document for the same inputs. Verify that
 assignment-specific material stays out of the committed handbook.
+
+#### Reconciling the model and handbook (proposal, Q602–606)
+
+**One edition from one selection of inputs**
+
+Keep the current crate boundaries. The documentation model already reads
+documents from disk and memory. It can describe a malformed project.
+Methodology can assemble a handbook without understanding a design entry.
+Today both setup and checking use the introduction function, but the
+checker reads the project additions separately. The working and Git tree
+readers each know about the one TOML file. Adding more paths in each reader
+would make a staged source easy to miss.
+
+| Component | Input and resulting knowledge |
+| --- | --- |
+| model | Identify paths by their role in the selected layout. Expose authored documents, other input files, generated destinations and read failures from the chosen tree. |
+| methodology | Take the bundled sources, command and project sources as values. Return a complete edition or located problems. Keep assembly independent of filesystem reads. |
+| check | Compare the expected edition with the selected tree. Check destinations and navigation. Prepare changes through the shared generated file machinery. |
+| create | Preview adoption or upgrade, including where existing prose will go. Assemble over the proposed source files before applying changes. |
+| orchestration | Combine a selected reusable role with the dynamic assignment. Preserve what was delivered. |
+
+Use the same path classification for working files, Git blobs and small
+in-memory projects. Avoid adding a dependency from model on methodology.
+A generated document can exist on disk even when no current source claims
+it. Classify the generated directory by location before assembly so that
+retired outputs and a failed assembly cannot feed prose back into the
+project's record. Keep the project's authored Markdown in the record.
+For example, one citation in a fragment included in three methods gives
+one source location for repair and three places to check navigation.
+
+**Compare the complete set**
+
+The current generated list shared by index, staged index and automatic
+repair supplies pairs of paths and desired text. A list of desired writes
+alone cannot express retirement. Compute a difference including missing,
+changed, retired and conflicting paths. Validate the entire edition and
+destinations before writing. Retain the existing distinction between
+refusal before writes and an I/O failure partway through publication.
+
+For example, rename a project method only in the Git index. Leave unstaged
+edits in the old generated file. Staged generation should update its catalog,
+add the new destination and retire the staged copy of the old one while
+leaving the edits on disk alone. Identify generated files by a recognizable
+notice in the reserved destination. Propose reporting uncertain ownership
+without removing the file. Try a handwritten file there and a collision
+with an extension output. Keep migration of an existing root introduction
+an explicit setup operation.
+
+**Which edition applies?**
+
+| Question | Proposed source |
+| --- | --- |
+| Is the current installation up to date? | The invoking distribution's bundled sources and the selected project's inputs. |
+| Does staged generation see the right project? | Read all project inputs and existing outputs from the index. |
+| What did an earlier commit contain? | Its recorded edition. Avoid asserting currency against the current bundle. |
+| What should a reviewer of that commit receive? | Its committed reusable brief plus the invoking executable's current assignment and execution protocol. |
+
+The last case makes the distinction concrete. Change a shared reviewer
+between A and B. Use B's executable to review A, then ask that reviewer
+to reassess B. Check the original brief, the changed brief and the new
+assignment independently. Keep protocol instructions out of reusable
+prose where a future change in transport could invalidate them. If a
+role is missing or unreadable, explain the gap before dispatch and offer
+an explicit alternative. Avoid silently substituting another edition.
+
+There is a further distinction when developing knowledge-architect itself.
+The executable is built from the checkout. Its bundled Markdown can differ
+from the staged edition of our own distribution. The existing build origin
+check establishes a location, not equality of contents. Propose treating
+the running bundle as the tool input and verifying publication from a clean
+checkout of the resulting commit. Exercise an unstaged edit to a bundled
+method separately from an unstaged edit to an adopter's project addition.
 
 ### Investigation (Q376–379)
 
@@ -3589,6 +3662,12 @@ continuation where useful. A review can examine an existing subject at
 a revision without a diff. For a change, identify the comparison range.
 Prepare appropriate resources and preserve the independence the selected
 techniques need. Keep routine invocations simple.
+
+Teach the distinction between execution success and validity when giving
+review guidance. For example, reproduce a reported defect against the
+revision in question. A failed worker may have supplied a decisive
+counterexample. A successful one may have examined the wrong revision.
+Establish separately how much of the assignment was covered.
 
 Report execution status separately from reviewer conclusions. Let the
 caller read the reports together or individually, recognize incomplete
