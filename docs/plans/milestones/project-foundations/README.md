@@ -2,179 +2,116 @@
 
 ## Status and audience
 
-Stage I covers the structural migration in slices 1–4. The four original
-plans are preserved under `harvested/`. For the register, typed readings,
-selection and frozen warnings start at `design@model@assumption-register`,
-`design@model@foundations-read-typed`, `design@query@seeded-selection`
-and `design@orchestration@search-input`.
+Stage I landed. Its four harvested slices establish typed foundations,
+registration, checking, exploration and the initial root migration.
+The remaining work and `milestone@plans@agent-operations` share one
+implementation branch. Neither has begun. Start with the shared sequence
+below. Treat the older deliberation and inventories as evidence of how the
+design evolved. Later decisions here supersede the sequence and procedures
+in the original Stage II and III proposals.
 
-**Next discussion.** Revisit the organization of Stages II and III with
-the owner before implementing slice 5. Start with what Work should retain
-automatically, what the agent may volunteer and what actually requires
-a declaration. The proposed foundations still need owner examination.
-The empty assumptions home makes no claim that the project has no
-operating assumptions.
-
-**Discussion notes after the plan merge (Q101–102).** Carry these owner
-clarifications into Stages II and III when revisiting the plan after the
-roadmap discussion. Goal wording remains open.
-
-- **Participation matters in itself.** Reduce supervision while preserving
-  opportunities to reason together about behaviour and implementation
-  architecture. Even an excellent explanation afterwards cannot give owners
-  the same opportunity to shape the reasoning, learn how the system works
-  and discover when their goals lead it astray. Consider this purpose
-  separately from authority and visibility when revisiting A2 and B1–B3.
-- **Understanding has a useful depth.** Here the owner wants to know component
-  purposes, API shapes including internal crates, data representations, where
-  knowledge lives and how the testing architecture earns confidence. That
-  leaves room to delegate function details and individual interactions.
-  In scientific work, explain the algorithm, perhaps in pseudocode, show
-  evidence that the implementation follows it and identify practical
-  workarounds, when they apply and how they depart from theory.
-- **Owners also forget.** Agent assistance lets small teams maintain several
-  substantial projects with long gaps between visits. When weighing what to
-  preserve under C1, ask whether even the original contributor could recover
-  an external fact later. Keep its source, circumstances and uncertainty.
-
-**Roadmap discussion (Q103–118).** The owner subsequently chose to
-land worker investigation before the Stage I integration review. That
-change landed in PR #166. Keep the distinction between investigation
-and routine verification when revisiting Work and evidence.
-
-- Preserve exploration before acting, deliberate design, owner participation,
-  verification, knowledge preservation and independent scrutiny. Treat methods
-  as guidance unless their use is itself essential. A remedy for one failure
-  can become brittle as exceptions accumulate. Examine the failure and other
-  applications before generalizing the remedy. Make the methodology readable
-  by owners as well as discoverable by agents.
-- Investigate an activity journal as a view of existing observations. Keep
-  execution recovery. Try reconstructing an undertaking without requiring the
-  agent to declare or maintain one. A pointer to a repair can aid verification
-  but cannot establish it. Distinguish evidence of correctness from evidence
-  of following a method.
-- Give reviewers the investigative capabilities of the main session, including
-  Git, targeted experiments and access to relevant evidence on demand. Preserve
-  independent first readings where they matter. The implementer runs routine
-  gates. Reconsider review responsibilities together, including issue-only
-  branches, before deciding how many assignments they warrant.
-- Explore directed searches alongside planning while retaining exhaustive
-  examination. Revisit semantic relations, iterative audits and larger real
-  applications before optimizing retrieval against a changing record.
-  These are directions for discussion. The implementation sequence beyond
-  Stage I and the detailed mechanisms remain open.
-
-**Worker and journal discussion (Q119–141).** Carry these directions into
-the redesign before Stage II. Investigative tools and disposable slots
-are now available. The journal remains a proposal.
-
-- Let investigators and reviewers run targeted experiments in isolated
-  checkouts. Explain the cost of commands that dispatch agents. Ordinarily
-  leave those launches to the main session, with room for wider assignments.
-- Start with one main session per undertaking and independent parallel work.
-  Prioritize review preparation, investigation and knowledge preservation.
-  Use existing transcripts for ordinary recovery.
-- Offer a separate local `klarch journal` view over transcripts, Git, operations
-  and reports. Associate new operations with their originating sessions.
-  Distinguish observed links from inferred ones and allow explicit links.
-  Prefer meaningful questions and results over a log of every invocation.
-  Failure to capture optional evidence should leave ordinary commands usable.
-  Preserve the persistence needed for safe execution.
-- A voluntary observation needs only text. Recover provenance where possible.
-  Explore observations when judging what to preserve. No individual action,
-  disposition or justification is owed. Preserve selected evidence in Git
-  separately. Keep standing instructions and current contracts in maintained
-  project homes. Advise owners against autonomous external memory for those
-  purposes and leave harness configuration to them.
-- Omit cross-session sharing initially. Keep deliberate historical inquiry
-  separate from automatic delivery. See
-  `issue@knowledge-architect@sharing-tentative-observations`.
+Read the proposed goals, principles and assumptions alongside the project
+record slice. They carry the agreed wording and examples. The earlier
+A–F inventory below helps account for displaced knowledge. Do not recover
+commitments by treating an earlier label as authoritative.
 
 ## How the work is done
 
-Open each session with “Continue project foundations at [slice]. Recover the branch,
-last reviewed checkpoint, unsettled questions and changed premises before editing.”
-Read this milestone and the relevant slice. The execution route must work
-without prior conversation. During review give an independent implementer the plan,
-standards and checkout alone. Reserve transcripts, reconstructed deliberation and
-search judgements for informed readers. Repair gaps in the plan itself. Recover outstanding Work
-and compare the actual tree with the plan. Keep a short
-handoff in branch history at each checkpoint. Identify what was checked, what is
-provisional, what changed and which dependent work needs another look.
+Finish design and write both plans first. Review and merge the planning work
+separately. Revise foundations and add a milestone for agent operations and
+methodology delivery. Give the plans one integration sequence and implement
+both on one long-lived branch.
 
-The plan landed separately. The owner approved integrating slices 1–4
-together and iterating on II and III in a second branch. Reconcile this
-sequence at the next discussion before resuming implementation.
-During transition the agreed redesign takes precedence over conflicting legacy
-instructions. Apply new guidance as it becomes usable. Preserve unrelated constraints,
-normal gates, owner reservations and independent review. Avoid demanding global
-consistency from a deliberately partial draft.
+Finish the plans, resolve review findings and integrate the earlier Claude
+trial fixes and observations separately before merging the planning branch.
+Check the following baseline against the current branch before integration.
+Follow project merge requirements. No release or publication of packages
+is part of this undertaking.
 
-### Reuse the search across slices
+The earlier Claude trial on claude-trailing-events separates three concerns.
 
-The slice is a unit of implementation and testing. Keep a fit examination before
-each slice even in the originating session. In
-`issue@methodology@a-spec-worked-without-its-design-audit-missed-a-critical-gap`
-the tree already contradicted a premise about what a reader would see. The earlier
-review missed it. Before building, trace consequential assumptions to actual
-callers and what each receives. Require a second reader or a focused search where
-that trace leaves a consequential doubt. The case supports doing this even on an
-unchanged tree. Whether fresh dispatch would have caught it remains unknown.
- For this milestone, replace the
-usual fresh dispatched audit per slice with the following fit check. Preserve the
-independent cold reading of the plan and the reviews at the checkpoints below.
+- Commit fe6b4a591 reports a worker reply discarded after a same-session
+  system notice under Remote Control. The shared Claude adapter affects
+  ground, review and audit. Recheck the fix and its regression test before
+  relying on this path or replacing the decoder.
+- Commit c981e5222 removes an implementation detail from CLI help.
+- Commit cdb16215f records fourteen issues, including a stalled review.
+  Preserve these observations for the affected phases. Recheck their
+  applicability as the tools change. The reported review was incomplete.
 
-1. At each integration recover the planning inventory, outstanding findings and
-   changes since the baseline. Compare the active plan with the actual tree. A prior
-   search reports what its reader considered under a particular question.
-2. Before each slice read its named dependencies and affected local subjects. Use
-   `worklist --seeds-from` with the slice README, both work documents and the actual
-   planned paths to find neighbours when useful. Compare identities with the prior
-   assignments. Inspect previously uncovered candidates, changed entries, unmet
-   premises and newly relevant issues or watches. Read consequential entries whole.
-3. Reconsider the proposed effects independently of the earlier verdicts. If the
-   evidence settles the question, carry the result in the checkpoint handoff.
-   A changed premise, disputed interpretation, uncovered dependency outside the
-   local subject or change of scope can warrant a focused new search. State the
-   unanswered question and bound the search to it. Return reserved choices to the
-   owner. Preserve coverage gaps and repairs for the next checkpoint.
-4. For a newly introduced subject or changed premise check the relevant record
-   before deciding, even where an earlier search judged the same entries unrelated.
-   Two initial cases and 23 further instances are recorded in
-   `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
-   The first case already supplied the work to the reader. Contrary to the
-   description at L30086, later expansion is not established as its cause.
-   Log cost and any misses in checkpoint commits for the integration reviews
-   and the issue identified under Harvest.
-   This execution experiment leaves that broader question open. The
-   owner has not scheduled reconsideration of the general search policy.
-   Preserve that boundary when examining methodology in slice 12.
-5. Reconcile cross-component effects at integration. Repeat examination when facts
-   change. Do not treat a repeated identity alone as proof that a judgement transfers.
+At main 266025191 a trial Git merge of the first two commits was clean.
+Including the third conflicted in the methodology, orchestration and query
+issue indexes. This only tests mergeability. Recheck the changes against the
+then-current main and complete independent review before integration.
+
+### Reuse investigation where its premises still hold
+
+Use the original search inventory and the slices' audit subjects to locate
+what needs examination. Read the actual affected arguments and neighbours.
+Reopen the search when the subject changes, evidence has aged, or a gap
+could alter the decision. Let independent readers challenge the selection.
+An audit subject is a lead into the record. It creates no obligation to
+dispatch a search for each slice. Keep unresolved issues and costly findings
+accessible across checkpoints.
+
 
 Rehearsing on the tree of “[plans] Complete the execution record and parked leads”,
 fifteen worklists produced 51 assignments and 1,258 requests for judgement over
 374 distinct entries. Use each slice as the seed source, both READMEs as work,
 the files in its checked path references as planned paths and the default word
 bound. Count report rows by identity. This refresh supersedes the earlier draft
-figures at L29976. Thirty-four entries appeared in every slice. Twenty-six entries were outside both the earlier
+figures at L29976 in the [execution clarification](transcripts/2.txt). Thirty-four entries appeared in every slice. Twenty-six entries were outside both the earlier
 700-entry inventory and the 499 entries assigned in the focused search. These
 figures describe the rehearsal, without implementation edits or later revisions.
-They measure overlap, not the cost or adequacy of the judgements. Refresh from
-the live tree before relying on coverage.
+They measure overlap, not the cost or adequacy of the judgements. Refresh from the live tree before relying on coverage.
 
-| Checkpoint | Independent examination |
-| --- | --- |
-| Plan | Recover the discussion, compare the proposed scope and try planning an implementation cold. |
-| I | Test model invariants, checker, selection, setup and the minimally adapted real record together. |
-| II | Judge delivery and methods against the original purposes and discussion, including when a reference goes unread. |
-| III foundations | Read the whole home, test authority and material differences, return commitments to the owner. |
-| III migration | Inspect bounded subjects, omissions, over-retention and consequences for other components. |
-| Integration | Revisit changed checkpoints and examine code, documentation and activities together under the resulting foundations. |
+### Shared sequence
 
-Review transcripts at consequential transitions and at closing. Preserve discrepancies
-and independent findings for resolution. A self-consistent method can still betray the
-purpose it was designed for.
+These phases describe dependencies. See the implementation sequence
+for slice links. Each checkpoint should establish a useful claim.
+
+| Phase | Result to examine | Focus of independent scrutiny |
+| --- | --- | --- |
+| Opening | Structural transition | New reader and surviving plans can cross the first retained commit |
+| 0a | Lighter methods in the project | A new contributor can find the responsibilities and choose appropriate techniques |
+| 0b | Revised goals, principles, assumptions and introductions | Owner intent, lost commitments and unintended constraints |
+| 1 | Consequential conflicts repaired, remaining uses identified | Which arguments lose their basis and what readers would infer |
+| 2 | Concurrent, resumable agent operations | Execution safety, cost, recovery and backend capabilities |
+| 3 | Typed transcripts and passive journal | Attribution, omissions and loss of source material |
+| 4 | Discoverable methods and human inspection | Entry experience, clarity and actual delivered material |
+| 5 | Redesigned methods including planning and review | Useful judgement, owner participation and preservation |
+| 6 | Integrated methods and operations, obsolete Work interfaces removed | Real use, cost and failure handling |
+| 7 | Record reconsidered by component and subject | Missing knowledge, pruning, surviving reasons and citations |
+| 8 | Public introduction and integrated result | Cross-component effects, adoption, history, tests and gates |
+
+Use the new foundations early so that design and reviewers can rely on the same
+commitments. Revisit them with the revised methods in phase 7. Waiting until then
+to establish them would leave the old readings governing their own replacement.
+A separate implementation merge between the milestones would require substantial
+temporary guidance and compatibility work.
+
+In phase 7 reconsider every methodology subject, including those with no
+citation to a replaced entry. Elsewhere address affected subjects and useful
+local repairs. Check the new methods against the owner's original purposes
+independently of the criteria those methods teach.
+
+Iterate especially across phases 4–6. Use independent readers appropriate to
+each checkpoint and occasional transcript reviews. Preserve the cold reading
+of plans. Distinguish expected migration failures from new regressions by saving
+the initial diagnostics and comparing changes at checkpoints. Identify the
+remaining repair and where it belongs. Aim for passing final gates and history
+checks. Revisit disproportionate history repair with the owner if encountered.
+An intermediate inconsistency grants no exception to final integration by itself.
+
+### First action on the implementation branch
+
+Save the baseline check results, references and current plan locations.
+Use the lighter approach to conduct this work from the outset. Begin
+with the register transition. Develop it in small reviewable changes and
+prepare the first retained structural commit described there. Then apply
+phase 0a to the actual guidance seen by the next session. This ordering
+lets the final checker read earlier commits. It gives the previous
+methodology no veto over the transition.
 
 ## Names
 
@@ -242,18 +179,16 @@ links in that count. Read the methodology by subject even when no incoming link
 suggests it. Recompute the counts before migration, excluding this plan from
 comparisons with the baseline.
 
-Keep existing architecture except for the following scoped changes and the specific
-dependencies in the slice audits.
-
-| Current choice | Reconsider when |
-| --- | --- |
-| `design@methodology@search-record-kept-per-occasion` and `path@methodology@src/guidance/execution.txt` | For this milestone only, local fit checks replace routine dispatch and its generated files. Record subjects, inputs, gaps and judgements in checkpoint commits. A new search still uses current work alone and preserves generated fit lines beside its slice and in the audit commit. Keep independent split checks, review and escalation. |
-| `design@model@design-principles`, `design@model@relies-on-list`, `design@check@labelled-lists-checked` | I extends root ownership and replaces the applicability spelling and allowed reliance cases. |
-| `design@query@seeded-selection`, `design@check@orphan-rejected-entry` | I joins assignment of applicable kinds and admits assumptions supporting rejections. |
-| `design@methodology@guidance-selection`, `design@methodology@goal-review-stops-on-old-wording` | II adds optional retrieval and replaces specification-oriented goal work. |
-| `design@methodology@fork-choice-in-weak-form`, `design@methodology@record-gate`, `design@methodology@partition-by-argument` | II revises delegation, retention and organization. |
-| `design@methodology@plan-lifetime`, `design@methodology@review-axes` | II changes recording timing and the relevant review tests. Keep independent examination. |
-| `design@knowledge-architect@this-repository-s-consumer-interface`, `design@knowledge-architect@version-lockstep` | III rechecks the rationale against independent products. No automatic packaging change follows. |
+The technical assumptions of the old plan have changed. The new
+execution and journal replace Work. Committed editions replace dynamic
+guidance selection. Handbook references supply additional depth. Questions
+about the user's current activity belong with the reader. Register migration
+covers rejected alternatives, tripwires, issues and plan items. Revisit
+`design@methodology@search-record-kept-per-occasion`,
+`design@methodology@partition-by-argument` and
+`design@methodology@review-axes` where they would restore old obligations.
+Use the technical dependencies in the corresponding slices when examining
+the earlier design.
 
 ## Criteria
 
@@ -280,7 +215,7 @@ assumption                          new built-in register, entries at heading th
 Applies to                          principles and assumptions, replaces Constrains
 Relies on                           existing optional label, typed in the model
 foundations                         methodology activity replacing goal setting
-klarch reference                    new CLI operation, corresponding MCP access
+handbook                            committed methods, worker roles and references
 implementation architecture         initial engineering reference subject
 knowledge preservation              initial recording reference subject
 ```
@@ -372,8 +307,10 @@ quotation as referring to a new commitment.
 
 ## Mapping tables
 
-The following inventory carries the agreed coverage from L28689 into Stage III.
-Examine the wording under the new activity. Preserve the limited priorities.
+This inventory records the earlier discussion at L28689. Use it to find a
+reason or commitment to reconsider. The updated texts and migration
+instructions in the project record slice govern the current proposal.
+Preserve the following priorities.
 
 - Respect owner authority.
 - Preserve quality and continuity when pursuing efficiency. Keep investigation
@@ -451,6 +388,7 @@ Examine the wording under the new activity. Preserve the limited priorities.
 | Principle | How it would guide future work |
 |---|---|
 | **Preserve knowledge to support intentional evolution.** | Examine how the record helps both understand existing choices and reconsider them. |
+| **Design for adopters first.** | Identify constraints specific to developing klarch itself and address them separately. |
 | **Judge solutions on their merits and examine transition costs separately.** | Give existing decisions their evidential value, evaluate alternatives under present knowledge and distinguish worthwhile changes from their scheduling. |
 | **Use mechanical structure where it improves the usefulness of knowledge.** | Introduce explicit structure when it permits reliable maintenance, verification, discovery or composition. |
 | **Use tools for predictable operations and preserve agent judgement.** | Separate mechanical work from interpretation, exploration and decisions requiring contextual understanding. |
@@ -580,26 +518,26 @@ The informal comparison does not establish a general model ranking.
 
 ## Premortem
 
-| Failure and cause | Thread and response |
+| Risk | Where to test it |
 | --- | --- |
-| A reader mistakes the owner's explanation for a new requirement. | Goal discovery. Compare alternatives satisfying the stated purpose in slice 6 and examine the full text in 11. |
-| An invalid component name suppresses a constraint before the checker runs. | Typed foundations. Test uncertain selection in 3 on malformed source. |
-| Optional material secretly carries a duty. | Delivery options. Run 5 and 10 without consulting references and inspect what remains. |
-| A deleted goal lives on through a renamed citation or an audit prompt. | Local migration. In 14 trace the inference back to its source and test whether the same instructions would recreate it. |
-| A plan claim crosses the merge boundary before its implementation. | Truth at merge. Reconcile against the actual tree in 4 and 15. |
+| New wording authorizes a different decision. | Read the entire proposed home with a concrete disagreement in phase 0b. |
+| A method hides an essential step in optional reading. | Follow an actual change using primary methods alone in phase 5. |
+| Old instructions reappear in worker prompts. | Inspect captured assignments and actual execution in phase 6. |
+| A deleted commitment survives through citations or examples. | Trace the inference at each caller in phases 1 and 7. |
+| Superseded evidence is silently rewritten. | Compare the original accounts and their later interpretation in phase 8. |
 
 ## Acceptance criteria
 
 ### Detect missed dependencies `##fit-coverage`
 
-At slices 4 and 15 have an independent reader compare actual changed subjects
+At the migration and integration checkpoints have an independent reader compare actual changed subjects
 against the fit checks, including new work and previously unrelated neighbours.
 A missed applicable constraint invalidates the affected judgement. Refresh that
 selection, revisit dependent decisions and reconsider reuse for similar work.
 
 ### Recovery under damage `##visible-uncertainty`
 
-At I integration change one applicability target to an unknown name. Fail if selection
+As a regression of Stage I change one applicability target to an unknown name. Fail if selection
 silently excludes the entry, diagnostic location is unavailable or checking accepts it.
 
 ### Discretion in practice `##genuine-choice`
@@ -610,66 +548,70 @@ because of earlier approval or can conceal the decision from the owner.
 
 ### Cross-project meaning `##citation-purpose`
 
-In 14 examine an owner-selected implementation and a design determining who decides.
+In phase 7 examine an owner-selected implementation and a design determining who decides.
 Fail if the method requires the same authority citation in both, or if an adopter
 must have this project's goals to follow the method.
 
 ### Recoverable change `##historical-integrity`
 
-In 15 compare a retired identity in historical deliberation, a live design dependency
+In phase 8 compare a retired identity in historical deliberation, a live design dependency
 and an open issue. Fail on changed testimony, an unsupported successor or lost re-entry
 conditions, even if every link resolves.
 
 ## Implementation sequence
 
-| Stage | Slice | Hand-off |
+Stage I is complete. These phases group decisions and independent
+examination. They impose neither a fixed commit count nor a separate
+merge for each slice. Use the other milestone's named sequence for
+its technical slices. Keep progress here until the layout transition
+and carry it into the new plans.
+
+| Phase | Delivery | Evidence for moving on |
 | --- | --- | --- |
-| I | 1 [Typed readings](harvested/typed-foundations/README.md) | Valid values and observable errors |
-| I | 2 [Registration and checks](harvested/register-validation/README.md) | New root and validation contract |
-| I | 3 [Exploration](harvested/exploration-selection/README.md) | Selection and assignment |
-| I | 4 [Structural migration](harvested/structural-migration/README.md) | Review and merge minimally adapted project |
-| II | 5 [Delivery](guidance-delivery/README.md) | Exercise retrieval before adding material |
-| II | 6 [Foundations](foundations-activity/README.md) | Establish classification and authority |
-| II | 7 [Engineering](design-engineering/README.md) | Discover and test consequential choices |
-| II | 8 [Recording](knowledge-recording/README.md) | Preserve useful knowledge |
-| II | 9 [Planning and execution](planning-execution/README.md) | Track unsettled and established knowledge |
-| II | 10 [Review and audit](review-audit/README.md) | Check the resulting methods independently |
-| III | 11 [Project foundations](project-record/README.md) | Owner examination and public introduction |
-| III | 12 [Methodology record](methodology-record/README.md) | Reconsider every methodology subject |
-| III | 13 [Technical consequences](design-consequences/README.md) | Follow actual effects beyond methodology |
-| III | 14 [Relationships](knowledge-relationships/README.md) | Reconcile readers, evidence and open work |
-| III | 15 [Final reconciliation](final-reconciliation/README.md) | Whole-branch review and integration |
+| Opening | [Register transition](register-transition/README.md) | Rehearse goal and plan migration in temporary trees. Establish the first retained structural commit. |
+| 0a | [Lighter methods](lighter-methods/README.md) | A new reader can actually work without a Work ledger. |
+| 0b | [Project record](project-record/README.md) | Owner purposes, authority and operating conditions survive a whole home examination. |
+| 1 | [Early relationship repair](knowledge-relationships/README.md) | Remove contradictions and dangling live references. Keep an inventory of deferred local examinations. |
+| 2 | Agent operations through `spec@agent-operations@operation-drivers` | Parallel progress, native follow-up, file handoff and recovery work together. |
+| 3 | `spec@agent-operations@journal-evidence` | A reviewer can find original material and identify missing observations. |
+| 4 | `spec@agent-operations@handbook-generation` and [discovery](guidance-delivery/README.md) | An adopter can read and adapt the actual edition. |
+| 5 | [Foundations](foundations-activity/README.md), [investigation and design](design-engineering/README.md), [planning](planning-execution/README.md), [implementation](implementation-practice/README.md), [recording](knowledge-recording/README.md) and [review](review-audit/README.md) | The methods work together for small and substantial tasks and leave room for judgement. |
+| 6 | `spec@agent-operations@workflow-integration` | Work can retire. Real investigation and review can proceed under the new model. |
+| 7 | [Methodology](methodology-record/README.md), [technical consequences](design-consequences/README.md) and [remaining relationships](knowledge-relationships/README.md) | Reconsider every methodology subject, repair affected technical subjects, finish caller migration and disable compatibility here. |
+| 8 | [Final reconciliation](final-reconciliation/README.md) | Public introduction, gates, migration, history and independent branch review agree with what ships. |
 
 ## Order rationale
 
-Reading precedes validation and selection. Exercise both before fixing the retained
-commit series. Couple the minimal migration with the checker where required by tip
-checking. Preserve reviewable commits. The second branch first proves delivery,
-then establishes what is being designed, how it is developed, what to keep, when to
-keep it and how to review it. Apply that method before judging our own foundations.
-The revised purposes let us examine the instructions that realize them and then
-other consequences. Follow callers throughout. A final cross-subject pass catches
-conflicting local interpretations. Repeat affected checks whenever application
-causes a revision.
+Try lighter methods immediately. Arrange retained history for the final
+checker. Early commitments let reviewers judge work under the intended
+goals. Revisit their application once the redesigned methods exist.
+Exercise the mechanics before relying on them for review. Iterate across
+phases 4 to 6 as actual delivery exposes differences between what a method
+says and what its tools allow.
+
+For each checkpoint examine the consequential change with independent
+readers suited to the risk. Compare transcript and result at decisions
+likely to be forgotten, particularly foundation changes, integration of
+the methods and final transfer. Reassess affected work after a repair.
+Inspect code, delivery, record and evidence together at the end. Use
+targeted scrutiny of an isolated defect instead of repeating every axis.
 
 ## Defaults awaiting the owner
 
-No unresolved product default. The agent chose the local fit check in response
-to the owner's concern about repeated searches. It is an execution experiment for this milestone. The owner ruled on merge timing. The fit check is the agent’s proposal. Bring proposed commitments and material conflicts back during
-the work. The inventory is a starting point for that examination.
+No unresolved purpose blocks planning. Surface a change to an owner
+commitment, an incompatible operational constraint or a need to relax
+history checks with the specific evidence and consequence.
 
 ## Harvest
 
-| Deliberation subjects | Destination and timing |
-| --- | --- |
-| Shared assumptions, common selection, typed foundations and boundary | Model, check, create, query and orchestration decisions with I. |
-| Recovery of reasoning, classification, goals, transfer, authority and expectations | Foundations and design guidance in II. Apply to the root homes in III. |
-| Usable methods, implementation, engineering quality and delivery | Methodology and CLI design with 5–7 and 10, references available independently. |
-| Honest reasons, lasting value, balanced search, retention, coherent design and recording timing | Recording, planning and review in II. Verify against actual subjects in III. |
-| Dual knowledge, intended users, products, inventory and technical context | README, goals, principles, assumptions and affected technical decisions with 11–13. |
-| Search scope and cold reading | At 4 and 15 preserve cost, coverage and misses in the supplement of `issue@orchestration@a-record-search-misses-what-is-added-after-it` for later policy work. |
-| Explicit presentation | Carry the examples and economy distinctions into the preservation reference in 8. |
-| Local migration and integration | Repair live uses as they change. Reconcile history and outstanding issues in 14–15. Preserve experience of this refactor for later evaluation. |
+Preserve the project purposes, applicable assumptions, principles and
+their grounds as soon as they govern work. Carry the fuller rationale
+and examples into the handbook and component design where they help a
+future reader. Preserve experimental limits and costs in the evidence
+for the associated choice. Reconcile open issues against the result.
+Record what helped or hindered this combined refactor for later planning
+work. Before removing either plan verify the other no longer depends on
+it and preserve the consequences of the four completed Stage I slices.
 
 ## Later consequences
 
@@ -678,7 +620,7 @@ Keep these leads outside this implementation. Carry further discoveries to the o
 - See `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
   Typed semantic relations could distinguish reliance on surveyed facts from
   conditions maintained by another decision. Require a concrete retrieval use.
-  Revisit the grounding and rejected registers separately.
+  Revisit a dedicated grounding register separately. The rejected register retires here.
 - See `issue@knowledge-architect@the-documents-do-not-render-as-a-site`.
   A read-only explorer could offer slug and keyword search, source navigation,
   citation previews and interactive graphs. Investigate static WebAssembly publication

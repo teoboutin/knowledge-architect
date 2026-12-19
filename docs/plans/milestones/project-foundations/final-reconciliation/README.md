@@ -1,7 +1,7 @@
 # Reconcile the project before integration
 
 Close the milestone `milestone@plans@project-foundations` after relationship repair (`spec@project-foundations@knowledge-relationships`).
-This is the final checkpoint of the joint Stage II and III branch.
+This is the final checkpoint of the joint refactor branch, phase 8.
 
 ## Builds
 
@@ -16,17 +16,27 @@ This is the final checkpoint of the joint Stage II and III branch.
    Repair the affected subjects and retest their callers.
 3. Review the methodology against the purposes and original exchange independently of
    its own criteria. Verify all affected roles and additions, including continuations.
-   Feed demonstrated problems back into Stage II. Repeat affected checks on each repair.
+   Feed demonstrated problems back into the corresponding methods. Repeat affected checks on each repair.
    Distinguish observations about this real migration from predictions about other
    projects. Preserve the useful experience for the later planning redesign.
 4. Review the entire integration branch with the plan still available. Inspect missed
-   ranges, outside findings, standing issues, tripwires and review coverage across all
+   ranges, outside findings, standing issues, surviving risk indicators and review coverage across all
    contributing sessions. Reconcile unresolved concerns with evidence. A missing
    transcript or failed worker leaves a visible gap. Recover coverage before clearing it.
-5. Check every later dependency before removing the plan. Follow the milestone's
-   landing sequence and preserve its history. Remove completed roadmap references,
+5. Check every later dependency before removing the plan. Close both plans together and preserve their history. Remove completed roadmap references,
    regenerate indexes, review the removal itself and rerun branch verification before
    merge. Surface unexpected material before any irreversible removal.
+
+6. Confirm the repository has disabled the flag. Run the migration
+   inventory and strict checker. Exercise a separate adopter fixture with
+   the option enabled. Verify ordinary operation after the window without
+   requiring another project to have upgraded.
+7. Complete the public introduction deferred in the project record slice.
+   Verify discovery in a checkout without a build, actual supported commands,
+   upgrade instructions and independent uses. Run the project gates, staged
+   checks and commit range checks. Compare failures with the baseline. Take
+   unresolved departures from history requirements to the owner. Never infer
+   release authorization from acceptance of the branch.
 
 ## Claims
 
