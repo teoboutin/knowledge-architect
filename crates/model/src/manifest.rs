@@ -167,6 +167,12 @@ impl From<String> for ComponentRow {
     }
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub(crate) enum HandbookLayout {
+    #[serde(rename = "v1")]
+    V1,
+}
+
 /// What the project is called, and which directories are its components.
 ///
 /// The project itself is a component — the one at the root — and it is not listed here: it
@@ -175,6 +181,9 @@ impl From<String> for ComponentRow {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Project {
+    /// Explicit grant of ownership over the root entry and handbook.
+    #[serde(default)]
+    pub handbook: Option<HandbookLayout>,
     /// Temporary compatibility for records being migrated, independent of instruction layout.
     #[serde(default)]
     pub legacy_records: Option<bool>,
@@ -590,6 +599,11 @@ impl Manifest {
         self.shared_entry
     }
 
+    /// The project explicitly selected the generated handbook layout.
+    pub fn handbook(&self) -> bool {
+        self.declared.project.handbook.is_some()
+    }
+
     /// Whether this tree declares the historical installed Claude suite.
     pub fn installed_suite(&self) -> bool {
         !self.shared_entry && self.serves_claude()
@@ -644,7 +658,7 @@ impl Manifest {
             crate::changelogs::resolve(table, &component_names(&declared), &mut complaints)
         });
         let mut manifest = Self {
-            shared_entry,
+            shared_entry: shared_entry || declared.project.handbook.is_some(),
             root: root.to_path_buf(),
             declared,
             registers,

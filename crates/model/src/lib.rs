@@ -62,6 +62,7 @@ mod contribution;
 mod entity;
 mod finding;
 mod foundations;
+pub mod handbook;
 mod index;
 mod manifest;
 mod model;

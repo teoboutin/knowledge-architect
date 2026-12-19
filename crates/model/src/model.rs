@@ -374,6 +374,7 @@ impl Model {
     pub fn from_documents_under(docs: Vec<(PathBuf, String)>, checker: &[&Path]) -> Self {
         let docs = docs
             .into_iter()
+            .filter(|(rel, _)| !historical_excerpt(rel))
             .filter(|(rel, _)| !crate::plan::place(rel).is_some_and(|p| p.material))
             .map(|(rel, text)| Document::scanned(rel, text, checker))
             .collect();
