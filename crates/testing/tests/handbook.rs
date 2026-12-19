@@ -129,3 +129,27 @@ fn deleting_entry_and_source_does_not_cancel_ownership() {
         );
     }
 }
+
+#[test]
+fn navigation_uses_the_published_position_and_staged_destinations() {
+    let repo = fixture();
+    repo.write(INTRO, "[guide](guide.md)\n");
+    repo.write("guide.md", "# Local\n");
+    repo.write(
+        ".knowledge-architect/handbook-src/procedure.md",
+        "[guide](../../../../guide.md)\n\n[review](handbook:methods/review.md)\n",
+    );
+    ok(&repo, &["index"]);
+    ok(&repo, &["check"]);
+    repo.stage();
+    repo.git(&["rm", "--cached", "-q", "--", "guide.md"]);
+    for cmd in ["index", "check"] {
+        let (out, err, code) = repo.run(&[cmd, "--staged"]);
+        assert_ne!(code, 0);
+        assert!(
+            format!("{out}{err}").contains("unresolved link"),
+            "{out}{err}"
+        );
+    }
+    ok(&repo, &["check"]);
+}

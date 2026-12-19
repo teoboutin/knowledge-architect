@@ -105,6 +105,52 @@ pub fn from_documents(
     (model, files)
 }
 
+/// Check navigation where the reader follows it. A fragment included
+/// twice can have two different base directories. Only actual Markdown
+/// links participate, so fenced examples remain examples.
+///
+/// # Errors
+/// A relative link escapes the project or misses its published destination.
+pub fn navigation(
+    pages: &BTreeMap<PathBuf, String>,
+    present: impl Fn(&Path) -> bool,
+) -> Result<(), String> {
+    use pulldown_cmark::{Event, Parser, Tag};
+    for (page, text) in pages {
+        for (event, span) in
+            Parser::new_ext(text, pulldown_cmark::Options::all()).into_offset_iter()
+        {
+            let Event::Start(Tag::Link { dest_url, .. } | Tag::Image { dest_url, .. }) = event
+            else {
+                continue;
+            };
+            let file = dest_url.split('#').next().unwrap_or_default();
+            if file.is_empty() || crate::resolve::has_scheme(file) {
+                continue;
+            }
+            let mut path = page.parent().unwrap_or(Path::new("")).to_owned();
+            let valid = !file.starts_with('/')
+                && !file.contains('\\')
+                && file.split('/').all(|part| match part {
+                    "" | "." => true,
+                    ".." => path.pop(),
+                    name => {
+                        path.push(name);
+                        true
+                    }
+                });
+            let in_edition = pages.contains_key(&path)
+                || pages.keys().any(|p| p.starts_with(&path) && p != &path);
+            if !valid || !(in_edition || !path.starts_with(OUTPUT) && present(&path)) {
+                let line = text[..span.start].lines().count()
+                    + usize::from(text[..span.start].ends_with('\n') || span.start == 0);
+                return Err(format!("{}:{line} has an unresolved link to {dest_url}. Check the source relative to the generated page.",page.display()));
+            }
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

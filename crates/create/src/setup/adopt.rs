@@ -8,12 +8,16 @@ use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade};
 
 const OLD: &str = ".knowledge-architect/methodology.toml";
 
-pub(crate) fn initial(manifest: &Manifest, repository: Option<&Path>) -> Result<Vec<Edit>, String> {
+pub(crate) fn initial(
+    manifest: &Manifest,
+    repository: Option<&Path>,
+    planned: impl Fn(&Path) -> bool,
+) -> Result<Vec<Edit>, String> {
     let root = manifest.root();
     if read(root, Path::new(OLD))?.is_some() {
         return Err(format!("inspect {OLD} before initialization. Move existing additions aside and integrate them in {SOURCE}."));
     }
-    let (mut files, entry) = files(manifest, repository, None)?;
+    let (mut files, entry) = files(manifest, repository, None, planned)?;
     files.push(entry);
     Ok(files)
 }
@@ -22,6 +26,7 @@ fn files(
     manifest: &Manifest,
     repository: Option<&Path>,
     legacy: Option<&str>,
+    planned: impl Fn(&Path) -> bool,
 ) -> Result<(Vec<Edit>, Edit), String> {
     let root = manifest.root();
     super::directory(&root.join(".knowledge-architect"))?;
@@ -63,6 +68,13 @@ fn files(
         legacy,
     )?;
     let mut edition = assemble(&bundled(), &sources, manifest.command())?;
+    crate::model::handbook::navigation(&edition, |path| {
+        planned(path)
+            || sources
+                .keys()
+                .any(|key| Path::new(SOURCE).join(key) == path)
+            || (path != Path::new(OLD) && root.join(path).exists())
+    })?;
     let entry_text = edition
         .remove(entry)
         .ok_or("missing generated introduction")?;
@@ -91,7 +103,7 @@ fn files(
 pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {
     let root = manifest.root();
     let legacy = read(root, Path::new(OLD))?;
-    let (files, entry) = files(manifest, Some(root), legacy.as_deref())?;
+    let (files, entry) = files(manifest, Some(root), legacy.as_deref(), |_| false)?;
     plan.edits.extend(files);
     let path = Path::new(MANIFEST_NAME);
     let text = read(root, path)?.ok_or("missing project manifest")?;

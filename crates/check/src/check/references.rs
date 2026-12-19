@@ -369,7 +369,9 @@ pub(crate) fn judge_part(
                 // Markdown documents only: in Rust prose a markdown link is rustdoc's
                 // mechanism, resolved by rustdoc against the crate namespace, and this
                 // check reading those as index rows would report every intra-doc link.
-                Observation::Link(target) if references && doc.is_markdown() => {
+                Observation::Link(target)
+                    if references && doc.is_markdown() && !anchors.handbook_source(&doc.rel) =>
+                {
                     let in_home = goals_of.is_some();
                     link(
                         &mut out,

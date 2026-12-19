@@ -117,6 +117,20 @@ pub(crate) fn check(
                 }
             }
         } else {
+            let pages = inputs
+                .committed
+                .iter()
+                .filter(|(p, _)| {
+                    crate::model::handbook::classify(manifest, p)
+                        == Some(crate::model::handbook::Kind::Generated)
+                })
+                .map(|(p, t)| (p.clone(), t.clone()))
+                .collect();
+            if let Err(reason) =
+                crate::model::handbook::navigation(&pages, |p| inputs.present.contains(p))
+            {
+                findings.push(Found::in_file(GeneratedFinding::Handbook(reason), config).into());
+            }
             for rel in [
                 "AGENTS.md",
                 ".knowledge-architect/handbook/README.md",

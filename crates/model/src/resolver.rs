@@ -1747,7 +1747,9 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                 }
                 // The arms `link` returns on before resolving are the arms that ask git
                 // nothing, in the order it takes them.
-                Observation::Link(target) if doc.is_markdown() && nav => {
+                Observation::Link(target)
+                    if doc.is_markdown() && nav && !anchors.handbook_source(&doc.rel) =>
+                {
                     if target.starts_with('#') {
                         continue;
                     }
