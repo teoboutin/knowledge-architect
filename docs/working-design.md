@@ -3687,6 +3687,39 @@ The owner accepted the broader design principle P1a in
 `path@knowledge-architect@docs/proposed-principles.md`. Track future
 distribution choices in `issue@knowledge-architect@distribution-without-rust-extensions`.
 
+### Learning from real work (Q580–584)
+
+Make retrospectives discoverable in the handbook. An agent can suggest
+one when the work offers particularly useful experience. Leave the choice
+to the owner. Drop the automatic offer tied to particular session events.
+
+Offer questions from which contributors can choose. Replace the standing
+questionnaire and its required negative answers.
+
+| Question | Examples |
+| --- | --- |
+| What helped? | A reviewer uncovered an important error. A representation made verification easier. |
+| What hindered the work? | Preparing an operation took more effort than the investigation. |
+| What went wrong or nearly went wrong? | An assumption failed or a dependency went unnoticed. |
+| What could help elsewhere? | A transferable engineering technique, investigation method or opportunity for tooling. |
+
+Preserve circumstances and consequences from actual work. A contributor
+may be well placed to describe a difficulty while lacking the context
+to design a remedy across projects. Accept a useful observation on its
+own. Distinguish the observation from interpretations and leads. For
+example, three requests for the same costly experiment could suggest
+that readers could not find prior results. First check whether independent
+reproduction served a purpose.
+
+When assessing feedback, trace the cause before prescribing a change.
+Did knowledge exist, reach the reader and influence their decision?
+Examine what happens when someone follows the guidance faithfully.
+Consider removing or relaxing a requirement, improving discovery,
+offering an example or automating mechanical work. Accept residual
+fallibility where intervention would cost more than it helps. A useful
+practice can deserve a reference without becoming a shared requirement.
+Keep the distinction between an observed result and a predicted benefit.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
