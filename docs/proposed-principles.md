@@ -7,6 +7,9 @@ why. If exceptions recur under similar conditions, examine the scope
 and guidance for applying the principle. A single case that undermines
 its reasoning can justify reconsidering the principle itself.
 
+The tables name distinctions that help us discuss a choice. Their examples
+are illustrative. Several concepts can apply to the same situation.
+
 ## Choosing a design
 
 ### P1. Judge alternatives on their merits and decide when to change separately
@@ -171,14 +174,26 @@ little evidence either way.
 ### P9. Distinguish a responsibility from a useful technique
 
 A method that worked once can become hard to recognize after successive
-exceptions stretch it to cover unrelated work. Consider how much of an
-intervention is needed. Could we offer a capability, explain a constraint
+exceptions stretch it to cover unrelated work. Before adding an exception,
+check which question the instruction directs the agent to answer. Asking
+which decisions were made invites an inventory. Asking what a future
+contributor would struggle to judge helps identify knowledge worth keeping.
+
+Consider how much of an intervention is needed. Could we offer a capability,
+explain a constraint
 or recommend a technique? What would justify requiring an outcome or
 prescribing the steps to reach it?
 
 Identify the failure a proposed requirement would prevent. Try a different
 way of accomplishing the same purpose, including on a smaller task. If the
 alternative works, teach when the technique helps and leave room to choose.
+
+| Concept | What the reader needs to know | Example |
+| --- | --- | --- |
+| Requirement | Which outcome or action is essential, and why? | Seek independent review so another reader can challenge the author's assumptions. |
+| Method | When would this approach help? | Test the design by asking what happens if a premise fails. |
+| Capability | What can a tool do for me? | Dispatch reviewers against a committed tree. |
+| Reference | What knowledge can I draw on? | Consult examples of test architectures. |
 
 A session should consult the relevant method. Make clear which outcomes
 matter, which steps are essential in their own right and why. Before making
@@ -193,6 +208,17 @@ increase. Apply this test to requirements imposed by tools too.
 Describe an occasion the reader can recognize, a useful action and how to
 interpret its result. For example, to judge whether a test distinguishes a
 specific failure, introduce that failure and see whether the test detects it.
+
+| Kind of guidance | How to make it actionable |
+| --- | --- |
+| Mechanical operation | Show how to perform it and interpret the result. |
+| Investigation | Identify sources and observations that distinguish competing explanations. |
+| Judgement | Explain which considerations matter and when they change the conclusion. |
+| Creative design | Give a way to generate alternatives and explore their consequences. |
+
+A single method can do several of these. For example, representing an
+external action as data suggests a different architecture. Trying a failed
+action then helps test whether recovery is understandable and reliable.
 
 Try the instruction from the intended reader's position. Could an agent in
 an adopting project recognize the occasion without our private context?
@@ -212,11 +238,11 @@ investigator's assumptions should be challenged.
 
 ### P12. Economize knowledge and delivery before shortening expression
 
-| Choice | Question | Example |
+| Form of economy | Question | Example |
 | --- | --- | --- |
-| What to maintain | What would a future reader lose if we omitted it? | Preserve an easily checked environmental limit that a reader would never think to check. |
-| What to deliver | Who needs it, and at what point can they use it? | Give a designer the relevant constraint and offer the full investigation on demand. |
-| How to express it | After shortening, can readers still tell which action follows under each condition? | Keep a list when a single sentence would blur independent conditions. |
+| Economy of knowledge | What would a future reader lose if we omitted it? | Preserve an easily checked environmental limit that a reader would never think to check. |
+| Economy of delivery | Who needs it, and at what point can they use it? | Give a designer the relevant constraint and offer the full investigation on demand. |
+| Economy of expression | After shortening, can readers still tell which action follows under each condition? | Keep a list when a single sentence would blur independent conditions. |
 
 Consider all three in that order. Test discovery as well as retrieval.
 A reference available on request helps only if the reader has reason to
@@ -237,13 +263,18 @@ both the author and a reviewer who starts with the same material.
 
 ### P13. Match the evidence to the claim about a method
 
-Use controlled probes to establish harness behaviour. Observe whether an
-agent takes a specific action under given instructions when the action itself
-answers the question. Preserve the circumstances and avoid generalizing
-from a single response.
+A reasoned argument can justify offering a new method. Explain what it
+should improve, how and under which conditions. Keep the expected benefit
+distinct from an observed result. Consider the evidence more carefully
+as the cost of requiring the method increases.
 
-To judge the quality of engineering work under a method, examine real project
-work. A contrived assignment can make its own peculiarities determine what
+| Claim | Useful evidence | Limit |
+| --- | --- | --- |
+| Harness behaviour | Probe a mechanism under controlled conditions. | Other configurations or versions can differ. |
+| Instruction following | Observe whether the agent takes the specified action. | One response establishes neither reliability nor quality. |
+| Engineering quality | Examine the consequences in real project work. | Other differences between projects can explain the result. |
+
+A contrived assignment can make its own peculiarities determine what
 looks like a success. Distinguish improvements in the resulting project
 from improvements in how faithfully an agent follows a procedure.
 
