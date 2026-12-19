@@ -178,10 +178,10 @@ Avoid manufacturing a principle or an argument for every goal. For example,
 keep lifetime cost in A3 and explain how to choose between reducing work,
 selecting material and shortening prose in the economy principles.
 
-### Goal heading migration proposed after Q233
+### Goal heading migration (Q235)
 
-Use one declared entry level throughout the built-in goal register. Change
-the default from two to three in `path@model@src/foundations.rs`, where
+Use one fixed entry level throughout the built-in goal register. Change
+that level from two to three in `path@model@src/foundations.rs`, where
 `FoundationKind::level` supplies the register definition. This matches the
 other two foundational registers. Preserve goals' own scope, reference
 spelling and absence of an applicability list. Keep the one-level invariant
@@ -226,15 +226,34 @@ test architecture earns confidence. In scientific work also explain algorithms,
 practical departures from theory and how to establish that the code implements
 the intended algorithm. These examples calibrate depth for different applications.
 
-### Operating conditions and decisions to separate
+### Operating assumptions and their boundaries (Q236–238)
 
-- The main agent can exercise substantial judgement and verify delegated work.
-  Routine operations can proceed without continuous human approval. Consumers
-  supply trust or isolation. Keep permissions distinct from decision authority.
-- Maintain the existing expectations about Git, ordinarily linear history,
-  the owner's ability to settle reserved questions and the adopter's responsibility
-  for reconstructing undocumented history. Revisit a shared premise when its
-  evidence changes. Keep premises local to one design with that design.
+The owner accepted the substance of S1–S3 in
+`path@knowledge-architect@docs/proposed-assumptions.md`. The wording and
+S4–S6 are under examination. The labels are for discussion. Map actual
+component applicability and durable identities before installation.
+
+- Describe how to recognize the main agent's capabilities. Model names
+  and tiers age quickly. The distinction between choosing a suitable agent
+  and repairing an inadequate method matters when investigating a lapse.
+- A1 and E1a already explain the motivation for S2. Even a harness with
+  persistent memory can receive a new contributor. Keep the standing
+  expectation independent of observed memory behaviour.
+- S3 leaves isolation to adopters. We remain responsible for supervising
+  processes we start and preventing accidental interference between workers.
+- Distinguish the owner's authority in B1 from the availability of an
+  authority who can settle a question. Revisit S4 if its only effect is to
+  repeat B1.
+- Examine Git and linear history separately. The former supplies capabilities
+  used across the workflow. The latter is the ordinary case. In particular,
+  `design@history@a-rewrite-refuses-a-merge-read-from-the-stored-parents`
+  needs its own justification for a refusal. A read can support more inputs.
+- Proposed adoption boundary for E3. Adopters determine how to recover
+  missing knowledge and judge the result. Our methods can still help them
+  investigate. Avoid assuming that the work has already been done. Keep this
+  division of responsibility with adoption design unless other decisions
+  independently depend on an expectation about adopters.
+
 - Keep the workspace building and gates running on Linux, Windows and macOS.
   Design agent orchestration for Linux. Reconcile the existing universal
   platform principle early. No restriction follows on adopter delivery targets.
