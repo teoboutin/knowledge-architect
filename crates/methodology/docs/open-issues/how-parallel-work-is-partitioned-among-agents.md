@@ -70,10 +70,7 @@ The facts a design starts from:
   2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow). The second file reports that
   the owner declined to take the combination in as a tool.
 
-Two records partition work among agents too:
-`issue@methodology@the-intake-s-search-lands-a-batch-s-whole-neighbourhood-on-one-session` and
-decision “dispatch-shape”, by which one take gives each agent of a batch a worktree and
-a scratch directory of its own.
+The current pool gives each worker a separate checkout and scratch directory.
 
 ## Why it matters
 

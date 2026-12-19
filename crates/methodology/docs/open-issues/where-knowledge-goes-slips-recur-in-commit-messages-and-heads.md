@@ -100,7 +100,7 @@ decision “restatement-size-test” as it now reads, which no instance above wa
 under.
 
 Source: the answers on caught slips of the files above, routed here, in place of
-`issue@methodology@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine
+the former issue “caught-slips-are-tallied-by-instruction”, by the intake of seventy-nine
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
 

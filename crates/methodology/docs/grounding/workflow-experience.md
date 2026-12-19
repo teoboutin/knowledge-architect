@@ -1,0 +1,163 @@
+# Historical measurements of the workflow in use
+
+This note keeps counts that would be costly to reconstruct.
+Each item names the file and subject of the methodology docs at the commit
+“Migrate open issues and separate leads from commitments”, which cite
+the original commands and commit messages. Items are counts from files, history or tool output
+unless marked judged, meaning an agent's or session's reading, or reported, meaning the owner's
+account. No item estimates a success rate or shows that a later design caused a change.
+
+## Earlier probes
+
+- In the August 2026 four-turn probe, the Haiku 4.5 run reproduced the
+  requested table, introduced states outside the declared set and dropped
+  open threads (design.md, the decision on considering alternatives). This illustrates the
+  difference between following a format and tracking the discussion.
+  It establishes no comparative model ranking.
+- The dynamic guidance plan in the parent of b6ce331ed records transport
+  probes with local harnesses and a simulated model. The shell and MCP
+  routes delivered the 8 and 30 KB samples. For 3,000 lines at 120 KB
+  Claude Bash returned the first 50 original lines and Claude MCP none.
+  Codex shell returned 996 and its programmatic MCP route 974. The plan
+  used a provisional 14,800-byte content allowance from a separate trial.
+  Recheck current versions before drawing conclusions about their limits.
+
+## Writing decisions
+
+- The former rule separating individual decisions led to seven disputes
+  across pull requests 106, 114, 117 and 118, three about the exception
+  clause (rejected.md, discussion of the one-decision test).
+- Two decision titles reached 51 and 54 words under tests for full scope
+  and distinction from the nearest alternative (rejected.md,
+  title-tests-of-reach-and-full-scope, measured at c811787e).
+- Four readers applied an entry test to 178 decisions at ca83444.
+  A broad reading admitted almost everything, a narrow one almost
+  nothing (rejected.md, entry-test-for-unbuilt-work).
+
+## Record search
+
+- Of 49 searches from 2026-11-10 to 2026-12-02, the size measurement covers 45 and sets three aside
+  as abnormal without naming a fourth. They averaged 1,127 entries and about 298,000 words, and one
+  search in 2026-12 used 26 agents. Selection by seeds read 12 to 17% of those words. The whole-record
+  searches still missed five standing entries, each recorded days before the search, and graded
+  unrelated a head that later decided a question (rejected.md, whole-record-search and
+  delta-search-at-convergence).
+- Over 29 design searches, neighbours of the seed reviewer's additions added 1,569 entries and about
+  27% of words read for 11 of 346 act verdicts. Over 7 design audits they cost about 35% of words for
+  5 of 142. Judged, six of the 16 acts were real corrections and none critical (rejected.md,
+  reviewer-additions-as-seeds).
+- Over 38 runs of the saved search workflow from 2026-12-04 to 2026-12-10, seed review cost about an
+  eighth of each search in input-token equivalents. A cut listing reached 17 seed reviewers in one
+  search. One reviewer reading a single-file listing peaked under 250,000 tokens every time
+  (rejected.md, title-listing-cut-by-search-unit).
+- One search run before and after the challenge took 10 agents and about 1.07M subagent tokens
+  summed from completion reports (rejected.md, search-before-and-after-the-challenge).
+- In one grounding search, 29 of 137 entries graded may-bear alone carried one goal seed's mark, and
+  80 of the same 137 gave only an unestablished bearing or a shared subject as reason (rejected.md,
+  goal-seeds and may-bear-on-a-doubt-naming-nothing).
+- One search's whole output held 8,193,395 bytes against 22,581 for its generated lines
+  (rejected.md, search-output-committed-whole).
+
+## Reading load
+
+- At the forty-file intake of 2026-11-07, bears.md held 333 entries in 133,010 words and may-bear.md
+  249 in 78,434. Six of seven slice design audits from 2026-11-02 to 2026-11-07 split graded files
+  among fresh readers (rejected.md, relevance-grades-read-by-the-session).
+- In one search, 202 entries graded bears or may-bear made 576 KB read in 12 reads, and about 30
+  changed a proposal, 6 of them may-bear. Judged, reading on touch would have read about 10 of 137
+  may-bear entries. A nine-file intake returned 169 entries, about 400 KB, and its session read about
+  35 whole (same heading, and design.md, verdict-report).
+- Unread entries did bear. Two plan reviews of the goal standard spec found three, then six. Reading
+  266 entries whole at the merge review of the slice moving Git support found five items that grade
+  lines missed (same heading, and design.md, verdicts-reach-the-conformance-review).
+- A thaum slice on 2026-11-02 graded about 110 of 125 may-bear entries so only for citing a seed
+  (rejected.md, slice-audit-seeded-by-the-milestone).
+- Thaum's standing entries at ef21314 held 318,947 bytes (rejected.md,
+  one-agent-reads-every-standing-entry). Its state-model subject at edd2cb5d held 55,103 words against
+  a former 40,000-word budget (design.md, subject-split-standard). The structured-plans README reached
+  1,624 lines (rejected.md, milestone-holds-every-slice-design).
+- Deliberation and copied outcomes made about 80% of the goals-at-the-root README's bytes. A slice
+  audit took 44 search agents where the spec alone needed about 15, and seven of its first 27 reports
+  said the reader could not finish the document (rejected.md, deliberation-in-the-searched-document).
+
+## First agentic-workflow audit
+
+- Passes 1 and 2 repaired at sites, applying 63 findings with 57 ruled by the owner. Auditors'
+  returns at pass 3 placed about 25 findings in interactions among those repairs, a figure from
+  returns rather than a classification (rejected.md, one-repair-per-finding).
+- At pass 4, the sort read 63 drafts in 3,738 lines, confirming 36 and refuting 3, all refutable from
+  evidence a verifier could hold. The merge read 1,074 lines for two boundary choices. Confirmation
+  read 23 proposals in 4,030 lines and returned none, by the session's unrecorded account. The diff
+  read 1,290 lines and changed three wrapped lines and one claim (rejected.md, three-runs-per-pass and
+  session-rereads-every-draft).
+- Pass 5's 38 findings were classified by the commit last writing the defective words. 8 sat on text
+  main held before the audit, 16 on repairs of passes 1 to 4 and method commits, and 14 on the
+  one-run rewrite (rejected.md, plain-confirmed-findings-count).
+- At pass 5, 37 of 38 findings were confirmed, and every lens with several agents produced findings
+  reported by only one agent of that lens. 14 of 15 two-readings findings were confirmed, 9 of the 15 on branch-new text.
+  Requiring a separate prohibition would have excused 6 of 14 confirmed cases (rejected.md,
+  narrower-two-readings-lens and two-readings-left-to-judgement).
+
+## Other audits and reviews
+
+- On the first design-record audit, each recheck found violations missed or introduced, and two
+  samples showed one entry read two ways. That first audit put 72 items to the owner over three
+  passes (rejected.md, audit-without-calibration-or-recheck and head-repaired-only-when-touched).
+- In the goal set review after the standard's revision, blocks and asks went from 136 over all
+  wording at round 1 to 6 over old wording at round 2, with three blocks on old wording. At round 3,
+  25 of 28 blocking or asking findings concerned round two's edits, and blocks on unchanged wording
+  fell from three to one before the owner stopped. Whether it could reach zero remains unknown (rejected.md,
+  goal-review-stop-at-a-fifth, and design.md, the former goal review stopping rule).
+- Of 31 goals drafted under a two-to-four sentence bound, 9 broke it and 51 of their 129 sentences
+  exceeded 40 words (rejected.md, goal-body-in-two-to-four-sentences). At cb8d5a22, 22 of 33 Component
+  goals named a goal they refined. In thaum at e98e296, 8 of 12 Components stated no goal
+  (rejected.md, a-goal-for-every-component).
+- Of 37 decision-record findings on per-decision commit lines across ten pull requests, 27 were
+  repaired by history edit, and 5 of the 11 depending on the rule were defects of a line whose head
+  was correct (rejected.md, decision-lined-in-the-commit-that-writes-its-head).
+- The owner dropped 23 of 66 ruled causes. Judged, about 45 of 64 tripwires watched failures caught
+  anyway (rejected.md, owner-rules-each-tripwire). Judged, a census of 61 criteria from plan documents
+  deleted before 741f655e found about 49 completeness checks and 3 measuring the built result in use
+  (rejected.md, criteria-as-they-stand and criteria-removed).
+
+## Consistency and attribution
+
+- At eee5176f about ten texts restated parts of the decision-recording skill with nine
+  inconsistencies (rejected.md, directive-hand-copied-wherever-delivered).
+- An audit of heads written in the week to eee5176f found about two in five owner citations to be
+  approvals of the agent's position, often a batch word (rejected.md, head-cites-every-owner-ruling).
+- An intake of three retrospective files found two sessions bending an owner quotation to pass the
+  checker. In the forty-file intake, 13 of 23 workflow files reported at least 24 attribution slips,
+  five of them quotations in three files (rejected.md, owner-words-quoted-in-head and
+  owner-words-verbatim-in-plan-items).
+
+## Path classification
+
+- On 2026-10-29, two rootpoint commits said "as bounded work" and none here, while 60 here and 7 in
+  rootpoint named the in-change path. A zero cannot separate absent bounded work from work done
+  without the skill. Of three bounded uses one retrospective file counts, two were classed on a false
+  condition and caught only at merge review (rejected.md, bounded-by-three-conditions).
+
+## Prior intake
+
+- The first intake read five files holding 40 findings. 14 would have been recorded or applied
+  wrongly, being 4 already repaired, 3 already recorded, 2 on a false premise, 2 crediting a repair
+  history places earlier and 3 reversing a head. The files were mostly about the workflow, and the
+  rate on a project's own file was not measured (rejected.md,
+  retrospective-finding-straight-to-issue).
+- In 60 intake analyses deleted through 6f75bc98, 305 of 356 Outcome lines began with approved or
+  accepted (rejected.md, owner-rules-each-intake-finding).
+- The commit-message claim check was reported in 21 of 23 workflow files of one intake (rejected.md,
+  caught-slip-kept-as-finding-by-its-cause).
+
+## Owner reports
+
+These are accounts without counts.
+
+- Implementers forced untested plan snippets into code and copied their comments (rejected.md,
+  spec-plus-detailed-plan).
+- The owner approved a proposal contradicting an unread head (design.md,
+  the former decision on when to search).
+- Under a general division of labour the owner saw unexpected behaviour, and a slice its session
+  carried went faster. Costs of briefs, regrounding and verification were suspected, not measured
+  (rejected.md, work-divided-by-judgement).

@@ -59,7 +59,7 @@ the work.
 7. Update the decisions the transition changes. Candidates are
    `design@methodology@root-introduction`, `design@methodology@configured-workflow`,
    `design@methodology@review-axes`, `design@methodology@record-searched-before-the-work`,
-   `design@methodology@transcript-review-last-before-merge` and
+   `design@methodology@check-the-account-the-owner-received` and
    `design@methodology@review-repair-appended-or-folded`. Record why an operation's
    requirements bind only once it runs. Keep these four sources of authority distinct.
    They are project requirements, shared instructions, operation contracts and mechanical

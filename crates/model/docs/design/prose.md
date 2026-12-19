@@ -44,7 +44,7 @@ four defects above.
 prose, as `design@model@grammars-not-prefixes` requires, and `pulldown-cmark` reads those ranges as
 it reads a markdown file.
 
-The choice turns on two external tools' behaviour, which a session cannot derive from the project's files, so its reason passes the record gate of recording guidance; whether a placement test then places it in a head is judged by `issue@methodology@this-repository-s-heads-await-the-design-record-axis`. The
+The argument depends on two external tools whose behaviour cannot be read from this repository alone. The
 nearest rival, `syn`, drops ordinary comments while lexing, as its prototype in thaum showed: it parsed all 68 of thaum's Rust files without error,
 but kept doc comments only as attributes, so a reference in a `//` comment inside a function
 body would need a second pass over the raw text: two readers that each answer half of the question.

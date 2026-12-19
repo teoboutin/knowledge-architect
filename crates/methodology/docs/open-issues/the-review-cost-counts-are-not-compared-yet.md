@@ -1,23 +1,21 @@
 ---
 kind: observation
 ---
-# The review-cost counts that retrospectives report are not compared across branches yet
+# What can the historical review costs tell us about the redesigned methods?
 
-Keep cross-branch review cost counts. Current retrospective asks for them and local intake records them.
+The series below describes earlier work. It records review rounds,
+repair commits and owner corrections of drift. Use it as a baseline
+only if the units and work are comparable. The new methods can
+combine assignments or reassess a repair in the same conversation,
+so a lower count alone need not mean lower cost or equally good review.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+Consider comparing effort and omissions on similar real changes.
+The original collection instructions and prior decisions about when
+to compare are in this file at the commit
+“Migrate open issues and separate leads from commitments”. Collection is no
+longer routine.
 
-The retrospective asks, for each branch merged in its session, for three counts: the review
-rounds, the commits that repaired a review's findings, and the owner's corrections of drift, per
-decision “review-cost-counts”. This entry holds the series, the figures taken before the
-question included, until a comparison across branches shows whether the workflow lowers the cost of a
-change.
-
-## Context
-
-The counts reach this repository in the answers of received workflow files, and
-skill “klarch-retrospective-intake” adds each branch's counts to the series in `## Supplement`. No comparison has been made, so
+## Supplement`. No comparison has been made, so
 whether the workflow lowers the cost of a change, which `principle@lifetime-cost-of-work` asks,
 and whether the dispatches of decision “review-cadence” are too many, has no
 measurement.

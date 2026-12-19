@@ -94,6 +94,8 @@ A plan can take over an idea with its leads. Keep a defect visible until
 resolved, even when a repair is planned.
 
 [Transfer knowledge](handbook:methods/record.md) as it becomes useful.
+Keep the plan available to any remaining review that depends on it.
+A history rewrite can invalidate a reviewer's pointer to a deleted version.
 Before retiring a plan, ask what would become hard to recover tomorrow.
 Move lasting reasons and established findings to maintained homes, leave
 unfinished work with leads in issues or other plans, repair incoming

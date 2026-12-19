@@ -6,8 +6,10 @@ Stage I landed. Its four harvested slices establish typed foundations,
 registration, checking, exploration and the initial root migration.
 The remaining work and `plan@plans@agent-operations` share one
 implementation branch. The structural opening and 0a are complete. The new homes are in place.
-Phases 0b through 6 have working implementations. The handbook is
-in use here and Work has retired. Phase 7 revisits the record by subject.
+Phases 0b through 7 have working implementations. The handbook is
+in use here and Work has retired. The project now uses strict records.
+Reconcile public documentation, review the integration and retire the
+plans together in phase 8.
 Follow the shared sequence
 below. Treat the older deliberation and inventories as evidence of how the
 design evolved. Later decisions here supersede the sequence and procedures

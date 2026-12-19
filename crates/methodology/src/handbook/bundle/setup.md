@@ -28,7 +28,9 @@ separate empty location. To use its command in your project,
 
 Use `klarch init` without `--rust` for the documentation layout alone.
 Choose the actual command with `--command`. Inspect existing paths and
-preserve local work before adopting. Resolve uncertain ownership with
+preserve local work before adopting. Establish who can decide on
+publication, paid work, pushes and merges. Put standing reservations in
+the project introduction. Resolve uncertain ownership with
 the owner before an irreversible change.
 
 For a custom maintenance binary, pass its linked library inventory,
@@ -85,4 +87,7 @@ a current choice. Use `{{command}} migration` during the compatibility
 window. Inspect converted material and repair references before retiring
 a legacy home. Run `{{command}} index`, inspect differences and run
 `{{command}} check`. Verify affected behaviour from the consumer's side.
-Widen the investigation when consequences are pervasive or hard to bound.
+Reread the generated introduction and changed methods you are using.
+A session already in progress may still be following the previous
+edition. Widen the investigation when consequences are pervasive or
+hard to bound.

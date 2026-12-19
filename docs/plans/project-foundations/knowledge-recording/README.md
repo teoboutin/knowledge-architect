@@ -281,7 +281,7 @@ assumption that every declared premise already appears in the prose.
 
 #### Rejected alternatives (investigation and Q500–504)
 
-Revisit `issue@knowledge-architect@a-rejected-entry-could-sit-under-the-head-it-lost-to`.
+The former issue about storing alternatives with the choice is resolved by this migration.
 It proposed moving alternatives under the corresponding design entry
 while keeping each separately addressable. Shared alternatives were the
 main remaining objection. The issue predates subject-oriented entries.
@@ -370,7 +370,7 @@ Keep the premortem as a design technique. Use what it reveals to improve
 the design, investigate a premise, choose a test or guard, clarify intended
 conditions or identify an observation that would warrant reconsideration.
 It can inform work even when the design stands. Revisit
-`issue@methodology@whether-a-premortem-cause-still-reopens-a-decided-thread`
+the former issue “whether-a-premortem-cause-still-reopens-a-decided-thread”
 during migration. Removing the fixed convergence step changes the reason
 to investigate its timing. Distinguish retiring that question from having
 measured the historical results it asks about.
@@ -439,7 +439,7 @@ timing in ordinary prose where useful for any kind. Distinguish a
 prerequisite, a convenient occasion, a deadline and a reason for priority.
 Preserve genuine commitments where contributors planning the affected
 work will find them. Revisit
-`issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review`
+the former issue “an-issue-s-re-entry-point-is-read-by-no-review”
 when reconciling review with this change.
 
 During migration we moved the condition for redacting transcript

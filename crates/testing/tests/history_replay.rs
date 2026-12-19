@@ -73,8 +73,7 @@ fn issue(title: &str) -> String {
     )
 }
 
-/// The claim (acceptance `reorder-passes-commits` of the history milestone, C5 with the hook `cli`
-/// builds, and C18): in a project whose commits each write the root's issue index, moving the
+/// With the CLI hook, in a project whose commits each write the root issue index, moving the
 /// newer commit first conflicts in that index at both commits, each conflict is resolved by the
 /// regeneration, and `--apply` leaves a branch every commit of which `commits` passes, the tree at
 /// HEAD unchanged and `git status` printing nothing; the two undo commands the report prints,

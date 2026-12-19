@@ -17,7 +17,7 @@ whole-register selection and independent examination of omissions.
    the instructions or operations implementing it. Track covered subjects against the
    inventory, with cross-subject questions for the coordinating session.
 2. Compare the rationale with the activity a project actually receives. For example,
-   reconsider `design@methodology@goal-review-stops-on-old-wording` against the purpose
+   reconsider `design@methodology@review-goals-as-a-set` against the purpose
    of reviewing commitments. Separate the observation from a previous review from the
    chosen stopping rule. Keep costly evidence where useful without carrying forward a
    procedure that progressively turns goals into specifications.
@@ -71,7 +71,7 @@ to design consequences (`item@project-foundations@design-consequences`).
 Start the audit with these decisions. Recheck their current scope before relying on them.
 
 - `design@methodology@fork-choice-in-weak-form`
-- `design@methodology@goal-review-stops-on-old-wording`
+- `design@methodology@review-goals-as-a-set`
 - `design@methodology@partition-by-argument`
 - `design@methodology@plan-lifetime`
 - `design@methodology@record-gate`

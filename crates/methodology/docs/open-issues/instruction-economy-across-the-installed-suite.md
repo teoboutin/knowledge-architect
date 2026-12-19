@@ -1,41 +1,19 @@
 ---
 kind: opportunity
 ---
-# Which instructions can be shorter or delivered later without losing a rule?
+# What does a contributor actually need to read?
 
-The owner reports repetition, unnecessary detail and verbose wording across the installed
-suite. Review the cost of the text a session actually receives, including descriptions and
-repeated loads. A sentence can cost too much even when it has only one home.
+Measure the cost of the generated introduction, methods, references,
+worker briefs and project additions in real tasks. Check what is read
+again across turns and handoffs. Shortening a sentence can obscure a
+condition. Look first for unnecessary delivery and duplication under
+`principle@economy-of-delivery`. Compare role-specific startup with
+`issue@methodology@startup-instructions-by-role`.
 
-## Context
-
-The suspected mechanism is that editing one skill at a time hides what its readers have
-already loaded. The owner suggested pruning repeated uses of “fresh” and condensing the
-primer enough to reconsider including it in generated root instructions. The session
-observed a literal import in Codex and a primer larger than its default instruction
-budget during the harness discussion. Measure current versions before relying on either.
-
-`issue@methodology@installed-text-restates-statements-another-text-of-the-same-work-states`
-tracks duplicate statements. `issue@methodology@the-primer-holds-text-whose-act-is-another-activity-s`
-tracks two particular moves. This question includes single occurrences, unnecessary detail,
-how often a text loads and the cost of another read.
-
-## Why it matters
-
-decision “context-cost-of-agent-text” applies to every copy a reader receives.
-Losing an exception to save words can change the work. In particular, a new agent can
-inherit the author's reasoning, and a returning reviewer can remember an earlier verdict.
-
-## Possible resolution
-
-Compare actual text and required reads for representative activities before and after each
-proposed cut. Account for each trigger, exception, reason and verification obligation.
-Record what must remain and implement the changes that preserve clarity and coverage.
-Keep role-specific startup delivery with `issue@methodology@startup-instructions-by-role`.
-
-## Re-entry point
-
-The next design pass dedicated to the size or delivery cost of installed instructions.
+A prior session observed a literal import in Codex and a primer larger
+than the default instruction budget. Recheck current versions and
+truncation order with a project's full edition. Earlier proposals for
+the installed suite follow for comparison.
 
 ## Supplement
 

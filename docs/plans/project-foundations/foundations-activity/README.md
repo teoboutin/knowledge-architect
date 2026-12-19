@@ -69,7 +69,7 @@ A test of delivery or configuration establishes no claim about model performance
 
 ## Audit subjects
 
-Use `issue@methodology@goal-setting-draws-design-into-the-goals` as a regression
+Use the former issue “goal-setting-draws-design-into-the-goals” as a regression
 case. Test both initial drafting and the reviewer on a mechanism presented
 as a purpose. Close when the replacement method and its reasoning are recorded.
 
@@ -79,7 +79,7 @@ teams requires respecting actual authority and preserving attribution. It does
 not settle how a project should declare a roster or assign powers.
 
 Examine former crates/methodology/src/guidance/goals.txt before replacement, setup and design
-guidance, `design@methodology@goal-review-stops-on-old-wording` and
+guidance, `design@methodology@review-goals-as-a-set` and
 former crates/cli/src/cli/ground.rs. Follow the old review procedure into the goals review brief,
 audit triggers and outstanding instructions for previous batches. Record residual conflicts
 for the review slice before running the new procedure on this repository.
@@ -101,5 +101,5 @@ material that requires the old target or relies on an earlier review format.
 Start the audit with these decisions. Recheck their current scope before relying on them.
 
 - `design@methodology@goal-one-meaning-any-breadth`
-- `design@methodology@goal-review-stops-on-old-wording`
+- `design@methodology@review-goals-as-a-set`
 - `design@methodology@what-shows-a-goal-met-is-design`
