@@ -347,7 +347,7 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
 /// declared Directory register, `topic`, whose entry anchors the tool constructs, each carrying a
 /// declared heading register `rule`.
 pub const WORKLIST_MANIFEST: &str =
-    "[project]\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = [\"widget\"]\n\n\
     [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"topic\"]\n\n\
     [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
@@ -373,9 +373,9 @@ pub const WORKLIST_DESIGN: &str = "# Design — core-mock\n\n\
     eight nine ten one two three four five six seven eight nine ten one two three four five six.\n";
 
 pub const WORKLIST_GOALS: &str = "# Goals — core-mock\n\nThe root's prose.\n\n\
-    ## A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
-    ## A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n\n\
-    ## A top goal `##top-goal`\n\nThe top.\n";
+    ### A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
+    ### A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n\n\
+    ### A top goal `##top-goal`\n\nThe top.\n";
 
 pub const WORKLIST_TRIPWIRES: &str = "# Tripwires — core-mock\n\n\
     ## Guarding `design@core-mock@first-head`: a premise `##first-premise`\n\n\
@@ -520,33 +520,35 @@ pub fn worklist_marks(out: &Path) -> std::collections::BTreeMap<String, Vec<Stri
         .collect()
 }
 
-/// The text of a spec of the worklist project, whose section "What is already decided" cites a
-/// head, a rule of a declared register, a goal, an issue and a `rejected` entry, and whose other
-/// sections cite a head too.
-pub const WORKLIST_SPEC: &str = "# An audited spec\n\n## Status and audience\n\nIt names \
+/// The README of the plan `an-audit` of the worklist project, whose section "What is already
+/// decided" cites a head, a rule of a declared register, a goal, an issue and a `rejected` entry,
+/// and whose other sections cite a head too.
+pub const WORKLIST_SPEC: &str = "# An audited plan\n\n## Status and audience\n\nIt names \
     `design@core-mock@long-head`.\n\n## What is already decided\n\n\
     - `design@core-mock@first-head`\n- `goal@top-goal`\n\
     - `issue@core-mock@on-the-head`\n- `rejected@core-mock@other-way`\n\n\
     ### Of the notes\n\n- `rule@alpha-topic@alpha-rule`\n\n\
     ## Criteria\n\nIt names `design@widget@springs-coil`.\n";
 
-/// The worklist project with the specs `an-audit` and `no-section`, the second holding no section
-/// "What is already decided", its plans index regenerated and staged.
+/// The worklist project with the plans `an-audit`, `no-section` and `a-milestone`, each a
+/// directory directly under `docs/plans/`: the second holds no section "What is already decided",
+/// and the third holds a nested document, `a-slice/README.md`, whose title carries the item slug
+/// `a-slice`. Its plans index is regenerated and staged.
 pub fn worklist_audit_project(tag: &str) -> (Sandbox, PathBuf) {
     let (sandbox, out) = worklist_project(tag);
-    sandbox.write("docs/plans/specs/an-audit/README.md", WORKLIST_SPEC);
+    sandbox.write("docs/plans/an-audit/README.md", WORKLIST_SPEC);
     sandbox.write(
-        "docs/plans/specs/no-section/README.md",
-        "# A spec with no decided section\n\n## Status and audience\n\nIt names \
+        "docs/plans/no-section/README.md",
+        "# A plan with no decided section\n\n## Status and audience\n\nIt names \
          `design@core-mock@first-head`.\n",
     );
     sandbox.write(
-        "docs/plans/milestones/a-milestone/README.md",
+        "docs/plans/a-milestone/README.md",
         "# A milestone\n\nIts slice is [the slice](a-slice/README.md).\n",
     );
     sandbox.write(
-        "docs/plans/milestones/a-milestone/a-slice/README.md",
-        "# An audited slice\n\n## Builds\n\nIt names `design@core-mock@long-head`.\n\n\
+        "docs/plans/a-milestone/a-slice/README.md",
+        "# An audited slice `##a-slice`\n\n## Builds\n\nIt names `design@core-mock@long-head`.\n\n\
          ## What is already decided\n\n- `design@widget@springs-coil`\n",
     );
     let (stdout, stderr, code) = sandbox.run(&["index"]);

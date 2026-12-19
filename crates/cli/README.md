@@ -238,7 +238,7 @@ endings alone is not out of date.
 
 ```
 $ cargo klarch index --staged
-docs/plans/specs/index.md                already current
+docs/plans/index.md                already current
 docs/open-issues/index.md                staged
 docs/open-issues/index.md                the working copy is out of date for the working tree: `cargo klarch index` rewrites it
 ```
@@ -737,7 +737,10 @@ head, `rejected` entry or entry of a declared register that an entry it grades c
 agent grades, or, for a head no agent grades, that an issue or a tripwire the selection attached
 cites; the **title lines** of the other entries its graded entries cite, a principle, an
 assumption or an entry no agent grades; and the title lines of the goals, which the root alone carries.
-Goal agents grade the goals, each goals file after its text above its first goal, and, where the
+Goals use level-three headings with slugs. Level-two headings can group related goals.
+For goals, principles and assumptions, the worklist includes the file introduction and
+each relevant section introduction before its first selected entry.
+Goal agents grade the goals, each goals file after its introduction and, where the
 goals home is a directory, after the home's `README.md`, given once per agent. Foundations agents
 grade the principles and assumptions selected, packed as the goals are, both kinds in one family of
 agents, each file under its own `Principles` or `Assumptions` heading. Where a principles or an
@@ -785,11 +788,10 @@ The options:
   none, the one subject is `whole-work`;
 - `--since <commit>`: a revision naming one commit; every entry whose file differs between it and
   the work tree, an untracked file included, is marked `changed-since`, a mark, not a filter;
-- `--seeds-from <spec>`: the path of a plan document, a spec, a live slice or a milestone, its
-  directory or its README.md, for its design audit; the design entries and declared-register entries
-  its section "What is already decided" cites become seeds, beside any `--seed`, and `--verify`
-  writes the audit's outputs. A harvested slice is refused: it landed, and its audit was done while
-  it was live.
+- `--seeds-from <document>` selects an authored Markdown file in a plan. A directory selects
+  its README. References to design entries and declared-register entries throughout that
+  document become seeds alongside any `--seed`. Choose a narrower document for a focused
+  investigation. Files under the plan's material/ directory cannot supply seeds.
 
 It prints one line per agent with its load and the items it was packed as, each with its own
 load; the bound the work leaves, wherever a work is given; the selection's size against the whole

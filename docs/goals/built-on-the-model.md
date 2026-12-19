@@ -2,7 +2,7 @@
 
 The goals on what knowledge-architect builds on the documentation model: the checks, the rendering and the tools.
 
-## A target project's documentation stays consistent with its code and with itself `##documentation-stays-consistent`
+### A target project's documentation stays consistent with its code and with itself `##documentation-stays-consistent`
 
 In a target project, agents change code faster than a review alone can follow. Reviews and audits
 judge what the documents mean: whether the code departs from what they state, and whether two
@@ -15,18 +15,18 @@ holds for every project and to every rule the project declares, save those the p
 by a declaration, and nothing cited there is missing. Conformance is established by running the
 checker, not by a reviewer remembering the rules.
 
-## A target project adds checks of its own, which run with the checker's `##projects-add-their-own-checks`
+### A target project adds checks of its own, which run with the checker's `##projects-add-their-own-checks`
 
 A target project whose conventions the checker's own rules do not cover adds checks of its own, to
 guard its own design intent. It adds them with what knowledge-architect provides, and with no
 change to knowledge-architect. They run and report with the checker's own.
 
-## A target project's documents render as one linked site `##documents-render-as-a-linked-site`
+### A target project's documents render as one linked site `##documents-render-as-a-linked-site`
 
 The documents of each target project render as one site of that project, in which each reference
 is a link to what it names, so a reader follows a reference by a link. A project can host that site when it releases.
 
-## A task that recurs, and that a tool does at a lower cost or with a better result, is done by a tool knowledge-architect provides, once knowledge-architect's owner has taken the task in `##tasks-a-tool-does-better-are-the-tool-s`
+### A task that recurs, and that a tool does at a lower cost or with a better result, is done by a tool knowledge-architect provides, once knowledge-architect's owner has taken the task in `##tasks-a-tool-does-better-are-the-tool-s`
 
 The agents of a target project carry out tasks, those the workflow asks among them. Where such a
 task recurs, the same work coming back to the sessions of one project, whether or not it has come

@@ -29,7 +29,7 @@ fn record(principles: &str, assumptions: &str) -> Graph {
         ),
         (
             "docs/goals.md",
-            "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+            "# Goals\n\n### A goal `##a-goal`\n\nx\n".to_string(),
         ),
         ("docs/principles/README.md", principles.to_string()),
         (
@@ -167,7 +167,7 @@ fn an_uncertain_declaration_is_included_with_a_notice_naming_entry_site_and_prob
         ),
         (
             "docs/goals.md",
-            "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+            "# Goals\n\n### A goal `##a-goal`\n\nx\n".to_string(),
         ),
     ]);
     let s = selected(&g, &[], &[], &["inner"]);
@@ -231,9 +231,9 @@ fn both_scoped_kinds_share_one_family_of_readers_and_split_under_a_small_bound()
     for text in [
         "## Principles: a-project :: docs/principles/rules.md",
         "## Assumptions: a-project :: docs/assumptions/premises.md",
-        "The principles file above its first principle",
+        "The principles file introduction",
         "The rules file prose.",
-        "The assumptions file above its first assumption",
+        "The assumptions file introduction",
         "The premises file prose.",
     ] {
         assert!(entries.contains(text), "{text}\n{entries}");
@@ -360,10 +360,70 @@ fn an_oversize_assumptions_file_is_named_by_its_own_notice() {
         kind: GroupKind::Assumptions,
         entries: Vec::new(),
         prose: String::new(),
+        sections: Default::default(),
         home_prose: String::new(),
     };
     assert_eq!(notice(&group, 10, 10), None);
     assert!(notice(&group, 11, 10).is_some_and(|n| n.starts_with(
         "notice: the assumptions of \"a-project :: docs/assumptions.md\" hold 11 words"
     )));
+}
+
+/// File context and the relevant group introduction precede the entries they qualify.
+#[test]
+fn goal_groups_keep_their_context_in_reading_order() {
+    let goals = concat!(
+        "# Goals\n\nFor everyone.\n\n",
+        "## Local\n\nOffline only.\n\n",
+        "### Read `##read-locally`\n\n#### Detail\n\nRead locally.\n\n",
+        "## Shared\n\nOnline only.\n\n",
+        "### Send `##send-online`\n\n### Receive `##receive-online`\n",
+    );
+    let g = graph_over(&[("docs/goals.md", goals.into())]);
+    let (part, plan, files) = rendered(&g, &selected(&g, &[], &[], &[]), 1000);
+    let entries = file(&files, "agent-1/entries.md");
+    let mut rest = entries;
+    for marker in [
+        "For everyone.",
+        "## Local",
+        "Offline only.",
+        "### Read",
+        "Read locally.",
+        "## Shared",
+        "Online only.",
+        "### Send",
+        "### Receive",
+    ] {
+        rest = rest
+            .split_once(marker)
+            .unwrap_or_else(|| panic!("missing {marker} in {entries}"))
+            .1;
+        assert!(!rest.contains(marker), "repeated {marker} in {entries}");
+    }
+    let groups = &plan.agents[0].groups;
+    assert_eq!(groups.len(), 1);
+    assert_eq!(part.load(groups), goals.split_whitespace().count());
+}
+
+#[test]
+fn the_first_selected_principle_gets_its_own_section_context() {
+    let rules = concat!(
+        "# Rules\n\nCommon guidance.\n\n",
+        "## Unrelated\n\nFor other tasks.\n\n",
+        "### Elsewhere `##elsewhere`\n\n**Applies to:**\n\n- `other`\n\n",
+        "## Shared\n\nFor both tasks.\n\n",
+        "### Other `##other-only`\n\n**Applies to:**\n\n- `other`\n\n",
+        "### Inner `##inner-only`\n\n**Applies to:**\n\n- `inner`\n",
+    );
+    let g = graph_over(&[("docs/principles.md", rules.into())]);
+    let (_, _, files) = rendered(&g, &selected(&g, &[], &[], &["inner"]), 1000);
+    let entries = file(&files, "agent-1/entries.md");
+    assert!(entries.contains("Common guidance."));
+    let (_, after) = entries
+        .split_once("For both tasks.")
+        .expect("shared context");
+    assert!(after.contains("### Inner"));
+    assert!(!after.contains("For both tasks."));
+    assert!(!entries.contains("For other tasks."));
+    assert!(!entries.contains("### Other"));
 }

@@ -46,15 +46,6 @@ pub enum RegistersFinding {
         /// What the home's groups hold.
         members: Members,
     },
-    /// A level-two section of a plan's README.md that its deliberation.md holds.
-    DeliberationInReadme {
-        /// The register.
-        register: String,
-        /// The section's title, `Threads` or `Arguments`.
-        section: String,
-        /// The deliberation.md beside the README.md.
-        deliberation: PathBuf,
-    },
     /// A home's hand-written README or generated index is not there as a file.
     NoNavigationFile {
         /// The register.
@@ -149,6 +140,8 @@ pub enum RegistersFinding {
         /// The register.
         register: String,
     },
+    /// An issue with no prose before its first section.
+    MissingIntroduction,
     /// An owed heading absent, or out of the declared order.
     HeadingMissing {
         /// The register.
@@ -171,13 +164,11 @@ pub enum RegistersFinding {
     },
 }
 
-/// What a home's groups hold: the entries of a file register, or the specs of specs/.
+/// What a home's groups hold: the entries of a file register.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Members {
     /// Entries of a file register.
     Entries,
-    /// Specs of specs/.
-    Specs,
 }
 
 /// One of a home's two navigation files.
@@ -255,22 +246,6 @@ impl RegistersFinding {
                      it is its own decision",
                     members.singular(),
                     s(dir)
-                ),
-            ),
-            RegistersFinding::DeliberationInReadme {
-                register,
-                section,
-                deliberation,
-            } => (
-                format!(
-                    "this {register} entry's README.md holds the section `## {section}`, which its \
-                     deliberation.md holds"
-                ),
-                format!(
-                    "move the section, with its items, into `{}` beside it; a plan's README.md \
-                     holds the design it decided, and its deliberation.md the threads and the \
-                     arguments",
-                    s(deliberation)
                 ),
             ),
             RegistersFinding::NoNavigationFile {
@@ -399,6 +374,10 @@ impl RegistersFinding {
                  built without reading the bodies"
                     .to_string(),
             ),
+            RegistersFinding::MissingIntroduction => (
+                "this issue has no introduction below its title".into(),
+                "Explain the issue and why it matters before the first section. For an old issue, move the Summary text there.".into(),
+            ),
             RegistersFinding::NoTitle { register } => (
                 format!("this {register} entry opens with no level-one title"),
                 "the first heading is the entry's title, on one line; a listing prints it and a \
@@ -447,7 +426,6 @@ impl Members {
     fn singular(self) -> &'static str {
         match self {
             Members::Entries => "entry",
-            Members::Specs => "spec",
         }
     }
 
@@ -455,7 +433,6 @@ impl Members {
     fn plural(self) -> &'static str {
         match self {
             Members::Entries => "entries",
-            Members::Specs => "specs",
         }
     }
 }

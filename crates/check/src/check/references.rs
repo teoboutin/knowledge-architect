@@ -318,7 +318,7 @@ pub(crate) fn judge_part(
                             &doc.rel,
                             l.line,
                         )),
-                        Candidate::NotOne => {}
+                        Candidate::LegacyInstruction(_) | Candidate::NotOne => {}
                     }
                 }
                 Observation::UnanchoredPath(span) if lints => {

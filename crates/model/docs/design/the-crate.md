@@ -83,6 +83,13 @@ holds what it reads. The nearest rival, the batch gathered with the checks, woul
 reads a project through the resolver and links no check, as `query` does, reading each such target
 as absent.
 
+A successful structural check returns the anchors and entity table it checked. Rebuilding
+them in a query repeats work on a checkout and can give a different answer in memory.
+A model built from documents has an empty listing even when the caller supplied the
+paths of a complete tree to the check. The view borrows the model and manifest together so
+that an extension cannot change the declarations while a caller still uses the view.
+It says nothing about a later checkout or the validity of the content.
+
 **Relies on:**
 
 - `design@model@ignored-targets-are-not-asserted`

@@ -30,7 +30,7 @@ skip-files = []
 fn layout_and_scope_follow_identity() {
     let anchors = project();
     for (kind, name, dir, level, explicit) in [
-        (FoundationKind::Goal, "goal", "goals", 2, false),
+        (FoundationKind::Goal, "goal", "goals", 3, false),
         (
             FoundationKind::Principle,
             "principle",
@@ -140,7 +140,7 @@ fn problems_belong_to_their_own_section() {
     let model = Model::from_documents(vec![
         (
             "docs/goals.md".into(),
-            "# Goals\n\n## Purpose `##purpose`\n".into(),
+            "# Goals\n\n### Purpose `##purpose`\n".into(),
         ),
         ("docs/principles.md".into(), text),
     ]);

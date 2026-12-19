@@ -4,8 +4,8 @@
 //!
 //! - **V1**: the seeds, every entry that cites a seed and every entry a seed cites, one hop in
 //!   both directions over every citation, since reliance sometimes runs against the citation. A
-//!   `**Relies on:**` list narrows nothing: every item it holds is cited in the body, so following
-//!   the lists alone could only drop an edge. A goal, principle or assumption seed is not
+//!   premise in a reliance list is a citation in its own right. Repeating it in prose
+//!   adds no edge. A goal, principle or assumption seed is not
 //!   expanded, and none of them is selected through a hop or a reliance declaration: goals are
 //!   graded whole by the goal agents whatever the selection, and principles and assumptions by
 //!   the foundations agents where their applicability selects them.

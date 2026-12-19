@@ -164,7 +164,7 @@ pub fn complete_working_tree(
     manifest: &Manifest,
     model: &crate::Model,
 ) -> Result<Gathered, String> {
-    let tree = crate::model::foundation::complete_working_tree(manifest, model)?;
+    let (tree, _) = crate::model::foundation::complete_working_tree(manifest, model)?;
     Ok(Gathered::beside(tree, manifest, model))
 }
 

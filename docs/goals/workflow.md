@@ -2,7 +2,7 @@
 
 The goals on the workflow that knowledge-architect provides to the agents of a target project.
 
-## AI agents get a complete workflow for each activity of a target project whose generic part knowledge-architect's owner has taken in `##agents-get-a-complete-workflow`
+### AI agents get a complete workflow for each activity of a target project whose generic part knowledge-architect's owner has taken in `##agents-get-a-complete-workflow`
 
 The workflow covers the generic part of each activity that knowledge-architect's owner has taken
 in, an activity that only some target projects carry out included. It is there to raise the quality
@@ -26,7 +26,7 @@ taken in include these, and the list grows:
 - the retrospective;
 - the intake of a retrospective's findings.
 
-## The workflow states what an agent needs to carry out the activities it covers, and leaves every other case to the agent's judgement `##only-needed-instructions`
+### The workflow states what an agent needs to carry out the activities it covers, and leaves every other case to the agent's judgement `##only-needed-instructions`
 
 The workflow does not try to cover every case. The situations an agent may meet under it have no
 limit, and the agent's judgement is meant to handle those the workflow does not cover. A case that
@@ -34,12 +34,12 @@ judgement handles well enough gets no instruction, whichever goal the instructio
 the workflow does not grow without bound: it is not a text that gains an instruction for each edge
 case or lapse found, so that no instruction leaves an ambiguity.
 
-## The workflow leads agents to write better code in a target project `##the-workflow-leads-to-better-code`
+### The workflow leads agents to write better code in a target project `##the-workflow-leads-to-better-code`
 
 What the workflow says about code and tests aims at code of better quality in a target project, the
 code of its tests and of its maintenance tools included.
 
-## The workflow leads a target project to be split into modular units, each with one purpose `##projects-are-split-into-modular-units`
+### The workflow leads a target project to be split into modular units, each with one purpose `##projects-are-split-into-modular-units`
 
 A split matters at more than one layer of a target project: the project into its parts, the code of
 one part, and the documents of its design by subject. Units that each serve one purpose make the
@@ -47,14 +47,14 @@ project easier to explore and to work in, since an agent reads one unit whole an
 time. They also make an agent's change easier for a person to review. One purpose per unit is a
 direction, not a rule a unit fails alone: this goal fixes no rule of splitting.
 
-## The workflow improves through the experience of using it `##the-workflow-improves-through-real-use`
+### The workflow improves through the experience of using it `##the-workflow-improves-through-real-use`
 
 The experience of developing target projects with knowledge-architect informs its improvement.
 Difficulties, omissions, unnecessary work and opportunities discovered in that use reach
 knowledge-architect and are considered against its goals. The quality of the work agents produce
 under the methodology is judged through real project work.
 
-## The workflow leads agents to shape the work of a branch in a target project so that a person finds it easier to review and to follow `##branch-work-shaped-for-review`
+### The workflow leads agents to shape the work of a branch in a target project so that a person finds it easier to review and to follow `##branch-work-shaped-for-review`
 
 In a target project, agents make changes faster than a person reads them. The workflow leads the
 agents to shape the whole work of a branch, and the way the project's history records it, so that a

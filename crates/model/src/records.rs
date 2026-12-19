@@ -22,6 +22,61 @@ use crate::manifest::{Registers, Shape, ISSUE_REGISTER, REJECTED_REGISTER, TRIPW
 use crate::model::{Document, Model};
 use crate::scan::Observation;
 
+/// How an issue starts, independent of whether the project accepts older records.
+/// Preserve source lines so a caller can retrieve the introduction from the document.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IssueBody {
+    /// Inclusive lines containing the introduction before any further heading.
+    Introduction {
+        /// First line of introductory prose.
+        first: u32,
+        /// Last line of introductory prose.
+        last: u32,
+    },
+    /// A leading Summary section. During migration the checker verifies the old Details structure.
+    LegacySummary,
+    /// The first heading is absent or not a title.
+    MissingTitle,
+    /// No introductory prose precedes the first section or the end of the document.
+    MissingIntroduction,
+}
+
+impl IssueBody {
+    /// Inspect the same headings and prose boundaries used by the rest of the model.
+    pub fn read(doc: &Document) -> Self {
+        let mut headings = doc.observations_of(|what| match what {
+            Observation::Heading { level, text } => Some((*level, text.as_str())),
+            _ => None,
+        });
+        let Some((title, (1, _))) = headings.next() else {
+            return Self::MissingTitle;
+        };
+        let next = headings.next();
+        let end = next.map_or(u32::MAX, |(line, _)| line);
+        let mut prose = (1u32..)
+            .zip(doc.text.lines())
+            .take_while(|(line, _)| *line < end)
+            .filter(|(line, text)| {
+                *line > title
+                    && !text.trim().is_empty()
+                    && !doc.parsed.fenced.contains(line)
+                    && !doc.parsed.inert.contains(line)
+            })
+            .map(|(line, _)| line);
+        if let Some(first) = prose.next() {
+            return Self::Introduction {
+                first,
+                last: prose.last().unwrap_or(first),
+            };
+        }
+        if matches!(next, Some((_, (2, "Summary")))) {
+            Self::LegacySummary
+        } else {
+            Self::MissingIntroduction
+        }
+    }
+}
+
 /// One recorded entry, as a row and as a body.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
@@ -83,15 +138,11 @@ pub(crate) fn guarded(registers: &Registers, kind: &str) -> bool {
 
 /// Every entry of one register kind, in `(anchor, id)` order.
 ///
-/// An entity whose definition site is in no walked document and no frozen file is skipped: the
-/// table holds it because something defined it, and a row with no body would say the register
-/// holds an entry nobody can read. A frozen file's entry, a harvested slice or one of its items,
-/// is read whole like any other.
+/// Only entries with a definition in a walked document can supply a body.
 pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kind) -> Vec<Record> {
     let by_path: BTreeMap<&Path, &Document> = model
         .documents()
         .iter()
-        .chain(model.frozen())
         .map(|d| (d.rel.as_path(), d))
         .collect();
     let mut out = Vec::new();
@@ -110,7 +161,7 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
             Some(Shape::File) => file_record(anchors, kind, anchor_name, id, site, doc),
             // A Directory entry and a plan document are their README, whole; the directory is
             // the entry, not a group.
-            Some(Shape::Directory) | Some(Shape::Plan(_)) => Record {
+            Some(Shape::Directory) | Some(Shape::Plan) => Record {
                 group: None,
                 ..file_record(anchors, kind, anchor_name, id, site, doc)
             },
@@ -674,7 +725,7 @@ pub(crate) fn edges_with_missing(
                 .and_then(|a| anchors.home(a, kind))
                 .map(|home| home.shape);
             let (from, to) = match shape {
-                Some(Shape::File) | Some(Shape::Directory) | Some(Shape::Plan(_)) => (1, u32::MAX),
+                Some(Shape::File) | Some(Shape::Directory) | Some(Shape::Plan) => (1, u32::MAX),
                 _ => section(doc, site.line),
             };
             let citing: EntryKey = (kind.clone(), anchor.to_string(), id.to_string());
@@ -831,27 +882,44 @@ mod tests {
     /// A project whose root component is `a-project`, with one location carrying the issue
     /// register and a declared `reading` register.
     fn anchors() -> Anchors {
-        let text =
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        Anchors::declared(&manifest(""))
+    }
+
+    /// The declaration of [`anchors`], with `project` added to its `[project]` table.
+    fn manifest(project: &str) -> Manifest {
+        let text = format!(
+            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\
+             {project}\n\
              [locations.notes]\npath = \"notes\"\nregisters = [\"issue\", \"reading\"]\n\n\
              [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
              sections = [\"Reading\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
-             ";
-        Anchors::declared(
-            &Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration"),
-        )
+             "
+        );
+        Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
     }
 
     fn rows(docs: Vec<(&str, &str)>, kind: &str) -> Vec<Record> {
-        let anchors = anchors();
+        rows_under(docs, kind, &anchors())
+    }
+
+    /// The rows of `docs` under `[project] legacy-records = true`, the anchors read off the
+    /// documents' own paths: a retiring register's home is an anchor's only where the tree
+    /// holds it.
+    fn legacy_rows(docs: Vec<(&str, &str)>, kind: &str) -> Vec<Record> {
+        let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
+        let anchors = Anchors::of(&manifest("legacy-records = true\n"), &paths);
+        rows_under(docs, kind, &anchors)
+    }
+
+    fn rows_under(docs: Vec<(&str, &str)>, kind: &str, anchors: &Anchors) -> Vec<Record> {
         let model = Model::from_documents(
             docs.into_iter()
                 .map(|(p, t)| (PathBuf::from(p), t.to_string()))
                 .collect(),
         );
-        let entities = Entities::build(&model, &anchors);
-        records(&model, &anchors, &entities, &Kind::new(kind))
+        let entities = Entities::build(&model, anchors);
+        records(&model, anchors, &entities, &Kind::new(kind))
     }
 
     /// The claim: a milestone's record is its README whole, under no group, whatever headings
@@ -860,7 +928,7 @@ mod tests {
     #[test]
     fn a_milestone_entry_is_its_readme_whole() {
         let text = "# A milestone\n\nIts plan.\n\n# A second top heading\n\nMore of it.\n";
-        let docs = [("docs/plans/milestones/m-one/README.md", text)];
+        let docs = [("docs/plans/m-one/README.md", text)];
         let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
@@ -875,7 +943,7 @@ mod tests {
                 .collect(),
         );
         let entities = Entities::build(&model, &anchors);
-        let found = records(&model, &anchors, &entities, &Kind::new("milestone"));
+        let found = records(&model, &anchors, &entities, &Kind::new("plan"));
         assert_eq!(found.len(), 1, "{found:#?}");
         assert_eq!(
             (found[0].anchor.as_str(), found[0].id.as_str()),
@@ -976,7 +1044,8 @@ mod tests {
                     `rejected@a-project@not-kept`.\n\n\
                     ## The second one `##second-one`\n\n\
                     **Fires when:** something else.\n";
-        let found = rows(vec![("docs/tripwires.md", home)], "tripwire");
+        // The tripwire register exists under `legacy-records` alone.
+        let found = legacy_rows(vec![("docs/tripwires.md", home)], "tripwire");
         assert_eq!(found.len(), 2, "{found:#?}");
         let first = found
             .iter()

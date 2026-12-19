@@ -117,7 +117,7 @@ verdicts, and the text a judge read as the owner's.
 - `rejected@model@reserved-word-for-the-root`: owner-ranking and owner-ranking; the text the judge read as the owner's: "It loses at the owner's fork, which no goal ranks, and on a measured cost besides"
 - `rejected@model@plan-register-references-have-no-anchor`: owner-ranking and owner-ranking; the text the judge read as the owner's: "which no goal ranks: the owner's ranking"
 - `rejected@model@section-kind`: owner-ranking and owner-ranking; the text the judge read as the owner's: "which the owner reported as important"
-- `rejected@model@cross-plan-item-citation`: owner-ranking and owner-ranking; the text the judge read as the owner's: "a moment the owner reported might not be the best for it"
+- the former rejection of cross-plan item citations: owner-ranking and owner-ranking; the text the judge read as the owner's: "a moment the owner reported might not be the best for it"
 - `rejected@model@component-placeholder-anchor`: owner-doubt and owner-doubt; the text the judge read as the owner's: "which is the doubt this entry keeps, against goal@adoption-is-easy"
 - `rejected@model@home-kind-word`: owner-ranking and owner-ranking; the text the judge read as the owner's: "the owner ranked how home reads"
 - `design@mutate@one-file-per-run`: passes-1 and owner-ranking; the text the judge read as the owner's: "which no goal ranks: the owner's ranking"

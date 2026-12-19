@@ -418,7 +418,11 @@ pub fn commits(
                     Source::Commit(parent),
                     &checker_rel,
                     extensions,
-                    Depth::References,
+                    if tree.manifest.legacy_records() {
+                        Depth::UpgradeParent
+                    } else {
+                        Depth::References
+                    },
                     Purpose::Commit,
                 )
                 .ok()

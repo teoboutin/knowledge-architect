@@ -2,7 +2,7 @@
 
 The scope that says which projects knowledge-architect serves, and the goals on how such a project adopts it.
 
-## knowledge-architect serves one kind of project: a Rust project whose development AI agents drive, under a linear history `##serves-one-kind-of-project`
+### knowledge-architect serves one kind of project: a Rust project whose development AI agents drive, under a linear history `##serves-one-kind-of-project`
 
 knowledge-architect is built for its owner's own projects, open source or private, so that one set
 of agent instructions and tools serves all of them, and work on one makes the others more
@@ -48,13 +48,13 @@ for whether an instruction enters it, for the choice of knowledge-architect's ow
 generic part of a tool or a procedure, and for the order of known work, which is
 knowledge-architect's owner's.
 
-## A target project can use any combination of supported agent harnesses `##supported-agent-harnesses`
+### A target project can use any combination of supported agent harnesses `##supported-agent-harnesses`
 
 knowledge-architect supports several agent harnesses. A target project can use the workflow
 under any one of them alone or under any combination of them in the same project.
 knowledge-architect keeps the workflow working under each harness it takes in.
 
-## Every target project can adopt knowledge-architect, and a new one is served first `##every-target-project-can-adopt-it`
+### Every target project can adopt knowledge-architect, and a new one is served first `##every-target-project-can-adopt-it`
 
 What knowledge-architect provides, the checker and the workflow included, holds nothing particular
 to one target project, so what an agent learns in one target project applies in the next. Each
@@ -64,7 +64,7 @@ A new target project, which adopts knowledge-architect from its first commit, is
 existing one can adopt it too, by bringing its documents into conformance. What that costs it is
 never an argument against a check the workflow needs to work well.
 
-## Adopting knowledge-architect is easy, with documentation that is clear and reaches its reader `##adoption-is-easy`
+### Adopting knowledge-architect is easy, with documentation that is clear and reaches its reader `##adoption-is-easy`
 
 A person or an agent adopting knowledge-architect in a target project, new or existing, finds what
 to do in its documentation, where they already look for it, in plain words and with examples,

@@ -2,7 +2,7 @@ use super::*;
 use crate::citation_free::Level;
 use crate::entity::EntryRefusal;
 use crate::finding::RenderContext;
-use crate::manifest::PlanKind;
+use crate::manifest::{ITEM_REGISTER, PLAN_REGISTER};
 use crate::source::Trouble;
 use crate::walk::NameRefusal;
 use crate::ManifestFinding;
@@ -37,12 +37,11 @@ fn all_of(dir: &str) -> Vec<String> {
     out.push(at("docs/open-issues"));
     out.push(at("docs/open-issues/README.md"));
     out.push(at("docs/open-issues/index.md"));
+    // The plans directory with its README and its generated index, and no plan.
     if dir.is_empty() {
-        out.extend(
-            crate::phases::testing::PLANS_TREE
-                .iter()
-                .map(|p| p.to_string()),
-        );
+        for name in ["docs/plans", "docs/plans/README.md", "docs/plans/index.md"] {
+            out.push(name.to_string());
+        }
     }
     // The corpus the declaration below names, which is a declared path like any other.
     for name in ["r", "r/t", "r/v", "r/p", "r/m"] {
@@ -101,9 +100,9 @@ fn the_plans_name_and_the_plan_registers_are_refused_in_a_declaration() {
     let manifest = declaring_full(
         "",
         "[locations.plans]\npath = \"x\"\nregisters = []\n\n\
-             [locations.notes]\npath = \"notes\"\nregisters = [\"spec\", \"issue\"]\n\n\
-             [registers.spec]\nscope = \"opt-in\"\n\n\
-             [registers.milestone]\n\n",
+             [locations.notes]\npath = \"notes\"\nregisters = [\"plan\", \"issue\"]\n\n\
+             [registers.plan]\nscope = \"opt-in\"\n\n\
+             [registers.item]\n\n",
         "[]",
         "[]",
         "[]",
@@ -127,9 +126,9 @@ fn the_plans_name_and_the_plan_registers_are_refused_in_a_declaration() {
     });
     one(ManifestFinding::LocationPlanRegister {
         location: "notes".to_string(),
-        register: "spec".to_string(),
+        register: PLAN_REGISTER.to_string(),
     });
-    for register in ["spec", "milestone"] {
+    for register in [PLAN_REGISTER, ITEM_REGISTER] {
         one(ManifestFinding::PlanRegisterDeclared {
             register: register.to_string(),
         });
@@ -154,7 +153,7 @@ fn the_plans_name_and_the_plan_registers_are_refused_in_a_declaration() {
         panic!("{:#?}", manifest.complaints());
     };
     assert!(
-        known.iter().any(|r| r == "issue") && !known.iter().any(|r| r == "spec"),
+        known.iter().any(|r| r == "issue") && !known.iter().any(|r| r == PLAN_REGISTER),
         "{known:?}"
     );
 }
@@ -166,7 +165,7 @@ fn the_plans_name_and_the_plan_registers_are_refused_in_a_declaration() {
 fn a_declared_anchor_at_the_plans_directory_is_refused_and_plans_stands() {
     for row in [
         "[locations.papers]\npath = \"docs/plans\"\nregisters = []\n\n",
-        "[locations.papers]\npath = \"docs/plans/specs/inner\"\nregisters = []\n\n",
+        "[locations.papers]\npath = \"docs/plans/a-plan/inner\"\nregisters = []\n\n",
     ] {
         let manifest = declaring_full("", row, "[]", "[]", "[]", "[]");
         assert!(manifest.plans(), "{row}");
@@ -188,35 +187,13 @@ fn a_declared_anchor_at_the_plans_directory_is_refused_and_plans_stands() {
     );
 }
 
-/// The claims of the layout's odd shapes, each one finding in phase 2: a plans README that
-/// is a directory, a milestone whose README is a directory (no anchor, so no milestone), a
-/// file beside specs/ and beside a milestone, a milestone named like a location, a spec file
-/// whose repair names the spec's directory, a slice file whose repair names the slice's, a
-/// file of a plan document's directory the layout does not admit, the single-file
-/// `transcript.txt` among them, a search/ holding other than `discussion-<n>.txt` and
-/// `design-audit-<n>.txt`, a transcripts/ holding other than `<n>.txt`, each malformed number
-/// and each name of the single-file layout among them, a harvested/ holding other than headed slices or a slice whose
-/// name is no id, a group nested in a group, a spec's directory holding a plan's files and no
-/// README.md, in specs/ or in a group, and an index.md or a harvested/ in a spec's or a
-/// slice's directory. Mutations checked, each failing this test: the directory test dropped
-/// from the plans README check; `!milestone &&` dropped from `beside`; the location arm of
-/// `milestone_refusal` deleted; the `headed` arm of `specs_layout` that admits a spec's
-/// directory read as a group; in `plan_directory`, `milestone &&` dropped before the INDEX
-/// test, `milestone &&` dropped before HARVESTED_DIR, `|| !headed(inputs, inner)` dropped from
-/// the harvested arm, and the `is_entry_id` arm of the harvested arm deleted; in
-/// `specs_layout`, the group arm's `spec_file(out, inner)` made `other(out, inner, "a group of
-/// specs/")`; in `headed`, `&& !inputs.directories.contains(&readme)` dropped; in
-/// `unheaded_plan`, `plans_own` made `false`, `|| (crate::plan::is_numbered_dir(&name) && ..)`
-/// made `|| false`, caught by the spec holding its search/ alone and by the one holding its
-/// transcripts/ alone, and `!holds_a_spec &&` dropped, caught by the
-/// group holding a stray deliberation.md; in the group arm of `specs_layout`,
-/// `&& !crate::plan::is_beside_readme(&name)` dropped, caught by the same; in
-/// `plan_directory`, `crate::plan::is_search_file` made a test of the `.txt` suffix alone,
-/// `|| !admits(&file)` made `|| false`, `inputs.directories.contains(inner) || ` dropped,
-/// caught by a directory named `1.txt`, and `TRANSCRIPTS_DIR if is_dir` made
-/// `TRANSCRIPTS_DIR if false`, which leaves transcripts/ a finding as a slice with no
-/// README.md; each caught. The large milestone case holds every numbered name
-/// at once, and a harvested slice keeping a `transcript.txt`, which no rule judges.
+/// The claims of the layout's odd shapes, each one finding in phase 2: a plans README that is
+/// a directory; a plan whose README is a directory, and a directory of the plans directory
+/// holding markdown and no README.md, each no plan; a file in the plans directory and a plan
+/// written as a file beside its own directory; a plan named like a location and one whose name
+/// is no id; a file of a plan that is no markdown and sits outside its material/, directly in
+/// the plan, in a nested directory, a `register.toml`, and one in a directory that only starts
+/// with `material`.
 #[test]
 fn each_odd_shape_of_the_plans_layout_is_one_phase_two_finding() {
     let manifest = declaring_full(
@@ -240,20 +217,15 @@ fn each_odd_shape_of_the_plans_layout_is_one_phase_two_finding() {
     let p = |path: &str| PathBuf::from(path);
     let entry_readme = |path: &str| TreeFinding::NoEntryReadme {
         path: p(path),
-        register: MILESTONE_REGISTER.to_string(),
-        listing: "milestones".to_string(),
+        register: PLAN_REGISTER.to_string(),
+        listing: "plans".to_string(),
     };
-    let in_plan =
-        |path: &str, dir: &str, kind: PlanKind, slice_file: bool| TreeFinding::StrayInPlan {
-            path: p(path),
-            dir: p(dir),
-            kind,
-            slice_file,
-        };
-    let numbered =
-        |path: &str, dir: NumberedDir| TreeFinding::StrayInNumbered { path: p(path), dir };
+    let in_plan = |path: &str| TreeFinding::StrayInPlan {
+        path: p(path),
+        plan: p("docs/plans/p-one"),
+    };
     let not_anchor = |name: &str, why: EntryRefusal| TreeFinding::EntryNotAnchor {
-        register: MILESTONE_REGISTER.to_string(),
+        register: PLAN_REGISTER.to_string(),
         name: name.to_string(),
         why,
         parent: "plans".to_string(),
@@ -268,425 +240,103 @@ fn each_odd_shape_of_the_plans_layout_is_one_phase_two_finding() {
             },
         ),
         (
-            vec!["docs/plans/milestones/m-one/README.md/inner.md"],
+            vec!["docs/plans/p-one/README.md/inner.md"],
             vec![],
-            "docs/plans/milestones/m-one",
-            entry_readme("docs/plans/milestones/m-one"),
+            "docs/plans/p-one",
+            entry_readme("docs/plans/p-one"),
         ),
         (
-            vec!["docs/plans/specs.md"],
+            vec!["docs/plans/p-one/notes.md"],
             vec![],
-            "docs/plans/specs.md",
-            TreeFinding::StrayInPlans {
-                path: p("docs/plans/specs.md"),
-            },
+            "docs/plans/p-one",
+            entry_readme("docs/plans/p-one"),
         ),
         (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one.md",
-            ],
+            vec!["docs/plans/notes.txt"],
             vec![],
-            "docs/plans/milestones/m-one.md",
+            "docs/plans/notes.txt",
             TreeFinding::StrayInEntries {
-                path: p("docs/plans/milestones/m-one.md"),
-                register: MILESTONE_REGISTER.to_string(),
-                listing: "milestones".to_string(),
+                path: p("docs/plans/notes.txt"),
+                register: PLAN_REGISTER.to_string(),
+                listing: "plans".to_string(),
             },
         ),
         (
-            vec!["docs/plans/specs/a-spec.md"],
+            vec!["docs/plans/p-one/README.md", "docs/plans/p-one.md"],
             vec![],
-            "docs/plans/specs/a-spec.md",
-            TreeFinding::SpecFile {
-                path: p("docs/plans/specs/a-spec.md"),
+            "docs/plans/p-one.md",
+            TreeFinding::StrayInEntries {
+                path: p("docs/plans/p-one.md"),
+                register: PLAN_REGISTER.to_string(),
+                listing: "plans".to_string(),
             },
         ),
         (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/a-slice.md",
-            ],
+            vec!["docs/plans/side-notes/README.md"],
             vec![],
-            "docs/plans/milestones/m-one/a-slice.md",
-            in_plan(
-                "docs/plans/milestones/m-one/a-slice.md",
-                "docs/plans/milestones/m-one",
-                PlanKind::Milestone,
-                true,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/notes.md",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/notes.md",
-            in_plan(
-                "docs/plans/specs/a-spec/notes.md",
-                "docs/plans/specs/a-spec",
-                PlanKind::Spec,
-                false,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/a-slice/README.md",
-                "docs/plans/milestones/m-one/a-slice/search/discussion.md",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/a-slice/search/discussion.md",
-            numbered(
-                "docs/plans/milestones/m-one/a-slice/search/discussion.md",
-                NumberedDir::Search,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/harvested/loose.md",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/harvested/loose.md",
-            TreeFinding::NotHarvestedSlice {
-                path: p("docs/plans/milestones/m-one/harvested/loose.md"),
-            },
-        ),
-        (
-            vec!["docs/plans/specs/group/inner/deep/README.md"],
-            vec![],
-            "docs/plans/specs/group/inner",
-            TreeFinding::NoSpecInGroup {
-                path: p("docs/plans/specs/group/inner"),
-            },
-        ),
-        (
-            vec!["docs/plans/milestones/side-notes/README.md"],
-            vec![],
-            "docs/plans/milestones/side-notes",
+            "docs/plans/side-notes",
             not_anchor("side-notes", EntryRefusal::LocationName),
         ),
         (
-            vec![
-                "docs/plans/specs/a-spec/deliberation.md",
-                "docs/plans/specs/a-spec/transcripts/1.txt",
-                "docs/plans/specs/a-spec/search/discussion-1.txt",
-            ],
+            vec!["docs/plans/p-one/README.md", "docs/plans/p-one/sketch.png"],
             vec![],
-            "docs/plans/specs/a-spec",
-            TreeFinding::UnheadedSpec {
-                dir: p("docs/plans/specs/a-spec"),
-            },
-        ),
-        (
-            vec!["docs/plans/specs/a-group/a-spec/deliberation.md"],
-            vec![],
-            "docs/plans/specs/a-group/a-spec",
-            TreeFinding::UnheadedSpec {
-                dir: p("docs/plans/specs/a-group/a-spec"),
-            },
-        ),
-        (
-            vec!["docs/plans/specs/a-spec/search/discussion-1.txt"],
-            vec![],
-            "docs/plans/specs/a-spec",
-            TreeFinding::UnheadedSpec {
-                dir: p("docs/plans/specs/a-spec"),
-            },
-        ),
-        (
-            vec!["docs/plans/specs/a-spec/transcripts/1.txt"],
-            vec![],
-            "docs/plans/specs/a-spec",
-            TreeFinding::UnheadedSpec {
-                dir: p("docs/plans/specs/a-spec"),
-            },
-        ),
-        (
-            vec!["docs/plans/specs/a-group/a-spec/transcripts/1.txt"],
-            vec![],
-            "docs/plans/specs/a-group/a-spec",
-            TreeFinding::UnheadedSpec {
-                dir: p("docs/plans/specs/a-group/a-spec"),
-            },
+            "docs/plans/p-one/sketch.png",
+            in_plan("docs/plans/p-one/sketch.png"),
         ),
         (
             vec![
-                "docs/plans/specs/a-group/b-spec/README.md",
-                "docs/plans/specs/a-group/deliberation.md",
+                "docs/plans/p-one/README.md",
+                "docs/plans/p-one/notes/deep/a.md",
+                "docs/plans/p-one/notes/deep/log.txt",
             ],
             vec![],
-            "docs/plans/specs/a-group/deliberation.md",
-            TreeFinding::StrayInSpecs {
-                path: p("docs/plans/specs/a-group/deliberation.md"),
-                in_group: true,
-            },
-        ),
-        (
-            vec!["docs/plans/specs/a-spec/README.md/x.md"],
-            vec![],
-            "docs/plans/specs/a-spec",
-            TreeFinding::UnheadedSpec {
-                dir: p("docs/plans/specs/a-spec"),
-            },
+            "docs/plans/p-one/notes/deep/log.txt",
+            in_plan("docs/plans/p-one/notes/deep/log.txt"),
         ),
         (
             vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/a-slice/README.md/x.md",
+                "docs/plans/p-one/README.md",
+                "docs/plans/p-one/register.toml",
             ],
             vec![],
-            "docs/plans/milestones/m-one/a-slice",
-            TreeFinding::NoSliceReadme {
-                path: p("docs/plans/milestones/m-one/a-slice"),
-            },
-        ),
-        (
-            vec!["docs/plans/specs/a-group/b-spec.md"],
-            vec![],
-            "docs/plans/specs/a-group/b-spec.md",
-            TreeFinding::SpecFile {
-                path: p("docs/plans/specs/a-group/b-spec.md"),
-            },
+            "docs/plans/p-one/register.toml",
+            in_plan("docs/plans/p-one/register.toml"),
         ),
         (
             vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/index.md",
+                "docs/plans/p-one/README.md",
+                "docs/plans/p-one/material-old/log.txt",
             ],
             vec![],
-            "docs/plans/specs/a-spec/index.md",
-            in_plan(
-                "docs/plans/specs/a-spec/index.md",
-                "docs/plans/specs/a-spec",
-                PlanKind::Spec,
-                false,
-            ),
+            "docs/plans/p-one/material-old/log.txt",
+            in_plan("docs/plans/p-one/material-old/log.txt"),
         ),
         (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/a-slice/README.md",
-                "docs/plans/milestones/m-one/a-slice/index.md",
-            ],
+            vec!["docs/plans/plans/README.md"],
             vec![],
-            "docs/plans/milestones/m-one/a-slice/index.md",
-            in_plan(
-                "docs/plans/milestones/m-one/a-slice/index.md",
-                "docs/plans/milestones/m-one/a-slice",
-                PlanKind::Slice,
-                false,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/harvested/b-slice/README.md",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/harvested",
-            in_plan(
-                "docs/plans/specs/a-spec/harvested",
-                "docs/plans/specs/a-spec",
-                PlanKind::Spec,
-                false,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/harvested/b-slice/notes.md",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/harvested/b-slice",
-            TreeFinding::NotHarvestedSlice {
-                path: p("docs/plans/milestones/m-one/harvested/b-slice"),
-            },
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/harvested/A-Landed/README.md",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/harvested/A-Landed",
-            TreeFinding::UnspellableHarvestedSlice {
-                slice: "A-Landed".to_string(),
-            },
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/search/notes.txt",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/search/notes.txt",
-            numbered(
-                "docs/plans/specs/a-spec/search/notes.txt",
-                NumberedDir::Search,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/transcript.txt",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/transcript.txt",
-            in_plan(
-                "docs/plans/specs/a-spec/transcript.txt",
-                "docs/plans/specs/a-spec",
-                PlanKind::Spec,
-                false,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/search/discussion.txt",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/search/discussion.txt",
-            numbered(
-                "docs/plans/specs/a-spec/search/discussion.txt",
-                NumberedDir::Search,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/search/design-audit.txt",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/search/design-audit.txt",
-            numbered(
-                "docs/plans/milestones/m-one/search/design-audit.txt",
-                NumberedDir::Search,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/search/discussion-x.txt",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/search/discussion-x.txt",
-            numbered(
-                "docs/plans/specs/a-spec/search/discussion-x.txt",
-                NumberedDir::Search,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/transcripts/0.txt",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/transcripts/0.txt",
-            numbered(
-                "docs/plans/specs/a-spec/transcripts/0.txt",
-                NumberedDir::Transcripts,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/transcripts/a.txt",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/transcripts/a.txt",
-            numbered(
-                "docs/plans/specs/a-spec/transcripts/a.txt",
-                NumberedDir::Transcripts,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/a-slice/README.md",
-                "docs/plans/milestones/m-one/a-slice/transcripts/discussion-1.txt",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/a-slice/transcripts/discussion-1.txt",
-            numbered(
-                "docs/plans/milestones/m-one/a-slice/transcripts/discussion-1.txt",
-                NumberedDir::Transcripts,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/transcripts/sub/1.txt",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/transcripts/sub",
-            numbered(
-                "docs/plans/milestones/m-one/transcripts/sub",
-                NumberedDir::Transcripts,
-            ),
-        ),
-        (
-            vec![
-                "docs/plans/specs/a-spec/README.md",
-                "docs/plans/specs/a-spec/transcripts/1.txt/notes.md",
-            ],
-            vec![],
-            "docs/plans/specs/a-spec/transcripts/1.txt",
-            numbered(
-                "docs/plans/specs/a-spec/transcripts/1.txt",
-                NumberedDir::Transcripts,
-            ),
-        ),
-        (
-            vec!["docs/plans/milestones/plans/README.md"],
-            vec![],
-            "docs/plans/milestones/plans",
+            "docs/plans/plans",
             not_anchor("plans", EntryRefusal::NotAnId),
         ),
         (
-            vec!["docs/plans/milestones/index/README.md"],
+            vec!["docs/plans/index/README.md"],
             vec![],
-            "docs/plans/milestones/index",
+            "docs/plans/index",
             not_anchor("index", EntryRefusal::NotAnId),
         ),
         (
             vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/sub/a-slice.md",
+                "docs/plans/p-one/README.md",
+                "docs/plans/p-one/index.md",
+                "docs/plans/p-one/design/README.md",
+                "docs/plans/p-one/design/notes/deep.md",
+                "docs/plans/p-one/material/survey.md",
+                "docs/plans/p-one/material/diagram.png",
+                "docs/plans/p-one/material/previous/old/transcripts/1.txt",
+                "docs/plans/p-one/stray.txt",
             ],
             vec![],
-            "docs/plans/milestones/m-one/sub",
-            TreeFinding::NoSliceReadme {
-                path: p("docs/plans/milestones/m-one/sub"),
-            },
-        ),
-        (
-            vec![
-                "docs/plans/milestones/m-one/README.md",
-                "docs/plans/milestones/m-one/deliberation.md",
-                "docs/plans/milestones/m-one/transcripts/1.txt",
-                "docs/plans/milestones/m-one/transcripts/2.txt",
-                "docs/plans/milestones/m-one/search/discussion-1.txt",
-                "docs/plans/milestones/m-one/search/design-audit-1.txt",
-                "docs/plans/milestones/m-one/a-slice/transcripts/1.txt",
-                "docs/plans/milestones/m-one/a-slice/search/design-audit-2.txt",
-                "docs/plans/milestones/m-one/harvested/b-slice/transcript.txt",
-                "docs/plans/milestones/m-one/a-slice/README.md",
-                "docs/plans/milestones/m-one/a-slice/deliberation.md",
-                "docs/plans/milestones/m-one/harvested/b-slice/README.md",
-                "docs/plans/milestones/m-one/harvested/b-slice/notes.md",
-                "docs/plans/milestones/m-one/stray.txt",
-            ],
-            vec![],
-            "docs/plans/milestones/m-one/stray.txt",
-            in_plan(
-                "docs/plans/milestones/m-one/stray.txt",
-                "docs/plans/milestones/m-one",
-                PlanKind::Milestone,
-                false,
-            ),
+            "docs/plans/p-one/stray.txt",
+            in_plan("docs/plans/p-one/stray.txt"),
         ),
     ] {
         let mut present = base();
@@ -703,54 +353,106 @@ fn each_odd_shape_of_the_plans_layout_is_one_phase_two_finding() {
         let found = tree_findings(&manifest, &present);
         assert_eq!(found, [(at.to_string(), kind)], "{added:?}");
     }
-    // A milestone whose README is a directory is no anchor, so nothing defines it.
-    let present: Vec<PathBuf> = ["docs/plans/milestones/m-one/README.md/inner.md"]
+    // A plan whose README is a directory is no anchor, so nothing defines it.
+    let present: Vec<PathBuf> = ["docs/plans/p-one/README.md/inner.md"]
         .iter()
         .map(PathBuf::from)
         .collect();
-    assert!(Anchors::of(&manifest, &present).by_name("m-one").is_none());
+    assert!(Anchors::of(&manifest, &present).by_name("p-one").is_none());
 }
 
-/// The claim: a spec named after a kind is reported by its name, as a milestone is, per
-/// `design@model@a-placed-name-reads-as-nothing-else`. Mutation checked:
-/// the kind test removed from the spec-name check reports nothing.
+/// The claim: a plan holding authored markdown at any depth and files of any kind under its
+/// material/ raises no phase-2 finding, so material stays linkable and nothing asks it to be
+/// markdown.
 #[test]
-fn a_spec_named_after_a_kind_is_reported_by_its_name() {
+fn a_plan_with_nested_documents_and_material_is_no_finding() {
     let manifest = declaring("");
-    for name in ["skill", "design"] {
-        let mut present = all_of("");
-        present.push(format!("docs/plans/specs/{name}/README.md"));
-        present.push(format!("docs/plans/specs/{name}"));
-        let found = tree_findings(&manifest, &present);
-        let named = (
-            format!("docs/plans/specs/{name}/README.md"),
-            TreeFinding::SpecNameTaken {
-                id: name.to_string(),
-                clash: NameClash::Kind,
-            },
-        );
-        assert!(found.contains(&named), "{name}: {found:#?}");
+    let mut present = all_of("");
+    for path in [
+        "docs/plans/worker-execution/README.md",
+        "docs/plans/worker-execution/delivery.md",
+        "docs/plans/worker-execution/slices/order/README.md",
+        "docs/plans/worker-execution/material/survey.md",
+        "docs/plans/worker-execution/material/search/discussion-1.txt",
+        "docs/plans/worker-execution/material/previous/old-plan/README.md",
+        "docs/plans/worker-execution/material/figure.svg",
+    ] {
+        for ancestor in Path::new(path).ancestors() {
+            let a = ancestor.display().to_string();
+            if !a.is_empty() && !present.contains(&a) {
+                present.push(a);
+            }
+        }
     }
+    let found = tree_findings(&manifest, &present);
+    assert!(found.is_empty(), "{found:#?}");
 }
 
-/// The claim: a walk row that takes a milestone out of the walk is one finding, against its
-/// `spec` register, and none against the item registers, whose home is the same documents.
-/// Mutation checked: the guard of `outside_the_walk` on the Section shape removed.
+/// The claim: a plan named after a kind is no anchor, reported by its name as any entry is,
+/// per `design@model@a-placed-name-reads-as-nothing-else`; and a declared Directory entry
+/// sharing a plan's name is the one refused, since the plans come first.
 #[test]
-fn a_milestone_outside_the_walk_is_one_finding() {
+fn a_plan_name_reads_as_nothing_else() {
     let manifest = declaring_full(
         "",
-        "",
-        "[\"docs/plans/milestones/m-one\"]",
+        "[registers.field-note]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
+         [registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
+         [registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\ncarries = [\"note\"]\n\n\
+         [locations.notes]\npath = \"notes\"\nregisters = [\"subject\"]\n\n",
+        "[]",
         "[]",
         "[]",
         "[]",
     );
+    assert_eq!(
+        manifest.complaints().len(),
+        0,
+        "{:#?}",
+        manifest.complaints()
+    );
     let mut present = all_of("");
-    for p in [
-        "docs/plans/milestones/m-one",
-        "docs/plans/milestones/m-one/README.md",
+    for path in [
+        "docs/plans/field-note",
+        "docs/plans/field-note/README.md",
+        "docs/plans/p-one",
+        "docs/plans/p-one/README.md",
+        "notes",
+        "notes/subject",
+        "notes/subject/README.md",
+        "notes/subject/index.md",
+        "notes/subject/p-one",
+        "notes/subject/p-one/README.md",
     ] {
+        present.push(path.to_string());
+    }
+    assert_eq!(
+        findings_at(&manifest, &present, "docs/plans/field-note"),
+        [TreeFinding::EntryNotAnchor {
+            register: PLAN_REGISTER.to_string(),
+            name: "field-note".to_string(),
+            why: EntryRefusal::KindName,
+            parent: "plans".to_string(),
+        }]
+    );
+    assert_eq!(
+        findings_at(&manifest, &present, "notes/subject/p-one"),
+        [TreeFinding::EntryNotAnchor {
+            register: "subject".to_string(),
+            name: "p-one".to_string(),
+            why: EntryRefusal::PlanName,
+            parent: "notes".to_string(),
+        }]
+    );
+    assert!(findings_at(&manifest, &present, "docs/plans/p-one").is_empty());
+}
+
+/// The claim: a walk row that takes a plan out of the walk is one finding, against the item
+/// register the plan carries, whose home is the plan's own directory.
+#[test]
+fn a_plan_outside_the_walk_is_one_finding() {
+    let manifest = declaring_full("", "", "[\"docs/plans/p-one\"]", "[]", "[]", "[]");
+    let mut present = all_of("");
+    for p in ["docs/plans/p-one", "docs/plans/p-one/README.md"] {
         present.push(p.to_string());
     }
     let found: Vec<TreeFinding> = tree_findings(&manifest, &present)
@@ -762,9 +464,9 @@ fn a_milestone_outside_the_walk_is_one_finding() {
         found,
         [TreeFinding::HomeOutsideWalk {
             list: WalkList::SkipDirs,
-            path: PathBuf::from("docs/plans/milestones/m-one"),
-            register: "spec".to_string(),
-            anchor: "m-one".to_string(),
+            path: PathBuf::from("docs/plans/p-one"),
+            register: ITEM_REGISTER.to_string(),
+            anchor: "p-one".to_string(),
         }]
     );
 }
@@ -967,16 +669,11 @@ fn a_file_matched_at_both_levels_is_one_phase_two_finding() {
     );
 }
 
-/// The claim: a missing plans directory, plans README or plans home is one phase-2
-/// finding each, at the path it belongs at, and a missing plans directory is one finding
-/// rather than one per part. Mutation checked: the README requirement skipped.
+/// The claim: a missing plans directory or plans README is one phase-2 finding each, at the
+/// path it belongs at, and a missing plans directory is one finding rather than one per part.
 #[test]
 fn each_missing_part_of_the_plans_layout_is_one_phase_two_finding() {
     let manifest = declaring("");
-    let plan_home = |register: &str| TreeFinding::NoPlanHome {
-        anchor: "plans".to_string(),
-        register: register.to_string(),
-    };
     for (gone, kind) in [
         (
             "docs/plans",
@@ -985,8 +682,6 @@ fn each_missing_part_of_the_plans_layout_is_one_phase_two_finding() {
             },
         ),
         ("docs/plans/README.md", TreeFinding::NoPlansReadme),
-        ("docs/plans/specs", plan_home("spec")),
-        ("docs/plans/milestones", plan_home("milestone")),
     ] {
         let mut present = all_of("");
         present.retain(|p| p != gone && !p.starts_with(&format!("{gone}/")));
@@ -1364,7 +1059,7 @@ fn foreign_home_findings(home: &str, text: &str) -> Vec<(String, TreeFinding)> {
 /// through decision-recording, and made `let through = if false {`, which sends a principle
 /// through goal-setting; and `crate::scan::SlugSite::Heading(_),` made
 /// `crate::scan::SlugSite::Heading(3),`, which tells the home holding a level-2 principle, or a
-/// level-3 goal, to be deleted.
+/// level-2 goal, to be deleted.
 #[test]
 fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_moved() {
     let foreign = |home: &str, register: &str, holds_entries: bool| {
@@ -1386,10 +1081,14 @@ fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_mo
             "# Assumptions\n\n### A premise `##premise`\n",
             "an assumption through the project's decision-recording",
         ),
-        ("goals", "# Goals\n\n## A goal `##part-goal`\n\nIt.\n", goal),
         (
             "goals",
-            "# Goals\n\n### A goal too deep `##part-goal`\n\nIt.\n",
+            "# Goals\n\n### A goal `##part-goal`\n\nIt.\n",
+            goal,
+        ),
+        (
+            "goals",
+            "# Goals\n\n## A goal too high `##part-goal`\n\nIt.\n",
             goal,
         ),
         (

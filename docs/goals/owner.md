@@ -2,7 +2,7 @@
 
 What the owner of a project decides, how agents take the owner's word, and how the owner and the agents design together.
 
-## The owner decides what no argument settles, and sees what the agents decided `##the-owner-decides`
+### The owner decides what no argument settles, and sees what the agents decided `##the-owner-decides`
 
 In a target project, the owner sets and changes the goals, which state what the project is for,
 and brings the facts only the owner holds. Agents decide, by argument, what the goals, the record,
@@ -23,14 +23,14 @@ Each decision the agents make that enters the record, and each choice they make 
 that is the owner's, reaches the owner, who can contest it: agents decide only while the owner can
 see what they decided.
 
-## Agents verify the owner's word before acting on it, and build nothing on a contradiction `##the-owner-s-word-is-verified`
+### Agents verify the owner's word before acting on it, and build nothing on a contradiction `##the-owner-s-word-is-verified`
 
 An agent takes no word of the owner as granted. Before acting on a word other than a goal, it
 checks what the word assumes against the project's goals, its record, its code and its
 measurements, and the sources it follows. A contradiction that no source or argument resolves goes to the owner, and nothing is
 built on it until the owner answers.
 
-## The owner designs with agents as counterparts `##design-with-agents-as-counterparts`
+### The owner designs with agents as counterparts `##design-with-agents-as-counterparts`
 
 The owner and the agent both propose. Each challenges and refines the other's proposals on their
 failures, their costs and their benefits, grounded in the record and backed by the measurements

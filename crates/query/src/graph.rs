@@ -12,7 +12,7 @@
 //! entries of its search unit that the unit's entries cite, and the issues and tripwires of its
 //! search unit that cite them. What no cluster holds, its goals, principles and assumptions apart,
 //! is the search unit's remainder, one group. The goals are grouped apart, one group per goals file of a
-//! search unit, with the file's prose above its first goal and, where the goals home is a
+//! search unit, with file and section introductions and, where the goals home is a
 //! directory, the home's `README.md`, given once per agent, and read by goal agents; the
 //! principles and the assumptions likewise, one group per file, each kind under its own heading
 //! and with its own home's introduction, both packed into one family of foundations agents.
@@ -216,15 +216,38 @@ pub(crate) struct Group {
     /// tripwires, each by reference; a remainder's by role, then by reference; a foundational
     /// file's in the order they are written.
     pub entries: Vec<usize>,
-    /// For a foundational file, its text above its first entry; empty for the other
-    /// kinds.
+    /// Introduction before the first section or entry of a foundational file.
     pub prose: String,
+    /// Optional level-two introductions by source line, before restricting the selection.
+    pub sections: BTreeMap<u32, String>,
     /// For a file of a goals, principles or assumptions home of the directory shape, the text of
     /// the home's `README.md`, which holds what the entries share and no entry; empty otherwise.
     /// The home is the root's one home of the group's register, so the group's kind names its
     /// source: an agent reads, and its load counts, each home once, even where two homes hold the
     /// same text.
     pub home_prose: String,
+}
+
+impl Group {
+    /// Pair each selected entry with the introduction to deliver immediately before it.
+    /// Selection can omit the first entry of a section, or even an entire section.
+    pub(crate) fn reading_order<'a>(
+        &'a self,
+        entries: &'a [Entry],
+    ) -> impl Iterator<Item = (usize, Option<&'a str>)> {
+        let mut previous = None;
+        self.entries.iter().map(move |&i| {
+            let line = entries[i].record.site.line;
+            let intro = self
+                .sections
+                .range(..line)
+                .next_back()
+                .and_then(|(&start, text)| {
+                    (previous.replace(start) != Some(start)).then_some(text.as_str())
+                });
+            (i, intro)
+        })
+    }
 }
 
 /// Every entry of the record and every group it is read in: the whole record as [`graph`]
@@ -351,7 +374,15 @@ impl Graph {
         let distinct: BTreeSet<usize> = groups.iter().copied().collect();
         let prose: usize = distinct
             .iter()
-            .map(|&g| self.groups[g].prose.split_whitespace().count())
+            .map(|&g| {
+                let group = &self.groups[g];
+                let sections: usize = group
+                    .reading_order(&self.entries)
+                    .filter_map(|(_, text)| text)
+                    .map(|text| text.split_whitespace().count())
+                    .sum();
+                group.prose.split_whitespace().count() + sections
+            })
             .sum();
         // By source, the home of the group's register, never by text: two homes holding the same
         // text are both delivered, so both are charged.
@@ -377,12 +408,12 @@ impl Graph {
     }
 }
 
-/// The kinds of the record: every register but the plan registers and the item registers.
+/// The kinds of the record: every register but the plan register and the item register.
 pub(crate) fn record_kinds(registers: &Registers) -> Vec<Kind> {
     registers
         .all()
         .iter()
-        .filter(|r| !Registers::is_plan_register(&r.name) && r.shape != Shape::Section)
+        .filter(|r| !matches!(r.shape, Shape::Plan | Shape::Section))
         .map(|r| Kind::new(&r.name))
         .collect()
 }
@@ -496,6 +527,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
             kind: GroupKind::Cluster,
             entries: list,
             prose: String::new(),
+            sections: BTreeMap::new(),
             home_prose: String::new(),
         });
     }
@@ -540,9 +572,9 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
     for ((role, unit, file), mut members) in files {
         members.sort_by_key(|&i| entries[i].record.site.line);
         let first = entries[members[0]].record.site.line;
-        let prose = by_path
+        let (prose, sections) = by_path
             .get(entries[members[0]].record.site.file.as_path())
-            .map(|doc| above_line(&doc.text, first))
+            .map(|doc| foundation_context(doc, first))
             .unwrap_or_default();
         groups.push(Group {
             name: format!("{unit} :: {file}"),
@@ -555,6 +587,7 @@ pub(crate) fn graph(model: &Model, anchors: &Anchors, entities: &Entities, comma
             },
             entries: members,
             prose,
+            sections,
             home_prose: home_readme(role),
         });
     }
@@ -598,6 +631,7 @@ pub(crate) fn remainder_group(unit: String, mut members: Vec<usize>, entries: &[
         kind: GroupKind::Remainder,
         entries: members,
         prose: String::new(),
+        sections: BTreeMap::new(),
         home_prose: String::new(),
     }
 }
@@ -626,10 +660,27 @@ fn search_unit(anchors: &Anchors, name: &str) -> String {
     name.to_string()
 }
 
-/// The lines of `text` above the 1-based line `line`.
-fn above_line(text: &str, line: u32) -> String {
-    let n = (line as usize).saturating_sub(1);
-    text.lines().take(n).collect::<Vec<_>>().join("\n")
+/// Keep the file introduction separate from qualifications scoped to a section.
+/// Use the model's headings so Markdown examples cannot create sections.
+fn foundation_context(doc: &Document, first: u32) -> (String, BTreeMap<u32, String>) {
+    let lines: Vec<_> = doc.text.lines().collect();
+    let mut end = lines.len();
+    let mut sections = BTreeMap::new();
+    for obs in doc.observations.iter().rev() {
+        if let Observation::Heading {
+            level: level @ 1..=3,
+            ..
+        } = obs.what
+        {
+            let start = obs.line as usize - 1;
+            if level == 2 {
+                sections.insert(obs.line, lines[start..end].join("\n"));
+            }
+            end = start;
+        }
+    }
+    let before = sections.keys().next().copied().unwrap_or(first).min(first);
+    (lines[..before as usize - 1].join("\n"), sections)
 }
 
 /// The unit an entry of a unit register belongs to, as its key and its name.

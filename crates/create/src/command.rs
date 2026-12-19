@@ -16,11 +16,8 @@ use std::process::ExitCode;
 
 use crate::check::commands::{CheckMode, Library};
 use crate::check::extension::Extension;
-use crate::model::declared::{
-    Shape, ASSUMPTION_REGISTER, ISSUE_REGISTER, MILESTONE_REGISTER, REJECTED_REGISTER,
-    SPEC_REGISTER, TRIPWIRE_REGISTER,
-};
-use crate::model::table::{Anchor, Anchors, Constructed};
+use crate::model::declared::{Shape, ASSUMPTION_REGISTER, ISSUE_REGISTER, PLAN_REGISTER};
+use crate::model::table::{Anchor, Anchors};
 use crate::model::Manifest;
 use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
 use crate::output::outln;
@@ -371,8 +368,7 @@ fn finish(
     }
 }
 
-/// One hand-written document a Component or the plans directory owes, and what `init` does
-/// with it.
+/// One hand-written document a Component or a register home owes, and what `init` does with it.
 struct Document {
     /// Project-relative.
     rel: PathBuf,
@@ -383,13 +379,22 @@ struct Document {
 }
 
 /// Every document the anchors `wanted` admits owe under `manifest`, of the Components and the
-/// plans directory, each judged against the filesystem before anything is written.
+/// register homes, the plans home among them, each judged against the filesystem before
+/// anything is written.
 ///
 /// The list is not written down here, per `design@create@init-command`: it is the required
-/// documents and the register homes the check asks for, from [`Manifest::required_documents`] and [`Anchors::of`], with the plans
-/// directory's README, which the check requires by its own rule. So a register declared, or a
-/// document a Component comes to owe, reaches this with no edit. `Err` refuses the run: a
-/// destination that is a symlink, a directory where a file is due, or under a file.
+/// documents and the register homes the check asks for, from [`Manifest::required_documents`]
+/// and [`Anchors::of`]. So a register declared, or a document a Component comes to owe, reaches
+/// this with no edit. No plan is written: the listing is empty, so no plan anchor exists, and a
+/// plan is the owner's to start.
+///
+/// **One destination is owed once.** A register kept at its carrier's own path has its home's
+/// `README.md` at the carrier's, as the plans home has: the first text owed there is written,
+/// and a second would make the run refuse two writes of one file, which no declaration the
+/// check accepts should cost.
+///
+/// `Err` refuses the run: a destination that is a symlink, a directory where a file is due, or
+/// under a file.
 fn owed_documents(
     manifest: &Manifest,
     root: &Path,
@@ -407,13 +412,6 @@ fn owed_documents(
                 out.push((anchor.path.join(name), text, None));
             }
         }
-        if anchor.constructed == Some(Constructed::Plans) {
-            out.push((
-                anchor.path.join("README.md"),
-                "# Plans\n\nThe plan documents of work designed and not yet built.\n".to_string(),
-                None,
-            ));
-        }
     }
     for (anchor, register, home) in anchors
         .instances()
@@ -428,12 +426,14 @@ fn owed_documents(
                 out.push((home.readme, text, Some(home.file)));
             }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
-            Shape::File | Shape::Directory | Shape::Plan(_) => out.push((home.readme, text, None)),
-            // An item register lives inside a plan document and has no home of its own.
+            Shape::File | Shape::Directory | Shape::Plan => out.push((home.readme, text, None)),
+            // An item lives inside a plan's documents and has no home of its own.
             Shape::Section => {}
         }
     }
+    let mut seen = std::collections::HashSet::new();
     out.into_iter()
+        .filter(|(rel, _, _)| seen.insert(rel.clone()))
         .map(|(rel, text, other_shape)| {
             refuse_unwritable(root, &root.join(&rel))?;
             let kept = std::iter::once(rel.clone())
@@ -495,10 +495,8 @@ fn refuse_present_indexes(
         .into_iter()
         .filter(|(a, _, _)| wanted(a))
     {
-        if matches!(
-            register.shape,
-            Shape::File | Shape::Directory | Shape::Plan(_)
-        ) && crate::setup::metadata(&root.join(&home.index))?.is_some()
+        if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
+            && crate::setup::metadata(&root.join(&home.index))?.is_some()
         {
             return Err(format!(
                 "{} exists, and the index generated there would replace it: move it aside. \
@@ -585,29 +583,16 @@ fn home_text(register: &str, anchor: &str) -> String {
             "Design",
             format!("How {anchor} is built, and why. No entry yet."),
         ),
-        REJECTED_REGISTER => (
-            "Rejected designs",
-            format!("The designs {anchor} did not keep, and why. No entry yet."),
-        ),
-        TRIPWIRE_REGISTER => (
-            "Tripwires",
-            format!("The evidence that would reopen a decision of {anchor}. No entry yet."),
-        ),
         ISSUE_REGISTER => (
             "Open issues",
             format!("One file per outstanding item of {anchor}. No entry yet."),
         ),
-        // A plan home says what it holds, and nothing a first plan document makes false.
-        SPEC_REGISTER => (
-            "Specs",
-            "One directory per spec, the plan of work done in one branch, holding its README.md. \
-             The generated index.md lists them."
-                .to_string(),
-        ),
-        MILESTONE_REGISTER => (
-            "Milestones",
-            "One directory per milestone, the plan of work done across several branches, holding \
-             its README.md and one directory per slice. The generated index.md lists them."
+        // The plans home says what it holds, and nothing a first plan makes false.
+        PLAN_REGISTER => (
+            "Plans",
+            "One directory per plan of work designed and not yet built, holding its README.md and \
+             any other documents it needs. Files under a plan's material/ directory are kept as \
+             supporting evidence. The generated index.md lists the plans."
                 .to_string(),
         ),
         other => (
@@ -1210,6 +1195,36 @@ mod tests {
         let error = new_component(&m, Path::new("service"), &[], &mut []).unwrap_err();
         assert!(error.contains("historical manifest"), "{error}");
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
+    }
+
+    /// The claim: a new project owes the plans home's README once, holding the plans home's
+    /// text, whatever else stands at the plans directory, and owes no plan, nor any home of the
+    /// retired plan registers.
+    #[test]
+    fn a_new_project_owes_the_plans_readme_once() {
+        let root = tempfile::TempDir::with_prefix("klarch-plans-home-").unwrap();
+        let m = Manifest::parse(root.path(), &manifest_text("example", None, &[])).unwrap();
+        let owed = owed_documents(&m, root.path(), |_| true).unwrap();
+        let plans: Vec<&Document> = owed
+            .iter()
+            .filter(|d| d.rel.starts_with("docs/plans"))
+            .collect();
+        assert_eq!(
+            plans.len(),
+            1,
+            "{:?}",
+            owed.iter().map(|d| &d.rel).collect::<Vec<_>>()
+        );
+        assert_eq!(plans[0].rel, PathBuf::from("docs/plans/README.md"));
+        assert!(plans[0].text.starts_with("# Plans\n"), "{}", plans[0].text);
+        let mut destinations: Vec<PathBuf> = owed.iter().map(|d| d.rel.clone()).collect();
+        destinations.push(PathBuf::from(MANIFEST_NAME));
+        assert_eq!(refuse_overlaps(&destinations), Ok(()));
+        assert_eq!(
+            root.path().read_dir().unwrap().count(),
+            0,
+            "nothing written"
+        );
     }
 
     /// The claims of the choice of the missing rules, where there is no repository to ask: each

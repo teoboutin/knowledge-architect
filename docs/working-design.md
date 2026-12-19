@@ -1,7 +1,7 @@
 # Supporting material for foundations and agent operations
 
 The discussion through Q622 has been transferred to
-`milestone@plans@project-foundations` and `milestone@plans@agent-operations`.
+`plan@plans@project-foundations` and `plan@plans@agent-operations`.
 Use the foundations sequence and the live slices for implementation.
 This companion keeps examples, intermediate arguments, observations and
 probes for readers investigating how the design evolved. Later decisions
@@ -1558,9 +1558,8 @@ yet. The exercise established neither the continuing meaning of a plan
 nor the validity of links from outside it.
 
 Use a single plan identity and allow explicit heading identities unique
-within that plan across its authored documents. Use the spellings
-`plan@plans@worker-execution` and `item@worker-execution@delivery-order`
-in a test project. Keep ordinary headings unrestricted. Follow the
+within that plan across its authored documents. Exercise the plan worker-execution
+and its item delivery-order in a test project. Keep ordinary headings unrestricted. Follow the
 existing anchor collision rule. Check for collisions with custom register
 names. Files under material/ contribute no definitions and need no repair
 of internal references. Exercise a link into material and a duplicate

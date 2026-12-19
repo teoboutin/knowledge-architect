@@ -15,8 +15,8 @@
 //!
 //! **A design head, a principle or an assumption may carry one `**Relies on:**` bullet list, its
 //! last block**, naming the design heads, principles and assumptions it stands on. The reading is
-//! the model's, `table::reliance`: each item is one reference to an entry of those kinds, also
-//! cited in the entry's body above the label, named once and not the entry itself, and the list is
+//! the model's, `table::reliance`: each item is one reference to an entry of those kinds,
+//! named once and not the entry itself, and the list is
 //! nonempty and last. An unresolved item is the `references` family's finding on its span. A list on
 //! an entry of any other register is a finding, reported once at the entry nearest above it.
 //!
@@ -243,10 +243,6 @@ fn relies_on(model: &Model, anchors: &Anchors, entities: &Entities) -> Vec<Findi
                         entry,
                         named: spell(&target),
                     },
-                    RelianceReason::Uncited(target) => ListsFinding::Uncited {
-                        entry,
-                        named: spell(&target),
-                    },
                     // A near label is [`stray`]'s, over every document; an unresolved item is
                     // the `references` family's finding on its span; a list on another entry is
                     // [`elsewhere`]'s, which names the nearest entry once.
@@ -315,12 +311,25 @@ mod tests {
     /// is `a-project`, with a Component `a-part` and a location `notes`, an anchor that is no
     /// Component.
     fn found_in(docs: &[(&str, &str)]) -> Vec<Finding> {
+        found_in_window(false, docs)
+    }
+
+    /// The same, opting into the record migration window when `legacy`, so a legacy home among
+    /// `docs` is observed and its register exists.
+    fn found_in_window(legacy: bool, docs: &[(&str, &str)]) -> Vec<Finding> {
+        let flag = if legacy {
+            "legacy-records = true\n"
+        } else {
+            ""
+        };
         let manifest = Manifest::parse(
             std::path::Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
-             components = [\"parts/a-part\"]\n\n\
-             [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
-             [walk]\nskip-dirs = []\nskip-files = []\n\n",
+            &format!(
+                "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+                 components = [\"parts/a-part\"]\n{flag}\n\
+                 [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
+                 [walk]\nskip-dirs = []\nskip-files = []\n\n"
+            ),
         )
         .expect("a declaration");
         let present: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
@@ -453,8 +462,7 @@ mod tests {
 
     /// The claim: a `**Relies on:**` list may name a design head, a principle or an assumption
     /// from each of the three, every ordered pair of distinct entries; a goal named from an
-    /// assumption is a finding naming the permitted kinds, and an assumption's item uncited in
-    /// its body is a finding.
+    /// assumption is a finding naming the permitted kinds.
     #[test]
     fn reliance_runs_among_heads_principles_and_assumptions() {
         let principles = "# Principles\n\n\
@@ -477,7 +485,7 @@ mod tests {
              ### A decision `##a-decision`\n\n\
              It stands on `assumption@a-premise` and `principle@a-rule`.\n\n\
              **Relies on:**\n\n- `assumption@a-premise`\n- `principle@a-rule`\n";
-        let goals = "# Goals\n\n## A goal `##a-goal`\n\nIt holds.\n";
+        let goals = "# Goals\n\n### A goal `##a-goal`\n\nIt holds.\n";
         let found = found_in(&[
             ("docs/principles.md", principles),
             ("docs/assumptions.md", assumptions),
@@ -488,24 +496,14 @@ mod tests {
         let entry = "assumption@another-premise";
         exactly(
             &found,
-            &[
-                at(
-                    ListsFinding::WrongKind {
-                        entry: entry.into(),
-                        named: "goal@a-goal".into(),
-                    },
-                    "docs/assumptions.md",
-                    28,
-                ),
-                at(
-                    ListsFinding::Uncited {
-                        entry: entry.into(),
-                        named: "assumption@a-premise".into(),
-                    },
-                    "docs/assumptions.md",
-                    29,
-                ),
-            ],
+            &[at(
+                ListsFinding::WrongKind {
+                    entry: entry.into(),
+                    named: "goal@a-goal".into(),
+                },
+                "docs/assumptions.md",
+                28,
+            )],
         );
     }
 
@@ -527,11 +525,9 @@ mod tests {
          ### A second decision `##second-decision`\n\nIts argument.\n\n\
          ### A third decision `##third-decision`\n\nIts argument.\n";
 
-    /// The claim: each item of a `**Relies on:**` list is cited in the entry's body, the text above
-    /// the label; an item cited only in the list, or only below it, is a finding at its line.
-    /// The reading is the model's `table::reliance`; this guards its mapping to the finding.
+    /// A premise can appear only in the list. Prose following the list still fails.
     #[test]
-    fn a_relies_on_item_owes_a_citation_in_the_body() {
+    fn list_only_premises_are_valid_but_the_list_must_end_the_entry() {
         let design = "# a-project — design\n\n\
              ### A decision `##a-decision`\n\n\
              It stands on `design@a-part@first-decision`, and on\n\
@@ -551,38 +547,21 @@ mod tests {
         ]);
         exactly(
             &found,
-            &[
-                at(
-                    ListsFinding::Uncited {
-                        entry: "design@a-project@a-decision".into(),
-                        named: "design@a-part@third-decision".into(),
-                    },
-                    "docs/design.md",
-                    12,
-                ),
-                at(
-                    ListsFinding::NotLast {
-                        entry: "design@a-project@another-decision".into(),
-                        next: 22,
-                    },
-                    "docs/design.md",
-                    18,
-                ),
-                at(
-                    ListsFinding::Uncited {
-                        entry: "design@a-project@another-decision".into(),
-                        named: "design@a-part@first-decision".into(),
-                    },
-                    "docs/design.md",
-                    20,
-                ),
-            ],
+            &[at(
+                ListsFinding::NotLast {
+                    entry: "design@a-project@another-decision".into(),
+                    next: 22,
+                },
+                "docs/design.md",
+                18,
+            )],
         );
     }
 
     /// The claim: an item is one reference to a design head, a principle or an assumption: a
     /// goal, a `rejected` entry, plain text and two spans are each a finding; a head and a
-    /// principle are not, and a principle's list may hold a head beside a principle.
+    /// principle are not, and a principle's list may hold a head beside a principle. The legacy
+    /// `rejected` register exists only in the record migration window, where its home is held.
     #[test]
     fn a_relies_on_item_is_one_reference_to_a_head_or_a_principle() {
         let principles = "# Principles\n\n\
@@ -603,11 +582,17 @@ mod tests {
              - the rule above\n\
              - `principle@a-rule` `principle@a-rule`\n\
              - `principle@a-rule`\n";
-        let found = found_in(&[
-            ("docs/principles.md", principles),
-            ("docs/design.md", design),
-            ("parts/a-part/docs/design.md", PART_DESIGN),
-        ]);
+        let rejected = "# a-project — rejected designs\n\n\
+             ### A design `##a-design`\n\n`live`. The reason.\n";
+        let found = found_in_window(
+            true,
+            &[
+                ("docs/principles.md", principles),
+                ("docs/design.md", design),
+                ("docs/rejected.md", rejected),
+                ("parts/a-part/docs/design.md", PART_DESIGN),
+            ],
+        );
         exactly(
             &found,
             &[
@@ -725,7 +710,8 @@ mod tests {
     /// caught: in `elsewhere`, `if carriers.contains(&kind) {` made `if kind.name() == "design" {`,
     /// which reports the principle's list; `if site.line > at.0 {` made `if false {`, which names
     /// the spec in place of its criterion; and the loop over `anchors.registers().all()` made to
-    /// skip every register, `if carriers.contains(&kind) || true {`.
+    /// skip every register, `if carriers.contains(&kind) || true {`. The legacy `rejected`
+    /// register exists only in the record migration window, where its home is held.
     #[test]
     fn a_relies_on_list_on_another_entry_is_a_finding() {
         let rejected = "# a-project — rejected designs\n\n\
@@ -744,12 +730,15 @@ mod tests {
              **Applies to:**\n\n- `*`\n\n\
              **Relies on:**\n\n\
              - `design@a-part@first-decision`\n";
-        let found = found_in(&[
-            ("docs/rejected.md", rejected),
-            ("docs/plans/specs/a-spec/README.md", spec),
-            ("docs/principles.md", principles),
-            ("parts/a-part/docs/design.md", PART_DESIGN),
-        ]);
+        let found = found_in_window(
+            true,
+            &[
+                ("docs/rejected.md", rejected),
+                ("docs/plans/a-spec/README.md", spec),
+                ("docs/principles.md", principles),
+                ("parts/a-part/docs/design.md", PART_DESIGN),
+            ],
+        );
         exactly(
             &found,
             &[
@@ -763,10 +752,10 @@ mod tests {
                 ),
                 at(
                     ListsFinding::Elsewhere {
-                        entry: "criterion@a-spec@a-criterion".into(),
+                        entry: "item@a-spec@a-criterion".into(),
                         label: Label::ReliesOn,
                     },
-                    "docs/plans/specs/a-spec/README.md",
+                    "docs/plans/a-spec/README.md",
                     9,
                 ),
             ],
@@ -813,22 +802,6 @@ mod tests {
                 ),
             ],
         );
-    }
-
-    /// The claim: a citation in the entry's heading is a citation of its body, which runs from the
-    /// heading down to the label.
-    #[test]
-    fn a_citation_in_the_heading_is_one_of_the_body() {
-        let design = "# a-project — design\n\n\
-             ### Builds on `design@a-part@first-decision` `##builds-on`\n\n\
-             Its argument.\n\n\
-             **Relies on:**\n\n\
-             - `design@a-part@first-decision`\n";
-        let found = found_in(&[
-            ("docs/design.md", design),
-            ("parts/a-part/docs/design.md", PART_DESIGN),
-        ]);
-        exactly(&found, &[]);
     }
 
     /// The claim: an item naming its own entry, and an item a list names a second time, are each a

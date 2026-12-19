@@ -299,8 +299,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
 
 /// `anchors` prints every anchor a project has, of every kind, each register a declared anchor
 /// carries with its home, and exits 0 when every home it prints exists. `planted` is clean
-/// through phase 2 and holds every kind: two Components, a location, the plans directory, a
-/// milestone and a spec.
+/// through phase 2 and holds every kind: two Components, a location, the plans directory and two
+/// plans directly under it.
 #[test]
 fn anchors_lists_every_anchor_kind_with_its_homes() {
     let (out, stderr, code) = run("planted", &["anchors"]);
@@ -310,8 +310,8 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
         ("widget", "component"),
         ("agent-config", "location"),
         ("plans", "plans"),
-        ("m-one", "milestone"),
-        ("a-spec", "spec"),
+        ("m-one", "plan"),
+        ("a-spec", "plan"),
     ] {
         assert!(
             out.lines()
@@ -327,8 +327,8 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
         "{out}"
     );
     assert!(!out.contains("missing"), "{out}");
-    // The root Component's path is `.`; `plans` lists its two homes; a milestone and a spec
-    // list no register, since their items live in the plan's own documents.
+    // The root Component's path is `.`; `plans` lists its one home, the plans directory; a plan
+    // lists no register, since its items live in the plan's own documents.
     assert!(out.lines().any(|l| l == "planted  component  ."), "{out}");
     let after = |head: &str| {
         out.split('\n')
@@ -338,26 +338,17 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
             .map(str::trim)
             .collect::<Vec<_>>()
     };
-    assert_eq!(
-        after("plans "),
-        [
-            "spec  docs/plans/specs/",
-            "milestone  docs/plans/milestones/"
-        ],
-        "{out}"
-    );
+    assert_eq!(after("plans "), ["plan  docs/plans/"], "{out}");
     assert!(after("m-one ").is_empty(), "{out}");
     assert!(after("a-spec ").is_empty(), "{out}");
-    // A spec and a milestone are each listed at its directory; a slice, live or harvested, is
-    // no anchor, so no line names it.
+    // Each plan is listed at its directory directly under the plans directory; a nested document
+    // and anything under material/ is no anchor, so no line names it.
     assert!(
-        out.lines()
-            .any(|l| l == "a-spec  spec  docs/plans/specs/a-spec"),
+        out.lines().any(|l| l == "a-spec  plan  docs/plans/a-spec"),
         "{out}"
     );
     assert!(
-        out.lines()
-            .any(|l| l == "m-one  milestone  docs/plans/milestones/m-one"),
+        out.lines().any(|l| l == "m-one  plan  docs/plans/m-one"),
         "{out}"
     );
     assert!(
@@ -366,23 +357,27 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
     );
 }
 
-/// The claim: `show` prints an item wherever its document sits in the plan's directory, with
-/// every reference to it: one of a spec's deliberation.md, cited from its README.md, and one a
-/// harvested slice defines, read from its frozen file and cited from a live slice's README.md.
-/// Mutation checked: `.chain(model.frozen())` dropped from `records` in
-/// `path@model@src/records.rs`, which prints the harvested item as resolving to nothing.
+/// The claim: `show` prints an item wherever its authored document sits in the plan's directory,
+/// with every reference to it: one of a plan's deliberation.md, cited from its README.md; one of
+/// a nested document's deliberation.md, cited from a sibling nested document; and one on a nested
+/// document's title, cited from the plan's README.md.
 #[test]
 fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
     for (reference, site, citer) in [
         (
-            "thread@a-spec@one-thing",
-            "docs/plans/specs/a-spec/deliberation.md:5",
-            "docs/plans/specs/a-spec/README.md:",
+            "item@a-spec@one-thing",
+            "docs/plans/a-spec/deliberation.md:5",
+            "docs/plans/a-spec/README.md:",
         ),
         (
-            "thread@a-milestone@landed-thread",
-            "docs/plans/milestones/a-milestone/harvested/a-landed-step/deliberation.md:5",
-            "docs/plans/milestones/a-milestone/a-step/README.md:",
+            "item@a-milestone@second-slice",
+            "docs/plans/a-milestone/b-step/deliberation.md:5",
+            "docs/plans/a-milestone/a-step/README.md:",
+        ),
+        (
+            "item@a-milestone@a-step",
+            "docs/plans/a-milestone/a-step/README.md:1",
+            "docs/plans/a-milestone/README.md:",
         ),
     ] {
         let (out, stderr, code) = run("dirhome", &["show", reference]);
@@ -456,22 +451,21 @@ fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
     );
 }
 
-/// A Directory register's directory with no README and no index is still its home, as for a
-/// file register's.
+/// The plan register's directory with no README and no index is still its home, as for a file
+/// register's.
 #[test]
-fn anchors_prints_a_directory_register_s_home_without_its_readme() {
-    let sandbox = Sandbox::new("anchors-milestones-no-readme", "dirhome");
+fn anchors_prints_the_plan_register_s_home_without_its_readme() {
+    let sandbox = Sandbox::new("anchors-plans-no-readme", "dirhome");
     for file in ["README.md", "index.md"] {
-        std::fs::remove_file(sandbox.path(&format!("docs/plans/milestones/{file}")))
+        std::fs::remove_file(sandbox.path(&format!("docs/plans/{file}")))
             .expect("the file is there");
     }
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
-        out.lines().any(|l| l
-            .split_whitespace()
-            .eq(["milestone", "docs/plans/milestones/"])),
+        out.lines()
+            .any(|l| l.split_whitespace().eq(["plan", "docs/plans/"])),
         "{out}"
     );
 }
@@ -552,10 +546,10 @@ fn anchors_marks_a_missing_home_and_exits_one() {
         ["issue", "missing"],
         "{out}"
     );
-    // A heading register's missing home: the widget's tripwire home is not there.
+    // A heading register's missing home: the location lacks its design home.
     assert!(
         out.lines()
-            .any(|l| l.split_whitespace().eq(["tripwire", "missing"])),
+            .any(|l| l.split_whitespace().eq(["design", "missing"])),
         "{out}"
     );
 }
@@ -684,9 +678,7 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
     let sandbox = Sandbox::new("show-supplement", "minimal");
     sandbox.write(
         "docs/open-issues/a-long-thing.md",
-        "---\nkind: todo\n---\n# A long thing\n\n## Summary\n\nIt is long.\n\n## Details\n\n\
-         ### What\n\nThe claim.\n\n### Why it matters\n\nIt costs reading.\n\n\
-         ### What would close it\n\nThe material moved.\n\n## Supplement\n\n\
+        "---\nkind: task\n---\n# A long thing\n\nIt is long.\n\n## Progress\n\nThe material moved.\n\n## Supplement\n\n\
          Five words of the runs, then `design@minimal@mock-anchor`.\n",
     );
     let (whole, stderr, code) = sandbox.run(&["show", "issue@minimal@a-long-thing"]);
@@ -792,13 +784,13 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     assert!(dir.contains("dirhome: docs/design/"), "{dir}");
     assert!(dir.contains("referenced by nothing"), "{dir}");
 
-    let (refused, _, code) = sandbox.run(&["show", "register@dirhome@spec"]);
+    let (refused, _, code) = sandbox.run(&["show", "register@dirhome@plan"]);
     assert_eq!(code, 1, "{refused}");
     assert!(refused.contains("resolves to nothing"), "{refused}");
-    assert!(refused.contains("carries no spec register"), "{refused}");
+    assert!(refused.contains("carries no plan register"), "{refused}");
     // The statement follows "resolves to nothing:", and the repair follows the arrow.
     assert!(
-        refused.contains("resolves to nothing: `register@dirhome@spec` names"),
+        refused.contains("resolves to nothing: `register@dirhome@plan` names"),
         "{refused}"
     );
     assert!(
@@ -842,8 +834,8 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     let sandbox = Sandbox::new("show-planned", "minimal");
     sandbox.write(
         "docs/plans/README.md",
-        "# Plan documents\n\nThe mock's plans directory: specs under specs/, milestones under \
-         milestones/.\n\nIt creates `planned@minimal@code/new.rs` beside \
+        "# Plan documents\n\nThe mock's plans directory: each plan a directory directly \
+         under it.\n\nIt creates `planned@minimal@code/new.rs` beside \
          `planned@minimal@code/lib.rs`.\n\nThe same target, slashed: `planned@minimal@code/new.rs/`.\n",
     );
     let (absent, stderr, code) = sandbox.run(&["show", "planned@minimal@code/new.rs"]);
@@ -2318,7 +2310,7 @@ fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
     assert_eq!(code, 1, "{stdout}");
 
     // A phase-2 finding: a home every Component carries, deleted and staged.
-    std::fs::remove_file(sandbox.path("widget/docs/tripwires.md")).expect("a home removed");
+    std::fs::remove_file(sandbox.path("widget/docs/design/README.md")).expect("a home removed");
     sandbox.stage();
     let (stdout, stderr, code) = sandbox.run(&["id", "no-such-thing"]);
     assert_eq!(code, 2, "{stdout}{stderr}");
@@ -2447,7 +2439,7 @@ fn show_and_id_answer_a_goal_in_the_form_with_no_anchor() {
         &[
             (
                 "docs/goals.md",
-                "# Goals — core-mock\n\n## A goal of the root `##core-goal`\n\nIt.\n",
+                "# Goals — core-mock\n\n### A goal of the root `##core-goal`\n\nIt.\n",
             ),
             (
                 "part/docs/design.md",
@@ -2596,18 +2588,13 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
 }
 
 /// The claim: a file at the path of a home's other shape is no home: a file beside a file
-/// register's directory, or beside a plan register's, named as a heading home's file would be,
-/// and a file at a heading register's directory path. Mutations checked, in `anchors` of
-/// `path@query@src/anchors.rs`: `if register.shape == Shape::Heading && listed(&home.file) {` made
-/// `if listed(&home.file) {`, which prints `docs/open-issues.md` as the issue register's home;
-/// the same line made `if register.shape != Shape::File && listed(&home.file) {`, which prints
-/// `docs/plans/milestones.md` as the milestone register's; and `l.starts_with(p) && l != p` made
-/// `l.starts_with(p)`, which prints `docs/tripwires/` as the tripwire register's; each caught.
+/// register's directory, or beside the plan register's, named as a heading home's file would be,
+/// and a file at a heading register's directory path.
 #[test]
 fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     let sandbox = Sandbox::new("anchors-other-shape", "dirhome");
     sandbox.write("docs/open-issues.md", "# Not the issue home\n");
-    sandbox.write("docs/plans/milestones.md", "# Not the milestone home\n");
+    sandbox.write("docs/plans.md", "# Not the plans home\n");
     sandbox.write("docs/tripwires", "not the tripwire home\n");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
@@ -2618,9 +2605,8 @@ fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
         "{out}"
     );
     assert!(
-        out.lines().any(|l| l
-            .split_whitespace()
-            .eq(["milestone", "docs/plans/milestones/"])),
+        out.lines()
+            .any(|l| l.split_whitespace().eq(["plan", "docs/plans/"])),
         "{out}"
     );
     assert!(

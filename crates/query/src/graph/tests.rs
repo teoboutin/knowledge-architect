@@ -7,9 +7,10 @@ use std::path::PathBuf;
 
 /// A project with the root Component `a-project`, a Component `widget` whose design home is a
 /// directory, and a location `notes` carrying a declared file register `reading` with groups,
-/// a declared heading register `rule` at level 2, and one `law` at level 4.
+/// a declared heading register `rule` at level 2, and one `law` at level 4. It keeps the legacy
+/// records, so the root's `rejected` and `tripwire` homes are registers where its paths hold them.
 fn manifest() -> Manifest {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+    let text = "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
          components = [\"widget\"]\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"issue\", \"reading\", \"rule\", \"law\", \"topic\"]\n\n\
          [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
@@ -76,10 +77,10 @@ const ROOT_DESIGN: &str = "# Design\n\n\
     ### Another head `##other-head`\n\nIt cites `design@a-project@first-head`.\n";
 
 const ROOT_GOALS: &str = "# Goals\n\nThe root's prose.\n\n\
-    ## A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
-    ## A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n\n\
-    ## A top goal `##top-goal`\n\nThe top.\n\n\
-    ## An unserved goal `##unserved-goal`\n\nNothing serves it.\n";
+    ### A fine goal `##fine-goal`\n\nIt refines `goal@middle-goal`.\n\n\
+    ### A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n\n\
+    ### A top goal `##top-goal`\n\nThe top.\n\n\
+    ### An unserved goal `##unserved-goal`\n\nNothing serves it.\n";
 
 const ROOT_REJECTED: &str = "# Rejected\n\n### A lost shape `##lost-shape`\n\n`live`. It lost.\n";
 
@@ -553,11 +554,11 @@ fn a_directory_goals_home_s_readme_is_counted_once_per_agent() {
     docs.push(("docs/goals/README.md", README));
     docs.push((
         "docs/goals/ends.md",
-        "# Ends\n\n## A top goal `##top-goal`\n\nThe top.\n",
+        "# Ends\n\n### A top goal `##top-goal`\n\nThe top.\n",
     ));
     docs.push((
         "docs/goals/means.md",
-        "# Means\n\n## A fine goal `##fine-goal`\n\nIt refines `goal@top-goal`.\n",
+        "# Means\n\n### A fine goal `##fine-goal`\n\nIt refines `goal@top-goal`.\n",
     ));
     let g = graph_of(&docs);
     let ends = at(&g, "a-project :: docs/goals/ends.md");

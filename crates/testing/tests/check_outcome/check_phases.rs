@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use knowledge_architect_check::commands::{
-    CheckEnd, CheckMode, CommitCause, CommitVerdict, Judgement,
+    CheckEnd, CheckMode, CommitCause, CommitVerdict, IndexMode, Judgement,
 };
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
@@ -850,30 +850,28 @@ fn a_root_missing_a_required_document_is_told_only_to_create_it() {
     );
 }
 
-/// The claim, per `design@model@escape-anchor-elsewhere`: an escape whose target is a plan document is told
-/// the plan document's own form, never a `path` the next run refuses; and a path opening with `..`
-/// is read from its document first, so the form names the file its writer meant.
+/// The claim, per `design@model@escape-anchor-elsewhere`: an escape whose target is a plan's
+/// directory or any file inside it, a nested document or a file of its `material/` included, is
+/// told the plan's own form, never a `path` the next run refuses; and a path opening with `..` is
+/// read from its document first, so the form names the file its writer meant.
 #[test]
 fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
     let sandbox = Sandbox::new("escape-forms", "dirhome");
+    sandbox.write(
+        "docs/plans/a-probe-plan/README.md",
+        "# A probe plan\n\n- [Detail](notes/detail.md)\n- [Old notes](material/old.txt)\n",
+    );
+    sandbox.write("docs/plans/a-probe-plan/notes/detail.md", "# Detail\n");
+    sandbox.write(
+        "docs/plans/a-probe-plan/material/old.txt",
+        "earlier notes\n",
+    );
+    let plan = "plan@plans@a-probe-plan";
     let cases = [
-        (
-            "docs/plans/milestones/a-milestone/",
-            "milestone@plans@a-milestone",
-        ),
-        (
-            "docs/plans/milestones/a-milestone/README.md",
-            "milestone@plans@a-milestone",
-        ),
-        (
-            "docs/plans/milestones/a-milestone/a-step/README.md",
-            "spec@a-milestone@a-step",
-        ),
-        (
-            "docs/plans/milestones/a-milestone/harvested/a-landed-step/README.md",
-            "milestone@plans@a-milestone",
-        ),
-        ("docs/plans/specs/a-spec/README.md", "spec@plans@a-spec"),
+        ("docs/plans/a-probe-plan/", plan),
+        ("docs/plans/a-probe-plan/README.md", plan),
+        ("docs/plans/a-probe-plan/notes/detail.md", plan),
+        ("docs/plans/a-probe-plan/material/old.txt", plan),
         ("../README.md", "path@dirhome@README.md"),
     ];
     let text: String = cases
@@ -881,6 +879,10 @@ fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
         .map(|(path, _)| format!("See `path@elsewhere@{path}`.\n\n"))
         .collect();
     sandbox.write("docs/probe.md", &format!("# Probe\n\n{text}"));
+    sandbox.stage();
+    // The plans' index lists the new plan, so the one stale file is not among the findings.
+    let indexed = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
+    assert_eq!(indexed.failure, None);
     sandbox.stage();
     let judgement = judge(&sandbox.dir, Working);
     let findings = &judgement.report.findings;
@@ -1020,7 +1022,7 @@ fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
         "goals-home-holding",
         &[(
             "part/docs/goals.md",
-            "# Goals — part\n\n## A goal of the part `##part-goal`\n\nIt.\n",
+            "# Goals — part\n\n### A goal of the part `##part-goal`\n\nIt.\n",
         )],
     );
     assert_eq!(
@@ -1033,7 +1035,7 @@ fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
         "goals-home-unslugged",
         &[(
             "part/docs/goals.md",
-            "# Goals — part\n\n## Notes\n\nProse.\n",
+            "# Goals — part\n\n### Notes\n\nProse.\n",
         )],
     );
     assert_eq!(
@@ -1067,7 +1069,7 @@ fn a_goals_home_in_a_component_in_its_directory_shape_is_refused() {
             ),
             (
                 "part/docs/goals/one.md",
-                "# One\n\n## A goal of the part `##part-goal`\n\nIt.\n",
+                "# One\n\n### A goal of the part `##part-goal`\n\nIt.\n",
             ),
         ],
     );
@@ -1087,7 +1089,7 @@ fn a_goal_is_cited_with_no_anchor_whatever_theme_file_holds_it() {
         "dirhome",
         &[(
             "docs/goals/two-goal.md",
-            "# Two\n\n## A second goal `##second-goal`\n\nIt.\n",
+            "# Two\n\n### A second goal `##second-goal`\n\nIt.\n",
         )],
     );
     let readme = std::fs::read_to_string(sandbox.path("docs/goals/README.md")).expect("a README");
@@ -1154,7 +1156,7 @@ fn a_location_that_declares_the_goal_register_is_refused() {
 /// made `Some((_, id)) if false`, which accepts `register@core-mock@goal`; each caught.
 #[test]
 fn a_goal_is_cited_with_no_anchor_and_each_anchored_form_is_refused() {
-    let goals = "# Goals — core-mock\n\n## A goal of the root `##core-goal`\n\nIt.\n";
+    let goals = "# Goals — core-mock\n\n### A goal of the root `##core-goal`\n\nIt.\n";
     let cited = core_with_a_part(
         "goal-forms-ok",
         &[

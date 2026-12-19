@@ -82,17 +82,37 @@ fn a_register_named_register_is_refused_as_a_reserved_kind() {
     assert!(m.registers().by_name("register").is_none());
 }
 
+/// A declaration naming no component, under `[project] legacy-records = true`.
+fn declaring_legacy() -> Manifest {
+    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+         legacy-records = true\ncomponents = []\n\n\
+         [walk]\nskip-dirs = []\nskip-files = []\n";
+    Manifest::parse(Path::new("/nowhere"), text).expect("a declaration")
+}
+
 #[test]
 fn the_built_in_registers_exist_before_anything_is_declared() {
+    let names = |m: &Manifest| -> Vec<String> {
+        m.registers().all().iter().map(|r| r.name.clone()).collect()
+    };
     let m = declaring("");
-    let names: Vec<&str> = m
-        .registers()
-        .all()
-        .iter()
-        .map(|r| r.name.as_str())
-        .collect();
     assert_eq!(
-        names,
+        names(&m),
+        vec![
+            "design",
+            "goal",
+            "principle",
+            "assumption",
+            "issue",
+            "plan",
+            "item"
+        ]
+    );
+    // The retiring tripwire and rejected registers exist under `legacy-records` alone, in
+    // their places among the heading registers.
+    let legacy = declaring_legacy();
+    assert_eq!(
+        names(&legacy),
         vec![
             "design",
             "goal",
@@ -101,48 +121,29 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
             "tripwire",
             "rejected",
             "issue",
-            "spec",
-            "milestone",
-            "thread",
-            "argument",
-            "criterion",
-            "acceptance"
+            "plan",
+            "item"
         ]
     );
-    // The item registers read the level-three headings of one section each.
-    let thread = m
-        .registers()
-        .by_name("thread")
-        .expect("the thread register");
+    assert!(kinds(&legacy).is_empty(), "{:?}", kinds(&legacy));
+    let item = m.registers().by_name("item").unwrap();
     assert_eq!(
-        (thread.shape, thread.scope, thread.level),
-        (Shape::Section, Scope::OptIn, Some(3))
+        (item.shape, item.scope, item.level),
+        (Shape::Section, Scope::OptIn, None)
     );
-    assert_eq!(thread.section.as_deref(), Some("Threads"));
-    // The plan registers are carried by the plan anchors alone, so no component owes them.
-    let spec = m.registers().by_name("spec").expect("the spec register");
-    assert_eq!(
-        (spec.shape, spec.scope),
-        (Shape::Plan(PlanKind::Spec), Scope::OptIn)
-    );
-    assert_eq!(spec.dir, "specs");
-    let milestone = m
-        .registers()
-        .by_name("milestone")
-        .expect("the milestone register");
-    assert_eq!(
-        (milestone.shape, milestone.scope),
-        (Shape::Plan(PlanKind::Milestone), Scope::OptIn)
-    );
-    assert_eq!(milestone.dir, "milestones");
+    let plan = m.registers().by_name("plan").unwrap();
+    assert_eq!((plan.shape, plan.scope), (Shape::Plan, Scope::OptIn));
+    assert_eq!(plan.carries, ["item"]);
     assert!(m.plans());
     let issue = m.registers().by_name("issue").expect("the issue register");
     assert_eq!(issue.shape, Shape::File);
     assert_eq!(issue.dir, "open-issues");
-    assert_eq!(issue.sections, vec!["Summary", "Details"]);
+    assert!(issue.sections.is_empty());
     assert_eq!(issue.kinds, ISSUE_KINDS);
+    assert!(m.registers().by_name("tripwire").is_none());
     assert_eq!(
-        m.registers()
+        legacy
+            .registers()
             .by_name("tripwire")
             .expect("the tripwire register")
             .shape,
@@ -338,10 +339,11 @@ fn a_built_in_register_accepts_kinds_on_issue_and_nothing_anywhere_else() {
 
 #[test]
 fn the_built_in_heading_registers_carry_their_entry_level_and_issue_none() {
-    let m = declaring("");
+    // The retiring tripwire and rejected registers exist under `legacy-records` alone.
+    let m = declaring_legacy();
     let level = |name: &str| m.registers().by_name(name).expect("a register").level;
     assert_eq!(level("design"), Some(3));
-    assert_eq!(level("goal"), Some(2));
+    assert_eq!(level("goal"), Some(3));
     assert_eq!(level("tripwire"), Some(2));
     assert_eq!(level("rejected"), Some(3));
     assert_eq!(level("issue"), None);
@@ -450,7 +452,7 @@ fn a_directory_register_carries_only_what_a_location_could_carry() {
 
     let m = with_registers(&format!(
         "{carried}[registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\n\
-         carries = [\"note\", \"nothing\", \"design\", \"shared\", \"spec\", \"other\"]\n"
+         carries = [\"note\", \"nothing\", \"design\", \"shared\", \"plan\", \"other\"]\n"
     ));
     let refused = |carried: &str, why| ManifestFinding::CarriedRefused {
         register: subject_name(),
@@ -463,7 +465,7 @@ fn a_directory_register_carries_only_what_a_location_could_carry() {
             refused("nothing", CarriedRefusal::NoRegister),
             refused("design", CarriedRefusal::BuiltIn),
             refused("shared", CarriedRefusal::ComponentScoped),
-            refused("spec", CarriedRefusal::BuiltIn),
+            refused("plan", CarriedRefusal::BuiltIn),
             refused("other", CarriedRefusal::Directory),
         ]
     );
@@ -518,10 +520,10 @@ fn a_directory_register_carries_only_what_a_location_could_carry() {
         let w = kinds(&m);
         assert!(w.contains(&complaint), "{complaint:?}: {w:?}");
     }
-    let m = with_registers("[registers.milestone]\ncarries = [\"design\"]\n");
+    let m = with_registers("[registers.plan]\ncarries = [\"design\"]\n");
     assert!(
         kinds(&m).contains(&ManifestFinding::PlanRegisterDeclared {
-            register: "milestone".to_string()
+            register: "plan".to_string()
         }),
         "{:?}",
         kinds(&m)
@@ -535,19 +537,9 @@ fn a_directory_register_carries_only_what_a_location_could_carry() {
         "{:?}",
         kinds(&m)
     );
-    let milestone = m
-        .registers()
-        .by_name(MILESTONE_REGISTER)
-        .expect("milestone");
     assert_eq!(
-        milestone.carries,
-        [
-            SPEC_REGISTER,
-            "thread",
-            "argument",
-            "criterion",
-            "acceptance"
-        ]
+        m.registers().by_name(PLAN_REGISTER).unwrap().carries,
+        [ITEM_REGISTER]
     );
 }
 

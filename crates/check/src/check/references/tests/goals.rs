@@ -8,8 +8,8 @@ fn defined() -> Vec<(&'static str, String)> {
     vec![
         (
             "docs/goals.md",
-            "# Goals\n\n## The root goal `##root-goal`\n\nIt.\n\n\
-                 ## The other goal `##other-goal`\n\nIt.\n"
+            "# Goals\n\n### The root goal `##root-goal`\n\nIt.\n\n\
+                 ### The other goal `##other-goal`\n\nIt.\n"
                 .to_string(),
         ),
         ("docs/design.md", format!("# Design\n\n{}\nIt.\n", head())),
@@ -40,9 +40,9 @@ fn goals_home_findings(docs: Vec<(&str, &str)>) -> Vec<String> {
 fn the_goals_home_cites_a_goal_or_a_register_s_home_of_the_root() {
     let found = goals_home_findings(vec![(
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on `goal@other-goal`, its \
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `goal@other-goal`, its \
              decisions are in `register@a-project@design`, and it sits in `register@goal`.\n\n\
-             ## The other goal `##other-goal`\n\nIt.\n",
+             ### The other goal `##other-goal`\n\nIt.\n",
     )]);
     assert!(found.is_empty(), "{found:#?}");
 }
@@ -55,9 +55,9 @@ fn the_goals_home_cites_a_goal_or_a_register_s_home_of_the_root() {
 fn the_goals_home_refuses_another_component_s_register_and_every_other_kind() {
     let found = goals_home_findings(vec![(
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on `register@a-part@design`, \
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `register@a-part@design`, \
              `design@a-project@a-decision` and `path@a-project@docs/design.md`.\n\n\
-             ## The other goal `##other-goal`\n\nIt.\n",
+             ### The other goal `##other-goal`\n\nIt.\n",
     )]);
     for span in [
         "`register@a-part@design`",
@@ -93,7 +93,7 @@ fn a_reference_outside_a_goals_home_is_not_judged_by_its_direction() {
 fn the_goals_home_finding_names_the_repair_and_never_the_bare_span() {
     let found = goals_home_findings(vec![(
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on \
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on \
              `design@a-project@a-decision`.\n",
     )]);
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -122,8 +122,8 @@ fn a_goals_home_in_the_directory_shape_is_judged_with_its_head() {
         ),
         (
             "docs/goals/one.md",
-            "# One\n\n## The root goal `##root-goal`\n\nIt leans on \
-                 `register@a-part@design`.\n\n## The other goal `##other-goal`\n\nIt.\n",
+            "# One\n\n### The root goal `##root-goal`\n\nIt leans on \
+                 `register@a-part@design`.\n\n### The other goal `##other-goal`\n\nIt.\n",
         ),
     ]);
     assert!(
@@ -148,7 +148,7 @@ fn an_id_lint_in_a_goals_home_names_the_goals_home_repair() {
         .collect();
     all.push((
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on `a-decision`.\n".to_string(),
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `a-decision`.\n".to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
     let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
@@ -173,7 +173,7 @@ fn an_id_lint_in_a_goals_home_names_the_goals_home_repair() {
 fn a_goals_home_refuses_a_harness_reference() {
     let found = goals_home_findings(vec![(
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on `skill@a-skill`.\n",
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `skill@a-skill`.\n",
     )]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("`skill@a-skill`"), "{found:#?}");
@@ -195,7 +195,7 @@ fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
     ));
     all.push((
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##shared-id`\n\nIt.\n\n## Another `##other-goal`\n\n\
+        "# Goals\n\n### The root goal `##shared-id`\n\nIt.\n\n### Another `##other-goal`\n\n\
              It leans on `shared-id`.\n"
             .to_string(),
     ));
@@ -238,23 +238,23 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
             .collect();
         all.push((
             "docs/goals.md",
-            "# Goals\n\n## The root goal `##root-goal`\n\nA path: `docs/design.md`.\n\n\
+            "# Goals\n\n### The root goal `##root-goal`\n\nA path: `docs/design.md`.\n\n\
                  Unquoted: design@a-project@a-decision in prose.\n\n\
                  Anchor first: `a-project@docs/design.md`.\n\n\
                  A path reference: `path@a-project@docs/goals.md`.\n\n\
                  A link: [the design](design.md).\n\n\
                  Malformed: `design@a-project`.\n\n\
                  Malformed, a goal's register last: `register@a-project@x@goal`.\n\n\
-                 An item register: `register@a-project@thread`.\n\n\
+                 An item register: `register@a-project@item`.\n\n\
                  Undefined: `design@a-project@no-such-decision`.\n\n\
                  A skill: `skill@no-such-skill`.\n\n\
-                 An item: `thread@m-one@in-readme`.\n\n\
+                 An item: `item@a-plan@in-readme`.\n\n\
                  A suffixed skill: `skill@a-skill:3`.\n"
                 .to_string(),
         ));
         all.push((
-            "docs/plans/milestones/m-one/README.md",
-            "# A milestone\n\n## Threads\n\n### In the README `##in-readme`\n".to_string(),
+            "docs/plans/a-plan/README.md",
+            "# A plan\n\n### In the README `##in-readme`\n".to_string(),
         ));
         all.push((".claude/skills/a-skill/SKILL.md", "# A\n".to_string()));
         let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
@@ -262,7 +262,7 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
             "docs".to_string(),
             "docs/design.md".to_string(),
             "docs/goals.md".to_string(),
-            "docs/plans/milestones/m-one/README.md".to_string(),
+            "docs/plans/a-plan/README.md".to_string(),
         ];
         let tree: Vec<PathBuf> = present.iter().map(PathBuf::from).collect();
         let anchors = Anchors::of(&root_and_part_manifest(), &tree);
@@ -311,7 +311,7 @@ fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
         .collect();
     all.push((
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on `goal@no-such-goal`, \
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `goal@no-such-goal`, \
              `register@a-project@no-such-register`, `goal@a-project@root-goal` and \
              `register@a-project@goal`.\n"
             .to_string(),
@@ -355,7 +355,7 @@ fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
         .collect();
     all.push((
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt follows `principle@a-project@a-rule`, \
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt follows `principle@a-project@a-rule`, \
              in `register@a-project@principle`.\n"
             .to_string(),
     ));
@@ -387,8 +387,7 @@ fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
 /// `&Kind::new("design"),`, which reports the entry the principle cites; caught.
 #[test]
 fn a_rejected_entry_a_principle_cites_is_no_orphan() {
-    let (found, _) = checked_docs(
-        &manifest(),
+    let (found, _) = checked_legacy(
         vec![
             (
                 "docs/rejected.md",
@@ -430,9 +429,9 @@ fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
         .collect();
     all.push((
         "docs/goals.md",
-        "# Goals\n\n## The root goal `##root-goal`\n\nIt leans on `goal@root-goal:12`, \
+        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `goal@root-goal:12`, \
              `register@a-project@design#x`, `goal@no-such-goal:3`, \
-             `register@a-project@no-such-register:2` and `register@a-project@thread:4`.\n"
+             `register@a-project@no-such-register:2` and `register@a-project@item:4`.\n"
             .to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
@@ -464,7 +463,7 @@ fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
         assert!(got.contains("drop the line number"), "{span}: {got}");
         assert!(!got.ends_with(GOALS_HOME_REPAIR), "{span}: {got}");
     }
-    assert_eq!(action("register@a-project@thread:4"), GOALS_HOME_REPAIR);
+    assert_eq!(action("register@a-project@item:4"), GOALS_HOME_REPAIR);
 }
 
 /// The claim: a planned path in a goals home gets the citation finding alone, as a `path`
@@ -493,9 +492,9 @@ fn the_goals_home_cites_the_assumptions_home_and_no_assumption() {
     let found = goals_home_findings(vec![
         (
             "docs/goals.md",
-            "# Goals\n\n## The root goal `##root-goal`\n\nIt rests on what \
+            "# Goals\n\n### The root goal `##root-goal`\n\nIt rests on what \
                  `register@assumption` records, not on `assumption@a-premise`.\n\n\
-                 ## The other goal `##other-goal`\n\nIt.\n",
+                 ### The other goal `##other-goal`\n\nIt.\n",
         ),
         (
             "docs/assumptions.md",

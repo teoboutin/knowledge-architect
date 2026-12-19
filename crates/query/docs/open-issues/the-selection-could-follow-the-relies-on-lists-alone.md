@@ -19,9 +19,9 @@ A stratified sample of the citations between heads, 80 here and 50 in thaum at t
 contrasts. A selection that followed the lists alone would drop those edges. It cannot today: the
 lists are partial, since the conformance pass marked only the reliances a head's body already cites
 and argues, and `issue@knowledge-architect@heads-stand-on-heads-they-do-not-cite` holds the
-reliances no head cites; every item of a list is cited in its body, so a list can only remove an
-edge, and a selection on partial lists would reach less than the one measured, which is why the
-selection follows every citation.
+possible omissions from that pass. A list item now counts as a citation on its own.
+Following only lists can still miss a dependency expressed only in prose. Compare
+the two selections on the current record before relying on the earlier estimates.
 
 ### Why it matters
 

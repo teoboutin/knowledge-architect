@@ -46,7 +46,7 @@ knowledge-architect, plans] The harvest of the scoped record search: the selecti
 review, the principles and the `**Relies on:**` list recorded":
 
 - the first question, for the design record: the standard that a head cites what it relies on,
-  each item of its `**Relies on:**` list also cited in its body, per `design@model@relies-on-list`,
+  then requiring a body citation for each list item (now optional per `design@model@relies-on-list`),
   and judged by the decision-record axis, answers it for the citations between heads and principles;
   the citation of heads in code, where a comment cites what bears on its code, is kept for separate
   work over taking it in the work of the scoped record search, which no goal ranks: the owner's

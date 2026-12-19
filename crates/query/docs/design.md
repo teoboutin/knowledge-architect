@@ -159,8 +159,8 @@ grade, in `path@query@src/selection.rs`, and `--titles` computes the same from t
 
 - the seeds, every entry that cites a seed and every entry a seed cites, by any reference, one hop
   in both directions, since reliance sometimes runs against the citation, a general head citing its
-  own refinement; a `**Relies on:**` list narrows nothing, since every item it holds is cited in the
-  body, so following the lists alone could only drop an edge;
+  own refinement. A reference in a `**Relies on:**` list contributes the same edge whether
+  or not the prose repeats it. Following only declared premises could miss other citations.
 - the attached standing entries: the `rejected` entries a selected design head or declared-register
   entry cites, and the issues and tripwires that cite one, whatever their search unit;
 - the pull-ins, the entries the session reads alone, such as those it takes from the lists of the
@@ -184,7 +184,7 @@ grade, in `path@query@src/selection.rs`, and `--titles` computes the same from t
   line where an entry it grades cites it, and is not graded. A principle or an assumption whose
   applicability the model cannot read is selected whatever the work touches, with a line of the summary `--out` and `--titles` print naming the entry, its site and each
   problem. Leaving it out would let a misspelled Component name drop it silently from an otherwise
-  successful worklist, as `milestone@plans@project-foundations` reports of the earlier selection, while the
+  successful worklist, as `plan@plans@project-foundations` reports of the earlier selection, while the
   checker reports the same problem as a finding. Including it costs one entry's reading per
   malformed declaration.
 
@@ -346,13 +346,20 @@ A cluster agent is given, read only, the title line of each goal, all of them th
 root alone carries the register `goal`, per `design@model@goal-register-carried-by-the-root-alone`: the goal's
 heading statement without its slug, with its reference. A goal brings in nothing: an issue or a
 tripwire that cites only goals is no member of a cluster through them. The goals are graded apart,
-grouped by goals file, each group with its file's text above its first goal, and packed into goal agents by the
+grouped by goals file, each group with its file introduction, and packed into goal agents by the
 rules of the cluster agents, per `design@query@search-unit-above-half-the-bound-alone`; so each goal
 is graded once, by an agent that reads it whole. Where the goals home is a directory, a goal agent is
 also given its `README.md` once, under its first goals file's heading: it holds what the goals share, such as
 the definitions of their terms, and no goal, so no goals file's text holds it, and a goal graded
 without it is read with its words in their common sense. Once per agent rather than above each goals
 file, since one agent can grade several files of one home, each of which would repeat it.
+
+A level-two section can qualify several goals, principles or assumptions.
+Deliver its heading and introduction before the first selected entry in
+that section. Selection can skip the original first entry. Treating the
+first section as file context risks applying its qualifications to unrelated
+entries, while dropping later introductions removes their qualifications.
+Count each delivered introduction once when packing the file.
 
 It serves `goal@agents-get-a-complete-workflow`: an agent's reading grows with
 the distinct entries of the record, not with how many clusters cite a goal. A title states the goal,
@@ -679,8 +686,8 @@ the review before the merge of the branch that built the record search's saved w
 
 An item is a search unit packed whole or a group of a split one, per
 `design@query@search-unit-above-half-the-bound-alone`. A group's load is the words of the entries it
-grades, of its context entries and of its title lines, a goals file's group counting its text above
-its first goal and, where the goals home is a directory, the home's `README.md`; a context entry, a
+grades, of its context entries and of its title lines, a foundational file's group counting its file
+and selected section introductions and, for a directory home, the home's `README.md`. A context entry, a
 title line or that `README.md` that two groups of one agent share is counted in each, so an agent's
 true load is at most the sum. The bound left is the bound less the words of the
 work. An item above it goes to an agent alone, never split. `worklist` prints a notice naming each

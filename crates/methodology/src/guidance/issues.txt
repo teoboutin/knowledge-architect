@@ -4,32 +4,19 @@ Before diagnosing new behaviour or attributing a measurement, run `klarch issues
 ## Write an issue
 Give each outstanding review finding or other open problem a durable entry in the affected anchor's `open-issues/<id>.md`. Use a descriptive unique `[a-z0-9]+(-[a-z0-9]+)+` basename. Optional group subdirectories declared by `groups = ["name"]` in adjacent `register.toml` leave `issue@<anchor>@<id>` unchanged.
 
-YAML frontmatter between `---` lines holds only `kind: defect` or another declared kind. Give a one-line plain level-one title, then level-two Summary and Details, in order. Within Details use level-three What, Why it matters and What would close it, replacing the last with Trigger for deferred. State the claim, consequence and concrete retirement condition. Cite the strained `design@<anchor>@<id>` and directly threatened `goal@<id>` where real. Cite the issue in comments at dependent tests, guards, workarounds and stubs.
+Use YAML frontmatter between `---` lines with a single field such as `kind: defect`. Choose the kind by why the issue is worth keeping. Check for a project-specific list in `[registers.issue] kinds`. The defaults are
 
-Extra level-three sections may follow. Move reproduction and fix detail to a final level-two Supplement. Keep everything needed to judge relevance, closure and triggers, including re-entry points, in Details. Attribute owner statements in your own words, preserving scope and hedges. Quote the owner verbatim only at their request. Mark the quotation in Details as requested by the owner. Use it for later discussion, never as grounds for a ruling.
+- `defect` for a known problem. Contrast expected and observed behaviour and give reproduction conditions where known.
+- `observation` for a finding whose interpretation remains uncertain. Describe what might distinguish explanations.
+- `question` for something worth establishing. Explain what the answer would change.
+- `opportunity` for a possible improvement. Describe who would benefit and how.
+- `task` for work the project intends to undertake. Preserve the intended result and constraints.
 
-The manifest's `[registers.issue] kinds` can replace the closed defaults. Use the closest declared fit and explain it. Changes require review.
-- defect carries the full reproduction checklist.
-- observation records conditions, whether reproducible, reproduction or what would enable it, and uncertainty about correctness. Promote a confirmed reproducible defect in place with the checklist and earlier eliminations intact.
-- question gives an experiment, derivation or reading that answers it.
-- todo tracks unscheduled missing work. Roadmap order alone leaves it open. Transfer leads, measurements and closure criteria into a scheduling plan and close when committing that plan.
-- deferred names missing work, consequence and the event requiring it.
-- design gives observed instances, a one-sentence suspected mechanism and the discussion that should reconsider it.
+Give a plain level-one title. Immediately below it, explain what matters to someone deciding whether to investigate. This can be the whole entry. Add sections as useful. Keep essential qualifications in the main explanation. A final level-two Supplement can hold detailed reproductions or measurements.
 
-Every issue and fix commit must equip a new reader to start alone. Give types, functions, files, change names instead of hashes or line numbers, exact measurements, tolerances and parameters that switch behaviour, checked paths or inline uncommitted examples, eliminations and evidence. Label uncertainties assumption or not established. Supply all that exists and explicitly address every item for defects. Repeat figures when useful.
-
-## Admit a tripwire
-Judge each premise at harvest or bounded commit regardless of proposer. A deferred trigger or a firing must meet an occasion whose own work includes the response. A document size limit alone fails. Find a better occasion or do the work separately now. Apply this test before adding enforcement too.
-
-Keep only failures silent through existing procedures, with later evidence in tree, history, audit or received retrospective, contradicting the decision, and with any bound justified by recorded evidence or argument above measurement noise. Otherwise name a precise event. A lapse caught on its own work never fires an instruction-following watch, even repeatedly. Distinguish watches on procedure effectiveness or real use. Automate computable detection, opening a todo if outside scope or deferred if awaiting an event. Checks of current work belong in its acceptance criteria or step claims. Keep genuine borderline cases briefly unless the owner would see them anyway. Record owner rulings in design.
-
-Use the decision owner's tripwires home, one level-two heading of form `Guarding <ref>: <premise> ##<slug>` with reference and slug individually backticked. Name a headless decision's recorded site. Use the issue id grammar for `tripwire@<anchor>@<slug>`. Give four bold labels `**Fires when:**` for the event, `**Response:**` to reopen a named decision or file a specified issue kind, `**Re-entry:**` for the evidence occasion and `**Watches until:**` for the first countable exercising occasions.
+Preserve useful leads as hypotheses. Separate what you observed from proposed explanations or fixes. Attribute owner statements in your own words, preserving scope and hedges. Quote the owner verbatim only at their request. Mark the quotation as requested by the owner. Use it for later discussion, never as grounds for a ruling. Cite records where following the link would help a reader act.
 
 ## Revisit and close
-At each merge review all deferred triggers and tripwires, also at named occasions. Count since the adding commit from main history changes to named paths or heads, release tags, axis reports, landed plan deletions or observable events. Exclude pure moves and harvested slice moves. Keep no counter. For missing history or tags report uncounted with the appropriate `git fetch --unshallow` or `git fetch --tags` command without fetching.
-
-On firing act and remove. For permanent silent guarantees only, justify `standing` and restate the class while still silent after repair, filing the instance. For reversal waiting on harvest narrow the watch to except that plan, cite it and delete at harvest. If firing only moves the threshold replace it with a grounded condition.
-
-Remove expired watches naming occasions in the commit and reassess linked doubts in rejected. Remove on reversal, effective checks or clear exclusion naming the condition. Fold duplicates together. The session can revise wording and scope for the same cause. The owner rules doubt-only removal. Report changes and exits in Decided.
+When timing matters, explain whether an event is a prerequisite, a convenient occasion or a deadline. Check related older deferred issues and tripwires for conditions that now apply. Keep new conditions for reconsidering a decision alongside that decision.
 
 Before deleting closed entries use `klarch show` and grep for inbound references. Move surviving knowledge first. Use `git rm` and name the entry against the parent in the closing commit. Rewrite stale claims to the present or remove. Keep owner quotations with current references beside them. Only deliberation may name absent entries bare. For missing checked forms cite a tracking issue beside plain text until every site converts and report the gap upstream. When a plan leaves or a slice moves to harvested, repair outside plan references and open a root question per citing plan about continued validity citing that plan and harvested decisions. Regenerate with `klarch index` or `klarch check --fix`. Stage deletions first and run `klarch index --staged` then `klarch check --staged` for the committed tree.

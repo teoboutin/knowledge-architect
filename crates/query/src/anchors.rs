@@ -21,7 +21,7 @@ use crate::Manifest;
 /// An `Err` where the project cannot be read: its root cannot be resolved, or git cannot list
 /// it. The message carries the reason, and `klarch` reports it with exit 2.
 pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
-    use crate::model::declared::{PlanKind, Shape};
+    use crate::model::declared::Shape;
     use crate::model::table::Constructed;
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let anchors = Anchors::of(manifest, model.listing());
@@ -32,13 +32,12 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
     let mut missing = false;
     for anchor in anchors.all() {
         // An entry is named by the Directory register a project declares it an entry of, and a
-        // plan document's directory by its kind; a slice's directory is no anchor.
+        // plan's directory as a plan; a document nested in a plan is no anchor.
         let kind = match (&anchor.constructed, &anchor.entry_of) {
             (Some(Constructed::Plans), _) => "plans",
             (Some(Constructed::Entry), Some(of)) => of.register.as_str(),
             (Some(Constructed::Entry), None) => "entry",
-            (Some(Constructed::Plan(PlanKind::Milestone)), _) => "milestone",
-            (Some(Constructed::Plan(_)), _) => "spec",
+            (Some(Constructed::Plan), _) => "plan",
             (None, _) if anchor.is_component => "component",
             (None, _) => "location",
         };
@@ -66,7 +65,7 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             // register's directory, of any shape, is its home with or without its README, whose
             // absence `check` reports apart.
             let dir_held = match register.shape {
-                Shape::Heading | Shape::File | Shape::Directory | Shape::Plan(_) => {
+                Shape::Heading | Shape::File | Shape::Directory | Shape::Plan => {
                     holds_dir(&home.dir)
                 }
                 Shape::Section => continue,

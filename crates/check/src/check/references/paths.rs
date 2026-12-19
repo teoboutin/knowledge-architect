@@ -29,13 +29,12 @@ pub(super) fn followed(base: &Path, path: &str) -> Option<std::path::PathBuf> {
 ///
 /// **The places it is read from are the root, every anchor that is a directory, and the
 /// document's own directory**: a path written in a component's README is often relative to that
-/// component, and one written beside a file relative to it. **A plan document's directory, a
-/// spec's or a milestone's, and every directory under it, is no place**: a plan anchor carries no
-/// `path` kind, so the finding would name a form the resolver refuses, and the names of its
-/// layout, `search/discussion-1.txt` or `harvested/`, are written in every text that describes the
-/// layout; a `README.md` reaches the files beside it by a relative link, which the link check
-/// judges. A `.` segment is passed over and a `..` climbs from the place; one that climbs
-/// past the root names nothing from there. A leading slash is read from the root alone. The
+/// component, and one written beside a file relative to it. **A plan's directory, and every
+/// directory under it, is no place**: a plan anchor carries no `path` kind, so the finding would
+/// name a form the resolver refuses, and a plan's documents name its own files, `material/` among
+/// them, as their authors arrange them; a document reaches the files beside it by a relative link,
+/// which the link check judges. A `.` segment is passed over and a `..` climbs from the place;
+/// one that climbs past the root names nothing from there. A leading slash is read from the root alone. The
 /// suffix, a line number or a fragment, is no part of the path.
 ///
 /// **The listing alone answers, and the ignore rules are not asked.** A pointer into an ignored
@@ -120,7 +119,8 @@ pub(super) fn link(
         return;
     }
     let dir = doc.rel.parent().unwrap_or(Path::new(""));
-    if let Some(why) = refused(file_part) {
+    let within_plan = resolve::plan_link(&doc.rel, file_part, anchors);
+    if let Some(why) = refused(file_part).filter(|_| within_plan.is_none()) {
         // A link reaches a target under its file's directory alone, per
         // recording guidance, so the repair depends on where the refused spelling
         // lands: under that directory, the same target written plain; anywhere else, or past the
@@ -153,42 +153,9 @@ pub(super) fn link(
         ));
         return;
     }
-    let resolved = dir.join(file_part.trim_end_matches('/'));
-    // A harvested slice is cited from inside its milestone's directory only, by a link as by a
-    // reference: from anywhere else the link is refused as the reference is, its repair naming
-    // the milestone, which resolves from anywhere. So is any other target into `harvested/`, and
-    // `harvested/` itself, which name no slice. A directory is placed by the head it holds, its
-    // `README.md`: a slice's directory has three components under milestones/, as a file directly
-    // under `harvested/` has, and only its head places it in its slice.
-    let as_directory = file_part.ends_with('/') || inputs.directories.contains(&resolved);
-    let placed = if as_directory {
-        resolved.join("README.md")
-    } else {
-        resolved.clone()
-    };
-    let harvested = crate::model::listing::Frozen::of(&placed).filter(|f| {
-        anchors
-            .by_name(&f.milestone)
-            .is_some_and(|a| a.is_milestone())
-            && !doc.rel.starts_with(&f.milestone_dir)
-    });
-    if let Some(frozen) = harvested {
-        let cause = resolve::Cause::Harvested {
-            form: format!(
-                "milestone@{}@{}",
-                anchors
-                    .all()
-                    .iter()
-                    .find(|a| a.constructed == Some(table::Constructed::Plans))
-                    .map_or("plans", |a| a.name.as_str()),
-                frozen.milestone
-            ),
-            milestone: frozen.milestone,
-            id: frozen.slice,
-        };
-        out.push(reported(&cause, &doc.rel, line, target));
-        return;
-    }
+    // A plan's `material/` is linked like any other file of the listing: it leaves the walk,
+    // not the tree, so a link into it resolves or dangles as any link does.
+    let resolved = within_plan.unwrap_or_else(|| dir.join(file_part.trim_end_matches('/')));
     if let Err(cause) = assert_target(&resolved, file_part.ends_with('/'), &inputs.tree()) {
         out.push(reported(&cause, &doc.rel, line, target));
     }

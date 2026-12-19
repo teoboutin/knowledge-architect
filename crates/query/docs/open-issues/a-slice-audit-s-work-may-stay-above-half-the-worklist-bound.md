@@ -24,7 +24,7 @@ milestone's README what a landed slice built. Both were written to reduce the wo
 audit hands every agent of its record search. On the milestone of the history commands, brought to
 both rules, the work of its next audit, the milestone's README and the spec of the slice that
 replays and gathers, holds 15330 words, by `cat README.md replay-and-gather/README.md | wc -w` in
-the directory of `milestone@plans@history-commands`, at the commit "[plans] The milestone of the history
+the directory of `plan@plans@history-commands`, at the commit "[plans] The milestone of the history
 commands brought to the planning rules: history and slice 1's landed design deleted, the round
 table replaced by transcript lines, each slice's rows in its spec". No audit has yet run under the
 rules, and no milestone has yet been written under them from its start.

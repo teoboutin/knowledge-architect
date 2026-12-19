@@ -49,10 +49,8 @@ impl FoundationKind {
 
     /// Heading level of each entry.
     pub(crate) fn level(self) -> u8 {
-        match self {
-            Self::Goal => 2,
-            Self::Principle | Self::Assumption => 3,
-        }
+        // Reserve level two for optional groups in every foundational home.
+        3
     }
 
     /// Whether each entry must declare the components to which it applies.

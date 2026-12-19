@@ -227,8 +227,15 @@ Review other findings before changing any project input.
 
 ## Registers
 
-**Thirteen registers are compiled in.** `design`, `tripwire`, `rejected` and `issue` are what the
-word component means to this tool. `goal`, `principle` and `assumption` are the root's alone: a
+Every component carries `design` and `issue`. During an upgrade set
+`legacy-records = true` in `[project]` to keep existing `rejected` and
+`tripwire` homes readable while moving arguments into the decisions they inform.
+Each home can disappear independently. Update its callers and remove obsolete
+location opt-ins before removing the flag. The flag also accepts old instruction
+pointers for migration. They supply no active guidance or checked dependency.
+The checker reads this setting from the tree being checked, including the Git index.
+
+`goal`, `principle` and `assumption` are the root's alone: a
 goals, a principles or an assumptions home in any other Component, and a location that declares any
 of these registers, is refused. A goal is cited `goal@<id>`, its home `register@goal`, a principle
 `principle@<id>`, its home `register@principle`, and an assumption `assumption@<id>`, its home
@@ -243,15 +250,15 @@ backticks, and `*` beside another item. The label `**Constrains:**` is retired. 
 reports it, or a near spelling of it, wherever it stands, with the repair of replacing it by
 `**Applies to:**` alone on its line and keeping its items. A design head, a principle or an
 assumption may end with a `**Relies on:**` bullet list, the label alone on its line, naming the
-design heads, principles and assumptions it stands on, each also cited in the entry's body above
-the label. The `lists` check reports an item that is not one reference to a design head, a
-principle or an assumption, an item the body does not cite, an item naming the entry itself or named
+design heads, principles and assumptions it stands on. The list alone can supply the citation.
+The `lists` check reports an item that is not one reference to a design head, a
+principle or an assumption, an item naming the entry itself or named
 a second time, a list with no item, a list that is not the entry's last block, and a list on an
 entry of any other register. It reports an `**Applies to:**` list on an entry of any register but
 `principle` and `assumption`. For both labels, it also reports a list outside every entry, and a
 line a reader takes for the label that is none, such as `**Relies on**:`, a label in a block quote or
 a label with text after it on its line. A label followed on its line by an HTML comment alone is the
-label. `rejected` holds the designs a Component did not keep,
+label. During migration, `rejected` holds the designs a Component did not keep,
 per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry that no design entry, no
 principle and no assumption cites is a finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
 `argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its
@@ -261,7 +268,7 @@ an `interpretation` register:
 ```toml
 [locations.rules]              # a directory carrying a subset of the registers
 path = "docs/rules"
-registers = ["issue", "tripwire", "interpretation"]
+registers = ["issue", "interpretation"]
 
 [registers.interpretation]
 scope = "opt-in"               # `component` (every component carries it) or `opt-in` (those naming it)
@@ -304,7 +311,7 @@ a `README.md` that links every subdocument. It declares `level`, from 2 to 6: ev
 level in its home is an entry and carries a slug, per
 `design@model@an-entry-is-a-heading-at-the-register-level`, and a slug at any other level defines
 nothing, per `design@model@a-slug-elsewhere-defines-nothing`. The built-in levels are 3 for
-`design`, `principle`, `assumption` and `rejected`, and 2 for `goal` and `tripwire`. A heading is a line that opens with `#` marks, at most
+`design`, `goal`, `principle` and `assumption`. During migration `rejected` uses level 3 and `tripwire` level 2. A heading is a line that opens with `#` marks, at most
 three spaces in, followed by a space or a tab and text. A setext heading, a heading after a list or
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
@@ -312,7 +319,15 @@ per `design@model@headings-open-with-hash-marks`.
 A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside a
 hand-written `README.md`, a generated `index.md` and an optional `register.toml` declaring the
 group subdirectories. An entry opens with frontmatter carrying each declared metadata key, then a
-level-one title, then the declared sections. An `issue` entry may end with a `## Supplement`,
+level-one title, then the declared sections.
+
+For an `issue`, give a `kind` and write an introduction immediately below the title.
+The introduction can stand alone. Further sections are optional and freely named.
+During migration `legacy-records = true` also accepts the old Summary and Details
+format with its required subsections, and original kinds. The old defaults
+`todo`, `deferred` and `design` are available only for old bodies. Explicit kind lists still replace the defaults.
+
+An issue may end with a `## Supplement`,
 which holds what a reader fixing the issue needs and a reader judging it against a piece of work
 does not; the check reports a heading of level two or one after it, since `show
 --without-supplement` and the record search give the entry up to that heading alone.
@@ -359,68 +374,20 @@ arguments are `design@model@registers-are-declared` and
 
 ## Plan documents
 
-**Every project carries a plans directory, docs/plans/ at its root**, and the tool constructs an
-anchor named `plans` there. No manifest row declares it, and a declared anchor named `plans` is
-refused. It holds three things and nothing else:
+The anchor `plans` lives at docs/plans. Keep a README and generated index
+there, with one directory per plan. Give each plan a unique identifier
+and a README with a level-one title. Organize further Markdown documents
+as the work requires.
 
-| path | what it is |
-| --- | --- |
-| docs/plans/README.md | hand-written: what the directory holds |
-| docs/plans/specs/ | the `spec` plan type: one directory `<id>/` per spec, beside a hand-written `README.md` and a generated `index.md`; a subdirectory holding no `README.md` is a declared group of specs |
-| docs/plans/milestones/ | the `milestone` plan type: one directory `<id>/` per milestone, beside a hand-written `README.md` and a generated `index.md` |
+Use `plan@plans@<id>` to refer to the whole plan. Any heading in its authored
+documents can end in a backticked double-hash slug. The slug identifies
+one item across the entire plan. From a plan document use
+`item@<plan>@<slug>` to refer to it.
 
-**Each spec's directory and each milestone's is an anchor of its own**, named by its basename. A
-plan document's directory holds:
-
-| file | what it is |
-| --- | --- |
-| `README.md` | the document the search reads: the decided design, the steps, the criteria, and "What is already decided" |
-| `deliberation.md` | the Threads and Arguments, where the document has a thread or an argument |
-| `search/` | the generated lines of each search run for the document, each a `.txt` file: `discussion-<n>.txt` at the grounding of its n-th design discussion, `design-audit-<n>.txt` at its n-th design audit |
-| `transcripts/` | the trimmed transcript of each design discussion that reached a convergence checkpoint for the document, `<n>.txt` for the n-th |
-
-`<n>` is a number counted from 1, with no leading zero.
-
-A milestone's directory holds besides its generated `index.md`, which lists its slices, one
-directory per live slice, holding the same files as a spec's, and `harvested/`, holding the
-directory of each slice that has landed. Any other file or directory is a finding, and so is a spec
-written as one file. **A slice's directory is no anchor**: the milestone is the anchor of every file
-under its directory. A `.txt` file is never parsed, and every file under `harvested/` is frozen: out
-of the walk, read for its definitions alone, and cited from inside its milestone alone.
-No commit modifies a frozen file, or adds one other than by the move that freezes a slice; no check
-reports such a commit, and the review before a merge judges it, per
-`design@check@a-frozen-file-is-guarded-by-the-review`.
-
-**A plan document holds fixed sections.** The `README.md` of a spec and of a milestone owes, in
-order: Status and audience, How the work is done, Names, What the work is, What is already decided,
-Criteria, "New names, in one place", Decided design, Mapping tables, Losing alternatives, Readings,
-Premortem, Acceptance criteria, Implementation sequence, Order rationale, Defaults awaiting the
-owner, Harvest, Later consequences. The `README.md` of a slice owes Builds, Claims, Audit subjects,
-Fails alone on, Premises that expire. A `deliberation.md` owes Threads, then Arguments, which no
-`README.md` holds.
-
-**A plan's items are headings of four of those sections.** A level-three heading ending with its
-slug, `### <statement> ##<id>`, under Threads, Arguments, Criteria or Acceptance criteria, defines
-an item of the kind `thread`, `argument`, `criterion` or `acceptance`, in the plan's anchor: the
-spec, or the milestone, whose files and slices' files share one namespace, a harvested slice's
-included. Every level-three heading of those sections carries a slug; a slug anywhere else in a
-plan defines nothing. An item is cited `<kind>@<plan>@<id>`, from inside its own plan's directory
-only: a citation from outside it, a commit message included, is refused, and the finding names the
-whole-document form.
-
-**A plan document is cited by its kind, never by its path**:
-
-```text
-spec@plans@<id>               a spec, docs/plans/specs/<id>/
-milestone@plans@<id>          a milestone, docs/plans/milestones/<id>/
-spec@<milestone>@<slice>      a live slice, docs/plans/milestones/<milestone>/<slice>/
-```
-
-A `path` citation of a plan document, or of a file inside its directory, is refused, and the
-finding names the form above. A harvested slice is cited `spec@<milestone>@<slice>` from inside its
-milestone's directory alone; from anywhere else, the milestone is cited whole. A plan's `README.md` reaches
-the files beside it by relative links. The plans directory's README, and the README and index of
-each of its two homes, are cited by path, as in `path@plans@README.md`.
+Put supporting files in the plan's material/ directory. A relative link
+into material still has to resolve. Its contents contribute no definitions
+or references to the project. This lets a plan retain an old survey or
+an earlier version of the plan without treating it as current guidance.
 
 **A path a plan's work will create is cited `planned@<anchor>@<path>`**, from a document of the
 plans directory only. Its anchor and path follow the rules of a `path` reference, and the target
@@ -436,21 +403,9 @@ directory or that directory's `README.md`, a file register's directory, or a dir
 directory, is a finding whose repair names this form; a `path` reference to an entry's directory or
 its `README.md` names the entry's own reference. A register named `register` is refused like one named `path`.
 
-**A plan's name reads as nothing else.** A milestone's name or a spec's id that is the name of a
-component, of a location or of `plans`, `elsewhere` or `*`, and one name used under both homes,
-are findings. So is a milestone name outside the id grammar, `[a-z0-9]+(-[a-z0-9]+)+`, per
-`design@model@two-segment-ids`. An entry of
-a declared directory register gives way to every plan of the same name.
-
-A tree that breaks this layout stops the run at phase 2, except a home's missing `README.md` or
-`index.md`, which is a finding of the last phase as in a file register's home. A misplaced or
-duplicated item stops it at phase 3, and a missing section is a finding of the last phase. The arguments are
-`design@model@plan-register`, `design@model@plans-split-dirs`, `design@model@plan-document-kinds`,
-`design@model@a-placed-name-reads-as-nothing-else`, `design@model@spec-directory-is-an-anchor`,
-`design@check@plan-document-sections-by-kind`, `design@model@plan-items-by-section`,
-`design@model@plan-item-scope`, `design@model@a-harvested-slice-is-frozen`,
-`design@model@a-harvested-slice-is-cited-from-inside-its-milestone` and
-`design@check@a-frozen-file-is-guarded-by-the-review`.
+Choose a plan identifier of at least two lowercase words separated by
+hyphens. Check for collisions with other anchors and register names.
+The checker reports duplicate items across files within the same plan.
 
 ## Commit messages
 

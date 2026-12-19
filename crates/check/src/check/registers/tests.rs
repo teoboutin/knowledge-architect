@@ -193,15 +193,6 @@ fn all_of(dir: &str) -> Vec<String> {
     out
 }
 
-/// A plan document with the given level-two sections, each holding one line.
-fn with_sections(title: &str, sections: &[&str]) -> String {
-    let mut out = format!("# {title}\n");
-    for section in sections {
-        out.push_str(&format!("\n## {section}\n\nNone.\n"));
-    }
-    out
-}
-
 #[test]
 fn a_misplaced_definition_is_reported_by_the_phase_the_helper_reads() {
     // The entity table's finding, phase 3, which the helper here reads beside this check's.

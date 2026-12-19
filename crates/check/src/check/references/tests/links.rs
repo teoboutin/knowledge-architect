@@ -196,9 +196,7 @@ fn a_refused_link_climbing_past_the_root_names_the_path_reference() {
 }
 
 /// The claim: a finding on a link shows the link as written, its fragment included, in each
-/// arm that reports one: a link outside a navigation home, a dangling link and a link into a
-/// harvested slice from outside its milestone. Mutations checked: in `link`, the span of each
-/// of the three findings made `file_part` in place of `target`.
+/// arm that reports one: a link outside a navigation home and a dangling link.
 #[test]
 fn a_link_s_finding_shows_the_link_with_its_fragment() {
     let m = manifest();
@@ -218,27 +216,6 @@ fn a_link_s_finding_shows_the_link_with_its_fragment() {
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         found[0].contains("`real/gone.md#top` does not exist"),
-        "{found:#?}"
-    );
-    let tree: Vec<PathBuf> = [
-        "docs/plans/README.md",
-        "docs/plans/milestones/README.md",
-        "docs/plans/milestones/m-one/README.md",
-        "docs/plans/milestones/m-one/harvested/a-slice/README.md",
-    ]
-    .iter()
-    .map(PathBuf::from)
-    .collect();
-    let anchors = Anchors::of(&m, &tree);
-    let present: Vec<String> = tree.iter().map(|p| p.display().to_string()).collect();
-    let docs = vec![(
-        "docs/plans/milestones/README.md",
-        "# Milestones\n\n[A landed slice](m-one/harvested/a-slice/README.md#top).\n",
-    )];
-    let (found, _) = checked_under(docs, &present, &anchors);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(
-        found[0].contains("`m-one/harvested/a-slice/README.md#top` cites the harvested slice"),
         "{found:#?}"
     );
 }

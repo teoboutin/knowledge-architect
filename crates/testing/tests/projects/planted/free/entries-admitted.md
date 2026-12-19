@@ -8,7 +8,7 @@ A path under the plans directory: `path@plans@README.md`.
 
 A register's home every Component holds: `register@*@design`.
 
-A register's home under the plans directory: `register@plans@spec`.
+A register's home under the plans directory: `register@plans@plan`.
 
 The goals home: `register@goal`.
 

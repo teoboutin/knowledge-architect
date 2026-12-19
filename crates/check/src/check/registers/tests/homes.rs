@@ -57,17 +57,16 @@ fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
         what(&kind),
         "the component `a-project` carries no README.md"
     );
-    // So is the rejected home, per `design@check@rejected-register`.
+    // A legacy home is owed by neither mode: an anchor carries a legacy register only where
+    // the record migration window is open and the tree holds its home, so a missing one is
+    // no finding.
+    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
     let mut present = all_of("");
     present.retain(|p| p != "docs/rejected.md");
-    let found = tree_findings(&manifest, &present);
-    assert_eq!(
-        found,
-        [(
-            "docs/rejected.md".to_string(),
-            no_heading_home("rejected", "docs/rejected")
-        )]
-    );
+    for manifest in [&manifest, &legacy] {
+        let found = tree_findings(manifest, &present);
+        assert!(found.is_empty(), "{found:#?}");
+    }
 }
 
 #[test]
@@ -197,7 +196,7 @@ fn a_directory_home_readme_must_link_every_subdocument_of_any_heading_register()
         ),
         (
             PathBuf::from("docs/goals/goal-one.md"),
-            "## A goal `##goal-one`\n".to_string(),
+            "### A goal `##goal-one`\n".to_string(),
         ),
     ]);
     let found = kinds_over(&manifest, &present, model, &[]);
@@ -232,7 +231,7 @@ fn a_subdocument_is_a_markdown_file_this_anchor_owns_and_nothing_else() {
         ),
         (
             PathBuf::from("docs/goals/goal-one.md"),
-            "## A goal `##goal-one`\n".to_string(),
+            "### A goal `##goal-one`\n".to_string(),
         ),
         (
             PathBuf::from("docs/goals/gen.rs"),

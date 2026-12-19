@@ -14,7 +14,7 @@ evidence each needs and what each establishes about a particular revision.
 
 ### What
 
-During Stage I of `milestone@plans@project-foundations` a consistency
+During Stage I of `plan@plans@project-foundations` a consistency
 reviewer could inspect files and the combined patch but lacked Git access
 to verify individual commits. It returned useful findings and a coverage
 gap. After repairs, attempting to answer the pending question with

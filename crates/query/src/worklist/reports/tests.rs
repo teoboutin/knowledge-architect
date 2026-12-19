@@ -117,16 +117,56 @@ fn preparation_keeps_original_sources() {
     let dir = tempfile::TempDir::with_prefix("klarch-prepare-").unwrap();
     let root = dir.path();
     let manifest=Manifest::parse(root,"[project]\nchecker-version='fixture'\nname='a-project'\ncomponents=[]\n[agents]\nharness=[]\n[walk]\nskip-dirs=[]\nskip-files=[]\n").unwrap();
-    let model=Model::from_documents(vec![
+    use crate::model::foundation::{foundation, TreeInputs};
+    use std::collections::HashSet;
+    use std::path::PathBuf;
+    let mut docs: Vec<(PathBuf, String)> = vec![
         ("docs/design.md".into(),"# Design\n\n## First\n\n### One head `##h-one`\n\nOne.\n\n### Other head `##h-two`\n\nTwo.\n".into()),
-        ("docs/goals.md".into(),"# Goals\n\n## A goal `##a-goal`\n\nThe goal.\n".into()),
-    ]);
+        ("docs/goals.md".into(),"# Goals\n\n### A goal `##a-goal`\n\nThe goal.\n".into()),
+    ];
+    docs.extend(
+        [
+            "README.md",
+            "AGENTS.md",
+            "docs/principles.md",
+            "docs/assumptions.md",
+            "docs/tripwires.md",
+            "docs/rejected.md",
+            "docs/open-issues/README.md",
+            "docs/open-issues/index.md",
+            "docs/plans/README.md",
+            "docs/plans/index.md",
+        ]
+        .map(|path| (path.into(), String::new())),
+    );
+    let directories: HashSet<_> = docs
+        .iter()
+        .flat_map(|(path, _)| path.ancestors().skip(1))
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(Path::to_owned)
+        .collect();
+    let mut present = directories.clone();
+    present.extend(docs.iter().map(|(path, _)| path.clone()));
+    let model = Model::from_documents(docs);
     let file = root.join("original.txt");
     fs::write(&file, "discussion evidence").unwrap();
-    let prepared = assemble(
-        &manifest,
-        root,
+    let checked = foundation(
         &model,
+        &manifest,
+        &TreeInputs {
+            present: &present,
+            directories: &directories,
+            outside: &[],
+            ignored: &HashSet::new(),
+            tracked_and_ignored: &[],
+            refused: &[],
+            links: &[],
+        },
+    )
+    .unwrap();
+    let prepared = assemble(
+        &checked,
+        root,
         &SearchRequest {
             bound: 40000,
             seeds: &["design@a-project@h-one".into()],

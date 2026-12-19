@@ -89,15 +89,15 @@ pub enum WorklistMode {
         /// by its full object name once resolved, so a revision that is also the name of a path
         /// is read as the revision.
         since: Option<String>,
-        /// A plan document, a spec, a live slice or a milestone, by the path of its directory or
-        /// of its `README.md`, a relative one read from the working directory: the design entries
-        /// and the entries of declared registers that its section "What is already decided" cites
-        /// are added to the seeds, none where it holds no such section. It makes the run a design
-        /// audit: `work.txt` names the plan document, and `Verify` writes `gaps.md` and
-        /// `fit-lines.md` in place of `generated-lines.md`. A path that is no plan document of the
-        /// project, a harvested slice, which landed and whose audit was done while it was live,
-        /// or a path of the plan document or of a file of the work holding a line break, refuses
-        /// the run, nothing written.
+        /// An authored document of a plan, any Markdown document a plan's directory holds outside
+        /// its `material/`, by its path or by the path of a directory holding its `README.md`, a
+        /// relative one read from the working directory: the design entries and the entries of
+        /// declared registers that the document cites anywhere are added to the seeds. It makes
+        /// the run a design audit: `work.txt` names the enclosing plan and the document, and
+        /// `Verify` writes `gaps.md` and `fit-lines.md` in place of `generated-lines.md`. A path
+        /// that is no authored document of a plan of the project, a file under a plan's
+        /// `material/`, or a path of the document or of a file of the work holding a line break,
+        /// refuses the run, nothing written.
         seeds_from: Option<PathBuf>,
     },
     /// Write the title listing the seed review reads into `dir`, a new or empty directory outside
@@ -121,9 +121,8 @@ pub enum WorklistMode {
         planned: Vec<PathBuf>,
         /// The Components named at an intake, as `Write` takes them.
         components: Vec<String>,
-        /// The plan document of a design audit, whose section "What is already decided" adds to
-        /// the seeds, as `Write` takes it, with the same refusals; the listing holds no other
-        /// mark of the audit.
+        /// The plan document of a design audit, whose references add to the seeds, as `Write`
+        /// takes it, with the same refusals; the listing holds no other mark of the audit.
         seeds_from: Option<PathBuf>,
     },
     /// Print the left-out list of the search whose work list is in `dir`, a directory `Write`
@@ -177,13 +176,14 @@ pub enum WorklistMode {
 ///   empty, a seed or a pull-in naming no entry, a Component named that is none, a planned file
 ///   outside the project or whose path holds a line break, a file of the work it cannot read, a `since` git cannot
 ///   resolve to one commit or a failure of git asked what changed since it or for its message, a
-///   `seeds_from` that is no plan document or is a harvested slice, or a file of the work or a
+///   `seeds_from` that is no authored document of a plan or is plan material, or a file of the work or a
 ///   plan document whose path holds a line break, nothing written, and a write that failed, the files before it left in
 ///   place;
 /// - under `WorklistMode::Titles`, an incomplete model, a directory inside the project or not
 ///   empty, a seed naming no entry, a Component named that is none, a planned file outside the
-///   project or whose path holds a line break, and a `seeds_from` that is no plan document, is a
-///   harvested slice or has a path holding a line break, nothing written; and a write that failed;
+///   project or whose path holds a line break, and a `seeds_from` that is no authored document of
+///   a plan, is plan material or has a path holding a line break, nothing written; and a write
+///   that failed;
 /// - under `WorklistMode::LeftOut`, a snapshot it cannot read, whose account of the search or
 ///   whose entries it cannot parse, or that opens with no account;
 /// - under `WorklistMode::Verify`, a file of the work list it cannot read or parse: `agents.txt`;
@@ -307,9 +307,9 @@ impl SearchRequest<'_> {
         checker: &[&Path],
     ) -> Result<PreparedSearch, String> {
         let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-        crate::model::foundation::complete_working_tree(manifest, &model)?;
+        let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
         let root = manifest.root().canonicalize().map_err(|e| e.to_string())?;
-        write::assemble(manifest, &root, &model, self)
+        write::assemble(&checked, &root, self)
     }
 }
 

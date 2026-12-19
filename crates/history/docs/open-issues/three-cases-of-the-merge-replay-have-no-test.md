@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-Slice 2 of `milestone@plans@history-commands` built `move-commits` and `squash-scattered` on the
+Slice 2 of `plan@plans@history-commands` built `move-commits` and `squash-scattered` on the
 merge replay of `design@history@a-tree-changing-rewrite-replays-by-merge-tree`. Three cases that its
 code handles have no test that would fail against a wrong implementation.
 

@@ -41,8 +41,8 @@ pub(super) const QUOTE_WORDS: usize = 8;
 
 /// `work.txt`: a line `work <path>` per file of the work, as `write` lists them, then a line
 /// `subject <id>` per subject, each once, in the order given, `whole-work` where none is given;
-/// then, at a design audit, a line `spec <citation> <path>`, the plan document's citation and its
-/// real path; then, where `--since` names a commit, a line `since <subject>`, that commit's
+/// then, at a design audit, a line `spec <citation> <path>`, the citation of the plan enclosing the
+/// selected document and that document's real path; then, where `--since` names a commit, a line `since <subject>`, that commit's
 /// subject. The shape is this function's, read by the searcher, the session and `--verify`, which
 /// takes the subjects from it, tells an audit by its `spec` line and names the commit of the fit
 /// lines by the `since` line; the file and its lines are internal, per

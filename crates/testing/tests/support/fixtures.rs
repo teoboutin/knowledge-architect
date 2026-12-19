@@ -148,55 +148,16 @@ impl History {
     }
 }
 
-/// A plan document holding every section a spec or a milestone's README owes, each empty but
-/// those `sections` fills, as `(title, body)` pairs. Its Threads and Arguments are its
-/// `deliberation.md`'s, which a README.md may not hold.
-pub fn plan_document(title: &str, intro: &str, sections: &[(&str, &str)]) -> String {
-    const OWED: [&str; 18] = [
-        "Status and audience",
-        "How the work is done",
-        "Names",
-        "What the work is",
-        "What is already decided",
-        "Criteria",
-        "New names, in one place",
-        "Decided design",
-        "Mapping tables",
-        "Losing alternatives",
-        "Readings",
-        "Premortem",
-        "Acceptance criteria",
-        "Implementation sequence",
-        "Order rationale",
-        "Defaults awaiting the owner",
-        "Harvest",
-        "Later consequences",
-    ];
-    let mut out = format!("# {title}\n\n{intro}\n");
-    for owed in OWED {
-        let body = sections
-            .iter()
-            .find(|(t, _)| *t == owed)
-            .map(|(_, b)| *b)
-            .unwrap_or("None.");
-        out.push_str(&format!("\n## {owed}\n\n{body}\n"));
-    }
-    out
+/// A plan's `README.md`: its title and one paragraph. A plan owes no section, so nothing else
+/// is written.
+pub fn plan_document(title: &str, intro: &str) -> String {
+    format!("# {title}\n\n{intro}\n")
 }
 
-/// A slice spec holding every section a slice owes, each empty.
-pub fn slice_document(title: &str) -> String {
-    let mut out = format!("# {title}\n");
-    for owed in [
-        "Builds",
-        "Claims",
-        "Audit subjects",
-        "Fails alone on",
-        "Premises that expire",
-    ] {
-        out.push_str(&format!("\n## {owed}\n\nNone.\n"));
-    }
-    out
+/// An authored document of a plan whose title names the item `slug`, as a step's document
+/// nested in its plan names itself.
+pub fn item_document(title: &str, slug: &str) -> String {
+    format!("# {title} `##{slug}`\n\nOne document of its plan.\n")
 }
 
 /// Everything a project owes, written out, with one design slug and one issue entry.
@@ -213,7 +174,7 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     history.write(
         "knowledge-architect.toml",
         &format!(
-            "[project]\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
+            "[project]\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
              [agents]\nharness = []\n"
         ),
@@ -230,7 +191,7 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     );
     history.write(
         "docs/goals.md",
-        "# Goals — tiny\n\n## Be committed, so a message has a tree `##tiny-goal`\n\n\
+        "# Goals — tiny\n\n### Be committed, so a message has a tree `##tiny-goal`\n\n\
          The one goal of this project.\n",
     );
     history.write(
@@ -262,20 +223,10 @@ pub fn tiny_project(history: &History, unloadable: bool) {
          A message naming a deleted entry resolves against the parent tree or against nothing.\n\n\
          ### What would close it\n\nThe commit that deletes this file.\n",
     );
-    // The plans layout every project carries, holding no plan document; `commit` generates
-    // the two indexes.
+    // The plans home every project carries, holding no plan; `commit` generates its index.
     history.write(
         "docs/plans/README.md",
-        "# Plans — tiny\n\nNo plan document is open.\n",
-    );
-    history.write(
-        "docs/plans/specs/README.md",
-        "# Specs — tiny\n\nOne directory per spec; the listing beside this file is generated.\n",
-    );
-    history.write(
-        "docs/plans/milestones/README.md",
-        "# Milestones — tiny\n\nOne directory per milestone; the listing beside this file is \
-         generated.\n",
+        "# Plans — tiny\n\nOne directory per plan; the listing beside this file is generated.\n",
     );
 }
 
@@ -305,24 +256,21 @@ pub const CORRECT_SPAN_REPAIR: &str = "where a tree the span is judged in holds 
      reason names, the span is correct, and git, which answers about the working tree alone, \
      refuses it because the working tree holds a symbolic link or a submodule in its place";
 
-/// The milestone `a-milestone` of a `tiny_project_refusing_branch_shas`, under `history`'s project,
-/// with the live slices `names`, each holding its README.md and a deliberation.md. Its README.md
-/// links none of them, so a slice moved under `harvested/` leaves no link dangling.
-pub fn milestone_with_slices(history: &History, names: &[&str]) {
-    let m = "docs/plans/milestones/a-milestone";
+/// The plan `a-milestone` of a `tiny_project_refusing_branch_shas`, under `history`'s project,
+/// with a nested document `<name>/README.md` for each of `names`, its title naming the item
+/// `<name>`. Its README.md links none of them, so a document moved under `material/` leaves no
+/// link dangling.
+pub fn plan_with_documents(history: &History, names: &[&str]) {
+    let m = "docs/plans/a-milestone";
     tiny_project_refusing_branch_shas(history);
     history.write(
         &format!("{m}/README.md"),
-        &plan_document("A milestone", "Its slices are its directories.", &[]),
+        &plan_document("A milestone", "Its steps are its directories."),
     );
     for name in names {
         history.write(
             &format!("{m}/{name}/README.md"),
-            &slice_document("One of its slices"),
-        );
-        history.write(
-            &format!("{m}/{name}/deliberation.md"),
-            "# Its deliberation\n\n## Threads\n\nNone.\n\n## Arguments\n\nNone.\n",
+            &item_document("One of its steps", name),
         );
     }
 }
@@ -401,7 +349,7 @@ pub fn tiny_project_serving_claude(history: &History) {
     );
     history.write(
         "knowledge-architect.toml",
-        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
+        "[project]\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
          [agents]\nharness = [\"claude\"]\n",
     );
@@ -486,7 +434,8 @@ pub const WORKING_ENTRY: &str = "---\nkind: todo\n---\n# An entry left for a lat
 /// entry carrying one heading register, per `design@model@declarable-directory-register` and
 /// `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design in, one
 /// subject per directory.
-pub const GAME_MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+pub const GAME_MANIFEST: &str =
+    "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\
     [locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\"]\n\n\
     [registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\

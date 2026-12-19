@@ -238,7 +238,7 @@ fn the_title_listing_marks_in_scope_beside_a_seed_s_number() {
 fn the_title_listing_leaves_out_a_section_with_nothing_to_hold() {
     let g = crate::selection::tests::graph_over(&[(
         "docs/goals.md",
-        "# Goals\n\n## A goal `##a-goal`\n\nx\n".to_string(),
+        "# Goals\n\n### A goal `##a-goal`\n\nx\n".to_string(),
     )]);
     let scope = Scope {
         seeds: BTreeSet::new(),

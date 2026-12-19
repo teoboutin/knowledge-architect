@@ -2,7 +2,7 @@
 
 The goals on the structure of a target project's documentation, on the model of it that tools read, and on what a target project writes for its developers and whom it reaches.
 
-## A project's documentation has a defined structure, and a model of it that tools read `##documentation-has-a-structure-and-a-model`
+### A project's documentation has a defined structure, and a model of it that tools read `##documentation-has-a-structure-and-a-model`
 
 knowledge-architect defines a structure for a target project's documentation, and a project
 can declare kinds of entries of its own under it, to record the knowledge of its own domain that
@@ -17,7 +17,7 @@ reports no breach of a rule on what a document says. A tool of knowledge-archite
 complete and right,
 and what is wrong where it is not.
 
-## A project's documentation records the design its developers will need, with the intent and the arguments behind it `##design-is-recorded-with-its-arguments`
+### A project's documentation records the design its developers will need, with the intent and the arguments behind it `##design-is-recorded-with-its-arguments`
 
 In a target project, the documentation records what was decided and why, what is outstanding, and
 the evidence that would flip a recorded decision, and of these only each statement a developer will
@@ -27,7 +27,7 @@ reason of any other decision, where its code or its agent-facing text does not s
 beside that code or that text. A later session can then tell what it may change, and what a change
 costs, without reversing a decision blind.
 
-## A target project writes for its developers only what they need `##only-what-a-developer-needs-is-written`
+### A target project writes for its developers only what they need `##only-what-a-developer-needs-is-written`
 
 In a target project, the texts written for its developers, its documentation, the comments of its
 code and its agent-facing text, hold only what a developer needs in later work. Each statement
@@ -37,7 +37,7 @@ the choice, by the session that reverses. A statement no developer needs any lon
 removal reverses nothing. The message of a commit is not one of these texts, and neither is a text
 written for the project's users, even where a developer reads it too.
 
-## A target project states each piece of information once to each of its developers in a piece of work `##each-statement-once-for-each-reader`
+### A target project states each piece of information once to each of its developers in a piece of work `##each-statement-once-for-each-reader`
 
 In a target project, two texts written for its developers, which reach the same developer in the
 same work, do not both state the same information, or a part of it: one states it, and the other at
@@ -48,7 +48,7 @@ when that work loads it, or requires the developer to read it. The message of a 
 of these texts, and neither is a text written for the project's users, even where a developer reads
 it too.
 
-## A recorded item reaches the work it bears on `##records-reach-their-reader`
+### A recorded item reaches the work it bears on `##records-reach-their-reader`
 
 In a target project, each recorded item keeps one home, and is cited at each
 place where it bears on other work and where a project may write a reference the checker checks. A session working

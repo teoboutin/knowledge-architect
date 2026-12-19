@@ -273,7 +273,7 @@ fn init_then_check_passes_at_the_root() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("PASSED: no findings"), "{out}");
     let goals = std::fs::read_to_string(scratch.path("probe/docs/goals.md")).expect("written");
-    assert!(!goals.contains("\n## "), "no goal is written: {goals}");
+    assert!(!goals.contains("\n### "), "no goal is written: {goals}");
     let principles =
         std::fs::read_to_string(scratch.path("probe/docs/principles.md")).expect("written");
     assert!(principles.starts_with("# Principles\n"), "{principles}");
@@ -465,49 +465,17 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert_eq!(listing(scratch.dir()), before);
 }
 
-/// The claim: `init` writes the plans directory in the layout the model defines, and no text of
-/// it turns false once a first spec is added: a spec's directory, with its README.md and its
-/// deliberation.md, passes the check after `index`, and neither plan home says it holds no entry.
-/// Mutation checked: `home_text` of `path@create@src/command.rs` given back "No entry yet." for
-/// the `spec` register, caught by the text assertion.
+/// The generated index and the authored introduction survive adding the first plan.
 #[test]
-fn init_writes_a_plans_directory_a_first_spec_leaves_true() {
+fn init_supplies_one_plans_home_and_accepts_a_short_plan() {
     let scratch = Scratch::new("plans-layout");
     let (out, err, code) = klarch(scratch.dir(), &["init", "probe"]);
     assert_eq!(code, 0, "{out}{err}");
     let root = scratch.path("probe");
-    for home in [
-        "docs/plans/specs/README.md",
-        "docs/plans/milestones/README.md",
-    ] {
-        let text = std::fs::read_to_string(root.join(home)).expect("written");
-        assert!(!text.contains("No entry yet"), "{home}: {text}");
-        assert!(text.contains("One directory per"), "{home}: {text}");
-    }
-    let mut readme = "# A first spec\n".to_string();
-    for section in [
-        "Status and audience",
-        "How the work is done",
-        "Names",
-        "What the work is",
-        "What is already decided",
-        "Criteria",
-        "New names, in one place",
-        "Decided design",
-        "Mapping tables",
-        "Losing alternatives",
-        "Readings",
-        "Premortem",
-        "Acceptance criteria",
-        "Implementation sequence",
-        "Order rationale",
-        "Defaults awaiting the owner",
-        "Harvest",
-        "Later consequences",
-    ] {
-        readme.push_str(&format!("\n## {section}\n\nNone.\n"));
-    }
-    let spec = root.join("docs/plans/specs/a-first-spec");
+    let text = std::fs::read_to_string(root.join("docs/plans/README.md")).unwrap();
+    assert!(text.contains("One directory per plan"), "{text}");
+    let readme = "# A first spec\n";
+    let spec = root.join("docs/plans/a-first-spec");
     std::fs::create_dir_all(&spec).expect("the spec's directory");
     std::fs::write(spec.join("README.md"), readme).expect("the spec");
     std::fs::write(
@@ -520,7 +488,7 @@ fn init_writes_a_plans_directory_a_first_spec_leaves_true() {
     assert_eq!(code, 0, "{out}{err}");
     let (out, err, code) = klarch(&root, &["check"]);
     assert_eq!(code, 0, "{out}{err}");
-    let index = std::fs::read_to_string(root.join("docs/plans/specs/index.md")).expect("written");
+    let index = std::fs::read_to_string(root.join("docs/plans/index.md")).expect("written");
     assert!(
         index.contains("[A first spec](a-first-spec/README.md)"),
         "{index}"
@@ -1460,7 +1428,7 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("ng").exists());
 
-    scratch.write("a7/docs/plans/milestones/index.md", "# Our milestones\n");
+    scratch.write("a7/docs/plans/index.md", "# Our milestones\n");
     refused(&["init", "a7"], "a7");
 
     std::fs::create_dir_all(scratch.path("a9")).unwrap();

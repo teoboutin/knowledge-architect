@@ -8,6 +8,38 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: migrate plans in the first upgrade commit even with
+  `legacy-records = true`. The old layout and item kinds have retired.
+  1. Inventory continuing plans and references to them, including audit inputs.
+  2. Create docs/plans/<id>/ for each. Move the old directory intact into
+     material/previous/ there. Remove obsolete specs and milestones homes.
+  3. Give each plan a README.md with a level-one title, purpose, progress,
+     remaining work and links to the old evidence. Keep current instructions
+     in authored Markdown outside material/. Assign unique slugs to headings
+     that other plan documents need to cite.
+  4. Update callers to `plan@plans@<id>` or, from plans, `item@<plan>@<slug>`.
+     Regenerate the single plans index with `klarch index`. Check extension inputs
+     for old paths. Audit `--seeds-from` now reads the selected document in full
+     or the README of a selected directory. Choose an authored document.
+
+- Migration, major: introduce each issue in prose immediately after its title.
+  Move the old Summary text there and keep useful further sections. Keep
+  any Supplement last. With `legacy-records = true` both formats work.
+  The defaults are `defect`, `observation`, `question`, `opportunity` and `task`.
+  Reconsider old `todo`, `deferred` and `design` entries individually. Reserve
+  `task` for intended work and retain timing constraints in prose. Explicit
+  kind lists continue to replace the defaults.
+- Migration, major: in the first upgrade commit, set `legacy-records = true`
+  under `[project]` if old records remain. Earlier binaries reject this key.
+  Move useful rejected alternatives and tripwire conditions into the
+  decisions they inform. Update callers and location declarations as homes
+  disappear. Replace historical instruction pointers, which the flag accepts
+  without resolving. Remove the flag and run `check` to verify the transition.
+- Migration, major: move each goal heading from level two to level three
+  in every project, including test fixtures. Keep the slug. Move any
+  headings within each goal one level deeper. Level two is available for
+  optional groups. Check the complete set of goals after migration.
+
 - Migration, major: before upgrading, coordinate all users of the clone.
   Move any valuable slot contents to a feature branch or save them outside
   the pool. Releasing a slot makes all experiments disposable, including
@@ -28,6 +60,8 @@ Versions with no category and no class: 0.1.0.
   selection uses the same root entry. `check --fix` repairs only generated
   files and never removes harness files.
 
+- New features, minor: a direct premise may be cited solely in the final
+  `**Relies on:**` list. Keep any explanation a reader needs in the argument.
 - New features, minor: open obligations with `record` and retain the working check
   and its findings with `verify` through the CLI or MCP.
 - New features, minor: use `guidance --activity session` and the activity names from

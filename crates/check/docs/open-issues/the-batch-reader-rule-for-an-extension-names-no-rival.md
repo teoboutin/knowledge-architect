@@ -15,7 +15,7 @@ therefore incomplete, per the design entry requirements in recording guidance.
 ### What
 
 The head was split out of `design@check@an-extension-reads-a-snapshot` by step 2 of
-the slice #replay-and-gather of `milestone@plans@history-commands`, a relocation that adds no argument, as
+the slice #replay-and-gather of `plan@plans@history-commands`, a relocation that adds no argument, as
 the planning instructions at the time required for a touched head. The paragraph it holds, before and after the split, names no rival. The design-record
 auditor of that slice's design audit drafted one, an extension that reads a snapshot by its own
 invocations of git, which would read bytes other than those `check` built the model from and get no

@@ -17,15 +17,14 @@
 //! The version a manifest pins is the binary's to refuse, not this library's.
 //!
 //! ```no_run
-//! use knowledge_architect_model::{foundation, table, Manifest, Model};
+//! use knowledge_architect_model::{foundation, Manifest, Model};
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! let manifest = Manifest::find(std::env::current_dir()?.as_path())?;
 //! let model = Model::build(&manifest, &[])?;
 //! // Refuses a model phases 1 to 3 stop, naming the phase.
-//! foundation::complete_working_tree(&manifest, &model)?;
-//! let anchors = table::Anchors::of(&manifest, model.listing());
-//! let entities = table::Entities::build(&model, &anchors);
+//! let (_, checked) = foundation::complete_working_tree(&manifest, &model)?;
+//! let entities = checked.entities();
 //! # let _ = entities;
 //! # Ok(())
 //! # }
@@ -94,7 +93,7 @@ pub use manifest::{
     FindError, GlobRefusal, Manifest, ManifestFinding, PathRefusal, PreambleKey, MANIFEST_NAME,
 };
 pub use model::{Document, Model};
-pub use tree::{NameClash, NumberedDir, TreeFinding, WalkList};
+pub use tree::{TreeFinding, WalkList};
 pub use walk::{NameRefusal, WalkRow};
 
 /// What a manifest declares.
@@ -103,10 +102,9 @@ pub mod declared {
     pub use crate::citation_free::{CitationFree, Glob, Level};
     pub use crate::manifest::{
         normalise_list, normalise_one, owned_path, Component, Components, LocationDecl, Pin,
-        PlanKind, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, ASSUMPTION_REGISTER,
-        DELIBERATION_FILE, DELIBERATION_SECTIONS, GOAL_REGISTER, ISSUE_REGISTER,
-        LOCAL_AGENT_DOCUMENT, MILESTONE_REGISTER, OWNED_PREFIX, PRINCIPLE_REGISTER,
-        REJECTED_REGISTER, SPEC_REGISTER, TRIPWIRE_REGISTER,
+        Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, ASSUMPTION_REGISTER,
+        GOAL_REGISTER, ISSUE_REGISTER, ITEM_REGISTER, LOCAL_AGENT_DOCUMENT, OWNED_PREFIX,
+        PLAN_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER,
     };
 }
 
@@ -128,9 +126,7 @@ pub mod document {
 
 /// What the tree holds beside the walked documents, and how the walk filters it.
 pub mod listing {
-    pub use crate::model::{
-        frozen_at, frozen_document, frozen_file, snapshot_checker_dirs, Frozen,
-    };
+    pub use crate::model::{plan_material, snapshot_checker_dirs};
     pub use crate::survey::{from_listing, survey, Outside, Survey};
     pub use crate::walk::{keeping_row, live_files, skipped};
 }
@@ -152,8 +148,9 @@ pub mod table {
     pub use crate::model::DumpRow;
     pub use crate::records::{
         cited_within, edges, labelled_lists, labelled_lists_in, near_labels, records,
-        supplement_heading, EntryKey, Inbound, LabelledList, ListItem, Record, Supplement,
-        APPLIES_TO_LABEL, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL, SUPPLEMENT_SECTION,
+        supplement_heading, EntryKey, Inbound, IssueBody, LabelledList, ListItem, Record,
+        Supplement, APPLIES_TO_LABEL, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL,
+        SUPPLEMENT_SECTION,
     };
     pub use crate::reliance::{
         reliance, RelianceItem, RelianceList, RelianceProblem, RelianceReason,
@@ -171,8 +168,8 @@ pub mod table {
 pub mod resolve {
     pub use crate::resolver::{
         assert_target, harness, has_scheme, ignore_queries, in_plans_directory, is_navigation,
-        path, planned, planned_target, reference, refused, register, table, Cause, Outcome,
-        PlanLink, Target,
+        path, plan_link, planned, planned_target, reference, refused, register, table, Cause,
+        Outcome, PlanLink, Target,
     };
 }
 
@@ -184,8 +181,8 @@ pub mod generated {
 /// Phases 1 to 3: whether the model can be trusted.
 pub mod foundation {
     pub use crate::phases::{
-        complete_working_tree, foundation, local_document_ignored, worktrees_ignored, Gathered,
-        Phase, Stop, TreeInputs, WORKTREES_RULE,
+        complete_working_tree, foundation, local_document_ignored, worktrees_ignored,
+        CheckedStructure, Gathered, Phase, Stop, TreeInputs, WORKTREES_RULE,
     };
 }
 

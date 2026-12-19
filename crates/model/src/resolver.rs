@@ -7,8 +7,8 @@
 //! `register` reference against the anchors that carry the register, per
 //! `design@model@register-home-reference`. A table reference that resolves to nothing has a cause:
 //! the anchor is unknown, the anchor does not carry that register, an item of a plan is cited from
-//! outside it, a harvested slice is cited from outside its milestone, or the id is not defined
-//! there; the kinds resolved outside the table have refusals of their own. A reference of any kind whose id, or whose path, ends in a line suffix or a fragment,
+//! outside it, or the id is not defined there; the kinds resolved outside the table have refusals
+//! of their own. A reference of any kind whose id, or whose path, ends in a line suffix or a fragment,
 //! and that resolves to nothing as written, is judged again without it, and its cause says to drop
 //! it. A span whose kind position holds an
 //! anchor is no reference, and the caller reports it. The argument is
@@ -25,7 +25,7 @@ use crate::entity::{
     self, Anchors, Candidate, Constructed, Entities, Kind, Resolution, ESCAPE_ANCHOR, PLANS_ANCHOR,
 };
 use crate::finding::slashed;
-use crate::manifest::{Scope, Shape, MANIFEST_NAME};
+use crate::manifest::{Scope, Shape, ITEM_REGISTER, MANIFEST_NAME, PLAN_REGISTER};
 use crate::model::Model;
 use crate::scan::Observation;
 
@@ -95,18 +95,8 @@ pub enum Cause {
         /// The item's id, as written.
         id: String,
     },
-    /// A milestone's `harvested/`, or a harvested slice in it, cited from outside the milestone's
-    /// directory. `id` is the slice's, `None` for a target in no slice: `harvested/` itself, or a
-    /// file directly under it.
-    Harvested {
-        /// The milestone's name.
-        milestone: String,
-        /// The reference to the whole milestone, which may be cited instead.
-        form: String,
-        /// The slice's id, or `None` for a target in no slice.
-        id: Option<String>,
-    },
-    /// The plan carries the item register and defines no item of that id.
+    /// The plan carries the item register and none of its authored documents gives a heading
+    /// that identity.
     UndefinedItem {
         /// The plan's anchor, as written.
         anchor: String,
@@ -114,8 +104,6 @@ pub enum Cause {
         kind: String,
         /// The id as written.
         id: String,
-        /// The level-two section of the plan the register's items sit under.
-        section: String,
     },
     /// The anchor carries the register and defines no entry of that id.
     Undefined {
@@ -165,7 +153,7 @@ pub enum Cause {
         /// The names of the registers a `register` reference may name, comma-separated.
         homed: String,
     },
-    /// A `register` reference names an item register, whose home is a plan's own documents.
+    /// A `register` reference names the item register, whose home is a plan's own documents.
     ItemRegister {
         /// The register's name.
         id: String,
@@ -209,11 +197,11 @@ pub enum Cause {
         /// The repair's offer of `*`, where every Component carries the register; empty otherwise.
         every: &'static str,
     },
-    /// A `register` reference at a plan anchor, whose documents are cited by their kind.
+    /// A `register` reference at a plan anchor, which is cited whole by its kind.
     RegisterAtPlan {
         /// The plan's name.
         name: String,
-        /// The reference to the plan document, by its kind.
+        /// The reference to the plan, by its kind.
         form: String,
     },
     /// A `register` reference at an entry of a Directory register, whose homes are its own
@@ -286,20 +274,12 @@ pub enum Cause {
         /// The name of every anchor but the plan anchors, comma-separated.
         names: String,
     },
-    /// A `path` or `planned` reference at a milestone, which carries no path kind.
-    AtMilestone {
-        /// The milestone's name.
+    /// A `path` or `planned` reference at a plan, which carries no path kind.
+    AtPlan {
+        /// The plan's name.
         name: String,
-        /// For a `path` reference, the file it names inside the plan, which a `README.md` of the
-        /// plan reaches by a relative link.
-        link: Option<PlanLink>,
-    },
-    /// A `path` or `planned` reference at a spec, which carries no path kind.
-    AtSpec {
-        /// The spec's name.
-        name: String,
-        /// For a `path` reference, the file it names inside the plan, which a `README.md` of the
-        /// plan reaches by a relative link.
+        /// For a `path` reference, the file it names inside the plan, which an authored document
+        /// of the same plan reaches by a relative link.
         link: Option<PlanLink>,
     },
     /// A `path` or `planned` reference at a named anchor whose shape is refused.
@@ -307,9 +287,9 @@ pub enum Cause {
         /// Why the shape is refused.
         why: &'static str,
     },
-    /// A path names a plan document or a file inside one.
+    /// A path names a plan's directory or a file inside it, its `material/` included.
     PlanDocumentByPath {
-        /// The reference to the plan document, by its kind.
+        /// The reference to the plan, by its kind.
         form: String,
     },
     /// A path reaches inside a deeper anchor than the one it is written at.
@@ -365,8 +345,8 @@ pub enum Cause {
 const DROP_THE_SUFFIX: &str = "A reference names its target whole: drop the line number or the \
                                fragment, and name the point inside it in prose";
 
-/// What a `path` reference at a plan names inside the plan's directory: what a `README.md` of
-/// the plan reaches by a relative navigation link, per
+/// What a `path` reference at a plan names inside the plan's directory: what an authored document
+/// of the same plan reaches by a relative Markdown link, per
 /// `design@model@plan-document-path-citation-refused`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PlanLink {
@@ -379,46 +359,92 @@ pub struct PlanLink {
 
 impl PlanLink {
     /// The link from `site`, the document the reference stands in, or `None` where no relative
-    /// link is legal there. A relative link is legal in a `README.md` alone among a plan's
-    /// documents, a plan directory holding no hand-written `index.md`, and reaches only a target
-    /// under the file's own directory, per `design@check@links-are-navigation-rows`; the site
-    /// sits inside the plan, so a link into a milestone's `harvested/` comes from inside the
-    /// milestone, where the check admits it.
+    /// link reaches the target from there. Any authored document of a plan links to another file
+    /// of the same plan, its `material/` included, climbing with `..` as far as the plan's own
+    /// directory and no further, as [`plan_link`] reads it. A file of `material/` is outside the
+    /// ordinary checks, so it is offered nothing, and neither is a site of another plan.
     fn from(&self, site: &Path) -> Option<String> {
-        if site.file_name()? != crate::plan::README {
+        let place = crate::plan::place(site)?;
+        if place.material || !site.starts_with(&self.dir) {
             return None;
         }
         let here = site.parent()?;
         let target = self.dir.join(self.written.trim_end_matches('/'));
-        if !here.starts_with(&self.dir) || target == site {
+        if target == site || !target.starts_with(&self.dir) {
             return None;
         }
-        let rel = target.strip_prefix(here).ok()?;
-        if rel.as_os_str().is_empty() {
-            return None;
-        }
-        let slash = if self.written.ends_with('/') { "/" } else { "" };
-        Some(format!("{}{slash}", slashed(rel)))
+        let rel = relative(here, &target)?;
+        let slash = if self.written.ends_with('/') || rel.ends_with("..") {
+            "/"
+        } else {
+            ""
+        };
+        Some(format!("{rel}{slash}"))
     }
 }
 
-/// The clause a plan's repair gains where the reference stands in a `README.md` of the plan
-/// whose directory holds the target: the one site where a relative link reaches it.
+/// The relative path from the directory `here` to `target`, climbing with `..` where `target` is
+/// not under `here`, or `None` where it is `here` itself, which a link has no plain spelling for.
+fn relative(here: &Path, target: &Path) -> Option<String> {
+    let common = here
+        .components()
+        .zip(target.components())
+        .take_while(|(a, b)| a == b)
+        .count();
+    let ups = here.components().count() - common;
+    let down: PathBuf = target.components().skip(common).collect();
+    let mut parts: Vec<String> = vec!["..".to_string(); ups];
+    if !down.as_os_str().is_empty() {
+        parts.push(slashed(&down));
+    }
+    (!parts.is_empty()).then(|| parts.join("/"))
+}
+
+/// The clause a plan's repair gains where the reference stands in an authored document of the
+/// plan whose directory holds the target: the sites where a relative link reaches it.
 fn link_clause(link: &Option<PlanLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
         // The link check reads a bare target's parentheses only where they are balanced, three
         // levels deep at most, as `MD_LINK` of `path@model@src/scan.rs` says, so a path holding a
         // parenthesis is given in angle brackets, which it reads whole whatever the path.
-        Some(rel) if rel.contains(['(', ')']) => format!(
-            "; from this `README.md`, reach the file by a relative navigation link, \
-             `[{rel}](<{rel}>)`"
-        ),
-        Some(rel) => format!(
-            "; from this `README.md`, reach the file by a relative navigation link, \
-             `[{rel}]({rel})`"
-        ),
+        Some(rel) if rel.contains(['(', ')']) => {
+            format!("; from this document, reach the file by a relative link, `[{rel}](<{rel}>)`")
+        }
+        Some(rel) => {
+            format!("; from this document, reach the file by a relative link, `[{rel}]({rel})`")
+        }
         None => String::new(),
     }
+}
+
+/// The file a relative Markdown link written in `rel` reaches inside the plan that holds `rel`,
+/// or `None` where `rel` is no authored document of a plan, or the link leaves that plan.
+///
+/// The documents of one plan link to one another, per the plan reader of
+/// `design@model@plan-document-path-citation-refused`: a `..` climbs within the plan, never past
+/// its own directory, so a plan's links break when nothing outside it moves. A target in
+/// `material/` resolves like any other. `file_part` is the link's target with its fragment
+/// dropped; a leading slash, an explicit-current segment or a climb out of the plan gives `None`,
+/// and the ordinary refusals of [`refused`] apply.
+pub fn plan_link(rel: &Path, file_part: &str, anchors: &Anchors) -> Option<PathBuf> {
+    let place = crate::plan::place(rel)?;
+    if place.material || file_part.starts_with('/') {
+        return None;
+    }
+    let plan = anchors.by_name(place.name).filter(|a| a.is_plan())?;
+    let mut at = rel.parent()?.to_path_buf();
+    for segment in file_part.split('/').filter(|s| !s.is_empty()) {
+        match segment {
+            "." => return None,
+            ".." => {
+                if at == plan.path || !at.pop() {
+                    return None;
+                }
+            }
+            name => at.push(name),
+        }
+    }
+    at.starts_with(&plan.path).then_some(at)
 }
 
 impl Cause {
@@ -451,44 +477,16 @@ impl Cause {
                 format!("the anchors that carry one: {}", carriers.join(", ")),
             ),
             OutsidePlan { plan, form, id } => (
-                format!("`{span}` cites an item of the plan `{plan}` from outside it"),
+                format!("`{span}` cites an item of the plan `{plan}` outside a plan document"),
                 format!(
-                    "cite the plan whole, as `{form}`, and name the item beside it in plain text as \
-                     #{id}; an item is cited only from inside its own plan, so retiring the plan asks \
-                     no other document to be redesigned"
+                    "cite the plan whole as `{form}`. Describe the significance of #{id} in prose if needed"
                 ),
             ),
-            Harvested {
-                milestone,
-                form,
-                id,
-            } => (
-                match id {
-                    Some(id) => format!(
-                        "`{span}` cites the harvested slice `{id}` of the milestone `{milestone}` \
-                         from outside the milestone"
-                    ),
-                    None => format!(
-                        "`{span}` cites the harvested/ of the milestone `{milestone}` from outside \
-                         the milestone"
-                    ),
-                },
-                format!(
-                    "cite the milestone whole, as `{form}`; a harvested slice is frozen under its \
-                     milestone's harvested/ and cited only from inside that milestone, which \
-                     leaves whole"
-                ),
-            ),
-            UndefinedItem {
-                anchor,
-                kind,
-                id,
-                section,
-            } => (
+            UndefinedItem { anchor, kind, id } => (
                 format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
                 format!(
-                    "define it under the {section} section of the plan `{anchor}`, or repair the \
-                     reference"
+                    "end a heading of one of the plan `{anchor}`'s own documents, outside its \
+                     material/, with the slug `##{id}`, or repair the reference"
                 ),
             ),
             Undefined {
@@ -544,8 +542,8 @@ impl Cause {
             ItemRegister { id } => (
                 format!("`{span}` names the {id} register, whose home is a plan's own documents"),
                 format!(
-                    "cite the plan document whole, as `spec@{PLANS_ANCHOR}@<id>` or \
-                     `milestone@{PLANS_ANCHOR}@<id>`"
+                    "cite the plan whole, as `{PLAN_REGISTER}@{PLANS_ANCHOR}@<plan>`, or one of \
+                     its items, as `{ITEM_REGISTER}@<plan>@<id>`"
                 ),
             ),
             CarriedByEntries { id, by } => (
@@ -586,12 +584,10 @@ impl Cause {
                 format!("anchor at one of {carriers}{every}"),
             ),
             RegisterAtPlan { name, form } => (
+                format!("`{span}` names the plan `{name}`, which is cited whole by its kind"),
                 format!(
-                    "`{span}` names the plan `{name}`, whose documents are cited by their kind"
-                ),
-                format!(
-                    "cite it as `{form}`; a plan document has one name, so `show` finds every \
-                     citation of it"
+                    "cite it as `{form}`; a plan has one name, so `show` finds every citation of \
+                     it"
                 ),
             ),
             RegisterAtEntry { name, form } => (
@@ -692,22 +688,12 @@ impl Cause {
                 format!("`{span}` names `{name}`, which is no anchor of this project"),
                 format!("anchor at the one of {names} that will hold the target"),
             ),
-            AtMilestone { name, link } => (
-                format!("`{span}` names the milestone `{name}`, which carries no path kind"),
+            AtPlan { name, link } => (
+                format!("`{span}` names the plan `{name}`, which carries no path kind"),
                 format!(
-                    "cite a slice spec as `spec@{name}@<slice>`, the milestone document as \
-                     `milestone@{PLANS_ANCHOR}@{name}`, and from inside it its items as \
-                     `<kind>@{name}@<id>`{}; a plan document has one name, so `show` finds every \
-                     citation of it",
-                    link_clause(link, site)
-                ),
-            ),
-            AtSpec { name, link } => (
-                format!("`{span}` names the spec `{name}`, which carries no path kind"),
-                format!(
-                    "cite the spec as `spec@{PLANS_ANCHOR}@{name}`, and from inside it its items as \
-                     `<kind>@{name}@<id>`{}; a plan document has one name, so `show` finds every \
-                     citation of it",
+                    "cite the plan as `{PLAN_REGISTER}@{PLANS_ANCHOR}@{name}`, and a heading it \
+                     identifies as `{ITEM_REGISTER}@{name}@<id>`{}; a plan has one name, so \
+                     `show` finds every citation of it",
                     link_clause(link, site)
                 ),
             ),
@@ -717,10 +703,10 @@ impl Cause {
                     .to_string(),
             ),
             PlanDocumentByPath { form } => (
-                format!("`{span}` cites a plan document by its path"),
+                format!("`{span}` cites a plan by its path"),
                 format!(
-                    "cite it as `{form}`; a plan document has one name, so `show` finds every \
-                     citation of it"
+                    "cite it as `{form}`; a plan has one name, so `show` finds every citation of \
+                     it"
                 ),
             ),
             InsideDeeperAnchor { owner } => (
@@ -848,8 +834,8 @@ fn located(
 /// # Errors
 ///
 /// Returns the [`Cause`] when the reference names no entry of the table: the anchor is unknown or
-/// carries no register of the kind, a plan's item or a harvested slice is cited from outside its
-/// plan or its milestone, or the id is undefined. Where the id carries a line suffix or a
+/// carries no register of the kind, a plan's item is cited from outside its plan, or the id is
+/// undefined. Where the id carries a line suffix or a
 /// fragment, the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the id without it gives.
 pub fn table(
     kind: &Kind,
@@ -888,20 +874,14 @@ fn table_written(
             form: form.to_string(),
             id: id.to_string(),
         }),
-        Resolution::Harvested { form } => Err(Cause::Harvested {
-            milestone: anchor.to_string(),
-            form: form.to_string(),
-            id: Some(id.to_string()),
-        }),
         Resolution::Undefined => {
             let register = anchors.registers().by_name(kind.name());
-            // An item is defined under its section of the plan, which has no home of its own.
-            match register.and_then(|r| r.section.as_deref()) {
-                Some(section) => Err(Cause::UndefinedItem {
+            // An item is a heading of the plan's own documents, which has no home of its own.
+            match register.filter(|r| r.shape == Shape::Section) {
+                Some(_) => Err(Cause::UndefinedItem {
                     anchor: anchor.to_string(),
                     kind: kind.to_string(),
                     id: id.to_string(),
-                    section: section.to_string(),
                 }),
                 None => Err(Cause::Undefined {
                     anchor: anchor.to_string(),
@@ -995,8 +975,8 @@ pub fn register(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
 fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
     let registers = anchors.registers();
     let Some(r) = registers.by_name(id) else {
-        // An item register's home is a plan's own documents, so it has no home of its own to name,
-        // and neither has a plan anchor's register: both are cited by the plan document's kind.
+        // The item register's home is a plan's own documents, so it has no home of its own to
+        // name: a plan is cited by its kind, and an item by its own.
         return Err(Cause::NoRegister {
             id: id.to_string(),
             homed: registers
@@ -1069,11 +1049,7 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
             }),
             Some(a) if a.is_plan() => Err(Cause::RegisterAtPlan {
                 name: name.to_string(),
-                form: if a.is_milestone() {
-                    format!("milestone@{PLANS_ANCHOR}@{name}")
-                } else {
-                    format!("spec@{PLANS_ANCHOR}@{name}")
-                },
+                form: plan_form(name),
             }),
             // An entry keeps what it carries at its own directory, which the entry's own
             // reference names, per `design@model@register-home-reference`.
@@ -1210,8 +1186,8 @@ fn resolved_here(path: &str, rel: &Path, anchors: &Anchors, tree: &TreeInputs) -
 ///
 /// Returns the [`Cause`] when the reference names no target it may name: at the escape anchor, a
 /// target this tree holds; at `*`, a refused shape, a register's home, or a path no Component
-/// holds with the claimed kind; at a named anchor, an unknown anchor, a milestone or a spec, a
-/// refused shape, a plan document, an entry of a Directory register, a register's home, a target
+/// holds with the claimed kind; at a named anchor, an unknown anchor, a plan, a refused shape, a
+/// target in a plan, an entry of a Directory register, a register's home, a target
 /// inside a deeper anchor, and a target the ignore rules do not cover that is missing or of the
 /// other kind than claimed. Where the path carries a line suffix or a fragment,
 /// the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the path without it gives.
@@ -1256,7 +1232,7 @@ fn path_written(
                     register: r.name.to_string(),
                 });
             }
-            // A plan document is cited by its kind, never by a path.
+            // A plan is cited by its kind, never by a path.
             let form = match plan_document(anchors, &target) {
                 Some(form) => form,
                 None => {
@@ -1396,7 +1372,7 @@ fn anchored_target(
         });
     };
     // A `path` reference names a file the tree is meant to hold, so a relative link to it is its
-    // form at the plan's `README.md`; where the file is absent, the link's own check reports it,
+    // form at an authored document of the plan; where the file is absent, the link's own check reports it,
     // which is the defect a reader repairs either way. A `planned` one names a file the work has
     // still to create, so a link would dangle by the reference's meaning. A refused shape names
     // no file.
@@ -1409,14 +1385,8 @@ fn anchored_target(
             }
         })
     };
-    if a.is_milestone() {
-        return Err(Cause::AtMilestone {
-            name: name.to_string(),
-            link: link(),
-        });
-    }
     if a.is_plan() {
-        return Err(Cause::AtSpec {
+        return Err(Cause::AtPlan {
             name: name.to_string(),
             link: link(),
         });
@@ -1435,8 +1405,8 @@ fn anchored_target(
         });
     }
     let target = a.path.join(trimmed);
-    // Per `design@model@plan-document-kinds`, before the deepest-anchor rule: a plan document cited by its path is
-    // refused from every anchor, and the repair names the one form that resolves.
+    // Before the deepest-anchor rule: a plan cited by its path is refused from every anchor, and
+    // the repair names the one form that resolves.
     if let Some(form) = plan_document(anchors, &target) {
         return Err(Cause::PlanDocumentByPath { form });
     }
@@ -1585,10 +1555,9 @@ fn converted(anchors: &Anchors, anchor: &str, target: &Path, path: &str) -> Stri
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the anchor is `*` or the escape anchor, unknown, a milestone or a
-/// spec; when the path's shape is refused, or it is a line suffix or a fragment alone; when the
-/// target is a plan document or an entry of a Directory register; or when it sits inside a deeper
-/// anchor.
+/// Returns the [`Cause`] when the anchor is `*` or the escape anchor, unknown, or a plan; when the
+/// path's shape is refused, or it is a line suffix or a fragment alone; when the target is in a
+/// plan or is an entry of a Directory register; or when it sits inside a deeper anchor.
 pub fn planned_target(anchor: &str, path: &str, anchors: &Anchors) -> Result<PathBuf, Cause> {
     if anchor == ESCAPE_ANCHOR || anchor == entity::EVERY_ANCHOR {
         return Err(Cause::PlannedAtReserved {
@@ -1607,7 +1576,7 @@ pub fn in_plans_directory(rel: &Path, anchors: &Anchors) -> bool {
 }
 
 /// The reference naming the entry of a declared Directory register whose directory, or whose
-/// README, `target` is, or `None` where it is neither. A milestone's are `plan_document`'s.
+/// README, `target` is, or `None` where it is neither. A plan's are `plan_document`'s.
 fn entry_at(anchors: &Anchors, target: &Path) -> Option<String> {
     anchors
         .all()
@@ -1618,75 +1587,29 @@ fn entry_at(anchors: &Anchors, target: &Path) -> Option<String> {
         .and_then(|e| e.entry_form())
 }
 
-/// The kind form of a plan document at `target`, or `None` when no plan document is there.
+/// The reference to the plan named `name`, as a whole.
+fn plan_form(name: &str) -> String {
+    format!("{PLAN_REGISTER}@{PLANS_ANCHOR}@{name}")
+}
+
+/// The kind form of the plan whose directory is, or holds, `target`, or `None` where no plan is
+/// there.
 ///
-/// A plan document is a spec's directory of `specs/`, grouped or not, a milestone's directory, or
-/// a slice's directory inside a milestone, per `design@model@plan-document-kinds`; a file inside
-/// one is cited by that plan document's form. A harvested slice is cited from inside its milestone
-/// only, so a path into `harvested/` takes the milestone's form, which resolves from anywhere. The
-/// README and the index of the plans directory and of its two homes are not plan documents, and
-/// are cited by path. Judged by where the target sits, and for a spec by the spec anchors the tree
-/// places, not by whether the target exists: a path to a deleted file of a slice gets the same
-/// repair as one to a present one.
+/// A plan is an identified directory directly under the plans directory; it and every file inside
+/// it, its `material/` included, are cited by the plan's form, `plan@plans@<plan>`, as
+/// `crate::plan::place` places them. The `README.md` and the generated `index.md` of the plans
+/// directory belong to no plan and are cited by path. Judged by where the target sits, not by
+/// whether it exists or a plan the tree places holds it: a path to a deleted file of a plan, or
+/// into a deleted plan, gets the same repair as one to a present one. A project that keeps no
+/// plans directory has no plan positions.
 pub(crate) fn plan_document(anchors: &Anchors, target: &Path) -> Option<String> {
-    use crate::manifest::{MILESTONES_HOME, SPECS_HOME};
-    let plans = anchors
+    anchors
         .all()
         .iter()
-        .find(|a| a.constructed == Some(Constructed::Plans))?;
-    let parts_under = |dir: &Path| -> Option<Vec<String>> {
-        target.strip_prefix(dir).ok().map(|inside| {
-            inside
-                .components()
-                .map(|c| c.as_os_str().to_string_lossy().into_owned())
-                .collect()
-        })
-    };
-    if let Some(parts) = parts_under(&plans.path.join(MILESTONES_HOME)) {
-        // The first segment names a milestone only in the id grammar: a directory of another
-        // name is no milestone, and its finding is phase 2's. A slice's name is an id too, which
-        // no file of the milestone, `search/` or `harvested/` is.
-        let m = parts.first().filter(|m| entity::is_entry_id(m))?;
-        return Some(match parts.get(1).filter(|s| entity::is_entry_id(s)) {
-            Some(slice) => format!("spec@{m}@{slice}"),
-            None => format!("milestone@{PLANS_ANCHOR}@{m}"),
-        });
-    }
-    let parts = parts_under(&plans.path.join(SPECS_HOME))?;
-    if let Some(spec) = anchors.all().iter().find(|a| {
-        a.constructed == Some(Constructed::Plan(crate::manifest::PlanKind::Spec))
-            && target.starts_with(&a.path)
-    }) {
-        return Some(format!("spec@{PLANS_ANCHOR}@{}", spec.name));
-    }
-    // No spec the tree places holds it, as for a deleted spec. A spec's directory, at the top of
-    // specs/ or in a group, holds its README.md, its deliberation.md, its search/ and its
-    // transcripts/ with the numbered files in each, so each of these names the spec by its
-    // directory. Any
-    // other `.md` file is a spec file, named by its stem, grouped or not, but the home's own README
-    // and index. Anything else, a group's directory, the home's register.toml and any other file
-    // not `.md`, sits at no plan position and is a path like any other.
-    let (file, dirs) = parts.split_last()?;
-    let spec_dir_file = |file: &str| {
-        file == crate::plan::README
-            || crate::plan::is_beside_readme(file)
-            || crate::plan::is_numbered_dir(file)
-    };
-    let id = match dirs {
-        [.., spec] if dirs.len() <= 2 && spec_dir_file(file) => spec.as_str(),
-        [.., spec, numbered]
-            if dirs.len() <= 3
-                && ((numbered == crate::manifest::SEARCH_DIR
-                    && crate::plan::is_search_file(file))
-                    || (numbered == crate::manifest::TRANSCRIPTS_DIR
-                        && crate::plan::is_transcript_file(file))) =>
-        {
-            spec.as_str()
-        }
-        [] if file == crate::plan::README || file == crate::plan::INDEX => return None,
-        _ => file.strip_suffix(".md")?,
-    };
-    Some(format!("spec@{PLANS_ANCHOR}@{id}"))
+        .any(|a| a.constructed == Some(Constructed::Plans))
+        .then(|| crate::plan::place(target))
+        .flatten()
+        .map(|place| plan_form(place.name))
 }
 
 /// Assert one resolved target: it exists and has the claimed kind, unless the ignore rules
@@ -1728,11 +1651,14 @@ pub fn assert_target(target: &Path, claims_dir: bool, tree: &TreeInputs) -> Resu
 /// Whether relative markdown links are legal in this file.
 ///
 /// A README is directions about what a directory holds and an index is a generated or
-/// hand-written listing, so both are navigation homes; everywhere else a pointer in prose is
-/// a backticked reference, and a link is reported.
+/// hand-written listing, so both are navigation homes. The authored documents of one plan are
+/// read together, so each links to the others, as [`plan_link`] resolves its links; a file of a
+/// plan's `material/` is outside the ordinary checks. Everywhere else a pointer in prose is a
+/// backticked reference, and a link is reported.
 pub fn is_navigation(rel: &Path) -> bool {
     rel.file_name()
         .is_some_and(|n| n == "README.md" || n == "index.md")
+        || crate::plan::place(rel).is_some_and(|p| !p.material)
 }
 
 /// Whether a link target opens with a URI scheme — letters then a colon, before any slash.
@@ -1826,7 +1752,18 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                         continue;
                     }
                     let file_part = target.split('#').next().unwrap_or(target);
-                    if has_scheme(file_part) || refused(file_part).is_some() {
+                    if has_scheme(file_part) {
+                        continue;
+                    }
+                    // A link between the documents of one plan may climb within it.
+                    if let Some(resolved) = plan_link(&doc.rel, file_part, anchors) {
+                        out.push(crate::git::ignore_query(
+                            &resolved,
+                            file_part.ends_with('/'),
+                        ));
+                        continue;
+                    }
+                    if refused(file_part).is_some() {
                         continue;
                     }
                     let dir = doc.rel.parent().unwrap_or(Path::new(""));
@@ -1991,113 +1928,39 @@ mod tests {
         );
     }
 
-    /// The claim: the repair a refused plan citation names is the form that resolves for each
-    /// position: a slice for a file of a live slice's directory, the milestone for its own files,
-    /// a harvested slice's or anything in no slice, a spec for a file of a spec's directory, its
-    /// search/ and its transcripts/ and a numbered file of each included, or a spec file, and
-    /// nothing for a navigation file, a group's directory, the home's register.toml or a file no
-    /// spec's directory holds, the names of the single-file layout included. Mutations checked: the README and index filter, and the id test of the
-    /// slice segment, each removed from `plan_document`; in its fallback, the spec file's
-    /// `file.strip_suffix(".md")?` made `parts[0].strip_suffix(".md").unwrap_or(&parts[0])`, the
-    /// first segment read as the spec, and the arm of a spec's own README.md or deliberation.md
-    /// deleted; in the arm of a numbered file of a spec's search/ or transcripts/, its
-    /// `numbered == crate::manifest::SEARCH_DIR` test made `false`, its `is_search_file` test made
-    /// `true`, its `numbered == crate::manifest::TRANSCRIPTS_DIR` test made `false`, and its
-    /// `is_transcript_file` test made `true`; and `|| crate::plan::is_numbered_dir(file)` dropped;
-    /// each caught.
+    /// The claim: a path into a plan's directory, at any depth and into its `material/` too, is
+    /// told to cite the plan whole, whether or not the tree places that plan; the plans
+    /// directory's own `README.md` and `index.md`, a file directly under it and a path beside the
+    /// plans directory are cited by path.
     #[test]
-    fn the_p1_repair_names_the_form_for_each_position() {
+    fn a_path_into_a_plan_is_told_the_plan_s_form() {
         let m = manifest();
-        let anchors = Anchors::of(&m, &[] as &[PathBuf]);
+        let readme = PathBuf::from("docs/plans/p-one/README.md");
+        let anchors = Anchors::of(&m, std::slice::from_ref(&readme));
         for (target, form) in [
+            ("docs/plans/p-one", Some("plan@plans@p-one")),
+            ("docs/plans/p-one/README.md", Some("plan@plans@p-one")),
             (
-                "docs/plans/milestones/m-one/a-slice/README.md",
-                Some("spec@m-one@a-slice"),
+                "docs/plans/p-one/a-slice/README.md",
+                Some("plan@plans@p-one"),
+            ),
+            ("docs/plans/p-one/notes/deep/x.md", Some("plan@plans@p-one")),
+            (
+                "docs/plans/p-one/material/survey.md",
+                Some("plan@plans@p-one"),
             ),
             (
-                "docs/plans/milestones/m-one/README.md",
-                Some("milestone@plans@m-one"),
+                "docs/plans/p-one/material/previous/raw.txt",
+                Some("plan@plans@p-one"),
             ),
+            // A plan the tree does not place, as a deleted one, is judged by position.
             (
-                "docs/plans/milestones/m-one/index.md",
-                Some("milestone@plans@m-one"),
+                "docs/plans/gone-plan/README.md",
+                Some("plan@plans@gone-plan"),
             ),
-            (
-                "docs/plans/milestones/m-one/sub/x.md",
-                Some("milestone@plans@m-one"),
-            ),
-            (
-                "docs/plans/milestones/m-one/a/README.md/x.md",
-                Some("milestone@plans@m-one"),
-            ),
-            ("docs/plans/milestones/m-one", Some("milestone@plans@m-one")),
-            (
-                "docs/plans/milestones/m-one/harvested/a-slice/README.md",
-                Some("milestone@plans@m-one"),
-            ),
-            (
-                "docs/plans/milestones/m-one/a-slice/deliberation.md",
-                Some("spec@m-one@a-slice"),
-            ),
-            (
-                "docs/plans/specs/a-spec/README.md",
-                Some("spec@plans@a-spec"),
-            ),
-            (
-                "docs/plans/specs/a-spec/deliberation.md",
-                Some("spec@plans@a-spec"),
-            ),
-            ("docs/plans/specs/a-spec.md", Some("spec@plans@a-spec")),
-            // No spec the tree places holds these: a deleted spec's files, a spec file in a
-            // group, and a group's directory and the home's register.toml, which are no plan
-            // positions and are cited by path, as before plan documents were directories.
-            (
-                "docs/plans/specs/gone-spec/README.md",
-                Some("spec@plans@gone-spec"),
-            ),
-            (
-                "docs/plans/specs/a-group/gone-spec/deliberation.md",
-                Some("spec@plans@gone-spec"),
-            ),
-            (
-                "docs/plans/specs/a-group/b-spec.md",
-                Some("spec@plans@b-spec"),
-            ),
-            (
-                "docs/plans/specs/gone-spec/transcripts",
-                Some("spec@plans@gone-spec"),
-            ),
-            (
-                "docs/plans/specs/gone-spec/transcripts/2.txt",
-                Some("spec@plans@gone-spec"),
-            ),
-            (
-                "docs/plans/specs/gone-spec/search",
-                Some("spec@plans@gone-spec"),
-            ),
-            (
-                "docs/plans/specs/gone-spec/search/discussion-1.txt",
-                Some("spec@plans@gone-spec"),
-            ),
-            (
-                "docs/plans/specs/a-group/gone-spec/search/design-audit-1.txt",
-                Some("spec@plans@gone-spec"),
-            ),
-            ("docs/plans/specs/gone-spec/notes.txt", None),
-            ("docs/plans/specs/gone-spec/transcript.txt", None),
-            ("docs/plans/specs/gone-spec/search/notes.txt", None),
-            ("docs/plans/specs/gone-spec/search/discussion.txt", None),
-            ("docs/plans/specs/gone-spec/transcripts/notes.txt", None),
-            ("docs/plans/specs/gone-spec/search/1.txt", None),
-            (
-                "docs/plans/specs/gone-spec/transcripts/discussion-1.txt",
-                None,
-            ),
-            ("docs/plans/specs/a-group", None),
-            ("docs/plans/specs/register.toml", None),
-            ("docs/plans/specs/README.md", None),
-            ("docs/plans/milestones/README.md", None),
             ("docs/plans/README.md", None),
+            ("docs/plans/index.md", None),
+            ("docs/other.md", None),
         ] {
             assert_eq!(
                 plan_document(&anchors, Path::new(target)).as_deref(),
@@ -2105,6 +1968,75 @@ mod tests {
                 "{target}"
             );
         }
+        let bare = Anchors::from_list(
+            anchors
+                .all()
+                .iter()
+                .filter(|a| a.constructed.is_none())
+                .cloned()
+                .collect(),
+            anchors.registers().clone(),
+        );
+        assert_eq!(
+            plan_document(&bare, Path::new("docs/plans/p-one/README.md")),
+            None
+        );
+    }
+
+    /// The claim: a plan resolves as `plan@plans@<plan>` and an item as `item@<plan>@<id>`, where
+    /// a heading of any authored document of the plan, a nested one included, identifies it; a
+    /// slug in the plan's `material/` defines nothing, so an item only material names is
+    /// undefined, and is told to identify a heading of the plan's own documents.
+    #[test]
+    fn a_plan_and_its_items_resolve_and_material_defines_nothing() {
+        let m = manifest();
+        let readme = PathBuf::from("docs/plans/worker-execution/README.md");
+        let anchors = Anchors::of(&m, std::slice::from_ref(&readme));
+        let model = Model::from_documents(vec![
+            (
+                readme.clone(),
+                "# Worker execution\n\n## Delivery order `##delivery-order`\n".to_string(),
+            ),
+            (
+                PathBuf::from("docs/plans/worker-execution/slices/first.md"),
+                "# First\n\n### A nested step `##nested-step`\n".to_string(),
+            ),
+            (
+                PathBuf::from("docs/plans/worker-execution/material/survey.md"),
+                "# Survey\n\n## Old heading `##old-heading`\n".to_string(),
+            ),
+        ]);
+        let entities = Entities::build(&model, &anchors);
+        let notes = Path::new("docs/plans/worker-execution/README.md");
+        let item = Kind::new(ITEM_REGISTER);
+        let resolve = |kind: &Kind, anchor: &str, id: &str| {
+            table(kind, anchor, id, notes, &anchors, &entities)
+        };
+        assert_eq!(
+            resolve(&Kind::new(PLAN_REGISTER), PLANS_ANCHOR, "worker-execution"),
+            Ok(Target::Entity)
+        );
+        assert_eq!(
+            resolve(&item, "worker-execution", "delivery-order"),
+            Ok(Target::Entity)
+        );
+        assert_eq!(
+            resolve(&item, "worker-execution", "nested-step"),
+            Ok(Target::Entity)
+        );
+        let undefined = resolve(&item, "worker-execution", "old-heading");
+        assert_eq!(
+            undefined,
+            Err(Cause::UndefinedItem {
+                anchor: "worker-execution".to_string(),
+                kind: ITEM_REGISTER.to_string(),
+                id: "old-heading".to_string(),
+            })
+        );
+        let (_, action) = undefined
+            .expect_err("undefined")
+            .texts("item@worker-execution@old-heading");
+        assert!(action.contains("with the slug `##old-heading`"), "{action}");
     }
 
     /// The claim: an entry of the table, a skill and a register's home are each said to be what they
@@ -2482,11 +2414,8 @@ mod tests {
     /// names the `path` form of what exists, a directory with its slash. One whose written form
     /// resolves, as a path nothing exists at, is kept, per `design@model@planned-path-form`, and so
     /// is one whose file exists as written. One whose written form fails names the form without
-    /// the suffix: the planned form where that resolves, and a plan document by its kind, a slice
-    /// spec's `.md` read without the suffix. A suffix alone is refused. Mutations checked, each
-    /// caught: the suffix test of `planned_in_plans` made `if false && ...`; its test of a target
-    /// that exists without the suffix made never to match; its arm keeping a written form made to
-    /// keep `NowExists` alone, and made to keep `Ok` alone.
+    /// the suffix: the planned form where that resolves, and a plan by its kind, a plan's `.md`
+    /// read without the suffix. A suffix alone is refused.
     #[test]
     fn a_suffixed_planned_path_names_the_form_without_its_suffix() {
         let m = manifest();
@@ -2547,9 +2476,9 @@ mod tests {
             ),
             (
                 "a-project",
-                "docs/plans/milestones/m-one/a-slice/README.md:3",
+                "docs/plans/p-one/a-slice/README.md:3",
                 suffixed(Cause::PlanDocumentByPath {
-                    form: "spec@m-one@a-slice".to_string(),
+                    form: "plan@plans@p-one".to_string(),
                 }),
             ),
         ] {
@@ -2561,21 +2490,20 @@ mod tests {
         }
     }
 
-    /// The claim: a `path` reference to a slice spec with a line suffix is told to cite the slice
-    /// spec, not its milestone: the `.md` is read with the suffix dropped. Mutation checked, and
-    /// caught: `located` judging again the id as written, `again(id)`, in place of `again(bare)`.
+    /// The claim: a `path` reference to a plan's document with a line suffix is told to cite the
+    /// plan, with the sentence on the suffix: the path is judged again with the suffix dropped.
     #[test]
-    fn a_suffixed_slice_spec_is_cited_as_the_slice() {
+    fn a_suffixed_path_into_a_plan_is_cited_as_the_plan() {
         assert_eq!(
             path_over(
                 "a-project",
-                "docs/plans/milestones/m-one/a-slice/README.md:3",
+                "docs/plans/p-one/a-slice/README.md:3",
                 &[],
                 &[],
                 &[]
             ),
             suffixed(Cause::PlanDocumentByPath {
-                form: "spec@m-one@a-slice".to_string(),
+                form: "plan@plans@p-one".to_string(),
             })
         );
     }
@@ -2728,136 +2656,156 @@ mod tests {
         );
     }
 
-    /// The claim: the repair of a `path` reference at a plan names the relative navigation link
-    /// to its target, written whole, only where the finding stands in a `README.md` inside the plan
-    /// whose directory holds the target: the plan's own `README.md`, or a slice's for a file of the
-    /// slice; never in another file of the plan, a `README.md` outside the plan, a slice's
-    /// `README.md` for a file above it, nor for a `planned` reference, a refused shape, or with no
-    /// site. A case with no link compares the repair whole, per
+    /// Two plans, `p-one` and `p-two`, placed by their `README.md`s.
+    fn two_plans(m: &Manifest) -> Anchors {
+        Anchors::of(
+            m,
+            &[
+                PathBuf::from("docs/plans/p-one/README.md"),
+                PathBuf::from("docs/plans/p-two/README.md"),
+            ],
+        )
+    }
+
+    /// The claim: the repair of a `path` reference at a plan names the relative link to its
+    /// target, written whole, where the finding stands in any authored document of the plan whose
+    /// directory holds the target, climbing with `..` from a nested document and reaching into
+    /// `material/`; never in a file of `material/`, a document of another plan or outside the
+    /// plans, nor for a `planned` reference, a refused shape, the site itself, the site's own
+    /// directory, or with no site. A case with no link compares the repair whole, per
     /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`, since its claim is that
-    /// the repair offers no link where `design@check@links-are-navigation-rows` admits none.
-    /// Mutations checked, each in `PlanLink::from`: the `README.md` test removed; the
-    /// `here.starts_with(&self.dir)` test removed; the trailing slash dropped from the link; in
-    /// `anchored_target`, `!planned &&` removed; in `link_clause`, the `None` arm made to add a
-    /// clause, and the arm of a path holding a parenthesis made `if false`; in `PlanLink::from`,
-    /// the test of an empty relative path made `false &&`; and in `Cause::texts_at`, the
-    /// `Suffixed` arm given `None` for its site.
+    /// the repair offers no link where none is legal.
     #[test]
-    fn a_plan_s_readme_is_told_the_relative_link_to_a_file_under_it() {
+    fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
         let m = manifest();
-        let (spec, milestone, slice) = (
-            PathBuf::from("docs/plans/specs/a-spec/README.md"),
-            PathBuf::from("docs/plans/milestones/m-one/README.md"),
-            PathBuf::from("docs/plans/milestones/m-one/a-slice/README.md"),
-        );
-        let anchors = Anchors::of(&m, &[spec.clone(), milestone.clone(), slice.clone()]);
+        let anchors = two_plans(&m);
         let repair = |name: &str, path: &str, planned: bool, site: Option<&str>| {
             let cause = anchored_target(name, path, &anchors, planned).expect_err("refused");
             cause.texts_at("span", site.map(Path::new)).1
         };
         let link = |rel: &str| {
-            format!("; from this `README.md`, reach the file by a relative navigation link, `[{rel}]({rel})`;")
+            format!("; from this document, reach the file by a relative link, `[{rel}]({rel})`;")
         };
-        let spec_site = Some("docs/plans/specs/a-spec/README.md");
-        assert!(repair("a-spec", "deliberation.md", false, spec_site)
-            .contains(&link("deliberation.md")));
-        assert!(repair("a-spec", "search/", false, spec_site).contains(&link("search/")));
-        assert!(repair("a-spec", "deliberation.md:3", false, spec_site)
-            .contains(&link("deliberation.md")));
-        let ms_site = Some("docs/plans/milestones/m-one/README.md");
-        assert!(repair("m-one", "a-slice/deliberation.md", false, ms_site)
-            .contains(&link("a-slice/deliberation.md")));
-        let slice_site = Some("docs/plans/milestones/m-one/a-slice/README.md");
-        assert!(
-            repair("m-one", "a-slice/deliberation.md", false, slice_site)
-                .contains(&link("deliberation.md"))
-        );
+        let readme = Some("docs/plans/p-one/README.md");
+        let nested = Some("docs/plans/p-one/a-slice/design.md");
+        for (path, site, rel) in [
+            ("notes.md", readme, "notes.md"),
+            ("material/", readme, "material/"),
+            ("notes.md:3", readme, "notes.md"),
+            ("a-slice/design.md", readme, "a-slice/design.md"),
+            ("notes.md", nested, "../notes.md"),
+            ("a-slice/x.md", nested, "x.md"),
+            ("material/survey.md", nested, "../material/survey.md"),
+            ("README.md", nested, "../README.md"),
+        ] {
+            assert!(
+                repair("p-one", path, false, site).contains(&link(rel)),
+                "{path} {site:?}"
+            );
+        }
         // A citation with a suffix is refused through `Cause::Suffixed`, whose texts keep the site.
         let suffixed = Cause::Suffixed(Box::new(
-            anchored_target("a-spec", "deliberation.md", &anchors, false).expect_err("refused"),
+            anchored_target("p-one", "notes.md", &anchors, false).expect_err("refused"),
         ));
         assert!(suffixed
-            .texts_at("span", spec_site.map(Path::new))
+            .texts_at("span", readme.map(Path::new))
             .1
-            .contains(&link("deliberation.md")));
+            .contains(&link("notes.md")));
         // A target whose path holds a parenthesis is given in angle brackets.
-        let bracketed = format!("link, `[{r}](<{r}>)`;", r = "harvested/a(b).rs");
-        assert!(repair("m-one", "harvested/a(b).rs", false, ms_site).contains(&bracketed));
+        let bracketed = format!("link, `[{r}](<{r}>)`;", r = "material/a(b).rs");
+        assert!(repair("p-one", "material/a(b).rs", false, readme).contains(&bracketed));
         let whole = |name: &str| {
-            let tail = "; a plan document has one name, so `show` finds every citation of it";
-            if name == "m-one" {
-                format!(
-                    "cite a slice spec as `spec@{name}@<slice>`, the milestone document as \
-                     `milestone@{PLANS_ANCHOR}@{name}`, and from inside it its items as \
-                     `<kind>@{name}@<id>`{tail}"
-                )
-            } else {
-                format!(
-                    "cite the spec as `spec@{PLANS_ANCHOR}@{name}`, and from inside it its items \
-                     as `<kind>@{name}@<id>`{tail}"
-                )
-            }
+            format!(
+                "cite the plan as `{PLAN_REGISTER}@{PLANS_ANCHOR}@{name}`, and a heading it \
+                 identifies as `{ITEM_REGISTER}@{name}@<id>`; a plan has one name, so `show` \
+                 finds every citation of it"
+            )
         };
         for (name, path, planned, site) in [
-            ("m-one", "deliberation.md", false, slice_site),
-            ("m-one", "a-slice/", false, slice_site),
             (
-                "a-spec",
-                "search/",
+                "p-one",
+                "notes.md",
                 false,
-                Some("docs/plans/specs/a-spec/deliberation.md"),
+                Some("docs/plans/p-one/material/survey.md"),
             ),
             (
-                "a-spec",
-                "deliberation.md",
+                "p-one",
+                "notes.md",
                 false,
-                Some("docs/plans/specs/README.md"),
+                Some("docs/plans/p-two/README.md"),
             ),
-            ("a-spec", "deliberation.md", false, Some("notes/README.md")),
-            (
-                "m-one",
-                "deliberation.md",
-                false,
-                Some("docs/plans/specs/a-spec/README.md"),
-            ),
-            ("a-spec", "deliberation.md", true, spec_site),
-            ("a-spec", "../x.md", false, spec_site),
-            ("a-spec", "README.md", false, spec_site),
-            ("a-spec", "deliberation.md", false, None),
+            ("p-one", "notes.md", false, Some("docs/plans/README.md")),
+            ("p-one", "notes.md", false, Some("notes/README.md")),
+            ("p-one", "notes.md", true, readme),
+            ("p-one", "../x.md", false, readme),
+            ("p-one", "README.md", false, readme),
+            ("p-one", "a-slice/", false, nested),
+            ("p-one", "notes.md", false, None),
         ] {
             let got = repair(name, path, planned, site);
             assert_eq!(got, whole(name), "{name} {path} {planned} {site:?}");
         }
     }
 
-    /// The claim: an item a plan does not define, cited from inside it, is told to define it
-    /// under its section of the plan, not in a home, since an item register has none. Mutation
-    /// checked: in `table_written`, the section lookup made never to match.
+    /// The claim: a relative link between the documents of one plan resolves to its target,
+    /// climbing with `..` as far as the plan's own directory, into `material/` too; a link that
+    /// leaves the plan, one with a leading slash or an explicit-current segment, one written in
+    /// `material/` and one written outside every plan resolve to nothing here.
     #[test]
-    fn an_undefined_item_is_told_to_define_it_under_its_section() {
+    fn a_link_between_documents_of_one_plan_climbs_within_it() {
         let m = manifest();
-        let spec = PathBuf::from("docs/plans/specs/a-spec/README.md");
-        let anchors = Anchors::of(&m, std::slice::from_ref(&spec));
-        let model = Model::from_documents(vec![(
-            spec.clone(),
-            "# A spec\n\n## Threads\n\n### A thread `##thread-one`\n".to_string(),
-        )]);
-        let entities = Entities::build(&model, &anchors);
-        assert_eq!(
-            table(
-                &Kind::new("thread"),
-                "a-spec",
-                "no-such",
-                &spec,
-                &anchors,
-                &entities,
+        let anchors = two_plans(&m);
+        let nested = Path::new("docs/plans/p-one/a-slice/design.md");
+        let readme = Path::new("docs/plans/p-one/README.md");
+        for (rel, link, target) in [
+            (nested, "../notes.md", Some("docs/plans/p-one/notes.md")),
+            (nested, "x.md", Some("docs/plans/p-one/a-slice/x.md")),
+            (nested, "../", Some("docs/plans/p-one")),
+            (
+                readme,
+                "material/raw.txt",
+                Some("docs/plans/p-one/material/raw.txt"),
             ),
-            Err(Cause::UndefinedItem {
-                anchor: "a-spec".to_string(),
-                kind: "thread".to_string(),
-                id: "no-such".to_string(),
-                section: "Threads".to_string(),
-            })
+            (nested, "../../p-two/README.md", None),
+            (readme, "../p-two/README.md", None),
+            (readme, "/docs/plans/p-one/x.md", None),
+            (readme, "./x.md", None),
+            (
+                Path::new("docs/plans/p-one/material/a.md"),
+                "../README.md",
+                None,
+            ),
+            (Path::new("docs/notes/README.md"), "x.md", None),
+        ] {
+            assert_eq!(
+                plan_link(rel, link, &anchors),
+                target.map(PathBuf::from),
+                "{} {link}",
+                rel.display()
+            );
+        }
+        assert!(is_navigation(nested));
+        assert!(!is_navigation(Path::new("docs/plans/p-one/material/a.md")));
+        assert!(!is_navigation(Path::new("docs/notes/a.md")));
+    }
+
+    /// The claim: the ignore rules are asked about a link that climbs within its plan, under the
+    /// target it reaches, and nothing about one that leaves the plan.
+    #[test]
+    fn a_link_climbing_within_a_plan_asks_the_ignore_rules_about_its_target() {
+        let m = manifest();
+        let anchors = two_plans(&m);
+        let model = Model::from_documents(vec![(
+            PathBuf::from("docs/plans/p-one/a-slice/design.md"),
+            "# Design\n\n[notes](../notes.md) [out](../../p-two/README.md)\n".to_string(),
+        )]);
+        let queries = ignore_queries(&model, &anchors);
+        assert_eq!(
+            queries,
+            vec![crate::git::ignore_query(
+                Path::new("docs/plans/p-one/notes.md"),
+                false
+            )]
         );
     }
 

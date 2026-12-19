@@ -54,10 +54,10 @@ pub(super) fn titles(
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let (dir, root) = output_dir(manifest, dir)?;
-    let record = Record::of(manifest, &model);
-    let snapshot = scope(manifest, &root, &record, asked, TITLES_FILE)?;
+    let record = Record::of(&checked);
+    let snapshot = scope(&root, &record, asked, TITLES_FILE)?;
     let text = listing(snapshot.graph, &snapshot.scope);
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("{}: {e}. Nothing was written.", dir.display()))?;

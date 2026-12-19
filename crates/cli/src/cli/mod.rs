@@ -416,15 +416,12 @@ pub struct WorklistArgs {
         conflicts_with_all = ["verify", "titles", "left_out"]
     )]
     pub since: Option<String>,
-    /// The directory of a plan document, a spec, a live slice or a milestone, or its README.md,
-    /// for its design audit: the design entries and declared-register entries the section "What
-    /// is already decided" of its README.md cites become seeds, beside any `--seed`, and
-    /// `--verify` writes the audit's outputs. A path that is no plan document's directory or
-    /// README.md, a harvested slice, which landed and whose audit was done while it was live, or
-    /// a path that holds a line break, is refused, nothing written.
+    /// Select an authored Markdown document within a plan. A directory selects its README.md.
+    /// References to design entries and declared-register entries anywhere in this document
+    /// become audit seeds alongside --seed. Material is excluded. Use --verify for the results.
     #[arg(
         long = "seeds-from",
-        value_name = "SPEC",
+        value_name = "DOCUMENT",
         conflicts_with_all = ["verify", "left_out"]
     )]
     pub seeds_from: Option<std::path::PathBuf>,

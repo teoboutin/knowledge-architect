@@ -29,7 +29,7 @@ Instances:
   old title; a reviewer found the stale file;
 - this repository, 2026-11-12, C3 of the workflow file of the slice on the dispatch judgement: a
   spec deleted with `git rm`; `index --staged` and `check --staged` passed and the commit was made;
-  the working tree's copy of `path@plans@specs/index.md` still held the deleted spec's row, so
+  the working tree's copy of the old specs index still held the deleted spec's row, so
   `cargo klarch check` failed with "the generated file is out of date" until a plain
   `cargo klarch index` ran;
 - this repository, 2026-11-25, the work that has the gates run on Windows and macOS, whose change of

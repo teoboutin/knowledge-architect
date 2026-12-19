@@ -68,7 +68,7 @@ pub struct Structure {
 /// (phase 1), the tree's findings against the manifest (phase 2), or the entity table's
 /// definition findings (phase 3). The later phases are not run.
 pub fn foundation(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Result<(), Stop> {
-    crate::model::foundation::foundation(model, manifest, &inputs.tree())
+    crate::model::foundation::foundation(model, manifest, &inputs.tree()).map(drop)
 }
 
 /// What a whole run found and counted.
@@ -310,18 +310,8 @@ pub(crate) mod testing {
     use std::collections::HashSet;
     use std::path::PathBuf;
 
-    /// The plans layout every project owes at its root, with no plan document in it: the plans
-    /// directory, its README, and its two homes with their README and index.
-    pub(crate) const PLANS_TREE: [&str; 8] = [
-        "docs/plans",
-        "docs/plans/README.md",
-        "docs/plans/specs",
-        "docs/plans/specs/README.md",
-        "docs/plans/specs/index.md",
-        "docs/plans/milestones",
-        "docs/plans/milestones/README.md",
-        "docs/plans/milestones/index.md",
-    ];
+    pub(crate) const PLANS_TREE: [&str; 3] =
+        ["docs/plans", "docs/plans/README.md", "docs/plans/index.md"];
 
     /// The directories a flat listing implies: every path with an entry beneath it.
     ///

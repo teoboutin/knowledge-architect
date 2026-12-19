@@ -17,8 +17,7 @@ fn not_kept() -> (&'static str, &'static str) {
 /// citation is not reported.
 #[test]
 fn a_rejected_reference_resolves_and_a_cited_entry_is_no_orphan() {
-    let (found, counts) = checked_docs(
-        &manifest(),
+    let (found, counts) = checked_legacy(
         vec![
             not_kept(),
             (
@@ -59,7 +58,7 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
             ),
             ("docs/open-issues/an-issue.md", "# An issue\n\nIt holds.\n"),
             ("docs/open-issues/a-mixed-slug.md", "# Mixed\n\nIt holds.\n"),
-            ("docs/goals.md", "# Goals\n\n## A goal `##a-plain-goal`\n\nIt holds.\n"),
+            ("docs/goals.md", "# Goals\n\n### A goal `##a-plain-goal`\n\nIt holds.\n"),
             (
                 "docs/notes.md",
                 "# Notes\n\nThe a-decision word.\n\nThe an-issue word.\n\nThe a-mixed-slug word.\n\n\
@@ -115,8 +114,7 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
 /// pass the entry.
 #[test]
 fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
-    let (found, _) = found_docs(
-        &manifest(),
+    let (found, _) = found_legacy(
         vec![
             (
                 "docs/rejected.md",
@@ -130,7 +128,7 @@ fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
             ),
             (
                 "docs/goals.md",
-                "## A goal `##a-goal`\n\nIt cites `rejected@a-project@not-kept`.\n",
+                "### A goal `##a-goal`\n\nIt cites `rejected@a-project@not-kept`.\n",
             ),
             (
                 "docs/open-issues/an-issue.md",
@@ -177,11 +175,10 @@ fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
 #[test]
 fn a_citation_counts_inside_its_entry_s_section_and_of_its_own_kind_only() {
     let orphans = |design: &str| {
-        let (found, _) = found_docs(
-            &manifest(),
+        let (found, _) = found_legacy(
             vec![
                 not_kept(),
-                ("docs/goals.md", "## A goal `##not-kept`\n"),
+                ("docs/goals.md", "### A goal `##not-kept`\n"),
                 ("docs/design.md", design),
             ],
             &[],
@@ -213,8 +210,7 @@ fn a_citation_counts_inside_its_entry_s_section_and_of_its_own_kind_only() {
 /// which reports the entry the other anchor's head cites.
 #[test]
 fn a_citation_from_a_subdocument_or_another_anchor_counts() {
-    let (found, _) = found_docs(
-        &manifest(),
+    let (found, _) = found_legacy(
         vec![
             not_kept(),
             ("docs/design/README.md", "# Design\n\n- [One](one.md)\n"),
@@ -245,8 +241,7 @@ fn a_citation_from_a_subdocument_or_another_anchor_counts() {
         )],
         "{found:#?}"
     );
-    let (found, _) = checked_docs(
-        &manifest(),
+    let (found, _) = checked_legacy(
         vec![
             (
                 "parts/a-part/docs/rejected.md",
@@ -269,7 +264,7 @@ fn a_citation_from_a_subdocument_or_another_anchor_counts() {
 #[test]
 fn a_rejected_entry_an_assumption_cites_is_no_orphan() {
     let citing = |path: &'static str, text: &'static str| {
-        let (found, _) = found_docs(&manifest(), vec![not_kept(), (path, text)], &[]);
+        let (found, _) = found_legacy(vec![not_kept(), (path, text)], &[]);
         orphans(&found)
     };
     let supported = citing(

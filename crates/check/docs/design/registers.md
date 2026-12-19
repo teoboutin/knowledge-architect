@@ -2,9 +2,10 @@
 
 ## Registers and their homes
 
-### The designs a project did not keep are entries of a built-in heading register, `rejected`, at level three `##rejected-register`
+### Existing alternatives remain readable during migration `##rejected-register`
 
-Every component carries the register `rejected`, its home `register@*@rejected` a file
+During the window described in `design@model@record-migration-window`, a component can still
+carry the register `rejected`. Its home is a file
 `rejected.md` or a directory `rejected/` with a README under the component's docs/, per
 `design@check@heading-register-two-shapes`. An entry is a level-three
 heading that names the design not kept, its slug last, and its body opens with a marker, `live` or
@@ -12,7 +13,7 @@ heading that names the design not kept, its slug last, and its body opens with a
 whole with every text that cites it, and a plan item, a review finding, a commit message or a head
 can name one design.
 
-It serves `goal@design-is-recorded-with-its-arguments`, which asks for the alternatives that lost
+The original choice served `goal@design-is-recorded-with-its-arguments`, which asks for the alternatives that lost
 and why, and `goal@records-reach-their-reader`, which asks that a recorded entry reach whoever needs
 it through checked references: an entry with no slug can be cited by nothing, and `show` prints an
 entry whole only when it is one. The home stays apart from the design home: an agent reading a
@@ -117,7 +118,14 @@ Its home is `<dir>/`. Every `.md` file under it is an entry named by its basenam
 `README.md` and `index.md` at the instance's own top level; a subdirectory is a declared group
 and nothing else, groups nest one level, and a file of another suffix is a finding. An entry
 carries frontmatter with each declared metadata key, a level-one title, the declared level-two
-sections in order, and — for the issue register — the level-three subsections its kind owes.
+sections in order. Issues require introductory prose before the next heading or the end of
+the file. Readers deciding whether to investigate need a quick explanation. For a small
+observation this may be everything worth saying. Requiring further sections invites
+repetition or speculation about a solution before investigation.
+
+During migration only, a leading Summary heading identifies an old entry whose Details
+and kind-specific subsections still need checking. An empty introduction followed by
+an arbitrary section remains an error.
 The rule holds for `issue` and for each register a project declares of the File shape; a plan type
 takes no File shape, its specs/ holding one directory per spec, per `design@model@plans-split-dirs`.
 An entry of the `issue` register alone may end with a `## Supplement`, which is then its last
@@ -159,9 +167,10 @@ documents' move into directories does not ask to take, which
 
 ### The issue register's kind list is closed `##issue-kind-list-closed`
 
-An unknown kind is a finding naming the list, and adding one is a reviewed manifest diff. The kind
-decides which subsections the entry owes, so an unknown one would owe the wrong three in silence, which is what makes refusing it load-bearing
-rather than tidy.
+An unknown kind is a finding naming the list, and adding one is a reviewed manifest diff. A closed
+vocabulary lets people use a kind filter to find intended work without losing entries
+to spelling variants. Keep old names distinct during migration. A todo might express
+either a possibility or a commitment, so the checker cannot choose its replacement.
 
 ### A labelled list a session acts on is judged by the checker on the model's one parse, and a list or a label no check reads is a finding `##labelled-lists-checked`
 
@@ -189,7 +198,7 @@ renders the model's problems and owns their wording.
   stands for the line, even where the model's reading of the entry reports it too.
 - **A `**Relies on:**` list**, per `design@model@relies-on-list`, is a finding on an entry that is
   not a design head, a principle or an assumption, where an item is not one reference to one of
-  those kinds, where the body does not cite an item, where an item names the entry itself or is
+  those kinds, where an item names the entry itself or is
   named twice, where the list holds no item, and where it is not the entry's last block. An item that
   does not resolve is the reference check's finding on its span. A principle's list may hold heads,
   since a principle can state a rule and rely on a built fact, as
@@ -202,8 +211,8 @@ It serves `goal@documentation-stays-consistent`: a list a session reads to act, 
 on a `**Relies on:**` list or the record search on an `**Applies to:**` list, says what the checker
 has judged it to say. One parse for every reader gives each the same items, where a second parse,
 in the selection or a reviewer's reading, would let two readers see two lists. The nearest rival, the
-lists judged by the reviews alone, leaves a list naming no Component, or an item its body does not
-argue, to pass every run while the search or the reversal check acts on it.
+lists judged by the reviews alone, leaves a list naming no Component, or an item naming its own
+entry, to pass every run while the search or the reversal check acts on it.
 
 **Relies on:**
 

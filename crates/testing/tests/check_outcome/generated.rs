@@ -26,6 +26,9 @@ use crate::support::Sandbox;
 /// The issue register's index in `dirhome`, the generated file most tests here act on.
 const ISSUE_INDEX: &str = "docs/open-issues/index.md";
 
+/// The one generated index of the plans directory in `dirhome`, listing every plan.
+const PLANS_INDEX: &str = "docs/plans/index.md";
+
 /// The judgement a run reached, or a panic naming how it ended.
 fn judgement(outcome: &CheckOutcome) -> &Judgement {
     outcome
@@ -350,7 +353,7 @@ fn the_stale_index_action_names_the_declared_command() {
 #[test]
 fn check_fix_writes_no_generated_file_over_an_incomplete_model() {
     let sandbox = stale_index("fix-incomplete");
-    std::fs::remove_file(sandbox.path("docs/rejected.md")).expect("a register home is removed");
+    std::fs::remove_file(sandbox.path("docs/design.md")).expect("a register home is removed");
     sandbox.stage();
     let before = std::fs::read(sandbox.path(FIX_INDEX)).expect("the index");
     let outcome = judged(&sandbox.dir, CheckMode::Fix);
@@ -468,11 +471,11 @@ fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
     );
 
     // A working copy that cannot be read is out of date as well.
-    std::fs::remove_file(sandbox.path("docs/plans/specs/index.md")).expect("the specs index");
+    std::fs::remove_file(sandbox.path(PLANS_INDEX)).expect("the plans index");
     let outcome = runner::index(&sandbox.dir, IndexMode::Staged).expect("index --staged runs");
     assert_eq!(
         outcome.out_of_date,
-        vec![PathBuf::from("docs/plans/specs/index.md")],
+        vec![PathBuf::from(PLANS_INDEX)],
         "a deleted copy"
     );
 }
@@ -487,8 +490,8 @@ fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
     sandbox.write("docs/open-issues/staged-entry.md", STAGED_ENTRY);
     sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
     sandbox.write("docs/open-issues/working-entry.md", WORKING_ENTRY);
-    // The specs index leaves the index, so it is a missing generated file of the staged tree.
-    sandbox.git(&["rm", "-q", "--cached", "docs/plans/specs/index.md"]);
+    // The plans index leaves the index, so it is a missing generated file of the staged tree.
+    sandbox.git(&["rm", "-q", "--cached", PLANS_INDEX]);
     assert!(
         judgement(&judged(&sandbox.dir, CheckMode::Staged)).failed(),
         "the staged tree needs its index"
@@ -504,10 +507,7 @@ fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
         .filter(|(_, state)| *state == IndexState::Staged)
         .map(|(path, _)| path.as_path())
         .collect();
-    let expected = [
-        Path::new(ISSUE_INDEX),
-        Path::new("docs/plans/specs/index.md"),
-    ];
+    let expected = [Path::new(ISSUE_INDEX), Path::new(PLANS_INDEX)];
     assert_eq!(staged, expected, "{outcome:?}");
     let changed: Vec<String> = changed_lines(&index_before, &index_lines(&sandbox))
         .into_iter()
@@ -515,10 +515,7 @@ fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
         .collect();
     assert_eq!(
         changed,
-        vec![
-            ISSUE_INDEX.to_string(),
-            "docs/plans/specs/index.md".to_string()
-        ],
+        vec![ISSUE_INDEX.to_string(), PLANS_INDEX.to_string()],
         "exactly the generated files whose staged bytes differed"
     );
     assert_eq!(
@@ -746,12 +743,12 @@ fn fix_refuses_naming_only_the_files_it_would_write() {
     let indexed = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
     assert_eq!(indexed.failure, None);
     sandbox.git(&["add", "docs/open-issues/staged-entry.md"]);
-    // A spec the working tree alone holds leaves the specs' index for `--fix` to write.
-    sandbox.write("docs/plans/specs/a-plan/README.md", "# A plan\n");
+    // A plan the working tree alone holds leaves the plans' index for `--fix` to write.
+    sandbox.write("docs/plans/a-plan/README.md", "# A plan\n");
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
     match &outcome.end {
         CheckEnd::Refused(why) => {
-            assert!(why.contains("docs/plans/specs/index.md"), "{why}");
+            assert!(why.contains(PLANS_INDEX), "{why}");
             assert!(!why.contains(ISSUE_INDEX), "{why}");
         }
         other => panic!("a refusal: {other:?}"),
@@ -963,8 +960,8 @@ fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_regist
 }
 
 /// The claim: a declared Directory home holds its README, its index and one directory per entry,
-/// each holding a README and no subdirectory or register.toml, as the milestones home does, and
-/// each departure is a phase-2 finding naming the register's entry.
+/// each holding a README and no subdirectory or register.toml, and each departure is a phase-2
+/// finding naming the register's entry.
 #[test]
 fn a_declared_directory_home_holds_its_entries_and_nothing_else() {
     let sandbox = game_sandbox("directory-layout");
@@ -1015,9 +1012,9 @@ fn a_declared_directory_home_holds_its_entries_and_nothing_else() {
 
 /// The claim: an entry's name is refused when it reads as another anchor, and of two entries of
 /// one name the anchor is decided by the order `design@model@a-placed-name-reads-as-nothing-else`
-/// states, a milestone first, then the Directory registers by name, whatever the order of the
+/// states, a plan first, then the Directory registers by name, whatever the order of the
 /// declarations: AC3 of the discussion that made the shape declarable. The findings are compared
-/// whole, so neither the area entry `close-combat` nor the milestone `war-economy` is refused.
+/// whole, so neither the area entry `close-combat` nor the plan `war-economy` is refused.
 #[test]
 fn an_entry_named_like_another_anchor_is_refused_in_a_fixed_order() {
     let sandbox = game_sandbox("directory-names");
@@ -1033,10 +1030,7 @@ fn an_entry_named_like_another_anchor_is_refused_in_a_fixed_order() {
     sandbox.write("world/area/README.md", "# Areas\n");
     sandbox.write("world/area/close-combat/README.md", "# Combat areas\n");
     sandbox.write("world/area/war-economy/README.md", "# Market\n");
-    sandbox.write(
-        "docs/plans/milestones/war-economy/README.md",
-        "# A war-economy milestone\n",
-    );
+    sandbox.write("docs/plans/war-economy/README.md", "# A war-economy plan\n");
     sandbox.write(
         "game-design/game-design/README.md",
         "# A subject named like a kind\n",
@@ -1061,18 +1055,18 @@ fn an_entry_named_like_another_anchor_is_refused_in_a_fixed_order() {
                 "gdd",
                 "game-design/game-design"
             ),
-            // A milestone comes first of all.
+            // A plan comes first of all.
             entry_not_anchor(
                 "subject",
                 "war-economy",
-                EntryRefusal::MilestoneName,
+                EntryRefusal::PlanName,
                 "gdd",
                 "game-design/war-economy"
             ),
             entry_not_anchor(
                 "area",
                 "war-economy",
-                EntryRefusal::MilestoneName,
+                EntryRefusal::PlanName,
                 "world",
                 "world/area/war-economy"
             ),
@@ -1229,7 +1223,8 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
 /// `design@model@home-at-the-carrier-path`.
 #[test]
 fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
-    let manifest = "[project]\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    let manifest =
+        "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
         components = []\n\n\
         [locations.rules]\npath = \"rules\"\nregisters = [\"rule\"]\n\n\
         [locations.notes]\npath = \"notes\"\nregisters = [\"note\"]\n\n\
@@ -1329,12 +1324,12 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
 }
 
 /// The claim: the order of `design@model@a-placed-name-reads-as-nothing-else` decides every
-/// clash: a spec before any declared entry, even where a refused entry of another register holds
+/// clash: a plan before any declared entry, even where a refused entry of another register holds
 /// the name first; among one register's entries, the first by path, whichever home holds it, so
 /// the later path is the one refused, and once; and an entry named `index` is refused, since it is
 /// no id of two segments and would read as its own home's listing.
 #[test]
-fn an_entry_s_name_gives_way_to_a_spec_and_to_an_earlier_path() {
+fn an_entry_s_name_gives_way_to_a_plan_and_to_an_earlier_path() {
     let sandbox = game_sandbox("entry-name-order");
     let manifest = two_homes_manifest().replace(
         "[walk]",
@@ -1348,8 +1343,8 @@ fn an_entry_s_name_gives_way_to_a_spec_and_to_an_earlier_path() {
     sandbox.write("world/README.md", "# World\n");
     sandbox.write("world/war-economy/README.md", "# A market\n");
     sandbox.write(
-        "docs/plans/specs/war-economy/README.md",
-        "# A spec named war-economy\n",
+        "docs/plans/war-economy/README.md",
+        "# A plan named war-economy\n",
     );
     sandbox.write("game-design/index/README.md", "# An entry named index\n");
     sandbox.stage();
@@ -1372,19 +1367,19 @@ fn an_entry_s_name_gives_way_to_a_spec_and_to_an_earlier_path() {
                 "gdd",
                 "game-design/index"
             ),
-            // The area entry is refused for the spec, and the subject entry too, for the spec
+            // The area entry is refused for the plan, and the subject entry too, for the plan
             // rather than for the refused area entry.
             entry_not_anchor(
                 "subject",
                 "war-economy",
-                EntryRefusal::SpecName,
+                EntryRefusal::PlanName,
                 "gdd",
                 "game-design/war-economy"
             ),
             entry_not_anchor(
                 "area",
                 "war-economy",
-                EntryRefusal::SpecName,
+                EntryRefusal::PlanName,
                 "world",
                 "world/war-economy"
             ),
@@ -1455,7 +1450,7 @@ fn every_path_to_an_entry_s_directory_names_the_entry() {
         "README.md",
         "# core-mock\n\nSee `close-combat@north` and `path@elsewhere@game-design/close-combat/README.md`.\n",
     );
-    let plan = "docs/plans/specs/a-plan/README.md";
+    let plan = "docs/plans/a-plan/README.md";
     sandbox.write(
         plan,
         "# A plan\n\nIt creates `planned@gdd@close-combat/`.\n",

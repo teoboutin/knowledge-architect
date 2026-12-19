@@ -200,13 +200,13 @@ mod planted {
     }
 
     /// The finding with the one brick a test cannot build set to `None`: the `link` of
-    /// `Cause::AtMilestone`, a `PlanLink`, whose fields are private and which no public function
+    /// `Cause::AtPlan`, a `PlanLink`, whose fields are private and which no public function
     /// builds. Every other brick is compared as the run raises it.
     fn comparable(mut f: Finding) -> Finding {
         if let Finding::References(Found {
             kind:
                 ReferencesFinding::Unresolved {
-                    cause: Cause::AtMilestone { link, .. },
+                    cause: Cause::AtPlan { link, .. },
                     ..
                 },
             ..
@@ -329,10 +329,9 @@ mod planted {
         )
     }
 
-    /// Every kind's name, as a finding of an anchor in the kind's position lists them.
+    /// Every current kind name, as a finding of an anchor in the kind's position lists them.
     const KINDS: &str =
-        "design, goal, principle, assumption, tripwire, rejected, issue, spec, milestone, \
-                         thread, argument, criterion, acceptance, path, planned, register";
+        "design, goal, principle, assumption, issue, plan, item, path, planned, register";
 
     fn anchor_in_kind(span: &str, head: &str, path: &str, at: u32, repair: LevelRepair) -> Finding {
         references(
@@ -521,8 +520,8 @@ mod planted {
                         "docs/principles.md",
                         18,
                     ),
-                    // In docs/design.md, a `**Relies on:**` list naming a goal and a head its body
-                    // does not cite, and one that is not its head's last block; in
+                    // In docs/design.md, the goal is prohibited but the list-only design
+                    // citation is valid. A different list has prose after it. In
                     // docs/rejected.md, a list on an entry that is no head and no principle. The
                     // principle listing a head in docs/principles.md is admitted.
                     lists(
@@ -532,14 +531,6 @@ mod planted {
                         },
                         "docs/design.md",
                         18,
-                    ),
-                    lists(
-                        ListsFinding::Uncited {
-                            entry: s("design@planted@names-what-it-stands-on"),
-                            named: s("design@planted@list-not-last"),
-                        },
-                        "docs/design.md",
-                        19,
                     ),
                     lists(
                         ListsFinding::NotLast {
@@ -624,7 +615,7 @@ mod planted {
                         "design@nowhere@twice-defined",
                         Cause::TableUnknownAnchor {
                             anchor: s("nowhere"),
-                            listed: s("planted, widget, gizmo, agent-config, plans, m-one, a-spec"),
+                            listed: s("planted, widget, gizmo, agent-config, plans, a-spec, m-one"),
                         },
                         "notes/structure.md",
                         7,
@@ -716,27 +707,27 @@ mod planted {
                     // milestone directory, a slice spec cited by path, a milestone named as a
                     // path's anchor, and a pointer from the root reaching inside `plans`.
                     unresolved(
-                        "path@plans@specs/a-spec/README.md",
+                        "path@plans@a-spec/README.md",
                         Cause::PlanDocumentByPath {
-                            form: s("spec@plans@a-spec"),
+                            form: s("plan@plans@a-spec"),
                         },
                         "notes/plans.md",
                         6,
                         kept,
                     ),
                     unresolved(
-                        "path@planted@docs/plans/milestones/m-one/",
+                        "path@planted@docs/plans/m-one/",
                         Cause::PlanDocumentByPath {
-                            form: s("milestone@plans@m-one"),
+                            form: s("plan@plans@m-one"),
                         },
                         "notes/plans.md",
                         7,
                         kept,
                     ),
                     unresolved(
-                        "path@plans@milestones/m-one/a-step/README.md",
+                        "path@plans@m-one/a-step/README.md",
                         Cause::PlanDocumentByPath {
-                            form: s("spec@m-one@a-step"),
+                            form: s("plan@plans@m-one"),
                         },
                         "notes/plans.md",
                         8,
@@ -744,7 +735,7 @@ mod planted {
                     ),
                     unresolved(
                         "path@m-one@a-step/README.md",
-                        Cause::AtMilestone {
+                        Cause::AtPlan {
                             name: s("m-one"),
                             link: None,
                         },
@@ -763,36 +754,14 @@ mod planted {
                     // refuses, and a harvested slice and an item it defines cited from outside its
                     // milestone.
                     unresolved(
-                        "thread@m-one@planted-thread",
+                        "item@m-one@planted-thread",
                         Cause::OutsidePlan {
                             plan: s("m-one"),
-                            form: s("milestone@plans@m-one"),
+                            form: s("plan@plans@m-one"),
                             id: s("planted-thread"),
                         },
                         "notes/plans.md",
                         12,
-                        kept,
-                    ),
-                    unresolved(
-                        "spec@m-one@a-landed-step",
-                        Cause::Harvested {
-                            milestone: s("m-one"),
-                            form: s("milestone@plans@m-one"),
-                            id: Some(s("a-landed-step")),
-                        },
-                        "notes/plans.md",
-                        14,
-                        kept,
-                    ),
-                    unresolved(
-                        "thread@m-one@landed-thread",
-                        Cause::OutsidePlan {
-                            plan: s("m-one"),
-                            form: s("milestone@plans@m-one"),
-                            id: s("landed-thread"),
-                        },
-                        "notes/plans.md",
-                        15,
                         kept,
                     ),
                     // A `rejected` entry no design entry cites, which the orphan check reports.
@@ -957,32 +926,13 @@ mod planted {
                         5,
                         kept,
                     ),
-                    // And, in this copy that holds no generated file, the three READMEs' links to
-                    // an index that is not there.
+                    // The generated index is absent from this copy.
                     unresolved(
                         "index.md",
                         Cause::Missing {
-                            target: PathBuf::from("docs/plans/milestones/index.md"),
+                            target: PathBuf::from("docs/plans/index.md"),
                         },
-                        "docs/plans/milestones/README.md",
-                        3,
-                        kept,
-                    ),
-                    unresolved(
-                        "index.md",
-                        Cause::Missing {
-                            target: PathBuf::from("docs/plans/milestones/m-one/index.md"),
-                        },
-                        "docs/plans/milestones/m-one/README.md",
-                        3,
-                        kept,
-                    ),
-                    unresolved(
-                        "index.md",
-                        Cause::Missing {
-                            target: PathBuf::from("docs/plans/specs/index.md"),
-                        },
-                        "docs/plans/specs/README.md",
+                        "docs/plans/README.md",
                         3,
                         kept,
                     ),
@@ -1057,9 +1007,7 @@ mod planted {
                     no_index("issue", "parts/widget/docs/open-issues"),
                     no_index("issue", "parts/gizmo/docs/open-issues"),
                     no_index("issue", "agent-config/open-issues"),
-                    no_index("spec", "docs/plans/specs"),
-                    no_index("milestone", "docs/plans/milestones"),
-                    no_index("spec", "docs/plans/milestones/m-one"),
+                    no_index("plan", "docs/plans"),
                 ],
             ),
             (
@@ -1073,9 +1021,7 @@ mod planted {
                     missing("parts/gizmo/docs/open-issues/index.md", &generated),
                     missing("notes/CHANGELOG.md", &generated),
                     missing("agent-config/open-issues/index.md", &generated),
-                    missing("docs/plans/specs/index.md", &generated),
-                    missing("docs/plans/milestones/index.md", &generated),
-                    missing("docs/plans/milestones/m-one/index.md", &generated),
+                    missing("docs/plans/index.md", &generated),
                 ],
             ),
             (
@@ -1232,13 +1178,11 @@ mod planted {
     /// register indexes are `ABSENT`, the registers check's planted missing index, and
     /// `STALE`, which lists no entry, beside the entry whose title says it was never
     /// regenerated.
-    const CURRENT: [&str; 6] = [
+    const CURRENT: [&str; 4] = [
         "agent-config/open-issues/index.md",
         "notes/CHANGELOG.md",
         "parts/gizmo/docs/open-issues/index.md",
-        "docs/plans/milestones/index.md",
-        "docs/plans/milestones/m-one/index.md",
-        "docs/plans/specs/index.md",
+        "docs/plans/index.md",
     ];
 
     /// The register index whose absence is planted, and the one whose staleness is.
@@ -1348,8 +1292,8 @@ mod planted {
             })
             .count();
         assert_eq!(
-            missing, 8,
-            "the seven register indexes and the assembled changelog: {gone:#?}"
+            missing, 6,
+            "the five register indexes and the assembled changelog: {gone:#?}"
         );
     }
 
@@ -1367,7 +1311,7 @@ mod planted {
             .collect();
         // Each refusal of the plans layout, and an item of a plan, a harvested slice and an item
         // it defines, cited from outside: each repair cites the plan whole.
-        assert_eq!(want.len(), 8, "{want:#?}");
+        assert_eq!(want.len(), 6, "{want:#?}");
         assert_eq!(in_file("notes/plans.md"), want);
         // A milestone named as a path's anchor carries the file it names inside the plan, which a
         // `README.md` of the plan would reach by a relative link.
@@ -1379,7 +1323,7 @@ mod planted {
                 &milestone,
                 Some(Finding::References(Found {
                     kind: ReferencesFinding::Unresolved {
-                        cause: Cause::AtMilestone { link: Some(_), .. },
+                        cause: Cause::AtPlan { link: Some(_), .. },
                         ..
                     },
                     ..
@@ -1430,7 +1374,7 @@ mod planted {
                 "design@nowhere@twice-defined",
                 Cause::TableUnknownAnchor {
                     anchor: s("nowhere"),
-                    listed: s("planted, widget, gizmo, agent-config, plans, m-one, a-spec"),
+                    listed: s("planted, widget, gizmo, agent-config, plans, a-spec, m-one"),
                 },
                 "notes/structure.md",
                 7,
