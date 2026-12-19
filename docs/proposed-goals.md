@@ -7,7 +7,9 @@ direct the work, understand the software and keep changing it with confidence.
 A new agent may know nothing of yesterday's discussion. Even the person who
 explained an important constraint may forget it between visits to a project.
 As the software grows, a change in one component can break a promise made
-elsewhere that nobody involved in the change remembers.
+elsewhere that nobody involved in the change remembers. Even when each
+contribution makes sense in isolation, together they can take a project in
+a direction nobody intended.
 
 We bring two kinds of knowledge together to address this problem.
 
@@ -42,8 +44,9 @@ project is too large for any one contributor to understand in full.
 ### A2. Enable extensive agent assistance with limited supervision
 
 Let individuals and small teams entrust substantial engineering work to agents.
-Owners should be able to concentrate their attention on domain questions,
-direction and consequential choices without having to supervise routine work.
+Free owners to direct the project and work on the problems it exists to
+solve. For example, researchers should be able to spend more time on their
+scientific models without having to supervise routine software maintenance.
 
 ### A3. Make development economical over the project's lifetime
 
@@ -76,42 +79,51 @@ Help both participants discover better solutions through the exchange.
 ### B4. Involve owners in consequential design
 
 Bring owners into the discussion of intended behaviour and implementation
-architecture while they can still shape both. Participation
-helps owners understand what they are building and discover whether their goals
-are leading in the right direction.
+architecture while they can still shape both. Exploring how a feature could
+be built can reveal a better way for it to work. Participation helps owners
+understand what they are building and discover whether their goals are
+leading in the right direction.
 
 The understanding they need depends on the application. It can include how
 responsibilities are divided, what interfaces components expose, how they
-represent data, where knowledge lives and why the tests warrant confidence. In scientific software it can also include the
-algorithms, practical departures from theory and evidence of what the code
-actually computes.
+represent data, where knowledge lives and why the tests warrant confidence.
+In scientific software it can also include the algorithms, practical departures
+from theory and evidence of what the code actually computes.
 
 ## C. Knowledge of the project
 
 ### C1. Preserve the knowledge future contributors will need
 
 Help projects retain knowledge that general expertise or inspection of the
-current implementation alone cannot reliably or economically recover. This includes:
+current implementation alone cannot reliably or economically recover.
+For example, an owner may take for granted which failures users encounter
+every day. An agent familiar with similar software could easily guess wrong.
+
+Future contributors may need to know
 
 - who uses the software, for what purposes and under what conditions
-- domain knowledge and constraints, including facts supplied by owners
+- which domain facts and constraints the project relies on, including those supplied by owners
 - what investigations established, where the information came from and what
   remains uncertain
 - what was decided, the reasons for it and what might warrant reconsideration
-- unresolved problems and promising ideas for future work.
+- which problems remain unresolved and which ideas are worth revisiting.
 
 ### C2. Maintain the integrity of project knowledge
 
 Help contributors detect and resolve obsolete, unsupported or contradictory
-claims. When the record and implementation disagree, help them establish
-which needs to change and what else depends on the disputed claim.
+claims. A plausible guess recorded as the reason for a decision can mislead
+every contributor who relies on it. When the record and implementation
+disagree, help contributors establish which needs to change and what else
+depends on the disputed claim.
 
 ### C3. Make relevant knowledge discoverable and usable by agents and tools
 
 Enable agents to find the knowledge that matters to a question, including
-connections across components. Represent project knowledge in a form
-that tools can examine, select and combine for the work at hand, including
-knowledge specific to one project.
+connections across components. Also bring relevant constraints to their
+attention when they have no reason to suspect those constraints exist.
+
+Represent project knowledge in a form that tools can examine, select and
+combine for the work at hand, including knowledge specific to one project.
 
 ### C4. Help people explore and understand a project
 
@@ -173,11 +185,18 @@ across methods and supported harnesses.
 
 ## E. Intended projects and adoption
 
-### E1. Serve primarily Rust projects developed with substantial agent assistance
+### E1a. Help individuals and small teams sustain large projects
 
-Focus on projects built with Rust and Cargo, including projects with parts
-in other languages. Give particular attention to the needs of individuals
-and small teams developing large projects.
+Give particular attention to projects whose scope exceeds what their owners
+can keep in mind. Put agents' capacity for investigation and writing to use
+so that even a solo developer can maintain a depth of documentation that
+would be difficult to sustain without a much larger team.
+
+### E1b. Focus on Rust projects
+
+Prioritize projects built with Rust and Cargo, including projects with parts
+in other languages. This focus lets us develop and refine the tools through
+firsthand use in the projects we build ourselves.
 
 ### E2. Support multiple agent harnesses
 
@@ -193,9 +212,9 @@ A team can begin applying the methods while it recovers that knowledge.
 
 ### E4. Accommodate needs specific to an individual project
 
-Let projects represent their domain knowledge, introduce checks of their own
-and adapt the shared methods to their circumstances. Keep what can be learned
-and reused across projects accessible to the next adopter.
+Let projects represent their domain knowledge and build their own tools
+using the knowledge model. They should be able to introduce checks of their
+own and adapt the shared methods to their circumstances.
 
 ## F. Independently useful engineering tools
 
@@ -205,7 +224,9 @@ documentation model or development methodology.
 ### F1. Give a Rust project a common way to run its verification gates
 
 Let the project bring its verification procedures together so that people
-and agents can discover how to run them and understand the results.
+and agents can discover how to run them and understand the results. A person
+should be able to run the full suite without having to ask the agent who
+set it up which prerequisites and commands it needs.
 
 ### F2. Support targeted mutation testing
 

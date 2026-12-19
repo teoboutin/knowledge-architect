@@ -38,6 +38,28 @@ separately. Revise foundations and add a milestone for agent operations and
 methodology delivery. Give the plans one integration sequence and implement
 both on one long-lived branch.
 
+### Transition to lighter methods
+
+Use the distinction between responsibilities and techniques during planning
+itself. The owner wants this change early because otherwise the procedures
+we are reconsidering also dictate how we can reconsider them. Consult the
+relevant methods. Preserve investigation before action, owner participation,
+knowledge worth keeping, verification and independent scrutiny. Choose a
+way to achieve each that addresses the risks of the work. For example,
+compare the whole goal draft against the owner's original reasoning instead
+of requiring a boundary report per goal.
+
+As a proposed first step in phase 0, put this distinction where
+the next contributor starts, including the guidance and review briefs they
+actually receive. Identify any hard tool requirements that would still force
+the old procedure. Allow direct independent investigation and review during
+the transition. Exercise this on the foundations migration before revising
+each activity in depth. Keep the existing safety, publication and integration
+constraints. The later delivery and execution work makes this usable across
+adopting projects and removes obsolete mechanics.
+
+### Shared sequence
+
 The following phases describe dependencies. Set the detailed slices during
 design. Give each checkpoint a claim that can be examined on its own.
 
@@ -110,6 +132,38 @@ Give long-lived projects priority in a conflict with convenience for smaller
 work. Ease of adopting a new requirement in an existing project does not by
 itself decide its worth. Preserve the distinction between helping a project
 adopt the methods and taking responsibility for reconstructing its past.
+
+### Reading the goals as a whole (Q231)
+
+Keep the goal home in one document. The owner reads the complete set to
+judge whether it expresses the project they intend. Use the single-file
+shape of `design@check@heading-register-two-shapes` at migration. Preserve
+readable grouping and check that every goal is individually discoverable.
+The draft uses group headings above entries. The current goal reader expects
+level-two entries, so verify individual entry boundaries and the whole rendered
+document before adopting a layout. Remove the split home in the same change.
+
+The two independent readers (Codex Astra and Claude Opus) compared the first
+draft with the earlier discussion. These are leads into transcript 1 of
+the foundations milestone, using file lines. Check the original exchanges
+when settling the wording.
+
+| Reason or boundary | Where it changes the reading |
+| --- | --- |
+| 1138, 1860, 2996–2999, 3377 | Sound individual changes can accumulate into a poor whole. Investigation and writing by agents can put deep records within reach of small teams. Give team and project scale their own goal ahead of the Rust focus. |
+| 792, 3005 | Rust is a deliberate priority grounded in firsthand use. Keep the scope distinct from the size of team or software. |
+| 1442, 1840–1852 | Local expectations can be invisible to an agent. Recording a guess can give it standing it never earned. |
+| 4504–4559, 4619–4621 | Assisted discovery includes constraints a contributor would never query. Adopters can build tools using the model. This does not select an API or promise a public orchestration framework. |
+| 2794–2798, 3001, 3374, 4200–4204 | The science example illustrates what owners gain time for. People should still be able to run the full tests. Architecture can reveal better behaviour while the owner can still shape it. |
+| 5419–5445, 5481 | Explain owner intent where it changes interpretation. Independently testable claims need their own evidence. |
+
+A goal explains the purpose and the problem that makes it worth pursuing.
+An actionable principle often helps people pursue that purpose across
+different designs. Give the reader an occasion to apply it, an action and
+a way to judge whether it helps. A principle can guide several goals.
+Avoid manufacturing a principle or an argument for every goal. For example,
+keep lifetime cost in A3 and explain how to choose between reducing work,
+selecting material and shortening prose in the economy principles.
 
 ### Owner participation (Q101–102)
 
