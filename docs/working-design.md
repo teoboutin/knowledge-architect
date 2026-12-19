@@ -1744,6 +1744,32 @@ can see the whole method without reconstructing the sequence of calls an
 agent might make. For a particular earlier exchange consult its recorded
 delivery, since the current method may have changed.
 
+#### Project customization (Q351–354)
+
+Author project guidance in tracked Markdown files. Use the methodology
+TOML manifest to declare the sources and where they participate. Preserve
+authoring comments and reusable fragments. A contributor should be able
+to see the assembled result through ordinary consultation and export.
+
+| Project intent | Mechanism | How a reader finds it |
+| --- | --- | --- |
+| Explain local verification requirements | Extend the implementation method | Appears with that method as project guidance |
+| Ask an adversarial reviewer to inspect an extra failure mode | Extend a named worker role | Appears in the role preview and assignment |
+| Explain how the project evaluates a numerical approximation | Publish a project reference | Listed and retrievable alongside shared references |
+| Guide contributors introducing a new numerical algorithm | Publish a specialized project method | Discovered at runtime by the same method list and lookup as shared methods |
+
+Extending a method helps a reader who has already chosen the activity.
+A separately discoverable method serves a purpose the contributor can
+recognize independently. Neither requires implementing a new orchestration.
+Expose stable, discoverable identities for roles projects can address.
+
+Allow projects to explain a different technique in their own guidance.
+A shared recommendation can help the reader judge when the local approach
+applies. There is little need to remove or patch shared paragraphs, which
+would tie projects to internal wording and section order. Leave agreement
+between recommendations to judgement. Check mechanically whether the
+declared sources and targets exist and can be assembled.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
