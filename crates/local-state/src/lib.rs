@@ -137,7 +137,10 @@ impl Location {
                 check_database_file(&file, &meta)?;
             }
         }
-        if !initialized && plain(&root.join("artifacts"))?.is_some() {
+        if !initialized
+            && (plain(&root.join("artifacts"))?.is_some()
+                || plain(&root.join("captures"))?.is_some())
+        {
             return Err(recover(root));
         }
         Ok(initialized)

@@ -1,0 +1,260 @@
+//! Linux supervision for one durable attempt. Only the owner of a fresh
+//! reservation can launch. Recovery can observe or stop an existing scope.
+use super::*;
+use knowledge_architect_agents::{Decoder, Event, Prepared};
+use std::fs;
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
+mod capture;
+mod scope;
+
+const LIMIT: usize = 16 * 1024 * 1024;
+const TICK: Duration = Duration::from_millis(100);
+
+/// Outcome of trying to reserve one worker.
+#[must_use]
+pub enum Reservation {
+    /// Capacity is occupied.
+    Queued,
+    /// Cancellation preceded this claim.
+    Cancelled,
+    /// Permission for one invocation.
+    Ready(Runner),
+}
+
+/// Use one short-lived runner process per attempt. It must exit on error
+/// so recovery can exclude launch by this runner.
+/// Single-use permission. Dropping this leaves the claim for reconciliation.
+pub struct Runner(Run);
+
+struct Run {
+    operation: OperationId,
+    id: AttemptId,
+    owner: scope::Identity,
+    unit: String,
+    dir: PathBuf,
+}
+
+fn attempt(db: &Store, operation: &OperationId, id: &AttemptId) -> Result<Attempt, String> {
+    db.attempts(operation)?
+        .into_iter()
+        .find(|a| &a.id == id)
+        .ok_or_else(|| "unknown attempt".into())
+}
+
+fn directory(db: &Store, unit: &str) -> Result<PathBuf, String> {
+    let key = unit
+        .strip_prefix("klarch-")
+        .and_then(|s| s.strip_suffix(".scope"))
+        .ok_or("unknown scope")?;
+    if key.len() != 32 || !key.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("invalid unit".into());
+    }
+    let root = db.location.directory().join("captures");
+    match fs::create_dir(&root) {
+        Ok(()) => (),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => (),
+        Err(e) => return Err(message(e)),
+    }
+    if !root.symlink_metadata().map_err(message)?.is_dir() {
+        return Err("redirected capture root".into());
+    }
+    Ok(root.join(unit))
+}
+
+/// Check the user manager and claim a worker before acquiring a lease.
+///
+/// # Errors
+/// Missing manager, stale attempt or storage failure. Inspect before retrying.
+pub fn reserve(db: &Store, operation: &OperationId, id: &AttemptId) -> Result<Reservation, String> {
+    let owner = scope::Identity::current()?;
+    attempt(db, operation, id)?;
+    let unit = format!("klarch-{}.scope", db.conversation_id()?.0);
+    let dir = directory(db, &unit)?;
+    match db.claim(id, &serde_json::to_string(&owner).map_err(message)?, &unit)? {
+        Claim::Queued => Ok(Reservation::Queued),
+        Claim::Cancelled => Ok(Reservation::Cancelled),
+        Claim::Acquired => {
+            fs::create_dir(&dir).map_err(message)?;
+            Ok(Reservation::Ready(Runner(Run {
+                operation: operation.clone(),
+                id: id.clone(),
+                owner,
+                unit,
+                dir,
+            })))
+        }
+    }
+}
+
+impl Run {
+    fn save(&self, db: &mut Store, name: &str, fact: Fact) -> Result<(), String> {
+        db.observe(
+            &self.id,
+            &self.unit,
+            &Observation {
+                identity: name.into(),
+                fact,
+            },
+        )
+    }
+
+    fn collect(
+        &self,
+        db: &mut Store,
+        stream: capture::Stream,
+        decoder: &mut dyn Decoder,
+        receipt: &Receipt,
+    ) -> Result<(), String> {
+        stream.drain(self, db, decoder)?;
+        self.save(
+            db,
+            "stopped",
+            Fact::Stopped("runner excluded and worker scope inactive".into()),
+        )?;
+        db.finish(&self.id, &self.unit, receipt)
+    }
+
+    fn wait_idle(&self) -> Result<bool, String> {
+        for _ in 0..10 {
+            if self.owner.inactive(&self.unit)? {
+                return Ok(true);
+            }
+            std::thread::sleep(TICK);
+        }
+        Ok(false)
+    }
+}
+
+impl Runner {
+    /// Supervision identity recorded with the claim.
+    pub fn unit(&self) -> &str {
+        &self.0.unit
+    }
+
+    /// Run one freshly prepared invocation and drain it when safe.
+    ///
+    /// # Errors
+    /// An uncertain outcome requires inspection. Retain the lease.
+    pub fn execute(
+        self,
+        db: &mut Store,
+        mut prepared: Prepared,
+        timeout: Duration,
+    ) -> Result<(), String> {
+        let run = self.0;
+        let old = attempt(db, &run.operation, &run.id)?;
+        if let Some(expected) = &prepared.expected {
+            if old.binding.confirmed.is_none() {
+                run.save(db, "requested", Fact::Requested(expected.clone()))?;
+            } else if old.binding.confirmed.as_ref() != Some(expected) {
+                return Err("wrong continuation".into());
+            }
+        }
+        let mut stream = capture::Stream::default();
+        let start = Instant::now();
+        let mut receipt = Receipt {
+            code: None,
+            detail: None,
+        };
+        let launch = if db.cancelled(&run.operation)? {
+            Err("cancelled before launch".into())
+        } else {
+            scope::launch(&run.unit, &run.dir, &prepared, timeout)
+        };
+        match launch {
+            Err(error) => receipt.detail = Some(error),
+            Ok(mut child) => loop {
+                if let Some(status) = child.try_wait().map_err(message)? {
+                    receipt.code = status.code();
+                    if let Some(signal) = std::os::unix::process::ExitStatusExt::signal(&status) {
+                        let reason = receipt.detail.map(|s| format!("{s}, ")).unwrap_or_default();
+                        receipt.detail = Some(format!("{reason}signal {signal}"));
+                    }
+                    break;
+                }
+                stream.poll(&run, db, prepared.decoder.as_mut())?;
+                if receipt.detail.is_none() {
+                    let reason = if db.cancelled(&run.operation)? {
+                        Some("cancelled")
+                    } else if start.elapsed() >= timeout {
+                        Some("timed out")
+                    } else {
+                        None
+                    };
+                    if let Some(reason) = reason {
+                        scope::revoke(&run.dir)?;
+                        scope::stop(&run.unit)?;
+                        receipt.detail = Some(reason.into());
+                    }
+                }
+                std::thread::sleep(TICK);
+            },
+        }
+        scope::revoke(&run.dir)?;
+        let exit = db.put(&encode(&receipt)?)?;
+        run.save(db, "exit", Fact::Capture("exit".into(), exit))?;
+        if !run.wait_idle()? {
+            stream.poll(&run, db, prepared.decoder.as_mut())?;
+            return Err(format!(
+                "{} still active, retain checkout and reconcile",
+                run.unit
+            ));
+        }
+        run.collect(db, stream, prepared.decoder.as_mut(), &receipt)
+    }
+}
+
+/// Recover only after excluding the original runner. Replay the bounded files
+/// through a fresh decoder for this invocation. Never execute a stored command.
+///
+/// # Errors
+/// A live runner or scope, missing evidence or interrupted collection.
+pub fn reconcile(
+    db: &mut Store,
+    operation: &OperationId,
+    id: &AttemptId,
+    decoder: &mut dyn Decoder,
+) -> Result<(), String> {
+    let old = attempt(db, operation, id)?;
+    let (runner, unit) = old.claim.ok_or("unclaimed attempt")?;
+    let owner: scope::Identity = serde_json::from_str(&runner).map_err(message)?;
+    if !owner.runner_gone()? {
+        return Err("runner can still launch".into());
+    }
+    let dir = directory(db, &unit)?;
+    if let Ok(meta) = dir.symlink_metadata() {
+        if !meta.is_dir() {
+            return Err("redirected capture directory".into());
+        }
+    }
+    scope::revoke(&dir)?;
+    let run = Run {
+        operation: operation.clone(),
+        id: id.clone(),
+        owner,
+        unit,
+        dir,
+    };
+    if !run.owner.inactive(&run.unit)? {
+        if db.cancelled(operation)? {
+            scope::stop(&run.unit)?;
+        }
+        return Err("worker scope still active, retain checkout".into());
+    }
+    if old.receipt.is_some() {
+        return Ok(());
+    }
+    let mut receipt = Receipt {
+        code: None,
+        detail: Some("runner lost, exit unknown".into()),
+    };
+    for observation in old.observations {
+        if let Fact::Capture(name, artifact) = observation.fact {
+            if name == "exit" {
+                receipt = decode(&db.read(&artifact)?)?;
+            }
+        }
+    }
+    run.collect(db, capture::Stream::default(), decoder, &receipt)
+}
