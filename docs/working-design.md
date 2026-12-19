@@ -68,6 +68,53 @@ check. Verify the affected tools and project gates. If reliable review still
 depends on the later machinery, keep 0a on the joint branch. Decide after
 seeing the actual change. The two plans still land first.
 
+#### What currently forces a procedure (Q266 investigation)
+
+Follow the instructions a contributor actually receives. An operation
+can require evidence to run without the project requiring everyone to use
+that operation. Keep these sources of authority distinct.
+
+| Where a constraint comes from | Example in this checkout | Consequence for the transition |
+| --- | --- | --- |
+| Project requirement | The repository guide requires review before merge, a linear branch, checks and a pull request. Publication needs separate owner authority. | Preserve explicit project requirements and distinguish them from the techniques offered to satisfy them. |
+| Shared instructions | The introduction tells agents to follow activity guidance. Session guidance requires opening concerns with evidence. The orientation response repeats this. | Change the introduction template, this checkout's block, orientation and affected activity text together. |
+| Operation contract | The merge review command requires session evidence and derives a set of assignments. The ground operation stores its investigation in Work. | Decide when to choose each operation. Its requirements still apply whenever it runs. |
+| Mechanical integration check | The checker can compare the managed introduction to its template. Commit checks examine references. | Keep these checks working. Changing only the checked-in block can fail verification. |
+
+Two paths illustrate the difference.
+
+- A small correction to an existing decision can involve design, bounded
+  work and recording. Today the bounded method asks for an inventory
+  beside a commit draft and extensive deliberation in the message.
+  Even a change requiring no design faces the merge procedure. Check
+  that an independent reader can inspect the correction against its source
+  and that the author can run the relevant checks without a Work ledger.
+- A change in the meaning of a goal can affect many decisions. Design
+  calls for a search on the emerging proposal, planning calls for another
+  on the draft and execution requests an audit search. Preserve the reason
+  to recheck changed premises. Test whether a reader can use an earlier
+  investigation for unchanged questions and explore newly affected callers.
+  Independently compare the result with owner intent and inspect the plan
+  from the position of someone without the discussion.
+
+Inspection of the CLI found separate paths for check and commits. The
+MCP verify tool requires a Work id. A merge preview for a planning change
+with no session attachments failed before dispatch with the diagnostic
+"required transcript review lacks session evidence". The preview started
+no workers. The assignment selector always includes consistency, standing
+state and closing transcript review at merge, with further assignments
+depending on the changes. Project additions append to the shared guidance.
+They cannot suppress contrary instructions already delivered.
+
+For implementation, trace the introduction, guidance assembly and review
+selector in methodology, orientation and MCP schemas in cli, the managed
+entry comparison in check and the project's additions and guide. Revisit
+the method decisions on configured workflow, review axes, search timing,
+repair review and transcript coverage wherever the transition changes them.
+Inspect actual output for a fresh contributor, including continuations.
+These observations concern the current tools. They do not establish that
+a future transition passes integration checks.
+
 ### Shared sequence
 
 The following phases describe dependencies. Set the detailed slices during
