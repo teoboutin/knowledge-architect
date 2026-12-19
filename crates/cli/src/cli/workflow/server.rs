@@ -97,6 +97,8 @@ pub(in crate::cli) fn embedded(
     extensions: &mut [Box<dyn Extension>],
     prefix: Option<&[&str]>,
 ) -> Result<ExitCode, String> {
+    #[cfg(not(target_os = "linux"))]
+    let _ = extensions;
     #[cfg(target_os = "linux")]
     let mut last = None;
     let mut journal = None;
