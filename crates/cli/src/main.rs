@@ -156,40 +156,13 @@ fn main() -> ExitCode {
         linked.iter().map(|(library, _)| library.clone()).collect();
     let packages: Vec<&str> = libraries.iter().map(|library| library.package).collect();
     let dirs: Vec<&Path> = linked.iter().map(|(_, dir)| dir.as_path()).collect();
-    // `init` makes the project the other commands locate, so it is dispatched first, and
-    // `history` runs where no manifest of the repository is found, so it goes to `cli::history`
-    // there, per `design@cli@init-is-handed-over-before-a-project-is-located` and
-    // `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
-    let outcome = match cli.command {
-        knowledge_architect::cli::Command::Mcp => {
-            knowledge_architect::cli::mcp(&libraries, &packages, &dirs, &mut [])
-        }
-        knowledge_architect::cli::Command::Init(args) => {
-            knowledge_architect::cli::init(args, &libraries, &packages, &dirs, &mut [])
-        }
-        command => match (command, knowledge_architect::cli::locate_typed()) {
-            (knowledge_architect::cli::Command::History(args), found)
-                if knowledge_architect::cli::history_without_manifest(&found) =>
-            {
-                knowledge_architect::cli::history(args, &libraries, &packages)
-            }
-            (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
-                // A binary built from another checkout would judge this tree with that
-                // checkout's code, so no command runs, per
-                // `design@check@a-foreign-build-is-refused`.
-                knowledge_architect::cli::refuse_a_foreign_build(
-                    manifest.root(),
-                    &libraries,
-                    &packages,
-                )?;
-                // A binary of another version than the project pins would judge it by other
-                // rules, or replace project files, per
-                // `design@check@installed-binary-version-check`.
-                knowledge_architect::cli::refuse_another_version(&manifest, &dirs)?;
-                knowledge_architect::cli::run(command, &manifest, &dirs, &mut [])
-            }),
-        },
-    };
+    let outcome = knowledge_architect::cli::Embedding {
+        libraries: &libraries,
+        packages: &packages,
+        checker: &dirs,
+        prefix: &[],
+    }
+    .dispatch(cli.command, &mut []);
     match outcome {
         Ok(code) => code,
         Err(e) => {

@@ -24,6 +24,14 @@ same spelling, arguments and exit codes as under `klarch`. A project-specific ar
 would break that contract. The helpers an extension's own commands need from a run, such as
 assembling a complete working tree, are public in the same module for the same reason.
 
+Keep the dispatch rules in `cli::Embedding::dispatch`. A standalone
+binary, a generated maintenance binary and the compiled extension example
+used to repeat the exceptional cases. A new command with its own startup
+requirements could compile in every binary yet work only in the one whose
+dispatch changed. The host supplies its build inventory, extensions and
+the arguments preceding a klarch command in that executable. An alias
+used to invoke Cargo need not be available to a running binary.
+
 **Relies on:**
 
 - `design@check@declared-command`
@@ -31,18 +39,14 @@ assembling a complete working tree, are public in the same module for the same r
 
 ### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
 
-`init` creates the project the other commands locate, so every binary hands it to `cli::init` before it locates one,
-as `klarch`'s main, setup guidance's maintenance crate and the crate documentation's example of an extension binary
-do. The rival, `cli::run` dispatching `init` like any other command, cannot run it where it is needed: `cli::run` takes
-the `Manifest` of a located project, and `init` runs where no project exists yet, so a binary calls `cli::init`
-before `locate`, as `klarch`'s does in `path@cli@src/main.rs`; both are defined in `path@cli@src/cli/mod.rs`. `cli::run` refuses `init` inside a project, naming `cli::init`, so a binary
-that skips the step says why instead of acting.
+`init` creates the project the other commands locate. Shared dispatch
+calls `cli::init` first. The ordinary `cli::run` path requires a manifest
+and would therefore refuse initialization where it is needed.
 
 ### A binary hands `history` to `cli::history` where no manifest of the repository is found, before the refusals `##history-is-handed-over-where-no-manifest-of-the-repository-is-found`
 
-`history` runs where no manifest is found, per `design@check@installed-binary-version-check`, so each of the three
-binaries that hand `init` over, per `design@cli@init-is-handed-over-before-a-project-is-located`, calls
-`cli::locate_typed` first and hands `history` to `cli::history` where `cli::history_without_manifest` answers `true` for
+Shared dispatch calls `cli::locate_typed` and hands `history` to
+`cli::history` where `cli::history_without_manifest` answers `true` for
 what it found: no manifest, a manifest whose root lies above the top level of the git work tree the working directory
 is in, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`, or a working directory in no work tree,
 which `cli::history` then refuses with its reason; and `true` while `GIT_INDEX_FILE` is set, asking git nothing, since
