@@ -65,6 +65,10 @@ Versions with no category and no class: 0.1.0.
   selection uses the same root entry. `check --fix` repairs only generated
   files and never removes harness files.
 
+- New features, minor: use `cli::Embedding::dispatch` in a project binary
+  to share project discovery, startup checks and command handling with
+  klarch. Supply the executable's argument prefix, such as `&["klarch"]`
+  for the generated maintenance binary.
 - New features, minor: a direct premise may be cited solely in the final
   `**Relies on:**` list. Keep any explanation a reader needs in the argument.
 - New features, minor: open obligations with `record` and retain the working check

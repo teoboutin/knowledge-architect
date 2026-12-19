@@ -8,7 +8,7 @@
 use knowledge_architect::cli::{
     complete_working_tree, history, history_without_manifest, init, locate, locate_typed, mcp,
     output::write, refuse_a_foreign_build, refuse_another_version, run, this_library,
-    ChangelogArgs, CheckArgs, Command, CommitsArgs, Gathered, GroundArgs, GuidanceArgs,
+    ChangelogArgs, CheckArgs, Command, CommitsArgs, Embedding, Gathered, GroundArgs, GuidanceArgs,
     HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
     HistoryRewordArgs, HistorySquashScatteredArgs, HistoryVerb, IdArgs, IndexArgs, InitArgs,
     InspectArgs, IssuesArgs, Library, NewComponentArgs, OrientArgs, RecordArgs, ResolveArgs,

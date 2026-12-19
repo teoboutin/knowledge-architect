@@ -8,14 +8,15 @@ behave; `history move-commits` and `history squash-scattered` need git 2.40, as 
 
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
-own commands beside them, per `design@cli@the-commands-are-a-library-module`. Hand `Command::Mcp` to `cli::mcp` with the full build inventory and extensions before project
-discovery. Extensions must reserve stdout for MCP and resolve anew for each request.
-Every such binary hands
-`init` to `cli::init` before it locates a project, since `init` is what creates one, and `history` to
-`cli::history` where `cli::history_without_manifest` answers `true` for what `cli::locate_typed` found, no
-manifest or one above the git work tree's top level, since `history` also serves a repository with none, per
-`design@cli@init-is-handed-over-before-a-project-is-located` and
-`design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`. Over a manifest
+own commands beside them, per `design@cli@the-commands-are-a-library-module`.
+Pass the parsed command and extensions to `cli::Embedding::dispatch`.
+Set `prefix` to the arguments before the klarch command in the binary
+itself. Use `&[]` for a standalone executable or `&["klarch"]` for the
+generated maintenance binary. See the compiled example in `path@cli@src/lib.rs`.
+
+Dispatch handles MCP startup, initialization before project discovery
+and history outside a project. Extensions must reserve stdout for MCP
+and resolve anew for each request. Over a manifest
 holding a table no extension of the binary claims, the binary reports that table in phase 1, rather
 than skip in silence what the table configures, per
 `design@model@an-extension-claims-its-manifest-tables`. The commands below are written

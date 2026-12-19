@@ -2,11 +2,12 @@
 
 ## Status and audience
 
-Phase 2 has reached worker supervision. Storage, native exchanges,
-file output validation and shared capacity have landed on the implementation
-branch. Both harnesses resumed real sessions from another working directory. The
-existing dispatch path still owns worker launches while supervision and
-driver integration are underway.
+Phase 2 has reached operation drivers. The implementation branch has
+storage, native exchanges, file output validation, shared capacity and
+Linux supervision. Both harnesses resumed real sessions from another
+working directory. Controlled processes exercised runner loss and
+checkout recovery. Existing commands still use the earlier dispatcher
+for worker launches. Coordinator and driver integration are next.
 
 The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the

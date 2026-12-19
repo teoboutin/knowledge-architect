@@ -1,0 +1,53 @@
+use super::*;
+
+/// Build inventory and invocation convention supplied by the embedding program.
+/// The executable owns argument parsing. Knowledge-architect owns project
+/// discovery and the order in which the checks apply.
+pub struct Embedding<'a> {
+    /// Libraries checked against copies in other worktrees.
+    pub libraries: &'a [Library],
+    /// Packages linked from the current workspace.
+    pub packages: &'a [&'a str],
+    /// Source directories the checker treats as its own.
+    pub checker: &'a [&'a Path],
+    /// Arguments before a klarch subcommand in this executable. Empty for
+    /// standalone klarch and `&["klarch"]` for the generated maintenance crate.
+    pub prefix: &'a [&'a str],
+}
+
+impl Embedding<'_> {
+    /// Dispatch any parsed klarch command, including setup and MCP startup.
+    ///
+    /// # Errors
+    /// A required project or compatible build is unavailable, or execution failed.
+    pub fn dispatch(
+        &self,
+        command: Command,
+        extensions: &mut [Box<dyn Extension>],
+    ) -> Result<ExitCode, String> {
+        match command {
+            Command::Mcp => return mcp(self.libraries, self.packages, self.checker, extensions),
+            Command::Init(args) => {
+                return init(
+                    args,
+                    self.libraries,
+                    self.packages,
+                    self.checker,
+                    extensions,
+                )
+            }
+            _ => (),
+        }
+        let found = locate_typed();
+        let command = match command {
+            Command::History(args) if history_without_manifest(&found) => {
+                return history(args, self.libraries, self.packages);
+            }
+            other => other,
+        };
+        let manifest = found.map_err(|e| e.to_string())?;
+        refuse_a_foreign_build(manifest.root(), self.libraries, self.packages)?;
+        refuse_another_version(&manifest, self.checker)?;
+        run(command, &manifest, self.checker, extensions)
+    }
+}

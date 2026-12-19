@@ -112,6 +112,10 @@
 
 #### knowledge-architect
 
+- minor: use `cli::Embedding::dispatch` in a project binary
+  to share project discovery, startup checks and command handling with
+  klarch. Supply the executable's argument prefix, such as `&["klarch"]`
+  for the generated maintenance binary.
 - minor: a direct premise may be cited solely in the final
   `**Relies on:**` list. Keep any explanation a reader needs in the argument.
 - minor: open obligations with `record` and retain the working check

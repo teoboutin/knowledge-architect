@@ -39,7 +39,7 @@
 //!
 //! The binary depends on clap 4 with its `derive` feature, the major version this crate uses,
 //! because [`cli::Command`] derives clap's `Subcommand`. It flattens [`cli::Command`] into its
-//! own command enum, and hands a parsed command to [`cli::run`] with its extensions:
+//! own command enum, and hands a parsed command to [`cli::Embedding::dispatch`] with its extensions.
 //!
 //! ```no_run
 //! use std::io::Write as _;
@@ -80,33 +80,15 @@
 //!     ];
 //!     // The packages of the project's own workspace that the binary links.
 //!     let packages = [env!("CARGO_PKG_NAME")];
+//!     let embedding = cli::Embedding {
+//!         libraries: &libraries,
+//!         packages: &packages,
+//!         checker: &[own],
+//!         prefix: &[], // The command is flattened directly into this binary.
+//!     };
 //!     let outcome = match parsed.command {
-//!         Commands::Check(cli::Command::Mcp) => {
-//!             cli::mcp(&libraries, &packages, &[own], &mut extensions)
-//!         }
-//!         // `init` creates the project the other commands locate, so it goes first.
-//!         Commands::Check(cli::Command::Init(args)) => {
-//!             cli::init(args, &libraries, &packages, &[own], &mut extensions)
-//!         }
-//!         command => match (command, cli::locate_typed()) {
-//!             // `history` also runs where no manifest of the repository is found.
-//!             (Commands::Check(cli::Command::History(args)), found)
-//!                 if cli::history_without_manifest(&found) =>
-//!             {
-//!                 cli::history(args, &libraries, &packages)
-//!             }
-//!             (command, found) => found.map_err(|e| e.to_string()).and_then(|manifest| {
-//!                 cli::refuse_a_foreign_build(manifest.root(), &libraries, &packages)?;
-//!                 // Before any other command, the extension's own included.
-//!                 cli::refuse_another_version(&manifest, &[own])?;
-//!                 match command {
-//!                     Commands::Check(command) => {
-//!                         cli::run(command, &manifest, &[own], &mut extensions)
-//!                     }
-//!                     // Each command of the extension is one more arm here.
-//!                 }
-//!             }),
-//!         },
+//!         Commands::Check(command) => embedding.dispatch(command, &mut extensions),
+//!         // Handle extension-specific commands here.
 //!     };
 //!     outcome.unwrap_or_else(|e| {
 //!         // Its error ignored: `eprintln!` panics, exit 101, on a stderr whose reader has closed.
@@ -116,7 +98,7 @@
 //! }
 //! ```
 //!
-//! [`cli::run`] returns `Err` when the command could not run, and the binary exits 2 with it.
+//! [`cli::Embedding::dispatch`] returns `Err` when the command could not run, and the binary exits 2 with it.
 //! Otherwise it returns the command's code: exit 0 when the command ran and found nothing, exit 1
 //! when it ran and found something to report, and exit 2 where a command that writes printed the
 //! reason itself, as `index` and `check --fix` do of a write that failed with nothing yet written.
@@ -126,18 +108,13 @@
 //! refusal in its own suite, over its own crates.
 //!
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
-//! version of the checker in `[project] checker-version`. Every binary that dispatches a command
-//! of the checker calls it before dispatching any command but `init`, and but `history` where no
-//! manifest of the repository is found. [`cli::mcp`] performs this check internally at
-//! startup and for each workflow request. `init` goes
-//! to [`cli::init`] before a project is located, as the example above does, since it writes the
-//! manifest the pin is read from. `history` goes to [`cli::history`] where
-//! [`cli::history_without_manifest`] answers `true` for what [`cli::locate_typed`] found: no
-//! manifest, or one above the top level of the git work tree, another repository's; it also serves
-//! a repository with none, and no pin of the repository exists there to read. Where a manifest of
-//! the repository is found, it is refused like any command. A
-//! crate that uses the library only for [`MANIFEST_NAME`] dispatches no command, and does not. A
-//! mock project inside the extension's crate may say `checker-version = "fixture"`, which this
+//! version of the checker in `[project] checker-version`. Dispatch applies this
+//! check after locating a project. MCP repeats it for each request. Initialization
+//! precedes discovery because it creates the manifest. History commands can also
+//! run in repositories without a manifest. Apply the same checkout and version
+//! checks to extension-specific commands that operate on a project.
+//!
+//! A mock project inside the extension's crate may say `checker-version = "fixture"`, which this
 //! call accepts because the crate's directory is among the directories it is given. A copy of a
 //! mock outside that directory, such as one a test makes in a temporary directory, writes
 //! [`CHECKER_VERSION`] instead: the version of the library the test links.

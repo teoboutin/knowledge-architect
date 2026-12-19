@@ -2,7 +2,7 @@
 //! project, per `design@cli@the-commands-are-a-library-module`.
 //!
 //! A binary parses its arguments, flattening [`Command`] into its own command enum, and hands the
-//! parsed command to [`run`] with the directories of its own source. A check does not find the project
+//! parsed command to [`Embedding::dispatch`] with the directories of its own source. A check does not find the project
 //! itself: it would have to do it from its own location, and then could not be run against a model
 //! built in memory. The logic of each command is
 //! the typed function of the crate that holds it, such as [`knowledge_architect_check::commands`]; a value of an `*Args` struct holding a combination that
@@ -26,6 +26,8 @@ use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
 use crate::{FindError, Manifest};
 
+mod dispatch;
+pub use dispatch::Embedding;
 mod generated_files;
 mod ground;
 mod stdio;
@@ -70,7 +72,7 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 
 /// `check`'s commands. A binary flattens this enum into its own.
 ///
-/// Non-exhaustive: a binary hands a parsed command to [`run`] without matching it, so a new
+/// Non-exhaustive: a binary hands a parsed command to [`Embedding::dispatch`] without matching it, so a new
 /// command is not a breaking change for any binary.
 // Non-exhaustive per `design@knowledge-architect@ne-minimal`. clap reads the doc comment above
 // as the about and long-about text of the binary that flattens this enum; the binary's own
