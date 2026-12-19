@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-24 entries
+25 entries
 
 | kind | title |
 | --- | --- |
@@ -24,6 +24,7 @@
 | question | [A `\[changelog.category-components\]` row naming no Component is accepted, so its category is admitted in no changelog](an-empty-category-components-row-is-accepted.md) |
 | question | [Where may a whole plan be cited?](plan-citations-in-goals.md) |
 | question | [`resolver.rs` is past one read](resolver-rs-is-past-one-read.md) |
+| question | [When can the checker retire legacy record support?](retiring-legacy-records.md) |
 | question | [Reading string literals in code as prose may cost more than it finds](string-literals-in-code-may-not-need-reading-at-all.md) |
 | question | [The plans layout is read in three units, which no test compares](the-plans-layout-is-read-in-three-units.md) |
 | question | [Would the model's structural findings be better checked at scan time?](the-structural-findings-might-be-checked-at-scan-time.md) |

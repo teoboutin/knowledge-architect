@@ -5,12 +5,25 @@ and why it belongs ahead of another when the order affects the choice.
 Update it as priorities emerge. Propose changes to explicit owner
 priorities for discussion.
 
-## In order
+## Priorities and experiments
 
-1. `issue@create@init-accepts-a-destination-git-ignores`
-2. `plan@plans@history-commands`
-3. `issue@knowledge-architect@the-skill-bundling-passes-are-tied-to-this-project-s-skills`
-4. `issue@knowledge-architect@the-documents-do-not-render-as-a-site`
+1. Check `issue@create@init-accepts-a-destination-git-ignores` before
+   recommending adoption. A scaffold can appear usable while files are
+   missing from the copy a contributor receives.
+2. Investigate `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+   Use real misses to decide what an explicit relationship should mean.
+   Then try auditing a few subjects at a time. Prune obsolete claims,
+   investigate the remainder and iterate on both the record and the method.
+   See `issue@methodology@this-repository-s-heads-await-the-design-record-axis`.
+3. Exercise the new methods on real work. The owner suggested a Claude
+   implementation of the remaining `plan@plans@history-commands` work
+   and a separate Codex design discussion about
+   `issue@knowledge-architect@the-documents-do-not-render-as-a-site`.
+   These offer different tests of judgement and independent review.
+   A smoke test before the audit can help identify what to examine.
+4. Use the resulting experience to compare lighter exploration with whole
+   register review. Look at missed dependencies, false leads and cost
+   before investing in ranking or semantic search.
 
 ## Unordered
 

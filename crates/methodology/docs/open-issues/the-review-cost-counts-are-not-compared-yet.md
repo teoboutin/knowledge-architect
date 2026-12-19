@@ -15,57 +15,6 @@ to compare are in this file at the commit
 “Migrate open issues and separate leads from commitments”. Collection is no
 longer routine.
 
-## Supplement`. No comparison has been made, so
-whether the workflow lowers the cost of a change, which `principle@lifetime-cost-of-work` asks,
-and whether the dispatches of decision “review-cadence” are too many, has no
-measurement.
-
-## Why it matters
-
-Until the counts are compared across branches, whether the workflow lowers the review rounds, the
-repairs and the corrections that cost the efficiency `principle@lifetime-cost-of-work` is there
-to raise is not known, and a proposal to add or cut workflow text, which decision “capabilities-not-structure”
-weighs, is argued from intuition. The compared counts are also the evidence
-`principle@evidence-for-methods` names: real sessions as the test
-of the workflow. The count of drift corrections would also measure the supervision
-`goal@extensive-agent-assistance` saves.
-
-## When to revisit
-
-The decision on a proposal to add or cut workflow text, or to change when a review runs, that
-argues from review cost, where the decision turns on that cost; or the owner's request for the
-comparison. The discussion or the intake that decides such a proposal runs the comparison over the
-series in `## Supplement`, and this entry closes with it. A proposal that arrives and is sent to another
-discussion, or that loses on a fact no count bears on, is no occasion.
-
-## Occasions judged none
-
-Each was judged against the series as it stood then: the first after the counts of the intake of
-twenty files, 2026-11-14 to 2026-11-25; the second and the third after the decision-record rounds
-of fifteen pull requests, and before the counts of the intake of seventy-nine files, 2026-11-26 to
-2026-12-07.
-
-An occasion met and judged none: the work that made the record search read a selection, with the
-seed review as new workflow text, met the trigger's wording, since it adds workflow text and its
-decision weighs the rework of a miss a review catches. It was judged no occasion:
-decision “search-reads-a-selection” turns on the owner's ranking of that rework
-below the cost of reading the whole record at every search, a cost the owner knew, and not on a
-measured review cost, so the comparison was not run.
-
-A second occasion met and judged none: the milestone on review rounds, which cut workflow text to
-lower the decision-record rounds per branch, met the trigger's wording. It was judged no occasion:
-no shape of that milestone turned on whether the workflow
-lowers the cost of a change across branches; its shapes turned on where re-review findings land,
-measured within branches, and the cost it addressed is the one the owner reported.
-
-A third occasion met and judged none: the work that shaped every change to agent-facing text at
-the scale of the texts it touches, and had the agent-facing-text reviewer read each touched text
-whole, met the trigger's wording, since it adds workflow text and its rival is cheaper to review.
-It loses on a fact no count bears on, which the trigger names as no occasion: a duplicate inside one
-text and an instruction away from its moment are made by a statement and the text around it, which
-a diff does not show, per decision “reviewer-reads-touched-texts-whole”; so the
-comparison was not run.
-
 ## Supplement
 
 ### The series

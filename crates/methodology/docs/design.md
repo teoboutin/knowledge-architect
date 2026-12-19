@@ -535,3 +535,14 @@ Review accounts for missing evidence. A retrospective can carry a
 checker defect to the owner for possible upstream submission without
 exposing raw sessions. The owner preferred the risk of missing an
 occasional notice to asking a dedicated question at every retrospective.
+
+### Learn from selected experiences `##targeted-retrospectives`
+
+The owner found that offering a retrospective at every merge with a
+fixed questionnaire produced more reports than they could economically
+investigate. Ask for concrete episodes that bear on a live question,
+especially when trying a method before release. A question useful for one
+experiment can stop with it. Preserve selected reports as received and
+investigate related observations together when the question merits it.
+This separates the original account from later interpretations and avoids
+a standing obligation to audit every batch.

@@ -124,3 +124,9 @@ A failed prerequisite prevents the provider call. Keep preparation
 output separate so build messages never reach the provider decoder.
 Waiting for the lock and building share the attempt's time budget and
 capacity reservation. This bounds the number of leases under load.
+
+This assumes the provider assigns unique handles. The first binding
+stands. If a collision occurs outside a fixture, investigate both
+sessions before using either and start a replacement when identity
+is uncertain. A helper's command list guides use. Workers have ordinary
+shell access and need the isolation their operator chooses.

@@ -25,7 +25,7 @@
 | question | [When does delegating implementation pay?](cost-of-implementation-delegation.md) |
 | question | [Where does separating pure logic from effects help in practice?](designing-pure-operations-around-typed-values.md) |
 | question | [Would other activities benefit from reusable methods?](methods-beyond-software.md) |
-| question | [Which evidence does review need and what should survive in history?](preserving-work-evidence-in-history.md) |
+| question | [Which preserved evidence helps subsequent investigations?](preserving-work-evidence-in-history.md) |
 | question | [An item re-exported into the consumer interface is hard to see from the crate that defines it, and a fine split into crates makes such chains common](re-exported-interface-items-are-hard-to-see-from-the-defining-crate.md) |
 | question | [Which startup instructions does each role need?](startup-instructions-by-role.md) |
 | question | [Which guidance helps design testing infrastructure?](testing-infrastructure-guidance.md) |

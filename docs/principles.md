@@ -51,6 +51,20 @@ migrating unfinished operations.
 
 - `*`
 
+### Keep the cost of supporting another environment in view `##consider-portability`
+
+When choosing a dependency or interface, ask which intended users it
+would exclude and what would need to change to serve them later. Prefer
+a portable alternative when it meets the same needs at comparable cost.
+Otherwise isolate the dependency where its guarantees matter. Linux
+worker supervision, for example, need not limit where a project can run
+its verification gates. Set actual support and release commitments in
+design so this preference creates no implicit promise to every platform.
+
+**Applies to:**
+
+- `*`
+
 ### Judge a failure under the conditions the design relies on `##judge-failures-in-context`
 
 Describe how the failure arises and what someone stands to lose. Where the

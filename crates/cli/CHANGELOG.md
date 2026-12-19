@@ -54,7 +54,8 @@ Versions with no category and no class: 0.1.0.
   edit their assigned checkouts. Provide the isolation you need before
   dispatch. End ongoing commands before releasing a retained slot.
   Inspect unfinished work from the previous launch contract before
-  starting a fresh search or review. Use the old binary for old Work data.
+  starting a fresh search or review. If you used a development snapshot
+  with Work, use that binary to inspect its data.
 - Migration, major: preview `setup --handbook --migrate` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated

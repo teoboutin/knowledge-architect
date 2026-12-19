@@ -14,59 +14,10 @@ Try small independent investigations. Compare the cases discovered
 by following a reference with what a reader using the current terms
 finds outside the selection. Keep the results that change a judgement.
 
-## Supplement` lists, each with the
-reviewer that found it, among them three heads that review splits cut out of larger heads and that
-state no entry test.
-
-Four entries rest on a count that read-only agents judged item by item, which no command takes
-again and no script re-runs, so none meets the rule on what a head stands on, which asks a
-measurement for a command a reader runs on the corpus it names. The rule has no form for such a
-count: the former issue “the-rule-on-a-measurement-admits-no-count-judged-item-by-item” holds
-that question, and the pass judges each entry once it is answered. `## Supplement` lists the four
-entries.
-
-A fork's choice written in the conversion form, "X over Y, which no goal ranks: the owner's
-ranking" or "the session's ranking", is owed only where the record names no costs; where the head's
-body or its record names a cost on each side, the weak form is owed, which ranks one above the other.
-`## Supplement` gives the count of the forks in the conversion form and the command that takes it.
-
-The branch that converted the attributions of the owner judged the form of only those it rewrote;
-the pass judges each of the rest against its record.
-
-The `rejected` entries this repository holds that earned their place because they would change an
-interface others consume, a test the recording tests of
-decision “losing-alternatives-filter” no longer hold, which the pass judges under the
-gate and the doubt test. They are the entries whose body says "It would change
-an interface others consume", or that it is kept "by test 1", which the command under
-`## Supplement` lists, run at the repository's root.
-
-The pruning by the entry tests ran before that pass, on the branch that wrote the record gate of
-decision “record-gate”: two judging passes removed what both found failing every test,
-once under the first wording of the tests and once under their repairs, after a backfill of the
-`**Relies on:**` lists. Its lessons are in
-the former issue “an-audit-prunes-by-the-entry-tests-before-it-reads-wording”. The entries it left
-for a further reading are listed by
-the former issue “entries-sent-to-the-owner-await-the-record-gate” and
-the former issue “test-2-counts-restatements-not-yet-judged”, and the reasons it moved into code by
-the former issue “reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate”.
-
-## Why it matters
-
-A head that cites a goal with no constraint beside it leaves a reader to work out what the goal
-binds there, which two heads can read two ways, against
-`principle@purpose-of-structure-and-citations`.
-
-## Possible resolution
-
-A pass of the design-record axis over this repository, its outcomes applied: each standing head that
-cites a goal stating its constraint beside the reference, each title judged by
-decision “title-misleads-bar”, and each older debt `## Supplement` lists judged, the
-three split heads against the entry tests included, and repaired where the pass finds it a defect;
-and each head judged by the record gate and the placement tests, removed where it fails the gate,
-and its reason moved to a comment at its code or a `%%` line where it passes the gate and no
-placement test; and each `rejected` entry, those the command under `## Supplement` lists first,
-judged by the gate and the doubt test, kept where one admits it, and otherwise removed with the
-citation of each head that cites it.
+After pruning, check whether the level-two groupings in the migrated
+design actually help a reader find and understand a subject. Compare a
+sample with the older arrangement before changing how the checker or
+search treats those groups.
 
 ## Supplement
 
