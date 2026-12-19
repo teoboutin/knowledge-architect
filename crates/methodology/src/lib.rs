@@ -20,6 +20,7 @@ mod delivery;
 pub use delivery::{Cursor, Delivery, DeliveryBudget, Document};
 
 mod guidance;
+pub mod handbook;
 mod project;
 pub use guidance::{
     audit_guidance, Activity, Condition, Guidance, GuidanceRequest, Purpose, Reason, Role,

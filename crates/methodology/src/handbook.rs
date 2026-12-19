@@ -1,0 +1,282 @@
+//! Assemble an edition solely from the selected tree and the pinned bundle.
+//! Each source set gets its own fragments, so project declarations cannot
+//! accidentally change a shared fragment with the same name.
+use crate::project::{name, Expander};
+use serde::Deserialize;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+
+/// Source files relative to their source directory.
+pub type Sources = BTreeMap<String, String>;
+/// Complete set of generated project-relative paths and their contents.
+pub type Edition = BTreeMap<PathBuf, String>;
+
+const ROOT: &str = ".knowledge-architect/handbook";
+const LOCAL: &str = ".knowledge-architect/handbook-src";
+const CONFIG: &str = "methodology.toml";
+const INTRO: &str = "introduction.md";
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Catalog {
+    version: u32,
+    #[serde(default)]
+    fragments: BTreeMap<String, String>,
+    #[serde(default)]
+    method: Vec<Document>,
+    #[serde(default)]
+    reference: Vec<Document>,
+    #[serde(default)]
+    role: Vec<Document>,
+    #[serde(default)]
+    addition: Vec<Addition>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Document {
+    id: String,
+    description: String,
+    source: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Addition {
+    id: String,
+    target: String,
+    source: String,
+}
+
+struct Page {
+    description: String,
+    body: String,
+}
+
+#[derive(Default)]
+struct Assembly {
+    pages: BTreeMap<String, Page>,
+    additions: Vec<(String, String, String)>,
+}
+
+struct Inputs<'a> {
+    files: &'a Sources,
+    used: BTreeSet<String>,
+}
+
+impl<'a> Inputs<'a> {
+    fn read(&mut self, path: &str) -> Result<&'a str, String> {
+        if !path.ends_with(".md")
+            || path.contains(['\\', ':'])
+            || path.split('/').any(|p| matches!(p, "" | "." | ".."))
+        {
+            return Err(format!("{CONFIG}: invalid relative Markdown path {path:?}"));
+        }
+        self.used.insert(path.into());
+        self.files
+            .get(path)
+            .map(String::as_str)
+            .ok_or_else(|| format!("{CONFIG}: missing source {path}"))
+    }
+}
+
+impl Assembly {
+    fn add(&mut self, files: &Sources, project: bool) -> Result<String, String> {
+        let raw = files
+            .get(CONFIG)
+            .ok_or_else(|| format!("missing {CONFIG}"))?;
+        let catalog: Catalog = toml::from_str(raw).map_err(|e| format!("{CONFIG}: {e}"))?;
+        if catalog.version != 2 {
+            return Err(format!("{CONFIG}: expected version 2"));
+        }
+        let mut inputs = Inputs {
+            files,
+            used: BTreeSet::from([CONFIG.to_string()]),
+        };
+        let mut fragments = BTreeMap::new();
+        for (id, path) in &catalog.fragments {
+            name(id)?;
+            fragments.insert(id.clone(), inputs.read(path)?.into());
+        }
+        let mut expander = Expander::handbook(&fragments).map_err(|e| format!("{CONFIG}: {e}"))?;
+        let mut read = |path: &str, empty| {
+            expander
+                .document(inputs.read(path)?, empty)
+                .map_err(|e| format!("{path}: {e}"))
+        };
+        let intro = read(INTRO, project)?;
+        let namespace = if project { "project/" } else { "" };
+        for (kind, docs) in [
+            ("methods", catalog.method),
+            ("references", catalog.reference),
+            ("roles", catalog.role),
+        ] {
+            for doc in docs {
+                name(&doc.id)?;
+                let key = format!("{kind}/{namespace}{}", doc.id);
+                if doc.description.trim().is_empty()
+                    || doc.description.contains(['\n', '\r'])
+                    || doc.description.trim().starts_with("%%")
+                {
+                    return Err(format!("{CONFIG}: give {key} a one-line description"));
+                }
+                let body = read(&doc.source, false)?;
+                if self
+                    .pages
+                    .insert(
+                        key.clone(),
+                        Page {
+                            description: doc.description,
+                            body,
+                        },
+                    )
+                    .is_some()
+                {
+                    return Err(format!("{CONFIG}: duplicate {key}"));
+                }
+            }
+        }
+        let mut ids = BTreeSet::new();
+        for addition in catalog.addition {
+            name(&addition.id)?;
+            if !project || !ids.insert(addition.id.clone()) {
+                return Err(format!(
+                    "{CONFIG}: invalid or duplicate project addition {}",
+                    addition.id
+                ));
+            }
+            let body = read(&addition.source, false)?;
+            self.additions.push((addition.target, addition.id, body));
+        }
+        if let Some(extra) = files.keys().find(|f| !inputs.used.contains(*f)) {
+            return Err(format!("{CONFIG}: undeclared source {extra}"));
+        }
+        Ok(intro)
+    }
+
+    fn catalog(&self, base: &str, roles: bool) -> String {
+        let mut text = String::new();
+        for (kind, title) in [
+            ("methods", "Methods"),
+            ("references", "References"),
+            ("roles", "Worker roles"),
+        ] {
+            if kind == "roles" && !roles {
+                continue;
+            }
+            let mut first = true;
+            for (key, page) in &self.pages {
+                if let Some(id) = key.strip_prefix(&format!("{kind}/")) {
+                    if first {
+                        text.push_str(&format!("\n## {title}\n\n"));
+                        first = false;
+                    }
+                    text.push_str(&format!(
+                        "- [{id}]({base}{key}.md) — {}\n",
+                        page.description
+                    ));
+                }
+            }
+        }
+        text
+    }
+}
+
+/// Generate the whole edition, including the root entry point. The caller
+/// must supply the complete source inventory and reject unreadable files.
+///
+/// # Errors
+/// A source is missing, malformed, ambiguous or does not expand.
+pub fn assemble(bundle: &Sources, project: &Sources, command: &str) -> Result<Edition, String> {
+    let mut assembly = Assembly::default();
+    let shared = assembly
+        .add(bundle, false)
+        .map_err(|e| format!("bundled handbook: {e}"))?;
+    let introduction = assembly
+        .add(project, true)
+        .map_err(|e| format!("{LOCAL}/{e}"))?;
+    for (target, id, body) in assembly.additions.drain(..) {
+        let page = assembly.pages.get_mut(&target).ok_or_else(|| {
+            format!("{LOCAL}/{CONFIG}: addition {id} has unknown target {target}")
+        })?;
+        page.body
+            .push_str(&format!("\n\n## Project addition · {id}\n\n{body}"));
+    }
+    let mut root = shared;
+    if !introduction.trim().is_empty() {
+        root.push_str("\n\n");
+        root.push_str(&introduction);
+    }
+    root.push('\n');
+    root.push_str(&assembly.catalog(&format!("{ROOT}/"), false));
+    root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` for machine-specific instructions if present.\n"));
+    let mut edition = Edition::new();
+    edition.insert("AGENTS.md".into(), root);
+    edition.insert(
+        format!("{ROOT}/README.md").into(),
+        format!("# Handbook\n{}", assembly.catalog("", true)),
+    );
+    for (key, page) in assembly.pages {
+        edition.insert(
+            format!("{ROOT}/{key}.md").into(),
+            format!("{}\n", page.body),
+        );
+    }
+    let destinations = edition.keys().cloned().collect::<BTreeSet<_>>();
+    for (path, text) in &mut edition {
+        let base = if path.as_path() == std::path::Path::new("AGENTS.md") {
+            format!("{ROOT}/")
+        } else {
+            "../".repeat(
+                path.strip_prefix(ROOT)
+                    .map_err(|_| "invalid handbook destination")?
+                    .components()
+                    .count()
+                    - 1,
+            )
+        };
+        *text = navigation(text, &base, &destinations, command)
+            .map_err(|why| format!("{}: {why}", path.display()))?;
+    }
+    Ok(edition)
+}
+
+// Source links use a stable scheme because the same fragment may appear
+// at multiple depths. Resolve only in prose, after all destinations exist.
+fn navigation(
+    text: &str,
+    base: &str,
+    destinations: &BTreeSet<PathBuf>,
+    command: &str,
+) -> Result<String, String> {
+    let mut output = String::new();
+    let mut fence = crate::project::Fence::default();
+    for (index, line) in text.lines().enumerate() {
+        if fence.fenced(line) {
+            output.push_str(line);
+        } else {
+            let replaced = line.replace("{{command}}", command);
+            let mut rest = replaced.as_str();
+            while let Some((before, after)) = rest.split_once("](handbook:") {
+                let (target, tail) = after
+                    .split_once(')')
+                    .ok_or_else(|| format!("incomplete handbook link at line {}", index + 1))?;
+                let file = target.split('#').next().unwrap_or_default();
+                if !destinations.contains(&PathBuf::from(format!("{ROOT}/{file}"))) {
+                    return Err(format!(
+                        "unknown handbook destination {target} at line {}",
+                        index + 1
+                    ));
+                }
+                output.push_str(before);
+                output.push_str(&format!("]({base}{target})"));
+                rest = tail;
+            }
+            output.push_str(rest);
+        }
+        output.push('\n');
+    }
+    Ok(output)
+}
+
+#[cfg(test)]
+mod tests;

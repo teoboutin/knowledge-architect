@@ -1,0 +1,137 @@
+use super::*;
+
+fn bundle() -> Sources {
+    Sources::from([
+        (
+            CONFIG.into(),
+            r#"version = 2
+[fragments]
+why = "reason.md"
+[[method]]
+id = "plan"
+description = "Prepare a change"
+source = "plan.md"
+[[role]]
+id = "reader"
+description = "Investigate the record"
+source = "reader.md"
+"#
+            .into(),
+        ),
+        (INTRO.into(), "Start here.\n".into()),
+        ("plan.md".into(), "# Plan\n\n{{fragment:why}}".into()),
+        ("reader.md".into(), "Inspect the sources.".into()),
+        (
+            "reason.md".into(),
+            "%% ignored\nA reader needs the reasoning.".into(),
+        ),
+    ])
+}
+
+fn project() -> Sources {
+    Sources::from([
+        (
+            CONFIG.into(),
+            r#"version = 2
+[fragments]
+why = "reason.md"
+[[reference]]
+id = "units"
+description = "Look up physical units"
+source = "units.md"
+[[method]]
+id = "plan"
+description = "Plan a measurement"
+source = "measure.md"
+[[addition]]
+id = "units"
+target = "roles/reader"
+source = "more.md"
+[[addition]]
+id = "units-plan"
+target = "methods/project/plan"
+source = "more.md"
+"#
+            .into(),
+        ),
+        (INTRO.into(), "%% Empty is fine".into()),
+        ("units.md".into(), "# Measurements".into()),
+        ("measure.md".into(), "Use the apparatus.".into()),
+        ("more.md".into(), "%% local\n{{fragment:why}}".into()),
+        (
+            "reason.md".into(),
+            "Check [units](handbook:references/project/units.md).".into(),
+        ),
+    ])
+}
+
+#[test]
+fn one_edition_from_independent_sources() {
+    let mut shared = bundle();
+    let mut local = project();
+    let edition = assemble(&shared, &local, "cargo k").unwrap();
+    let read = |path: &str| edition[&PathBuf::from(path)].as_str();
+    assert_eq!(edition.len(), 6);
+    let entry = read("AGENTS.md");
+    for expected in [
+        "Start here.",
+        "cargo k",
+        "[project/plan]",
+        "[plan]",
+        "Look up physical units",
+    ] {
+        assert!(entry.contains(expected), "{entry}");
+    }
+    assert!(read(&format!("{ROOT}/methods/plan.md")).contains("the reasoning"));
+    let role = read(&format!("{ROOT}/roles/reader.md"));
+    assert!(
+        role.contains("Project addition") && role.contains("(../references/project/units.md)"),
+        "{role}"
+    );
+    assert!(read(&format!("{ROOT}/methods/project/plan.md"))
+        .contains("(../../references/project/units.md)"));
+    assert!(!edition.values().any(|text| text.contains("%%")));
+    shared.insert(
+        "reason.md".into(),
+        "%% changed\nA reader needs the reasoning.".into(),
+    );
+    local.insert(INTRO.into(), "".into());
+    assert_eq!(assemble(&shared, &local, "cargo k").unwrap(), edition);
+}
+
+#[test]
+fn examples_survive_expansion() {
+    let mut local = project();
+    let example = "~~~\n%% literal\n{{fragment:missing}}\n[units](handbook:missing.md)\n~~~";
+    local.insert("units.md".into(), example.into());
+    let edition = assemble(&bundle(), &local, "k").unwrap();
+    assert_eq!(
+        edition[&PathBuf::from(format!("{ROOT}/references/project/units.md"))].trim(),
+        example
+    );
+}
+
+#[test]
+fn invalid_inputs_never_yield_a_partial_edition() {
+    for (path, bad, reason) in [
+        ("units.md", "%% no content", "empty"),
+        ("measure.md", "{{fragment:absent}}", "missing fragment"),
+        ("reason.md", "{{fragment:why}}", "recursive"),
+        ("more.md", "[missing](handbook:methods/absent.md)", "absent"),
+        ("extra.md", "unused", "undeclared"),
+    ] {
+        let mut local = project();
+        local.insert(path.into(), bad.into());
+        let err = assemble(&bundle(), &local, "k").unwrap_err();
+        assert!(err.contains(reason), "{err}");
+    }
+    for (old, new) in [
+        ("roles/reader", "roles/absent"),
+        ("units-plan", "units"),
+        ("units.md", "../units.md"),
+    ] {
+        let mut local = project();
+        local.insert(CONFIG.into(), local[CONFIG].replace(old, new));
+        assert!(assemble(&bundle(), &local, "k").is_err());
+    }
+}
