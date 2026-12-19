@@ -1877,7 +1877,7 @@ Avoid timestamps and repeated global revision identifiers. Check additions,
 changes and retired files against the selected tree. Keep prior editions
 readable without regenerating them with today's executable.
 
-#### Separating project sources from the handbook (proposal)
+#### Separating project sources from the handbook (Q372–375)
 
 Keep two sibling directories under the agent configuration directory.
 Use handbook-src for the project introduction, methodology.toml, Markdown
@@ -1886,12 +1886,25 @@ for generated documents alone. Keep machine notes, local state and
 historical evidence outside both. Make authorship apparent in the
 generated notice and point contributors to the relevant editable source.
 
-The current checker restricts relative Markdown links to navigation
-homes. Account for navigation from AGENTS.md to the handbook and from
-methods to references. Exercise a project addition reused in documents
-at different depths. Verify the destination in each assembled document,
-including in a staged tree, without treating a navigation link as a
+Allow ordinary relative Markdown navigation throughout the handbook
+and root AGENTS.md. Verify destinations in each assembled document,
+including in a staged tree. Exercise a project addition reused at different
+depths. A navigation link helps a reader find material and carries no
 claim that one decision depends on another.
+
+Check project-specific knowledge references where they are authored.
+Check the generated edition for currency and navigation. Avoid counting
+each expansion as another independent citation or treating examples in
+shared guidance as declarations about an adopting project. A broken
+project citation in a reused fragment should lead back to that fragment.
+
+Give a worker the complete reusable role instructions in the initial
+prompt alongside the actual assignment. Use the same assembled text as
+the handbook, including local additions. The worker needs this material
+at launch. Supplying it directly saves a read and preserves the actual
+instructions with the assignment. Compare the role portion of a captured
+prompt with the generated document for the same inputs. Verify that
+assignment-specific material stays out of the committed handbook.
 
 ## Remaining design work
 
