@@ -217,7 +217,8 @@ migration. The owner accepted these distinctions before seeing this wording.
   design can serve B2 and D3 while falling short of B4.
 - D1 includes owner access to the actual methods. D5 concerns the agent's
   ability to delegate effectively. D6 concerns our developers' ability to
-  compose operations. It creates no commitment to expose a consumer SDK.
+  build orchestrations from the project's capabilities (Q306). It creates
+  no commitment to expose a consumer SDK.
 - A3 concerns cost over a project's lifetime. Carry two principles forward.
   For economy of work, look for repeated investigations, unnecessary paid
   launches and predictable steps that tools can perform. For economy of
@@ -952,7 +953,7 @@ or the previous checkout. Expose B and C as they finish. An incomplete
 report can warrant intervention even after all workers have stopped.
 The driver decides whether the available results suffice to proceed.
 
-#### Proposed implementation approach
+#### Implementation approach
 
 Write the normal path in the vocabulary of the activity. Keep selection,
 validation and aggregation as ordinary functions over typed inputs. Give
@@ -995,6 +996,58 @@ reconstruct which work is ready from that data. Keep open files, live
 processes and closures outside saved state. Do not recover by blindly
 repeating a driver from its first external effect. Test whether the same
 small set of execution capabilities suffices for both examples.
+
+#### Checkpoints in an ordinary Rust driver (Q304–305)
+
+Coordinate effects directly in the driver. Keep the substantive computations
+pure and independently testable. Introduce explicit checkpoints where losing
+progress matters. A short computation can simply run again on the same
+inputs. For search, preserve the selection and assignment identities before
+dispatch, the individual deliveries as they arrive, and the inputs used
+to publish the aggregate. Use the same execution claims on recovery.
+
+A driver should be able to request a batch, examine ready results and
+decide whether to continue, wait or yield to the main agent. A join that
+merely blocks until every worker succeeds would strand a question that
+must be answered before the group can finish. Surface such events while
+the coordinator continues with independent work. If all remaining work
+needs outside input, the coordinator can exit at a checkpoint. Continuing
+later depends on the saved state. No suspended Rust stack needs to survive.
+
+#### Comparing concurrency implementations (Q307 investigation)
+
+A local Rust probe launched short child processes with capacity two. A
+returned a signal standing in for a question while B ran. C used the
+released capacity. A follow-up started after both independent reports.
+One version used standard scoped threads and a channel. Another used a
+single-threaded Tokio runtime with asynchronous process waits and a
+JoinSet. Both produced A, C, B, follow-up in three runs each. This tested
+scheduling feasibility. It measured neither throughput nor recovery and
+did not exercise a harness or a real lease.
+
+Prefer ordinary synchronous Rust for initial drivers. Start only as many
+independent runners as the operation can admit. Use channels or process
+notifications to wake a coordinator and check persisted outcomes on wake
+and after interruption. A missing notification must not lose a result.
+Use scoped threads for bounded local work whose lifetime belongs to the
+calling process. Independent runners must survive coordinator loss.
+Keep the scheduling choice inside execution.
+
+The current workspace uses blocking Git, filesystem and SQLite calls.
+Tokio is absent from the lockfile. A runtime would still have to accommodate
+these calls and independent processes. Reconsider it if multiplexing many
+live streams or handling concurrent transport requests becomes a substantial
+part of the implementation. The current MCP server handles calls serially.
+A long wait there would block inspection and cancellation from that client.
+Consider short bounded waits there and a cancellable background CLI wait.
+
+Treat worker concurrency and build parallelism separately. The pool divides
+available CPU parallelism by the number of agents in a single lease request.
+A runner leasing one slot at a time gets the full count. With concurrent
+runners, pass a build allowance based on the intended concurrency instead.
+Keep local builds available in every slot. Decide whether independent
+operations in one clone should share a limit and how to expose it. A limit
+on active workers does not bound the total number of paid launches.
 
 ### Boundary between agents and execution (Q286–289)
 
