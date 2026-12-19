@@ -1115,12 +1115,33 @@ workers. Avoid a general scheduler with task weights, machine load
 monitoring or accounting for unrelated sessions. Concurrency alone gives
 no bound on total paid launches.
 
-Keep local builds available in every slot. Today the pool divides build
-parallelism across a single take. A separate take per runner loses that
-sharing. When planning a batch of concurrent builds, preserve the simple
-job count calculation using the planned batch parallelism. Dividing by
-the clone ceiling would penalize even a lone builder. The pool's earlier
-experience with concurrent cold builds motivates keeping this precaution.
+#### Preparing workers (Q316–318)
+
+The orchestration knows which work the agents are likely to do. Choose
+preparation by assignment. An adversarial reviewer might benefit from
+compiling tests before launch. A documentation reviewer might need only
+the checkout. Keep both free to build and experiment in their slots.
+
+Within a batch, perform the planned expensive builds one at a time, using
+ordinary build parallelism and the persistent target directory of each
+leased checkout. Launch each worker as soon as its prerequisites are ready.
+For example, A investigates while B's tests compile. C can start immediately
+if it needs no preparation and capacity is available. Avoid making a slow
+build a barrier for the whole group.
+
+This replaces the proposed division of build jobs among workers. Today
+the pool suggests a job count based on the number of slots taken together.
+That count says little about how many workers will build. The pool's
+experience with concurrent cold builds motivates staggering predictable
+costs. Accept that later experiments and independent operations can overlap.
+Remove automatic job sharing from worker launches. Keep the question of
+the standalone pool command's output separate.
+
+Other preparation may apply once to the whole operation or separately
+to each checkout. Use ordinary driver steps at the appropriate scope.
+For example, compute a selection once and write each worker's input file
+in its own scratch space. Introduce shared scheduling machinery only if
+concrete operations need it.
 
 ### Boundary between agents and execution (Q286–289)
 
