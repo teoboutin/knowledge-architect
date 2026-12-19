@@ -1,0 +1,92 @@
+# Operating assumptions
+
+These are conditions that several parts of knowledge-architect rely on.
+They tell contributors when they can use a design with confidence and
+what to reconsider when circumstances change.
+
+Some capabilities need a particular condition to work. Other choices
+favour a common situation while still allowing for exceptions. A project
+working outside one of these conditions may still benefit from the parts
+of knowledge-architect that apply to it.
+
+## People and agents
+
+### S1. The main agent can exercise independent engineering judgement
+
+We rely on the main agent to sustain complex work, follow instructions,
+investigate unfamiliar subjects and weigh competing designs. In particular,
+it can recognize when an instruction leaves a choice open, seek the facts
+that distinguish the alternatives and explain what remains uncertain.
+
+It can delegate narrower tasks to less capable agents and judge whether
+their findings warrant reliance. For example, it can check a reviewer's
+claim against the code and decide whether the proposed repair fits the
+project's actual operating conditions.
+
+These capabilities let us leave room for judgement in the methods we
+provide. If agents otherwise suited to the work repeatedly miss clear
+instructions or accept unsupported findings, revisit what the methods
+leave to them and how we divide work between agents and tools.
+
+### S2. A contributor may start without any knowledge of earlier sessions
+
+A new agent can arrive with no prior conversation. Even an owner returning
+to a project can have forgotten the circumstances of a decision.
+
+This limits what project orientation, planning and knowledge preservation
+can leave to memory. If someone needs a previous participant or a private
+conversation to understand a standing commitment, examine what the project
+record lacks or makes too difficult to find. Access to an earlier exchange
+can still help investigate how that commitment came about.
+
+### S3. Routine agent operations can proceed independently
+
+We expect adopters to provide working conditions in which agents can
+investigate, edit and verify software without waiting for a person to
+authorize every routine operation. Owners choose the permissions and
+isolation appropriate to their environment.
+
+Delegated investigations and unattended mechanical steps rely on this
+condition. If routine operations regularly stop for intervention, examine
+the environment and the access the operation actually requires. Consider
+whether the operation asks for more access than its purpose warrants.
+
+### S4. The project can obtain an owner's decision on reserved questions
+
+We expect a project to have a person or group able to establish its
+direction, supply knowledge only the owners hold and settle questions
+they reserve. An answer may take time. Delegated work can continue where
+it does not depend on that answer.
+
+Design discussions and requests for judgement rely on knowing who can
+settle a question. If contributors routinely cannot identify that authority,
+or different owners give incompatible directions, revisit how the project
+assigns authority and communicates decisions.
+
+## Development environment
+
+### S5. Projects using the development workflow keep their work in Git
+
+Our development workflow relies on Git to identify revisions, compare
+changes, provide independent checkouts and recover earlier material.
+A project without Git would need other means of supplying those capabilities.
+
+If we take on such a project, revisit the parts of planning, review,
+worker isolation and historical investigation that use those facilities.
+An independently useful tool can have narrower requirements.
+
+### S6. The ordinary development history is linear
+
+We expect changes to reach the main branch in a linear sequence. This lets
+us design the ordinary integration and review procedures around that sequence.
+
+Some operations have stricter requirements on the particular range they
+handle. For example, rewriting a sequence of commits can require each commit
+to have exactly one parent even where an inspection tool can read a merge.
+Each operation needs to establish the conditions it relies on before it
+changes history.
+
+If merge-based development becomes a use we want to support, reexamine
+how we identify the changes under review, check their history and prepare
+them for integration. A merge elsewhere in the repository need not affect
+those operations.
