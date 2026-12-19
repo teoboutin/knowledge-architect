@@ -319,15 +319,36 @@ The owner accepted separate principles for structuring knowledge while
 preserving judgement (P5a) and tracing losses between recording and use
 (P12a). Keep repository storage and its rationale in design (Q249–251).
 
-#### Can a new reader challenge the actual reasoning? (Q252)
+#### Select knowledge by its future use (Q253–255)
+
+The owner recalls trying to control record volume by adding exclusions
+to a broad instruction to record decisions. Each new exclusion left the
+writer with the same unanswered question about what deserved preserving.
+When revising the methods, teach contributors how to identify that value
+before asking where an entry belongs.
+
+For example, consider a future maintainer deciding whether to remove a
+guard. The code may show exactly what input it rejects. The maintainer
+may still need to learn which real use exposed the problem, who depends
+on the protection and which trade-off justified rejecting that input.
+Keep the parts that inform the choice. This example illustrates a way
+to find useful knowledge without requiring a record for every guard.
+
+Retain ease of verification as one consideration for facts and descriptions
+of the implementation. A fact can be cheap to verify once someone knows
+to ask. Keep a local consequence when the source alone leaves readers to
+discover the connection. Reviewers should be able to explain what a
+proposed addition or deletion would change for a later reader.
+
+#### Can a new reader challenge the actual reasoning? (Q252–254)
 
 When composing or reviewing a principle, ask what direction it gives,
 why that helps, how to apply it and where its reasoning stops holding.
 Use these questions to find gaps. Let the explanation take the form that
 best conveys the relationships.
 
-Replace the current test of what the writer could recover from files or
-a command. A writer who already knows the argument can easily retrace it.
+For reasoning, replace the current test of what the writer could recover
+from files or a command. A writer who already knows the argument can easily retrace it.
 A reader can derive a different argument consistent with every visible
 choice. Defeating that argument later could convince the reader to reverse
 a choice whose actual grounds still hold. Conversely, an invented defence
