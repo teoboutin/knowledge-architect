@@ -3007,18 +3007,61 @@ would require reconsidering the entry's reasoning or applicability.
 A declaration identifies that dependence. An absent declaration leaves
 the question open. A pointer or comparison alone implies no reliance.
 
-**Open refinement to Q494.** Allow the list to supply the only citation
+#### Declaring direct reliance (Q496–499)
+
+A relationship can communicate useful knowledge on its own. If A relies
+on B and B relies on C, the path through B already exposes the indirect
+dependency. Declare A's reliance on C when C also independently affects
+the reasoning in A. Notice useful dependencies while reasoning is fresh,
+especially ones a future reader could miss. Avoid an exhaustive inventory.
+
+Allow the list to supply the only citation
 to a premise. Explain the connection in prose when a reader could
 reasonably misunderstand what depends on what or why. A repeated
 identifier alone cannot establish that the dependency was argued.
 
-This would revise `design@model@relies-on-list`. The current model
+Revise `design@model@relies-on-list`. The current model
 reports an uncited premise and the checker surfaces it. Exercise a
 list-only reference through typed reading, checking, incoming references
 and graph traversal. Check that adding a useful inline citation preserves
 both source locations and one graph edge. Keep the existing checks on
 the list's form and targets. Revisit guidance, diagnostics and the query
 assumption that every declared premise already appears in the prose.
+
+#### Rejected alternatives (investigation before deciding placement)
+
+Revisit `issue@knowledge-architect@a-rejected-entry-could-sit-under-the-head-it-lost-to`.
+It proposed moving alternatives under the corresponding design entry
+while keeping each separately addressable. Shared alternatives were the
+main remaining objection. The issue predates subject-oriented entries.
+Today `klarch show` on a design entry prints its section and incoming
+reference locations. It does not expand all the alternatives it cites.
+
+At the commit “Teach citation by its use to a reader in either direction”,
+a text survey of the 22 component homes found 218
+level-three entries in rejected.md, all labelled live. Exclude test
+projects. Count distinct level-three entries (file and slug) in design,
+principles and assumptions containing each exact backticked reference.
+
+| Citing entries | Alternatives |
+| --- | ---: |
+| One | 206 |
+| Two | 11 |
+| Three | 1 |
+
+One alternative is cited solely by a principle,
+`rejected@knowledge-architect@exclusion-put-to-the-owner`. The remaining
+217 have design callers. Three entries cite
+`rejected@worktree-pool@worktree-made-and-removed-per-review`, which
+itself refers back to the slot persistence reasoning. These counts
+describe explicit links from those registers. They cannot establish
+independent usefulness or account for all callers during migration.
+
+`issue@query@the-rejected-entries-a-selected-head-cites-yield-few-act-verdicts`
+reports 3 action verdicts among 985 neighbouring alternatives in design
+searches and 4 among 525 in audits, at about 5% of the words graded in
+each setting. This measures the old search's separate grading. It cannot
+tell us how often reading an argument prevented a mistaken proposal.
 
 ## Remaining design work
 
