@@ -796,6 +796,37 @@ format, a valid response followed by an execution error and a successful
 follow-up in a different slot. In each case inspect what can be recovered,
 which conclusions remain justified and whether another launch is requested.
 
+#### Who owns the context of a worker?
+
+The present WorkerSession name can suggest that it holds the model's
+context. It collects observations of one attempt. The current review
+driver can supply an earlier response and a ruling to a new launch.
+The proposed native continuation gives the harness responsibility for
+restoring the conversation. Clarify the Rust names and the source of each
+observation when designing the interfaces.
+
+| Question | Preferred source |
+| --- | --- |
+| What prior context should the model receive on continuation? | Resume the confirmed native session through its harness. Supply the new request and current environment, including changed paths. |
+| What answer did this invocation deliver? | Read the harness output for this attempt. Preserve the final answer and contradictions independently. |
+| What happened earlier, or what could be recovered after losing the output? | Consult the native transcript, checking session identity and boundaries of the particular exchange. |
+| Did the command take effect, and is the slot free? | Check the actual effect, supervision and lease state. A conversation can resume even when a command's outcome remains unknown. |
+
+Propose a small local conversation binding with an opaque native handle,
+harness and any location needed to resume or inspect it. Link it to the
+operation's exchanges. Retain requests, reports and needed artifacts for
+investigation independently of harness retention. Avoid maintaining a
+second copy of the running model context or reconstructing it from our
+journal on ordinary continuation. Keep transcript observation available
+for investigation without requiring an active watcher per worker.
+
+If a worker was interrupted, first distinguish a surviving process from a
+stopped one. Recover available results before spending another invocation.
+If the caller chooses to continue, identify unresolved effects in the new
+request. Never silently treat a previous answer as the answer to a new
+exchange. An unavailable or ambiguous native handle needs an explicit
+recovery choice.
+
 #### Text replies and mechanical interpretation (Q277–280)
 
 The owner accepted the four identities and the separation between delivery
@@ -1226,6 +1257,23 @@ behaviour. They did not evaluate engineering quality on artificial assignments.
 | Continuation | Codex reused a reassigned path when resumed from a new directory without an explicit working root. With explicit environment reassignment both harnesses resumed in replacement checkouts, retained prior information and showed cache reads. Shared material alone did not reliably produce additional cache hits across different assignments. |
 | Concurrency and interruption | On both harnesses one conversation continued while another worker ran. Killing Claude's process group left a command able to write later. Stopping a transient systemd user scope stopped the command in a separate trial. |
 | Recovery | Two mechanical workers survived a killed coordinator. A partial waiter received one result. A replacement coordinator combined both results with one launch apiece. The separate claim trial covers interrupted local effects. Exercise lost runner identities and delivery failures in the implementation. |
+
+After the concurrency trials, resumed the two interrupted native sessions
+from new scratch directories. Both original harness processes had been
+killed while a local command was running. Neither initial stream held a
+final answer. The new requests asked for an earlier code word without
+providing it or asking the worker to repeat the interrupted command.
+Both harnesses returned the correct word under the original identity.
+This was a new exchange in each session. It did not restart a suspended
+process or prove what had happened to its command.
+
+The Claude transcript acquired an interruption message reporting an unknown
+tool outcome before the follow-up. The stand-in command had left its
+completion file. A separate earlier trial with completed turns showed the
+same Codex answer in multiple transcript event types. A transcript reader
+needs to distinguish historical answers, harness-generated messages and
+multiple representations of the same exchange. These observations cover
+only the particular versions and sessions tested.
 
 Two further mechanical probes on this host used a stand-in worker that
 printed a final reply, spawned a child in a new Unix session and exited
