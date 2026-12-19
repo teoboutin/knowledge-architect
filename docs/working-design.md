@@ -801,6 +801,38 @@ discovered later may describe earlier work. Keep it discoverable without
 silently treating it as material available at dispatch. Test with an
 early report, a delayed reviewer and a transcript found after both start.
 
+#### Historical evidence in Git (Q335–338)
+
+Ask what a future investigation would gain from the original exchange.
+A later reader may need to understand how an apparently sound decision
+survived repeated corrections. The current decision can explain why it
+stands today without reconstructing that process.
+
+| Material | Usual treatment |
+| --- | --- |
+| Substantial design discussion | Preserve the relevant conversation unless there is good reason to omit it. |
+| Goal setting | Preserve the discussion and a short account of its circumstances. |
+| Costly external investigation | Maintain useful findings and select original evidence worth revisiting. |
+| Review uncovering an important misconception | Consider the report and the ensuing deliberation together. |
+| Routine implementation and verification | Usually leave the detail in the journal or CI. |
+
+For example, a consumer might use
+`path@elsewhere@example-project/.knowledge-architect/history/2026-12-19-worker-execution/`.
+Give it a short README explaining the subject, circumstances and contents.
+Keep other files flexible. Export actual exchanges as readable Markdown,
+preserving attribution, source positions, questions, qualifications and
+corrections. Include tool calls and results selectively. Make omissions
+and gaps apparent where they affect interpretation.
+
+Provide selection, export and redaction. Examine the result under the
+project's publication policy. Commit the selected directory and remove
+it in a subsequent commit. Keep both changes through integration. A
+squash spanning both would erase the material from the resulting history.
+Use ordinary Git operations for publication and recovery. For example,
+locate additions with `git log --diff-filter=A -- .knowledge-architect/history/`
+and read a file with `git show COMMIT:PATH`. Verify this on the integrated
+history while keeping the files out of the current tree.
+
 ### Execution (Q192–208)
 
 Compose mechanical work, including filesystem operations between worker steps,
@@ -1559,6 +1591,28 @@ helps this reader now. Only then shorten expression, checking that the reader
 can still distinguish the conditions, reasons and consequences. Restore headings,
 lists, tables and worked examples where compression obscured a method. A longer
 reference can reduce routine delivery cost while improving difficult cases.
+
+#### Moving discovery into the root file (proposal)
+
+The current installer and checker already agree on an exact managed prefix
+and preserve project prose after it. This repository leaves that space
+empty and delivers its repository guide and release routing through an
+addition to session guidance. Removing the startup call without moving
+that information would silently lose project requirements.
+
+Keep a managed introduction followed by ordinary project Markdown. Give
+the introduction the shared responsibilities, a concise route from a task
+to its method and the pinned command. Use the project section for purpose,
+local entry points and conditions that a session must recognize before
+selecting a method. Keep details specific to an activity or worker role
+available when that method or assignment is assembled.
+
+Exercise the transition with an existing prefix and project prose, an
+edited block and duplicate markers. The current setup path recognizes
+only the exact current prefix. Preview replacement of a known old prefix
+without rewriting project text. Surface uncertain ownership for inspection.
+Check that moving this project's session addition keeps the guide,
+release conditions and publication boundary discoverable on a fresh start.
 
 ## Remaining design work
 
