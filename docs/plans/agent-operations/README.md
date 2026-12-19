@@ -23,6 +23,11 @@ conversation when continuation is unavailable. Integration with the
 review and search methods still belongs to phase 6.
 The committed handbook and final transition off Work come later.
 
+Phase 3 has typed native observations and `operation inspect`. A read
+of both saved continuation trials yielded messages and tool activity.
+The next read returned no new events. The passive journal and historical
+export are still to come.
+
 The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the
 shared sequence in the latter for entry conditions and checkpoints. Integrate

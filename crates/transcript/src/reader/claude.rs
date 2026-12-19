@@ -87,6 +87,7 @@ fn projects_dir(config: &Path) -> Result<PathBuf, String> {
 }
 
 /// One line of a file: its parsed value, or the fact that it is no JSON.
+#[derive(Clone)]
 pub(crate) enum Raw {
     Json(Value),
     Malformed,
@@ -198,7 +199,7 @@ fn first_cwd(path: &Path) -> Result<FirstCwd, String> {
 }
 
 /// The top-level `.jsonl` files of every project directory under `dir`, sorted.
-fn top_level_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
+pub(crate) fn top_level_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
     let mut files = Vec::new();
     let projects =
         std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
@@ -443,6 +444,10 @@ fn fork_context(agent: &File, parent: &File) -> Option<Entry> {
         .unwrap_or("")
         .to_string();
     Some(Entry {
+        evidence: super::Evidence::from_label(
+            Some(FORK_CONTEXT_TYPE),
+            &Label::Injected("fork-context".into()),
+        ),
         line: index + 1,
         event_id: None,
         cuts: Vec::new(),
@@ -523,8 +528,15 @@ impl Labelling<'_> {
             let line = i + 1;
             let timestamp = str_field(value, "timestamp").unwrap_or("").to_string();
             let entry = |label: Label, text: String, tool_use_id: Option<String>| Entry {
+                evidence: super::Evidence::from_label(
+                    value
+                        .get("message")
+                        .and_then(|m| str_field(m, "role"))
+                        .or_else(|| str_field(value, "type")),
+                    &label,
+                ),
                 line,
-                event_id: None,
+                event_id: str_field(value, "uuid").map(str::to_owned),
                 cuts: Vec::new(),
                 label,
                 timestamp: timestamp.clone(),
@@ -547,13 +559,16 @@ impl Labelling<'_> {
                             )),
                             Some("tool_use") => {
                                 let name = str_field(item, "name").unwrap_or("").to_string();
+                                let mut call = entry(
+                                    Label::Tool(name.clone(), ToolEvent::Call),
+                                    String::new(),
+                                    str_field(item, "id").map(str::to_string),
+                                );
+                                call.evidence.values(item.get("input"), None);
                                 let input =
                                     item.get("input").map(Value::to_string).unwrap_or_default();
-                                entries.push(entry(
-                                    Label::Tool(name.clone(), ToolEvent::Call),
-                                    format!("{name} {input}"),
-                                    str_field(item, "id").map(str::to_string),
-                                ));
+                                call.text = format!("{name} {input}");
+                                entries.push(call);
                             }
                             // A thinking item is dropped; any other was counted by the survey.
                             _ => {}
@@ -678,6 +693,9 @@ impl Labelling<'_> {
                 if name.is_empty() {
                     if let Some(called) = names.get(id) {
                         *name = called.clone();
+                        if let super::Event::Tool { name, .. } = &mut e.evidence.event {
+                            *name = Some(called.clone());
+                        }
                     }
                 }
             }
@@ -719,16 +737,19 @@ impl Labelling<'_> {
                 entries.push(entry(Label::OwnerAnswer, render_answers(result), None));
             } else {
                 for item in &results {
-                    entries.push(entry(
+                    let mut result = entry(
                         Label::Tool(
                             String::new(),
                             ToolEvent::Result {
                                 is_error: item.get("is_error").and_then(Value::as_bool),
                             },
                         ),
-                        text_of(item.get("content")),
+                        String::new(),
                         str_field(item, "tool_use_id").map(str::to_string),
-                    ));
+                    );
+                    result.evidence.values(None, item.get("content"));
+                    result.text = text_of(item.get("content"));
+                    entries.push(result);
                 }
             }
             // The text items of a line that also holds tool results are the line's own message.
@@ -946,3 +967,45 @@ pub(crate) fn sdk_channel(value: &Value) -> bool {
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+/// A commandRun can replace an echo that an earlier inspection already
+/// delivered. Recheck the old projection only when an incoming command
+/// points into the consumed prefix. Never suppress a distinct command.
+pub(crate) fn earlier_echoes(file: &File, skip: usize) -> HashSet<usize> {
+    if skip == 0 {
+        return HashSet::new();
+    }
+    let incoming: Vec<_> = (skip..file.lines.len())
+        .filter_map(|i| {
+            let v = file.json(i)?;
+            if str_field(v, "subtype") != Some("local_command") || v.get("commandRun").is_none() {
+                return None;
+            }
+            Some((i + 1, str_field(v, "parentUuid")?))
+        })
+        .collect();
+    if incoming.is_empty() {
+        return HashSet::new();
+    }
+    let old = File {
+        path: file.path.clone(),
+        lines: file.lines[..skip].to_vec(),
+    };
+    let corpus = Corpus::of_files(Path::new("."), vec![old]);
+    let echoes: HashSet<_> = corpus
+        .sessions
+        .iter()
+        .flat_map(|s| &s.entries)
+        .filter(|e| {
+            matches!(e.label, Label::OwnerCommand)
+                && file
+                    .json(e.line - 1)
+                    .is_some_and(|v| v.get("commandRun").is_none())
+        })
+        .filter_map(|e| e.event_id.as_deref())
+        .collect();
+    incoming
+        .into_iter()
+        .filter_map(|(line, id)| echoes.contains(id).then_some(line))
+        .collect()
+}

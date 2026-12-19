@@ -192,6 +192,8 @@ pub(crate) struct Inventory {
     pub(crate) unknown: BTreeMap<(String, String), (usize, String)>,
     pub(crate) unlabelled: usize,
     pub(crate) malformed: Vec<String>,
+    /// Individual locations retained for incremental reads of a single source.
+    pub(crate) unknown_lines: Vec<(String, String, usize)>,
     pub(crate) repeated_uuids: usize,
 }
 
@@ -247,6 +249,10 @@ impl Inventory {
     }
 
     pub(crate) fn note_unknown(&mut self, category: &str, value: &str, at: String) {
+        if let Some(line) = at.rsplit_once(':').and_then(|(_, n)| n.parse().ok()) {
+            self.unknown_lines
+                .push((category.into(), value.into(), line));
+        }
         let slot = self
             .unknown
             .entry((category.to_string(), value.to_string()))

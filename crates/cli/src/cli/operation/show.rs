@@ -194,3 +194,71 @@ fn render(db: &Store, a: &Attempt, cancelled: bool) -> Result<String, String> {
     }
     Ok(text)
 }
+
+pub(super) fn inspect(
+    root: &Path,
+    id: &OperationId,
+    conversation: &str,
+    after: Option<&str>,
+    all: bool,
+) -> Result<String, String> {
+    use knowledge_architect_transcript::{Native, Source, Tail};
+    let attempt = Store::existing(root)?
+        .ok_or("no saved operations")?
+        .attempts(id)?
+        .into_iter()
+        .rfind(|a| a.id.exchange.conversation.0 == conversation)
+        .ok_or("unknown conversation")?;
+    let Some(handle) = attempt.binding.confirmed.as_deref() else {
+        return Ok("Transcript unavailable. No confirmed native session yet.".into());
+    };
+    let native = match attempt.binding.harness.as_str() {
+        "claude" => Native::Claude,
+        "codex" => Native::Codex,
+        _ => return Err("unknown transcript provider".into()),
+    };
+    let position = after
+        .map(serde_json::from_str)
+        .transpose()
+        .map_err(|_| "invalid inspection position")?;
+    let Some(source) = Source::find(native, handle)? else {
+        return Ok("Transcript unavailable. No file for the confirmed session.".into());
+    };
+    let mut snapshot = source
+        .read(position.as_ref(), attempt.receipt.is_some())
+        .map_err(|e| format!("Transcript unavailable: {e}"))?;
+    snapshot.as_worker();
+    let mut text=format!("Conversation {conversation}, native {handle}. Latest requested exchange {}. Events span the conversation.\n",attempt.id.exchange.position);
+    let skip = if all || after.is_some() {
+        0
+    } else {
+        snapshot.events.len().saturating_sub(12)
+    };
+    if skip > 0 {
+        text.push_str(&format!(
+            "{skip} earlier events omitted. Use --all to include them.\n"
+        ));
+    }
+    if snapshot.events.is_empty() {
+        text.push_str("No new events.\n")
+    }
+    for event in snapshot.events.into_iter().skip(skip) {
+        text.push_str(&format!(
+            "L{}.{} {:?} {}\n",
+            event.line, event.item, event.evidence.actor, event.text
+        ));
+    }
+    for gap in snapshot.gaps {
+        text.push_str(&format!("Source gap: {gap}\n"));
+    }
+    match snapshot.tail {
+        Tail::Complete => (),
+        Tail::Pending(line) => text.push_str(&format!("L{line} pending completion.\n")),
+        Tail::Truncated(line) => text.push_str(&format!("L{line} permanently truncated.\n")),
+    }
+    text.push_str(&format!(
+        "Next position {}\n",
+        serde_json::to_string(&snapshot.next).map_err(|e| e.to_string())?
+    ));
+    Ok(text)
+}

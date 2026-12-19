@@ -27,6 +27,20 @@ pub enum Operation {
         /// Operation identifier.
         id: String,
     },
+    /// Read recent messages and tool activity for one confirmed native conversation.
+    Inspect {
+        /// Operation identifier.
+        id: String,
+        /// Conversation identifier from show.
+        conversation: String,
+        /// Continue from the exact position reported by an earlier inspection.
+        #[arg(long)]
+        after: Option<String>,
+        /// Include every available event instead of the latest twelve.
+        #[arg(long)]
+        #[serde(default)]
+        all: bool,
+    },
     /// Wait for completion or a need for intervention. Leaving does not cancel workers.
     Wait {
         /// Operation identifier.
@@ -389,6 +403,12 @@ impl Operation {
                 let batch = Batch::start(&mut db, &session(), &summary, purpose, &jobs, parallel)?;
                 processes::wake(prefix, manifest, &db, batch.operation())
             }
+            Self::Inspect {
+                id,
+                conversation,
+                after,
+                all,
+            } => show::inspect(root, &OperationId(id), &conversation, after.as_deref(), all),
             Self::List { all } => show::list(root, all),
             Self::Show { id } => show::wait(root, &OperationId(id), Duration::ZERO, None),
             Self::Wait { id, seconds, after } => {

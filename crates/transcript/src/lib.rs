@@ -51,6 +51,10 @@ mod inventory;
 mod kinds;
 mod output;
 mod reader;
+pub use reader::event::Actor;
+pub use reader::{Event, Evidence};
+mod live;
+pub use live::{Native, Observation, Position, Snapshot, Source, Tail};
 mod redact;
 
 pub use command::{

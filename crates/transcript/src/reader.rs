@@ -1,6 +1,10 @@
 //! Transcript evidence consumed by the query layer. Providers keep their
 //! own discovery, chain and attribution rules behind this boundary.
 
+#[path = "reader/event.rs"]
+pub(crate) mod event;
+pub use event::{Event, Evidence};
+
 #[path = "reader/claude.rs"]
 pub(crate) mod claude;
 
@@ -102,6 +106,7 @@ impl Label {
 /// One kept line, or one kept content item of a line.
 #[derive(Clone, Debug)]
 pub(crate) struct Entry {
+    pub(crate) evidence: Evidence,
     /// The line's number in its file, from 1.
     pub(crate) line: usize,
     pub(crate) event_id: Option<String>,

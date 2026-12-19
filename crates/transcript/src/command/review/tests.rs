@@ -22,6 +22,7 @@ fn bounds() {
         ..Default::default()
     };
     let entry = |line, label| Entry {
+        evidence: crate::reader::Evidence::from_label(None, &label),
         line,
         label,
         text: "Begin work on it".into(),
