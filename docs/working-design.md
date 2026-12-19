@@ -2933,6 +2933,49 @@ may need the reasons behind the existing choice before opening its only
 implementation. Conversely, repetition across many sites alone gives
 little reason to create a design entry.
 
+#### Maintaining existing knowledge (Q486–490)
+
+Choose a slug for the enduring subject where possible. A heading helps
+readers recognize the current explanation. The content can change as
+understanding and commitments evolve. Keep the slug while it identifies
+the subject accurately, even through a reversal. Reconsider it when the
+scope changes, entries split or merge, or its wording suggests a false
+answer. For instance, a name such as `feature-creation-recovery` allows
+the circumstances in which a failed command preserves a checkout to evolve.
+
+Identify what changed in meaning. A few words can reverse a commitment
+while a substantial rewrite can leave every commitment intact. These
+situations can overlap.
+
+| Change | Useful response |
+| --- | --- |
+| Clarification | Improve the explanation and check that its meaning survives. |
+| Correction | Establish what should be true and repair the discrepancy. |
+| Extension | Check that the existing reasons and limits cover the new case. |
+| Reconsideration | Reassess the choice and the consequences of changing it. |
+| Reorganization | Preserve useful knowledge and redirect references by what each reader needs. |
+| Retirement | Remove obsolete material and examine surviving dependencies. |
+
+Follow incoming citations directly. For instance, `klarch show` on the
+literal matching entry identifies both the configuration explanation
+and the comment at the matching implementation. A changed matching rule
+could affect them differently. Keeping a slug lets readers follow the
+same links throughout the investigation. A checker can resolve every
+link even when a caller's inference is now false.
+
+When a premise or commitment changes, examine the conclusions and
+implementations that could depend on it. Look beyond citations for
+uncited uses, including tests and callers. Repair affected knowledge
+and expose unresolved discrepancies. Scale the investigation to the
+consequences. An editorial change need only preserve the relevant meaning.
+
+Apply the same retention considerations to existing material. Before
+removing a surprising constraint, look for knowledge the earlier writer
+had that we might lack. Try history, earlier discussions or asking the
+owner when the stakes warrant it. Uncertainty can warrant investigation
+without protecting an entry indefinitely. Apply ordinary decision
+authority to removals. Attribution alone reserves no decision to the owner.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
