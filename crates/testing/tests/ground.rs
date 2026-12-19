@@ -827,3 +827,100 @@ fn resumed_partition_keeps_the_direct_scope_warning() {
     assert_eq!(resumed.matches(warning).count(), 1, "{resumed}");
     assert_eq!(run(&["inspect", args[1]]), resumed);
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+#[allow(clippy::print_stderr, reason = "explain a skipped platform trial")]
+fn supervised_followup_survives_the_starting_cli() {
+    if !std::process::Command::new("systemctl")
+        .args(["--user", "show", "--property=Version"])
+        .output()
+        .is_ok_and(|o| o.status.success())
+    {
+        eprintln!("Skipping worker dispatch trial without a user manager");
+        return;
+    }
+    let (repo, bin) = fixture("supervised", &["codex"]);
+    for program in ["systemd-run", "systemctl"] {
+        std::os::unix::fs::symlink(format!("/usr/bin/{program}"), bin.join(program)).unwrap();
+    }
+    install(&bin, "codex");
+    let run = |args: &[&str]| {
+        let (output, err, code) = run_with_env(
+            &repo.dir,
+            &[&["operation"][..], args].concat(),
+            &[("PATH", &bin)],
+        );
+        assert_eq!(code, 0, "{output}{err}");
+        output
+    };
+    let args = [
+        "start",
+        "--worker",
+        "codex",
+        "--purpose",
+        "review",
+        "--role",
+        "independent",
+        "--task",
+        "inspect changes",
+        "--instructions",
+        "check compatibility",
+        "--summary",
+        "review HEAD",
+    ];
+    let preview = run(&args);
+    assert!(preview.contains("inspect changes"));
+    assert!(!bin.join("launches").exists());
+    let started = run(&[&args[..], &["--launch"]].concat());
+    let id = started.split_whitespace().nth(1).unwrap();
+    let first = run(&["wait", id, "--seconds", "10"]);
+    assert!(first.contains("reports received"), "{first}");
+    assert!(first.contains(REPORT));
+    assert!(run(&["list"]).contains(id));
+    let conversation = first
+        .split("Conversation ")
+        .nth(1)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap();
+    run(&[
+        "continue",
+        id,
+        conversation,
+        "1",
+        "--message",
+        "check again",
+    ]);
+    let second = run(&["wait", id, "--seconds", "10"]);
+    assert_eq!(second.matches(REPORT).count(), 2, "{second}");
+    assert_eq!(run(&["show", id]), second);
+    let launches = fs::read_to_string(bin.join("launches")).unwrap();
+    assert_eq!(launches.lines().count(), 2);
+    assert!(launches.lines().nth(1).unwrap().contains("resume local"));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn operation_pages_cannot_repeat_a_launch() {
+    use serde_json::json;
+    let (repo, bin) = fixture("operation-pages", &["codex"]);
+    install(&bin, "codex");
+    let mut command = std::process::Command::new(support::klarch());
+    let mut client = support::mcp::Client::spawn(command.env("PATH", &bin), &repo.dir);
+    let args = json!({"purpose":"search","worker":"codex","role":"reader","summary":"inspect","instructions":"look","task":["hello ".repeat(4500)]});
+    let preview = client.call("operation_start", args.clone());
+    let cursor = preview["result"]["structuredContent"]["next"]
+        .as_str()
+        .expect("preview has another page");
+    let next = client.call("operation_page", json!({"cursor":cursor}));
+    assert_eq!(next["result"]["structuredContent"]["cursor"], cursor);
+    let mut invalid = args;
+    invalid["action"] = json!("start");
+    invalid["launch"] = json!(true);
+    let denied = client.call("operation_list", invalid);
+    assert_eq!(denied["result"]["isError"], true);
+    assert!(!bin.join("launches").exists());
+    assert!(!repo.dir.join(".knowledge-architect/state").exists());
+}

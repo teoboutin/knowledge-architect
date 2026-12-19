@@ -191,9 +191,27 @@ stops listening. A cancellation notification cannot prove absence.
 
 - `design@cli@grounding-pages`
 
+### Dispatch from the invoking build `##operation-host`
+
+On Linux each process starts its immediate successor through
+`/proc/self/exe` with the embedding program's command prefix. A path
+resolved at submission can name a different build by the time capacity
+becomes available. A project can rebuild its maintenance binary during
+a batch. In a generated project, replacing the executable on disk while
+one controlled worker occupied the only place still allowed the next
+worker to start through the original embedded command.
+
+Separate submitting a new operation from recovering a known one. Two
+identical questions may be intentional independent investigations.
+Discover recent requests after losing a response. A wait, a lookup or
+paging a result must never authorize a launch. Keep the most recent
+operation response available for MCP paging so that a later arrival
+cannot move the boundary between pages.
+
 ### Name a worker's cost and access on every route that can launch one `##launching-routes-say-so`
 
-The help of `review`, `audit`, `ground` and `resume` and the descriptions of
+The help of `review`, `audit`, `ground`, `resume`, `operation start`,
+`operation continue` and `operation recover` and the descriptions of
 the matching MCP tools state that the call can launch paid workers that run
 shell commands and edit a leased slot, which release discards. A client
 approving a tool call sees its description, and a shell user sees the help.

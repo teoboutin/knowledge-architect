@@ -2,12 +2,19 @@
 
 ## Status and audience
 
-Phase 2 has reached operation drivers. The implementation branch has
-storage, native exchanges, file output validation, shared capacity and
-Linux supervision. Both harnesses resumed real sessions from another
-working directory. Controlled processes exercised runner loss and
-checkout recovery. Existing commands still use the earlier dispatcher
-for worker launches. Coordinator and driver integration are next.
+Phase 2 has an independent investigation path through `operation`
+and MCP. The original ground and review paths remain available.
+Controlled processes exercised runner and coordinator loss, concurrent
+recovery and checkout reuse. A generated maintenance binary dispatched
+a second worker after its executable path was replaced. Claude and Codex
+each resumed a native conversation, returned the previous turn's random
+key and reported the new scratch directory in an isolated Rust project.
+These probes cover protocol behaviour only.
+
+The first driver takes explicit roles and text. Remaining work includes
+assignment materials and partitions, checkout preparation, checked
+files and supplements, and connection to the review and search methods.
+The committed handbook and final transition off Work come later.
 
 The earlier delivery prototype is the baseline. This milestone
 and `plan@plans@project-foundations` are one undertaking. Read the

@@ -3,6 +3,8 @@
 use super::*;
 use knowledge_architect_agents::{Decoder, Event, Prepared};
 use std::fs;
+use std::os::linux::net::SocketAddrExt;
+use std::os::unix::net::{SocketAddr, UnixDatagram};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 mod capture;
@@ -265,7 +267,11 @@ pub fn reconcile(
 /// Holds the single coordinator position for an operation. Rust opens the
 /// file close-on-exec, so independent runner processes cannot keep it alive.
 #[must_use]
-pub struct Coordinator(fs::File);
+pub struct Coordinator(fs::File, UnixDatagram);
+
+fn address(op: &OperationId) -> Result<SocketAddr, String> {
+    SocketAddr::from_abstract_name(format!("klarch-{}", op.0)).map_err(message)
+}
 
 impl Store {
     /// Elect a coordinator before starting any children. Inspecting its
@@ -289,7 +295,13 @@ impl Store {
             .open(path)
             .map_err(message)?;
         match file.try_lock() {
-            Ok(()) => Ok(Some(Coordinator(file))),
+            Ok(()) => {
+                let notify = UnixDatagram::bind_addr(&address(op)?).map_err(message)?;
+                notify
+                    .set_read_timeout(Some(Duration::from_millis(500)))
+                    .map_err(message)?;
+                Ok(Some(Coordinator(file, notify)))
+            }
             Err(fs::TryLockError::WouldBlock) => Ok(None),
             Err(error) => Err(message(error)),
         }
@@ -297,11 +309,17 @@ impl Store {
 }
 
 impl Coordinator {
+    /// Wait for a runner or caller, with a periodic check for lost wakeups.
+    pub fn wait(&self) {
+        let _ = self.1.recv(&mut [0u8]);
+    }
+
     /// Surrender ownership before checking once more for concurrent input.
     ///
     /// # Errors
     /// The operating system could not unlock the operation.
     pub fn release(self) -> Result<(), String> {
+        drop(self.1);
         self.0.unlock().map_err(message)
     }
 }
@@ -339,4 +357,55 @@ pub fn runner_gone(attempt: &Attempt) -> Result<bool, String> {
     let (runner, _) = attempt.claim.as_ref().ok_or("attempt is still queued")?;
     let owner: scope::Identity = serde_json::from_str(runner).map_err(message)?;
     owner.runner_gone()
+}
+
+impl Store {
+    /// Return the local diagnostics path for a known operation.
+    ///
+    /// # Errors
+    /// Invalid or foreign operation identity.
+    pub fn diagnostics(&self, op: &OperationId) -> Result<PathBuf, String> {
+        self.cancelled(op)?;
+        if op.0.len() != 32 || !op.0.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err("invalid operation id".into());
+        }
+        Ok(self
+            .location
+            .directory()
+            .join(format!("coordinator-{}.log", op.0)))
+    }
+}
+
+impl Store {
+    /// Observe the notification endpoint. Taking even a shared lock
+    /// here could prevent a coordinator from acquiring its exclusive slot.
+    ///
+    /// # Errors
+    /// Invalid operation or unavailable local socket support.
+    pub fn coordinating(&self, op: &OperationId) -> Result<bool, String> {
+        self.diagnostics(op)?;
+        let socket = UnixDatagram::unbound().map_err(message)?;
+        match socket.connect_addr(&address(op)?) {
+            Ok(()) => Ok(true),
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    std::io::ErrorKind::ConnectionRefused | std::io::ErrorKind::NotFound
+                ) =>
+            {
+                Ok(false)
+            }
+            Err(error) => Err(message(error)),
+        }
+    }
+
+    /// A best-effort wakeup carries no decisions. A missing notification
+    /// only delays the coordinator's next read of the database.
+    pub fn notify(&self, op: &OperationId) {
+        if let (Ok(socket), Ok(endpoint)) = (UnixDatagram::unbound(), address(op)) {
+            if socket.set_nonblocking(true).is_ok() {
+                let _ = socket.send_to_addr(&[1], &endpoint);
+            }
+        }
+    }
 }

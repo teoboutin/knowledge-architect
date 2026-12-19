@@ -22,7 +22,7 @@ use std::{
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
 };
-use workers::Workers;
+pub(super) use workers::Workers;
 
 /// List candidate Work without creating any.
 #[derive(Args, Deserialize)]
@@ -245,7 +245,7 @@ fn cursor(value: &str) -> Result<Cursor, String> {
         offset: offset.parse().map_err(|_| error)?,
     })
 }
-fn render(document: Document, position: Option<&str>) -> Result<Page, String> {
+pub(super) fn render(document: Document, position: Option<&str>) -> Result<Page, String> {
     let page = document.page(
         position.map(cursor).transpose()?.as_ref(),
         Default::default(),

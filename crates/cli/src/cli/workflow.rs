@@ -2,6 +2,7 @@
 //! identify a Work, a pending question or a continuation.
 mod server;
 use crate::extension::Extension;
+pub(super) use server::embedded;
 pub use server::mcp;
 pub(super) fn build() -> Result<String, String> {
     server::build()

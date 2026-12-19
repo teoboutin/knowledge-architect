@@ -1,0 +1,147 @@
+use super::*;
+use std::path::Path;
+use std::time::Instant;
+pub(super) fn list(root: &Path, all: bool) -> Result<String, String> {
+    let Some(db) = Store::existing(root)? else {
+        return Ok("No operations".into());
+    };
+    let mut text = String::new();
+    let session = session();
+    for row in db.discover((!all).then_some(session.as_str()), 30)? {
+        let target = row
+            .latest
+            .map(|r| format!("{} {}", r.target.harness, r.subject))
+            .unwrap_or_default();
+        text.push_str(&format!(
+            "{} {} {target} {}\n",
+            row.operation.0, row.created, row.description
+        ));
+    }
+    if text.is_empty() {
+        text.push_str("No matching operations")
+    }
+    Ok(text)
+}
+
+pub(super) fn wait(
+    root: &Path,
+    id: &OperationId,
+    budget: Duration,
+    after: Option<i64>,
+) -> Result<String, String> {
+    let db = Store::existing(root)?.ok_or("no saved operations")?;
+    let start = Instant::now();
+    loop {
+        let batch = match db.checkpoint::<Batch>(id) {
+            Ok(batch) => batch,
+            Err(error) => {
+                let mut text =
+                    format!("Operation {}. Cannot interpret checkpoint: {error}\n", id.0);
+                for a in db.attempts(id)? {
+                    text.push_str(&render(&db, &a, db.cancelled(id)?)?);
+                }
+                return Ok(text);
+            }
+        };
+        let cancelled = db.cancelled(id)?;
+        let complete = batch.state.members.iter().all(|m| m.outcome.is_some());
+        let attention = batch.state.members.iter().any(|m| {
+            m.outcome
+                .as_ref()
+                .is_some_and(investigations::Outcome::needs_attention)
+        });
+        let stalled =
+            !complete && start.elapsed() >= Duration::from_secs(1) && !db.coordinating(id)?;
+        if stalled
+            || cancelled
+            || complete
+            || after.map_or(attention, |revision| batch.revision() > revision)
+            || start.elapsed() >= budget
+        {
+            let status = if cancelled {
+                "cancellation requested"
+            } else if stalled {
+                "no active coordinator. Inspect the diagnostics before requesting recovery"
+            } else if attention {
+                "needs attention"
+            } else if complete {
+                "reports received"
+            } else {
+                "pending"
+            };
+            let mut text = format!(
+                "Operation {} revision {} {status}\nDiagnostics {}\n",
+                id.0,
+                batch.revision(),
+                db.diagnostics(id)?.display()
+            );
+            for a in db.attempts(id)? {
+                text.push_str(&render(&db, &a, cancelled)?);
+            }
+            return Ok(text);
+        }
+        std::thread::sleep(Duration::from_millis(200).min(budget.saturating_sub(start.elapsed())));
+    }
+}
+
+fn render(db: &Store, a: &Attempt, cancelled: bool) -> Result<String, String> {
+    let exchange = &a.id.exchange;
+    let status = match &a.receipt {
+        Some(report) => format!(
+            "exit {} {}",
+            report
+                .code
+                .map_or_else(|| "unknown".into(), |code| code.to_string()),
+            report.detail.as_deref().unwrap_or("")
+        ),
+        None if a.claim.is_some() => "claimed, awaiting reconciliation or completion".into(),
+        None if cancelled => "cancelled before launch".into(),
+        None => "queued".into(),
+    };
+    let mut text = format!(
+        "\nConversation {} position {} attempt {}\n{} at {} {status}\n",
+        exchange.conversation.0,
+        exchange.position,
+        a.id.number,
+        a.binding.harness,
+        a.request.subject
+    );
+    if let Some(base) = &a.request.base {
+        text.push_str(&format!("Comparison {base}\n"))
+    }
+    if let Some((_, scope)) = &a.claim {
+        text.push_str(&format!("Scope {scope}\n"));
+    }
+    if a.receipt.is_some()
+        && !a
+            .observations
+            .iter()
+            .any(|o| matches!(o.fact, Fact::Answer(_)))
+    {
+        text.push_str("No answer observed\n");
+    }
+    if let Some(native) = &a.binding.confirmed {
+        text.push_str(&format!("Native session {native}\n"))
+    }
+    for item in &a.observations {
+        match &item.fact {
+            Fact::Answer(artifact) => match db.read(artifact) {
+                Ok(bytes) => {
+                    let answer = String::from_utf8_lossy(&bytes);
+                    let kind = match knowledge_architect_agents::interpret(&answer) {
+                        knowledge_architect_agents::Reply::Text(_) => "Report",
+                        knowledge_architect_agents::Reply::Question { .. } => "Question",
+                        knowledge_architect_agents::Reply::Ambiguous(_) => "Ambiguous reply",
+                    };
+                    text.push_str(&format!("{kind}\n{answer}\n"));
+                }
+                Err(error) => text.push_str(&format!("Unreadable answer: {error}\n")),
+            },
+            Fact::Gap(reason) => text.push_str(&format!("Gap: {reason}\n")),
+            Fact::Acquired(take) => text.push_str(&format!("Leased {take}\n")),
+            Fact::Released(take) => text.push_str(&format!("Released {take}\n")),
+            _ => (),
+        }
+    }
+    Ok(text)
+}
