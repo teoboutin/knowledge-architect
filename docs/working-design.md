@@ -936,28 +936,77 @@ environment expected by locally installed harnesses. These trials used
 ordinary local processes. They did not test a user manager restart,
 machine failure, loss of the inner parent or interrupted storage writes.
 
-#### Proposed recovery boundary
+#### Recovery boundary (Q290–292)
 
-Keep one transient scope per attempt. Try a small internal launch helper
-inside the scope, with the runner outside it. Give the helper a single
-attempt to claim. Make the final permission to launch conditional on that
-durable claim so a delayed helper and a replacement cannot both launch.
-Have the helper arrange direct output capture, wait for the harness and
-publish the exit observation for that attempt. Keep the provider decoder
-and recovery decisions out of this helper.
+Use a runner outside one transient scope per worker attempt. Accept that
+losing the runner can leave the exit unknown. The additional launcher
+tested above could preserve more information in that case, but introduces
+another process that can fail. The owner expects rare cases to justify
+manual investigation. Offer the confirmed native session handle and
+location of local output when known. A harness transcript may recover the
+answer. Its availability, completeness and retention are uncertain. A
+transcript alone cannot establish exit status or checkout availability.
 
-Store the requested supervision name before launch and the observed
-invocation identity when available. A replacement can collect saved output
-and reconcile a still-running scope. A recorded harness exit alone cannot
-release the checkout while descendants remain. An absent exit observation
-leaves the status unknown even when an answer is available. Preserve that
-answer. A fresh attempt requires evidence that dispatch never took place
-or a deliberate decision about the unresolved attempt.
+Handle session interruptions, cancellation and process failures. Recover
+what remains available after machine restart. Leave guarantees against
+storage corruption, machine failure and a hostile host outside this design.
+Prefer avoiding a second paid launch to automatic progress after an ambiguous
+interruption. Keep useful evidence visible even when the outcome is uncertain.
 
-Compare this helper against accepting an unknown exit after runner loss.
-Investigate durable enforcement of time and capture limits when the runner
-is absent, stale claims, partial final records and death between launch and
-confirmation before settling the exact protocol.
+#### Proposal for persistence and claims
+
+The Work store currently serializes an entire Work as a JSON snapshot in
+a SQLite row. Saving compares both the previous revision and serialized
+bytes. One worker's update can make another worker's copy stale. Retain
+short transactions, project identity across checkouts, conditional claims,
+conflict detection on repeated events and the tests for interrupted effects.
+Give execution its own SQLite database in the existing ignored state area.
+Keep prior Work data untouched. Do not interpret old obligations as queued
+operations. Check for outstanding workers and leases during transition.
+
+| Stored information | What must change together |
+| --- | --- |
+| Operation | Advance the operation's own decision state and publish newly requested actions in one transaction. |
+| Conversation | Serialize requests to the same native context. Other conversations can progress independently. |
+| Exchange | Associate the immutable request and subject with its conversation and preserve each subsequent attempt. |
+| Attempt | Claim dispatch conditionally, identifying the runner and intended supervision scope. Attach observed session, output, termination and lease facts to that attempt. |
+
+Use separate rows for independently changing attempts. Keep coordinating
+decisions with the operation. Record a worker result even if the coordinator
+has gone away. When incorporating a result, guard against applying it twice
+or producing a duplicate follow-up. Keep transactions clear of external
+processes and long file operations. Store large output in attempt-owned
+files. A missing or truncated capture is a visible limit on recovery.
+
+A durable claim means a runner has permission to try the action. It cannot
+establish that the harness received it. A runner that fails the conditional
+claim must never launch. A runner interrupted after committing its claim
+may have launched. Reconcile available evidence before any retry. A stale
+timestamp alone cannot transfer permission from a delayed runner. Ensure
+an old runner can no longer launch before authorizing a replacement.
+
+A local SQLite trial raced eight processes for a single ready row. The
+winner appended a line to a file outside the transaction to stand in for
+launch. A second set of trials interrupted the first process at different
+points before allowing eight contenders to try the same action.
+
+| Interruption | State seen by contenders | Total lines after contention |
+| --- | --- | --- |
+| None | Ready | 1 |
+| Before the claim committed | Ready | 1 |
+| After commit, before the append | Claimed | 0 |
+| After the append, before recording completion | Claimed | 1 |
+
+The last two cases were indistinguishable from the database alone. This
+probe tested conditional claiming with a local file effect. It did not
+exercise actual harness dispatch, cancellation racing with launch, delayed
+runner reconciliation or duplicate initial requests from a caller.
+
+Distinguish a repeated delivery of an identified request from another
+intentional investigation with identical inputs. Reuse an existing request
+identity on recovery. A newly submitted identical brief can legitimately
+request an independent second opinion. Decide how callers discover a
+recent operation when the initial response containing its id was lost.
 
 ### Evidence to preserve during planning
 
@@ -972,7 +1021,7 @@ behaviour. They did not evaluate engineering quality on artificial assignments.
 | Indexing | A prototype indexed roughly 102 MB of one real session with about 3.6 MB of offsets, kinds and IDs. It did less work than the Rust reader. Measure the actual representation before optimizing. |
 | Continuation | Codex reused a reassigned path when resumed from a new directory without an explicit working root. With explicit environment reassignment both harnesses resumed in replacement checkouts, retained prior information and showed cache reads. Shared material alone did not reliably produce additional cache hits across different assignments. |
 | Concurrency and interruption | On both harnesses one conversation continued while another worker ran. Killing Claude's process group left a command able to write later. Stopping a transient systemd user scope stopped the command in a separate trial. |
-| Recovery | Two mechanical workers survived a killed coordinator. A partial waiter received one result. A replacement coordinator combined both results with one launch apiece. Still test interrupted claims, lost runner identities and delivery failures. |
+| Recovery | Two mechanical workers survived a killed coordinator. A partial waiter received one result. A replacement coordinator combined both results with one launch apiece. The separate claim trial covers interrupted local effects. Exercise lost runner identities and delivery failures in the implementation. |
 
 Two further mechanical probes on this host used a stand-in worker that
 printed a final reply, spawned a child in a new Unix session and exited
