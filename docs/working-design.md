@@ -2295,6 +2295,38 @@ account can itself be substantial work. Keeping the survey with the plan
 does not establish its claims or require immediate conversion. The design
 of a grounding register remains deferred.
 
+#### Plan structure and progress (Q418–421)
+
+Give each plan an identified directory with a README.md and a title for
+discovery. List plans in a generated index. Let authors organize the
+remaining documents according to the work. Resolve a reference to the
+plan as a whole. Support ordinary relative Markdown navigation within
+it and optional addressable headings when another reader or document
+needs to identify a particular item. Avoid assigning identifiers to every
+heading or prescribing a sequence of sections.
+
+Use a conventional material/ directory for arbitrary supplementary files.
+A survey can quote obsolete entries, an experiment can use another
+project's conventions and measurements can be in a non-text format. Keep
+these files outside ordinary documentation-content checks. A plan link
+to a supplement should still resolve. Exercise a Markdown survey that
+quotes a missing citation and a plan document containing the same broken
+citation in its own prose. Only the latter should raise a citation finding.
+
+Replace frozen harvested slices with a short, maintained account of
+progress. Help the next reader understand what is already usable, how
+that changes the remaining work and which decisions or checks are still
+open. Update that account when the answer changes. Remove superseded
+instructions and preserve relevant reasons in the appropriate homes.
+Git history retains earlier versions. Avoid duplicating a commit log or
+requiring an update for each action.
+
+When migrating active plans, read completed slices for consequences still
+relevant to later work. For example, the history commands milestone has
+two completed slices and a remaining path rewrite. Its new reader needs
+to know what earlier commands and interfaces the remaining work can use.
+Earlier implementation instructions can remain in history.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
