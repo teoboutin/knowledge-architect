@@ -3764,6 +3764,36 @@ where useful and preserve limits on interpretation. Reconsider collection
 when its purpose disappears. Reconcile existing series and open issues
 without invalidating observations made under the earlier procedure.
 
+#### Keeping experience available for exploration (Q590–594)
+
+Separate collecting reports, exploring them by subject, investigating
+causes and improving the project. A question about review costs can draw
+on many reports while leaving unrelated observations in each untouched.
+Receipt creates no obligation to process or close a report.
+
+In knowledge-architect, keep selected reports frozen in a tracked
+collection so a fresh checkout can search them with ordinary tools.
+This differs from occasional recovery of a transcript from Git history.
+Keep an introduction explaining the provenance, purpose and limitations
+of the collection. Treat the accounts as evidence of earlier circumstances.
+Keep their original claims and citations out of current documentation
+checks and the graph of maintained dependencies. Exercise a frozen report
+quoting an obsolete identifier and a maintained entry with the same
+broken citation. Keep the introduction itself under ordinary checks.
+
+Recommend short identifiers within a report when they help someone
+refer to observations in discussion. Invite targeted feedback on a
+methodological experiment, particularly during real work before a release.
+For example, ask which review preparation steps helped reviewers begin
+investigating and which consumed effort without helping. Let the question
+end with the experiment.
+
+Leave the existing private collection in place. The owner is unsure
+whether importing reports about substantially superseded methods is
+worthwhile. Decide separately if a concrete investigation would benefit.
+Do not infer authorization to publish from the choice of storage for
+future reports. No automatic retirement schedule was agreed.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
