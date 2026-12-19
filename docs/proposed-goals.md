@@ -175,10 +175,10 @@ operational quality comparable to delegation within the supported harnesses.
 This includes the ability to investigate independently, work concurrently
 and continue an exchange without needlessly repeating the investigation.
 
-### D6. Let knowledge-architect developers compose operations programmatically
+### D6. Let knowledge-architect developers build orchestrations from the project's capabilities
 
-Enable our developers to combine agent judgement with mechanical operations
-in the same activity. For example, a tool could collect independent findings,
+Enable our developers to combine agent judgement, project knowledge and
+mechanical operations programmatically in the same activity. For example, a tool could collect independent findings,
 resolve references against the project record and send the resulting questions
 back to the investigators. Developers should be able to reuse these capabilities
 across methods and supported harnesses.
