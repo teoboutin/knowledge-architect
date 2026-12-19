@@ -3,16 +3,23 @@
 These principles guide choices that recur across the project. Each explains
 what to examine and how it can change a decision. A particular case can
 justify a departure. Explain which consideration carries more weight and
-why. If the same objection keeps arising, reconsider the principle itself.
+why. If exceptions recur under similar conditions, examine the scope
+and guidance for applying the principle. A single case that undermines
+its reasoning can justify reconsidering the principle itself.
 
 ## Choosing a design
 
 ### P1. Judge alternatives on their merits and decide when to change separately
 
+The owner has seen agents favour an existing choice simply because changing
+it would reverse a recorded decision. That can keep a better alternative
+from ever reaching discussion.
+
 Ask which design would best serve the project's purposes if we were choosing
 today. Examine the existing design's reasons, the experience of using it and
-the consequences of each alternative under the same conditions. Count any commitments
-created by an earlier approval. Prior approval alone adds no cost to reversal.
+the consequences of each alternative under the same conditions. Count any
+commitments created by an earlier approval. Prior approval alone adds no
+cost to reversal.
 
 Then examine the transition. Identify actual losses, risks, effort and ways
 to stage the change. Rewriting a large record can affect the schedule.
@@ -21,10 +28,14 @@ opportunity and what would make it worth pursuing.
 
 ### P2. Judge a failure under the conditions the design relies on
 
-Describe how the failure arises and what someone stands to lose. Ask whether
-it can happen in ordinary use, including interruptions, mistakes and unusual
-but valid inputs. Check the actual dependency before dismissing a case as
-outside the intended conditions.
+Describe how the failure arises and what someone stands to lose. Where the
+boundary is unstated, start with ordinary intended use, including
+interruptions, mistakes and unusual but valid inputs. When a disputed case
+reveals an unstated dependency, establish it and explain where it matters.
+
+Check which guarantees apply independently of expected use. For example,
+a safe Rust interface must remain sound even when a caller uses it in an
+unanticipated way.
 
 For example, owners can leave a question unanswered. Keeping dependent work
 pending protects their authority. Trying to make an unwilling owner answer
@@ -55,24 +66,41 @@ be likely to misunderstand, repeat or undo without the knowledge in question?
 What unnecessary constraint might they infer if we keep it? Use both answers
 when deciding what deserves a place in the record.
 
+Bound an investigation by the question that justified it. When it also
+establishes something useful for another purpose, weigh the cost of
+rediscovering it. A costly finding can deserve preservation before anyone
+has planned the change that will use it.
+
 Keep an explanation together where readers need to see how its parts
 interact. Split it when those parts are useful or likely to change
 independently. Make enduring knowledge recoverable with the version it
 describes. Preserve evidence of how a discussion unfolded separately when
 it has continuing investigative value.
 
-### P5. Preserve uncertainty when recording reasons
+### P5. Preserve uncertainty as knowledge changes hands
 
 Distinguish what someone observed, what a source claims, what we inferred
 and what someone chose. Preserve the limits that could change a later
 reader's conclusion. If we cannot recover why an implementation took its
 present shape, say what we know and leave the reason open.
 
+Even a thoroughly investigated choice can be provisional or a tie.
+Record what would resolve the uncertainty or why either option would do.
+When summarizing or retrieving a finding, preserve the source, version
+and limits that affect its use. An observation about an earlier revision
+can prompt a check today without becoming a standing instruction.
+
 A convincing justification devised today can support a new decision.
 Attributing it to the original decision would give future readers false
 confidence about what was examined then.
 
 ### P6. Give structure and citations a concrete use
+
+Look for judgements worth making once so that future contributors can use
+them repeatedly. When an author identifies a dependency, recording it
+explicitly can let a tool find affected decisions after a change. Even
+an empty register can help a contributor recognize a kind of knowledge
+worth preserving and see where to put it.
 
 Before requiring a field, classification or relationship, show what a
 contributor or tool can do with it. Ask what could be missed if it were
@@ -99,6 +127,10 @@ the explanation, reconsider what the restatement saves.
 
 ### P8. Use tools for predictable work and agents for judgement
 
+Repeating a predictable operation by hand consumes attention and creates
+opportunities for omissions. Prescribing each step of an investigation
+can prevent an agent from following an unexpected lead.
+
 Break an activity down far enough to distinguish what a tool can establish
 from what requires interpretation. Let tools collect changes, identify
 references, run checks and make evidence accessible. Give agents the
@@ -111,6 +143,12 @@ little evidence either way.
 
 ### P9. Distinguish a responsibility from a useful technique
 
+A method that worked once can become hard to recognize after successive
+exceptions stretch it to cover unrelated work. Consider how much of an
+intervention is needed. Could we offer a capability, explain a constraint
+or recommend a technique? What would justify requiring an outcome or
+prescribing the steps to reach it?
+
 Identify the failure a proposed requirement would prevent. Try a different
 way of accomplishing the same purpose, including on a smaller task. If the
 alternative works, teach when the technique helps and leave room to choose.
@@ -119,6 +157,12 @@ A session should consult the relevant method. Make clear which outcomes
 matter, which steps are essential in their own right and why. Before making
 a technique compulsory, consider the cost and exceptions it introduces for
 work unlike the case in which it succeeded.
+
+Demand stronger reasons as recurring cost or restrictions on judgement
+increase. Apply this test to tools too. A structured declaration of a
+dependency can guide future searches. Requiring an agent to declare that
+it examined the dependencies tells us little about what it missed.
+Prefer evidence the work already produces.
 
 ### P10. Give readers a way to reach the result
 
@@ -154,6 +198,18 @@ Consider all three in that order. Test discovery as well as retrieval.
 A reference available on request helps only if the reader has reason to
 look for it. A longer explanation delivered selectively can cost less and
 teach more than compressed instructions delivered on every occasion.
+
+### P12a. Trace where relevant knowledge was lost
+
+When a change overlooks a constraint, check how far the knowledge travelled.
+Was it recorded? Could the search select it? Did it reach the right person
+or agent in time? Was it understood and applied? Investigate the uncertain
+step before choosing a remedy. A better search cannot recover a constraint
+that nobody recorded or explain why a reader set it aside.
+
+When designing a selection tool, identify what it cannot see. Give readers
+a way to explore beyond its results. Otherwise the same omission can escape
+both the author and a reviewer who starts with the same material.
 
 ### P13. Match the evidence to the claim about a method
 
@@ -191,6 +247,11 @@ causes need different repairs, give enough information to choose the right
 one. Preserve partial findings that remain useful on their own.
 
 ### P16. Judge the work against the criteria that apply to it
+
+Start with an independent examination of the resulting project. Consult
+evidence of the process where it helps test a claim or the action itself
+matters, as with owner participation in design. Making evidence available
+creates no general obligation to audit every item.
 
 For a review finding, identify the affected use and the evidence of a
 failure. Distinguish a required correction, a challenge to the governing

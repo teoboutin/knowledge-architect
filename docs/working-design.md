@@ -309,6 +309,12 @@ our own design. Decide separately which methods to teach adopters. For
 example, a reviewer of our methodology can apply P9 to a new requirement.
 An adopter using that method need only understand what matters and why.
 
+The owner accepted P1–P3 across the project (Q246–248). Replace the
+old default that silence brings every imaginable situation into scope.
+Requiring exhaustive exclusions makes ordinary engineering choices hard
+to defend and encourages speculative safeguards. An unexpected case can
+still expose a missing premise or a violation of an unconditional guarantee.
+
 The sixteen expectations above and the following twenty-four rules cover
 the earlier register. Use the prior principles table in the foundations
 milestone to locate the individual identities. These destinations are
