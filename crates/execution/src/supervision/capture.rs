@@ -15,7 +15,16 @@ impl Stream {
             self.events += 1;
             let name = format!("wire-{}", self.events);
             let fact = match event {
-                Event::Session(id) => Fact::Confirmed(id, None),
+                Event::Session(id) => {
+                    let event = Observation {
+                        identity: name.clone(),
+                        fact: Fact::Confirmed(id, None),
+                    };
+                    if !db.try_observe(&run.id, &run.unit, &event)? {
+                        run.save(db, &format!("{name}-conflict"), Fact::Gap("conflicting native session, inspect the capture before relying on this reply".into()))?;
+                    }
+                    continue;
+                }
                 Event::Reply(text) => Fact::Answer(db.put(text.as_bytes())?),
                 Event::Failure(reason) => Fact::Gap(reason),
                 _ => continue,

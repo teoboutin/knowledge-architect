@@ -70,6 +70,21 @@ impl Store {
         scope: &str,
         observation: &Observation,
     ) -> Result<(), String> {
+        if self.try_observe(id, scope, observation)? {
+            Ok(())
+        } else {
+            Err("conflicting native handle, investigate before continuing".into())
+        }
+    }
+
+    // Only a rejected native handle returns false. The wire reader can
+    // preserve that event as a gap without masking a storage fault.
+    pub(crate) fn try_observe(
+        &mut self,
+        id: &AttemptId,
+        scope: &str,
+        observation: &Observation,
+    ) -> Result<bool, String> {
         match &observation.fact {
             Fact::Answer(a) | Fact::Capture(_, a) => {
                 self.read(a)?;
@@ -106,7 +121,7 @@ impl Store {
             .map_err(message)?;
         if let Some(prior) = prior {
             return if prior == bytes {
-                Ok(())
+                Ok(true)
             } else {
                 Err("conflicting observation identity".into())
             };
@@ -162,7 +177,7 @@ impl Store {
                 }
             }
             Fact::Confirmed(handle, location) => {
-                let sql = "UPDATE conversations SET confirmed=?,location=COALESCE(?,location)
+                let sql = "UPDATE OR IGNORE conversations SET confirmed=?,location=COALESCE(?,location)
                     WHERE id=? AND (requested IS NULL OR requested=?) AND (confirmed IS NULL OR confirmed=?)";
                 if handle.is_empty()
                     || tx
@@ -170,7 +185,7 @@ impl Store {
                         .map_err(message)?
                         != 1
                 {
-                    return Err("conflicting native handle, investigate before continuing".into());
+                    return Ok(false);
                 }
             }
             _ => (),
@@ -186,7 +201,8 @@ impl Store {
             ],
         )
         .map_err(message)?;
-        tx.commit().map_err(message)
+        tx.commit().map_err(message)?;
+        Ok(true)
     }
 
     /// Seal the collected outputs after draining them. A report alone establishes
