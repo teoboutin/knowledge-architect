@@ -2779,6 +2779,30 @@ reconcile what was proposed with what was learned and built.
 | An existing claim conflicts with what we find | Expose the discrepancy in an issue while investigating whether to change the record, the implementation or both. |
 | A proposed change awaits implementation | Keep the intended behaviour in the plan. A branch can prepare the record alongside the code. Check what is true before integrating it. |
 
+#### Recognizing knowledge during work (Q471–472)
+
+Encourage generous discovery and selective preservation. Notice what
+changed your understanding while you can still remember how the subject
+looked before the investigation. The working document and journal can
+hold more than belongs in maintained records. A lead can help today's
+investigation and have served its purpose by the time the work ends.
+
+Choose a useful angle when looking for overlooked knowledge. These are
+examples. There is no need to answer them all or log each discovery.
+
+| Starting point | Question |
+| --- | --- |
+| Initial understanding | What surprised me or corrected my first reading? |
+| An informed newcomer | What would general expertise lead someone to assume incorrectly here? |
+| An appealing alternative | What local circumstance makes it unsuitable? |
+| Dependencies | What has to remain true for this to work? |
+| Architecture | What would someone need to understand before changing this safely? |
+| Investigation | What took effort to establish and might be needed again? |
+| Owner participation | What did the owner bring that we could not have found independently? |
+| Future change | Under what circumstances would this choice cease to serve its purpose? |
+
+#### Judging what to preserve (Q473–475)
+
 Use three distinct judgements when preserving something.
 
 1. **Classification.** What does this tell us? Distinguish the kind of
@@ -2797,6 +2821,33 @@ Distinguish descriptions from commitments where confusing them would
 affect future work. Preserve the actual basis for a choice, including a
 tie, preference or remaining doubt. Avoid inventing rivals to justify a
 decision or demanding an account of every detail left out.
+
+Weigh three considerations for retention. Their relative importance
+depends on the situation. Use them again when pruning existing records.
+
+| Consideration | Question |
+| --- | --- |
+| Consequence of omission | What mistake, lost understanding or repeated work could result? |
+| Difficulty of recovery | Would the next reader suspect the fact matters, know where to look and be able to establish it reliably? |
+| Cost of preservation | Could the account drift, obscure something more important or turn an incidental choice into an apparent obligation? |
+
+A Git behaviour may take seconds to reproduce once suspected and hours
+to identify as the cause of a failure. Once a decision merits keeping,
+preserve its actual reasoning with it. Applying another retention test
+to the reasoning can leave future contributors with a rule they can
+explain plausibly in several incompatible ways.
+
+Teach omission through contrasting examples. The detail's role in later
+work changes the judgement even when the kind of detail stays the same.
+
+| Detail | Why one might leave it out | Why one might keep it |
+| --- | --- | --- |
+| A sequence of re-exports | A reader can follow the path from a known public type. | A supported import path can be a compatibility commitment even if the defining crate changes. |
+| An investigation command | A routine search served only to locate a definition. | Unusual flags may be essential to reproducing the conditions behind a measurement. |
+| An implementation detail | A translation of a loop into prose adds little. | The order of operations may avoid a failure that a plausible simplification would reintroduce. |
+
+These examples grant no general exemption for such details. Avoid
+requiring an explanation for every omission.
 
 ## Remaining design work
 
