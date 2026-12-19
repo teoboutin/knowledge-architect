@@ -852,7 +852,7 @@ annotation. Verify that every original reply remains retrievable, that only
 a recognized request signals intervention from the text and that interpreting the text
 alone cannot trigger another paid attempt.
 
-### Proposed boundary between agents and execution
+### Boundary between agents and execution (Q286–289)
 
 A useful separation test is replacing a harness while keeping the same
 rules for timeouts, worker lifetime and checkout reuse. A second test is
@@ -885,7 +885,9 @@ inherited environment or treating a stored command as permission to run it.
 Prepare a fresh invocation for continuation with the current lease and
 paths. Only the provider conversation and the intended subject carry over.
 
-Keep the runner outside the supervised worker group. A coordinator selects
+Use internal modes of the same klarch executable for the ephemeral
+coordinator and the independent runners. Keep the runner outside the
+supervised worker group. A coordinator selects
 ready actions and an independent runner owns one attempt through cleanup.
 Claim the attempt durably before any paid launch and prevent two runners
 from exercising the same claim. Record a unique supervision identity before
@@ -903,12 +905,59 @@ Treat these observations independently.
 | Supervision establishes the attempt has stopped using its resources | Release the matching lease once collection is safe, even after a failed exchange. |
 | Termination is uncertain | Retain the lease and explain what still needs investigation. Other slots can remain usable. |
 
-Investigate one transient user scope per attempt on Linux first. A runner
-acting as a Linux child subreaper can observe orphaned descendants while
-it lives. That alone gives a replacement runner no equivalent view after a
-crash. Decide whether hosts without a working user manager justify another
-supervision implementation. Keep the build, ordinary tools and independent
-tests usable without that service.
+Require a working systemd user manager on Linux for initial supervised
+worker execution. Check availability before launching a paid worker.
+Keep the build, ordinary tools and independent tests usable without that
+service. Keep this choice inside execution so another supervisor can be
+introduced independently. A Linux child subreaper can observe orphaned
+descendants while it lives. That alone gives a replacement runner no
+equivalent view after a crash.
+
+#### Investigation of runner loss
+
+Distinguish a caller disconnecting, a coordinator dying and a runner dying.
+Only the last takes away the process that would normally record the exit
+status. On this host a mechanical stand-in printed a session identifier,
+waited for a signal file, printed the same answer and exited with either
+0 or 7. In four scope trials the runner was killed after the identifier
+appeared and before the signal file was created. Each trial logged one
+launch. The scope was still running with the same invocation identifier
+after runner death. Output was captured in files owned by the attempt.
+
+| Launch mechanism tested | What remained after the stand-in exited |
+| --- | --- |
+| Transient user scope around the stand-in | Both answers were available. The units were gone and neither exit status could be recovered from them. |
+| Same scope with a small parent inside it | The parent waited for its child and atomically published the exit status. Both answers and both statuses were recoverable. |
+| Transient user service retaining state after exit | In separate runs without a waiting runner, the user manager reported success with 0 and failure with 7. Both answers were available. |
+
+A caller-only environment variable reached the scope and was absent in
+the service under the tested settings. This matters when reproducing the
+environment expected by locally installed harnesses. These trials used
+ordinary local processes. They did not test a user manager restart,
+machine failure, loss of the inner parent or interrupted storage writes.
+
+#### Proposed recovery boundary
+
+Keep one transient scope per attempt. Try a small internal launch helper
+inside the scope, with the runner outside it. Give the helper a single
+attempt to claim. Make the final permission to launch conditional on that
+durable claim so a delayed helper and a replacement cannot both launch.
+Have the helper arrange direct output capture, wait for the harness and
+publish the exit observation for that attempt. Keep the provider decoder
+and recovery decisions out of this helper.
+
+Store the requested supervision name before launch and the observed
+invocation identity when available. A replacement can collect saved output
+and reconcile a still-running scope. A recorded harness exit alone cannot
+release the checkout while descendants remain. An absent exit observation
+leaves the status unknown even when an answer is available. Preserve that
+answer. A fresh attempt requires evidence that dispatch never took place
+or a deliberate decision about the unresolved attempt.
+
+Compare this helper against accepting an unknown exit after runner loss.
+Investigate durable enforcement of time and capture limits when the runner
+is absent, stale claims, partial final records and death between launch and
+confirmation before settling the exact protocol.
 
 ### Evidence to preserve during planning
 
