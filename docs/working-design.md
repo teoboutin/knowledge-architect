@@ -3520,6 +3520,45 @@ disagreements, unresolved concerns and limits on confidence. Keep the
 reports accessible through the journal. Avoid a compulsory disposition
 per remark or an exhaustive replay of the review.
 
+### Auditing an existing project (Q559–563)
+
+Keep an audit as a specialized method. Start from a question about the
+accumulated state of the project. A change review starts from work
+undertaken and follows its consequences. Both can use the same tools.
+
+Retire the dedicated multi-stage audit orchestration in this redesign.
+Use investigation and review over existing subjects. Retain the ability
+to prepare an inventory, partition it and ask for an examination of the
+whole declared scope when the question calls for that. Distinguish what
+was examined from what remains uncertain. Do not infer project coverage
+from a succession of branch reviews.
+
+A small pass can start with one subject and a few complementary questions.
+Try pruning material that obscures useful knowledge, then examine what
+remains and what is missing. Apply useful repairs and iterate. Give
+particular attention to root causes and interactions between repairs.
+
+| Situation | Technique |
+| --- | --- |
+| Similar problems recur | Trace what produces them. For example, check whether the guidance would recreate a misleading citation after we remove it. |
+| Several repairs appear sound separately | Cross-check their combined effect, following shared premises across components. |
+| Reports overlap | Combine related findings while retaining distinct evidence and consequences. |
+| An uncertain finding would drive a costly change | Seek independent verification before acting. |
+| Investigators repeatedly interpret the same criterion differently and the difference matters | Compare a few common examples to locate the disagreement. Calibration can be particularly expensive. Check whether clarifying the criterion would suffice before commissioning another pass. |
+
+Use the component-by-component record migration as a real trial. Preserve
+examples of recurring causes, omissions discovered by later readings,
+cross-component interactions and work that did or did not justify its
+cost. Use that experience in the later audit redesign. Avoid routine
+accounting for each reading.
+
+At adoption and upgrade, examine the knowledge affected by the actual
+change. Revisit migration entries that currently prescribe entire audit
+axes, setup guidance and follow-up tasks together. A wider examination
+can be worthwhile when consequences are pervasive or hard to bound.
+Retire obsolete commands, assignments and references to their procedures
+alongside the replacement capabilities.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
