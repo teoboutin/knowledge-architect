@@ -2158,6 +2158,65 @@ following it would lead astray. If it generalizes, explain when it helps,
 how to apply it and where its limits lie. Otherwise keep a useful local
 premise with the decision or leave an unresolved observation tentative.
 
+#### Exploring implementation architecture (Q404–408)
+
+Move between intended behaviour and implementation architecture as the
+discussion develops. A constraint discovered while designing an interface
+can suggest a better capability for the user. For example, generating the
+handbook before consultation lets a contributor read it while repairing a
+broken build.
+
+**Walk through a representative operation.** Follow a concrete request
+from its origin. At each step ask what information is available, who
+decides, what happens outside the program and what the caller learns.
+Vary the example where the answer could change. If a coordinator stops
+after launching a worker, how can its replacement tell whether another
+launch would duplicate work? Apply the same technique to a methodology
+or document format. Follow a new contributor from the root instructions
+to a specific project method and try again with no executable.
+
+**Design the representations.** Identify distinctions the operation needs
+and combinations that make no sense. Prevent inconsistent states through
+types where practical. Decide what to validate at runtime and how to
+represent uncertainty. An unknown command outcome must remain expressible
+even when the conversation resumes successfully.
+
+**Locate responsibilities and interfaces.** Ask what each component
+must know, what it offers and what should change independently. Consider
+whether a contributor can investigate the knowledge about one subject
+without reconstructing several unrelated subjects.
+
+**Separate decisions from interactions with the environment.** Introduce
+the following concepts in the method itself. Give fuller examples,
+composition techniques, tradeoffs and difficult cases in an implementation
+architecture reference. These are design perspectives independent of crate
+boundaries.
+
+| Concept | Question |
+| --- | --- |
+| Model | What data do we operate on and what keeps it consistent? |
+| Input | What operation or intention is expressed, independently of how it arrived? |
+| Logic | How can small pure operations compose to determine the outcome? |
+| Render | How do we communicate or materialize that outcome? |
+
+For external effects, consider representing the current state and the
+requested action as data. A backend performs the action and returns an
+event. Exercise the transition with constructed events before testing
+the backend against its environment.
+
+**Design how to establish correctness.** Ask which mistakes a test must
+distinguish and what infrastructure would let it do so reliably. If
+testing recovery requires paid workers and a precisely timed interruption,
+try separating the decision to launch from the launch itself. Test the
+real interruption separately where process behaviour matters.
+
+Imagine two competent implementers following the design independently.
+Where could their results differ in a way that matters to this project
+or its owners? Examine those choices before delegation. Leave ordinary
+implementation freedom where the difference has no material consequence.
+A diagnostic can be incidental in one tool and a consequential user
+interface in another.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
