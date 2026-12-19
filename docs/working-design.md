@@ -2107,6 +2107,57 @@ transition. Reconsider the involvement needed in light of the consequences
 today. A change can warrant discussion even where the agent has authority
 to make it.
 
+#### Techniques for advancing a discussion (Q399–403)
+
+Give a short account of how to conduct and maintain a discussion, then
+offer techniques participants can draw on as useful. Teach concept
+discovery and the generation of alternatives in the method itself. Give
+the reader a way to try each and a small example before offering a
+reference with further worked cases.
+
+**Understand the proposal.** Separate the intention (what someone wants
+to achieve), a preference (what they independently value) and a premise
+(what they expect to be true). Ask what would still matter if the suggested
+implementation were unnecessary. Check technical premises. A preference
+can settle a choice without establishing a technical fact.
+
+**Elicit knowledge participants take for granted.** Walk through an
+ordinary use or failure concretely enough that the owner can correct it.
+Ask who notices, what they lose, what they tried before and what makes
+this project different. For example, asking what happens on the next
+lease of a slot exposes the need to keep its build cache across workers.
+
+**Find distinctions that help participants understand each other.** When
+a word needs repeated qualifications, compare two cases where the same
+argument leads to different conclusions. Name what varies, define it in
+terms both participants can apply and try a case where the distinction
+changes a decision. A worker can give up its lease while the slot persists.
+The distinction tells us which lifetime should govern cleanup.
+
+The owner found named discussion subjects useful for following a long
+exchange. Confusion arose when unlike things were named and listed as
+peers. A heading can help someone return to a subject. A question number
+can identify which proposal an answer addresses. A concept earns a name
+when it helps people reason about this case or another. Use each where
+helpful. Avoid requiring a slug, status or new concept for every proposal.
+Compare like things in a table and explain connections between unlike
+things in prose or a diagram.
+
+**Generate alternatives.** Try separating responsibilities that change
+independently, changing who performs an operation, moving it to another
+time or removing a requirement to see what would break. For example,
+once methods vary mainly with the project revision, assembling them at
+generation time makes them available even if the build fails. Compare
+plausible alternatives under the same conditions. Explain what favours
+the strongest rival and what could change the recommendation. Avoid
+quotas and invented competitors.
+
+**Notice candidate principles while the reasoning is available.** Try
+the argument behind a choice in another situation. Seek a case where
+following it would lead astray. If it generalizes, explain when it helps,
+how to apply it and where its limits lie. Otherwise keep a useful local
+premise with the decision or leave an unresolved observation tentative.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
