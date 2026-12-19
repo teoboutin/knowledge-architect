@@ -158,7 +158,7 @@ wait of a run on Linux, which `design@knowledge-architect@blocking-jobs` measure
 system cannot take. It does not hold here: a target project adopts a published version, and every
 published version passes the gates on the three systems before the owner's word; a project that
 takes knowledge-architect from anything but a published version, other than knowledge-architect's
-own repository, is no target project, per `goal@serves-one-kind-of-project`; and
+own repository, is no target project, per `design@knowledge-architect@development-scope`; and
 knowledge-architect itself is developed on Linux alone, as the owner reported at present. A merge then
 waits for the slowest system, measured against Linux alone in the message of the commit "[plans,
 knowledge-architect, agent-skills, xtask] A spec: CI runs on a pull request opened when the work is
@@ -200,12 +200,11 @@ reported, as a judgement of expected use, that such a form would serve little or
 
 ### Every exclusion from a Component's operating conditions put to the owner `##exclusion-put-to-the-owner`
 
-`live`. It spends a ruling of the owner on each failure the admission test of
-`principle@code-designed-for-its-operating-conditions` settles, where both limbs, a situation
-outside the intended use and a cover needing more than one check at a site that already performs
-the operation, are the session's to argue.
-A doubt remains that the session's exclusions serve every goal: an exclusion that drops a case the
-intended use meets is the failure this design would have caught before it was written.
+`live`. Ask the owner about disputed intended use or loss of a commitment.
+A technical finding can also establish that a case falls outside the contract.
+Routing every such case to the owner would repeat that investigation and
+still miss exclusions nobody thought to question. A report of an excluded
+case in ordinary use warrants reopening the boundary.
 
 ### The build cache saved on main alone, by the action's `save-if` `##save-on-main-alone`
 

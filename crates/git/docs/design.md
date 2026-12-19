@@ -65,7 +65,7 @@ repository's files, `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_OBJECT_DI
 repository, its work tree or its object store. It keeps the list's other members, the
 configuration among them, and `GIT_INDEX_FILE`, per `design@git@index-file-variable-kept`. So git
 finds the repository from the project's directory, as `design@model@git-supplies-the-walk` reads it,
-and a run judges the project's own tree, which `goal@documentation-stays-consistent` needs of a
+and a run judges the project's own tree, which `principle@incomplete-verification` needs of a
 verdict: with `GIT_DIR` naming another repository, the walk would be that repository's index.
 
 Refusing to run with one of them set leaves the pre-commit hook of a linked worktree unable to
@@ -80,7 +80,7 @@ Honouring the variables where the search from the project's directory finds no r
 two grounds. It lets a stray `GIT_DIR` in a shell outside every repository point the walk at
 another repository. And the one project it keeps checkable is a project whose repository git finds
 only through these variables, with no `.git` at or above its directory.
-`goal@serves-one-kind-of-project` asks that a target project be a git
+`assumption@git-development` asks that a target project be a git
 repository, which this head reads as a `.git` at or above the project's directory, where git's own
 search finds it. Such a project is outside a worktree to the checker here, an error per
 `design@git@failed-git-is-an-error`, and so is a pre-commit hook's run in it.
@@ -148,7 +148,7 @@ worktree operation, which no caller needs: the one caller of the worktree operat
 **A path is bytes, not text.** The `-z` output is split on NUL and turned into paths byte for
 byte. A name holding a byte no UTF-8 decoding accepts is legal here, and decoding it lossily
 produces a path nothing on disk answers to — so the file leaves every check, and where nothing
-reports the failed read the run stays green, against `goal@documentation-stays-consistent`: a tree
+reports the failed read the run stays green, against `principle@incomplete-verification`: a tree
 that passes the checker conforms, in the texts the checker reads, to every rule it holds. That is
 the failure `design@model@git-supplies-the-walk` exists against.
 
@@ -199,10 +199,10 @@ with git's own reason.
 ### A git invocation a verdict depends on that fails is an error carrying git's reason, never an empty answer `##failed-git-is-an-error`
 
 **No `git`, or no worktree, is an error carrying the reason**, per
-`principle@failed-git-or-cargo-is-an-error`: never an empty walk. **Every invocation a verdict
+`design@check@failed-git-or-cargo-is-an-error`: never an empty walk. **Every invocation a verdict
 depends on fails that way**: the listing, the tracked-and-ignored listing and the `check-ignore`
 batch, each carrying git's own stderr, whatever the reason. The checker's commands give that error
-the code 2, a command that could not run, per `principle@exit-code-ladder`. The three invocations
+the code 2, a command that could not run, per `design@cli@exit-code-ladder`. The three invocations
 that degrade instead are `last_changed`, which fills a listing's convenience column and moves no
 verdict: where git answers nothing the column shows `-`; `main_worktree_path`, which adds a root to
 what `transcript` lists; and the common directory and the branch-name check behind worktree-pool's
@@ -230,7 +230,7 @@ git init -q --bare bare.git; mkdir out
 
 **Relies on:**
 
-- `principle@failed-git-or-cargo-is-an-error`
+- `design@check@failed-git-or-cargo-is-an-error`
 
 ## What the library offers
 
@@ -260,7 +260,7 @@ id git gave the worktree's record. git reads that file as the worktree's lock, a
 `--force` is given twice, and `git worktree prune` keeps its record even where its directory is
 gone. "Lock this worktree" is an operation stated in git's terms, so it
 is one function of the library however many git commands it takes, zero included, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`. The create is exclusive, since
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`. The create is exclusive, since
 `git worktree lock` checks and then writes, so two callers can both pass its check: a second
 `git worktree lock` on a locked worktree fails with exit 128, as running it twice on one linked
 worktree shows, and that refusal says nothing of two that run at once.
@@ -270,13 +270,13 @@ knowledge of git's administrative layout outside the library that owns git.
 
 **Relies on:**
 
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ### A disposable detached worktree is checked, reset, cleaned and removed by operations of its own, apart from the general worktree operations `##slot-operations`
 
 `path@git@src/worktree/slot.rs` holds the operations on a worktree its caller has verified to be
 disposable and detached. Each is stated in git's terms, so each is a function of the library, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`; the decision that a worktree is
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; the decision that a worktree is
 disposable, and the checks of ownership and lease behind it, are the caller's.
 
 | Function | What it does to the worktree |
@@ -310,7 +310,7 @@ operation the slot's disposal.
 
 **Relies on:**
 
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 - `design@git@lease-file-owner`
 - `design@git@index-file-variable-kept`
 
@@ -645,7 +645,7 @@ change that builds on an older one of the group is merged after it, whichever co
 is the target; the last of them takes the fold's message.
 
 Replaying and folding are operations in git's terms, so each is one function of the library, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`, as rewording is; which commits, in which
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, as rewording is; which commits, in which
 order, with which messages, which conflicts are acceptable and what the result must hold are the
 caller's. The rival, the history crate composing the replay from `merge_tree` and the object
 writer, loses on that principle, which names folding a fixup as one function of the library. The
@@ -661,7 +661,7 @@ rebase completes with another tree at HEAD, which the history crate's verificati
 
 **Relies on:**
 
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ### The merge replay needs git 2.40, which `merge_tree` checks before it runs `##merge-replay-needs-git-2-40`
 
@@ -695,7 +695,7 @@ the update is refused rather than overwritten, per
 covers, at a path `new` tracks, git overwrites, exit 0, measured with git 2.53.0, so a caller that
 must lose nothing asks `untracked_entries` of `path@git@src/repository.rs` first and refuses such a
 path itself, as the history crate does, per
-`principle@a-tool-s-writes-lose-nothing-the-project-wrote`. The rival,
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`. The rival,
 `git checkout --force <branch>`, brings the tree along too and overwrites a changed tracked file.
 The undo a rewrite prints runs the same command the other way, `git read-tree -u -m <new> <old>`,
 with the same refusal and the same overwrite. It refuses while `GIT_INDEX_FILE` is set, per

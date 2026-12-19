@@ -68,10 +68,10 @@ decision “caught-slips-named-by-instruction”.
 ### Why it matters
 
 A premise accepted unchecked carries the work in a wrong direction until a reviewer or the owner
-refutes it, as two of the instances show, against `goal@agents-work-without-drift`. Under the lapse
+refutes it, as two of the instances show, against `goal@coherence-across-contributions`. Under the lapse
 rule of skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at
 one point of delivery is repaired by moving where the instruction is delivered, and this recurrence
-is its evidence, which `goal@the-workflow-improves-through-real-use` asks to reach this repository.
+is its evidence.
 
 ### What would close it
 

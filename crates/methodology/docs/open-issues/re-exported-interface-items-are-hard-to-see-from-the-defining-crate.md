@@ -73,7 +73,7 @@ A session that edits an internal crate and misses a re-export changes the consum
 the crate's status line, per decision “crate-status-line-cites-the-interface-head”, tells
 it the API may change in any release: a break an intended consumer meets, which strains
 decision “re-exported-item-is-interface-at-the-consumer-s-path” and goes against
-`goal@agents-work-without-drift`, and which the reviews and the heads catch only where they list
+`goal@coherence-across-contributions`, and which the reviews and the heads catch only where they list
 the item. If the wider cause is a split too fine, it bears on
 decision “component-cut-grounds”.
 

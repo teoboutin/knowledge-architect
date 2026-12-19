@@ -54,7 +54,7 @@ primer, not move it.
 
 Every session pays for each line of the primer, per decision “primer-limit”, and a
 statement no act of the session applies is a size cost with no return; a restatement of another
-text's procedure drifts from its home, against `goal@records-reach-their-reader`.
+text's procedure drifts from its home, against `principle@one-home-for-a-claim`.
 
 ### What would close it
 

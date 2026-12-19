@@ -52,7 +52,7 @@ The shapes:
   scratch, which keeps what the owner rules on and drops what the head argues no need for;
 - the session writing every block in checked forms, the text as it stands, at the cost the
   instance measured;
-- the record exempted from the check, which strains `goal@documentation-stays-consistent`.
+- the record exempted from the check, which strains `design@check@meaning-of-a-pass`.
 
 decision “goal-draft-shows-reach” keeps blocks out of the goals home wherever they are
 kept. Ruled out for naming a round's version: a checked form for a commit named by its subject,
@@ -67,7 +67,7 @@ own, or the next whole-set review that meets the cost.
 ### Why it matters
 
 The owner rules on the goals with the blocks of the round that stopped, per
-`goal@the-owner-decides`, so the blocks must survive the session; held as the text asks, they cost
+`goal@owner-direction-and-authority`, so the blocks must survive the session; held as the text asks, they cost
 a conversion no text assigns, and a record that names its rounds by branch commits loses them at a
 squash. It strains decision “whole-set-rounds”.
 

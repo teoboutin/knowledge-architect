@@ -12,7 +12,7 @@ alone, since its own repairs name forms refused here: a register's home of anoth
 every other kind, `design`, `issue`, `rejected`, `tripwire` and `path` among them, and every
 historical harness reference, which names a skill, an agent or a section. The finding names the repair: a goal
 or a register's home of the root, or the sentence rewritten so it names no entry,
-never the span with its backticks removed, per `principle@plain-text-is-no-repair`. Every
+never the span with its backticks removed, per `design@knowledge-architect@plain-text-is-no-repair`. Every
 other finding of the reference check that would name a reference form refused in a goals home
 names this repair instead: an unanchored path, an anchor in the kind position
 and a link from a file that is no navigation home name it always; a malformed span names it unless
@@ -26,7 +26,7 @@ offers that admitted form; a reference written without backticks names it where 
 there, and otherwise asks for the backticks. Every other document cites in whatever direction its
 subject asks.
 
-A goal is the owner's statement and changes only through the owner, per `goal@the-owner-decides`,
+A goal is the owner's statement and changes only through the owner, per `goal@owner-direction-and-authority`,
 while agents write, move and close design heads and issues on their own. A goal that
 cites one of them is touched when it moves, and a goal tied to a Component is tied to a shape of the
 project: the Component can be split or replaced while the purpose stays. No goal refines another,
@@ -37,7 +37,7 @@ since that lifecycle rests on what goals guidance says, and a consumer's goals h
 none of this project's heads either.
 
 The rule is a check, not a rule the goal reviewer applies alone, since it is mechanical, per
-`goal@tasks-a-tool-does-better-are-the-tool-s`, and the same in every project, per
+`principle@tools-and-judgement`, and the same in every project, per
 `design@check@the-regime-has-no-opt-out`. Its nearest rival, the one-way rule over every citation,
 `rejected@check@citation-direction-checked`, covered every document for an acyclicity that only the
 record search's clusters would use. This rule covers the goals home alone and stands on the

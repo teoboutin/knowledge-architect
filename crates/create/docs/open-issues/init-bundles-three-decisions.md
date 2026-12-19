@@ -42,7 +42,7 @@ session that reverses or extends one of the bundled decisions cannot cite the de
 since the slug names several, and `cargo klarch show` on the slug lists the sites of every bundled
 decision at once, so the list of texts to revisit is wider than the change. A `rejected` entry that
 the head cites cannot be checked against the one decision whose argument covers it. This strains
-recording guidance, against `goal@design-is-recorded-with-its-arguments`.
+recording guidance, against `goal@preserve-project-knowledge`.
 
 ### What would close it
 

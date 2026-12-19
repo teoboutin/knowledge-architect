@@ -42,7 +42,7 @@ and reported the two verdicts as met outside its task.
 ### Why it matters
 
 Two reviewers of one comment can give opposite verdicts, and a writer cannot tell which rule binds,
-against `goal@agents-work-without-drift`. The `%%` comments carry the reasons of the record of the
+against `goal@coherence-across-contributions`. The `%%` comments carry the reasons of the record of the
 installed text, per decision “shipped-text-line-comments”, and many hold more than one
 sentence.
 

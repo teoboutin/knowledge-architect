@@ -5,7 +5,7 @@ kind: todo
 
 ## Summary
 
-`goal@documents-render-as-a-linked-site` asks that the documents of each target
+`goal@publish-documentation` asks that the documents of each target
 project render as one site of that project, each reference rendered as a link to what it names, and
 that a project can host that site when it releases. So the tool that builds the site is one that
 knowledge-architect provides to every target project, not a build of this repository's documents
@@ -38,7 +38,7 @@ renders is that work's to decide too.
 
 ### Why it matters
 
-It is the work that fulfils `goal@documents-render-as-a-linked-site`. Until it exists, a
+It is the work that fulfils `goal@publish-documentation`. Until it exists, a
 reader follows a reference by searching for its entry, not by a link.
 
 ### What would close it
@@ -66,7 +66,7 @@ These are leads for this work's own design session:
 Some files of a plan's directory are frozen, per `design@model@a-harvested-slice-is-frozen`: they leave the walk by construction, so no check judges their references after they are
 written, and one may name an entry a later commit removed. This work decides whether a frozen
 file's links point to their targets as of the commit that froze it, or the frozen files stay out of
-the site, for `goal@documents-render-as-a-linked-site`.
+the site, for `goal@publish-documentation`.
 
 ### A question from the milestone on per-crate changelogs
 

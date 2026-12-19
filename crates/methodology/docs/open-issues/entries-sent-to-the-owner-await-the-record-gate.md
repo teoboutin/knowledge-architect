@@ -33,7 +33,7 @@ under `## Supplement`.
 ### Why it matters
 
 These 74 entries stay in the record unjudged under the gate of decision “record-gate”,
-against `goal@only-what-a-developer-needs-is-written`: each that fails it costs every session that
+against `principle@preserve-knowledge-for-future-decisions`: each that fails it costs every session that
 reads its design home, and is one more to keep true.
 
 ### What would close it

@@ -15,12 +15,12 @@ The library runs the gates it is given and decides none of them, so a project wr
 beyond its list and the call that runs it: the rest is the library's, per
 `design@knowledge-architect@gates-crate`. A project adds, removes or reorders gates in the list it
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
-with its own edits. It removes no gate that an ask of
-`principle@ask-by-reliance` needs: the clippy gate with warnings denied, which the
+with its own edits. It removes no gate that a tool or method relies on, a condition stated where
+the project makes that choice, as `design@knowledge-architect@ask-by-reliance` asks: the clippy gate with warnings denied, which the
 documentation lints of consumer-facing crates need, and
 `clippy::undocumented_unsafe_blocks` in a crate that denies `unsafe` code rather than forbidding it,
 per setup guidance. The nearest rival, a list the library fixes, would leave no place for what is
-particular to one project, which `goal@generic-tools-and-procedures-are-shipped` keeps in that
+particular to one project, which `design@knowledge-architect@shared-product-scope` keeps in that
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.
 
@@ -32,7 +32,7 @@ ships the behaviour, per issues guidance.
 **Relies on:**
 
 - `design@knowledge-architect@gates-crate`
-- `principle@ask-by-reliance`
+- `design@knowledge-architect@ask-by-reliance`
 
 ### The library offers a recommended gate list to a Rust project that uses the checker `##recommended-gate-list`
 
@@ -57,7 +57,7 @@ them in, with the distiller each one is named with, from the closed set of
 Where two gates' costs do not separate, the reason for their order is a comment at the gate.
 
 The list is the generic part of a Rust project's gates, and
-`goal@generic-tools-and-procedures-are-shipped` ships such a part to each target project that
+`design@knowledge-architect@shared-product-scope` ships such a part to each target project that
 carries out its activity once knowledge-architect's owner takes it in. So a gate enters the list on
 the owner's word, which is that taking-in: the owner took the documentation build and the clean
 tree in. A gate taken
@@ -78,7 +78,7 @@ reports them once the branch reaches it. No failure of a test is. A warning in c
 share is reported twice. Each toolchain that builds the project downloads the target, and each
 target directory holds a build for it.
 
-It is the generic part that `goal@generic-tools-and-procedures-are-shipped` has shipped once
+It is the generic part that `design@knowledge-architect@shared-product-scope` has shipped once
 knowledge-architect's owner takes it in, which the owner did, as a gate a project opts in to. A
 project for which it comes to fail on something outside knowledge-architect drops it from its list,
 and loses little: what it reports, the other system's own gates report later.
@@ -365,13 +365,13 @@ The run exits 1 when a gate ran and failed or could not be started, and 2 when t
 start: a refusal before any gate ran, such as a pipe on stdout or a log directory it cannot create,
 and, in a caller that finds the project first, as a maintenance crate does, no project. A parse
 failure clap refuses already exits 2. So a caller tells "the gates never ran" from "a gate
-failed", as the checker's commands let it, per `principle@exit-code-ladder`, and as the hand
+failed", as the checker's commands let it, per `design@cli@exit-code-ladder`, and as the hand
 mutation exits for a run that never started, per `design@mutate@report-not-gate`. The nearest rival, one failure code for both, would
 keep 1 for a refusal and 2 for a mistyped flag of the same run, a split no argument supports.
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 
 ### Outside GitHub Actions, a gates run refuses a pipe on stdout `##gates-refuse-a-pipe`
 
@@ -418,7 +418,7 @@ flag in `path@elsewhere@thaum/tools/xtask/docs/design.md`.
 
 The flag names the moment, a merge, and not a check: a check that moment later needs joins it as
 one more marked gate, and no command that runs it changes, so a procedure can name the one
-invocation every project runs before a merge, per `goal@generic-tools-and-procedures-are-shipped`.
+invocation every project runs before a merge, per `design@knowledge-architect@shared-product-scope`.
 The nearest rival, one flag per check, as a flag for the rebase check beside one for the clean
 tree, changes that invocation whenever a check is added, and no run needs one of the checks
 without the others.
@@ -469,7 +469,7 @@ and, for a marked entry, `git update-index --no-assume-unchanged <path>` and
 `git sparse-checkout disable`.
 
 The gate asks git through the git library, `worktree_clean`, `hidden_index_entries` and
-`worktree_prefix`, each one operation in git's terms, per `principle@an-operation-in-git-s-terms-is-the-library-s` and
+`worktree_prefix`, each one operation in git's terms, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s` and
 `design@knowledge-architect@gates-asks-git-through-the-git-library`.
 
 The nearest rival, `git status` alone, passes an edit behind a mark, which the measurement above
@@ -490,8 +490,9 @@ for each gate of its list, as it chooses a distiller, and cannot add its own, so
 tested here, as `design@gates@distillers-are-a-closed-set` argues of the distillers. The clean gate
 stays a gate of the project's list, per `design@gates@a-project-holds-its-gate-list`: a project may
 remove it on its owner's word while no procedure relies on `--merge-ready`, and a procedure that
-comes to rely on the flag makes that reliance an ask, per `principle@ask-by-reliance`, under which
-a project removes no gate the ask needs.
+comes to rely on the flag states that reliance where the project makes the choice, per
+`design@knowledge-architect@ask-by-reliance`, and a project then removes the gate no more than any
+other gate a tool or method relies on, per `design@gates@a-project-holds-its-gate-list`.
 
 Three shapes were weighed. A script run by `sh -c` as a command gate needs `sh` on every machine
 that runs a merge, and Windows is served, per `design@knowledge-architect@platforms-served`: the
@@ -500,13 +501,13 @@ holds it. A field
 on `Gate` saying how its command passes cannot express the clean tree's second question of git.
 The library running the clean tree outside the project's list falsifies that the project's list
 holds the gates its run owes, and its one gain, that no project can remove the gate, is given
-exactly where it is needed by the reliance that makes an ask.
+exactly where it is needed by the stated reliance.
 
 **Relies on:**
 
 - `design@gates@a-project-holds-its-gate-list`
 - `design@gates@distillers-are-a-closed-set`
-- `principle@ask-by-reliance`
+- `design@knowledge-architect@ask-by-reliance`
 - `design@knowledge-architect@platforms-served`
 
 ### Under GitHub Actions, the run marks each gate with workflow commands, so the job's log and summary name it `##annotations-under-actions`

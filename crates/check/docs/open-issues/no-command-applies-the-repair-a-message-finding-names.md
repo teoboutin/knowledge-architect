@@ -54,7 +54,7 @@ Three classes of finding differ, and only the first follows from the finding:
   already names its target, so the respelling has one candidate;
 - a plain word naming an entry: `design@check@plain-word-lint` names two repairs, the reference or
   a rename where the word is meant as an ordinary term, so a fix would choose, which
-  `principle@safe-fix-definition` refuses;
+  `design@check@safe-fix-definition` refuses;
 - a reference to an item of a deleted plan document: the session chooses between the bare name and
   a harvested head, so a fix would choose too.
 
@@ -76,7 +76,7 @@ issues on it".
 ### Why it matters
 
 The respellings follow from the finding with no judgement, a task
-`goal@tasks-a-tool-does-better-are-the-tool-s` gives the published checker, and each loop
+`principle@tools-and-judgement` gives the published checker, and each loop
 of script, amend and run repeats per message. A repair mode for a message rewrites the sentence of
 `design@check@check-fix-flag` that "`commits` judges history and takes no `--fix`".
 

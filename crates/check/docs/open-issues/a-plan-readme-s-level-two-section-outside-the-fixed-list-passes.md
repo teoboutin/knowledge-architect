@@ -33,7 +33,7 @@ list is "fixed".
 
 A plan document that breaks a clear rule of planning guidance passes the check, and only a
 reviewer who reads the list against the document finds it. The check is how a session learns of a
-breach before its review, per `goal@documentation-has-a-structure-and-a-model`.
+breach before its review, per `design@model@what-the-model-represents`.
 
 ### What would close it
 

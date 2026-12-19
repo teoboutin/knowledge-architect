@@ -7,30 +7,21 @@
 `[workspace.package] version` is the version of every crate. The executable carries its
 own guidance and checks the manifest pin, per `design@check@installed-binary-version-check`.
 This lets each project choose when to adopt changed commands and their instructions
-together under `goal@every-target-project-can-adopt-it`. The gates and mutation libraries
+together under `design@knowledge-architect@adopter-upgrades`. The gates and mutation libraries
 follow the same version so the setup instructions can name one pin for all three.
 
-**No project knowledge-architect builds for depends on a crate of this workspace without pinning
-the checker.** knowledge-architect asks every target project to use the checker, per
-`goal@serves-one-kind-of-project`, which admits making what knowledge-architect provides usable
-outside a target project or where a project does not follow an ask, and never owes it; the owner
-reported no target project, known or planned, that depends on a
-crate published today without the checker. One package of a project, such as a tool of its own, may
-still depend on one crate alone, as `design@knowledge-architect@changelog-per-published-crate` says.
-A target project's maintenance crate pins the checker, the gates library and the mutation library
-together and moves them in one change under setup guidance, so a version with identical code costs it no step
-beyond the edit of a number it makes anyway. **A change of the scope goal under which
-knowledge-architect serves consumers of a crate who need not pin the checker, as a separate agent
-bundler might, reopens this head**: the owner reported that crate as having consumers apart from
-the usual target project, often the same projects but not necessarily. For such consumers, a
-version with identical code is one they see with nothing in it for them. The scope goal's
-admission of a use outside a target project leaves this head standing: that use is of the `klarch`
-binary installed at user scope, which the owner reported running so, as `klarch init` needs; a
-release that changes nothing of that use costs its user nothing, since the user skips it; and that
-use reaches the crates of this workspace only inside the binary, the history crate among
-them, while the consumers that link crates of this workspace as libraries, target projects'
-maintenance crates, pin the checker, the gates library and the mutation library together, as
-above. So versions per crate would save no consumer a step.
+A project can depend on gates or mutate alone, or install the CLI to use
+history without adopting the checker. A standalone library consumer can
+skip releases with no relevant changes. A shared version still creates
+irrelevant updates for those consumers. It also simplifies adoption for
+projects using several tools, where independent versions would require
+tracking which combinations have been checked together. Exact internal
+pins already propagate some changes to dependent crates.
+
+Keep lockstep releases while we change these interfaces together frequently.
+Revisit the tradeoff if independent use grows or stable crates repeatedly
+ship unchanged. We have verified that the libraries can run without the
+checker. We have no measure of how common that use will become.
 
 The costs accepted:
 
@@ -42,18 +33,10 @@ The costs accepted:
   `path@agent-config@release.md` shows, at each release, the crates with no section for the version being
   released; growth of that list is the evidence that reopens this head.
 
-The nearest rival keeps the lockstep for every crate but the gates library and the mutation library,
-on which no published package depends, so no exact pin carries a version to them;
-the gates library depends on the git library,
-pinned exactly, so under that rival its own versions would each still name one version of the git
-library. What it saves,
-the versions with identical code of the two libraries on crates.io, reaches no target project, since
-each pins the three crates together, so no argument from the goals defeats either shape. That saving
-is small now: the owner reported expecting every crate to change in most releases in the short
-term, and the crates to stabilize in the longer term, a report open to challenge. The lockstep over
-that rival: the session ranked the cost every target project meets at each pin move, a mapping from
-the checker's version to the versions of the two libraries, above the versions with identical code
-on crates.io, which no goal ranks. Versioning every crate on its own still gives a new version to
+We could version gates and mutate independently. This would spare standalone
+consumers unchanged releases but add a compatibility mapping for adopters using
+the full toolchain. Gates would still have to account for its Git library pin.
+Versioning every crate on its own still gives a new version to
 every crate that pins a changed one, and one
 version line on which a crate with no entry is left unpublished breaks Cargo's reading of a later
 patch, `rejected@knowledge-architect@sparse-version-line`.
@@ -113,7 +96,7 @@ Which number of the version each class moves under 0.x is
 guidance publishes every published crate with identical code. A project can therefore tell from
 the version alone whether moving to it may make a check stricter, refuse its layout or its
 manifest, or break its extension's build. The Migration entries of every version crossed, a
-patch's included, say what else it must change, per `goal@every-target-project-can-adopt-it`.
+patch's included, say what else it must change, per `design@knowledge-architect@adopter-upgrades`.
 
 **Relies on:**
 
@@ -151,7 +134,7 @@ Whether to take the book's reading is `issue@knowledge-architect@a-minor-change-
 ### The changelog records what a consumer must plan for: one entry per change of the consumer interface that passes a test `##changelog-entries`
 
 An entry of a crate's CHANGELOG.md is written for a consumer planning a move to the version, per
-`goal@every-target-project-can-adopt-it`. It exists only for a change of the consumer interface, as
+`design@knowledge-architect@adopter-upgrades`. It exists only for a change of the consumer interface, as
 `design@knowledge-architect@this-repository-s-consumer-interface` lists it, since a change no
 consumer meets tells a consumer nothing to plan for; and it exists when the change passes one of
 three tests, and its category names that test:
@@ -273,7 +256,7 @@ changelog model that `[changelog]` declares in knowledge-architect.toml, and a c
 finding whether or not it resolves, and no span resolves, per `design@check@citation-free-paths`. A
 span that names something of the project is written in words, or as a placeholder in angle brackets
 where it illustrates the grammar, never with its backticks removed, per
-`principle@plain-text-is-no-repair`. The assembled file at the root is a generated file,
+`design@knowledge-architect@plain-text-is-no-repair`. The assembled file at the root is a generated file,
 outside the walk, per `design@model@every-declared-path-is-checkable`, so its spans, the crates' own, are
 judged once, in the crates' files.
 
@@ -332,12 +315,12 @@ at its path in the repository, which each crate's preamble names in words, per
 `design@check@category-order-in-preamble`, and links only by a URL the manifest declares, per
 `design@check@preamble-links-only-the-declared-url`.
 
-The constraint derives from `goal@every-target-project-can-adopt-it`: each target project moves to a
+The constraint derives from `design@knowledge-architect@adopter-upgrades`: each target project moves to a
 new version when it chooses, and the Migration entries of every version crossed say what it must
 change. With one changelog per crate, per
 `design@knowledge-architect@changelog-per-published-crate`, those entries are spread over one file
 per crate, each with a section per version; read by hand, an entry is missed with no sign, so the
-reading is a tool's, per `goal@tasks-a-tool-does-better-are-the-tool-s`, and the tool is the binary
+reading is a tool's, per `principle@tools-and-judgement`, and the tool is the binary
 the project pins, which links the changelog model. Once cargo has fetched the new version, the
 registry sources hold every crate of the consumer's graph at the version it pins, so the reading
 needs no host but the one cargo fetched from.
@@ -356,11 +339,16 @@ Breaking changes are allowed, and expected, while the shape of the tool and of i
 converges. The project leaves 0.x when the owner asks for it, and on nothing else: no open issue,
 plan document or other pending work gates the move. Whether the tool and its workflow have
 converged is a weighing, and the weighing is the owner's, per
-`goal@the-owner-decides`.
+`goal@owner-direction-and-authority`.
 
 ### A change's cost is first what a consumer could no longer do, and a migration is the lowest cost `##capability-cost-before-migration`
 
-An argument that a change is expensive names its costs in this order:
+During 0.x, identify a present cost. The possibility that a later change
+could be breaking gives no reason by itself to keep a worse design today.
+Documentation effort can affect scheduling. Keep the opportunity visible
+when deferring a better solution.
+
+Compare consumer costs in this order.
 
 - **What a consumer could no longer do** once the change lands, and why a consumer would want to
   do it: a use the change removes, named with the use it served. This is the cost to measure and
@@ -385,8 +373,9 @@ the three systems at the commit the tag names, per `design@knowledge-architect@r
 Before the tag is pushed, main's tree
 is compared with the reviewed head's: the owner's word is given on a run of a tag, per
 `design@knowledge-architect@owner-word-mechanism`, so that comparison is what ties the tag to the
-tree the review judged. The word is given after the review and the merge, per
-`goal@the-owner-decides`. The order follows what can be undone. A mistake on
+tree the review judged. The owner gives a word because a publish is an irreversible commitment,
+which `goal@owner-direction-and-authority` keeps in the owner's control. The word is given after
+the review and the merge because the order follows what can be undone. A mistake on
 main is repaired by a later commit, and a tag that no version follows is deleted, while a version
 published on crates.io can be yanked and never deleted, so the irreversible step comes last, after
 review and CI have judged exactly what it publishes. The cost: main states the new version from the
@@ -426,7 +415,7 @@ is free.
 
 The publish job of the release workflow runs in the GitHub environment `release`, whose required
 reviewer is the owner, and waits for the owner's approval of its deployment. That approval is the
-owner's word to publish, per `goal@the-owner-decides`. The trusted publisher of
+owner's word to publish, per `goal@owner-direction-and-authority`. The trusted publisher of
 each crate names that environment, per `design@knowledge-architect@publish-credential`, so a run
 outside it gets no token, and the environment admits only runs of a tag `v*`;
 `gh api repos/teoboutin/knowledge-architect/environments/release` and its
@@ -458,7 +447,7 @@ be listed after its push, and absent after its deletion, and the session deletes
 `git tag -d v<version>`, only once it is absent. The command exits 0 in both cases, and prints one
 line for a tag origin holds and nothing for one it does not, as it does for `v0.10.0`, which origin
 holds, and for `v99.99.99`, which it does not. That check serves
-`goal@the-owner-s-word-is-verified`: the session checks what it can read of a fact the owner
+`principle@verify-claims-before-reliance`: the session checks what it can read of a fact the owner
 reports. The push is not the owner's word to publish, which stays the approval of the deployment,
 per `design@knowledge-architect@owner-word-mechanism`.
 
@@ -474,7 +463,7 @@ received retrospective files, nineteen outcomes for the owner" adds quotes. Whet
 weighs the owner's request, or the two pushes differ by some other condition, is not established: the
 session assumes the request is the difference. A refusal of a push the owner asks for costs one
 refused command, after which the owner runs it as before, and nothing else argues for refusing that
-request: the push is no word to publish, and `goal@the-owner-decides` reserves no push to the owner.
+request: the push is no word to publish, and `design@knowledge-architect@owner-reservations` reserves no push to the owner.
 The session runs no push the owner did not ask for, the one kind seen refused. The refusal came
 before `git tag` ran, by the report of 0.10.0, so which of the creation and the push the harness
 refuses alone is not established, and the two stay together, with the owner or with the session the
@@ -491,7 +480,7 @@ a permission rule of the project's settings under which the session pushes and d
 spares the owner the two commands only at a release that adds no crate, since
 `design@knowledge-architect@owner-confirms-the-trusted-publisher` brings the owner to the step
 whenever a crate is new, and whether such a rule lifts the auto mode's refusal is not established.
-The push can be undone, a tag deleted before the deployment is approved, so `goal@the-owner-decides`,
+The push can be undone, a tag deleted before the deployment is approved, so `design@knowledge-architect@owner-reservations`,
 under which the owner decides every action that cannot be undone, does not rank the two. The owner's
 push over the permission rule: the session ranked a rule whose effect on the auto mode's refusal is
 not established above the owner's two commands at a release that adds no crate, which no goal
@@ -508,7 +497,7 @@ crate the release adds, and has the session check that confirmation, before the 
 crate's `trustpub_only` field at `https://crates.io/api/v1/crates/<crate>`, which must be `true`.
 The field verifies that the crate requires trusted publishing, so that a publish with no configured
 publisher fails; it does not verify the configuration itself. It serves
-`goal@the-owner-s-word-is-verified`: the session checks what it can read of a fact the owner
+`principle@verify-claims-before-reliance`: the session checks what it can read of a fact the owner
 reports.
 
 It stands on a behaviour of crates.io: **it serves a crate's trusted-publisher configuration only
@@ -521,7 +510,7 @@ session reads whether a crate requires trusted publishing, and not which publish
 
 The nearest rival, the session reading the publisher's configuration itself, loses on that answer,
 as `rejected@knowledge-architect@session-reads-the-trusted-publisher` records. The other rival, the
-session tagging on the owner's confirmation alone, loses to `goal@the-owner-s-word-is-verified`,
+session tagging on the owner's confirmation alone, loses to `principle@verify-claims-before-reliance`,
 since `trustpub_only` is readable without login.
 
 ### Every version after a crate's first is published by the release workflow, with a token crates.io issues to its run `##publish-credential`
@@ -638,3 +627,11 @@ only what is missing, and a release that stopped part-way completes with no chan
 and no new tag. The nearest rival, one `cargo publish --workspace`, cannot be re-run that way: its `--help` under the pinned toolchain
 lists no option that skips a version crates.io already holds, and `--exclude` names crates, which
 a re-run cannot change.
+
+### Let adopters choose when to move their pin `##adopter-upgrades`
+
+Publish identifiable versions and describe required adaptations in
+Migration entries. An adopter can then coordinate the command, guidance
+and record changes in one upgrade instead of tracking development commits.
+Check release platforms at the published revision. An intermediate branch
+passing its merge checks has a narrower guarantee.

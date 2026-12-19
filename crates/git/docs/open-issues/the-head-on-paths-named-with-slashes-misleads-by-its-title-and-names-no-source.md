@@ -30,7 +30,7 @@ conforming step is not owed there.
 
 A title that states a wider rule than the body is read as the rule by a session that reads titles
 alone, as the record search's seed review does; and a premise with no source cannot be checked
-again when git for Windows changes, against `goal@design-is-recorded-with-its-arguments`.
+again when git for Windows changes, against `principle@preserve-uncertainty`.
 
 ### What would close it
 

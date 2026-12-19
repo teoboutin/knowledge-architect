@@ -26,7 +26,7 @@ files, address local edits and obsolete outputs under `design@create@setup-owner
 ### Why it matters
 
 Each tool implementing its own assembly has to maintain the link between instructions
-and tool versions. Under `goal@generic-tools-and-procedures-are-shipped` shipping the
+and tool versions. Under `design@knowledge-architect@shared-product-scope` shipping the
 generic part depends on the owner taking it in. Interest in reuse leaves the scope open.
 
 ### What would close it

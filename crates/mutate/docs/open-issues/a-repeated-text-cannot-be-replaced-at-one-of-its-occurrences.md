@@ -32,13 +32,13 @@ field name three lines away.
 
 The proposal: `--occurrence <n>` beside `--replace`, which picks the n-th occurrence and refuses an
 n past the last. It keeps `design@mutate@one-command-owns-the-interval`, each apply and restore
-inside the command, and `principle@a-tool-s-writes-lose-nothing-the-project-wrote`,
+inside the command, and `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`,
 since the restore compares bytes; no head changes.
 
 ### Why it matters
 
 A patch written by hand for a task with no judgement is the task
-`goal@tasks-a-tool-does-better-are-the-tool-s` gives a tool, for a run
+`principle@tools-and-judgement` gives a tool, for a run
 `design@mutate@mutation-command` already took in; met once, so its weight is low.
 
 ### What would close it

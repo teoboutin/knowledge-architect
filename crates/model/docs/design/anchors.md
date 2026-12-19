@@ -5,7 +5,7 @@
 ### Every Component carries a common minimum `##components-carry-the-same-documents`
 
 The components are the manifest's `[project]` list, per
-`principle@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
+`design@model@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
 every other project-relative directory, named by the basename of its path. Nothing is discovered by filename, so a document in a
 directory that is not a component is not that kind of document: nothing counts it and nothing
 reports it. A component carries `README.md` and the home of every
@@ -20,7 +20,7 @@ carries, per `design@model@goal-register-carried-by-the-root-alone`,
 `path@model@src/tree.rs`.
 
 **Which components exist is declared, and what every component carries at least is compiled in.**
-That is not an exception to `principle@nothing-of-a-project-is-compiled-in`: the document list and
+That is not an exception to `design@model@nothing-of-a-project-is-compiled-in`: the document list and
 the four built-in component registers and the root's registers `goal`, `principle` and `assumption` in `manifest.rs` belong to
 no project, they are what the word
 _component_ means here. A project adds to that set, per
@@ -28,7 +28,7 @@ _component_ means here. A project adds to that set, per
 `CHANGELOG.md` in each changelog crate, per `design@check@changelog-opt-in`.
 The common minimum is independent of worker selection. A project
 free to remove required documents could always conform by declaring
-only what it already carries, against `goal@documentation-stays-consistent`.
+only what it already carries, against `design@check@meaning-of-a-pass`.
 The shared introduction belongs at the root and is checked separately
 under `design@check@shared-entry`. Component contracts remain available
 through source documentation and the governing records even when
@@ -39,7 +39,7 @@ no worker is enabled.
 
 **Relies on:**
 
-- `principle@nothing-of-a-project-is-compiled-in`
+- `design@model@nothing-of-a-project-is-compiled-in`
 
 ### An anchor is a component or a location, and a location carries the registers it declares or the tool gives it `##anchors-are-components-and-locations`
 
@@ -132,7 +132,7 @@ for the last two. The decision stands on that shadowing, which reaches every kin
 ### No two anchors the manifest resolves share a name `##anchor-names-unique`
 
 A reference names its anchor by one word, so two anchors of one name would make every reference to
-either name both, and `goal@documentation-stays-consistent` asks that each resolve. The resolution of
+either name both, and `design@check@meaning-of-a-pass` asks that each resolve. The resolution of
 the manifest, `resolve_anchors` in `path@model@src/manifest.rs`, refuses the later, in the order of
 `design@model@anchor-collisions-refused`, of two candidates that share a name, whatever their
 kinds: the project, a Component or a location. A declared anchor named `plans` is refused before
@@ -156,7 +156,7 @@ phase-1 finding, and that Component does not carry it.
 
 **The rule**: a Component is always required to carry the registers the workflow needs to function,
 and a project may add any kind of register to any Component, the root included. Under
-`goal@documentation-has-a-structure-and-a-model` a project declares kinds of entries of its own, to
+`design@model@what-the-model-represents` a project declares kinds of entries of its own, to
 record the knowledge of its domain, which the workflow's registers do not hold; where such a
 register's home sits is argued below, on cost. The floor holds even for a project with
 no enabled workers. The owner expected most projects without an agent harness

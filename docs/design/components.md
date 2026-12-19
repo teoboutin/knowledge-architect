@@ -68,11 +68,9 @@ it lists the generated paths, as for any declaration, per
 raised in phases 1 to 3, would stop `id` and `worklist` of `query`, which need those phases to pass,
 over one misspelt category.
 
-It serves
-`goal@documentation-has-a-structure-and-a-model`, which asks for a model that
-reports no breach of a rule on what a document says and lets a tool tell whether what it read is complete and
-right, and `goal@documents-render-as-a-linked-site`, whose site is built from
-what each reference names. The nearest rival, the model left inside the checker, has every tool
+Keeping the observations and gaps of `design@model@what-the-model-represents`
+available independently lets queries and project tools explore the record
+under `goal@discover-and-use-project-knowledge`. The nearest rival, the model left inside the checker, has every tool
 over the record link every check.
 
 Against the default Component criteria: its one purpose, what a run reads of a project,
@@ -96,12 +94,11 @@ of the last phase, the typed commands that run them and the extension hooks
 of `design@check@an-extension-plugs-in-through-phased-hooks`. It depends
 on `model`, `git`, `cargo-reader` and `methodology` by path and by exact version, per `design@knowledge-architect@version-lockstep`;
 `create` and `testing` depend on it, and `cli` re-exports what a consumer needs of it, per
-`design@knowledge-architect@the-binary-crate-keeps-the-package-name`. It serves
-`goal@documentation-stays-consistent`, under which conformance is established
-by running the checker, so every command that judges a tree, `check`, `commits` and the end of `init` and of `new-component`, runs these checks from one library; and
-`goal@projects-add-their-own-checks`, under which a project's own checks run
-and report with the checker's own, so the checks are a library that a binary registering an
-extension links.
+`design@knowledge-architect@the-binary-crate-keeps-the-package-name`. Share the same checks across commands judging a tree. This includes
+`check`, `commits` and the closing checks of `init` and `new-component`.
+An adopter can link a binary registering its own checks and receive their
+findings alongside ours without changing the shared product. That is how
+we currently support `goal@project-specific-capabilities`.
 
 Two rivals lost. The checks inside the binary's crate, `cli`, form a cycle: `create` ends `init`
 and `new-component` as `check --fix` ends, per `design@knowledge-architect@create-crate`, and `cli`
@@ -138,7 +135,7 @@ own: a git question or a git version that another tool needs and the checker doe
 worktree operations `worktree-pool` composes, and the write side `history` composes, commit objects
 and trees written raw, refs moved by compare-and-swap and the reword of a range's messages. It
 takes decisions of its own, `register@git@design`. It is one unit with one purpose, the
-direction `goal@projects-are-split-into-modular-units` gives the parts of a
+direction `design@methodology@component-cut-grounds` gives the parts of a
 project. The crate is internal, what `cli` re-exports of it being interface at `cli`'s path, per
 `design@knowledge-architect@this-repository-s-consumer-interface`; which code of the project beyond
 these crates asks git through it, and that no tool needs a wrapper of git of its own, are argued by
@@ -153,7 +150,7 @@ verdict depends on, per `design@knowledge-architect@checker-asks-git-through-the
 interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`
 and the floor of the merge replay, which `merge_tree` checks itself, `design@git@merge-replay-needs-git-2-40`,
 or an operation in git's terms a tool needs, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
 model changes. Its own tests sit beside its modules, in `path@git@src/`, with three test binaries of
 its own in `path@git@tests/`, and the tests of the checker and of the pool over scratch repositories exercise it too, which pays because a change of git's behaviour, or
 of the floor on its version, is caught in the one crate that asks git. It takes the decisions of one
@@ -178,7 +175,7 @@ this crate alone.
 `knowledge-architect-cargo-reader`, in crates/cargo-reader, reads what the tools of
 knowledge-architect need of Cargo: the facts of a `Cargo.toml`, and the run and the output of
 `cargo metadata`. The tools read Cargo because the project serves Rust projects, whose packages
-Cargo describes, per `goal@serves-one-kind-of-project`. `check` depends on it by path and by exact
+Cargo describes, per `goal@rust-projects`. `check` depends on it by path and by exact
 version, per `design@knowledge-architect@version-lockstep`, for the package name that
 `design@check@a-foreign-build-is-refused` compares, `model` depends on it the same way, for the
 changelog crates a Component's `Cargo.toml` decides, per
@@ -186,7 +183,7 @@ changelog crates a Component's `Cargo.toml` decides, per
 the crate's directory and package name, which it compiles in, and `query` depends on it the same
 way, for the resolved graph of a consumer whose dependencies' changelogs `klarch changelog` reads. The other tools read Cargo through it, per
 `design@knowledge-architect@tools-read-cargo-through-the-crate`. It is one unit with one purpose,
-the direction `goal@projects-are-split-into-modular-units` gives the parts of a project. The
+the direction `design@methodology@component-cut-grounds` gives the parts of a project. The
 nearest rival, a module of `model`, puts into the model the decisions of a domain its purpose does
 not cover, what the tools read of Cargo and how `cargo metadata` is run, beside the forms of a
 project's documents.
@@ -241,10 +238,10 @@ sources cargo fetched, and depends on `model`, on `git` for the last column of `
 asks of a commit, and on `cargo-reader` for the resolved graph `changelog` reads, by path and by exact version, per
 `design@knowledge-architect@version-lockstep`. They need the model and at most phases 1 to 3, per
 `design@knowledge-architect@model-crate`, and the commands over the project's record share one design, the record, the graph and the exchange with agents, for
-`goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches searching what a project holds, and
-`goal@records-reach-their-reader`, under which a session that changes a recorded item can list what to read again.
-`changelog` serves `goal@generic-tools-and-procedures-are-shipped`, under which a pin move's reading of the versions it
-crosses is done by a tool: it reads any dependency whose changelogs follow the model, with the parse and the rendering of
+`principle@tools-and-judgement`, which reaches searching what a project holds, and
+`goal@discover-and-use-project-knowledge`, under which a session that changes a recorded item can list what to read again.
+`changelog` has a tool do a pin move's reading of the versions it crosses, which saves the human
+effort and repeated investigation that `goal@lifetime-economy` reduces: it reads any dependency whose changelogs follow the model, with the parse and the rendering of
 `model` and the run of Cargo of `cargo-reader`, so what it holds of its own is the selection of the crates, the range and
 the run's flags, per `register@query@design`. It is a command of `klarch`, per
 `design@knowledge-architect@one-program-for-the-tools`, and a pin move runs the binary the project pinned, which links
@@ -282,7 +279,7 @@ is kept while it is the one command over a consumer's dependencies, a weighing a
 `knowledge-architect-transcript`, in crates/transcript, depends on `git` alone among the workspace's crates, by path and by exact version, for the main
 worktree's path, and takes the project's root from its caller. It takes the decisions of a domain the checks' purpose does not cover,
 how a harness's transcript is read, which change when the harness's format does, and imports nothing
-of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches searching what a project's past sessions said.
+of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `principle@tools-and-judgement`, which reaches searching what a project's past sessions said.
 The nearest rival, a module of `check`, puts those decisions in the checker's crate, for no design the two share.
 
 Keep provider discovery, decoding and parentage inside this component.
@@ -402,7 +399,7 @@ function. The crate depends on
 `design@worktree-pool@pool-depends-on-git-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
 `klarch worktree`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It
-serves `goal@tasks-a-tool-does-better-are-the-tool-s`, which reaches making and reusing the worktrees and scratch directories
+serves `design@knowledge-architect@shared-product-scope`, which reaches making and reusing the worktrees and scratch directories
 of a batch of agents, a task that follows from a commit and a list of agents with no judgement, and making a session's
 feature worktree, which the tool took in on the owner's word.
 
@@ -412,7 +409,7 @@ purpose, managing the worktrees of one clone, pays because their location is dec
 `design@worktree-pool@feature-worktrees-under-the-common-directory`, and computed once, and the decisions of a slot's life, from its take to its prune,
 change together and apart from every other crate's. It is cut out on the domain ground: no existing Component's purpose covers the pool,
 `check`, `query` and `create` taking decisions about a project's documents and `git` holding no function that decides for a
-tool's matter, per `principle@an-operation-in-git-s-terms-is-the-library-s`, which keeps the worktree operations the pool
+tool's matter, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, which keeps the worktree operations the pool
 composes in `git` and the choices among them here. The use ground does not hold, since `cli` is its one user. The
 dependency ground holds against three of the would-be holders: `check`, `query` and `create` depend on `model`, a dependency
 the pool must not have, per `design@worktree-pool@pool-depends-on-git-alone`; it fails against `git`, which the pool depends
@@ -437,7 +434,7 @@ of tasks, not one purpose. The pool's logic in `check`,
 **Relies on:**
 
 - `design@knowledge-architect@one-program-for-the-tools`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 - `design@worktree-pool@pool-depends-on-git-alone`
 
 ### The pool's crate is `worktree-pool` and its command `klarch worktree` `##worktree-pool-and-klarch-worktree-names`
@@ -464,8 +461,8 @@ No other crate does: `cli` implements its hook, which writes a commit's generate
 publishes, per `design@check@check-publishes-the-generated-files-of-a-commit`. The rival, `check` implementing the hook,
 adds an edge from `check` to the history crate; the hook's substance is `check`'s list and tree assembly, which `check`
 publishes either way, so `check` depends on no command crate. It
-serves `goal@tasks-a-tool-does-better-are-the-tool-s`, under which the owner took in the history tasks the commands do,
-and `goal@branch-work-shaped-for-review`, which the commands serve as means: what to shape is a judgement no command
+serves `design@knowledge-architect@shared-product-scope`
+and `goal@git-history-tools`, which the commands serve as means: what to shape is a judgement no command
 makes, and how to rewrite the commits once it is made follows from the commits and the arguments with no judgement.
 
 Against the default Component criteria: its one
@@ -475,7 +472,7 @@ is cut out on the domain ground: no existing Component's purpose covers the comm
 record, or the changelogs of its dependencies", per `design@knowledge-architect@query-crate`, and the commits and blobs
 of a branch are neither; `check` and `create` take
 decisions about a project's documents; and `git` holds no function that decides for a tool's matter, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`, which keeps the write side and the reads the commands compose in
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, which keeps the write side and the reads the commands compose in
 `git` and the choice of which commits, with which messages, and what the verification must find here. The use ground does
 not hold, since `cli` is its one user. The dependency ground holds too: the commands run in a repository no
 manifest governs, per `design@check@installed-binary-version-check`, so the crate builds and runs without the model,
@@ -497,7 +494,7 @@ branch's blobs in a crate whose purpose head covers another domain.
 **Relies on:**
 
 - `design@knowledge-architect@one-program-for-the-tools`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 - `design@check@check-publishes-the-generated-files-of-a-commit`
 - `design@check@installed-binary-version-check`
 - `design@knowledge-architect@query-crate`
@@ -506,7 +503,8 @@ branch's blobs in a crate whose purpose head covers another domain.
 
 `knowledge-architect-create`, in crates/create, holds `init`, `new-component` and `init --rust`, and depends on `check`, since
 each run inside a worktree ends as `check --fix` ends, on `model`, `git`, and `methodology` for the introduction it writes, by path and by exact
-version. `cli` depends on it. It has a purpose and a design of its own, per `goal@projects-are-split-into-modular-units`, which directs a project into units that each serve one purpose: a project is created, or a Component added to one, by one command, per `design@create@init-command` and `design@create@component-command`. It serves `goal@every-target-project-can-adopt-it`, under which a new target project, which adopts knowledge-architect from its first commit, is served first. The cost is what `check` publishes for it, under
+version. `cli` depends on it. It has a purpose and a design of its own, per `design@methodology@component-cut-grounds`, which directs a project into units that each serve one purpose: a project is created, or a Component added to one, by one command, per `design@create@init-command` and `design@create@component-command`. Scaffolding lets a new project start with a complete layout and an existing
+project add missing homes under `goal@accessible-adoption`. The cost is what `check` publishes for it, under
 `design@check@the-facade-publishes-what-a-consumer-needs`. The nearest rival keeps it in `check`, whose design then takes the
 decisions of what a new project holds, a domain the purpose of the checks does not cover.
 
@@ -569,8 +567,8 @@ including the stdio server are its commands. A separate server binary could
 silently deliver another version of the methodology after a pin move.
 Keep each new tool here too, except for
 `design@knowledge-architect@build-or-test-tools-outside-klarch`. It serves
-`goal@adoption-is-easy`, under which a person or an agent finds what to do where they already
-look for it: one program's `--help` lists every tool, where a program per tool puts more
+`goal@accessible-adoption`, a clear way to start using the tools: a person or an agent finds them
+where they already look, since one program's `--help` lists every tool, where a program per tool puts more
 executables to find and to tell apart, a prefix on each name avoiding a collision only by becoming a
 set of subcommands that no one `--help` lists.
 
@@ -588,7 +586,7 @@ there, `init` and `history`.
 
 In a Rust project, `cargo klarch` runs `klarch` as a subcommand of the maintenance crate's one
 binary, whose `--help` lists it beside the gates and the hand mutation, so the argument from
-`goal@adoption-is-easy` holds there for those tools too, and the reach by the pin move is what
+`goal@accessible-adoption` holds there for those tools too, and the reach by the pin move is what
 places a tool in `klarch` rather than beside it. Each tool adds to the build of `klarch`, which a
 pin move rebuilds in release mode: a cost not measured.
 
@@ -628,7 +626,7 @@ so it is no exception here: a broken manifest refuses it too, where the gates mu
 ### The harness an extension's tests need is a published crate of its own `##testing-crate`
 
 `knowledge-architect-testing`, in crates/testing, publishes what an extension's tests need, since a project tests its extension as `check` tests
-its own checks, per `goal@projects-add-their-own-checks`. It depends on `check`, by path and by exact version. An extension's tests add it
+its own checks, per `goal@project-specific-capabilities`. It depends on `check`, by path and by exact version. An extension's tests add it
 to their dev-dependencies, and no crate of the workspace depends on it, per
 `design@knowledge-architect@no-crate-depends-on-testing`.
 The published crate over `rejected@knowledge-architect@harness-kept-in-check`: the owner ranked a
@@ -669,35 +667,33 @@ The nearest rival, `cli` depending on `testing` to offer the harness under its o
 ### This repository's mock projects and the tests over them sit in one crate, not in the crates they test `##mock-projects-in-one-crate`
 
 `testing`'s `tests/` holds the mock projects and the tests of `klarch`'s crates that need the shared means of running over a project, the mock projects themselves among those means, and no crate's test loads a project kept in another crate. A crate's own test may keep a small project of its own. Integrated tests moved out of
-the unit tests, and sometimes out of the crates, test the public API, per `principle@integrated-test-through-public-api`, and one crate might keep others from duplicating fixtures or reaching into another's, the shape of the shared test Component convention. No package ships them, per
+the unit tests, and sometimes out of the crates, test the public API, per `design@knowledge-architect@a-typed-command-returns-its-outcome`, and one crate might keep others from duplicating fixtures or reaching into another's, the shape of the shared test Component convention. No package ships them, per
 `design@knowledge-architect@package-include-whitelist`. The nearest rival, the mock tests kept as a unit-test module of each crate, reads internals a consumer cannot, and needs either a copy of each mock or a path into another crate.
 
 **Relies on:**
 
-- `principle@integrated-test-through-public-api`
+- `design@knowledge-architect@a-typed-command-returns-its-outcome`
 
 ### A typed command returns what it did as a value, which a renderer prints once and turns into the exit code `##a-typed-command-returns-its-outcome`
 
 Each command's function takes the domain's types, names no clap type, prints nothing, and returns a
 value holding what it found, what it wrote and what it refused; its `Err` is a could-not-run that did
 nothing. A renderer prints the value once and returns the exit code, in the meaning
-`principle@exit-code-ladder` gives each code, and ends the process with exit 2 on a closed stdout.
+`design@cli@exit-code-ladder` gives each code, and ends the process with exit 2 on a closed stdout.
 The checker's commands, in `check`'s module `commands`, return their outcomes to its `render`, which
 `cli` and `create` call. The commands of `query`, `transcript`, `worktree-pool`, `create` and
 `history` still print as they work, a divergence
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` records.
 
-The rival, a function that prints as it works and returns its exit code, loses: a test of what a
-command did then reads printed text or runs the binary, against
-`principle@integrated-test-through-public-api`, and a frontend of this project that is no command
-line, should one be written, receives stdout and a process exit. Its cost, a rewrite of the printing
-sites, some inside a write loop, with the order of what `check --fix` lists at risk, is met by an
-outcome that lists the files a command wrote in the order it wrote them.
+Returning a typed outcome lets another frontend use the same operation.
+It also lets a library consumer test the domain result independently of
+terminal rendering. Keep CLI tests for the actual printed contract.
+When separating these concerns preserve the order of reported changes,
+especially when a writer stops part way through.
 
 **Relies on:**
 
-- `principle@integrated-test-through-public-api`
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 
 ### A combination of arguments the domain refuses is a type of the domain, refused while parsing and again by `cli::run` `##a-refused-argument-combination-is-a-domain-type`
 
@@ -705,13 +701,13 @@ A command is parsed in `cli` and its logic takes a domain's types, per
 `design@cli@command-parsing-home`. A combination of arguments the domain refuses is a type of the
 domain that cannot hold it, as `design@check@fix-with-staged` is, and `cli`'s declaration refuses it while parsing.
 `cli::run` refuses a value of an `*Args` struct that holds one, since those structs are public and a value of one can
-reach it without clap, with exit 2 before any work, as `principle@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
+reach it without clap, with exit 2 before any work, as `design@cli@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
 the declaration and the conversion each, so a drift between them fails one.
 
 **Relies on:**
 
 - `design@cli@command-parsing-home`
-- `principle@a-refusal-by-arguments-writes-nothing`
+- `design@cli@a-refusal-by-arguments-writes-nothing`
 
 ### A check the value alone decides is made by the declaration while parsing, unless the value names something in the project or is what the command is asked about `##a-value-alone-is-checked-while-parsing`
 
@@ -725,8 +721,8 @@ holds stays in the tool's crate: the declaration spells it, as a value parser th
 ### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
 
 Whatever prints a command's output, the command as it works or a renderer, needs what ends a run
-with exit 2 on a closed stdout, per `principle@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
-below them is `git`, which `principle@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, whose copy is its renderer's, `query`, `transcript`, `worktree-pool` and `history` each hold the writer, with a test per copy, and `create`, which
+with exit 2 on a closed stdout, per `design@cli@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
+below them is `git`, which `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, whose copy is its renderer's, `query`, `transcript`, `worktree-pool` and `history` each hold the writer, with a test per copy, and `create`, which
 depends on `check`, a macro over `check`'s.
 
 A copy per crate over a crate of its own for that one function, which no goal ranks: the session ranked the rival's
@@ -740,12 +736,12 @@ when those commands return outcomes, per `design@knowledge-architect@a-typed-com
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 - `design@query@query-depends-on-no-check`
 - `design@knowledge-architect@transcript-crate`
 - `design@worktree-pool@pool-depends-on-git-alone`
 - `design@history@history-depends-on-git-alone`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ### No binary restores `SIGPIPE`'s default action, so each write handles a closed pipe itself `##sigpipe-stays-ignored`
 
@@ -760,7 +756,7 @@ with exit 2, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`; a 
 ignores its error, per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
 
 The nearest rival restores `SIGPIPE`'s default action at start. It loses on two facts. The process
-then dies by a signal, with no exit code of its binary's contract: `principle@exit-code-ladder` for
+then dies by a signal, with no exit code of its binary's contract: `design@cli@exit-code-ladder` for
 `klarch`, and, for a project's maintenance tool, `design@gates@verdict-from-each-gate-s-own-result` and
 `design@mutate@report-not-gate`. And the signal would also kill the process on a write to a git
 child that exited early, where `path@git@src/invocation.rs` reads the error and reports git's own
@@ -768,7 +764,7 @@ message.
 
 **Relies on:**
 
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 - `design@gates@verdict-from-each-gate-s-own-result`
 - `design@mutate@report-not-gate`
 
@@ -787,7 +783,7 @@ binary runs under a contract on its exit code, which a panic's 101 breaks. Each 
 writes stderr runs under one:
 
 - `cli`, `check`, `query`, `create`, `transcript`, `worktree-pool` and `history` run in `klarch`,
-  whose exit code `principle@exit-code-ladder` governs;
+  whose exit code `design@cli@exit-code-ladder` governs;
 - `gates` runs in a project's maintenance tool, this repository's included, where every stdout and
   stderr write of a gates run is best-effort, so a write error never changes the exit code, per
   `design@gates@verdict-from-each-gate-s-own-result`; the maintenance tool writes stderr through the gates'
@@ -805,7 +801,7 @@ head, since they land in another project, where no reference to this one resolve
 **Relies on:**
 
 - `design@knowledge-architect@sigpipe-stays-ignored`
-- `principle@exit-code-ladder`
+- `design@cli@exit-code-ladder`
 - `design@gates@verdict-from-each-gate-s-own-result`
 - `design@mutate@report-not-gate`
 - `design@gates@a-refusal-exits-two`
@@ -816,10 +812,9 @@ The runner is the package knowledge-architect-gates. A project’s maintenance c
 xtask run through a Cargo alias, hands it the project root, its gate list and the
 flags it parsed. How the gates run is `register@gates@design`. The runner is, almost line for line, the gates code thaum holds at its commit e98e296, as a comparison of
 `git -C <thaum checkout> show e98e296:tools/xtask/src/gates.rs` with this crate shows. It serves
-`goal@generic-tools-and-procedures-are-shipped`, under which the generic part
-of a tool that knowledge-architect's owner has taken in is shipped so that it serves each target
-project that carries out its activity: the runner is the generic part of a project's gates, and a project
-that runs the recommended gates command gets gates refined over two projects instead of writing its own. A `gates` command of
+`goal@common-verification-gates`. A project can use the runner with a
+custom list or adopt the recommended gates refined across two projects.
+A `gates` command of
 `klarch` lost: it would make that binary run cargo, the linter and the tests, and a tool whose
 result does not exist without running the project's build or its tests is no command of `klarch`,
 per `design@knowledge-architect@build-or-test-tools-outside-klarch`. A published binary configured by a file lost because it leaves the project no place for its
@@ -886,7 +881,7 @@ there, every user of the gates would build the mutation code.
 `klarch` is no host either: the hand mutation's result does not exist without running the
 project's tests, so it is no command of `klarch`, per
 `design@knowledge-architect@build-or-test-tools-outside-klarch`, as the gates are not. A crate of its
-own stands on these two facts. It serves `goal@generic-tools-and-procedures-are-shipped`,
+own stands on these two facts. It serves `goal@targeted-mutation-testing`,
 whose generic part ships as a published crate. It costs one more crate in the
 publish order, after the gates library and before `cli`, per `design@knowledge-architect@partial-publish-rerun`.
 
@@ -920,7 +915,7 @@ It also hosts `mutate`, whose logic a published crate ships, per
 maintenance crate required at setup. It
 depends on `cli`, `gates` and `mutate` by path alone, and is never published, so it carries none of
 the files a published crate ships, per `design@knowledge-architect@package-include-whitelist`. It
-serves `goal@generic-tools-and-procedures-are-shipped`, under which what is
+serves `design@knowledge-architect@shared-product-scope`, under which what is
 particular to one project stays in that project: a task local to this repository is kept out of
 what knowledge-architect ships.
 

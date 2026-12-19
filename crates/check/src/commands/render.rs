@@ -1,5 +1,5 @@
 //! The one place the checker's commands print: [`render`] writes an [`Outcome`] to stdout and
-//! stderr, and returns the run's exit code, in the meaning `principle@exit-code-ladder` gives each:
+//! stderr, and returns the run's exit code, in the meaning `design@cli@exit-code-ladder` gives each:
 //! 0 ran-and-clean, 1 ran-and-negative, 2 could-not-run, which for a command that writes means it
 //! wrote nothing. A closed stdout ends the process with exit 2, as `output::write` says.
 
@@ -332,7 +332,7 @@ fn commit_lines(outcome: &CommitsOutcome) -> String {
     }
     // **A generated file several commits fail on is one repair**, which a finding per commit does
     // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
-    // and no cause, per `principle@finding-names-the-repair`: a branch that changes the
+    // and no cause, per `design@check@finding-names-the-repair`: a branch that changes the
     // generator and an early commit that left the file stale need the same one.
     for (path, count) in &outcome.shared_generated {
         lines.push_str(&format!(

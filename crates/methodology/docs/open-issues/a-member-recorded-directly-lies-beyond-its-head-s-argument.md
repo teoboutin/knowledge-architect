@@ -81,7 +81,7 @@ review caught it before the merge.
 ### Why it matters
 
 A member beyond the argument enters a head with no deliberation, against
-`goal@design-is-recorded-with-its-arguments`; here a reviewer caught each one,
+`goal@preserve-project-knowledge`; here a reviewer caught each one,
 at a review round each.
 
 ### What would close it

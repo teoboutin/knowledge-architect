@@ -5,12 +5,13 @@
 Stage I landed. Its four harvested slices establish typed foundations,
 registration, checking, exploration and the initial root migration.
 The remaining work and `plan@plans@agent-operations` share one
-implementation branch. The structural opening is in progress. Follow the shared sequence
+implementation branch. The structural opening and 0a are complete. The new homes are in place.
+Phase 1 is checking consequential dependencies. Follow the shared sequence
 below. Treat the older deliberation and inventories as evidence of how the
 design evolved. Later decisions here supersede the sequence and procedures
 in the original Stage II and III proposals.
 
-Read the proposed goals, principles and assumptions alongside the project
+Read the root goals, principles and assumptions alongside the project
 record slice. They carry the agreed wording and examples. The earlier
 A–F inventory below helps account for displaced knowledge. Do not recover
 commitments by treating an earlier label as authoritative.
@@ -394,85 +395,90 @@ Preserve the following priorities.
 The owner accepted the agent’s L28689 memory refinement at L28698. Preserve unreliable memory as motivation.
 Test knowledge recovery as an adoption boundary before making it a standing assumption. Keep technical principles when useful.
 
+The last column of each table gives a starting point in the migrated tree
+for phase 7. A split can lead elsewhere depending on the claim. Use the
+earlier reasoning alongside these pointers, especially where a binding
+rule became advice or the responsibility moved to a particular tool.
+
 ### Prior goals
 
 These are starting points for investigation. The codes lead to candidates above.
 Move any still useful implementation detail to the responsible design.
 
-| Prior identity | Examine under |
-| --- | --- |
-| `goal@adoption-is-easy` | E3, setup and recovery |
-| `goal@agents-get-a-complete-workflow` | D1, completeness |
-| `goal@agents-work-without-drift` | A1–3, C1 |
-| `goal@branch-work-shaped-for-review` | D3, history design |
-| `goal@design-is-recorded-with-its-arguments` | C1–2, preservation |
-| `goal@design-with-agents-as-counterparts` | B3 |
-| `goal@documentation-has-a-structure-and-a-model` | C3, model design |
-| `goal@documentation-stays-consistent` | C2 |
-| `goal@documents-render-as-a-linked-site` | C4–5 |
-| `goal@each-statement-once-for-each-reader` | Drift and reader value |
-| `goal@every-target-project-can-adopt-it` | E1–4, portability |
-| `goal@generic-tools-and-procedures-are-shipped` | F1–3, consumer boundaries |
-| `goal@only-needed-instructions` | Delivery and economy |
-| `goal@only-what-a-developer-needs-is-written` | C1, balanced retention |
-| `goal@projects-add-their-own-checks` | E4 |
-| `goal@projects-are-split-into-modular-units` | D2, engineering guidance |
-| `goal@records-reach-their-reader` | C3–4 |
-| `goal@serves-one-kind-of-project` | E1, operating conditions |
-| `goal@supported-agent-harnesses` | E2 |
-| `goal@tasks-a-tool-does-better-are-the-tool-s` | A3, mechanical assistance |
-| `goal@the-owner-decides` | B1–2 |
-| `goal@the-owner-s-word-is-verified` | B1, attribution and verification |
-| `goal@the-workflow-improves-through-real-use` | D4 |
-| `goal@the-workflow-leads-to-better-code` | D2 |
+| Prior identity | Examine under | Start at |
+| --- | --- | --- |
+| `former goal adoption-is-easy` | E3, setup and recovery | `goal@accessible-adoption` |
+| `former goal agents-get-a-complete-workflow` | D1, completeness | `goal@usable-development-methods` |
+| `former goal agents-work-without-drift` | A1–3, C1 | `goal@coherence-across-contributions` |
+| `former goal branch-work-shaped-for-review` | D3, history design | `goal@branch-work-shaped-for-review` |
+| `former goal design-is-recorded-with-its-arguments` | C1–2, preservation | `goal@preserve-project-knowledge` |
+| `former goal design-with-agents-as-counterparts` | B3 | `goal@design-with-agents-as-counterparts` |
+| `former goal documentation-has-a-structure-and-a-model` | C3, model design | `design@model@what-the-model-represents` |
+| `former goal documentation-stays-consistent` | C2 | `goal@documentation-stays-consistent` |
+| `former goal documents-render-as-a-linked-site` | C4–5 | `goal@publish-documentation` |
+| `former goal each-statement-once-for-each-reader` | Drift and reader value | `principle@one-home-for-a-claim` |
+| `former goal every-target-project-can-adopt-it` | E1–4, portability | `goal@accessible-adoption` |
+| `former goal generic-tools-and-procedures-are-shipped` | F1–3, consumer boundaries | `design@knowledge-architect@shared-product-scope` |
+| `former goal only-needed-instructions` | Delivery and economy | `principle@economy-of-delivery` |
+| `former goal only-what-a-developer-needs-is-written` | C1, balanced retention | `principle@preserve-knowledge-for-future-decisions` |
+| `former goal projects-add-their-own-checks` | E4 | `goal@project-specific-capabilities` |
+| `former goal projects-are-split-into-modular-units` | D2, engineering guidance | `design@methodology@component-cut-grounds` |
+| `former goal records-reach-their-reader` | C3–4 | `goal@discover-and-use-project-knowledge` |
+| `former goal serves-one-kind-of-project` | E1, operating conditions | `design@knowledge-architect@development-scope` |
+| `former goal supported-agent-harnesses` | E2 | `goal@supported-agent-harnesses` |
+| `former goal tasks-a-tool-does-better-are-the-tool-s` | A3, mechanical assistance | `principle@tools-and-judgement` |
+| `former goal the-owner-decides` | B1–2 | `goal@owner-direction-and-authority` |
+| `former goal the-owner-s-word-is-verified` | B1, attribution and verification | `principle@verify-claims-before-reliance` |
+| `former goal the-workflow-improves-through-real-use` | D4 | `goal@the-workflow-improves-through-real-use` |
+| `former goal the-workflow-leads-to-better-code` | D2 | `goal@the-workflow-leads-to-better-code` |
 
 ### Prior principles
 
 An investigation map for the old slugs at the baseline. Verify every disposition
 against actual uses. Preserve these baseline mappings as historical text when retiring the corresponding identities. Retirement concerns the independent rule only.
 
-| Prior identity | Starting treatment | Reason or knowledge to preserve |
-| --- | --- | --- |
-| `principle@nothing-of-a-project-is-compiled-in` | Guide | Derive project facts from the project's declarations. Keep the specific inputs and extension contracts in model design. |
-| `principle@no-history-beyond-the-branch` | Split | Bound routine checks by available inputs and recurring cost. Keep the precise history range with checker and gate design. Allow deliberately historical investigations. |
-| `principle@finding-names-the-repair` | Guide | Compare possible causes. Explain which cause applies whenever it changes the reader's remedy. |
-| `principle@safe-fix-definition` | Design | Keep the exact automatic fix boundary and byte comparison with the checker. The broader principle is preserving project work. |
-| `principle@generated-files-are-pure` | Guide | Make generated content reproducible from declared inputs so checking and regeneration agree. Keep the walked-tree contract with generators. |
-| `principle@the-record-lives-in-the-repository` | Split | Make enduring knowledge recoverable with the version it describes. Keep repository storage as the current implementation. External discussions must leave their decisions accessible. |
-| `principle@plain-text-is-no-repair` | Split | Preserve information and checkability when repairing a real relationship. Allow removal when the relationship serves no purpose. Keep spelling rules with citation design. |
-| `principle@installed-text-works-with-what-an-installing-project-holds` | Guide | Try the instruction from the adopting role's view, including without additions. Identify knowledge available only in the author's project. |
-| `principle@reviews-judge-by-the-writer-s-criteria` | Guide | Ground a required repair in a criterion applicable to the work. Label improvements and challenges to that criterion separately. |
-| `principle@ask-by-reliance` | Split | Identify what breaks if an adopter lacks a property. Keep concrete adopter requirements, timing and checks with setup or the relying tool. |
-| `principle@ask-checked-where-cheaper` | Fold | Use mechanical verification where it reliably establishes the condition. Consider setup, continuous checks and checks at use. Keep the trade-offs in design. |
-| `principle@no-system-a-target-project-uses-is-excluded` | Design | Remove the inference that silence commits us to every platform. Retain the verified release matrix, merge policy and route for adding platforms. Confirm portability intent. |
-| `principle@no-future-breaking-cost-argument` | Fold | Count actual losses and migration separately. Keep the present 0.x compatibility policy in release design. |
-| `principle@workflow-designed-within-expectations` | Fold | Evaluate under accepted conditions. Retire the blanket rejection of useful extensions. Preserve what depends on each condition. |
-| `principle@sessions-end-between-pieces-of-work` | Retire | Interruption is possible. Keep the consequence of losing unrecorded decisions in recovery and planning design. Never rely on owner recovery without establishing it. |
-| `principle@owner-brings-a-design-question` | Fold | Under design collaboration distinguish a request, a suggestion and a settled direction. The owner need not phrase a task as a question. |
-| `principle@owner-closes-forks` | Retire | Delegated technical ties may be resolved and reported. Reserve commitments and genuinely reserved choices for the owner. |
-| `principle@closed-thread-not-frozen` | Fold | Reconsider on better reasoning, changed facts or corrected intent. Preserve owner control of actual commitments. |
-| `principle@owner-decides-with-reasons` | Retire | Do not demand a defending argument for an owner's preference. Distinguish an instruction from a disputed factual premise. |
-| `principle@owner-reads-the-summary-tables` | Design | Record the risk of ambiguous batch approval where confirmations are designed. Limit approval to the scope actually presented. |
-| `principle@owner-corrects-misreadings` | Retire | An opportunity to correct errors is useful. Silence establishes no confirmation. Preserve independent verification. |
-| `principle@owner-ends-discussions` | Retire | Record unresolved choices as pending. Do not infer settlement from the conversation ending. |
-| `principle@owner-states-intent-as-goals` | Retire | Allow goals to emerge in design, including adoption with an incomplete record. Owner authority over meaning remains. |
-| `principle@owner-holds-the-authority` | Assume | The project can identify who has authority over a reserved question. Do not infer that every participant has every power. |
-| `principle@discussion-in-one-session` | Design | Preserve the risk of losing context and attribution. Decide what notes, original messages or other evidence enable continuation. |
-| `principle@owner-tries-to-converge` | Retire | No global expectation needed. Repeated discussion without progress is a situation for the methodology to handle. |
-| `principle@owner-accepts-a-methodology` | Fold | Design guidance for capable agents and preserve judgement. Avoid prescribing how an owner must converse. |
-| `principle@design-intent-discoverable` | Split | Keep limits on recovering undocumented history in adoption scope. Treat gaps as unknown during design. |
-| `principle@owner-present-at-setup` | Design | State which choices can be prepared unattended and which must wait for an authorized person. |
-| `principle@branch-spans-one-session` | Design | Keep the relationship between transcript availability and review coverage. Check actual availability. Historical branch durations do not bound support. |
-| `principle@exit-code-ladder` | Design | Keep exact codes and command-specific exceptions in CLI contracts. Apply the general principle distinguishing incomplete examination from success. |
-| `principle@a-refusal-by-arguments-writes-nothing` | Split | Validate before changing project state. Specify allowable diagnostics and the exact boundary of argument refusal in CLI design. |
-| `principle@one-question-one-command` | Fold | Keep a single authoritative computation for an answer. Multiple surfaces such as CLI and MCP can expose it. |
-| `principle@judgement-at-uncertainty` | Fold | Preserve work, expose established facts and uncertainty, obtain judgement and recheck mutable facts before acting. |
-| `principle@a-tool-s-writes-lose-nothing-the-project-wrote` | Guide | Establish ownership and recoverability before replacement or deletion. Keep ownership tests, exceptions and examples with the affected tools. |
-| `principle@printed-paths-with-slashes` | Design | Keep the slash convention and the distinction between printed and native paths as an interface contract. |
-| `principle@an-operation-in-git-s-terms-is-the-library-s` | Design | Keep the Git library boundary and why caller-specific policy stays outside it in architecture design. |
-| `principle@failed-git-or-cargo-is-an-error` | Fold | A failed observation cannot establish an empty result. Retain concrete error propagation where the integration is defined. |
-| `principle@integrated-test-through-public-api` | Guide | Exercise what a consumer can observe. Locate internal tests at the responsible layer. Avoid expanding the public API solely for tests. |
-| `principle@code-designed-for-its-operating-conditions` | Split | Keep local conditions at the component. Preserve methods such as preparing and validating all destinations before writing. Retire automatic rejection of repairs beneficial beyond the supported case. |
+| Prior identity | Starting treatment | Reason or knowledge to preserve | Start at |
+| --- | --- | --- | --- |
+| `former principle nothing-of-a-project-is-compiled-in` | Guide | Derive project facts from the project's declarations. Keep the specific inputs and extension contracts in model design. | `design@model@nothing-of-a-project-is-compiled-in` |
+| `former principle no-history-beyond-the-branch` | Split | Bound routine checks by available inputs and recurring cost. Keep the precise history range with checker and gate design. Allow deliberately historical investigations. | `design@knowledge-architect@no-history-beyond-the-branch` |
+| `former principle finding-names-the-repair` | Guide | Compare possible causes. Explain which cause applies whenever it changes the reader's remedy. | `design@check@finding-names-the-repair` |
+| `former principle safe-fix-definition` | Design | Keep the exact automatic fix boundary and byte comparison with the checker. The broader principle is preserving project work. | `design@check@safe-fix-definition` |
+| `former principle generated-files-are-pure` | Guide | Make generated content reproducible from declared inputs so checking and regeneration agree. Keep the walked-tree contract with generators. | `design@check@generated-files-are-pure` |
+| `former principle the-record-lives-in-the-repository` | Split | Make enduring knowledge recoverable with the version it describes. Keep repository storage as the current implementation. External discussions must leave their decisions accessible. | `design@knowledge-architect@the-record-lives-in-the-repository` |
+| `former principle plain-text-is-no-repair` | Split | Preserve information and checkability when repairing a real relationship. Allow removal when the relationship serves no purpose. Keep spelling rules with citation design. | `design@knowledge-architect@plain-text-is-no-repair` |
+| `former principle installed-text-works-with-what-an-installing-project-holds` | Guide | Try the instruction from the adopting role's view, including without additions. Identify knowledge available only in the author's project. | `principle@start-from-adopter-needs` |
+| `former principle reviews-judge-by-the-writer-s-criteria` | Guide | Ground a required repair in a criterion applicable to the work. Label improvements and challenges to that criterion separately. | `principle@distinguish-review-findings` |
+| `former principle ask-by-reliance` | Split | Identify what breaks if an adopter lacks a property. Keep concrete adopter requirements, timing and checks with setup or the relying tool. | `design@knowledge-architect@ask-by-reliance` |
+| `former principle ask-checked-where-cheaper` | Fold | Use mechanical verification where it reliably establishes the condition. Consider setup, continuous checks and checks at use. Keep the trade-offs in design. | `design@knowledge-architect@ask-checked-where-cheaper` |
+| `former principle no-system-a-target-project-uses-is-excluded` | Design | Remove the inference that silence commits us to every platform. Retain the verified release matrix, merge policy and route for adding platforms. Confirm portability intent. | `design@knowledge-architect@platforms-served` |
+| `former principle no-future-breaking-cost-argument` | Fold | Count actual losses and migration separately. Keep the present 0.x compatibility policy in release design. | `design@knowledge-architect@capability-cost-before-migration` |
+| `former principle workflow-designed-within-expectations` | Fold | Evaluate under accepted conditions. Retire the blanket rejection of useful extensions. Preserve what depends on each condition. | `principle@judge-failures-in-context` |
+| `former principle sessions-end-between-pieces-of-work` | Retire | Interruption is possible. Keep the consequence of losing unrecorded decisions in recovery and planning design. Never rely on owner recovery without establishing it. | Retired expectation |
+| `former principle owner-brings-a-design-question` | Fold | Under design collaboration distinguish a request, a suggestion and a settled direction. The owner need not phrase a task as a question. | `goal@design-with-agents-as-counterparts` |
+| `former principle owner-closes-forks` | Retire | Delegated technical ties may be resolved and reported. Reserve commitments and genuinely reserved choices for the owner. | Retired expectation |
+| `former principle closed-thread-not-frozen` | Fold | Reconsider on better reasoning, changed facts or corrected intent. Preserve owner control of actual commitments. | `principle@judge-design-and-timing-separately` |
+| `former principle owner-decides-with-reasons` | Retire | Do not demand a defending argument for an owner's preference. Distinguish an instruction from a disputed factual premise. | Retired expectation |
+| `former principle owner-reads-the-summary-tables` | Design | Record the risk of ambiguous batch approval where confirmations are designed. Limit approval to the scope actually presented. | Retired expectation |
+| `former principle owner-corrects-misreadings` | Retire | An opportunity to correct errors is useful. Silence establishes no confirmation. Preserve independent verification. | Retired expectation |
+| `former principle owner-ends-discussions` | Retire | Record unresolved choices as pending. Do not infer settlement from the conversation ending. | Retired expectation |
+| `former principle owner-states-intent-as-goals` | Retire | Allow goals to emerge in design, including adoption with an incomplete record. Owner authority over meaning remains. | Retired expectation |
+| `former principle owner-holds-the-authority` | Assume | The project can identify who has authority over a reserved question. Do not infer that every participant has every power. | `assumption@identifiable-authority` |
+| `former principle discussion-in-one-session` | Design | Preserve the risk of losing context and attribution. Decide what notes, original messages or other evidence enable continuation. | Retired expectation |
+| `former principle owner-tries-to-converge` | Retire | No global expectation needed. Repeated discussion without progress is a situation for the methodology to handle. | Retired expectation |
+| `former principle owner-accepts-a-methodology` | Fold | Design guidance for capable agents and preserve judgement. Avoid prescribing how an owner must converse. | `assumption@independent-engineering-judgement` |
+| `former principle design-intent-discoverable` | Split | Keep limits on recovering undocumented history in adoption scope. Treat gaps as unknown during design. | `assumption@no-prior-context` |
+| `former principle owner-present-at-setup` | Design | State which choices can be prepared unattended and which must wait for an authorized person. | Retired expectation |
+| `former principle branch-spans-one-session` | Design | Keep the relationship between transcript availability and review coverage. Check actual availability. Historical branch durations do not bound support. | Retired expectation |
+| `former principle exit-code-ladder` | Design | Keep exact codes and command-specific exceptions in CLI contracts. Apply the general principle distinguishing incomplete examination from success. | `design@cli@exit-code-ladder` |
+| `former principle a-refusal-by-arguments-writes-nothing` | Split | Validate before changing project state. Specify allowable diagnostics and the exact boundary of argument refusal in CLI design. | `design@cli@a-refusal-by-arguments-writes-nothing` |
+| `former principle one-question-one-command` | Fold | Keep a single authoritative computation for an answer. Multiple surfaces such as CLI and MCP can expose it. | `principle@one-computation-per-answer` |
+| `former principle judgement-at-uncertainty` | Fold | Preserve work, expose established facts and uncertainty, obtain judgement and recheck mutable facts before acting. | `principle@protect-project-work` |
+| `former principle a-tool-s-writes-lose-nothing-the-project-wrote` | Guide | Establish ownership and recoverability before replacement or deletion. Keep ownership tests, exceptions and examples with the affected tools. | `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` |
+| `former principle printed-paths-with-slashes` | Design | Keep the slash convention and the distinction between printed and native paths as an interface contract. | `design@knowledge-architect@printed-paths-with-slashes` |
+| `former principle an-operation-in-git-s-terms-is-the-library-s` | Design | Keep the Git library boundary and why caller-specific policy stays outside it in architecture design. | `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s` |
+| `former principle failed-git-or-cargo-is-an-error` | Fold | A failed observation cannot establish an empty result. Retain concrete error propagation where the integration is defined. | `design@check@failed-git-or-cargo-is-an-error` |
+| `former principle integrated-test-through-public-api` | Guide | Exercise what a consumer can observe. Locate internal tests at the responsible layer. Avoid expanding the public API solely for tests. | `principle@test-observable-behaviour` |
+| `former principle code-designed-for-its-operating-conditions` | Split | Keep local conditions at the component. Preserve methods such as preparing and validating all destinations before writing. Retire automatic rejection of repairs beneficial beyond the supported case. | `principle@judge-failures-in-context` |
 
 ## Losing alternatives
 

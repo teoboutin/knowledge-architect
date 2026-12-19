@@ -58,7 +58,7 @@ The second closes both false verdicts with one change, so the choice is weighed 
 
 A false `SURVIVED` records a test as not discriminating when it never ran, a false record of a
 test's evidence, against development guidance and
-`goal@the-workflow-leads-to-better-code`; a session that believes it adds a test or a claim for a
+`principle@incomplete-verification`; a session that believes it adds a test or a claim for a
 gap that does not exist.
 
 ### What would close it

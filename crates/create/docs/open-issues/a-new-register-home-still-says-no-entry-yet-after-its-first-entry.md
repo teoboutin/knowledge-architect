@@ -21,7 +21,7 @@ and any other. The specs and milestones homes say what they hold, with no such s
 The sentence is not `create`'s alone. The setup guidance tells every adopting project "An empty
 register home says it holds no entry yet." (setup guidance, its source in
 the legacy setup skill), and
-`principle@nothing-of-a-project-is-compiled-in` describes the starting text as "a title and a
+`design@model@nothing-of-a-project-is-compiled-in` describes the starting text as "a title and a
 line on what it holds, or that it holds no entry yet". Dropping the sentence from `home_text`
 therefore changes that instruction of the installed text and that head, a decision for
 design guidance, not a fix of `create` alone.

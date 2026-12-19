@@ -38,7 +38,7 @@ by the limit; the commands are the file's own, as the section's opening says.
 ### Why it matters
 
 A copy of more than one sentence drifts from its home and is read as the whole, against
-`goal@each-statement-once-for-each-reader`. The root `CLAUDE.md` reaches every session, so each
+`principle@one-home-for-a-claim`. The root `CLAUDE.md` reaches every session, so each
 restated sentence costs every session its reading.
 
 ### What would close it

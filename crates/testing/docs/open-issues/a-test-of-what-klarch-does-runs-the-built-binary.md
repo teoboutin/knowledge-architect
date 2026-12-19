@@ -35,7 +35,7 @@ off the binary.
 ### Why it matters
 
 It strains `design@testing@nested-cargo-builds-the-binary`, whose argument rests on a run in
-process not replacing the binary, and `principle@integrated-test-through-public-api`, since a test
+process not replacing the binary, and `design@knowledge-architect@a-typed-command-returns-its-outcome`, since a test
 then reads printed text where it could read a value. The cost recurs on every run of the suite, the
 Windows job's included.
 

@@ -235,7 +235,7 @@ pub struct Parsed {
 /// Why a parse cannot be trusted: one variant per cause, each with the bricks its texts need.
 ///
 /// The cause travels with the parse because only the code that met it knows which it is, and
-/// each needs its own repair, per `principle@finding-names-the-repair`: the phase that reports
+/// each needs its own repair, per `design@check@finding-names-the-repair`: the phase that reports
 /// it carries it as a brick of its finding, and [`Trouble::texts`] gives its two lines. The words
 /// are the parse's, so the reporting phase decides neither.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

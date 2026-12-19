@@ -20,8 +20,8 @@ to hold it.
 
 ### What
 
-The instance: the reword of `goal@only-what-a-developer-needs-is-written` and
-`goal@design-is-recorded-with-its-arguments`, on the branch that added the record gate. The intent
+The instance: the reword of `former goal only-what-a-developer-needs-is-written` and
+`former goal design-is-recorded-with-its-arguments`, on the branch that added the record gate. The intent
 was to stop recording what a developer does not need, on the argument that every statement
 recorded costs each read, while the occasional reversal can derive a reason again itself.
 The drafts carried, inside the goals, the whole test of the gate: that a developer will need the
@@ -46,7 +46,7 @@ the gate in this instance, since each part of the test passed rule 2's emptied-p
 
 ### Why it matters
 
-`goal@the-owner-decides` gives the owner the goals: each detail drawn into a goal is a question the
+`former goal the-owner-decides` gives the owner the goals: each detail drawn into a goal is a question the
 owner rules, which an argued head would settle on its argument. A goal that carries a test binds
 outright, so a better argument cannot change the test without the owner, per primer “goals-bind”,
 and every reviewer finding on it is a question of intent. The rounds of this instance spent the

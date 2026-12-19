@@ -88,7 +88,7 @@ that intake: the owner's ranking of the moment, which no goal ranks.
 ### Why it matters
 
 An intake whose session cannot carry its grounding judges outcomes on less than the record, against
-`goal@agents-work-without-drift`, and spends the main session's context on reading the search exists
+`goal@coherence-across-contributions`, and spends the main session's context on reading the search exists
 to carry in its agents.
 
 ### What would close it

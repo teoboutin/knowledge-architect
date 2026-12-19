@@ -96,8 +96,8 @@ A further instance is added here, as evidence, and reopens nothing by itself.
 ### Why it matters
 
 A head written without the skill's tests can record a decision with no rival weighed, against
-`goal@design-is-recorded-with-its-arguments`, and settle a question that is the owner's without
-its reaching the owner, against `goal@the-owner-decides`, as
+`goal@preserve-project-knowledge`, and settle a question that is the owner's without
+its reaching the owner, against `goal@owner-direction-and-authority`, as
 decision “design-home-write-loads-recording” argues. Two such heads reached the main
 branch.
 

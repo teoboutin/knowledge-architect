@@ -5,7 +5,7 @@
 //! whole shape rests on; a command runs the checks, writes what it writes, and **returns what it
 //! did as an outcome value, printing nothing**, per
 //! `design@knowledge-architect@a-typed-command-returns-its-outcome`. [`render`] prints an
-//! outcome once and gives the run's exit code, in the meaning `principle@exit-code-ladder` gives it:
+//! outcome once and gives the run's exit code, in the meaning `design@cli@exit-code-ladder` gives it:
 //! 0 ran-and-clean, 1 ran-and-negative, 2 could-not-run. `Err` is could-not-run with nothing done,
 //! which the caller prints before it exits 2; a failure after a write is part of the outcome.
 //! `checker` is every directory of the running binary's own source, per
@@ -189,7 +189,7 @@ pub fn complete_working_tree(
 /// directory lies inside, or is, the project, and the project's git tracks its `Cargo.toml`, a
 /// tree the checker is built from rather than one a registry sits in. While the key's
 /// own complaint stands, that complaint is the refusal, so no command runs without a key. Every
-/// refusal is could-not-run, exit 2, per `principle@exit-code-ladder`.
+/// refusal is could-not-run, exit 2, per `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
@@ -464,7 +464,7 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 }
 
 /// Apply the safe fixes `design@check@fix-scope` admits, then run the full check: `check --fix`, per
-/// `design@check@check-fix-flag`, `principle@safe-fix-definition` and
+/// `design@check@check-fix-flag`, `design@check@safe-fix-definition` and
 /// `design@check@fixes-after-a-full-check`.
 ///
 /// Only writes of generated files matching the exact computed bytes are safe.
@@ -724,7 +724,7 @@ fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) 
 /// written. The caller tracks any earlier writes.
 ///
 /// Every destination is checked before any is written, so a run that wrote one index cannot then
-/// fail on the next and exit 2 having changed the tree, per `principle@exit-code-ladder`.
+/// fail on the next and exit 2 having changed the tree, per `design@cli@exit-code-ladder`.
 ///
 /// **The missing-directory arm is reached only by an extension's generated file** whose
 /// directory the tree does not hold: the extension names the path before the walk, and nothing

@@ -44,7 +44,7 @@ and a design discussion where the history holds none.
 ### Why it matters
 
 A later session that changes either rule cannot tell what the change costs, against
-`goal@design-is-recorded-with-its-arguments`.
+`goal@preserve-project-knowledge`.
 
 ### What would close it
 

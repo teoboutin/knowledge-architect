@@ -1428,7 +1428,7 @@ impl Entities {
     }
 
     /// Set on the finding of each misplaced slug the reference form of every entity its id names,
-    /// since its writer may have meant a pointer, per `principle@finding-names-the-repair`.
+    /// since its writer may have meant a pointer, per `design@check@finding-names-the-repair`.
     ///
     /// Only a plan document may refer to a plan item.
     fn name_pointer_forms(&mut self, anchors: &Anchors) {
@@ -1718,7 +1718,7 @@ impl Entities {
     }
 
     /// The misplaced, malformed and duplicate definitions found while building the table, phase 3's
-    /// findings, per `goal@documentation-has-a-structure-and-a-model`: a tool that builds the table reads here
+    /// findings, per `design@model@what-the-model-represents`: a tool that builds the table reads here
     /// whether it can rely on it, whatever phase 2 found of the same tree.
     pub fn definition_findings(&self) -> &[ModelFinding] {
         &self.findings

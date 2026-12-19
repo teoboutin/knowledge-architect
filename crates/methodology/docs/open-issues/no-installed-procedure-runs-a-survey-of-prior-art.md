@@ -42,8 +42,8 @@ forty-seven files, and reports having plans for it.
 ### Why it matters
 
 A survey read by each session in its own way leaves each step to the session, which
-`goal@tasks-a-tool-does-better-are-the-tool-s` and
-`goal@generic-tools-and-procedures-are-shipped` take from it once the owner takes the procedure in.
+`principle@tools-and-judgement` and
+`design@knowledge-architect@shared-product-scope` take from it once the owner takes the procedure in.
 
 ### What would close it
 

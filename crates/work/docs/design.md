@@ -75,7 +75,7 @@ leave an unreferenced file. Its mere age grants no authority to remove it.
 
 The store is local and unencrypted. Keep credentials and unrelated transcript
 content out. Decisions and unresolved matters that must survive this clone
-belong in the repository per `principle@the-record-lives-in-the-repository`.
+belong in the repository per `design@knowledge-architect@the-record-lives-in-the-repository`.
 Local loss requires reconciling surviving effects against Git and session
 evidence. Automatic replay could launch a second worker or repeat a write.
 
@@ -209,10 +209,10 @@ anything, verify the bytes and keep that name before releasing the first.
 Refuse filesystems without hard links. A crash can leave two names or a
 name that disagrees with the database. Treat those, ambiguous spellings
 and unknown ownership as questions under
-`principle@judgement-at-uncertainty`. Never infer disposal authority from
+`principle@protect-project-work`. Never infer disposal authority from
 elapsed time. The store provides no purge operation. Keep Work intact until
 durable outcomes are recorded and the owner decides on irreversible removal.
 
 **Relies on:**
 
-- `principle@judgement-at-uncertainty`
+- `principle@protect-project-work`

@@ -12,10 +12,10 @@ command `history`, and never names this crate; its usage is `path@cli@README.md`
 
 ## Who it serves
 
-knowledge-architect serves one kind of project, a target project, defined by the five conditions of
-`goal@serves-one-kind-of-project`, and asks more of it, among which that the project is a git repository; nothing is
-guaranteed outside these conditions, or where an ask is not followed. The commands also run in a git repository that is no
-target project, a repository with no manifest included, with no guarantee there.
+We focus on substantial Rust and Cargo projects, including mixed-language
+projects. See `design@knowledge-architect@development-scope` for the
+conditions of the development workflow.
+The Git history commands also work without adopting the workflow.
 
 ## What it needs
 

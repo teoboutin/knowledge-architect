@@ -43,12 +43,12 @@ searching the plan's files by hand. No command lists the highest number in use p
 ### Why it matters
 
 A label number reused in a plan makes two items put to the owner share a name, which no check
-sees, against `goal@tasks-a-tool-does-better-are-the-tool-s`: finding the numbers in use is a task with no judgement the installed text asks. The search by hand over the plan's files is a task of the kind
-`goal@tasks-a-tool-does-better-are-the-tool-s` gives the published checker.
+sees, against `principle@incomplete-verification`: finding the numbers in use is a task with no judgement the installed text asks. The search by hand over the plan's files is a task of the kind
+`principle@incomplete-verification` gives the published checker.
 
 ### What would close it
 
-A command, shaped under `principle@one-question-one-command`, that prints per prefix the highest
+A command, shaped under `principle@one-computation-per-answer`, that prints per prefix the highest
 number in use in a plan, tested over a mock milestone whose harvested slice holds the highest
 number; or `check` reporting a label number reused in a plan,
 a rival that reports a reused number where the command lets a session avoid it; or the owner's

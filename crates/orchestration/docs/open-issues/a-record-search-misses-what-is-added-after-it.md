@@ -50,7 +50,7 @@ the first instance, whose work the search was given.
 
 An entry a search grades `unrelated` is read by the session only by its line, so a miss reaches the
 work unweighed, and is found only by a review after the work exists, where it costs rework instead
-of a ruling, against `goal@agents-work-without-drift`.
+of a ruling, against `goal@coherence-across-contributions`.
 
 ### What would close it
 
@@ -159,7 +159,7 @@ each a part of the work added or changed after the search ran, with no search of
   `design@model@installed-entities-from-the-tree` bore on a second level of the citation-free
   declaration, which the session added to a thread the first search had as a subject, so that no
   rule asked for a search; the owner approved it on a premise those heads defeat, and the plan
-  review's design-conformance and code-claims reviewers found them. `principle@safe-fix-definition`,
+  review's design-conformance and code-claims reviewers found them. `design@check@safe-fix-definition`,
   `design@check@fix-scope` and a tripwire on fixes that make a choice bore on a fix of a preamble
   added at assembly; the search had graded the first two `constrains`, quoting the sentence the fix
   then went against. A declared generated path and a new reference kind, both added after the

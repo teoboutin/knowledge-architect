@@ -60,7 +60,7 @@
 //! `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
 //! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a
 //! closed stdout ends the process with exit 2. An `Err` is a run that could not answer, the ladder's exit 2 with
-//! nothing written, per `principle@exit-code-ladder`: a refused argument, a revision that names no
+//! nothing written, per `design@cli@exit-code-ladder`: a refused argument, a revision that names no
 //! commit, and any failure of git, never read as an empty answer.
 //!
 //! Its caller gives it the top level of the git work tree the command runs in, which it never

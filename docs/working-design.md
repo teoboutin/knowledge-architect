@@ -1660,5 +1660,5 @@ Give a useful diagnostic when the format is incompatible. Preserve
 available evidence and identify which operations cannot continue. A
 compatible build can resume work without reconstructing the exact binary.
 The owner accepted the broader design principle P1a in
-`path@knowledge-architect@docs/proposed-principles.md`. Track future
+`register@principle`. Track future
 distribution choices in `issue@knowledge-architect@distribution-without-rust-extensions`.

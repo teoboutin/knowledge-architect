@@ -9,12 +9,12 @@ procedure. Handle both retrospective files here, repair an audit finding on comm
 at its source under `design@methodology@instruction-admission`, route incidental tool and
 guidance defects as local findings and omit a retrospective finding already fixed or recorded
 here. Sending an upstream file back to ourselves duplicates evidence and splitting the backlog
-across GitHub and our registers violates `principle@the-record-lives-in-the-repository`
-and `goal@records-reach-their-reader`. The project guidance gives the working procedure.
+across GitHub and our registers violates `design@knowledge-architect@the-record-lives-in-the-repository`
+and `goal@discover-and-use-project-knowledge`. The project guidance gives the working procedure.
 
 **Relies on:**
 
-- `principle@the-record-lives-in-the-repository`
+- `design@knowledge-architect@the-record-lives-in-the-repository`
 - `design@methodology@instruction-admission`
 
 ### Each finding of a workflow file this repository receives, and of its own retrospective project file, gets one of three outcomes, in a committed analysis that leaves when its last outcome is carried out `##committed-findings-analysis`
@@ -28,10 +28,8 @@ file's stem, the home and the life intake guidance gives every
 project's analysis of its own file. Each finding gets one of three outcomes: handled now, opened as
 an issue, or no change with the reason. The session decides and reports the outcome the argument
 from the goals and the record settles, and the owner rules on an outcome only where
-`goal@the-owner-decides` gives the owner its question, as the shared intake
-does in every project, per the rule on owner authority, since what real use
-changes in the workflow is decided as that goal says, per
-`goal@the-workflow-improves-through-real-use`. The shared intake's fourth
+`goal@owner-direction-and-authority` reserves the question for the owner, as the shared intake
+does in every project. The shared intake's fourth
 outcome, sent upstream, does not apply, since this repository is the upstream, per
 `design@knowledge-architect@workflow-findings-stay-here`. A finding handled now that grows into a
 design discussion has its outcome rewritten to name the plan document or the issue that carries it,
@@ -91,8 +89,11 @@ typed arguments. Neither route prevents truncation.
 Keep the ordinary interactive client. Requiring a replacement host would
 couple use of the project's knowledge to another UI, sign-in path and
 remote access story. Use the provider's own local session and credentials.
-Worker selection controls launches, independently of the main client and
-the transcript reader. Never infer authority to use a provider or to spend
+Distinguish support for an interactive main client, transcript access
+and worker execution. A supported main session can use another backend
+for independent workers. Main support alone promises neither native
+worker continuation nor reliable journal association. Verify these
+capabilities separately before offering them. Never infer authority to use a provider or to spend
 quota from the presence of its transcript. Follow
 `design@harnesses@worker-selection` and `design@harnesses@adapter-boundary`.
 

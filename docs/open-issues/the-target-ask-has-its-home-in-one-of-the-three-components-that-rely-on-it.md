@@ -20,7 +20,7 @@ The instances, read in the tree at the branch that built the clean gate:
   commands and the gate `clean` as relying on it too;
 - `design@gates@the-clean-gate` lists it under `**Relies on:**`, a head of a Component that `gates`
   does not depend on;
-- `principle@ask-by-reliance` names the three among the tools relying on the ask.
+- `design@knowledge-architect@ask-by-reliance` names the three among the tools relying on the ask.
 
 The suspected mechanism: the ask was written where its first relying tool was built, and each later
 tool joined it there.

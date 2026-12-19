@@ -22,19 +22,19 @@ change.
 
 The counts reach this repository in the answers of received workflow files, and
 skill “klarch-retrospective-intake” adds each branch's counts to the series in `## Supplement`. No comparison has been made, so
-whether the workflow lowers the cost of a change, which `goal@agents-get-a-complete-workflow` asks,
+whether the workflow lowers the cost of a change, which `principle@lifetime-cost-of-work` asks,
 and whether the dispatches of decision “review-cadence” are too many, has no
 measurement.
 
 ### Why it matters
 
 Until the counts are compared across branches, whether the workflow lowers the review rounds, the
-repairs and the corrections that cost the efficiency `goal@agents-get-a-complete-workflow` is there
+repairs and the corrections that cost the efficiency `principle@lifetime-cost-of-work` is there
 to raise is not known, and a proposal to add or cut workflow text, which decision “capabilities-not-structure”
 weighs, is argued from intuition. The compared counts are also the evidence
-`goal@the-workflow-improves-through-real-use` names: real sessions as the test
+`principle@evidence-for-methods` names: real sessions as the test
 of the workflow. The count of drift corrections would also measure the supervision
-`goal@agents-work-without-drift` saves.
+`goal@extensive-agent-assistance` saves.
 
 ### Trigger
 

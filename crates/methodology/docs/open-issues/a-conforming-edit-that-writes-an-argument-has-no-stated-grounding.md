@@ -63,7 +63,7 @@ a design discussion under skill “knowledge-architect-design”.
 
 A head's new argument is written either with no search of its own or against a text that sends the
 carrying agent to a step it cannot run, and each agent reports a departure the reviews must judge,
-against `goal@agents-work-without-drift`. It strains
+against `goal@coherence-across-contributions`. It strains
 decision “record-searched-before-the-work”.
 
 ### What would close it

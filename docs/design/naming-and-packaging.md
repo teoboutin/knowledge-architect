@@ -33,17 +33,19 @@ to gain a name, and a scaffold template would change with them; a migration is i
 
 - `design@knowledge-architect@capability-cost-before-migration`
 
-### knowledge-architect's consumer interface is what its goals name an intended consumer for, listed by crate, and every other crate is internal `##this-repository-s-consumer-interface`
+### Publish the interfaces adopters actually use and keep other crates internal `##this-repository-s-consumer-interface`
 
-The goals identify the following consumer interfaces.
+The goals identify uses. This decision selects the interfaces through which
+we support them. Publishing an internal dependency to make installation
+possible creates no promise that its Rust API will remain available to callers.
 
-| crate (package) | what of it is in the consumer interface | the goals that name its intended consumers and their use |
+| Package | Consumer interface | Use |
 | --- | --- | --- |
-| `cli` (`knowledge-architect`) | every command and option of `klarch`, and every key of the manifest; the printed forms `design@knowledge-architect@printed-output-internal-unless-named` names that `klarch` prints; the library at `knowledge_architect::…`, its root and its modules `extension`, `document` and `cli` | `goal@agents-get-a-complete-workflow`, whose workflow the commands carry out; `goal@documentation-stays-consistent`, whose conformance is established by running the checker; `goal@documentation-has-a-structure-and-a-model`, under which a project declares its manifest; `goal@tasks-a-tool-does-better-are-the-tool-s`, for the commands that do a recurring task; `goal@projects-add-their-own-checks`, for the library an extension and the binary that registers it are written against |
-| `testing` (`knowledge-architect-testing`) | its library | `goal@projects-add-their-own-checks`: what an extension's tests are written against |
-| `gates` (`knowledge-architect-gates`) | its library, and the printed forms the printed-output head names of it | `goal@generic-tools-and-procedures-are-shipped` |
-| `mutate` (`knowledge-architect-mutate`) | its library, and the printed forms the printed-output head names of it | `goal@generic-tools-and-procedures-are-shipped` |
-| `methodology` (`knowledge-architect-methodology`) | delivered guidance, managed introduction and project addition format | `goal@agents-get-a-complete-workflow`. Projects supply additions and act on the guidance. |
+| `knowledge-architect` | Commands and options of `klarch`, manifest keys, output named by `design@knowledge-architect@printed-output-internal-unless-named` and the library facade below | Inspect and maintain project knowledge, apply shared methods and add project checks under `goal@project-specific-capabilities`. The history commands also serve Git repositories without a manifest under `goal@git-history-tools`. |
+| `knowledge-architect-testing` | Library | Exercise project checks against the same interface used by the checker. |
+| `knowledge-architect-gates` | Library and designated printed forms | `goal@common-verification-gates`. A project can supply its own list without using the default Rust gates or the checker. |
+| `knowledge-architect-mutate` | Library and designated printed forms | `goal@targeted-mutation-testing`. A project chooses the target, build probe and test command. |
+| `knowledge-architect-methodology` | Delivered guidance, managed introduction and project addition format | `goal@usable-development-methods`. Projects supply additions and act on the guidance. |
 
 The library at `knowledge_architect::…` is the list of `path@cli@tests/public_paths.rs`, every public
 path a consumer names, whose build fails when a path leaves the facade; this head cites that list
@@ -56,18 +58,21 @@ every variant but `Custom` is internal, per `design@knowledge-architect@an-exten
 
 Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
 `worktree-pool`, `work`, `agents`, `methodology` as a library, `orchestration`, `claude`, `codex`, `create`, `history`, and `xtask`, the maintenance
-tool, never published, per `design@knowledge-architect@xtask-crate`. No goal names an intended
-consumer of any of them. For `check`, `model` and `git`, whose items `cli` and `testing` re-export,
+tool, never published, per `design@knowledge-architect@xtask-crate`. No goal requires a consumer
+to depend on any of them directly: the projects that build their own tools using the knowledge
+model, under `goal@project-specific-capabilities`, reach it through the items of `model` that
+`knowledge-architect` re-exports. For `check`, `model` and `git`, whose items `cli` and `testing` re-export,
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name` adds that a project's build
 names `knowledge-architect` and no crate of the checks, so a consumer meets their items at the
 re-exporting path alone. That the adopting projects depend on `knowledge-architect`,
 `knowledge-architect-gates`, `knowledge-architect-mutate` and `knowledge-architect-testing` alone is
-an observation that agrees, and grounds no line here, since `goal@serves-one-kind-of-project` rules
+an observation that agrees, and grounds no line here, since `design@knowledge-architect@development-scope` rules
 out narrowing what knowledge-architect covers on what the projects that exist today need.
 
 The nearest rival makes `model` a crate of the consumer interface, since it defines the types an
-extension reads. It loses: no goal names an intended consumer of `model` as a crate, and an extension
-is written against `knowledge_architect::…`, the package a project's build names, per
+extension reads. It loses: no goal requires a consumer to depend on `model` as a crate, and an
+extension, like a project's own tool under `goal@project-specific-capabilities`, is written against
+`knowledge_architect::…`, the package a project's build names, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`.
 
 **Relies on:**
@@ -81,7 +86,7 @@ entry and no bump, except the forms this head names, each with the crate whose i
 meets it through:
 
 - through `cli`, what `klarch` prints: the exit codes of each command, per
-  `principle@exit-code-ladder`; and the last line of `check`, `check --staged`, `check --fix` and
+  `design@cli@exit-code-ladder`; and the last line of `check`, `check --staged`, `check --fix` and
   `commits`, `PASSED: no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`.
   The versioned workflow envelope and tool schemas documented in `path@cli@README.md`
   are also public under `design@cli@workflow-interface`. A project client can
@@ -109,11 +114,11 @@ is owed for what agents do, not for the form. General checker diagnostics stay o
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 `rejected@knowledge-architect@machine-readable-checker-output` records the form not built.
 
-The nearest rival names each form the shared guidance has an agent read and act on, from
-`goal@agents-get-a-complete-workflow`: a change of such a form would change what a project's agents
-do. It loses because the form and the text ship in one version, so that change reaches a project
-only with the text that reads it, and the changelog entry the goal needs is owed under the row of
-what agents do differently. The owner reported, as a judgement of expected use, that a command's
+The nearest rival names each form the shared guidance has an agent read and act on, since a change
+of such a form would change what a project's agents do. It loses because the form and the text ship
+in one version, so that change reaches a project only with the text that reads it, and the
+changelog entry such a change needs is owed under the row of what agents do differently, per
+`design@knowledge-architect@skill-change-is-a-patch`. The owner reported, as a judgement of expected use, that a command's
 output is usually no stable interface, with documented exceptions left open, which agrees; the
 verdict line is one such exception.
 
@@ -218,7 +223,7 @@ The design this decision did not keep: `rejected@knowledge-architect@non-exhaust
 variant per family, wrapping an enum of that family's kinds, and a variant `Custom`, which holds a
 check's name, a kind's name, a source, two texts and a fix. A kind's variant holds the bricks its
 text needs, and the crate that holds the variant builds the two texts of
-`principle@finding-names-the-repair` from those bricks and a render context, the command and the
+`design@check@finding-names-the-repair` from those bricks and a render context, the command and the
 tree judged. A repair that depends on the cause is a brick, or one variant per cause. No family of
 knowledge-architect raises `Custom`. The enums are exhaustive, per
 `design@knowledge-architect@ne-minimal`.
@@ -275,14 +280,14 @@ package, `.cargo_vcs_info.json`, `Cargo.lock` and `Cargo.toml.orig`;
 `cargo package --list -p <crate>` re-takes it, and the release procedure runs it. A new directory is
 shipped only once it is listed, so the test fixtures and the design documents never reach a package,
 and their growth cannot push a package past the crates.io size limit. The cost, that `cargo test`
-cannot run from a downloaded package, follows from `goal@every-target-project-can-adopt-it`, as the
+cannot run from a downloaded package, follows from `design@knowledge-architect@adopter-upgrades`, as the
 last sentence states it: the tests and their fixtures are this repository's own. The license files
 sit at the root and as copies
 in each directory under crates/, because an `include` path cannot reach outside the package
 directory; a crate's CHANGELOG.md is its own, no copy, per
 `design@knowledge-architect@changelog-per-published-crate`. tools/xtask is never published, so it
 carries none of these files. This keeps out of every package what is particular to this
-repository, itself a target project, per `goal@every-target-project-can-adopt-it`: what
+repository, itself a target project, per `design@knowledge-architect@adopter-upgrades`: what
 knowledge-architect provides holds nothing particular to one target project.
 
 ### A published crate's package holds the changelog of that crate's entries alone, never the whole project's `##changelog-per-published-crate`
@@ -343,7 +348,7 @@ the references the checker resolves. The rival, a README rewritten for crates.io
 repository-facing text moved elsewhere, lost: it moves the most text, it changes what a
 Component's required README holds, and the README would lose its references, which the checker
 resolves and crates.io renders as code that names nothing. Every published crate gets the page,
-so the rule has no exception. This serves `goal@adoption-is-easy`: a person or an agent adopting
+so the rule has no exception. This serves `goal@accessible-adoption`: a person or an agent adopting
 a crate who looks for it on crates.io finds there what to do with it, where its documentation is,
 in plain words that name nothing the page cannot show.
 
@@ -353,7 +358,7 @@ The pinned executable supplies common guidance over CLI and MCP. A project commi
 the checked introduction, which names its command, and its own additions.
 `design@knowledge-architect@version-lockstep` keeps the procedure with the commands
 it describes. A separate marketplace distribution would require synchronizing two
-versions in every consumer, against `goal@every-target-project-can-adopt-it`.
+versions in every consumer, against `design@knowledge-architect@adopter-upgrades`.
 
 The design this decision did not keep:
 `rejected@knowledge-architect@workflow-as-marketplace-plugin`.

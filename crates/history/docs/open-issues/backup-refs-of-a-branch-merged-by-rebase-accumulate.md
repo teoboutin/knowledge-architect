@@ -49,7 +49,7 @@ Each backup ref keeps the old commits of a rewrite reachable, so `git gc` never 
 `backups` lists them all on every run, each marked as the only holder of its commits, which reads
 as a loss to avert though the commits' changes are on the main branch. A session that wants the
 list to show only what matters can reach that state only through `git update-ref -d`, which
-`goal@the-owner-decides` reserves to the owner. It strains
+`goal@owner-direction-and-authority` reserves to the owner. It strains
 `design@history@backups-drop-only-what-another-ref-holds`, whose holder test counts the main
 branch as a holder only of the very commits it reaches, not of commits whose changes it carries
 under other ids.

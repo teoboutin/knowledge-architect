@@ -67,7 +67,7 @@ main branch, since every commit of the branch is judged. A shorter range gives t
 part of the branch and reports the verdict of the whole. It strains
 `design@git@failed-git-is-an-error`: an invocation a verdict depends on gives an incomplete answer,
 and the caller cannot tell it from a complete one. A run that passes while it skipped commits
-reads as a clean verdict, against `goal@documentation-stays-consistent`.
+reads as a clean verdict, against `principle@incomplete-verification`.
 
 ### What would close it
 

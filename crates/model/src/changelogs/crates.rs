@@ -100,7 +100,7 @@ impl CargoTrouble {
     }
 
     /// The repair of this trouble, which the `changelog` check's finding on the `Cargo.toml` and
-    /// the writers' refusal over it both state, per `principle@finding-names-the-repair`: a
+    /// the writers' refusal over it both state, per `design@check@finding-names-the-repair`: a
     /// refusal of `index` runs no check, so it names the repair itself.
     pub fn repair(&self) -> &'static str {
         match self {

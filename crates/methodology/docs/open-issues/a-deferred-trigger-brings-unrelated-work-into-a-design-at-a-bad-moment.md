@@ -129,7 +129,7 @@ does not hold; the instances the retrospective files add are input to that discu
 
 Work pulled into a design by an event it happens to cause is designed at the wrong moment, inside a
 scope that was not built for it, or delays the design that met it, against
-`goal@agents-work-without-drift`. It strains decision “standing-state-review-before-every-merge”,
+`goal@coherence-across-contributions`. It strains decision “standing-state-review-before-every-merge”,
 which has every tripwire and every deferred trigger read against every change, and the trigger
 test; a `design` entry's re-entry point is read by no review, as
 `issue@methodology@an-issue-s-re-entry-point-is-read-by-no-review` records, and the record search

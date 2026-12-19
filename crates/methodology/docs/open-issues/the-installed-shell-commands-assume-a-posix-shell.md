@@ -45,9 +45,9 @@ zsh, each following a section above.
 ### Why it matters
 
 An instruction a session cannot run as written stops the procedure it belongs to, against
-`goal@agents-get-a-complete-workflow`.
+`goal@usable-development-methods`.
 The owner left development on Windows for later, while a project developed there is one that
-`principle@no-system-a-target-project-uses-is-excluded` serves.
+`design@knowledge-architect@platforms-served` serves.
 
 ### What would close it
 

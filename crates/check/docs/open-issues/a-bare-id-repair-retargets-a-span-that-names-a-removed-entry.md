@@ -55,11 +55,11 @@ that `id_finding` names, or a second instance in a received retrospective file.
 
 ### Why it matters
 
-`principle@finding-names-the-repair` asks a finding to name each cause with its repair "when several
+`design@check@finding-names-the-repair` asks a finding to name each cause with its repair "when several
 causes can produce the finding and each needs a different repair";
 `design@check@backticked-bare-id`, "Its repair is the entry's reference", argues no departure from
 it. A writer who follows the repair makes a sentence about a removed entry false, against
-`goal@documentation-has-a-structure-and-a-model`.
+`design@model@what-the-model-represents`.
 
 ### What would close it
 

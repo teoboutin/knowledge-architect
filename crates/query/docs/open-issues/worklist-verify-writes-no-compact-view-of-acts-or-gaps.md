@@ -10,7 +10,7 @@ that gives each gap with its entry's whole text. An entry graded against several
 the act part of each of their files, and a session that acts on the search reads it once per
 subject or deduplicates the files by a script; a session that sorts an audit's gaps reads every
 entry's text or extracts the verdict lines by a script. Whether a compact view is written by the
-command is a task for the owner to take in, per `goal@tasks-a-tool-does-better-are-the-tool-s`.
+command is a task for the owner to take in, per `design@knowledge-architect@shared-product-scope`.
 
 ## Details
 
@@ -48,13 +48,13 @@ Instances:
 The shapes the files name: files written by `--verify` beside the per-subject files, which keep
 their role of `design@query@occasion-shaped-output`, a subject handed to an agent being that
 subject's file; or a flag of `worklist` that prints the view on demand, a second command for a
-question `--verify` answers, against `principle@one-question-one-command`. The file names and lines
+question `--verify` answers, against `principle@one-computation-per-answer`. The file names and lines
 would be internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ### Why it matters
 
 The views follow from the reports with no judgement, and each session that needs them builds them
-by a script, which `goal@tasks-a-tool-does-better-are-the-tool-s` gives a tool once the owner has
+by a script, which `design@knowledge-architect@shared-product-scope` gives a tool once the owner has
 taken the task in. The act parts read whole cost a session's context the repeated entries: at the
 intake above, 549 KB of the 992 KB of the act parts' entry sections repeat an entry an earlier file
 already gave, counted over the sections opening `=== ` of the files read in sorted order.

@@ -42,7 +42,7 @@ A file with no `## Next release` is a finding of the grammar, which gives every 
 section an entry of the next release is written in, at one place, empty while no entry is written.
 
 The classes are patch, minor and major, and the grammar and the classes are compiled in, per
-`principle@nothing-of-a-project-is-compiled-in`. The categories are the project's,
+`design@model@nothing-of-a-project-is-compiled-in`. The categories are the project's,
 `[changelog] categories`, in the order the assembled changelog gives them. A category holds no `,`
 and no `:`, which the manifest's resolve refuses, since the tag of an entry of that category would
 read back as another category or another class. `[changelog.category-components]` restricts a
@@ -56,7 +56,7 @@ would exist in one file, as Workflow would in this repository.
 
 **Relies on:**
 
-- `principle@nothing-of-a-project-is-compiled-in`
+- `design@model@nothing-of-a-project-is-compiled-in`
 
 ### A version heading names a release version: three numbers with no leading zero, no pre-release and no build metadata `##changelog-version-is-a-release-version`
 
@@ -96,8 +96,7 @@ The assembled changelog, the one changelog of the whole project, is generated at
 is spelled as git lists it and read as a `[walk]` row is, per `design@model@declared-path-spelled-as-git-lists-it`,
 and it is committed for the readers of the repository.
 
-The constraint derives from `goal@every-target-project-can-adopt-it`: what the checker provides
-holds nothing particular to one target project, so the location fits every shape of project. The
+Let each project supply the location under `principle@declared-project-inputs`. The
 nearest rival, the assembled changelog placed by Component, does not cover the project whose root
 is no published crate, as this repository's is; a path covers it.
 
@@ -114,14 +113,14 @@ The path `[changelog] assembled` names, its default included, per
   is resolved or where the model lists the generated paths;
 - an assembled path that is a changelog crate's own `CHANGELOG.md` is a finding, since the
   generated file would take the place of the crate's hand-written one, against
-  `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
 The nearest rival, a path accepted as declared, leaves a declaration that no writer can carry out:
 a run that loops, two owners for one path, or a hand-written changelog overwritten.
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@check@owned-namespace-check`
 
 ### Every `[changelog]` value a preamble writes is refused where it holds a line break `##preamble-values-hold-no-line-break`
@@ -133,7 +132,7 @@ The preamble is read back line by line, each line by its shape, per
 which the read takes by its shape: a URL ending in a line that opens `Categories, in order: ` gives
 every crate a list of categories the manifest does not declare, and the preamble check accepts it,
 since the file equals the text the manifest determines. The refusal of the line feed derives from
-`goal@documentation-has-a-structure-and-a-model`: a tool of knowledge-architect can tell whether
+`design@model@what-the-model-represents`: a tool of knowledge-architect can tell whether
 what it read is right, which a consumer reading a preamble cannot where a line of it is injected.
 
 A lone carriage return injects no line for that read, which splits on the line feed alone, and it is
@@ -212,7 +211,7 @@ changelog, and write no byte of any generated file, where:
 
 - a file at its path, in the tree the writer writes, does not open with the generated header, since
   that file is what the project wrote, per
-  `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; `index --staged`
+  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; `index --staged`
   reads it from the staged blob;
 - a changelog holds a line the parse could not read, or an entry the assembled changelog has no
   place for: one with no tag in a version `[changelog] unclassed` does not list, one whose category
@@ -237,13 +236,13 @@ leave out, so it stops no writer, and its own finding stands, per `design@check@
 
 Each refusal names its repair. The generated-files check's finding over a file at the path that
 lacks the header names the repair the writers accept, moving that file away, and never `index`,
-which would refuse, per `principle@finding-names-the-repair`. The three writers refuse by one
+which would refuse, per `design@check@finding-names-the-repair`. The three writers refuse by one
 function of `model`, over the parsed changelogs and the texts the gathering already reads of each
 generated path, so no writer refuses what another would write over.
 
 
 **Relies on:**
 
-- `principle@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `design@check@category-order-in-preamble`

@@ -197,7 +197,7 @@ fn dirty_refusal(paths: &[Vec<u8>]) -> Option<String> {
 /// update to the new tip would write one of the paths `changed`: the entry is that path, a
 /// directory that holds it, or a file where the path needs a directory. The clean tree leaves only
 /// ignored entries there, which no commit holds, so the update would lose them, per
-/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 fn overwritten(changed: &[Vec<u8>], untracked: &[Vec<u8>]) -> Vec<Vec<u8>> {
     untracked
         .iter()
@@ -586,7 +586,7 @@ mod tests {
     /// A list of commits with their objects.
     type Commits = Vec<(ObjectId, CommitObject)>;
 
-    /// The claim (C11, `principle@a-tool-s-writes-lose-nothing-the-project-wrote`): an untracked
+    /// The claim (C11, `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`): an untracked
     /// entry is overwritten where a changed path is that entry, lies under that directory, or
     /// needs that file to be a directory; an entry that only shares a prefix of its name with a
     /// path is not. Mutations checked, in `overwritten`: `path == *entry` made `false`;

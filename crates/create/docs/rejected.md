@@ -17,4 +17,4 @@ a mistaken run, deletes them too. It loses to a refusal there, which departs fro
 
 `live`. A project in a subdirectory of a repository passes the check, so a refusal there refuses a
 legal layout, and a new or empty directory outside every repository loses nothing to `git init`.
-The kept rule does not spare every mistaken run a messy cleanup, which `design@create@init-asks-no-confirmation` and `design@create@init-keeps-existing-files` answer by keeping or refusing what a run would overwrite, not by refusing the place. Both creation commands preserve harness files under `principle@a-tool-s-writes-lose-nothing-the-project-wrote`.
+The kept rule does not spare every mistaken run a messy cleanup, which `design@create@init-asks-no-confirmation` and `design@create@init-keeps-existing-files` answer by keeping or refusing what a run would overwrite, not by refusing the place. Both creation commands preserve harness files under `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.

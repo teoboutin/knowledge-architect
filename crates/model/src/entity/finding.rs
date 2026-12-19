@@ -449,7 +449,7 @@ impl EntityFinding {
 }
 
 /// The repair of a misplaced slug, with the reference form of every entity its id names, since its
-/// writer may have meant a pointer, per `principle@finding-names-the-repair`.
+/// writer may have meant a pointer, per `design@check@finding-names-the-repair`.
 fn with_forms(mut action: String, forms: &[String]) -> String {
     let quoted: Vec<String> = forms.iter().map(|f| format!("`{f}`")).collect();
     match quoted.as_slice() {

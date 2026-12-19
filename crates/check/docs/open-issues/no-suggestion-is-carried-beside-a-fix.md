@@ -28,7 +28,7 @@ and parked, since no consumer of it exists.
   its own.
 - **What a design would decide.** Whether a suggestion is a variant of `Fix` that `--fix` never
   applies, or a field of its own; which consumer reads it; and whether
-  `principle@safe-fix-definition` admits any of them to `--fix`.
+  `design@check@safe-fix-definition` admits any of them to `--fix`.
 
 ### Why it matters
 

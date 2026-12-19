@@ -63,7 +63,7 @@ The shapes:
    file generated from the working tree passes plain `check` by construction, but it reverses the
    head's title, "and no working-tree file";
 4. no change: the next `check` names `index`, at the cost of one run, per
-   `principle@finding-names-the-repair`.
+   `design@check@finding-names-the-repair`.
 
 Any change keeps `design@check@fix-refusal-mixed-state`, both repairs the refusal names staying
 correct, and takes the generated files from the one list of

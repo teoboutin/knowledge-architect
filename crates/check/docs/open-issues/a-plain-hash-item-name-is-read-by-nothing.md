@@ -43,7 +43,7 @@ The forms and checks as they stand:
 
 - planning guidance: "From anywhere else, a commit message and a
   design head included, the plan is cited whole, and an item is named in plain text with a hash
-  sign". `principle@plain-text-is-no-repair` admits it.
+  sign". `design@knowledge-architect@plain-text-is-no-repair` admits it.
 - Inside its plan, an item is cited by its checked form, `<kind>@<plan>@<id>`, per
   `design@model@plan-item-scope`, which refuses that form from outside the plan.
 - A backticked `#<id>` is read by no lint, whatever it names, per
@@ -88,7 +88,7 @@ takes for a reference. The discussion this entry asks for weighs it beside the f
 ### Why it matters
 
 A wrong or stale item name in a commit message or a design head is a pointer nobody revisits,
-against `goal@design-is-recorded-with-its-arguments`. No tripwire watches it:
+against `principle@purpose-of-structure-and-citations`. No tripwire watches it:
 `tripwire@model@candidate-rule-silence` watches the silence of a backticked span meant as a
 reference, and leaves out the backticked `#<id>`, whose silence
 `design@check@hash-slug-span-read-by-no-lint` decides. A finding on a plain `#<id>` changes that

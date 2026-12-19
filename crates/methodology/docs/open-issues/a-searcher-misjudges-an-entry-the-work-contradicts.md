@@ -31,13 +31,13 @@ The instances, from this repository's retrospective workflow files:
   design-conformance, self-consistency, code-claims and adversarial reviewers found it before the
   merge. The file does not name the head; the message of the commit "[review] A cause's text is
   compared whole for a claim of absence, and four issue entries the review found stale or missing
-  are repaired", on main, names `principle@plain-text-is-no-repair` as the reason of those
+  are repaired", on main, names `former principle plain-text-is-no-repair` as the reason of those
   tests, and the test `an_unanchored_path_shape_s_repair_offers_no_unchecked_form` in
   `path@check@src/check/references.rs` cites it beside a whole comparison today; that this is the
   head the searcher graded is an assumption, since an `unrelated` verdict writes no generated line;
 - the branch that built the record search's saved workflow, 2026-11-16, its standing answer on
   missed entries: `rejected@methodology@work-divided-by-judgement`, a head then,
-  decision “design-audit-checks-fit” and `goal@serves-one-kind-of-project`, graded
+  decision “design-audit-checks-fit” and `former goal serves-one-kind-of-project`, graded
   `constrains, respect`, were refuted to `conflicts` by the cross-checkers of a stage tried as an
   experiment and rejected. The session missed them because its compact light lines left out the
   searchers' reasons; that cause is repaired, a light line keeping its reason per
@@ -102,11 +102,11 @@ the action `respect` or `none`, that a later review found the work contradicted 
   found it.
 - 2026-12-05-knowledge-architect-permanent-worktree-slots-klarch-workflow: the goal the file
   describes as reserving to the owner every action that cannot be undone, which
-  `goal@the-owner-decides` states, returned by both searches as `constrains, respect` and judged
+  `former goal the-owner-decides` states, returned by both searches as `constrains, respect` and judged
   against two deletions only; the design-conformance reviewer found that a third deletion, the clean
   of a slot's take, took a reading of it, which the owner then ruled.
 - 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd-klarch-workflow:
-  `principle@ask-by-reliance`, graded `constrains, respect`; the searcher read the principle as
+  `former principle ask-by-reliance`, graded `constrains, respect`; the searcher read the principle as
   satisfied where the shape it reviewed created a reliance, and the design-conformance reviewer
   found that the new reliance needed an ask.
 - the intake of seventy-nine files, 2026-12-07, its own search, not a received file:
@@ -134,7 +134,7 @@ this discussion.
 
 ### Why it matters
 
-`goal@records-reach-their-reader` asks that a recorded item reach the work it bears on, and
+`former goal records-reach-their-reader` asks that a recorded item reach the work it bears on, and
 `design@query@worklist-bound-is-40000-words` states that no measurement of recall stands behind the
 bound, which real sessions measure. A miss by judgement that reaches no entry is read again only in
 the archived retrospective files, so the measurement the bound's head asks for is never assembled.

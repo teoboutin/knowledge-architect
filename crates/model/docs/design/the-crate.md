@@ -14,25 +14,25 @@ facade does not list it.
 ### An item of `model` is public because a dependent needs it across a crate boundary, never for this crate's own tests `##public-for-a-dependent-across-a-crate-boundary`
 
 Nothing is public for this crate's own tests: an item becomes public because a dependent of this project needs it across a crate boundary, such as `check` or `query`, or an intended consumer through the re-export of `cli` or `testing`, per `design@knowledge-architect@this-repository-s-consumer-interface`, which an integrated test can show, and a claim no dependent could observe is a unit test's, per
-`principle@integrated-test-through-public-api`.
+`principle@test-observable-behaviour`.
 
 **Relies on:**
 
-- `principle@integrated-test-through-public-api`
+- `principle@test-observable-behaviour`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 
 ### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`
 
 The function of each kind, in `model::resolve`, returns a `Target`, or a `Cause` holding what its
 texts need. A site renderer needs the resolution and no finding, per
-`goal@documents-render-as-a-linked-site`, and the lints of `check` need a finding at a site, so they write
+`goal@discover-and-use-project-knowledge`, and the lints of `check` need a finding at a site, so they write
 one from `Cause::texts_at`, or from `Cause::texts` where the goals home gives its own repair, and
-this crate writes none, per `goal@documentation-has-a-structure-and-a-model`. `reference` takes a
+this crate writes none, per `design@model@what-the-model-represents`. `reference` takes a
 candidate of an anchored kind to the function of its kind, and `harness` takes one of a historical harness kind.
 
 ### The words of a cause, and the two texts of every finding of phases 1 to 3, are `model`'s, so a tool that links no check prints them `##cause-words-in-the-resolver`
 
-A cause's two texts, what is wrong and what repairs it, per `principle@finding-names-the-repair`,
+A cause's two texts, what is wrong and what repairs it, per `design@check@finding-names-the-repair`,
 are given in `model`: a reference's by the resolver's `Cause::texts`, which `show` prints, or by
 `Cause::texts_at` where the document that writes the reference is known, as at a finding, so a
 repair names a form legal at that document alone; why the assembled changelog has no place for an
@@ -166,3 +166,57 @@ knowledge-architect-model` lists no such crate; a dev-dependency builds into no 
 **Relies on:**
 
 - `design@knowledge-architect@model-crate`
+
+### Nothing about a project is compiled into the tool, and the project's own files declare every list a check reads `##nothing-of-a-project-is-compiled-in`
+
+Every list a check reads comes from the project's `knowledge-architect.toml`, or from a file of the
+project that already declares it: the components, the locations, the registers and the walk's
+exclusions are the manifest's; the changelog crates are the Components `[changelog] components`
+lists, or, where it lists none, those whose `Cargo.toml` declares a package Cargo would publish,
+since a second list by hand beside the `Cargo.toml` files would drift, per
+`design@model@changelog-crates-are-listed-or-published`. The manifest is also the marker that makes a
+directory a project root. So one binary checks any project, a copy of a mock project included, with no special case in the code. A path that must not be
+checked is declared in the manifest, in one place, with its reason beside it.
+
+The constraint derives from `goal@accessible-adoption`. A list
+compiled in for one project is a list every other project is checked against. It also keeps the
+tests honest: a mock runs the same code path as a real tree, so a test over a mock tests the
+code that checks the real tree.
+
+These are compiled in, and none of them describes a project:
+
+- **What the word _component_ means**: the documents a component carries, the built-in
+  component registers and the registers `goal`, `principle` and `assumption` the root alone carries, per
+  `design@model@components-carry-the-same-documents`, `design@model@registers-are-declared`,
+  `design@model@goal-register-carried-by-the-root-alone` and `design@model@design-principles`, and
+  the starting text
+  `init` and `new-component` write in each document and home: a title and a line on what it
+  holds, or that it holds no entry yet, with no entry, no reference and no link, so it passes every check in any project, and no
+  goal, which is the owner's to state, per goal-setting guidance;
+  the shared root introduction carries the command declared by each project
+  under `design@methodology@root-introduction`.
+- **Where plan documents live** and which material is outside the walk,
+  per `design@model@plans-dir-fixed`. The layout is a convention of the reader.
+- **The directory of each Component of the tool's own source**, so that its string literals are
+  read as data, per `design@check@checker-directories-are-compiled-in`.
+- **Each crate's own directory and package name**, so that a binary built from another checkout
+  is refused, per `design@check@a-foreign-build-is-refused`.
+- **The supported harnesses and their formats** under `design@check@agents-table`.
+  These include transcript layouts and historical instruction paths used
+  to resolve references in older commits. The Rust scaffold is likewise
+  project-independent and fills the version and project-specific names
+  at creation.
+- **The grammar of a crate's changelog and the classes of its entries**, per
+  `design@model@changelog-entry-categories`. The classes are patch, minor and major, following the version changes Cargo projects use. The grammar is the tool's
+  convention for a kind of document, as the plans layout is. The categories are the project's,
+  declared by `[changelog] categories`, which is required.
+
+### Represent what the sources establish and preserve gaps `##what-the-model-represents`
+
+Use a common reference grammar and explicit identities across projects so
+the same spelling has a single interpretation in its declared context.
+Represent the declarations, observed documents, definitions and references,
+including ambiguous or incomplete inputs. A caller must be able to tell
+what it can rely on before acting. Keep observation distinct from judging
+conformance and from deciding whether a claim is true. Otherwise a tool
+can silently act on an empty answer after a failed read.

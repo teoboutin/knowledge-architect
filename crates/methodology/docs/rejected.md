@@ -13,7 +13,7 @@ weigh, as the owner reported that adopting projects hold it in an issue run at t
 `live`. The rejected alternatives would grow by every thread of every discussion, including
 proposals nobody would raise again, and a reader would search through them to find the few whose
 refutation cannot be derived again in one round. It is kept here because a doubt remains: the owner
-reported the filter still a little imperfect, and `goal@design-is-recorded-with-its-arguments` asks
+reported the filter still a little imperfect, and `goal@preserve-project-knowledge` asks
 for the alternatives that lost and why, which the filter records only in part.
 
 ### A spec plus a separate detailed implementation plan, each step written out with its code `##spec-plus-detailed-plan`
@@ -63,14 +63,13 @@ a sequence of forms cannot establish that the agent challenged a premise or kept
 choices open. The discussion needs the judgement assumed by
 `design@methodology@main-session-model`. A lower dispatch cost makes this proposal likely to recur.
 
-### A delegated state, under which the owner hands a decision to the agent within a stated boundary, or a note recording that judgement was handed over `##delegated-decision-state`
+### Treating delegation as authority for irreversible corrections `##delegated-decision-state`
 
-`live`. A word that hands judgement over is an approval like any other, as is approving every
-default on a quick read. A session decides what the record and its sources settle, never by a
-grant, and `goal@the-owner-decides` keeps an action that cannot be undone with the owner. The
-state was decided and reversed in one revision of designing-together, after five of that
-revision's eight blocking review findings fell on it: inside a grant, a correction whose own
-action could not be undone ran with no word from the owner.
+`live`. An owner can deliberately delegate choices within a stated scope.
+A general mandate to choose the implementation does not grant permission
+to publish or discard work. During review of an earlier procedure, an
+irreversible correction could proceed solely because the surrounding
+decision had been delegated. Check authority for the action itself.
 
 ### Writing the discussion's ledger to a file during the discussion, so it survives compaction or a new session `##ledger-written-during-discussion`
 
@@ -844,7 +843,7 @@ projects following the workflow, various interfaces gain design heads that might
 in a project split into many crates, a refactor would make every public item it touches a promise to
 keep; and Rust's exceptions are classes of change, never a class of items left outside the promise.
 It is kept here because a doubt remains that the design kept serves
-`goal@every-target-project-can-adopt-it`: a target project whose real consumers rely on items its
+`goal@accessible-adoption`: a target project whose real consumers rely on items its
 goals do not name, as one that serves many different users does, would see those items change with
 no entry in a changelog.
 
@@ -855,7 +854,7 @@ project serves, with what service and under which conditions, triggered at the p
 Migration entry naming the whole-set review. Not kept: no session has been seen to argue a consumer
 interface from a goal set too thin to support it, and the Migration entry would have every adopting
 project review its whole goal set for one question. It is kept here because a doubt remains that
-the design kept serves `goal@agents-work-without-drift`: writing a consumer interface head may not
+the design kept serves `goal@coherence-across-contributions`: writing a consumer interface head may not
 read the goals closely enough, and a head argued on too thin a goal set, found after the work that
 wrote it passed its review, would bring this design back.
 

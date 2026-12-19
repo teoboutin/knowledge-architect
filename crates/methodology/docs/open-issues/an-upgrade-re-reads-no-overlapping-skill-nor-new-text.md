@@ -67,7 +67,7 @@ the root on disk at the commit audited no longer held. The copy delivered was ol
 ### Why it matters
 
 A text no step reads again after an install stays in every session's context as the old version
-left it, against `goal@agents-work-without-drift`. In the third case, an axis
+left it, against `goal@coherence-across-contributions`. In the third case, an axis
 dispatched without its agent loses the standard that decision “audit-agent-per-axis”
 puts in the agent's definition, against the same goal.
 

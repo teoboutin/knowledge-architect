@@ -96,7 +96,7 @@ that scope. The census figures are those of
 the design discussion, kept in its spec, `path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`. They are re-taken over a
 tree that still holds one-word ids, as a project's at its upgrade, by counting the plain words and
 the backticked words equal to each, `git grep -nwF` on each id, since the lints read ids of two
-segments only. This serves `goal@documentation-stays-consistent`.
+segments only. This serves `design@check@meaning-of-a-pass`.
 
 **Relies on:**
 
@@ -239,7 +239,7 @@ and see nothing without one, which needs no finding and no migration. It would a
 pointer written in an older form with an `@`, as `<anchor>@<path>`, stops being checked with
 nothing saying so; the older form with no `@`, a slug with a hash sign, is read by no check, per
 `design@check@hash-slug-span-read-by-no-lint`. A silent false negative passes a tree that does not
-conform, against `goal@documentation-stays-consistent`: a tree that passes the checker conforms to
+conform, against `design@check@meaning-of-a-pass`: a tree that passes the checker conforms to
 the reference grammar in the texts the checker reads, save what a declaration switches off. The
 frozen files of a harvested slice are none of those texts: they leave the walk, and are parsed for
 their definitions alone, per `design@model@a-harvested-slice-is-frozen`. The

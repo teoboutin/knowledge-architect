@@ -13,7 +13,7 @@ pub(crate) fn keyed_table(table: &str, key: &str) -> String {
 /// `[locations.a b]` is a header the manifest does not hold and TOML does not read, and
 /// `[locations.a.b]` reads as a nested table. The key is the one the manifest wrote, a literal
 /// string respelled as a basic string included, so a refused row is still found as written, per
-/// `principle@printed-paths-with-slashes`.
+/// `design@knowledge-architect@printed-paths-with-slashes`.
 pub(crate) fn toml_key(key: &str) -> String {
     let bare = !key.is_empty()
         && key

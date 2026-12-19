@@ -26,7 +26,7 @@ a table that says something else. Nothing else in a cell is rewritten.
 **Rows only: no summary and no date.** A row changes on create, delete, retitle, regroup and a
 metadata change, and on nothing else, so an index is regenerated rarely. A summary column would
 restale it on every wording edit, and a date would break
-`principle@generated-files-are-pure` outright.
+`design@check@generated-files-are-pure` outright.
 
 **A Directory register's index has the same bytes with one column before the title, `id`**: one
 row per entry, its id, then its README's level-one title linking `<id>/README.md`, sorted by id. Its rows come from the
@@ -44,7 +44,7 @@ The design this decision did not keep: `rejected@model@lines-flag-on-interpretat
 
 **Relies on:**
 
-- `principle@generated-files-are-pure`
+- `design@check@generated-files-are-pure`
 
 ### The index of a file register, and of specs/, takes its rows from the walked entries, not from the instance's declarations `##index-rows-from-walked-entries`
 

@@ -48,7 +48,7 @@ attaches to a selected head.
 
 ### Why it matters
 
-Under `goal@agents-work-without-drift` the search's cost follows the work's scope, and
+Under `goal@coherence-across-contributions` the search's cost follows the work's scope, and
 `design@query@seeded-selection` attaches these entries to every selected head that cites one: a
 kind of neighbour that yields 3 act verdicts in 985 graded at the design searches, and 4 in 525 at
 the audits, costs every search its words. The session ranked the act verdicts their removal would

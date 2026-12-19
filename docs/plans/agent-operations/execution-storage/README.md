@@ -105,8 +105,8 @@ non-UTF-8 prefixes and the discovery failure where an artifact was written befor
 the transaction. Recheck `design@work@dispatch-intent` and `design@work@event-correlation` for
 rules that move to attempts and observation identities. Also recheck them for rules that only
 applied because the snapshot was shared. Check `design@work@reversible-retention` against shared
-bytes with two owners. Leave its purge rule unchanged. Apply `principle@judgement-at-uncertainty`
-to ambiguous claims and ownership, and keep `principle@the-record-lives-in-the-repository` for
+bytes with two owners. Leave its purge rule unchanged. Apply `principle@protect-project-work`
+to ambiguous claims and ownership, and keep `design@knowledge-architect@the-record-lives-in-the-repository` for
 anything that must outlive this clone.
 
 ## Fails alone on

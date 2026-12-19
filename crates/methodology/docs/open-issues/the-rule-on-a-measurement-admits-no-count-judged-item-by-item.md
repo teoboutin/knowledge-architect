@@ -43,7 +43,7 @@ evidence a head may rest on at all.
 ### Why it matters
 
 A head whose measurement no reader can take again cannot be checked or reopened by a later
-session, against `goal@design-is-recorded-with-its-arguments`, and an audit of the design record
+session, against `principle@preserve-uncertainty`, and an audit of the design record
 finds the four entries in breach of a rule that offers no form they could take: the repair has no
 target.
 

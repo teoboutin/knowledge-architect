@@ -26,7 +26,7 @@ probably a model worth following for the other installed skills, not necessarily
 set. Each
 set states assumptions about the owner's behaviour, which rest on the owner's report of how the
 owner works, so each is written with the owner, item by item, argued as
-`principle@workflow-designed-within-expectations` says, and lands as one principle per expectation
+`principle@judge-failures-in-context` says, and lands as one principle per expectation
 and in the fragment, with its restatement in the README of the agent-skills component.
 
 A case the planning skill's set would decide: a rootpoint session worked six slices of a milestone in

@@ -45,7 +45,7 @@ records. That a `[walk]` row can keep the manifest itself out of the walk is
 `issue@model@the-walk-may-exclude-a-file-the-model-requires`.
 
 Ruled out: the refusal's text is not the defect. It names the one repair that makes the snapshot
-readers accept the tree, per `principle@finding-names-the-repair`. The defect is that the
+readers accept the tree, per `design@check@finding-names-the-repair`. The defect is that the
 readers disagree, and that the third skips its guard.
 
 **The proposed fix**, which the owner reported while this entry was written, to be confirmed by
@@ -53,7 +53,7 @@ the owner under discussion and argument when the work starts: every symbolic lin
 is refused, before or at the walk, and no `skip-files` or `exclude` row silences one. Its grounds:
 the owner reported that a project has little reason to hold a symbolic link, and wanting the
 owner's projects to build on Windows in every case, where
-`principle@no-system-a-target-project-uses-is-excluded` serves a target project developed or
+`design@knowledge-architect@platforms-served` serves a target project developed or
 delivered on Windows; and a consequence to weigh, that the refusal becomes something every adopting
 project is asked to do.
 
@@ -61,7 +61,7 @@ project is asked to do.
   declared silence, a `skip-files` row. That reversal goes through design guidance
   when the work is done. A gitlink is outside the proposed fix: its `exclude` row stays.
 - **The cost to weigh there**: a project that keeps AGENTS.md or CLAUDE.md as a link to the other
-  must replace it with a file to adopt the checker, against `goal@adoption-is-easy`.
+  must replace it with a file to adopt the checker, against `goal@accessible-adoption`.
 - **What it fixes**: the disagreement above between `check`, `check --staged` and `commits`; the
   skipped comparison of `check --fix`; and the refusal of `commits` over a path under a link the
   tip's working tree holds, the symbolic-link cause of
@@ -71,9 +71,9 @@ project is asked to do.
   of `read_tree`'s refusal of a manifest held as a link, its gitlink case staying, and the finding on
   a symlink at a generated path in `declarations` of `path@model@src/tree.rs`.
 - That the owner's projects build on Windows needs no goal of its own: it is read
-  from `goal@every-target-project-can-adopt-it` and `goal@serves-one-kind-of-project`, neither of
+  from `goal@accessible-adoption` and `design@knowledge-architect@development-scope`, neither of
   which excludes a platform. That reading, with its rival, is argued in
-  `principle@no-system-a-target-project-uses-is-excluded`.
+  `design@knowledge-architect@platforms-served`.
 
 ### Why it matters
 

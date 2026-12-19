@@ -704,7 +704,7 @@ impl Branches {
 }
 
 /// The commits of `merge-base(<base>, <tip>)..<tip>`, oldest first. Asking git for the merge base
-/// asks about the base itself, which `principle@no-history-beyond-the-branch` admits.
+/// asks about the base itself, which `design@knowledge-architect@no-history-beyond-the-branch` admits.
 fn branch_of(root: &Path, base: &str, tip: &str) -> Result<Vec<String>, String> {
     let resolved = crate::git::resolve_revision(root, base).map_err(|e| {
         format!(

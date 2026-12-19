@@ -21,7 +21,7 @@ become the references family", which the tag `v0.1.0` contains, as `git tag --co
 lists. So no project that adopts a released checker ever wrote the form as a pointer, and the
 histories that hold it are this repository's, before that commit, and thaum's, at least 500 commits
 back on the owner's report. A target project that never used the form loses nothing by the silence, so
-`goal@serves-one-kind-of-project`, which forbids removing coverage because a current target project
+`design@knowledge-architect@development-scope`, which forbids removing coverage because a current target project
 does not need it, does not rule against it: the reading taken is that the histories holding the form
 are a closed set, fixed before the first release, rather than a need of the projects that exist
 today.
@@ -33,7 +33,7 @@ ranking. The lint not kept, which reported the span wherever it named something 
 `rejected@check@retired-slug-reference-reported`; one reporting every such span, another tool's
 notation included, is `rejected@check@retired-slug-reference-always-reported`. Another tool's
 notation stays silent so that a project that never used the form does not rewrite its own notation
-to pass, which serves `goal@every-target-project-can-adopt-it`. A span of this form that reaches the
+to pass, which serves `goal@accessible-adoption`. A span of this form that reaches the
 main branch past a review, naming a live entry, defeats the owner's premise and reopens the choice.
 
 ### The interpretation register's old entry numbers are read by no lint `##interpretation-numbers-read-by-no-lint`
@@ -81,12 +81,12 @@ found such tokens in this repository, every one a pointer, and none in thaum. Re
 its upgrade, counting this lint's findings: a finding on a token that is not meant as a pointer
 reopens the regions the lint reads. The lint reports a token a writer stripped of its backticks,
 which is the evasion
-`principle@plain-text-is-no-repair` refuses, and serves
-`goal@documentation-stays-consistent`.
+`design@knowledge-architect@plain-text-is-no-repair` refuses, and serves
+`design@check@meaning-of-a-pass`.
 
 **Relies on:**
 
-- `principle@plain-text-is-no-repair`
+- `design@knowledge-architect@plain-text-is-no-repair`
 - `design@model@a-reference-is-live-in-every-prose`
 
 ### A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `##backticked-bare-id`
@@ -111,7 +111,7 @@ trees are listed in one finding.
 
 **A bare id is a pointer written with no kind.** Silent, it dangles unseen when the entry is renamed
 or deleted. The reference costs the kind and its anchor, and `show` then lists the text among what
-cites the entry, per `goal@records-reach-their-reader`. The nearest rival, no finding and a
+cites the entry, per `principle@purpose-of-structure-and-citations`. The nearest rival, no finding and a
 listing of such spans, leaves every such pointer silent: `rejected@check@bare-id-listing-only`.
 
 **The match is exact against the table.** A crate's name, an id of another project and an id whose
@@ -120,8 +120,8 @@ segments or more, per `design@model@two-segment-ids`, so no ordinary word in bac
 defined id. Rename a hyphenated term that collides with one, per
 `design@check@plain-word-lint`. A project skill can collide only in an
 installed snapshot, per `design@model@harness-kinds`. The census of the design discussion found few spans that
-were no pointer, in thaum thread names backticked in a plan table against design guidance's own
-rule. Re-take the false positives with `cargo klarch check` over a tree that has not
+were no pointer, in thaum thread names backticked in a plan table against a rule of design
+guidance. Re-take the false positives with `cargo klarch check` over a tree that has not
 rewritten its bare ids, such as another project's at its upgrade, counting this lint's findings: a
 finding on a span that is not meant as a pointer reopens the exact match.
 
@@ -148,7 +148,7 @@ skill or an agent is defined by, not a mention, and is not read. Its repair name
 adds what to do where the word is meant as an ordinary term: the entry, a design entry as any other,
 is renamed so that its slug is not an ordinary word, since a slug that is an ordinary word collides
 with the prose that uses the word; a goal is renamed by the owner, through its project's
-goal-setting, since a goal changes only through the owner, per `goal@the-owner-decides`. A slug has
+goal-setting, since a goal changes only through the owner, per `goal@owner-direction-and-authority`. A slug has
 no reason to be used as an ordinary word, and that is the only way the lint reports a wrong use
 reliably. In a file a glob of `[walk.citation-free]` matches, at either level, the repair names a
 rewrite in words in place of the reference, and adds the same rename, per
@@ -181,21 +181,21 @@ a specification, which its writer may not respell, so a finding there would have
 writer may make. A quotation left open ends at its paragraph, which ends at a blank line, a heading,
 a fence's edge, a list item or a table row, the blocks a renderer shows apart, so it cannot silence
 the rest of a file. A pointer someone writes inside a quotation goes unchecked, which is what the
-exemption costs. The nearest rival, no exemption, would report words the writer may not change. It
-is the exception for a quotation of recording guidance.
+exemption costs. The nearest rival, no exemption, would report words the writer may not change.
+This exemption applies the exception that recording guidance makes for quoted text.
 
 ### `check --fix` writes nothing for the lints on ids `##id-lints-write-no-fix`
 
 The three lints on ids, `design@check@reference-shape-outside-span`,
 `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report, and none has a fix:
 no respelling of a hand-written file is among the fixes `design@check@fix-scope` admits, per
-`principle@safe-fix-definition`. No recorded decision admits respelling a span into its
+`design@check@safe-fix-definition`. No recorded decision admits respelling a span into its
 reference.
 
 **Relies on:**
 
 - `design@check@fix-scope`
-- `principle@safe-fix-definition`
+- `design@check@safe-fix-definition`
 
 ### The lints on ids make a check over this repository no more than 10% slower than one without them `##id-lints-cost-bound`
 
@@ -256,7 +256,7 @@ other checks name their repair in such a file is
 `design@check@citation-free-repairs-name-admitted-forms`.
 
 **The declaration adds obligations and removes none**, so it is a member of
-`design@check@the-regime-has-no-opt-out`: a matched file that passes would pass unmatched. This serves `goal@documentation-stays-consistent`: a file a project
+`design@check@the-regime-has-no-opt-out`: a matched file that passes would pass unmatched. This serves `design@check@meaning-of-a-pass`: a file a project
 holds free of citations is held so by the check, not by a reading. One level refusing every reference would also reject
 portable references such as the goals home and, in historical snapshots,
 citations between the installed copies.
@@ -274,16 +274,16 @@ nothing, each of whose repairs elsewhere names a form of the project's entries o
 repair may also name a form the level admits. Three findings keep their repair there, since it
 names only admitted forms: a harness reference's that resolves to nothing, and a wrapped span's
 and a reference's outside backticks whose span the level admits. No repair is the span with its
-backticks removed, which `principle@plain-text-is-no-repair` refuses and
+backticks removed, which `design@knowledge-architect@plain-text-is-no-repair` refuses and
 `design@check@reference-shape-outside-span` would report.
 
 The nearest rival, each finding naming in a citation-free file the repair it names elsewhere,
 sends the reader to a form the level reports, so its repair trades the old finding for the level's
-own. It serves `goal@documentation-stays-consistent`: conformance is established by running the
+own. It serves `design@check@meaning-of-a-pass`: conformance is established by running the
 checker and following its findings, not by a reader who knows the level's rules, so each repair a
 finding names clears that finding rather than raising another.
 
 **Relies on:**
 
 - `design@check@citation-free-paths`
-- `principle@plain-text-is-no-repair`
+- `design@knowledge-architect@plain-text-is-no-repair`

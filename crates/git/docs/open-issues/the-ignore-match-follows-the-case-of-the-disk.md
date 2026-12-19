@@ -29,7 +29,7 @@ case fails on every machine.
 ### Why it matters
 
 One tree passes on the machine that writes it and fails in CI on Linux, against
-`goal@documentation-stays-consistent` and what `design@model@git-supplies-the-walk` supplies: one answer for
+`principle@incomplete-verification` and what `design@model@git-supplies-the-walk` supplies: one answer for
 one tree.
 
 ### What would close it

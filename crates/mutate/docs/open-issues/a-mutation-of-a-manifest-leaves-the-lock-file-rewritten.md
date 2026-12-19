@@ -35,7 +35,7 @@ environment failure, so the verdict would be false.
 The run's contract is that the tree after it holds what it held before, but for what the command
 itself wrote; a tracked file the run's own mutation caused to change is left changed. It strains
 `design@mutate@restore-by-comparison`, which restores only the target, and
-`goal@the-workflow-leads-to-better-code` where a lock file with an undeclared dependency is
+`principle@protect-project-work` where a lock file with an undeclared dependency is
 committed.
 
 ### What would close it

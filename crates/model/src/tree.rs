@@ -745,10 +745,10 @@ fn declarations(
 ///
 /// It is this phase's, since such a file is no register home, so a slugged heading in it would
 /// otherwise be reported only as a misplaced definition, a finding that hides the repair. The
-/// repair has two cases, per `principle@finding-names-the-repair`: a home that holds no
+/// repair has two cases, per `design@check@finding-names-the-repair`: a home that holds no
 /// slugged heading is inspected for useful prose before removal; one that holds one has each entry moved, since a
 /// repair the checker names loses nothing the project wrote, per
-/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`, which for `goal` is the
+/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`, which for `goal` is the
 /// goals activity's and for `principle` and `assumption` the recording activity's, or turned into a
 /// design head. Read over the walked set, so a commit's own listing decides under `commits`.
 fn foreign_root_homes(

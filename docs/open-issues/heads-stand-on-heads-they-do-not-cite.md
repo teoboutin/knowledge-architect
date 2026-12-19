@@ -70,7 +70,7 @@ cited where it is relied on or was not judged certain.
 
 A reversal of the head relied on reaches the citing head only through a search: the listing of what
 cites a decision, which the reversal check reads, does not list it, against
-`goal@records-reach-their-reader`.
+`goal@discover-and-use-project-knowledge`.
 
 ### What would close it
 

@@ -11,19 +11,9 @@ checked by. Its commands are written `cargo klarch <command>`, the command this 
 
 ## Who it serves
 
-knowledge-architect serves one kind of project, a target project, which holds all of these, per
-`goal@serves-one-kind-of-project`:
-
-- the code it builds and ships is Rust, built by Cargo, apart from the code in another language that a platform it is built for requires;
-- AI agents drive its development: its code, its documents, its entries and its reviews;
-- its main branch has a linear history, with no merge commit;
-- its owner has decided to use knowledge-architect;
-- it takes knowledge-architect from a version knowledge-architect publishes, unless it is
-  knowledge-architect's own repository.
-
-It asks more of a target project than these conditions: among what it asks, the project is a git
-repository, and its agents run under the `claude` harness. Nothing is guaranteed outside these
-conditions, or where an ask is not followed.
+We focus on substantial Rust and Cargo projects, including mixed-language
+projects. See `design@knowledge-architect@development-scope` for the
+conditions of the development workflow.
 
 **It needs `git` 2.38 or newer on the path, and a project inside a git worktree.** What the tool reads is what
 `git ls-files` reports from the project root, so every pattern git honours decides the walk,
@@ -195,7 +185,7 @@ once the three phases find nothing. `index` and an extension's command refuse
 with exit 2; `check --fix` prints the stopped report and exits 1, with nothing written: an index generated over an incomplete model lists rows nobody asked for.
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
-`design@check@check-fix-flag`. A fix is safe, per `principle@safe-fix-definition`, when its
+`design@check@check-fix-flag`. A fix is safe, per `design@check@safe-fix-definition`, when its
 bytes are determined by the tree and the pinned version, and it writes only a generated file. A file differing by line
 endings alone is current. The report lists each write. Use setup for the project entry.
 Review other findings before changing any project input.
@@ -509,6 +499,6 @@ directory a project root. So one binary checks any project, a copy of a mock pro
 there, in one place, with a reason beside it. What is compiled in describes the tool, not a tree:
 the directory of each Component a binary's libraries belong to, so that the string literals of
 the tool's own source are read as data. The decision is
-`principle@nothing-of-a-project-is-compiled-in`.
+`design@model@nothing-of-a-project-is-compiled-in`.
 
 Read `register@check@design` before changing how it works.

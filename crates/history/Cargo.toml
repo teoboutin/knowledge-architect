@@ -12,7 +12,7 @@ keywords.workspace = true
 include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
 
 [dependencies]
-# Every question to git, per `principle@an-operation-in-git-s-terms-is-the-library-s`; pinned
+# Every question to git, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; pinned
 # exactly, as every crate of the workspace carries one version, per
 # `design@knowledge-architect@version-lockstep`. The crate depends on nothing else of the
 # workspace, so it builds and runs without the model.

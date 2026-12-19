@@ -68,10 +68,10 @@ The shapes proposed, each crossing a recorded decision:
 A shape in checked forms only: the successor reference beside the old slug, which the primer gives
 a rename, extended to a closure as the closing commit's subject or the plan that took the entry.
 
-The decisions in the way: `principle@plain-text-is-no-repair`, whose set of exceptions is closed
+The decisions in the way: `design@knowledge-architect@plain-text-is-no-repair`, whose set of exceptions is closed
 and changes only as a change of the principle; decision “plain-text-exceptions”;
-`design@check@backticked-bare-id`; `principle@no-history-beyond-the-branch`;
-`principle@safe-fix-definition`.
+`design@check@backticked-bare-id`; `design@knowledge-architect@no-history-beyond-the-branch`;
+`design@check@safe-fix-definition`.
 
 Re-entry point: the next change to decision “plain-text-exceptions” or to the finding of
 `commits` on an unresolved reference, or the next retrospective that meets the case again. A further
@@ -80,8 +80,8 @@ instance is added here, and reopens nothing by itself.
 ### Why it matters
 
 Each rebase onto a moved main costs a history edit per failing message and, without an admitted
-form, ends in words nothing checks, against `principle@plain-text-is-no-repair`, or in a reference
-that misstates the older commit, against `goal@documentation-has-a-structure-and-a-model`, under
+form, ends in words nothing checks, against `design@knowledge-architect@plain-text-is-no-repair`, or in a reference
+that misstates the older commit, against `design@model@what-the-model-represents`, under
 which a reference says what it names with one reading. Five occurrences in three branches.
 
 ### What would close it

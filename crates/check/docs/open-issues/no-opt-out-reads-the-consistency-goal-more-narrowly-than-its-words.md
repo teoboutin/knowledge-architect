@@ -6,7 +6,7 @@ kind: design
 ## Summary
 
 `design@check@the-regime-has-no-opt-out` derives "no declaration exempts a document from a rule"
-from `goal@documentation-stays-consistent`, whose words admit a rule the project switches off by a
+from `design@check@meaning-of-a-pass`, whose words admit a rule the project switches off by a
 declaration. The head reads the goal more narrowly than its words, and than the reading the model's
 design takes of the same goal.
 
@@ -39,7 +39,7 @@ Re-entry point: the next design discussion of a declaration that exempts documen
 
 ### Why it matters
 
-Two heads derive from `goal@documentation-stays-consistent` under two readings, and the one that
+Two heads derive from `design@check@meaning-of-a-pass` under two readings, and the one that
 `design@check@the-regime-has-no-opt-out` takes is not named, so a later session that argues a new
 declaration from the goal can reach either answer. A decision that turns on a reading of a goal
 names the reading, per session guidance.

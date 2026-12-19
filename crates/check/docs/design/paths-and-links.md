@@ -37,8 +37,7 @@ over a foreign project carrying the required structure, counting the findings un
 census in which the silence hides a real pointer of this tree reopens it. The census that decided
 it is in the message of the commit "Report an unanchored path or a retired slug form only where it
 names something of this project". Reporting every path-shaped span
-is `rejected@check@every-path-shaped-span-reported`. This serves `goal@every-target-project-can-adopt-it`
-and `goal@adoption-is-easy`.
+is `rejected@check@every-path-shaped-span-reported`. This serves `goal@accessible-adoption`.
 
 Outside a file a glob of `[walk.citation-free]` matches, the repair of a span that carries a line
 suffix or a fragment names the file and drops the suffix:

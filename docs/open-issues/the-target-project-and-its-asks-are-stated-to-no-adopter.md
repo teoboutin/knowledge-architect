@@ -9,7 +9,7 @@ This observation concerns the former installed suite. Recheck it against current
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-`goal@serves-one-kind-of-project` defines a target project by five conditions, says that
+`design@knowledge-architect@development-scope` defines a target project by five conditions, says that
 knowledge-architect asks more of one, and guarantees knowledge-architect's working only as far as a
 project follows what knowledge-architect asks. The setup skill lists the asks, per
 design / agent-skills / asks-stated-in-installed-text, and says that nothing is guaranteed where one
@@ -40,8 +40,8 @@ what the asks rule out.
 
 ### Why it matters
 
-`goal@serves-one-kind-of-project` guarantees knowledge-architect's working only
-as far as a project follows what knowledge-architect asks, and `goal@adoption-is-easy` has an
+`design@knowledge-architect@development-scope` guarantees knowledge-architect's working only
+as far as a project follows what knowledge-architect asks, and `goal@usable-development-methods` has an
 adopter find what to do in the documentation. While the five conditions, and the limit of the
 guarantee outside them, reach an adopter in eight READMEs alone, an adopter reading the setup skill or another crate's
 README cannot tell whether its project is served.

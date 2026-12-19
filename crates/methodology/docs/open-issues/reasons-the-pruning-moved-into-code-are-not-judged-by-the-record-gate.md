@@ -37,7 +37,7 @@ recurrence of a caught slip reaching this repository.
 ### Why it matters
 
 A moved reason that fails the gate costs every session that reads its file, and is one more
-statement to keep true, against `goal@only-what-a-developer-needs-is-written`.
+statement to keep true, against `principle@preserve-knowledge-for-future-decisions`.
 
 ### What would close it
 

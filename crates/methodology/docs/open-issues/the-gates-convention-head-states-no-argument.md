@@ -23,13 +23,13 @@ The head's whole body is the shape and five references, three of them its `**Rel
 of skill “knowledge-architect-decision-recording / head-writing”, holds two choices whose arguments
 lie elsewhere in the record:
 
-- the shape is recommended and asked of no project: argued in `principle@ask-by-reliance`, whose
+- the shape is recommended and asked of no project: argued in `design@knowledge-architect@ask-by-reliance`, whose
   paragraph on what it leaves unasked names the shape of the gates command, which the head does not
   cite; the nearest rival, the shape asked of every project, loses there;
 - the shape itself, `cargo x gates` run by the gates library: argued in
   `design@knowledge-architect@gates-crate` and the `rejected` entries it cites; the reason the setup
   skill recommends it, that a project running it gets the generic part of its gates as
-  `goal@generic-tools-and-procedures-are-shipped` asks of a part taken in, is a `%%` comment of the
+  `design@knowledge-architect@shared-product-scope` asks of a part taken in, is a `%%` comment of the
   setup skill's source, not in the head.
 
 No version of the head carried a rival: `git log -G'##gates-convention'` shows it left with the shape

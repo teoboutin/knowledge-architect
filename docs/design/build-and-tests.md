@@ -10,19 +10,17 @@ systems: on each pull request, where Linux alone blocks its merge, per
 `design@knowledge-architect@release-platform-check`. Which tests a system leaves out is
 `design@knowledge-architect@platform-skips`.
 
-`principle@no-system-a-target-project-uses-is-excluded` admits every system. Beside Linux, the list holds
-Windows, where the owner reported a consumer project that the owner wants to start building soon,
-and macOS, a job for it over none, which no goal ranks: the owner's ranking. Another system is added by a
-decision, when a project served needs it.
+The matrix covers the workspace, tests and gates. A contributor can build
+and deliver on Windows or macOS even when development orchestration runs
+on Linux. Design agent orchestration for Linux. Check the actual capability
+before promising a worker backend on another host. The owner wanted Windows
+coverage for a consumer project and chose to test macOS as well. Extending
+the matrix needs a reason to take on recurring verification.
 
 The nearest rival, the gates on Linux alone, would publish to a project developed or delivered on
 another system a crate that does not compile for that system: where it takes the shape that setup guidance
 offers, its workspace links the checker, the gates library and the hand mutation, through its
 maintenance crate. The release's run of the gates on the three systems refuses such a version.
-
-**Relies on:**
-
-- `principle@no-system-a-target-project-uses-is-excluded`
 
 ### A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `##platform-skips`
 
@@ -78,7 +76,7 @@ as that of `path@xtask@tests/gates_bin.rs`, which copies its program elsewhere, 
 one copy, in a crate that the six depend on for their tests. It has no place to be: no crate depends on
 `testing`, per `design@knowledge-architect@no-crate-depends-on-testing`; making a link is no operation
 on a repository, so it is none of `git`'s, per
-`principle@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
+`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
 owes a Component's documents, for two short functions, against
 components guidance. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
@@ -86,7 +84,7 @@ which a change of one leaves behind in the others.
 **Relies on:**
 
 - `design@knowledge-architect@no-crate-depends-on-testing`
-- `principle@an-operation-in-git-s-terms-is-the-library-s`
+- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ### Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `##line-endings-of-this-repository`
 
@@ -183,12 +181,12 @@ told by the value, the variant with its bricks and its source or the `Cause`, no
 
 A test whose claim is that a text holds nothing of a kind, in any words, compares the text whole,
 and its comment names the head that constrains the text, such as a repair that names no cause, per
-`principle@finding-names-the-repair`, one that offers no unchecked form, per
-`principle@plain-text-is-no-repair`, or one that names the path form and nothing else, per
+`design@check@finding-names-the-repair`, one that offers no unchecked form, per
+`design@knowledge-architect@plain-text-is-no-repair`, or one that names the path form and nothing else, per
 `design@model@planned-path-form`. A fragment test passes on a text that keeps its
 fragment and adds what the claim excludes, and only a whole comparison fails on every such wording.
 
-Both serve `goal@documentation-has-a-structure-and-a-model`, which asks that a tool say what is
+Both serve `design@model@what-the-model-represents`, which asks that a tool say what is
 wrong where it is not: a finding's reader acts on the text an arm chooses. The rival of testing no
 text loses on it, since an arm that chooses the wrong text then fails no test. Beyond the claims of
 absence, the fragment test over a golden test of every cause's two texts, which no goal ranks: the

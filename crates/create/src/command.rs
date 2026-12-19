@@ -276,7 +276,7 @@ pub fn init(
     // The writes. Once the first is made, a failure exits 1: exit 2 promises an untouched tree,
     // per `design@create@init-asks-no-confirmation`. Their lines are printed once every document
     // is written, since a stdout closed early ends the process with 2, as in every command, per
-    // `principle@exit-code-ladder`: a run stopped between two documents would leave a project
+    // `design@cli@exit-code-ladder`: a run stopped between two documents would leave a project
     // that `init` refuses, holding a manifest, and that `check --fix` cannot complete, since it
     // writes no document. Stopped after them, it can.
     let mut log = vec![format!(
@@ -555,7 +555,7 @@ fn write_documents(
 }
 
 /// The starting text of a register's home under `anchor`, per
-/// `principle@nothing-of-a-project-is-compiled-in`: a title and a line on what it holds, with no heading at a register's level, no reference and no link, so it passes every
+/// `design@model@nothing-of-a-project-is-compiled-in`: a title and a line on what it holds, with no heading at a register's level, no reference and no link, so it passes every
 /// check in any project. No goal is written: the goals are the owner's to state.
 fn home_text(register: &str, anchor: &str) -> String {
     let (title, holds) = match register {
@@ -767,7 +767,7 @@ fn write_ignore_rules(
 ///
 /// An existing file keeps every byte and gains the missing rules' lines under a line saying who
 /// added them, as `cargo init` appends its own, per
-/// `principle@a-tool-s-writes-lose-nothing-the-project-wrote`; a new one holds those lines alone.
+/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; a new one holds those lines alone.
 fn ignore_file_text(
     existing: Option<&str>,
     rules: &[&IgnoreRule],

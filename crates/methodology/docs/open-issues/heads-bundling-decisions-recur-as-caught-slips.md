@@ -84,11 +84,10 @@ decision “caught-slips-named-by-instruction”.
 ### Why it matters
 
 Each bundle costs a re-review round, and a bundle that survives puts two decisions under one slug,
-so a later reversal of one moves the other, against `goal@agents-work-without-drift`. Under the
+so a later reversal of one moves the other, against `goal@coherence-across-contributions`. Under the
 lapse rule of skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that
 recurs at one point of delivery is repaired by moving where the instruction is delivered, and this
-recurrence is its evidence, which `goal@the-workflow-improves-through-real-use` asks to reach this
-repository.
+recurrence is its evidence.
 
 ### What would close it
 

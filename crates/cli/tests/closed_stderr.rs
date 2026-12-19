@@ -5,7 +5,7 @@
 use std::process::{Command, Stdio};
 
 /// The claim: `klarch check` outside every project could not run, and exits 2 even where its
-/// stderr is a pipe whose read end is closed, per `principle@exit-code-ladder`: the message is
+/// stderr is a pipe whose read end is closed, per `design@cli@exit-code-ladder`: the message is
 /// written with its error ignored, where `eprintln!` panics on the broken pipe and the process
 /// exits 101. Mutation checked: in `main` of `path@cli@src/main.rs`,
 /// `let _ = writeln!(std::io::stderr(), "error: {e}");` made `eprintln!("error: {e}");`; caught,

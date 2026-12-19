@@ -61,7 +61,7 @@ by the check, so that an upgrade either applies it again or reports that it no l
 decision “overlay-by-separate-skills” lets a project add, never contradict. A project
 whose need is a contradiction is left two moves: report it to this repository, or declare
 `harness = []` and lose the installed workflow, the checks of the byte comparison of installed files
-and the overlay rule with it. That threatens `goal@every-target-project-can-adopt-it`.
+and the overlay rule with it. That threatens `goal@accessible-adoption`.
 This repository's own two supersessions stand against the agent-configuration skill's "never
 contradicts it" as written, which the first run of the agentic-workflow axis reported. The
 retrospective asks about the need at every session, by a standing question of

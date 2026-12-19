@@ -66,7 +66,7 @@ word, for a design discussion.
 
 A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
 wrong count that only the per-commit gate found, after the rebase. It strains
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and `goal@tasks-a-tool-does-better-are-the-tool-s` where the
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and `principle@tools-and-judgement` where the
 regeneration at each stop recurs.
 
 ### What would close it

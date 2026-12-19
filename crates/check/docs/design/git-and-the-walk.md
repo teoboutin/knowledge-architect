@@ -65,8 +65,8 @@ asks, as for `commits`, and the version pin, compared before any command per
 
 `commits <rev>~1..<rev>`, or `commits <rev>` for a root commit, judges a given commit's tree with
 the tip checker, and a second judge with `check`'s rules would give one tree two verdicts, per
-`principle@one-question-one-command`.
+`principle@one-computation-per-answer`.
 
 **Relies on:**
 
-- `principle@one-question-one-command`
+- `principle@one-computation-per-answer`
