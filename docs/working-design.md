@@ -21,7 +21,7 @@ recovered qualifications and examples. Earlier foundations material remains
 in the existing milestone and the proposed registers.
 
 1. Execution, journal, handbook and structural model boundaries are settled.
-   Reconcile fixture composition, register migration and history checks.
+   Reconcile the migration window and history checks.
 2. Revise project foundations and write the enabling milestone for agent
    operations and delivery. Give them one implementation sequence. Retain
    enough deliberation to explain alternatives, uncertainties and failure
@@ -2198,7 +2198,7 @@ source for malformed examples. Compare selected in-memory cases with real
 Git trees, including staged variants. Keep the broader validator and public
 construction interface deferred as in the earlier oracle investigation.
 
-**Composing small fixtures (proposal, Q611–612)**
+**Composing small fixtures (Q611–612)**
 
 The owner suggested combining cases to test interactions. A checked-in
 example already makes a single project easy to inspect. Composition earns
@@ -2234,7 +2234,12 @@ sites before asking for a unique entry. Two complete files claiming one
 path need an explicit choice of contents. Avoid inventing merge rules
 for finished Markdown, manifests, line numbers or derived indexes.
 
-**Retiring a register without losing its callers (proposal, Q613–614)**
+Use this as a worked example in the testing reference. Show how to vary
+one input while predicting which results should stay the same, which
+should change and which comparisons depend on source order. The examples
+illustrate metamorphic testing without requiring a particular framework.
+
+**Retiring a register without losing its callers (Q613–614)**
 
 The current citation recognizer returns no candidate for many unknown
 kinds. In a temporary index, a missing rejected alternative in the
@@ -2256,14 +2261,79 @@ migration. The earlier recommendation to reorder the goal heading change
 addresses only that change. Moving semantic migration of hundreds of
 alternatives to the first commit conflicts with review by subject.
 
-Investigate selecting the built-in register layout from a declaration
-in each tree, independent of handbook adoption. Keep the old definitions
-available for historical reads of the pre-retirement layout. Have the
-migration switch the declaration with the last affected homes and callers.
-Use the new layout for fresh projects. Try the smallest transition on
-actual commits before generalizing. Preserving a register definition
-alone cannot preserve every earlier validation rule. Compare the cost with
-a bounded history exception if several intermediate layouts are needed.
+#### A migration window for adopters (Q614, proposal for Q615–618)
+
+Provide temporary compatibility in the next release for selected older
+shapes. Start from the cost of the adopter's decisions. A change that
+requires reconsidering the grounds for hundreds of choices can dominate
+a release upgrade. Keeping every earlier spelling readable indefinitely
+would also burden each subsequent redesign.
+
+**A consumer inventory**
+
+A read-only survey of Thaum's main checkout found a 0.12.0 pin and an
+embedded CLI with a rules extension. Counts below are textual leads from
+its declared component homes, the rules location and, for issues, the
+agent configuration location. These are counts of headings with slugs
+and issue kind lines. No upgrade or extension build was attempted.
+
+| Observed form | Scale | Proposed handling |
+| --- | ---: | --- |
+| Level-two goals | 13 | Move headings and check subordinate structure at upgrade. |
+| Principles using Constrains | 15 | Review the scope while moving to Applies to. Create the assumptions home. |
+| Rejected alternatives | 231 | Keep readable during migration by subject. |
+| Tripwires | 81 | Keep readable including the rules location's explicit opt-in. |
+| Issues marked todo, deferred or design | 94, 64 and 8 | Preserve old intent while allowing new issues in the new form. |
+
+Of the tripwires, 38 are under rules and 37 under the engine. The rules
+home describes reconsidering interpretations when an external specification
+changes. A reminder tied to that event may belong beside a particular
+interpretation or in the project's rule update method. Merely moving all
+entries to component design would miss the location's purpose.
+
+Instruction references pose a separate problem. A text scan of tracked
+Markdown and Rust outside the Claude configuration, plans, rules archives
+and surveys and the rules-corpus test projects found 381 backticked
+occurrences of 73 distinct skill, agent or primer spellings. These include
+examples and potential repetitions. A project-defined rule adoption skill
+alone accounts for 37 occurrences. Removing a reference may remove a useful
+instruction. Group by target to investigate intent and then examine the
+uses. A spelling match cannot establish an appropriate replacement.
+
+**Proposed release boundary**
+
+Try one explicit migration option in the manifest, off for new projects.
+Read it from the selected tree. Keep it independent of the handbook
+layout and checker version. Publish a list of supported forms and what
+remains for the adopter. Give older formats a removal plan after experience
+with the upgrade. Avoid a general registry of past product versions.
+
+- Keep old rejected and tripwire definitions and references resolvable.
+  Permit homes to disappear individually as they are emptied. Diagnose
+  dangling references and retain duplicate detection. Reconcile explicit
+  location declarations before disabling compatibility. Keep the retired
+  registers out of ordinary scaffolding and recommended new work.
+- Accept both issue forms during the window. Recognize an old Summary and
+  Details body separately from a new introduction. An invalid new entry
+  should not pass merely because legacy handling is enabled. Keep the
+  old kinds distinguishable without guessing their new meanings.
+- Provide an inventory of remaining old forms with locations and run the
+  normal checks with compatibility disabled before finishing. Exercise
+  both the migration and the final clean tree. Inspect the first parent
+  of the transition for message citations. The tip checker reads each
+  commit's declaration rather than applying the tip's flag to the range.
+- Treat old instruction citations separately. Investigate reporting their
+  original spellings and sites as unresolved migration work without making
+  them live dependencies on the retired installation. Keep them visible
+  even if tolerated temporarily. Compare with repairing them at upgrade.
+  Avoid restoring skill installation or relaxing ordinary citation checks.
+
+Changing a pin alone cannot upgrade an embedded Rust client, its extension
+or the project's local methods. Check those interfaces separately. Rehearse
+a project with an additional register location and an old plan before
+promising an upgrade path. The historical reader for a tree predating the
+option also needs a deliberate test. Keep the bounded history exception
+available if preserving all intermediate formats proves disproportionate.
 
 ### Investigation (Q376–379)
 
