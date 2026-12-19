@@ -2384,6 +2384,50 @@ an agent's recommendation from an owner commitment, particularly around
 release scope. Revisit the current repository roadmap's opening description
 when applying this change. Preserve what an owner actually chose.
 
+#### Choosing an implementation approach (Q427–431)
+
+Ask what one change needs from another. Different dependencies suggest
+different ways to make progress.
+
+| Dependency | Example | Planning opportunity |
+| --- | --- | --- |
+| Technical | An operation needs a new data representation. | Establish the representation first. |
+| Knowledge | A design depends on whether a harness can continue an interrupted conversation. | Try the uncertain behaviour early. |
+| Decision | An owner choice affects one of several independent changes. | Isolate the dependent work and proceed elsewhere. |
+| Migration | A writer will produce a format existing readers cannot interpret. | Prepare readers before switching writers. |
+| Verification | A claim needs an observation the current tests cannot make. | Build the means of observing it alongside the first use. |
+| Coordination | Two contributors need a common interface. | Settle enough of its meaning to work independently. |
+
+Ask which surprising result would invalidate the most subsequent work.
+Where practical, seek that result early. For example, testing what happens
+to a worker's subprocesses on interruption can change the supervision
+design before several orchestration drivers rely on it.
+
+Separate the reasons for dividing the work.
+
+| Boundary | Purpose |
+| --- | --- |
+| Implementation step | Concentrate on a coherent piece of work. |
+| Verification checkpoint | Establish a property important to subsequent work. |
+| Review checkpoint | Obtain independent judgement while it can influence later choices. |
+| Integration boundary | Share a state suitable for continued development. |
+| Release boundary | Provide a state suitable for consumers. |
+
+These can coincide or occur at different times. Offer examples of how
+to combine them. Integrate independently useful additions incrementally.
+Use a long-lived refactor branch when intermediate integration would
+require substantial temporary compatibility work. Work in parallel where
+responsibilities are clear, experiment where important doubts remain
+and migrate progressively where representations can coexist. A plan can
+combine these approaches without declaring a strategy.
+
+Explain what an important checkpoint establishes and what remains open,
+especially during deliberate intermediate inconsistencies. A generated
+handbook passing structural checks establishes currency and navigation
+within those checks. Whether a new contributor recognizes the method they
+need remains a separate question. Choose subsequent verification or
+review accordingly.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
