@@ -8,18 +8,26 @@ use crate::{introduction, Activity, Condition, Introduction, Project, Role};
 /// # Errors
 /// The previous entry or configuration cannot be carried across unambiguously.
 pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<Sources, String> {
-    let prose = match introduction(command, existing)? {
-        Introduction::Prepend(_) => existing,
-        Introduction::Current => {
-            let Introduction::Prepend(block) = introduction(command, "")? else {
-                unreachable!()
-            };
-            existing
-                .strip_prefix(&block)
-                .or_else(|| existing.strip_prefix(&block.replace('\n', "\r\n")))
-                .ok_or("inspect existing AGENTS.md before adoption")?
+    let old = include_str!("previous.txt").replace("{command}", command);
+    let mut prose = existing;
+    for block in [
+        &old,
+        &include_str!("../introduction.txt").replace("{command}", command),
+    ] {
+        if let Some(rest) = existing
+            .strip_prefix(block)
+            .or_else(|| existing.strip_prefix(&block.replace('\n', "\r\n")))
+        {
+            prose = rest;
+            break;
         }
-    };
+    }
+    // Reject malformed, displaced and duplicate markers in what remains.
+    if introduction(command, prose)? == Introduction::Current {
+        return Err(
+            "inspect AGENTS.md for a duplicate knowledge-architect block before setup".into(),
+        );
+    }
     if prose
         .lines()
         .any(|line| line.trim_start().starts_with("%%"))
@@ -107,4 +115,22 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
     sources.insert(super::CONFIG.into(), catalog);
     sources.insert(super::INTRO.into(), intro);
     Ok(sources)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn recognize_only_one_known_block_with_the_pinned_command() {
+        let block = include_str!("previous.txt")
+            .replace("{command}", "cargo x klarch")
+            .replace('\n', "\r\n");
+        let text = format!("{block}# Local\r\n");
+        let files = upgrade("cargo x klarch", &text, None).unwrap();
+        let intro = &files["introduction.md"];
+        assert!(intro.ends_with("# Local\r\n") && !intro.contains("orient"));
+        assert!(upgrade("klarch", &text, None).is_err());
+        assert!(upgrade("cargo x klarch", &format!("{block}{text}"), None).is_err());
+        assert!(upgrade("cargo x klarch", &text.replace("orient", "modified"), None).is_err());
+    }
 }
