@@ -2614,6 +2614,60 @@ the necessary facts. Defer a general validator or new construction API
 if it would require substantial additional work. Keep concrete findings
 and outstanding opportunities with the model work.
 
+#### Code clarity and maintainability (Q451–455)
+
+Organize logic around meaningful operations. A caller can express one
+operation through subordinate operations at comparable levels of
+abstraction. Look for an independent meaning, a useful testing boundary
+or details that distract from understanding the caller. A trivial layer
+of indirection can make the reader's work harder.
+
+When designing a component boundary, compare responsibilities, the
+knowledge needed to understand each subject, independent reasons to
+change, what callers must know and which properties can be verified
+separately. Account for the cost of following a shared invariant across
+the proposed boundary.
+
+| Reader's question | Likely home |
+| --- | --- |
+| What does this operation do? | Names, types and structure |
+| What must a caller know? | API documentation |
+| Why does this mechanism work? | Nearby explanation |
+| Why was this approach chosen? | Local explanation or shared design record |
+| Which project-wide considerations matter? | Principles, assumptions and decisions |
+| How did it evolve? | History |
+
+Improve nearby code directly when it makes the intended change simpler,
+safer or clearer. Separate preparatory work that deserves independent
+examination. Preserve useful opportunities that would substantially
+divert the undertaking.
+
+#### Deciding splits before implementation (Q453 open)
+
+The owner reports that leaving a split to an implementer often prevents
+it from happening. Once the scope is settled, moving existing code can
+look like a substantial unrelated change. The earlier skill suite's
+decision on splits planned before work, in the development design record
+before 25ec38900, gave the same reason. It also distinguished a needed
+split from an opportunity worth revisiting. The previous scout identified
+signals while the design session made the decision.
+
+For example, `issue@model@resolver-rs-is-past-one-read` records occasions
+when a documentation pass, a correctness change and a localized change
+to path printing each left the split for later. The issue also identifies
+a large enum whose variants, handling and explanations change together.
+This illustrates repeated deferral without establishing that splitting
+this particular file would help.
+
+Propose deciding structural preparation while the scope can still change.
+Examine how the intended work fits the affected units and what an actual
+alternative boundary would let a contributor understand or change
+independently. Include a justified prerequisite in the work before the
+dependent change. Distinguish that responsibility from requiring a
+dedicated scout, setting a size threshold or generating a report for
+every touched file. Revisit the choice if implementation exposes a
+boundary the design did not anticipate.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
