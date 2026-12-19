@@ -2327,6 +2327,63 @@ two completed slices and a remaining path rewrite. Its new reader needs
 to know what earlier commands and interfaces the remaining work can use.
 Earlier implementation instructions can remain in history.
 
+#### Maintaining and retiring a plan (Q422–425)
+
+Decide when to integrate a plan according to the undertaking. An early
+independent merge can make a design available across branches and sessions
+and invite scrutiny before reversal becomes expensive. A plan for a single
+branch can evolve alongside the implementation. Keep the opportunity for
+useful independent examination in either case. The separate planning merge
+chosen for the present refactor still stands.
+
+Close an issue when its purpose has been fulfilled or transferred. For
+example, a plan can take over an unscheduled idea once it preserves the
+leads and intended outcome. A defect still affects users while its repair
+is planned. Keep it discoverable until resolved. A design question can
+close when answered even if implementation has yet to begin.
+
+Apply ordinary principles of owner involvement to changes in the plan.
+Reordering or splitting work may be routine. Reconsideration becomes
+consequential if the original sequence protected a commitment such as
+keeping a public interface usable throughout migration.
+
+Transfer knowledge progressively. At retirement ask what useful knowledge
+or unfinished work would become difficult to recover if the plan disappeared
+today. Move remaining reasons and established findings to maintained homes.
+Keep unfinished work with its leads in issues or other plans. Preserve
+selected historical circumstances and let obsolete instructions remain
+in Git history. Check references from continuing work while the plan is
+still available. Avoid requiring a separate disposition for each passage.
+
+#### The optional roadmap (Q426)
+
+A roadmap helps contributors and owners decide what to tackle next across
+undertakings. It can cover known work before its design exists. The owner
+has used whole design discussions to order work in Thaum, where a large
+external specification makes much of the eventual scope knowable early.
+Keep that use possible. Defer a dedicated roadmap planning method.
+
+| Home | What a reader comes to learn |
+| --- | --- |
+| Issue | What remains unresolved or worth pursuing? |
+| Plan | How do we intend to carry out this undertaking? |
+| Roadmap | Why pursue it, why now and what should precede it? |
+
+Keep checked references to the work. Preserve the reasons for inclusion
+and ordering on the roadmap itself. A reason can apply to a whole group.
+Thaum explains why it prioritizes coverage of the classic game and which
+limitations might surface late as a consequence of postponing variants.
+An ordered list alone would lose the tradeoff. An upcoming release can
+likewise explain why several otherwise unrelated items matter together
+without ordering every pair.
+
+Agents can update priorities or propose changes on their own initiative.
+Remove the blanket requirement for owner instruction before adding or
+moving a row. Apply the same judgement as for other decisions. Distinguish
+an agent's recommendation from an owner commitment, particularly around
+release scope. Revisit the current repository roadmap's opening description
+when applying this change. Preserve what an owner actually chose.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
