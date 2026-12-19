@@ -3337,6 +3337,46 @@ coherent result alone cannot reveal an omitted request, a qualification
 lost during recording, an invented attribution or a consequential action
 the owner should have heard about.
 
+#### Transcript review (Q534–538)
+
+The owner forms an understanding of what happened through participation
+in the conversation. Give first priority to checking that the work and
+the account the owner received agree. Recovering other valuable knowledge
+that has gone unrecorded matters too, with lower priority.
+
+Expect independent transcript review when design was discussed with the
+owner. This includes discussions that change only project knowledge or
+end without a plan. Otherwise leave its use to the session's judgement.
+Consider how much the resulting project alone would leave invisible.
+
+Read the relevant owner and main agent exchanges in full where available,
+including progress messages, later corrections and qualifications. Follow
+the conversation into the result to find missing outcomes. Work back from
+the result and claims made to the owner to check their basis. Use targeted
+examination of the tree, history, reports and tool evidence. Look beyond
+passages selected by the author. Judge which matters deserved an outcome
+and whether they received one. Avoid requiring a disposition for every
+remark. A superseded proposal can legitimately disappear.
+
+| Failure mode | What to look for |
+| --- | --- |
+| Omission | A request, decision, important discovery or follow-up that went missing |
+| Distortion | A change of meaning, attribution, scope or certainty, such as a lead becoming an apparent commitment |
+| Unsupported assertion | A claim of agreement, verification or completed work that the available evidence cannot sustain |
+| Unreported action | A consequential action or decision the owner should have heard about or been consulted on |
+
+A cold reader and a transcript reader can examine a plan concurrently.
+Keep the cold reader independent of the discussion and the other reader's
+findings. For a closing examination, prefer a point after consequential
+review outcomes and repairs so the reviewer can check what became of them.
+
+The current review renderer in `path@transcript@src/command/review.rs`
+separates tools from other events. The latter can include injected context
+and dispatches. Distinguish the owner-facing exchange from those events.
+A recorded agent message alone cannot prove what a particular interface
+displayed or what the owner read. Preserve uncertainty when the source
+is incomplete or attribution unclear.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
