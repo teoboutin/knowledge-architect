@@ -2733,6 +2733,38 @@ verification details when informative. Avoid a routine account of the
 development process. Preserve reasoning future work needs in the
 knowledge record even when the commit message explains it too.
 
+#### Interfaces and compatibility (Q466–469)
+
+| Concept | Question |
+| --- | --- |
+| Visibility | Who can technically access this interface? |
+| Intended audience | Who is expected to use it? |
+| Compatibility commitment | What can those users expect to remain true across changes? |
+| Migration responsibility | Who adapts existing uses and data? |
+
+Make intended consumer interfaces discoverable. Let the project decide
+how to communicate this distinction. For example, publishing a Rust crate
+can be necessary for distributing a dependency. Its public items can
+serve internal callers, while a different crate exposes selected types
+to consumers through re-exports.
+
+During design, identify the compatibility commitments wherever the two
+sides can evolve independently. Include commands, configuration, generated
+documents and data written by earlier versions. A project can update all
+its source code together and still need to read years of existing files.
+Investigate callers and representations during implementation. Look for
+uses a repository search could miss. Verify the transition from the
+consumer's side.
+
+Prefer changing both sides together when practical. A temporary adapter
+can simplify migration when several consumers need to move independently.
+Identify what would let the project retire it.
+
+**Proposal for Q470.** Include a worked Rust example in the architecture
+reference. Trace an internal type through re-exports, identify what a
+downstream caller can rely on, document that contract and exercise it
+through the supported path. Defer a broader Rust API guide.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
