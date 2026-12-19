@@ -27,6 +27,9 @@ const KNOWN_METADATA_TYPES: &[&str] = &[
     "permission-mode",
     "ai-title",
     "queue-operation",
+    // In five December 2026 review sessions all 47 call-started rows repeated
+    // the id, name and input of an assistant tool_use. They add no result.
+    "call-started",
     "pr-link",
     "file-history-delta",
     "file-history-snapshot",

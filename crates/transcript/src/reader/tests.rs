@@ -643,6 +643,7 @@ fn every_known_value_is_surveyed_without_a_note() {
         "permission-mode",
         "ai-title",
         "queue-operation",
+        "call-started",
         "pr-link",
         "file-history-delta",
         "file-history-snapshot",

@@ -77,3 +77,16 @@ the latter and reconcile the former without repeating a paid request.
 A coordinator that finds nothing more to do releases its lock before
 checking the revision again. Otherwise it can miss an answer published
 just as a competing coordinator observes that the lock is held.
+
+A lost runner can leave a live scope. Keep polling until it stops,
+even if it is the only active assignment. Treating this as a terminal
+error stranded queued assignments and left the checkout leased.
+The attempt timeout includes waiting for serial preparation and the
+preparation itself. Allow for both when sizing a batch.
+
+A reviewer may have no build of the assigned revision. Give it a
+`./journal` helper in scratch that enters the checkout and runs the
+supervisor's own executable with its embedding arguments. Check the
+open executable's identity before use in case the runner disappeared.
+This keeps investigation independent of PATH and of building the project.
+The helper expires with the runner. Follow-ups receive their own.
