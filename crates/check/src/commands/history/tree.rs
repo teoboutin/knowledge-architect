@@ -405,7 +405,10 @@ pub(super) fn commit_tree(
     excluded.extend(
         files
             .iter()
-            .filter(|f| crate::model::listing::plan_material(&manifest, f))
+            .filter(|f| {
+                crate::model::listing::plan_material(&manifest, f)
+                    || crate::model::listing::historical_excerpt(f)
+            })
             .cloned(),
     );
     let walked =

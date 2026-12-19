@@ -998,3 +998,68 @@ fn commits_reads_the_entry_anchors_of_each_commit_s_own_tree() {
     assert_eq!(span, "game-design@high-magic@fireball-cost");
     assert_eq!(source, &message_line(&history, &late, 1));
 }
+/// The claim: a Markdown file under `.knowledge-architect/history/` quoting a citation nothing
+/// defines passes `check`; a range that commits it and then removes it passes `commits`; git
+/// recovers it, `log --diff-filter=A` naming the commit that added it and `show` giving its text
+/// back; and the same text at a maintained path still fails `check`.
+#[test]
+fn a_history_record_quoting_a_missing_citation_passes_and_stays_recoverable() {
+    let history = History::new("history-record");
+    tiny_project(&history, false);
+    let base = history.commit("The project is created\n");
+    let rel = ".knowledge-architect/history/2026-12-19-example/README.md";
+    let text = "# An example\n\nIt quotes `design@tiny@no-such-decision`, which is nowhere.\n";
+    history.write(rel, text);
+    let checked = runner::check(&history.dir, CheckMode::Working).expect("check runs");
+    let judgement = checked.judgement().expect("a judgement");
+    assert_eq!(judgement.report.findings, [], "history is not maintained");
+    let added = history.commit("A history record is kept\n");
+    history.remove(rel);
+    let removed = history.commit("The history record leaves the tree\n");
+    let outcome = commits_since(&history, &base);
+    assert_eq!(outcome.findings, []);
+    assert_eq!(
+        verdicts(&outcome),
+        [
+            (added.as_str(), &CommitVerdict::Passed),
+            (removed.as_str(), &CommitVerdict::Passed),
+        ]
+    );
+    let git = |args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(history.repo.path())
+            .output()
+            .expect("git runs");
+        assert!(out.status.success(), "git {args:?}");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let log = git(&[
+        "log",
+        "--diff-filter=A",
+        "--format=%H",
+        "--",
+        ".knowledge-architect/history/",
+    ]);
+    let [found] = log.lines().collect::<Vec<_>>()[..] else {
+        panic!("one commit adds under history: {log}");
+    };
+    assert_eq!(found, commit_id(&history, &added).0);
+    assert_eq!(git(&["show", &format!("{found}:{rel}")]), text);
+    history.write("notes.md", text);
+    let checked = runner::check(&history.dir, CheckMode::Working).expect("check runs");
+    let judgement = checked.judgement().expect("a judgement");
+    assert_eq!(
+        judgement.report.findings,
+        [reference(
+            ReferencesFinding::Unresolved {
+                span: "design@tiny@no-such-decision".to_string(),
+                cause: undefined("tiny", "design", "no-such-decision", "design home"),
+                file: "notes.md".into(),
+                goals_home: false,
+                level: LevelRepair::default(),
+            },
+            Some(Source::file("notes.md".into(), Some(Region::line(3)))),
+        )]
+    );
+}

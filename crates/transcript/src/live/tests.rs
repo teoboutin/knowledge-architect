@@ -42,7 +42,13 @@ fn live_and_finished_boundaries() {
         append(&s, format!("{first}\n{a}").as_bytes());
         let before = s.read(None, false).unwrap();
         assert_eq!(before.tail, Tail::Pending(2));
+        let frozen = s.mark().unwrap();
+        assert_eq!(frozen, before.next);
         append(&s, format!("{b}\nbad\n{{").as_bytes());
+        let prior = s.through(&frozen).unwrap();
+        assert_eq!(prior.events.len(), before.events.len());
+        assert_eq!(prior.next, before.next);
+        assert!(prior.gaps.is_empty());
         let after = s.read(Some(&before.next), false).unwrap();
         assert_eq!(after.events.len(), 1);
         assert_eq!(after.events[0].text, "second");
@@ -62,6 +68,8 @@ fn live_and_finished_boundaries() {
         std::fs::copy(&old, &s.path).unwrap();
         #[cfg(unix)]
         assert!(s.read(Some(&current.next), false).is_err());
+        #[cfg(unix)]
+        assert!(s.through(&frozen).is_err());
         std::fs::write(&s.path, format!("{first}\n{row}\nnew bad\n")).unwrap();
         assert!(s.read(Some(&current.next), false).is_err());
     }

@@ -1243,7 +1243,8 @@ fn check_independent_reports(project: &Path, operations: &Path) {
 }
 
 /// Identifiers the journal reads. The test runner may itself be a session.
-const SESSION_VARIABLES: [&str; 7] = [
+const SESSION_VARIABLES: [&str; 8] = [
+    "KLARCH_NATIVE_THROUGH",
     "CODEX_THREAD_ID",
     "CLAUDE_CODE_SESSION_ID",
     "CODEX_TOOL_CALL_ID",
@@ -1541,4 +1542,80 @@ fn journal_captures_mcp_request_and_blocked_result() {
         reply["result"]
     );
     assert_eq!(journal.position().unwrap(), 2);
+}
+
+/// Reviewers see the same conversation even if one of them starts late.
+/// Explicit later inspection remains possible without changing the export.
+#[test]
+fn journal_export_uses_the_review_prefix_and_redacts_selected_material() {
+    use knowledge_architect_transcript::{Native, Source};
+    use serde_json::json;
+    let (repo, bin) = fixture("history-selection", &["codex"]);
+    let home = tempfile::tempdir().unwrap();
+    let sessions = home.path().join("sessions");
+    fs::create_dir(&sessions).unwrap();
+    let source = Source {
+        native: Native::Codex,
+        session: "native".into(),
+        path: sessions.join("rollout-example-native.jsonl"),
+    };
+    let text=[
+        json!({"type":"session_meta","payload":{"id":"native","cwd":"/repo","source":"exec"}}),
+        json!({"type":"event_msg","payload":{"type":"item_completed","item":{"type":"AgentMessage","content":"first proposal from example@invalid.example"}}}),
+        json!({"type":"response_item","payload":{"type":"function_call","name":"read","call_id":"f","arguments":"private arguments"}})
+    ].iter().map(|row|format!("{row}\n")).collect::<String>();
+    fs::write(&source.path, &text).unwrap();
+    let pos = serde_json::to_string(&source.mark().unwrap()).unwrap();
+    let later = json!({"type":"event_msg","payload":{"type":"item_completed","item":{"type":"AgentMessage","content":"later revision"}}});
+    fs::write(&source.path, format!("{text}{later}\n")).unwrap();
+    let invoke = |known: bool, args: &[&str]| {
+        let mut call = isolated(
+            &bin,
+            &[
+                ("KLARCH_WORKER_ATTEMPT", "trial"),
+                ("KLARCH_JOURNAL_THROUGH", "0"),
+                ("KLARCH_PARENT_FAMILY", "CODEX_THREAD_ID=native"),
+            ],
+        );
+        if known {
+            call.env("KLARCH_NATIVE_THROUGH", &pos);
+        }
+        call.current_dir(&repo.dir)
+            .env("HOME", home.path())
+            .env("CODEX_HOME", home.path())
+            .env("XDG_CONFIG_HOME", home.path())
+            .arg("journal")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(!invoke(false, &["transcript"]).status.success());
+    let read = invoke(true, &["transcript", "--latest", "--tool", "f"]);
+    let shown = String::from_utf8_lossy(&read.stdout);
+    assert!(
+        shown.contains("later revision") && shown.contains("private arguments"),
+        "{read:?}"
+    );
+    let args = [
+        "export",
+        "trial",
+        "--subject",
+        "Review",
+        "--circumstances",
+        "Inspect an earlier proposal",
+        "--transcript",
+    ];
+    let result = invoke(true, &args);
+    assert!(result.status.success(), "{result:?}");
+    let dest = repo.path(".knowledge-architect/history/trial/README.md");
+    let doc = fs::read_to_string(&dest).unwrap();
+    assert!(
+        doc.contains("first proposal") && doc.contains("Agent") && doc.contains("L2."),
+        "{doc}"
+    );
+    assert!(doc.contains("call without recorded result"), "{doc}");
+    assert!(!doc.contains("example@invalid.example"));
+    assert!(!doc.contains("later revision") && !doc.contains("private arguments"));
+    assert!(!invoke(true, &args).status.success());
+    assert_eq!(fs::read_to_string(&dest).unwrap(), doc);
 }

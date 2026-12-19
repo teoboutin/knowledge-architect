@@ -1,4 +1,6 @@
 //! Shared journal actions. Consultation never records another invocation.
+mod export;
+pub(super) mod native;
 use clap::{Args, Subcommand};
 use knowledge_architect_journal::{Context, Event, Journal, Record, Scope, Selection, WorkerEvent};
 use serde::Deserialize;
@@ -36,6 +38,11 @@ pub(super) fn context() -> Context {
 #[derive(Subcommand, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum JournalCommand {
+    /// Prepare a redacted Markdown selection for history. Does not commit it.
+    #[serde(skip)]
+    Export(export::Export),
+    /// Read native messages, respecting this review's original scope.
+    Transcript(native::Extract),
     /// List this family, or select an explicit population.
     List(Filter),
     /// Find a literal string or regular expression in the original evidence.
@@ -90,7 +97,7 @@ pub struct Filter {
     /// Limit to one kind such as note, report or prompt.
     #[arg(long)]
     kind: Option<String>,
-    /// Limit to one outer tool call.
+    /// Limit to a main session call, or a worker call with --worker.
     #[arg(long)]
     call: Option<String>,
     /// Include observations arriving after review dispatch.
@@ -136,9 +143,15 @@ fn summary(record: &Record) -> String {
     };
     let excerpt: String = detail.chars().take(144).collect();
     format!(
-        "{}  {}  {}\n",
+        "{}  {}  {}{}\n",
         record.id,
         record.recorded,
+        record
+            .context
+            .worker
+            .as_ref()
+            .map(|w| format!("[worker {w}] "))
+            .unwrap_or_default(),
         excerpt.split_whitespace().collect::<Vec<_>>().join(" ")
     )
 }
@@ -189,6 +202,8 @@ impl Filter {
 impl JournalCommand {
     pub(super) fn execute(self, root: &Path, mcp: bool) -> Result<String, String> {
         match self {
+            Self::Export(selection) => selection.write(root),
+            Self::Transcript(selection) => selection.render(),
             Self::List(filter) => filter.select(root, None),
             Self::Search {
                 text,

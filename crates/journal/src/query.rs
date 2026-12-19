@@ -95,7 +95,7 @@ impl Journal {
              AND (?3 IS NULL OR seq<=?3)
              AND (?4 IS NULL OR kind=?4 OR (kind='worker' AND
                  (SELECT event FROM entries WHERE entries.seq=listing.seq) ->> '$.observation.type'=?4))
-             AND (?5 IS NULL OR call=?5) ORDER BY seq"
+             AND (?5 IS NULL OR (call=?5 AND worker IS ?6)) ORDER BY seq"
         );
         let ids = self
             .db
@@ -107,7 +107,11 @@ impl Journal {
                     value,
                     filter.through,
                     filter.kind,
-                    filter.call
+                    filter.call,
+                    match &filter.scope {
+                        Scope::Worker(w) => Some(w),
+                        _ => None,
+                    }
                 ],
                 |r| r.get(0),
             )
@@ -177,7 +181,7 @@ impl Journal {
             .db
             .prepare(
                 "SELECT seq FROM listing WHERE project=?1 AND seq<>?2 AND (?3 IS NULL OR seq<=?3)
-             AND (operation=?4 OR worker=?5 OR invocation=?6 OR (family=?7 AND call=?8))
+             AND (operation=?4 OR worker=?5 OR invocation=?6 OR (family=?7 AND worker IS ?5 AND call=?8))
              ORDER BY seq",
             )
             .map_err(error)?;

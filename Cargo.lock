@@ -566,6 +566,7 @@ dependencies = [
  "knowledge-architect-gates",
  "knowledge-architect-journal",
  "knowledge-architect-model",
+ "knowledge-architect-transcript",
  "serde_json",
  "tempfile",
  "toml",
