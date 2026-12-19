@@ -71,9 +71,18 @@ impl Embedding<'_> {
                 return Ok(ExitCode::SUCCESS);
             }
             Command::Operation(request) => {
-                let text = request.execute(&manifest, self.prefix, false, self.checker)?;
-                output::write(format_args!("{text}\n"));
-                return Ok(ExitCode::SUCCESS);
+                let mut record = request
+                    .observe()
+                    .then(|| capture::Invocation::cli(manifest.root()))
+                    .flatten();
+                let result =
+                    request.execute(&manifest, self.prefix, false, record.as_mut(), self.checker);
+                return match result {
+                    Ok(text) => {
+                        capture::deliver(record, format!("{text}\n"), Ok(ExitCode::SUCCESS))
+                    }
+                    Err(reason) => capture::deliver(record, String::new(), Err(reason)),
+                };
             }
             _ => (),
         }

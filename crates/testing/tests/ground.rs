@@ -1449,3 +1449,96 @@ fn journal_mcp_rejects_malformed_arguments_and_pages() {
     assert_eq!(listed(&manual), 1, "{manual}");
     assert!(!bin.join("launches").exists());
 }
+
+/// A closed reader interrupts delivery, not the original query. The failed
+/// and successful requests under one shell call keep separate identities.
+#[test]
+fn journal_distinguishes_two_invocations_and_a_lost_delivery() {
+    use knowledge_architect_journal::{Event, Journal};
+    use std::process::Stdio;
+    let (repo, bin) = fixture("closed-reader", &["codex"]);
+    repo.write(
+        "docs/goals.md",
+        &format!(
+            "# Goals\n\n### One goal `##top-goal`\n\n{}END-OF-TEXT\n",
+            "many words ".repeat(60000)
+        ),
+    );
+    let mut command = isolated(&bin, &[SESSION, ("CODEX_TOOL_CALL_ID", "shared-call")]);
+    command
+        .current_dir(&repo.dir)
+        .args(["show", "goal@top-goal"]);
+    let good = command.output().unwrap();
+    assert!(good.status.success(), "{:?}", good.stderr);
+    let output = String::from_utf8(good.stdout).unwrap();
+    assert!(output.contains("END-OF-TEXT"));
+    let mut child = command.stdout(Stdio::piped()).spawn().unwrap();
+    drop(child.stdout.take());
+    assert_eq!(child.wait().unwrap().code(), Some(2));
+    let journal = Journal::existing(&repo.dir).unwrap().unwrap();
+    assert_eq!(journal.position().unwrap(), 4);
+    let request = journal.get(1).unwrap().unwrap();
+    assert_eq!(request.context.call.as_deref(), Some("shared-call"));
+    let Event::Request { arguments, .. } = &request.event else {
+        panic!()
+    };
+    assert_eq!(arguments, &serde_json::json!(["show", "goal@top-goal"]));
+    let related = journal.related(&request, None).unwrap();
+    assert_eq!(related.len(), 3);
+    assert_eq!(related[0].context.invocation, request.context.invocation);
+    assert_ne!(related[1].context.invocation, request.context.invocation);
+    assert_eq!(related[1].context.invocation, related[2].context.invocation);
+    for (record, lost) in [(&related[0], false), (&related[2], true)] {
+        let Event::Response {
+            output: bytes,
+            write_failure,
+            ..
+        } = &record.event
+        else {
+            panic!()
+        };
+        assert_eq!(bytes, &output);
+        assert_eq!(write_failure.is_some(), lost);
+    }
+}
+
+/// A refused investigation is still informative. Retain the actual tool
+/// payload, excluding the connection's JSON-RPC traffic and ambient call id.
+#[cfg(target_os = "linux")]
+#[test]
+fn journal_captures_mcp_request_and_blocked_result() {
+    use knowledge_architect_journal::{Event, Journal};
+    use serde_json::json;
+    let (repo, bin) = fixture("mcp-observation", &["codex"]);
+    let mut client = support::mcp::Client::spawn(
+        &mut isolated(&bin, &[SESSION, ("CODEX_TOOL_CALL_ID", "startup")]),
+        &repo.dir,
+    );
+    let args = json!({"purpose":"search","worker":"codex","role":"reader","summary":"inspect","instructions":"look","task":[""],"launch":true});
+    let reply = client.call("operation_start", args.clone());
+    assert_eq!(reply["result"]["isError"], true);
+    let journal = Journal::existing(&repo.dir).unwrap().unwrap();
+    let request = journal.get(1).unwrap().unwrap();
+    assert!(request.context.call.is_none());
+    let Event::Request { arguments, .. } = request.event else {
+        panic!()
+    };
+    assert_eq!(
+        arguments,
+        json!({"tool":"operation_start","arguments":args})
+    );
+    let Event::Response {
+        output,
+        write_failure,
+        ..
+    } = journal.get(2).unwrap().unwrap().event
+    else {
+        panic!()
+    };
+    assert!(write_failure.is_none());
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&output).unwrap(),
+        reply["result"]
+    );
+    assert_eq!(journal.position().unwrap(), 2);
+}

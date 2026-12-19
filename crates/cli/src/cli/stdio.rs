@@ -122,6 +122,7 @@ pub(super) fn serve(
     mut output: impl Write,
     tools: Value,
     mut call: impl FnMut(&str, Value) -> Result<Value, String>,
+    mut delivered: impl FnMut(&Value, Option<&std::io::Error>),
 ) -> Result<(), String> {
     let mut session = Session::default();
     let mut line = Vec::new();
@@ -148,9 +149,9 @@ pub(super) fn serve(
         } else {
             error(&Value::Null, -32700, "Parse error")
         };
-        writeln!(output, "{reply}")
-            .and_then(|()| output.flush())
-            .map_err(|e| e.to_string())?;
+        let delivery = writeln!(output, "{reply}").and_then(|()| output.flush());
+        delivered(&reply, delivery.as_ref().err());
+        delivery.map_err(|e| e.to_string())?;
     }
 }
 
