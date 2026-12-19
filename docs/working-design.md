@@ -2428,6 +2428,61 @@ within those checks. Whether a new contributor recognizes the method they
 need remains a separate question. Choose subsequent verification or
 review accordingly.
 
+### Implementation (Q432–436)
+
+Help the implementer understand what to accomplish and preserve, realize
+the design in the actual project, respond to discoveries that challenge
+it, verify the result and leave the project understandable for continued
+development. These responsibilities apply with or without a written plan.
+
+Consider new and preserved behaviour, invariants, failure handling,
+operating limits and quality properties. Make expectations explicit where
+that helps people coordinate or verify the change. Requiring a written
+inventory for every edit can encourage an agent to invent a claim merely
+to have something to test.
+
+Distinguish intent, a design choice and its reasons, suggested implementation
+and illustrative examples. Check proposals against real callers. Existing
+code establishes what happens today. Tests express expectations whose
+grounds may themselves need examination. When they disagree, investigate
+which understanding needs correction before forcing one to match another.
+
+Recognize design work arising during implementation. Adapt an unsuitable
+example while preserving the agreed intent. When a premise fails or several
+materially different solutions emerge, apply the relevant design techniques
+and judge owner involvement for that choice. Preserve reasons while they
+are available. An unresolved question can remain open without interrupting
+independent work.
+
+#### Experience informing verification and review (Q436)
+
+The owner recalls routine Rust edits triggering the full implementation
+procedure and tests being suggested for incidental details. In commit
+c590b21c7 the only Rust change added a fragment and its hosts to a table
+inside the tests. The commit reports changing the new filename and
+observing an existing completeness test fail. This demonstrates that test
+caught the mismatch. It leaves open what repeating the experiment for
+each new row would add. The example does not establish that the general
+completeness test was redundant or that a new test was added for this row.
+
+The owner also described growth in validation of imported game states.
+Thaum's engine rejection record for the untrusted state reader reports
+327 refusal sites across 30 files. Checking relationships between fields
+could not establish that some legal play reached the board. Some consumers
+assumed it had. Tests could instead drive games and fuzzing could start
+from logs. Removing the import surface changed which guarantees were
+needed while preserving useful invariant checks. The owner's account
+suggests that the goal wording and repeated adversarial findings encouraged
+continued expansion. The counts alone cannot establish that cause.
+
+When findings accumulate at a boundary, examine whether the capability
+still serves a real use, whether its promise is feasible and whether
+another representation can establish the needed property directly. Judge
+unexpected inputs against actual operating conditions, caller expectations,
+consequences and independent guarantees. Consider refusal or accepting a
+known limitation as well as supporting recovery. In particular, distinguish
+loss of deliberately disposable state from loss of work entrusted to a tool.
+
 ## Remaining design work
 
 1. Design components, crate responsibilities, typed interfaces and test seams.
