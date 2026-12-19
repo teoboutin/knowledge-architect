@@ -669,6 +669,54 @@ separately from execution recovery. Missing journal capture should leave ordinar
 operations usable. Refresh disposable indexes on demand, initially allowing
 rebuilds. No automatic retirement of journal information initially.
 
+#### Observations and their sources (Q319–322)
+
+Keep the transcript model useful independently of the journal. Decode
+typed observations before formatting text. Preserve tool arguments and
+results in their recorded form where available. A native user message
+may carry an automated assignment. Keep the recorded role distinguishable
+from what we know about the actor. A repeated rendering of an answer in
+one source need not represent another exchange.
+
+| Question | Source to consult | Limit |
+| --- | --- | --- |
+| What did klarch launch and what can it safely continue? | Execution state | A requested action can have an unknown outcome. |
+| What did the harness record? | Native transcript | The harness can omit, summarize or truncate content. |
+| What can we establish about an investigation? | Journal observations linked to their sources | Some associations may be inferred or unavailable. |
+
+Store meaningful klarch invocations with their exact inputs and outputs,
+alongside typed representations where available. Bring in native transcript
+observations on demand. A search can connect one shell call to several
+klarch invocations, each to its assignments, and each assignment to a
+report and a native conversation. Make the links traversable even when
+only part of this history survives.
+
+Share immutable artifact storage between execution and the journal. Give
+each its own references to a report so that releasing the execution record
+leaves the journal copy available without duplicating the bytes. Exercise
+independent retention and loss of the native source. Keep original
+observations separate from disposable indexes and derived views.
+
+#### Where to capture a response (proposal)
+
+Consider a search that produces three pages. The full result exists
+before the first page is requested. The caller pipes that page through
+head and never asks for the others. A reviewer needs to distinguish
+three observations.
+
+| Observation | What it can establish |
+| --- | --- |
+| Operation result | What the search found, including the later pages |
+| Invocation response | Which page and warnings klarch prepared for this caller |
+| Harness record | What survived downstream processing in the recorded exchange |
+
+Preserve the application payload at each interface. For the CLI, capture
+arguments as received and relevant input, output and diagnostic streams
+separately. For MCP, capture the tool name, arguments and tool result.
+Exclude unrelated shell state and protocol traffic. Record known write
+failures. A successful write cannot establish what the model read.
+Link subsequent page requests to the result without repeating it.
+
 ### Execution (Q192–208)
 
 Compose mechanical work, including filesystem operations between worker steps,
