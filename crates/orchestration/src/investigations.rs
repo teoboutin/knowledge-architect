@@ -30,6 +30,9 @@ pub struct Brief {
     pub contract: String,
     /// Individual question, including limits on investigation.
     pub scope: String,
+    /// Optional checkout preparation for this exchange only.
+    #[serde(default)]
+    pub preparation: Option<String>,
     /// Selected immutable inputs relative to the fresh inputs directory.
     #[serde(default)]
     pub inputs: std::collections::BTreeMap<String, Artifact>,
@@ -152,7 +155,7 @@ pub struct Batch {
 
 impl Driver for Batch {
     const NAME: &'static str = "investigations";
-    const VERSION: u32 = 2;
+    const VERSION: u32 = 3;
 }
 
 impl Batch {

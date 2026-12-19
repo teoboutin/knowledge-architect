@@ -73,7 +73,25 @@ impl Stream {
             }
         }
         self.emit(run, db, decoder.finish())?;
-        for source in ["stdout", "stderr", "launcher"] {
+        let preparing = run.dir.join("preparing").exists();
+        let failed = preparing && !run.dir.join("prepared").exists();
+        if failed {
+            run.save(
+                db,
+                "prerequisite",
+                Fact::Gap(
+                    "checkout preparation did not finish successfully. Worker skipped".into(),
+                ),
+            )?;
+        }
+        let mut sources = vec!["launcher"];
+        if preparing {
+            sources.push("preparation");
+        }
+        if !failed {
+            sources.extend(["stdout", "stderr"]);
+        }
+        for source in sources {
             let bytes = match fs::File::open(run.dir.join(source)).and_then(|f| {
                 let mut bytes = Vec::new();
                 f.take((LIMIT + 1) as u64).read_to_end(&mut bytes)?;

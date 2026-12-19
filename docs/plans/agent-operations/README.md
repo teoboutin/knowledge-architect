@@ -13,8 +13,9 @@ These probes cover protocol behaviour only.
 
 The driver takes explicit roles, text and selected input files. A
 controlled follow-up carried one nested reproducer into fresh scratch
-and returned a second version. Both remained readable. Remaining work
-includes partitions, checkout preparation, checked files and connection
+and returned a second version. Both remained readable. Per-assignment
+preparation runs under the same supervision as the worker. Remaining
+work includes partitions, checked files and connection
 to the review and search methods.
 The committed handbook and final transition off Work come later.
 

@@ -53,6 +53,11 @@ pub enum Operation {
         #[arg(long)]
         #[serde(default)]
         material: Vec<String>,
+        /// Before task N run Bash in its checkout, e.g. --prepare '1=cargo test --no-run'.
+        /// These commands run serially and share each worker's timeout.
+        #[arg(long, value_name = "N=COMMAND")]
+        #[serde(default)]
+        prepare: Vec<String>,
         /// Authorize dispatch.
         #[arg(long)]
         #[serde(default)]
@@ -162,6 +167,7 @@ impl Operation {
                 base,
                 parallel,
                 material,
+                prepare,
                 launch,
             } => {
                 let purpose = match purpose.as_str() {
@@ -209,6 +215,7 @@ impl Operation {
                     .map(|scope| Assignment {
                         brief: Brief {
                             inputs: Default::default(),
+                            preparation: None,
                             role: role.clone(),
                             instructions: instructions.clone(),
                             scope,
@@ -219,6 +226,23 @@ impl Operation {
                         base: base.clone(),
                     })
                     .collect::<Vec<_>>();
+                for spec in prepare {
+                    let (number, script) = spec.split_once('=').ok_or("expected N=COMMAND")?;
+                    let job = number
+                        .parse::<usize>()
+                        .ok()
+                        .and_then(|n| n.checked_sub(1))
+                        .and_then(|i| jobs.get_mut(i))
+                        .ok_or("expected the one-based task number")?;
+                    if script.trim().is_empty()
+                        || script.contains('\0')
+                        || job.brief.preparation.replace(script.into()).is_some()
+                    {
+                        return Err(
+                            "give one non-empty preparation command per selected task".into()
+                        );
+                    }
+                }
                 let model = target.model.as_deref().unwrap_or("provider default");
                 let limit =
                     parallel.map_or_else(|| "clone limit".to_owned(), |count| count.to_string());
@@ -230,6 +254,12 @@ impl Operation {
                     preview.push_str(&format!("Comparison {base}\n"))
                 }
                 for (i, job) in jobs.iter().enumerate() {
+                    if let Some(script) = &job.brief.preparation {
+                        preview.push_str(&format!(
+                            "Before task {} run in checkout (Bash): {script}\n",
+                            i + 1
+                        ));
+                    }
                     preview.push_str(&format!(
                         "{}. {} ({} bytes)\n",
                         i + 1,
@@ -322,6 +352,7 @@ impl Operation {
                     .map_err(|e| e.to_string())?;
                 brief.scope = message;
                 brief.inputs.clear();
+                brief.preparation = None;
                 for name in carry {
                     let id = attachments
                         .files

@@ -127,6 +127,15 @@ capture() {
     /usr/bin/cat >/dev/null &&
     : >"$dir/$1.done"
 }
+if [[ -n $3 ]]; then
+    : >"$dir/preparing" || exit 125
+    (
+        cd -- "$2" || exit 125
+        /usr/bin/flock -o -x "$1" /bin/bash --noprofile --norc -c "$3" </dev/null
+    ) > >(capture preparation) 2>&1 || exit 125
+    : >"$dir/prepared" || exit 125
+fi
+shift 3
 exec -- "$@" > >(capture stdout) 2> >(capture stderr)
 "#;
 
@@ -135,7 +144,10 @@ pub(super) fn launch(
     dir: &Path,
     prepared: &Prepared,
     timeout: Duration,
+    lock: &Path,
+    preparation: Option<(&Path, &str)>,
 ) -> Result<Child, String> {
+    let (checkout, script) = preparation.unwrap_or((Path::new(""), ""));
     let source = &prepared.command;
     let input = dir.join("input");
     fs::write(&input, &prepared.input).map_err(message)?;
@@ -162,6 +174,9 @@ pub(super) fn launch(
     ])
     .arg(dir)
     .arg((LIMIT + 1).to_string())
+    .arg(lock)
+    .arg(checkout)
+    .arg(script)
     .arg(source.get_program())
     .args(source.get_args())
     .stdin(fs::File::open(input).map_err(message)?)

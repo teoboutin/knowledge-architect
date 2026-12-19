@@ -107,3 +107,13 @@ take and slot. If a runner disappears between unlocking and recording
 release, absence of the old lease lets recovery complete the receipt.
 The slot keeps the build target for later assignments. Scratch belongs
 to the take and remains available after release.
+
+Run any requested build inside the worker scope after allocation.
+Serialize these builds per operation with a file lock held during
+the foreground command. Close the lock descriptor in the child so a
+background process cannot extend the build lock. Leave Cargo its ordinary parallelism and the
+slot's persistent target. A worker can start while another slot builds.
+A failed prerequisite prevents the provider call. Keep preparation
+output separate so build messages never reach the provider decoder.
+Waiting for the lock and building share the attempt's time budget and
+capacity reservation. This bounds the number of leases under load.

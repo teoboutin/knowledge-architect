@@ -6,13 +6,19 @@ use knowledge_architect_execution::supervision::{self, Reservation, Runner};
 use std::process::Child;
 use std::time::Duration;
 
+struct Invocation {
+    prepared: Prepared,
+    checkout: std::path::PathBuf,
+    preparation: Option<String>,
+}
+
 fn prepare(
     db: &mut Store,
     runner: &mut Runner,
     attempt: &Attempt,
     backend: &dyn Backend,
     timeout: Duration,
-) -> Result<Prepared, String> {
+) -> Result<Invocation, String> {
     let request = &attempt.request;
     let brief: Brief =
         serde_json::from_slice(&db.read(&request.brief)?).map_err(|e| e.to_string())?;
@@ -57,6 +63,7 @@ fn prepare(
         .as_deref()
         .map(|base| format!("\nCompare against {base}."))
         .unwrap_or_default();
+    let checkout = environment.checkout.clone();
     let mut prepared = backend.prepare(&WorkerRequest {
         conversation,
         target: request.target.clone(),
@@ -71,7 +78,11 @@ fn prepare(
         timeout,
     })?;
     prepared.command.env("KLARCH_WORKER_ATTEMPT", runner.unit());
-    Ok(prepared)
+    Ok(Invocation {
+        prepared,
+        checkout,
+        preparation: brief.preparation,
+    })
 }
 
 /// Execute once in a dedicated process. A saturated claim leaves the
@@ -104,7 +115,15 @@ pub fn run_one(
         return Ok(());
     };
     match prepare(db, &mut runner, &attempt, backend, timeout) {
-        Ok(prepared) => runner.execute(db, prepared, timeout),
+        Ok(invocation) => runner.execute_after(
+            db,
+            invocation.prepared,
+            timeout,
+            invocation
+                .preparation
+                .as_deref()
+                .map(|command| (invocation.checkout.as_path(), command)),
+        ),
         Err(reason) => runner.refuse(db, reason),
     }
 }

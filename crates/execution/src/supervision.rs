@@ -145,8 +145,23 @@ impl Runner {
     pub fn execute(
         self,
         db: &mut Store,
+        prepared: Prepared,
+        timeout: Duration,
+    ) -> Result<(), String> {
+        self.execute_after(db, prepared, timeout, None)
+    }
+
+    /// Optionally run a caller-selected Bash command in this attempt's checkout
+    /// before the worker. Preparation shares the worker scope and time budget.
+    ///
+    /// # Errors
+    /// As for execute. A failed prerequisite prevents the provider call.
+    pub fn execute_after(
+        self,
+        db: &mut Store,
         mut prepared: Prepared,
         timeout: Duration,
+        preparation: Option<(&Path, &str)>,
     ) -> Result<(), String> {
         let run = self.0;
         let old = attempt(db, &run.operation, &run.id)?;
@@ -168,7 +183,10 @@ impl Runner {
         let launch = if db.cancelled(&run.operation)? {
             Err("cancelled before launch".into())
         } else {
-            scope::launch(&run.unit, &run.dir, &prepared, timeout)
+            let lock = db
+                .diagnostics(&run.operation)?
+                .with_extension("preparation");
+            scope::launch(&run.unit, &run.dir, &prepared, timeout, &lock, preparation)
         };
         match launch {
             Err(error) => receipt.detail = Some(error),
