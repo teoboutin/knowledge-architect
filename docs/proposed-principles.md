@@ -124,6 +124,12 @@ examined all dependencies tells a reviewer little about which ones mattered
 or what the author missed. Requiring such declarations can draw attention
 away from the investigation. Prefer evidence the work already produces.
 
+Keep room for explanations whose useful shape depends on the subject.
+For a worker reply, a single marker can tell a coordinator to seek help
+while the worker explains the difficulty in its own words. For a plan,
+a stable identifier can let readers refer to a decision while its author
+chooses how best to explain the reasoning.
+
 ### P6. Give structure and citations a concrete use
 
 Before requiring a field, classification or relationship, show what a
