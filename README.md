@@ -1,74 +1,111 @@
 # knowledge-architect
 
-knowledge-architect keeps the design record of a project's documentation checked and within reach of the work it bears on.
-It is built for projects developed mostly by AI agents, and has two parts that work together:
+Knowledge-architect helps a small team or a solo developer maintain a
+substantial software project with AI agents. We focus on Rust projects,
+including those that use other languages alongside Rust.
 
-- **A checker**, `klarch`. A project declares in a manifest what it records and where: its
-  goals, its components, their design decisions, their open issues and tripwires. The checker
-  verifies that every reference between those records resolves, that every record has the shape
-  its register declares, and that the generated listings are current. Its commands list and
-  display the records a session must read before it changes something.
-- **An agent workflow** delivered through the CLI and the same operations in `klarch mcp`.
-  Start with `klarch orient` and `klarch guidance --activity session`. The main session
-  coordinates work, requests independent searches and reviews and recovers pending decisions.
-  Use `klarch setup` to preview project adoption or `klarch setup --migrate` for an existing
-  installation. Review the proposed changes before repeating with `--apply`.
+A change can pass every local test and still break a promise another
+component relies on. The agent making the change may never have seen the
+discussion that established that promise. Even the owner may have
+forgotten why it mattered.
 
-Why it exists, and what it aims for, is `register@goal`.
+We combine a **handbook for doing the work** with **a record of what
+this project has learned**. The handbook helps contributors investigate
+before acting, design with owners, verify changes and seek independent
+review. The record gives the next contributor better grounds for deciding
+what to keep, what to change and when to question an earlier decision.
 
-## Status
+| | Methodological knowledge | Project knowledge |
+| --- | --- | --- |
+| Question | How can we carry out this activity well? | What matters here and how do we know? |
+| Source | Reusable experience across projects | This project's owners, investigations, design and experience |
+| What we provide | Methods, engineering guidance and tools | A way to record, check, maintain and explore what the project learns |
+| Select by | Activity and role | Subject and dependencies |
+| Watch for | Mechanical procedure displacing judgement | Unsupported claims accumulating across contributions |
+| Maintained by | Method authors learning from use | Contributors to the adopting project |
+| What improves it | Examine real applications and revise the method | Revisit facts, reasoning and uncertainty as the project changes |
 
-The latest release here is 0.12.0. This checkout describes the next release. The project stays at
-0.x, with breaking changes allowed, until its owner asks to leave it, per
-`design@knowledge-architect@stays-at-zero-x`.
-
-## Using the checker
-
-The checker's commands, the smallest manifest and the exit codes are described in
-`path@cli@README.md`, and what a manifest declares and the rules it is checked by in `path@check@README.md`. In short, from inside a project whose root holds a
-`knowledge-architect.toml`:
-
-```sh
-klarch check                     # every check over the tree; the last line is the verdict
-klarch commits [<range>]         # every commit message of a range, or of HEAD alone, judged as a document
-klarch issues                    # every open issue, one row each
-klarch show <ref>                # one entry in full, and every reference to it
-klarch index                     # regenerate the generated listings
-klarch anchors                   # every anchor, and where each register's home is
+```mermaid
+flowchart TD
+  M[Shared methods] --> W[Work on a project]
+  K[Project knowledge] -->|Relevant context| W
+  W -->|Produce and revise| K
+  W -->|Implement and verify| S[Software]
+  S -->|Observations| K
+  W -->|Voluntary transfer of experience| M
 ```
 
-In this repository, the checker built from the checkout runs as `cargo klarch <subcommand>`, and
-`cargo x gates` runs every gate: formatting, the check, the commit messages, clippy, clippy for
-Windows, the documentation build and the tests, the list whose home is `design@xtask@gates-list-primary-home`.
+## Try it in this repository
 
-## Repository layout
+Start with the [handbook](.knowledge-architect/handbook/README.md).
+You can read it here without installing anything. For example, compare
+[how to make a design choice](.knowledge-architect/handbook/methods/design.md)
+with [why we involve owners in design](docs/goals.md).
 
-| path | what it holds |
+To see how a particular choice fits the project, try these commands from
+the checkout with Rust, Cargo and Git 2.38 or newer.
+
+1. `cargo klarch show` with `design@methodology@root-introduction`
+2. `cargo klarch show` with `design@methodology@guidance-selection`
+3. `cargo klarch issues methodology`
+4. `cargo klarch check`
+
+The first two show how someone arriving without prior context finds
+relevant instructions, together with references to those decisions.
+The checker can detect broken references, missing structure and stale
+generated files. It cannot decide whether a reason still holds or
+whether a change respects it.
+
+## Adopt the workflow
+
+This checkout describes the **next release**. The project is experimental.
+Breaking changes are common during 0.x. Read the
+[changelog](CHANGELOG.md) for the version you use.
+
+- **New project.** With a matching klarch binary, try
+  `klarch init --rust example` outside an existing workspace. Inspect the
+  generated project introduction, handbook, register homes and maintenance
+  crate. Commit the workspace lockfile alongside the project.
+- **Existing project.** Follow the [setup guide](.knowledge-architect/handbook/references/setup.md).
+  Start with what you know today. Record gaps as you find them. Adopting
+  the tools cannot reconstruct decisions nobody recorded.
+- **Upgrading.** Read the [CLI migration notes](crates/cli/CHANGELOG.md)
+  before changing the pin. Preview ownership changes with
+  `klarch setup --handbook`. Keep editable sources separate from generated
+  files as described in [handbook maintenance](.knowledge-architect/handbook/references/handbook.md).
+
+Use Claude Code, Codex or both. Verify that the client reads the project's
+AGENTS.md. The [command line](crates/cli/README.md) provides record lookup,
+checks, local journal queries and independent investigations. A stdio MCP
+server exposes journal and worker operations. Managed workers currently
+require Linux, a systemd user manager and an authenticated provider.
+They can run commands and change files in disposable checkouts. Arrange
+isolation on the host. Launching workers can spend provider quota.
+
+## Tools you can use independently
+
+| Tool | What it helps you do |
 | --- | --- |
-| crates/cli | the command line: package `knowledge-architect`, binary `klarch` |
-| crates/check | the checker: package `knowledge-architect-check` |
-| crates/model | the library of what knowledge-architect reads of a project, `knowledge-architect-model` |
-| crates/git | the library that wraps git for the tools of knowledge-architect, `knowledge-architect-git` |
-| crates/cargo-reader | the library that reads what the tools of knowledge-architect need of Cargo, `knowledge-architect-cargo-reader` |
-| crates/query | the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, `knowledge-architect-query` |
-| crates/transcript | the library that reads an agent harness's session transcripts, `knowledge-architect-transcript` |
-| crates/worktree-pool | the library that keeps the worktrees a clone shares across checkouts: a pool of permanent detached worktrees, one leased to each agent of a batch, and the feature worktrees of sessions, `knowledge-architect-worktree-pool` |
-| crates/work | the library for clone-local Work, evidence and pending operations, `knowledge-architect-work` |
-| crates/agents | shared worker contracts and scripted execution, `knowledge-architect-agents` |
-| crates/methodology | guidance selection, project additions and bounded delivery, `knowledge-architect-methodology` |
-| crates/orchestration | activity coordination and evidence, `knowledge-architect-orchestration` |
-| crates/harnesses | shared adapter decisions, without a crate |
-| crates/harnesses/claude | local Claude Code worker adapter, `knowledge-architect-claude` |
-| crates/harnesses/codex | local Codex worker adapter, `knowledge-architect-codex` |
-| crates/history | the library of the commands that rewrite a branch's history and answer queries over it, `knowledge-architect-history` |
-| crates/create | the library that creates a project and adds a Component to one, `knowledge-architect-create` |
-| crates/testing | what an extension's tests need, and this repository's mock projects with the tests over them, `knowledge-architect-testing` |
-| crates/gates | the library that runs a project's merge gates, `cargo x gates` here |
-| crates/mutate | the library of the hand mutation, which applies one mutation, runs a command against it and restores the file, `cargo x mutate` here |
-| tools/xtask | this repository's gates, `cargo x gates`, and its other repeated tasks |
-| docs/ | the project's goals, design decisions, rejected designs, tripwires and open issues, the plan documents of docs/plans/, and the retrospective analyses whose outcomes are not all carried out |
+| [Gates](crates/gates/README.md) | Give contributors one way to run the project's checks and locate failures. |
+| [Targeted mutation testing](crates/mutate/README.md) | Introduce a chosen fault, run a test and restore the file. |
+| [Git history](crates/history/README.md) | Inspect and reorganize changes for review, even in a repository without a klarch manifest. |
+
+## Explore the project
+
+- [Goals](docs/goals.md), [operating assumptions](docs/assumptions.md)
+  and [principles](docs/principles.md) explain the intended uses,
+  conditions and tradeoffs.
+- The [design record](docs/design/README.md) explains shared choices.
+  Each [component](.knowledge-architect/guide.md) keeps its own design and
+  issues. See [the checker](crates/check/README.md) for the document model.
+- [Open issues](docs/open-issues/index.md), [plans](docs/plans/index.md)
+  and the [roadmap](docs/roadmap.md) describe prospective work.
+  Interactive exploration and publication of user documentation are
+  ambitions. Today you can read the Markdown and query it with klarch.
+- To contribute, read [the project introduction](AGENTS.md). Run
+  `cargo --locked x gates` for the workspace checks.
 
 ## License
 
-Licensed under either of the MIT license (LICENSE-MIT) or the Apache License 2.0
-(LICENSE-APACHE), at your option.
+Licensed under either the [MIT license](LICENSE-MIT) or the
+[Apache License 2.0](LICENSE-APACHE), at your option.
