@@ -39,6 +39,9 @@ use crate::Manifest;
 pub(crate) mod history;
 pub use history::{commits, generated_files_of_commit, NotGenerated};
 
+mod migration;
+pub use migration::{migration, Migration};
+
 mod gathered;
 pub use gathered::Gathered;
 

@@ -31,7 +31,12 @@
   Move useful rejected alternatives and tripwire conditions into the
   decisions they inform. Update callers and location declarations as homes
   disappear. Replace historical instruction pointers, which the flag accepts
-  without resolving. Remove the flag and run `check` to verify the transition.
+  without resolving. Run `klarch migration` during the transition to locate
+  remaining uses by register, issue and instruction target. Use `--staged`
+  to inspect the index alone. Resolve reported gaps before relying on the
+  list. Remove the flag and run `check` to verify the transition.
+  In the first commit also change principle scope labels to `**Applies to:**`
+  and create the root assumptions home as described below.
 - major: move each goal heading from level two to level three
   in every project, including test fixtures. Keep the slug. Move any
   headings within each goal one level deeper. Level two is available for

@@ -109,6 +109,12 @@ pub enum Command {
     Resume(ResumeArgs),
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
+    /// List outstanding uses of legacy records during migration. Changes nothing.
+    Migration {
+        /// Inspect the index, including its own declaration of compatibility.
+        #[arg(long)]
+        staged: bool,
+    },
     /// One recorded entry, whole, or an issue up to its `## Supplement`, and every reference to it.
     Show(ShowArgs),
     /// Whether each id is free: every entity the project defines under it, or `free`, or that it
@@ -647,6 +653,8 @@ pub fn run(
         Command::Resume(a) => Request::Resume(a).cli(manifest, checker, extensions),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
+        Command::Migration { staged } => commands::migration(manifest, staged, checker, extensions)
+            .map(|report| commands::render(&commands::Outcome::Migration(report))),
         Command::Show(args) => {
             query::show(manifest, &args.reference, args.without_supplement, checker)
         }
