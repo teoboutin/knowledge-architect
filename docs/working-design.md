@@ -1568,7 +1568,7 @@ changing the agreed order of work.
 ### Method delivery and economy (Q209–214, Q218)
 
 Give the managed introduction a short map of responsibilities, activities,
-capabilities and the pinned command. Preserve project prose directly in the
+capabilities and the pinned command. Include the project introduction in the
 root file. Remove mandatory orientation and session calls. Provide optional
 environment diagnosis. Make machine notes discoverable even when an agent
 incorrectly believes it knows the environment.
@@ -1600,7 +1600,7 @@ empty and delivers its repository guide and release routing through an
 addition to session guidance. Removing the startup call without moving
 that information would silently lose project requirements.
 
-Keep a managed introduction followed by ordinary project Markdown. Give
+Keep the shared and project introductions distinct. Give
 the introduction the shared responsibilities, a concise route from a task
 to its method and the pinned command. Use the project section for purpose,
 local entry points and conditions that a session must recognize before
@@ -1769,6 +1769,49 @@ applies. There is little need to remove or patch shared paragraphs, which
 would tie projects to internal wording and section order. Leave agreement
 between recommendations to judgement. Check mechanically whether the
 declared sources and targets exist and can be assembled.
+
+#### Authoring and validation (Q355, Q357–358)
+
+Qualify project methods and references with `project/`. Adding a shared
+method in a later release should leave project lookups unambiguous. Show
+both origins in one catalog for each kind.
+
+Use common Markdown assembly for bundled and project sources. Move
+substantial instructions out of Rust strings. Preserve `%%` authoring
+comments in source files, including the project introduction. Omit
+comments from deliveries and rendered exports. Exercise fragment expansion
+and comments through both sources and keep examples inside code fences
+unambiguous. The owner valued this facility in the earlier skill suite.
+
+Check the full catalog, sources and extension targets against the tree
+under examination, including staged versions. During consultation, report
+a broken source clearly and keep independent material available. Never
+present a method missing a declared addition as complete. If the manifest
+itself is unreadable, distinguish a shared-only view from project guidance.
+A failure to assemble a new introduction should leave the existing file
+intact.
+
+#### Generating the root introduction (Q356 proposal)
+
+Reconsider editing project prose in the root file directly. The owner
+proposes composing a tracked root AGENTS.md from a shared introduction,
+a project-authored Markdown source under the agent configuration directory
+and the current catalog. This would make new capabilities visible at
+session start even when the reader never requests a listing. Keep the
+two introductions separately authored as agreed in Q340.
+
+Use the same catalog data for listings and the generated document. Give
+methods and references short descriptions that help readers recognize
+a use case. Keep project context ahead of the lists and retain more
+specific leads inside relevant methods. Generating the file establishes
+what the project offers a harness. Setup still needs to check what the
+harness actually loads.
+
+Decide how setup transfers existing project prose before regenerating.
+Check that a staged catalog change uses staged sources alone. The history
+reader currently recognizes the shared layout by the first line of the
+root file. Preserve recognition of past layouts and avoid rewriting an
+old introduction using a later binary's catalog.
 
 ## Remaining design work
 
