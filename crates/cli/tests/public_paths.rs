@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+#[cfg(target_os = "linux")]
+use knowledge_architect::cli::Operation;
 use knowledge_architect::cli::{
     complete_working_tree, history, history_without_manifest, init, locate, locate_typed, mcp,
     output::write, refuse_a_foreign_build, refuse_another_version, run, this_library,

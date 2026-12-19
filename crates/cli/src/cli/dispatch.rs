@@ -26,7 +26,15 @@ impl Embedding<'_> {
         extensions: &mut [Box<dyn Extension>],
     ) -> Result<ExitCode, String> {
         match command {
-            Command::Mcp => return mcp(self.libraries, self.packages, self.checker, extensions),
+            Command::Mcp => {
+                return workflow::embedded(
+                    self.libraries,
+                    self.packages,
+                    self.checker,
+                    extensions,
+                    Some(self.prefix),
+                )
+            }
             Command::Init(args) => {
                 return init(
                     args,
@@ -48,6 +56,19 @@ impl Embedding<'_> {
         let manifest = found.map_err(|e| e.to_string())?;
         refuse_a_foreign_build(manifest.root(), self.libraries, self.packages)?;
         refuse_another_version(&manifest, self.checker)?;
+        #[cfg(target_os = "linux")]
+        match command {
+            Command::InternalWorker { operation, runner } => {
+                operation::internal(&manifest, self.prefix, operation, runner)?;
+                return Ok(ExitCode::SUCCESS);
+            }
+            Command::Operation(request) => {
+                let text = request.execute(&manifest, self.prefix, false)?;
+                output::write(format_args!("{text}\n"));
+                return Ok(ExitCode::SUCCESS);
+            }
+            _ => (),
+        }
         run(command, &manifest, self.checker, extensions)
     }
 }

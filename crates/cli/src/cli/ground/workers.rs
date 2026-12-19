@@ -4,7 +4,7 @@ use super::{GroundArgs, Manifest};
 use knowledge_architect_agents::{Backend, Prepared, Target, WorkerRequest};
 use knowledge_architect_model::{ManifestFinding, ModelFinding};
 
-pub(super) struct Workers<'a> {
+pub(in crate::cli) struct Workers<'a> {
     manifest: &'a Manifest,
     seed: Box<dyn Backend>,
     search: Box<dyn Backend>,
@@ -52,7 +52,7 @@ impl<'a> Workers<'a> {
         Self::clients(manifest, worker, &args.model, reviewer, &args.seed_model)
     }
 
-    pub(super) fn single(
+    pub(in crate::cli) fn single(
         manifest: &'a Manifest,
         provider: &str,
         model: &Option<String>,

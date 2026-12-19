@@ -145,10 +145,18 @@ impl Store {
     /// # Errors
     /// SQLite cannot read the request metadata.
     pub fn recent(&self, session: &str, limit: u32) -> Result<Vec<Summary>, String> {
+        self.discover(Some(session), limit)
+    }
+
+    /// List this project's latest requests, optionally scoped to a session.
+    ///
+    /// # Errors
+    /// SQLite cannot read the operation metadata.
+    pub fn discover(&self, session: Option<&str>, limit: u32) -> Result<Vec<Summary>, String> {
         let sql = "SELECT id, created, summary, driver, version,
                  (SELECT e.request FROM exchanges e JOIN conversations c ON c.id=e.conversation
                   WHERE c.operation=operations.id ORDER BY e.rowid DESC LIMIT 1)
-            FROM operations WHERE project=? AND session=? ORDER BY created DESC,rowid DESC LIMIT ?";
+            FROM operations WHERE project=? AND (?2 IS NULL OR session=?2) ORDER BY created DESC,rowid DESC LIMIT ?";
         let mut query = self.db.prepare(sql).map_err(message)?;
         let mut rows = query
             .query(params![self.project, session, limit])

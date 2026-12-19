@@ -26,6 +26,10 @@ use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
 use crate::{FindError, Manifest};
 
+#[cfg(target_os = "linux")]
+mod operation;
+#[cfg(target_os = "linux")]
+pub use operation::Operation;
 mod dispatch;
 pub use dispatch::Embedding;
 mod generated_files;
@@ -83,6 +87,20 @@ const DEFAULT_WORKLIST_BOUND: usize = 40000;
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
+    /// Preview, launch and inspect independent searches and reviews.
+    #[cfg(target_os = "linux")]
+    #[command(subcommand)]
+    Operation(Operation),
+    #[cfg(target_os = "linux")]
+    #[command(hide = true)]
+    /// Internal coordinator or single-runner mode.
+    InternalWorker {
+        /// Durable operation to coordinate.
+        operation: String,
+        /// Run only this committed attempt.
+        #[arg(long)]
+        runner: Option<String>,
+    },
     /// Record a concern with evidence, starting Work or adding to it.
     Record(RecordArgs),
     /// Check the committed checkout and retain the actual outcome.
@@ -642,6 +660,10 @@ pub fn run(
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
     match command {
+        #[cfg(target_os = "linux")]
+        Command::Operation(_) | Command::InternalWorker { .. } => {
+            Err("use cli::Embedding::dispatch for operations".into())
+        }
         Command::Mcp => unreachable!("checked above"),
         Command::Record(a) => Request::Record(a).cli(manifest, checker, extensions),
         Command::Verify(a) => Request::Verify(a).cli(manifest, checker, extensions),

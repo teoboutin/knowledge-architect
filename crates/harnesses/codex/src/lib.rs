@@ -19,6 +19,11 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
 mod wire;
 
+/// Replay a supervised capture without constructing or launching another command.
+pub fn decoder(expected: Option<String>) -> Box<dyn knowledge_architect_agents::Decoder> {
+    Box::new(wire::Stream::new(expected))
+}
+
 #[cfg(test)]
 use knowledge_architect_agents::Event;
 use knowledge_architect_agents::{Backend, Prepared, WorkerRequest};
@@ -96,7 +101,7 @@ impl Backend for Codex {
         Ok(Prepared {
             command,
             input: request.prompt(),
-            decoder: Box::new(wire::Stream::new(expected.clone())),
+            decoder: decoder(expected.clone()),
             expected,
         })
     }

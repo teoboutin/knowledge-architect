@@ -36,3 +36,12 @@ fn decode<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, String> {
 
 #[cfg(test)]
 mod tests;
+
+/// Source directory and package for the standalone dispatch inventory.
+pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
+/// Published package used to refuse a build from a different checkout.
+pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
+/// Directory whose source literals the checker treats as data.
+pub fn component_dir() -> std::path::PathBuf {
+    std::path::PathBuf::from(CRATE_DIR)
+}

@@ -442,6 +442,43 @@ cargo klarch changelog knowledge-architect --from 0.10.0
 
 The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
+## Independent investigations on Linux
+
+The implementation branch offers `operation` alongside the existing
+workflow commands. Use a project with an enabled harness, ignored
+`target/`, state and worktree directories, and a working systemd user
+manager. Workers can run commands and edit their disposable checkouts.
+Provide any required isolation on the host.
+
+Preview one worker per task. For example, run
+
+```sh
+cargo klarch operation start --purpose search --worker claude \
+  --summary 'Investigate the import path' --role investigator \
+  --instructions 'Locate the relevant code and cite files and lines.' \
+  --task 'Where are inputs validated?' --task 'What happens on interruption?'
+```
+
+Add `--launch` to authorize paid dispatch. Use the full commit IDs from
+the preview to keep the revisions fixed. Each launch creates a separate
+operation. After losing the response, use `operation list` or
+`operation list --all` before attempting another launch.
+
+- `operation wait ID` returns on completion, intervention or timeout.
+  Add `--after REVISION` for partial progress. Leaving a wait keeps the workers running.
+- `operation show ID` reads the exchanges and identifies their conversations and positions.
+  Read the report and the execution diagnostics separately.
+- `operation continue ID CONVERSATION POSITION --message TEXT` authorizes
+  a paid follow-up. Supply `--subject` and `--base` to change the revisions.
+- `operation recover ID` can dispatch paid workers still queued.
+  `operation cancel ID` requests that running workers stop.
+- `operation capacity N` changes the shared clone limit. Supply
+  `--parallel N` on start to limit one investigation further.
+
+MCP offers these actions under names such as `operation_start` and
+`operation_show` through the embedded dispatcher. Follow `next` with
+`operation_page` before requesting a different operation result.
+
 ## Workflow commands and MCP
 
 Use the project's pinned command. Start a local stdio server with

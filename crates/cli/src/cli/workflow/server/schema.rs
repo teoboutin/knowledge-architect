@@ -6,9 +6,17 @@ use serde_json::{json, Value};
 const LAUNCH: &str = " Launches paid workers that run shell commands and edit their leased checkout, which release discards.";
 
 /// The tools whose description carries [`LAUNCH`].
-const LAUNCHING: [&str; 4] = ["review", "audit", "ground", "resume"];
+const LAUNCHING: [&str; 7] = [
+    "review",
+    "audit",
+    "ground",
+    "resume",
+    "operation_start",
+    "operation_continue",
+    "operation_recover",
+];
 
-pub(super) fn tools() -> Value {
+pub(super) fn tools(operations: bool) -> Value {
     let text = json!({"type":"string"});
     let list = json!({"type":"array","items":text});
     let purpose = json!({"type":"string","enum":["design","audit","intake"]});
@@ -31,7 +39,7 @@ pub(super) fn tools() -> Value {
         })
     };
     let pass = json!({"scope":text,"worker":provider,"model":text,"preview":{"type":"boolean"},"cursor":text});
-    json!([
+    let mut tools=json!([
         tool("record","Open a concern. Give an existing id or a purpose in start. Supply the respondent and a UTF-8 evidence path.",json!({"id":text,"start":text,"reason":text,"respondent":text,"evidence":text}),&["reason","respondent","evidence"]),
         tool("verify","Run the working checker on the clean committed checkout and record findings in Work.",json!({"id":text}),&["id"]),
         tool("review","Review a committed change. Provide a JSON scope file. Preview first: without preview true it dispatches.",pass.clone(),&["scope"]),
@@ -45,7 +53,23 @@ pub(super) fn tools() -> Value {
             "bound":{"type":"integer","minimum":1},"since":text,"seeds_from":text,"worker":provider,"seed_worker":provider,"model":text,"seed_model":text}),&["work","purpose"]),
         tool("resume","Continue saved Work. To answer a pending question supply question, respondent and reasoned decision together.",json!({
             "id":text,"question":text,"respondent":text,"decision":text,"drop_seeds":list,"add_seeds":list,"pull_ins":list}),&["id"])
-    ])
+    ]);
+    if operations {
+        let number = json!({"type":"integer","minimum":1});
+        let id = json!({"id":text});
+        tools.as_array_mut().expect("tool array").extend([
+            tool("operation_start","Preview one investigation per task. Set launch true only for dispatch. Each launch creates a new operation. List operations after a lost response.",json!({"summary":text,"purpose":{"type":"string","enum":["search","review"]},"task":{"type":"array","minItems":1,"items":text},"instructions":text,"role":text,"worker":provider,"model":text,"subject":text,"base":text,"parallel":number,"launch":{"type":"boolean"}}),&["summary","purpose","task","instructions","role","worker"]),
+            tool("operation_list","Find this session's recent operations, or all sessions in the project.",json!({"all":{"type":"boolean"}}),&[]),
+            tool("operation_show","Read exchanges and worker results without launching.",id.clone(),&["id"]),
+            tool("operation_wait","Wait up to ten seconds or return on intervention. Supply after to wait for a newer revision.",json!({"id":text,"seconds":{"type":"integer","minimum":0},"after":{"type":"integer","minimum":0}}),&["id"]),
+            tool("operation_continue","Send one worker a follow-up at an identified position.",json!({"id":text,"conversation":text,"position":number,"message":text,"subject":text,"base":text}),&["id","conversation","position","message"]),
+            tool("operation_recover","Reconcile interrupted attempts and dispatch authorized queued work.",id.clone(),&["id"]),
+            tool("operation_cancel","Request cancellation of running and queued workers.",id,&["id"]),
+            tool("operation_capacity","Set the concurrency limit shared across this clone. Increasing it can unblock previously authorized workers.",json!({"workers":number}),&["workers"]),
+            tool("operation_page","Continue the most recent operation result from next. Never repeat a paid call for another page.",json!({"cursor":text}),&["cursor"]),
+        ]);
+    }
+    tools
 }
 
 #[cfg(test)]
@@ -54,12 +78,21 @@ mod tests {
     /// tool does. Mutation checked: `"resume"` removed from `LAUNCHING`; caught.
     #[test]
     fn launching_tools_name_cost_and_access() {
-        let tools = super::tools();
+        let tools = super::tools(true);
         let tools = tools.as_array().expect("a list of tools");
         for tool in tools {
             let name = tool["name"].as_str().expect("a name");
             let description = tool["description"].as_str().expect("a description");
-            let launches = ["review", "audit", "ground", "resume"].contains(&name);
+            let launches = [
+                "review",
+                "audit",
+                "ground",
+                "resume",
+                "operation_start",
+                "operation_continue",
+                "operation_recover",
+            ]
+            .contains(&name);
             assert_eq!(description.contains("paid workers"), launches, "{name}");
             assert_eq!(description.contains("shell commands"), launches, "{name}");
             assert_eq!(description.contains("release discards"), launches, "{name}");

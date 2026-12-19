@@ -192,7 +192,7 @@ pub fn coordinate(
             if !active {
                 break current.revision();
             }
-            std::thread::sleep(Duration::from_millis(200));
+            guard.wait();
         };
         // Input can arrive just as the old coordinator decides to leave.
         // Its successor either acquired the lock or published before this read.

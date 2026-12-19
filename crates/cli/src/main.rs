@@ -125,6 +125,20 @@ fn main() -> ExitCode {
         ),
         (
             library(
+                knowledge_architect_execution::CRATE_DIR,
+                knowledge_architect_execution::PACKAGE,
+            ),
+            knowledge_architect_execution::component_dir(),
+        ),
+        (
+            library(
+                knowledge_architect_local_state::CRATE_DIR,
+                knowledge_architect_local_state::PACKAGE,
+            ),
+            knowledge_architect_local_state::component_dir(),
+        ),
+        (
+            library(
                 knowledge_architect_methodology::CRATE_DIR,
                 knowledge_architect_methodology::PACKAGE,
             ),
@@ -393,6 +407,13 @@ mod tests {
                 .map(ToString::to_string)
                 .unwrap_or_default()
         };
+        #[cfg(target_os = "linux")]
+        for action in ["start", "continue", "recover"] {
+            let text = about(&["operation", action]);
+            for phrase in ["paid", "shell commands", "release discards"] {
+                assert!(text.contains(phrase), "{action}: {text}");
+            }
+        }
         for name in ["review", "audit", "ground", "resume"] {
             let text = about(&[name]);
             assert!(text.contains("paid"), "{name}: {text}");
