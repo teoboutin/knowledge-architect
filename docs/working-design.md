@@ -226,11 +226,12 @@ test architecture earns confidence. In scientific work also explain algorithms,
 practical departures from theory and how to establish that the code implements
 the intended algorithm. These examples calibrate depth for different applications.
 
-### Operating assumptions and their boundaries (Q236–238)
+### Operating assumptions and their boundaries (Q236–242)
 
-The owner accepted the substance of S1–S3 in
-`path@knowledge-architect@docs/proposed-assumptions.md`. The wording and
-S4–S6 are under examination. The labels are for discussion. Map actual
+The owner accepted the substance of S1–S6 in
+`path@knowledge-architect@docs/proposed-assumptions.md`. The proposed split
+of S4 separates availability of authority from cooperation. Examine the
+revised wording before migration. The labels are for discussion. Map actual
 component applicability and durable identities before installation.
 
 - Describe how to recognize the main agent's capabilities. Model names
@@ -242,18 +243,18 @@ component applicability and durable identities before installation.
 - S3 leaves isolation to adopters. We remain responsible for supervising
   processes we start and preventing accidental interference between workers.
 - Distinguish the owner's authority in B1 from the availability of an
-  authority who can settle a question. Revisit S4 if its only effect is to
-  repeat B1.
+  authority who can settle a question. An owner may be unavailable while
+  others remain free to work. A request to stop or redirect work is itself
+  an exercise of authority.
 - Examine Git and linear history separately. The former supplies capabilities
   used across the workflow. The latter is the ordinary case. In particular,
   `design@history@a-rewrite-refuses-a-merge-read-from-the-stored-parents`
   needs its own justification for a refusal. A read can support more inputs.
-- Proposed adoption boundary for E3. Adopters determine how to recover
+- Adoption boundary for E3. Adopters determine how to recover
   missing knowledge and judge the result. Our methods can still help them
   investigate. Avoid assuming that the work has already been done. Keep this
   division of responsibility with adoption design unless other decisions
   independently depend on an expectation about adopters.
-
 - Keep the workspace building and gates running on Linux, Windows and macOS.
   Design agent orchestration for Linux. Reconcile the existing universal
   platform principle early. No restriction follows on adopter delivery targets.
@@ -261,6 +262,38 @@ component applicability and durable identities before installation.
   backend. Require reliable session association for full journal integration
   and native continuation for full worker support. Maintain the supported
   combinations in design. Avoid binding a goal to today's provider list.
+
+### Recover the intent of the earlier expectations (Q239, Q242)
+
+The owner recalls early agents adding instructions for every way an owner
+might frustrate a procedure. This motivates an explicit boundary on what the
+method is expected to achieve. A cooperative owner can decline a request,
+stop a discussion or change direction. The agent need not diagnose motives.
+It can respect the change, leave unsettled choices open and preserve important
+knowledge that would otherwise be lost.
+
+Compare the following groups with the individual dispositions in the
+foundations milestone's prior principles table. All sixteen expectations
+under `principle@workflow-designed-within-expectations` are represented.
+Preserve the reasons at the point where they affect the new design.
+
+| Existing expectations | What to keep and where |
+| --- | --- |
+| The participant holds authority, the owner closes forks and is present for setup | S4a covers access to an appropriate decision maker. In setup and design, identify the particular decision that must wait. A technical tie may be delegated. |
+| The owner brings a design question, tries to converge and accepts a methodology | S4b preserves shared purpose. Design can begin with a direct request. Leave room to explore or stop. S1 supports judgement over how to proceed. |
+| The owner reads summary tables, corrects misreadings and ends discussions explicitly | Preserve the risks in attribution and recording guidance. Check what an answer actually covers. No promise of perfect owner attention or explicit closure. |
+| The owner may reopen a thread and changes decisions through reasons | Preserve reconsideration in design guidance. Distinguish changed preferences from claims about the world. The owner need not prove a preference. |
+| The owner states goals early and existing intent is discoverable | Preserve uncertainty in design and adoption. An incomplete record can be the starting point. |
+| Sessions end between tasks, discussions fit one session and branches span few sessions | Keep risks to continuity and transcript coverage in planning, review and journal design. S2 precludes depending on memory or guaranteed owner recovery. |
+
+For a proposed safeguard, identify the actual loss and ask whether it can
+also occur with willing participants. For instance, an unanswered question
+cannot authorize publication, regardless of why it went unanswered. Keep
+that protection. A procedure for repeatedly extracting an answer adds cost
+without protecting anything further. Apply the same reasoning to reviewer
+findings. State any narrower technical operating conditions where the
+affected component relies on them. Good faith in discussion supplies no
+evidence that a file, command or input is safe.
 
 ### How to treat the current citations
 

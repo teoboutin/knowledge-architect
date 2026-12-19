@@ -51,17 +51,38 @@ condition. If routine operations regularly stop for intervention, examine
 the environment and the access the operation actually requires. Consider
 whether the operation asks for more access than its purpose warrants.
 
-### S4. The project can obtain an owner's decision on reserved questions
+### S4a. The project can identify who decides a reserved question
 
 We expect a project to have a person or group able to establish its
-direction, supply knowledge only the owners hold and settle questions
-they reserve. An answer may take time. Delegated work can continue where
-it does not depend on that answer.
+direction and settle the choices it reserves. Authority can vary with the
+question. The person in a conversation may need to consult someone else.
 
-Design discussions and requests for judgement rely on knowing who can
-settle a question. If contributors routinely cannot identify that authority,
-or different owners give incompatible directions, revisit how the project
-assigns authority and communicates decisions.
+Design, setup and decisions about irreversible actions rely on being able
+to reach the appropriate owner when a decision is needed. An answer can
+take time. A question may remain open indefinitely if the owner sets the
+work aside. Work that depends on the answer can wait while independent
+work continues.
+
+If contributors repeatedly cannot identify who can decide, or owners give
+incompatible directions, examine how the project assigns authority and
+communicates decisions.
+
+### S4b. Owners and agents cooperate in pursuing the project's purposes
+
+We design for owners who engage in good faith. They can challenge an
+agent's reasoning, reject its proposals, change priorities, forget a
+constraint or end a discussion without warning. An owner can also decide
+that a question is no longer worth pursuing.
+
+This lets us rely on ordinary discussion to clarify intent and correct
+misunderstandings. It leaves no basis for treating silence as agreement
+or assuming that an owner catches every mistake.
+
+The methods need a useful response when cooperation pauses. They need
+not secure a decision from someone deliberately withholding it or keep
+a process moving against the owner's wishes. If work repeatedly stalls
+even with willing participants, examine what the method asks them to do
+and whether progress really depends on an answer.
 
 ## Development environment
 
