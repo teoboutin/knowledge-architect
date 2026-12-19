@@ -58,7 +58,7 @@ is not asked to follow is outside `design@knowledge-architect@plain-text-is-no-r
 decision “committed-audit-report” writes the audit directory as a span with a
 placeholder, which the checker reads as no reference, and this repository's own intake skill,
 skill “klarch-retrospective-intake”, names the analyses' directory bare in its description, and
-`issue@query@a-pending-ruled-file-is-reached-by-no-installed-search` writes the installing
+the former query issue on pending reports wrote the installing
 project's paths bare at five sites. A
 candidate for the discussion: a reserved anchor for every installing project's root, which changes
 `design@model@reserved-anchors` and `design@model@nothing-of-a-project-is-compiled-in`. Reported by the

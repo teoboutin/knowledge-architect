@@ -1,18 +1,15 @@
 ---
 kind: opportunity
 ---
-# The project audit has three axes, and the other axes the owner named have none
+# How can an audit discover where a project misses its goals?
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+Investigate the gap between what an implementation promises, what
+tests actually establish and what users need. The original ideas below
+include reviewing the tests themselves and sampling conclusions with
+owners. Reconsider them against today's audit reference before
+proposing any new procedure.
 
-skill “knowledge-architect-project-audit” audits a whole project on three axes, the design record,
-the agentic workflow and the tripwires, per decision “audit-is-an-activity”. The other axes the owner named
-have no section, no agent and no designed outcome: design self-consistency, the alignment of the
-code with the design and the goals, and an axis on whether the goals are met and whether the project
-collects enough evidence of it; and the session's additions, standing state as a whole and the
-records a rule of the primer binds. This entry keeps those axes, and the lessons of the audits run
-by hand before the skill existed that no axis has yet adopted.
+## Earlier proposals
 
 ## Context
 
@@ -43,7 +40,7 @@ session had proposed, carried by one or several subagents, possibly one per Comp
   ruling of the owner, from the heads' text alone, when the rulings are recorded in history: commit
   messages and deleted plan documents. A second subagent then read the history behind each head.
   This led the owner to an entry test of the owner's intent, since not kept,
-  `rejected@methodology@owner-intent-entry-test`, per decision “owner-intent-earns-no-head”.
+  the former rejected “owner-intent-entry-test”, per decision “owner-intent-earns-no-head”.
 
 **Axes the owner names**, a list to be completed and refined, the design-record and
 agentic-workflow axes aside:
@@ -63,7 +60,7 @@ an audit axis judges, over the whole project, whether its goals are met and whet
 collects enough evidence of whether they are met, reported that this can never be met mechanically,
 and named it, beside a review axis, as the subject of the discussion that takes the question up
 again; the review lead is
-`issue@methodology@the-review-does-not-ask-whether-items-are-cited-where-they-bear`.
+the former issue “the-review-does-not-ask-whether-items-are-cited-where-they-bear”.
 
 - Its cause: the goals carry no measure and fewer details, per
   decision “what-shows-a-goal-met-is-design”, so grounding in the goals and the record
@@ -79,7 +76,7 @@ again; the review lead is
 - What the project builds to learn from use whether a goal is met is a design decision, and no
   target project builds any: `issue@methodology@a-target-project-collects-no-feedback-from-use`.
   The discussion owes a new argument against
-  `rejected@methodology@goal-measured-by-evidence-from-use` before an axis takes evidence from use
+  the former rejected “goal-measured-by-evidence-from-use” before an axis takes evidence from use
   as what shows a goal met.
 - Heads the axis must respect, each a premise of the discussion: the method every axis follows,
   decision “audit-method”; its steps in a saved workflow,

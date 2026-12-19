@@ -88,7 +88,6 @@ quality of synthetic work.
 
 ```sh
 ls docs/retrospective-reports/    # selected historical reports
-ls docs/audit-reports/            # the audit report files whose outcomes are not all carried out
 ```
 
 ## Verify mechanically

@@ -12,7 +12,7 @@ The tripwire that guarded decision “one-record-searcher” fired at its second
 twice, in separate discussions whose record search ran and whose reports passed
 `klarch worklist --verify`, a later review found an entry the work bore on that the search had
 graded `unrelated`. Its response reopens that decision, asking what produced the misses.
-`rejected@methodology@conformance-reader-at-the-checkpoint` is the design its record names as the
+the former rejected “conformance-reader-at-the-checkpoint” is the design its record names as the
 candidate if this fired.
 
 ## Context
@@ -54,7 +54,7 @@ The design discussion that reopens decision “one-record-searcher” on the cau
 tripwire's response named: the size of an agent's load, a split of a search unit, the reading, the
 quotation a verdict rests on, or a thread or a fix on a subject the search's work did not cover;
 the decision kept, changed or reversed there, with
-`rejected@methodology@conformance-reader-at-the-checkpoint` weighed again.
+the former rejected “conformance-reader-at-the-checkpoint” weighed again.
 
 ## Re-entry
 
@@ -127,7 +127,7 @@ part of the work added after the search ran, with no search of its own:
   the slice after the audit's search; the code-claims reviewer found it.
 - The standing answer of 2026-11-16-knowledge-architect-committed-transcripts-klarch-workflow:
   the head on a plan document's landing, a design now not kept,
-  `rejected@methodology@plan-landed-with-its-work-or-alone`, and
+  the former rejected “plan-landed-with-its-work-or-alone”, and
   decision “pre-harvest-conformance”. The search had read the draft of an in-change
   commit message, and the spec, written after it, bore on both; the spec's design-conformance
   review found them.

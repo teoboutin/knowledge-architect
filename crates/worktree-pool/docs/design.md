@@ -597,12 +597,11 @@ rm -r r/t1 && (cd r/t2/b/q && cargo build)    # exit 101: failed to load manifes
 
 ### No verb but `prune` deletes a scratch directory `##take-deletes-no-scratch`
 
-A take creates scratch directories and deletes none, of any take; a release leaves them. When a
-saved workflow runs a batch, its reports are in no session's transcript, so the scratch file is
-their only copy, per
-`issue@orchestration@a-review-run-by-a-workflow-keeps-no-report-in-the-transcript`, and the next take
-of a slot can come from another session at any time after the release. The nearest rival, a slot's
-scratch emptied by its next take, deletes that copy.
+Another session can take the same slot immediately after release.
+Keep scratch separate from checkout reuse. Managed workers preserve
+reports and selected files through execution, but a manual caller can
+still have its only copy in scratch. Releasing a checkout gives no
+indication that the caller has collected those files.
 
 ### A take makes the scratch directories under the pool and prints them, and its caller names no path `##scratch-in-command`
 

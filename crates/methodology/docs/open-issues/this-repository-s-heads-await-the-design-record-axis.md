@@ -1,44 +1,27 @@
 ---
 kind: opportunity
 ---
-# This repository's design heads await a pass of the design-record axis: those that cite a goal with no constraint beside it, the older debts named here, and every head and `rejected` entry under the record gate
+# Which older arguments still need investigation after migration?
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+The inventory below describes earlier revisions. Use it to identify
+subjects worth investigating, particularly arguments that may have
+lost their grounds when the project changed goals. Check today's
+subject before treating an old discrepancy as open. A rule requiring
+a sentence beside every citation or a separate entry for every choice
+would recreate problems addressed by this migration.
 
-The rule on what a design head stands on asks a head that cites a goal to state, in one sentence
-beside the reference, the constraint it derives from that goal. This repository pins the checker it
-builds, so no pin move opens the audit that re-grounds its heads: many cite a goal with no
-constraint stated beside the reference. The same pass judges the older debts of the heads named
-here, which the change that found each read and did not touch, so it owes them nothing; every
-head, under the record gate of decision “record-gate” and the placement tests, test 1
-read as decision “entry-test-1-reads-function-and-contract” reads it; and every
-`rejected` entry under the gate and the doubt test, first those that earned their place by changing
-an interface others consume.
+Try small independent investigations. Compare the cases discovered
+by following a reference with what a reader using the current terms
+finds outside the selection. Keep the results that change a judgement.
 
-## Context
-
-The changelog's Migration entry sends a consuming project to
-skill “knowledge-architect-project-audit / design-record-axis”. The attributions of the owner in the
-heads, the `rejected` entries, the tripwires and the issue entries are brought to the rule already,
-by the branch that closed the issue on them. The heads that cite a goal are listed by
-`cargo klarch show` on each goal of `register@goal`; a head that a change of
-this repository touched since the rule was written states the constraint already, and the others
-do not.
-
-The same pass judges every title by decision “title-misleads-bar”, which replaced the
-test that a slug and a title stay aligned with the full scope of the decision. A title that test
-grew by a clause that does not narrow what the title admits may then be shortened, each as a change
-of its head's wording.
-
-The pass also judges the older debts of the heads that `## Supplement` lists, each with the
+## Supplement` lists, each with the
 reviewer that found it, among them three heads that review splits cut out of larger heads and that
 state no entry test.
 
 Four entries rest on a count that read-only agents judged item by item, which no command takes
 again and no script re-runs, so none meets the rule on what a head stands on, which asks a
 measurement for a command a reader runs on the corpus it names. The rule has no form for such a
-count: `issue@methodology@the-rule-on-a-measurement-admits-no-count-judged-item-by-item` holds
+count: the former issue “the-rule-on-a-measurement-admits-no-count-judged-item-by-item” holds
 that question, and the pass judges each entry once it is answered. `## Supplement` lists the four
 entries.
 
@@ -61,11 +44,11 @@ The pruning by the entry tests ran before that pass, on the branch that wrote th
 decision “record-gate”: two judging passes removed what both found failing every test,
 once under the first wording of the tests and once under their repairs, after a backfill of the
 `**Relies on:**` lists. Its lessons are in
-`issue@methodology@an-audit-prunes-by-the-entry-tests-before-it-reads-wording`. The entries it left
+the former issue “an-audit-prunes-by-the-entry-tests-before-it-reads-wording”. The entries it left
 for a further reading are listed by
-`issue@methodology@entries-sent-to-the-owner-await-the-record-gate` and
-`issue@methodology@test-2-counts-restatements-not-yet-judged`, and the reasons it moved into code by
-`issue@methodology@reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate`.
+the former issue “entries-sent-to-the-owner-await-the-record-gate” and
+the former issue “test-2-counts-restatements-not-yet-judged”, and the reasons it moved into code by
+the former issue “reasons-the-pruning-moved-into-code-are-not-judged-by-the-record-gate”.
 
 ## Why it matters
 
@@ -116,7 +99,7 @@ read and not touched by that slice, and the others by the reviewer each names:
 - decision “bounded-path-in-design”:
   - a bundle: where and when the class is judged, against a separate installed skill for bounded
     problems, and the test that classes, against
-    `rejected@methodology@bounded-by-three-conditions`, both called "the nearest rival" in the
+    the former rejected “bounded-by-three-conditions”, both called "the nearest rival" in the
     body;
   - the tense of "The nearest rival classed the work as bounded when it reversed no recorded
     decision", which narrates the rival as a past state of the design.
@@ -163,8 +146,8 @@ before this one:
 - decision “one-home-for-head-rules”, two measurements: the inventory of the texts that
   restate parts of the decision-recording skill at commit eee5176f, and the survey of the moments of
   the installed text that apply a rule on heads with only the primer loaded;
-- `rejected@methodology@directive-hand-copied-wherever-delivered`, the same inventory;
-- `rejected@methodology@head-cites-every-owner-ruling`, the share of the owner's citations that are
+- the former rejected “directive-hand-copied-wherever-delivered”, the same inventory;
+- the former rejected “head-cites-every-owner-ruling”, the share of the owner's citations that are
   an approval.
 
 ### The count of the forks in the conversion form
@@ -220,7 +203,7 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
   - The measurement of 6 findings in 14 that decision “workflow-axis-finding-standard”
     carries is the argument against the rival of
     decision “confirmed-finding-never-left-to-judgement” and of
-    `rejected@methodology@two-readings-left-to-judgement`, so it may belong in one of those.
+    the former rejected “two-readings-left-to-judgement”, so it may belong in one of those.
   - Two readings the judges took that no text states: a code site counts for test 2 where a separate
     function respects the reason; a count taken by one command over a past commit is no evidence
     that cost work, which the primer's gate states only of the present tree.

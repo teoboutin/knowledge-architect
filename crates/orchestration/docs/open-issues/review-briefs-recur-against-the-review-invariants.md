@@ -8,11 +8,10 @@ Compare past violations with generated assignment contracts and remaining free-f
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
-skill “knowledge-architect-review / review-invariants” bounds what a review's brief may say and what
-the session may do around a reviewer. Four workflow files of the intake of seventy-nine
-retrospective files of 2026-11-26 to 2026-12-07 name a slip against it, caught before the merge; two
-are no older than the last change of where it is delivered, so the instruction recurs under
-`design@knowledge-architect@received-caught-slips-tallied`.
+Compare the four historical reports below with current role selection
+and per-assignment instructions. Check whether a misleading factual
+premise in a brief could still hide a defect even though the worker
+can inspect the tree. The old counting rule has retired.
 
 ## Context
 
@@ -41,15 +40,8 @@ The suspected mechanism, in one sentence: the briefs are written by hand, one pe
 the session copies into each, and the invariants are checked by the reviewer that receives a brief
 rather than by the session that writes it.
 
-Re-entry point: a design discussion under skill “knowledge-architect-design” on where the
-instruction is delivered, raised by the intake that receives the next instance of this lapse, whose
-repair the lapse rule of skill “knowledge-architect-agent-configuration / admission-standard” moves to
-the instruction's delivery, or earlier on the owner's word.
-
-Source: the answers on caught slips of the files above, routed here, in place of
-`issue@methodology@caught-slips-are-tallied-by-instruction`, by the intake of seventy-nine
-retrospective files of 2026-11-26 to 2026-12-07, per
-decision “caught-slips-named-by-instruction”.
+The observations come from the intake of 79 retrospective reports
+covering 2026-11-26 to 2026-12-07.
 
 ## Why it matters
 

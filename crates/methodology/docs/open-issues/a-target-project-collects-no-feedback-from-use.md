@@ -28,10 +28,6 @@ by analogy only, since that goal ranges over the workflow itself.
 
 ## Possible resolution
 
-A design session on what the setup skill asks of a target project for feedback from use, the shapes
-it offers, and whether any of it is asked of every target project, which a design head then holds
-on its argument and the session reports to the owner, per
-`goal@owner-direction-and-authority`. The discussions that take up a review axis and an
-audit axis on whether goals are met, `issue@methodology@the-review-does-not-ask-whether-items-are-cited-where-they-bear`
-and `issue@methodology@audit-axes-beyond-the-design-record`, meet the same question of evidence,
-and may close it.
+Consider which techniques a project could use to gather feedback and how
+it would inform `issue@methodology@audit-axes-beyond-the-design-record`.
+An investigation of feedback can inform both questions.

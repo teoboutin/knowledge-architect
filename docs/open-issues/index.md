@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch index`
 
-33 entries
+32 entries
 
 | kind | title |
 | --- | --- |
@@ -10,7 +10,6 @@
 | observation | [The order in which the release publishes the crates is spelled by hand in the release workflow](the-publish-order-is-spelled-by-hand.md) |
 | observation | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
 | observation | [The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches](the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes.md) |
-| opportunity | [A `rejected` entry could sit, with its slug, under the design head it lost to](a-rejected-entry-could-sit-under-the-head-it-lost-to.md) |
 | opportunity | [A session cannot discard its own uncommitted draft of a path by restoring the path, nor amend the newest commit with its own staged repair](a-session-cannot-discard-its-own-draft-by-a-restore.md) |
 | opportunity | [A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome](a-typed-command-prints-and-exits-rather-than-returning-data.md) |
 | opportunity | [A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not](a-typed-command-trusts-its-caller-to-have-configured-the-manifest.md) |

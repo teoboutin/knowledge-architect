@@ -14,6 +14,11 @@ what the decision depends on. Keep exploring as new questions arise.
 | You have discretion and the choice affects the owner's understanding | Decide, then explain the reasons and consequences to the owner. |
 | Routine implementation detail | Exercise judgement and proceed. |
 
+Check authority for irreversible actions separately. Permission to
+choose a solution need not include permission to publish it or
+discard someone’s work. If an existing commitment answers the question,
+explain it. Ask about reopening it when the consequences warrant that.
+
 A large migration might follow an understood design. A tiny change in
 rounding can decide whether a scientific result is reliable. Ask what
 opportunity to influence the outcome would be lost by waiting. Check for

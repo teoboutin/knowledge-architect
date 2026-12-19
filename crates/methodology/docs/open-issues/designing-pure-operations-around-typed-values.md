@@ -1,33 +1,13 @@
 ---
 kind: question
 ---
-# How should the workflow teach the design of pure operations around typed values?
+# Where does separating pure logic from effects help in practice?
 
-Try the method below while redesigning knowledge-architect's workflow and refine it from real
-work. Which parts should the development guidance teach to agents working in other projects,
-and when should they use them?
-
-## Context
-
-skill “knowledge-architect-development / discriminating-tests” already asks for pure logic and a
-thin layer for side effects. An agent starting with a feature needs a way to find that division
-before it has code whose faults it can inspect. Try starting with a meaningful operation, naming
-the values on both sides of each decision and asking what must cross the program boundary.
-
-## Why it matters
-
-A test of which knowledge a reviewer needs should be possible with a few records and a request.
-Requiring a whole project on disk for each case makes it expensive to explore combinations.
-A convenient constructor that silently admits combinations the real reader cannot produce
-makes the test hard to trust. Both costs matter when choosing a representation.
-
-## Possible resolution
-
-At the next reconsideration of development guidance, use examples from the refactor to decide
-what to teach, where it applies and where a simpler design worked better. Record the decision
-and carry the retained guidance into the workflow. Look for an ordinary query, an operation
-that must wait on the outside world and a case where enforcing the split added cost. Whether
-every external action benefits from a separate backend remains open.
+The architecture reference now teaches the method. Compare its use
+in real implementations, including cases where an extra boundary
+would make the design harder to follow or materially slower. The
+execution driver provides a starting example. Evaluate costs before
+extending the shared guidance. The original proposal follows.
 
 ## Supplement
 

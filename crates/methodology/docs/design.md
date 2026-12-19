@@ -1,67 +1,55 @@
-# Design
+# Methodology design
 
-## Delivery
+The handbook tells contributors how to approach a task. This record
+explains choices a maintainer might reconsider when improving it.
+For observations from earlier projects and iterations see
+`path@methodology@docs/grounding/workflow-experience.md`. The older
+methods and their costs are context for these decisions. Their results
+do not establish how often a new method will work.
 
-### Identify every range of a frozen answer `##bounded-answer`
+## Delivering instructions
 
-A transport can remove the middle of a response. Give each unit its
-ordinal, total count, byte interval and original length. Mark both ends
-with the document digest, expected span, unit count, summary and payload byte counts, and
-continuation or completion.
-Distinguish a final part from a complete answer. A reader can spot gaps
-and request the original range. Compare the whole page when received bytes
-are available. Neither boundary markers nor a successful send prove receipt.
+### Publish the introduction and handbook together `##root-introduction`
 
-Bind a cursor to the full artifact, including the input revision. A position
-alone could silently combine two answers after a change. Prefer complete
-units, splitting an oversized one at UTF-8 boundaries. Reject a budget
-that cannot advance. Give the same cursor and a retry budget for one
-character because larger offsets can grow the envelope. The caller must expose the full artifact for recovery.
+The reader arriving with no previous context needs the project's
+purpose, a map of the work and enough information to choose a starting
+point. Making discovery depend on a working build fails precisely when
+someone needs setup instructions. A contributor also needs to see what
+another session could read at a particular revision. A transcript alone
+may show only fragments.
 
-### Bound both text and token estimates `##delivery-budget`
+Publish one edition with navigation in AGENTS.md. Keep editable project
+sources separate from generated files. Conversion from a partly managed
+introduction requires recognizing the exact block we supplied. Markers
+alone give no authority to replace edits. Preserve other prose, including
+the whole document if the markers disappeared. After adoption the entire
+generated directory belongs to the publisher so it can retire obsolete
+paths.
 
-A harness may limit bytes independently of model context. Count the
-entire rendered page against both limits. Default to 14,800 UTF-8 bytes
-and 5,000 estimated tokens based on the transport probes in the plan.
-Charge one token per three ASCII bytes rounded up and one per non-ASCII
-byte. This deliberately leaves less room for multilingual text. A true
-token count would need the specific model's tokenizer. These defaults
-are provisional and callers can lower either limit for their transport.
+### Let the reader select a method `##guidance-selection`
 
-## Guidance
+A discussion can alternate between investigation, design and recording.
+A repair can reopen any of them. A tool selecting the next instruction
+would need the agent to keep describing the situation in a second
+representation. It could still miss a consequence the agent discovers
+while working. Describe when each method helps and link to it from the
+places that raise the question. Use references for deeper techniques
+that only some work needs. Keep enough in the method to recognize the
+problem before the reader knows the technique by name.
 
-### Select within an activity and role `##guidance-selection`
+### Extend a published method or add a project method `##project-additions`
 
-A main session can decide how to route a question. A searcher needs the
-question field and evidence, without the main session's routing duties.
-Bind the audience before applying observed conditions or explicit topics.
-Return an error for an unavailable topic. A caller can recover a missed
-trigger without broadening the worker's assignment. Retain the source and
-reason for each selection or exclusion for inspection outside the brief.
+A versioned catalog names documents independently of their private
+headings. A project can add a local method, reference or worker brief,
+or append text to an existing one. Keep the shared passage visible so a
+local departure can explain when and why it applies. Project names and
+fragment lookups have separate scopes to prevent accidental replacement.
 
-Select common requirements first and append matching project additions in
-declaration order. A fixed sequence of activity phases would hide a duty
-that returns after review. Evaluate current observations each time.
-Include the inputs and entire project source revision in the document
-identity so changing an inactive condition also expires old cursors.
-Transport limits alone leave the selection unchanged.
-
-### Version the project targets `##project-additions`
-
-Use a tracked source with versioned activity and role names. A directory
-mirroring a particular harness installation would bind the project to its
-layout. Private headings can move without breaking a project addition.
-Keep public retrieval topics distinct from record citations. The project
-pin selects behaviour, while durable rationale belongs in the record.
-
-Accept text, alternative triggering conditions and shared fragments.
-Strip maintenance comments before expansion. Reject indented or fenced
-comments to avoid leaking notes or silently deleting example content. Validate all targets and
-fragments, including unused ones. Deferring a stale name until activation
-could hide a missing requirement for months. Restrict references to named
-fragments in the same source. This avoids reading arbitrary files or
-accidentally injecting local configuration. Reject cycles and bound depth
-and expansion because repeated references can multiply a small input.
+Expand from declared inputs. Validate even unused fragments so a missing
+name surfaces while the author remembers the edit. Bound expansion depth
+and size because a short source can reproduce a large fragment many
+times. Preserve fenced examples literally. An example demonstrating a
+maintenance comment or substitution must survive its own assembly.
 
 ### Preserve the configured workflow across environments `##configured-workflow`
 
@@ -80,7 +68,7 @@ Distinguish four sources of requirements.
 | --- | --- |
 | Project requirements | Respect owner reservations, repository rules and operating conditions. |
 | Shared instructions | Investigate before action, involve owners in consequential choices, preserve useful knowledge, verify results and obtain independent scrutiny. Choose techniques according to risk. |
-| Operation contracts | Meet the inputs and recovery conditions of an operation when choosing it. For example, managed merge review needs session evidence. |
+| Operation contracts | Meet the inputs and recovery conditions of an operation when choosing it. For example, resuming a worker requires identifying the earlier exchange. |
 | Mechanical integration checks | Pass the checks the project requires, whichever techniques supplied the work. |
 
 Turning a useful technique into a universal requirement makes exceptions
@@ -95,45 +83,12 @@ preserve their results and disclose any remaining gap. Use another approach
 when it can meet the responsibility safely. A project's explicit requirement
 for a specific method still applies.
 
-### Derive review assignments from observations `##review-axes`
-
-For managed review derive the assignments from the supplied scope. Require the main
-session to explain the observed facts, omissions and boundary coverage.
-A path can establish that a Rust file changed. It cannot establish that
-a decision was made and lost. Always include an independent consistency
-reader, and add project responsibilities without dropping built-in ones.
-
-Separate transcript assembly from review of the resulting plan. At
-integration examine the transcript again after the other outcomes.
-The former catches missing instructions before they bias other readers.
-The latter checks what became of findings and owner decisions per
-`design@methodology@transcript-review-last-before-merge`.
-A closing reviewer cannot substitute for a missing initial pass.
-
-Reviewers choose their own counterexamples, history lookups and focused
-experiments in their disposable slot, under the isolation the project
-arranges per `design@methodology@routine-tool-permissions`. The implementer still runs routine
-verification before review. When each lookup went through main, a
-code-claims reviewer exhausted its attempts asking for evidence, and
-a consistency reviewer given only the combined patch left per-commit
-attribution unverified. A passing test today cannot show that an
-earlier run happened, so a claim about that run needs that run's
-evidence. A probe the host prevents stays a reported gap for main to
-supply. A workspace-wide expensive run or further paid dispatch needs
-an assignment that warrants its cost. Cold and specification-first
-readers are told to avoid discussion, search reports and history that
-reconstructs the solution. Their shell can reach these, so that boundary
-relies on the reader's conduct.
-
-**Relies on:**
-
-- `design@methodology@transcript-review-last-before-merge`
-- `design@methodology@routine-tool-permissions`
+## Writing and testing methods
 
 ### Test an instruction by the act it changes `##instruction-admission`
 
-The executable methodology applies one admission test to every proposed
-change of behaviour, including an act required by a recorded decision.
+Apply the same questions to changes in shared and local instructions,
+including those that implement a recorded decision.
 The record can settle why a check is needed. It cannot settle whether
 every reader needs another instruction. A release step requiring a
 version check received opposing readings on this distinction. Treating
@@ -153,12 +108,10 @@ same test applies to a destructive cleanup or a lost record. A separate
 exception for code changes would miss both. Listing every imaginable
 mishap defeats `principle@economy-of-delivery`.
 
-The staged check can stand on the defect it catches before commit.
-Common guidance and additive project instructions need a clear conflict
-rule so that a local addition cannot silently remove a duty. Neither
-needs an exemption. Keep the arguments that future changes could defeat.
-A one-off motivation or rewrite alone earns no permanent design entry.
-The installed comparison suite retains its earlier standards until cutover.
+When reviewing an instruction, trace what the reader receives at the
+point of action. Restating part of a standard across several methods
+made them diverge. Prefer a shared source or a clear route back to the
+argument. Verify an example against the procedure a reader would use.
 
 ### Match evidence to the claim `##evidence-scope`
 
@@ -179,40 +132,51 @@ can support a change without a prior incident. Separate the predicted
 consequence from an observed one. Retain the evidence on which a lasting
 decision depends.
 
-## Project entry
+## Dynamic answers
 
-### Own only an exact introduction at the root `##root-introduction`
+### Identify every range of a frozen answer `##bounded-answer`
 
-Agents need the project's command and the boundary of required work even before
-they know how to reach the tools. Put the entry instructions first in AGENTS.md.
-Route directly to session guidance so repository conditions arrive before work
-starts. Name the optional operations separately. Listing previous Work through
-orient can help recovery but carries no information a new task must supply.
-Consult the activity on entry and revisit it when conditions change. Interleaving
-two familiar activities does not by itself warrant another read.
+A transport can remove the middle of a response. Give each unit its
+ordinal, total count, byte interval and original length. Mark both ends
+with the document digest, expected span, unit count, summary and payload byte counts, and
+continuation or completion.
+Distinguish a final part from a complete answer. A reader can spot gaps
+and request the original range. Compare the whole page when received bytes
+are available. Neither boundary markers nor a successful send prove receipt.
 
-Share one comparison between setup and checking. Accept the exact opening block
-with LF or CRLF and preserve subsequent project bytes. A surviving marker elsewhere,
-including a duplicate or a block with an outdated command, requires investigation.
-The marker alone never grants permission to replace text. If both markers have
-disappeared, treat all text as project prose and propose a prefix in the preview.
+Bind a cursor to the serialized document. MCP currently supplies the
+tool name as revision and the full rendered response as one unit.
+A cursor distinguishes different answers, not identical results of two calls. A position
+alone could silently combine two answers after a change. Prefer complete
+units, splitting an oversized one at UTF-8 boundaries. Reject a budget
+that cannot advance. Give the same cursor and a retry budget for one
+character because larger offsets can grow the envelope. MCP holds the latest document per tool group.
+After replacement use the underlying query or operation identifier to
+recover the result. Repeating a launch could incur another charge.
 
-## Who carries the work
+### Bound both text and token estimates `##delivery-budget`
 
-### Write for a frontier main session `##main-session-model`
+A harness may limit bytes independently of model context. Count the
+entire rendered page against both limits. Default to 14,800 UTF-8 bytes
+and 5,000 estimated tokens. The byte allowance follows an earlier
+transport trial, recorded in the historical measurements above.
+The token estimate is a separate precaution. Both budgets apply to the text
+within the response. A transport may add its own framing.
+Charge one token per three ASCII bytes rounded up and one per non-ASCII
+byte. This deliberately leaves less room for multilingual text. A true
+token count would need the specific model's tokenizer. These defaults
+are provisional and callers can lower either limit for their transport.
 
-The owner expects a frontier model to follow complex instructions through
-long tasks and rarely miss a simple instruction such as reading a named
-file before editing. This is a working assumption about the intended reader.
-It gives no measured success rate. Avoid repeating a direction at every
-possible entry point on speculation alone. Investigate actual omissions,
-including whether the reader received the direction when needed.
+## Working with owners and agents
 
-Design discussions require this level of judgement. Tracking the requested
-format alone gives no assurance that the agent challenged a premise or kept
-every unsettled point open. A smaller model can take a bounded assignment
-within its abilities. Responsibility for using its conclusions stays with
-the main session under `design@methodology@at-least-one-independent-verification`.
+### Choose the main session for judgement `##main-session-model`
+
+Under `assumption@independent-engineering-judgement`, repeating a
+direction everywhere is rarely the first remedy for an omission.
+Check what reached the reader and whether they could recognize when
+to act. Following a response format says little about the ability to
+challenge a premise. Delegate bounded work within the worker's abilities
+and verify the conclusions that matter.
 
 ### Routine operations can proceed without continuous approval `##routine-tool-permissions`
 
@@ -236,35 +200,35 @@ Recover the original operation before considering a new paid request.
 - `design@methodology@routine-tool-permissions`
 - `design@worktree-pool@release-relinquishes-the-slot`
 
-### Independently verify claims the work acts on `##at-least-one-independent-verification`
+### Verify claims in proportion to what depends on them `##at-least-one-independent-verification`
 
-The owner reports frequent lapses in self-verification. Before relying on
-a worker's conclusion have another session inspect the source evidence.
-The main session can do this itself or delegate the check. A successful
-exit and a report accepted by the parser establish neither accuracy nor
-coverage. Independent branch review covers the main session's own claims.
+The owner reports recurring lapses in self-verification. Neither a
+successful exit nor a report accepted by a parser proves accuracy or
+coverage. Check source evidence before acting on a worker's consequential
+claim.
+The main session can do this. A wrong confirmation can cause a bad edit.
+A wrong refutation can hide a defect. Examine doubtful dismissals as
+well as accepted findings. An independent reading that adds no new claim
+need not trigger another round of verification. Ask what remaining
+uncertainty would change the decision.
 
-One independent check suffices unless the activity gives a reason for more.
-A verdict alone introduces no new claim requiring another verifier. A new
-account of what a repair changed does. A wrong confirmation can lead to
-an edit immediately. A wrong refutation can lose a finding, so sample
-refutations where the audit requires it. Preserve a decision to leave a
-confirmed problem alone for the owner to see. Review the boundary if a
-verified claim proves wrong or repeated verification buys no new evidence.
+### Decide which choices to discuss `##fork-choice-in-weak-form`
 
-## Directing and recording work
+Distinguish a fact the agent can investigate, a choice the owner
+reserved and an opportunity for participation. Reviewers in thaum
+found a question that asked the owner to choose between a behaviour
+the text required and one it forbade. Explain a conflict and ask about
+reopening the commitment if there is reason to change it.
 
-### Keep owner judgements distinct from source evidence `##owner-rules-at-a-fork`
-
-A session answers what a binding source settles. It challenges a mistaken premise and
-returns unresolved rankings and irreversible acts to the owner. An answer to a proposal
-carries only the scope and grounds actually given. Treating delegation as separate authority
-let an irreversible correction through during review of the proposed procedure. A weaker
-main agent following more forms still has to recognise these cases.
-See `rejected@methodology@every-thread-closed-by-argument`,
-`rejected@methodology@owner-reading-answer-put-back`,
-`rejected@methodology@design-skill-for-weaker-models`,
-`rejected@methodology@delegated-decision-state`.
+Delegation of a design choice does not by itself authorize an irreversible
+act. An approval of an agent recommendation supplies neither additional
+grounds nor a permanent reservation. Preserve the reason, the scope
+and any express limits so a future session can challenge the choice
+without casually reversing it on the next change of perspective.
+A false premise discovered during implementation can undermine an
+approval. Pause dependent work and reopen the affected choice. Obtain
+a new ruling where the owner's intent or a reservation is at stake.
+Timing alone changes neither discretion nor authority.
 
 ### Let the investigation determine how many alternatives to consider `##structure-the-flow`
 
@@ -273,100 +237,85 @@ inventing weak options and makes the chosen shape look better without testing it
 A fixed round limit can close an unresolved question just as new evidence appears.
 The owner can stop the discussion or redirect the effort.
 
-The original August 2026 four-turn probe with Opus 5, Sonnet 5 and Haiku 4.5
-is evidence about specific actions only. The Haiku run reproduced the table,
-introduced states outside the declared set and dropped open threads. A valid-looking
-format cannot stand in for following the procedure. The original account is in
-the retired agent-skills README. Draw no comparative quality ranking from this
-scripted task, per `design@methodology@evidence-scope`.
+Give a useful distinction a name when the discussion keeps returning
+to it. Define each term by the question it answers and show how it
+changes a choice. A table helps compare like things. Naming every
+topic instead obscures distinctions between open questions, settled
+choices and different ways to approach a single problem.
 
-### Preserve attribution at the point where it matters `##attribution-replaces-quotation`
+## Project knowledge
 
-Record the ranking that settles a fork and qualify reported facts. Keep the primary exchange
-available for checking the plan. A quote alone leaves the implementer to reconstruct its
-scope, and an approval of the result need not endorse the argument. A working draft helps the owner follow a long discussion and gives both
-participants a place to examine the emerging design. It can go stale.
-Check disputed intent against the original exchange. Requiring a ledger
-of thread states on every turn adds a second task and cannot establish
-the truth of what was entered.
-See `rejected@methodology@owner-words-quoted-in-head`,
-`rejected@methodology@ledger-written-during-discussion`,
-`rejected@methodology@head-cites-every-owner-ruling`,
-`rejected@methodology@owner-words-verbatim-in-plan-items`.
+### Keep goals open to better ways of reaching them `##goal-one-meaning-any-breadth`
 
-### Choose the bounded route after grounding `##bounded-path-in-design`
+A goal tells the project what to preserve even if a better implementation
+becomes available. The reason for caring can be as important as the
+commitment itself. A rigid sentence limit encouraged long sentences.
+Use headings and lists to make the owner's meaning explicit. Keep an
+example in the goal when it prevents a material misreading. Otherwise a
+reader may mistake an illustration for a required solution.
+Component boundaries can change without changing the project's purposes.
 
-Choose a direct change when the outcome and consequences are sufficiently clear.
-A small change transferring a choice to consumers may need substantial discussion.
-A larger mechanical edit may leave every judgement in place. Ask whether
-planning would help coordination or preserve a difficult handoff. A settled
-change can still yield knowledge worth keeping.
-See `rejected@methodology@every-decision-through-design-skill`,
-`rejected@methodology@member-routed-by-approval-scope`,
-`rejected@methodology@bounded-by-three-conditions`,
-`rejected@methodology@in-change-path-by-timing`.
+### Separate the commitment from its test `##what-shows-a-goal-met-is-design`
 
-### Keep knowledge a later developer cannot recover cheaply `##record-gate`
+An observable test often settles how the project currently judges
+progress. Making that test part of the goal can exclude a better
+solution that meets the same need differently. Ask whether the owner
+would still require the property in that case. For the evidence behind
+the distinction see `path@methodology@docs/grounding/goal-standard.md`.
 
-The cost of rediscovery includes obtaining measurements again. Keep a reason in the
-project when a likely reversal would lose it and the available files and commands do
-not show why the rival lost. Commit messages preserve less frequently needed rationale.
-Reapply this test when updating the record. Copying an instruction in many places costs
-every reader and leaves competing versions after an edit.
-See `rejected@methodology@directive-hand-copied-wherever-delivered`,
-`rejected@methodology@decision-lined-in-the-commit-that-writes-its-head`.
+### Review purposes as a set `##review-goals-as-a-set`
 
-### Put the placement tests at the act of recording `##one-home-for-head-rules`
+Read the complete proposal against the owner's account and the work
+it would guide. Earlier rounds kept finding defects in the previous
+round's edits. Counting findings on old wording gave a useful diagnostic
+but also encouraged rewriting goals as progressively more precise
+specifications. Reopen a material ambiguity or missing purpose. Let
+the owner judge the whole set without requiring a quota of clean rounds.
 
-Use recording guidance whenever work decides which reasons belong in heads. Call it from
-other activities. Every producer, including a repair during review, can face the same choice.
-Restating the tests separately had already led to inconsistent versions.
-See `rejected@methodology@directive-hand-copied-wherever-delivered`.
+### Preserve reasons as decisions develop `##record-gate`
 
-### Check the consequences of reversal `##entry-test-1-reads-function-and-contract`
+Ask what kind of knowledge appeared, what another contributor could
+lose without it and where they would look. Starting with an instruction
+to write down each decision invited manufactured arguments. Starting
+with reasons to exclude material lost arguments that looked obvious
+to the writer. Two people can derive different plausible explanations
+from identical code. A later challenge depends on knowing which
+explanation actually mattered.
 
-Give a retained reason a head when reversing its decision changes a Component's function
-or contract. A forced mechanical edit alone can be large while leaving every decision to
-the same party. A small change that transfers judgement to consumers changes the contract.
+Capture the uncertainty while it is visible. Check implementation
+choices that were never challenged in discussion. Keep agreed future
+behaviour in the plan until the tree supports the claim. A discrepancy
+in an existing record calls for investigation of both sides.
 
-### Count sites governed by one reason `##entry-test-2-counts-the-sites-of-one-reason`
+### Organize by the question the reader brings `##partition-by-argument`
 
-A retained reason belongs in a head when it governs several sites or an absence.
-A citation counts only when the argument using it depends on that decision. Counting
-every mention would reward duplicate text. An unwritten site may never be built.
-At one site a local comment keeps a reason next to the change.
-See `rejected@methodology@entry-test-for-unbuilt-work`.
+Independent reasons can still explain one subject. The owner observed
+that forced splits often led to repeated text or excessive citations.
+A search can then return only part of the tradeoff. Keep a coherent account together. Separate
+subjects when readers can use them independently, when they have
+different owners or when an explanation becomes difficult to navigate.
+Name the scope precisely enough to let a reader judge relevance from
+the heading.
 
-### Split decisions by independent reasons to change `##partition-by-argument`
+### Explain a consequential alternative with the choice `##rejected-citation-direction`
 
-Keep parameters and exceptions with their rule. Separate arguments when a common set
-of premises no longer defeats all rivals. Splitting on every distinct implementation
-choice obscures which changes require revisiting the same evidence.
-See `rejected@methodology@head-split-by-different-nearest-rivals`,
-`rejected@methodology@head-split-by-independent-reversal`.
+Explain what made the alternative attractive, why it lost and what
+might change that judgement. Keeping both parts together lets a reader challenge the decision
+without first discovering a second register. In the 2026-12-10 inventory
+of 29 design searches, grading neighbouring alternatives accounted for
+about 5% of the words graded and 3 action verdicts among 985 alternatives.
+This measures one selection method. It says little about the value of
+explaining an alternative to someone reconsidering the choice. For a shared argument, choose the
+subject where it can be maintained and link from other uses.
 
-### Name the decision within its actual scope `##title-misleads-bar`
+### Preserve signs of silent failure `##tripwire-admission-test`
 
-Use a truthful title distinguishing the rule from its closest rival. Keep detail in the
-argument. A title listing today's instances misleads the next reader adding a member.
-A plan thread can lead to several decisions, so it cannot supply their permanent identity.
-See `rejected@methodology@title-states-built-instance`,
-`rejected@methodology@title-tests-of-reach-and-full-scope`,
-`rejected@methodology@thread-slug-is-entry-id`.
-
-### Cite a rejected alternative from the decision it challenges `##rejected-citation-direction`
-
-Keep only likely rediscoveries with a non-obvious defeat or grounds for reconsideration.
-An argument can depend on several decisions and change independently. A citation from
-each decision brings the rival back into view when that decision changes. A discussion
-thread can contain both an adopted part and a discarded part.
-See `rejected@methodology@every-losing-thread-recorded`.
-
-### Reassess stale entries before preserving or removing them `##session-removes-an-entry-that-fails-its-tests`
-
-Apply the same tests at deletion as at admission. Keeping an obsolete entry because it
-already exists distorts later searches. Return removals resting on owner rankings,
-reserved reports or remaining doubt to the owner. Report settled removals for correction.
+A warning earns space when a plausible failure might otherwise go
+unnoticed and a reader can act on its signal. Keep it with the affected
+assumption or choice. Earlier watches often duplicated ordinary checks.
+An arbitrary release horizon could expire without any opportunity to
+observe the risk. An existing defect or a worthwhile investigation
+belongs in an issue.
 
 ### Preserve exact names where the spelling is evidence `##plain-text-exceptions`
 
@@ -380,242 +329,111 @@ Searches can read many issues before deciding which bear on the task. Reproducti
 can wait until repair. A qualification capable of reversing a verdict must stay in the
 main text, because a reader deciding whether to open the supplement otherwise misses it.
 
-## Planning and verification
+## Planning and implementation
 
-### Match the plan to its landing units `##spec-and-milestone`
+### Maintain a working design until its knowledge has transferred `##plan-lifetime`
 
-Use one plan shape across branch arrangements. A plan can itself organise changes
-and explain why they land together or separately. Keep shared constraints at the
-level where they can be understood and link to details needed for individual steps.
-A separate step plan or repeating the milestone in each slice creates another authority
-that the next design change must update. Keep unscheduled leads in issues. A roadmap
-can order them without precommitting their solution.
-See `rejected@methodology@spec-plus-detailed-plan`,
-`rejected@methodology@no-roadmap`,
-`rejected@methodology@milestone-holds-every-slice-design`,
-`rejected@methodology@slice-spec-alone-as-audit-work`.
+The working document lets participants check their understanding while
+they can still change direction. Give a new reader a short path to what
+is settled, why, what remains open and how to proceed. Long deliberations
+once overwhelmed the readers assigned to inspect a plan. Keep detailed
+surveys and supporting material reachable without making them the route
+to the decision.
 
-### Review the plan before implementation and remove it after harvest `##plan-lifetime`
+Choose how to land the work while planning it. A reviewed plan can
+coordinate several independently useful changes. Requiring each stage
+of a coupled refactor to stand alone can instead create temporary
+interfaces and instructions with no lasting use. Name the integration
+point and how to check the work as it progresses. Leave room for
+implementation to invalidate an example or even a premise.
 
-Seek early challenge where implementation would make reversal expensive.
-A separate plan merge is one way to do that. Identify needed moves and conformance work before dependent
-changes. Review the surviving record with the plan still available as evidence and remove
-it separately. Otherwise a final omission can disappear with its source.
-See `rejected@methodology@conformance-in-the-harvest`,
-`rejected@methodology@plan-document-deleted-with-its-harvest`,
-`rejected@methodology@plan-landed-with-its-work-or-alone`.
+Keep a readable version available through the review that needs it.
+Earlier briefs pointed to the parent of a deletion commit and lost
+their target in a history edit. A separate retirement after review
+avoids that dependency. Check for unresolved commitments, reasons
+and observations that would otherwise leave with the plan.
 
-### Reopen a defeated premise whenever it surfaces `##late-execution-gap`
+### Keep responsibility with the main session `##session-carries-its-own-work`
 
-A correction after audit can invalidate an approved thread just as an audit finding
-can. The timing supplies no authority to rewrite the basis of approval. Preserve
-unaffected work, hold dependent changes and seek an explicit ruling or reopen
-design. This closes the earlier conflict between immediate correction of a false
-technical claim and re-examination of what the owner had approved on that basis.
+A worker starting without context can pay much of the original
+investigation cost again. Choose work whose result the main session
+can verify without reconstructing the whole discussion. Supplying an
+explicit boundary and checking the integration can make delegation
+useful. Revisit the tradeoff if a growing context or repeated compaction
+disrupts design. The cost of the earlier experiment is still uncertain.
+See `issue@methodology@cost-of-implementation-delegation`.
 
-### Watch for silent failures of a premise `##tripwire-admission-test`
-
-A step claim tests the implementation. An acceptance criterion names an observable
-defeat of a decision at a later step or landing. Keep a longer watch when evidence can
-surface only in later work, with a specific place to read it and a grounded threshold.
-The agent applies these tests and reports exclusions. A firing reopens the decision
-with the owner. Requiring a ruling for each candidate would charge the owner for
-mechanical misses and failures already exposed by a gate.
-See `rejected@methodology@owner-rules-each-tripwire`,
-`rejected@methodology@recurrence-of-slips-fires`,
-`rejected@methodology@owner-rules-each-criterion`,
-`rejected@methodology@criteria-as-they-stand`,
-`rejected@methodology@criteria-removed`.
-
-### Review the transcript after resolving other findings `##transcript-review-last-before-merge`
-
-Managed merge review reserves a closing transcript pass. For direct review,
-scale the comparison to the exchange and the consequences of misrepresenting it.
-An initial reading can recover missing commitments before dispatch. Only the closing
-pass can compare the exchange with how the session disposed of the findings. Check
-for omitted work or knowledge, invented facts or overstated owner direction, and
-actions the owner should have been told about. Report discrepancies with evidence.
-Repeating every clause makes the main session perform the comparison again.
-See `rejected@methodology@transcript-reviewer-reports-every-clause`.
-
-### Check repairs against the scope actually changed `##review-repair-appended-or-folded`
-
-Append repairs unless the project's history rules require folding. Correct a wrong
-surviving message in place. Recheck the original failure and any new risks, including repairs to the
-record. Seek further independent scrutiny where a repair changes the substance.
-A mechanical spelling correction rarely justifies repeating every earlier review. In the first goals slice, the 2026-11-11 W2 observation attributed all eight
-record defects found on another pass to otherwise exempt repairs. Neither change
-that triggered the pass had defects.
-
-### Give adversarial reviewers the operating conditions `##reviewer-reads-touched-texts-whole`
-
-Have reviewers of agent-facing text read each touched instruction in context. A local
-edit can be unreachable, contradict an earlier duty or prescribe judgement at the wrong
-moment. Give adversarial readers the actual operating conditions too. An invented setting
-can make an impossible failure look actionable.
-See `rejected@methodology@reviewer-not-told-the-operating-conditions`.
-
-### Route findings by who can act on them `##met-outside-the-task-outcomes`
-
-A mention in chat leaves a project defect undiscoverable in the next session. Repair
-settled local errors or keep an issue with its grounds. Handle private machine facts
-locally. A report about shared instructions needs intake against the affected version
-before it becomes a project issue. Only the owner can authorise sending it.
-See `rejected@methodology@finding-reported-not-recorded`,
-`rejected@methodology@retrospective-finding-straight-to-issue`,
-`rejected@methodology@owner-rules-each-intake-finding`.
-
-### Count caught slips separately from silent failures `##caught-slips-named-by-instruction`
-
-A corrected lapse says something about delivery even when the work landed correctly.
-Group occurrences by instruction and version. Counting them as unresolved failures
-inflates the work owed. Discarding them hides repeated misses at the same point.
-The growth decision for repeated workflow audit passes addresses the interaction of
-repairs accumulated across a whole corpus. Intake has evidence from a particular use.
-See `rejected@methodology@recurrence-of-slips-fires`,
-`rejected@methodology@growth-held-in-every-activity`,
-`rejected@methodology@caught-slip-kept-as-finding-by-its-cause`,
-`rejected@methodology@caught-slips-left-uncounted`.
-
-## Intent, authority and goals
-
-### A ruling holds while its premise holds `##fork-choice-in-weak-form`
-
-Keep the alternatives and costs behind a choice so a later session can
-tell whether a new fact or argument actually resolves the fork. Replaying a
-known cost gives no reason to reverse a ranking. Where the source defeats
-a technical premise, correct it and report the change. Where it defeats
-the basis of an intent ruling, return the contradiction to the owner.
-Only the owner changes goals. A choice between mechanisms does not acquire
-the force of a goal through approval. See
-`rejected@methodology@fork-choice-reversed-only-by-the-owner` and
-`rejected@methodology@owner-intent-entry-test`.
-
-### Expectations bound instruction changes `##expectation-set-bounds-scope`
-
-Check a proposed instruction against the situations the workflow serves,
-including how the owner drives a session. An imaginable lapse outside those
-expectations could justify an unlimited number of extra instructions.
-Apply `principle@judge-failures-in-context` when deciding what
-to cover. Put the necessary operational assumptions in the guidance where
-agents act on them. Adopting projects lack this repository’s principles.
-
-### Give a goal one meaning at any breadth `##goal-one-meaning-any-breadth`
-
-A root goal survives removing the implementation. A Component’s purpose
-instead changes with its boundary. Putting goals there made a redesign
-move owner intent. See `rejected@methodology@a-goal-for-every-component`.
-Clarify genuine ambiguity. Insisting on a named set for every universal
-progressively narrowed goals in the owner’s experience. A fixed sentence
-count encouraged longer sentences. Show the owner cases that test reach,
-keeping an example in the goal only to prevent a wrong reading. Otherwise
-a reader can take a proposed solution as binding. See
-`rejected@methodology@goal-universal-names-its-set`,
-`rejected@methodology@goal-body-in-two-to-four-sentences` and
-`rejected@methodology@goal-carries-reading-examples`.
-
-### Design decides what shows a goal met `##what-shows-a-goal-met-is-design`
-
-Earlier measures prescribed the questions a retrospective asked and three
-properties of each edited unit. Including those mechanisms in goals bound
-them without weighing alternatives. Decide the mechanism and evidence in
-design so better evidence can change either while preserving the outcome.
-A new project can state goals before it has any design or evidence of use.
-See `rejected@methodology@goal-measured-by-evidence-from-use` and
-`rejected@methodology@goal-measure-in-what-the-project-builds`.
-
-### Review the whole goal draft against owner intent `##goal-review-stops-on-old-wording`
-
-Give the owner the complete draft and bring unresolved readings back for
-their judgement. Reviewers compare the draft against the owner's reasoning.
-They can use examples to distinguish conflicting interpretations. A boundary
-report per goal can drive progressively more specification even when the owner
-wants direction. Preserve context and major choices without requiring round counts.
-See `rejected@methodology@goal-set-review-as-an-audit-axis`.
-
-In this repository’s
-whole-set review after revising the standard, 25 of 28 blocking or asking
-findings in round three concerned round two’s edits. Blockers on unchanged
-wording fell from three to one before the owner stopped. This supports
-separating edits from unchanged wording and leaves reaching zero unproved.
-Reassess substantive edits and decide what another round could establish.
-See `path@methodology@docs/grounding/goal-standard.md`,
-`rejected@methodology@goal-review-stop-over-all-wording` and
-`rejected@methodology@goal-review-stop-at-a-fifth`.
-
-## Components and Rust development
-
-### A Component owns decisions and needs an independent boundary `##component-cut-grounds`
-
-Separate a decision domain beyond the holder’s purpose, a capability a
-second consumer needs alone or code a dependency boundary must exclude.
-A second reason to change can justify a module. Alone it would make every
-local variation pay for its own record and dependency edges. Map each
-Component holding Rust code to one crate so Cargo can enforce its boundary.
-A cycle calls the cut into question. A shared parent can own common
-decisions without code. See `path@methodology@docs/grounding/crate-boundaries.md`
-and `rejected@methodology@module-directory-component`.
-
-### Split a module where review needs a different reference `##module-split-guidelines`
+### Identify preparation before the change `##module-split-guidelines`
 
 Group code judged together against a contract, invariant, specification
 or effect. A second subject can obscure what a reviewer must read.
 Failure to read the whole file even when explicitly requested is another
-signal. Default read limits vary, and line counts cannot show whether
-a cut separates code that must be judged together. See
-`path@methodology@docs/grounding/module-split.md` and
-`rejected@methodology@module-split-at-a-size-threshold`.
+signal. Default read limits vary. A line count cannot tell which code
+needs to be considered together. See
+`path@methodology@docs/grounding/module-split.md`.
 
-### Keep a move separately verifiable `##move-lands-in-move-only-commits`
+Investigate the boundary in design. Once implementation has started,
+a worthwhile restructuring can look unrelated to the immediate fix.
+Separate preparation from behaviour changes when that helps a reviewer
+tell which step introduced a regression. A pure move makes that
+comparison easy. Requiring one even when the new boundary needs a small
+refactor would force an artificial intermediate layout. In that case
+explain the equivalence to check.
+Check reachability and caller paths because a widened interface can
+leave a build green.
 
-A move mixed with behaviour changes makes review reconstruct which edits
-were necessary for relocation. Preserve visibility and caller paths in
-passing move-only commits before dependent work so a failure in the move
-can be distinguished from a failure in the change it enables.
+### Give a component an independent purpose `##component-cut-grounds`
 
-### Goals identify the intended consumers `##consumer-interface-argued-from-goals`
+A project can give an independent knowledge domain, a separately
+consumed capability or a required dependency boundary its own component.
+A shared parent can own common decisions without code. A second reason
+to change prompts investigation. A module may suffice when the parts
+still serve the same purpose and readers need the same record. Charging
+each internal variation its own register set and dependency edges makes
+both implementation and knowledge harder to navigate. For Rust,
+a crate boundary lets Cargo enforce dependency direction. A cycle
+calls the cut into question. See
+`path@methodology@docs/grounding/crate-boundaries.md`.
 
-Record in design which concrete commands, formats, documents and APIs
-serve the consumers and uses the goals identify. Rust visibility also
-serves internal crate boundaries. Promising stability for every public
-item would make splitting a crate enlarge the consumer contract. Include
-re-exports at the paths consumers use. See
-`path@methodology@docs/grounding/rust-compatibility-policy.md` and
-`rejected@methodology@semver-for-every-public-item`.
+### Identify the consumer interface by use `##consumer-interface-argued-from-goals`
 
-### Recheck consumer scope on adoption and pin moves `##consumer-scope-met-at-pin-move`
-
-Writing or verifying the consumer record tests whether the goals identify
-who needs each part and for what use. Take missing intent to goal-setting.
-Requiring a whole-set review for this one question spends the effort even
-when the existing goals answer it. Reconsider if review lets an interface
-pass on insufficient goals. See
-`rejected@methodology@consumer-scope-check-in-whole-set-goal-review`.
+Record which commands, formats, documents and APIs serve the intended
+consumers. Rust visibility also serves internal crate boundaries.
+Promising stability for every public item would make splitting a crate
+enlarge the consumer contract. The owner observed agents keeping
+compatibility shims for unused items. Check what consumers actually
+use, including re-export paths. Revisit the boundary at adoption or
+a pin change when the intended use is unclear. See
+`path@methodology@docs/grounding/rust-compatibility-policy.md`.
 
 ### Documentation lints follow definitions `##documentation-lints-asked-where-the-review-relies`
 
-A re-export can make an internal crate’s item part of the consumer
+A re-export can make an internal crate's item part of the consumer
 interface. Rust reports missing documentation at the definition. Apply
 the lints there too or a reviewer relying on them can miss a public gap.
-See `rejected@methodology@documentation-lints-on-the-recorded-crates-alone`.
 
-### Test accepted inputs on the adversarial axis `##no-security-axis`
+### Choose checks for the failures that matter `##no-security-axis`
 
-Adversarial review already seeks accepted inputs causing loss, panic or
-wrong answers within operating conditions. A separate security axis for
-those failures would duplicate it. Setup also requires unsafe code to be
-forbidden or confined to justified exceptions with undocumented blocks
-flagged. Lints can require a justification without proving its correctness.
-These checks give no general assurance of security.
+Seek inputs that produce loss, panic or wrong answers under the stated
+conditions. A security label alone would add little to that investigation.
+A specific threat or unsafe boundary may need specialist scrutiny. Here
+we forbid unsafe code. A project that allows it can require explanations
+at each block, but no lint proves the explanation correct.
 
-### Run maintenance commands in release `##release-maintenance-build`
+Distinguish a meaningful counterexample from a change that merely
+breaks the build. Testing the presence of a line in a list rarely
+adds to inspecting the generated result. A mutation helps when it
+reveals whether a test distinguishes a plausible wrong result. Escalate
+a requirement whose verification appears to require solving a much
+harder problem, such as reconstructing a legal play history from an
+arbitrary game state.
 
-Building the workspace tests can replace the maintenance binary when
-dependency features differ. Windows refused replacement of the running
-gate command in CI. Separate release and dev outputs avoid that collision
-while keeping aliases usable from subdirectories. See
-`rejected@methodology@maintenance-crate-in-the-dev-profile` and
-`rejected@methodology@maintenance-crate-in-a-target-directory-of-its-own`.
+### Separate maintenance and test builds `##release-maintenance-build`
+
+Building workspace tests can replace a maintenance binary when dependency
+features differ. Windows refused replacement of the running gate command
+in CI. Separate release and dev outputs avoid that collision while
+keeping aliases usable from subdirectories.
 
 ### Measure workspace optimization locally and in CI `##workspace-opt-level-measured`
 
@@ -623,286 +441,97 @@ Time an edit, test build and suite at levels zero and one with separate
 targets. Set the profile through the environment so nested Cargo runs
 inherit it. Include automatic CI where used. Here level one shortened the
 local iteration but lengthened CI on every tested system, cold and warm.
-Only the owner can weigh those costs when the measurements disagree.
-See `rejected@methodology@local-iteration-alone-chooses-the-opt-level`.
+When those priorities compete, have the owner weigh them unless the
+project already gives a basis for choosing.
 
-## Division of work and grounding
+## Investigation and review
 
-### Keep responsibility with the main session `##session-carries-its-own-work`
+### Revisit the question as the work changes `##record-searched-before-the-work`
 
-Require independent judgement where the activity depends on a separate
-reading. Otherwise leave delegation to the session. A survey can deliver
-a result without transferring the design. For interdependent implementation
-a brief can cost nearly as much as the work and still omit context. The
-owner observed unexpected behaviour under a general division of labour
-and a faster slice with only the required dispatches. Repeated grounding
-and verification were suspected costs. Keep the tradeoff with context
-growth in `rejected@methodology@work-divided-by-judgement`. Check what
-comes back per `design@methodology@at-least-one-independent-verification`.
+An initial question cannot reveal every alternative a later design
+revives. Recheck a changed premise even if the record is unchanged.
+The owner once approved a proposal contradicting an unread decision.
+Whole-register assignments also missed entries present before the search.
 
-### Ground a concrete proposal before settling decisions `##record-searched-before-the-work`
+Give an investigator the actual question and a useful starting set.
+A partition divides effort. It cannot certify relevance or completeness.
+Use independent exploration to challenge what selection missed. A
+complete reading remains useful for changing a classification across
+the entire record. Split very large subjects along reader questions
+and check interactions across the split.
 
-Read the relevant record while exploring. Challenge the emerging proposal
-before settling it. Search directly, enlist independent readers or use the
-managed search. Reuse earlier investigation where it still answers the question.
-Repeat it when premises or affected callers have changed enough to matter.
-An opening question cannot reveal which alternative a shape revives.
-The owner reported approving a proposal that contradicted an unread
-head. Searching the first proposal alone misses later changes in scope.
-Recheck changed dependencies even if no record changed. Five missed
-entries in two pieces of work predated their searches.
+### Keep the useful result of a search `##search-record-kept-per-occasion`
 
-The alternatives are `rejected@methodology@search-work-is-the-question`,
-`rejected@methodology@search-after-the-first-challenge`,
-`rejected@methodology@search-before-and-after-the-challenge`,
-`rejected@methodology@conformance-reader-at-the-checkpoint` and
-`rejected@methodology@delta-search-at-convergence`.
+One earlier search produced over eight megabytes of output. Requiring
+a second account of everything read would make the investigator a
+recorder of process and still leave a reviewer to judge the result.
+Preserve useful leads and evidence selectively. A transcript or journal
+can help reconstruct what happened. Seeing what was returned cannot
+establish what the reader understood.
 
-### Give searchers the work itself `##search-reads-the-draft`
+### Select independent perspectives for the risk `##review-axes`
 
-Give design searchers the proposal, alternatives and original discussion
-evidence. A separate summary once fixed a variable worker count at one
-and changed three verdicts. A complete raw transcript alone forces
-every searcher to reconstruct which proposals survived. Preserve the
-discussion evidence needed to judge them. For audit, put every decided
-condition in the README. Keep deliberation beside it. In one milestone
-the discussion and copied outcomes occupied about four fifths of the
-document, and seven of the first 27 reports said the reader could not
-finish it.
+Earlier review axes grew one failure at a time. Choose complementary
+questions before deciding how many readers to involve. Check both
+whether the work respects the knowledge it used and what material it
+missed. A cold reading asks whether someone can act from the plan.
+Comparison with discussion asks whether the plan conveys what was
+settled. Supplying the answers to the cold reader defeats the first
+question. Treat independence as a condition of the assignment since
+the same checkout can make history accessible.
 
-See `rejected@methodology@work-statement-written-for-the-search`,
-`rejected@methodology@search-work-carries-the-deliberation` and
-`rejected@methodology@deliberation-in-the-searched-document`.
+Let reviewers explore files, history and evidence directly. When each
+lookup went through main, one reviewer exhausted its attempts asking
+for evidence. Another received only the combined patch and could not
+verify attribution across commits. A passing test today cannot establish
+that an earlier run happened. Give access to the relevant evidence and
+state any limits on what can be checked. Routine gates belong with
+the implementer. Reviewers choose focused experiments. An expensive
+workspace run or paid delegation needs justification and authority.
 
-### Challenge the selection independently `##seed-review`
+### Check the account the owner received `##check-the-account-the-owner-received`
 
-When omissions would be costly, ask an independent reader to question
-the initial selection and identify missing entries or alternatives.
-A reader already committed to the seeds can repeat the omission. One
-listing avoids sending the same work to a reviewer per unit. Reading
-all standing entries in full would grow with the project even on a
-local change. A title can conceal a constraint, so preserve the
-independent check of omissions in
-`design@methodology@verdicts-reach-the-conformance-review`.
+Start from what the owner saw. Compare it with the work, including
+what happened to findings and decisions. Look for invented facts,
+overstated approval, consequential actions left unexplained and useful
+knowledge lost. Quoting an approval verbatim can still attribute the
+agent's reasoning to the owner.
 
-See `rejected@methodology@whole-record-search`,
-`rejected@methodology@one-agent-reads-every-standing-entry` and
-`rejected@methodology@title-listing-cut-by-search-unit`.
+For long work inspect bounded parts while the discussion and evidence
+remain available. Reconcile later changes and unresolved gaps before
+integration. One reader asked to reconstruct a long refactor at the
+end can miss an entire subject. Requiring a report on every clause
+merely makes main perform the comparison again.
 
-### Expand around decisions the work relies on or may change `##seeds-name-decisions`
+### Reassess the repair `##review-repair-appended-or-folded`
 
-Goals already receive a reading. Seeding one forced attention onto
-29 of 137 doubtful entries in a design search through that goal alone.
-For a slice audit read both documents and take decisions from the slice.
-Milestone seeds would include dependencies of other slices. Intake
-keeps the received citations for traceability. On seed review add a
-missed entry as a seed if the work changes it, otherwise pull it in
-alone. Preserve useful neighbours of a dropped seed as pull-ins. Across
-29 design searches expanding the reviewer's additions cost about 27%
-of words read for 11 of 346 act verdicts. The wider reading caught real
-corrections, so a dropped neighbourhood still warrants judgement.
+Check the original failure and new risks, including changes to the record.
+In the first goals slice, retrospective observation W2 of 2026-11-11
+attributed all eight record defects found on another pass to repairs
+exempt from scrutiny. Ask the
+original reviewer to reassess when their understanding of the concern
+helps. Seek a fresh reading if the interpretation itself is in doubt.
+A spelling correction rarely justifies repeating every earlier review.
 
-See `rejected@methodology@goal-seeds`,
-`rejected@methodology@slice-audit-seeded-by-the-milestone` and
-`rejected@methodology@reviewer-additions-as-seeds`.
+### Check whether an audit is creating its own findings `##convergence-count-scope`
 
-### Split a subject when its changes separate `##subject-split-standard`
-
-Keep together the decisions a reader needs together. Split along
-independent questions when the likely reasons to revisit them differ.
-A subject can exceed one reader's capacity. The state-model subject
-of thaum at edd2cb5d held 55,103 words against a former 40,000-word
-search budget. Partition the investigation when that helps. An arbitrary
-cut in the record itself can hide a constraint from someone changing
-the rest of the same subject.
-
-See `rejected@methodology@design-listing-cut-in-groups-of-sixty`
-and `rejected@methodology@subject-groups-bounded-at-sixty`.
-
-### Route each conclusion to what it requires `##verdict-report`
-
-Ask for the implications of the material, including evidence, limits
-and questions still needing judgement. A relevance grade merely returns
-the original judgement to the session. One intake produced about 400 KB
-across 169 entries and its session read about 35 in full. Read actionable
-entries whole. A successful format check alone cannot tell whether a
-constraint was missed.
-
-See `rejected@methodology@relevance-grades-read-by-the-session` and
-`rejected@methodology@may-bear-on-a-doubt-naming-nothing`.
-
-### Preserve the search evidence appropriate to each occasion `##search-record-kept-per-occasion`
-
-Keep generated lines beside the plan for discussion and design audit.
-Keep the relevant lines in the intake report and the evidence and
-outcomes of bounded work in its commit. Preserve the grounds for each
-decision in that occasion's record. In one search the output occupied
-8,193,395 bytes against 22,581 for the generated lines. Copied entries
-also go stale. Keep detailed verification material available locally
-without requiring `rejected@methodology@search-output-committed-whole`.
-
-### Check both the verdicts and what selection missed `##verdicts-reach-the-conformance-review`
-
-Give design conformance the work and its grounding. Check what each
-constraint required, whether the change answered it and whether the
-record supports any reversal. Read outside the selection too. In the
-review of a slice extracting Git support, reading 266 entries whole
-found five items the audit's reading of grade lines had missed. An
-answer consistent with every delivered verdict can still violate a
-decision absent from them. Preserve gaps when evidence is unavailable,
-per `design@methodology@review-axes`.
+In one workflow audit, 30 of 38 findings in a pass concerned words
+written on the audit branch. A declining count can reflect the scope
+of the reading. A continuing stream of findings can reflect the repairs
+themselves. Trace recurring problems to their cause, compare independent
+readings of a disputed rule and check how proposed repairs interact.
+Adding a qualification at each site can make the combined instructions
+harder to follow. A shorter instruction can also add a duty. Discuss
+substantial changes to what contributors must do with the owner.
+Counting new instructions alone misses that distinction.
+Use small investigations when they let the project
+apply and reassess useful changes sooner.
 
 ### Route unexpected transcript data at discovery `##unrecognised-entries-reach-upstream`
 
 Keep the report request with the diagnostic under
 `design@transcript@transcript-format-tolerated-and-reported`.
-Transcript review accounts for missing evidence. A retrospective can
-carry a checker defect to the owner for possible upstream submission
-without exposing raw sessions. The owner preferred the risk of missing
-an occasional notice to asking a dedicated question on every
-retrospective of every project, as in
-`rejected@methodology@retrospective-asks-for-unrecognised-lines`.
-
-## Whole-project audits
-
-### The owner schedules the audits a pin move makes due `##audit-triggers`
-
-A change of rules can leave untouched decisions wrong indefinitely. End adoption's
-document move with a design-record audit. At a pin move open a root todo per axis
-required by crossed Migration entries unless the corpus is demonstrably empty.
-Ask at merge which to run next without a default. Only the adopting owner can
-weigh the cost against other work. Scheduling by silence would spend that time
-without a decision. See `rejected@methodology@head-repaired-only-when-touched`
-and `rejected@methodology@owed-audit-offered-with-a-default`.
-
-### Give record groups independent readings of shared entries `##design-record-axis-dispatch`
-
-Keep a Component together where the group bound allows. A misplaced decision
-can escape every later change at its proper home, so check placement and refer
-a proposed Component change to the owner. See
-`rejected@methodology@wrong-component-outcome-removed`.
-
-For both design records and tripwires give groups the same sample, preferring
-different Components before filling from the inventory. Different readings of
-the same entry expose disagreements that disjoint assignments hide. On this
-repository's first design-record audit two samples exposed such differences
-and each recheck found violations missed or introduced in the pass.
-See `rejected@methodology@audit-without-calibration-or-recheck`.
-
-### Calibrate before verification `##calibration-in-the-run`
-
-Have a separate reader compare sample drafts and propose readings before group
-verification. This lets each verifier revisit affected drafts without the main
-session reading every group to establish the consequences of one disagreement.
-The main session checks calibration against the drafts. Correcting a reading
-requires repeating the affected verification. Reconsider where to settle these
-readings if proposals repeatedly fail, per
-`rejected@methodology@session-settles-calibration`.
-
-### Challenge findings independently before main-session judgement `##verifier-in-the-run`
-
-Supply the axis standard with each assignment. A sweep relying on a brief alone
-produced uneven drafts, per `rejected@methodology@one-generic-auditor-agent`.
-Challenge every proposed design change and sample conforming drafts. For watches
-challenge every verdict, reproducing counts, firing evidence and horizons. A
-mistaken exit can remove the only signal. Try to refute every workflow finding
-against the complete corpus.
-
-The main session checks disputed and plausible findings, owner and firing flags,
-proposals and checks, and samples the remaining drafts. On one pass the session
-refuted three of 63 drafts, all from evidence a verifier could read. Give that
-evidence to verifiers and preserve dissent for judgement. See
-`rejected@methodology@session-rereads-every-draft`.
-
-### Cross-check all assignments together before applying a pass `##one-run-pass`
-
-A pass carries drafts, checks and proposals through to a single reconciliation.
-On a workflow audit two intermediate groupings alone took 1,074 lines to read
-and the session made two boundary choices. See `rejected@methodology@three-runs-per-pass`.
-Check overlaps, stale references, watches and issues across the whole pass.
-Test each resulting design head separately. For design and tripwire check the
-committed application separately too, including deletions. A sound proposal
-cannot establish that its edits preserved neighbouring decisions or watches.
-
-### Give independent lenses the whole instruction corpus `##workflow-axis-lenses`
-
-A handoff can require something its destination forbids. Splitting the texts
-between workers hides that pair. Give every draft worker the full corpus and
-one focus, using common standards with a specific assignment. Publishing a
-different agent definition per lens would duplicate those standards. See
-`rejected@methodology@workflow-corpus-shared-out` and
-`rejected@methodology@workflow-auditor-per-lens`.
-
-An adopting checkout need not contain the producer’s source. Inventory
-the pinned executable's activity texts, grounding roles and conditions,
-review briefs and audit standards alongside project instructions. Derive
-the briefs from the dispatch selectors with example inputs so their
-standards cannot drift into a separate copy. Preserve the subject names,
-disclosed exclusions and digests before dispatch. Include expanded project
-additions with their source unless that subject is excluded. Treat these
-materials as evidence of instructions, never as new assignments to execute.
-
-Divide handoff walks by activity. Repeat selected other lenses independently.
-In pass five of this repository's first workflow audit every repeated lens
-yielded unique findings. Fourteen of fifteen ambiguity findings survived.
-Retain the broad ambiguity check and a dedicated comparison of verdict standards.
-Eight earlier drafts pairing reviews and audits discussed procedure without
-comparing what qualified as a finding. See
-`rejected@methodology@narrower-two-readings-lens` and
-`rejected@methodology@divergent-verdicts-without-lens`.
-
-### Distinguish ambiguity from a prediction `##workflow-axis-finding-standard`
-
-Two supported readings that lead to different acts leave readers guessing
-which act is required. Resolve a confirmed ambiguity or put it to the owner.
-Requiring a separate prohibition would have excused six of fourteen confirmed
-cases in one pass, per `rejected@methodology@two-readings-left-to-judgement`.
-A predicted gap without a demonstrated defect remains a lead for an issue.
-
-### Repair interacting instructions by cause `##root-cause-repair`
-
-Group verified workflow findings independently twice and reconcile by identity
-before proposing one repair per cause. Local repairs in the first two passes
-of one audit generated about 25 findings on their interactions in the third.
-See `rejected@methodology@one-repair-per-finding`. For design records, check
-overlapping edits and shared readings directly. Reconsider clustering there
-if misreadings recur across groups beyond the sample, per
-`rejected@methodology@workflow-repair-steps-reused`.
-
-### Obtain agreement to net instruction growth before applying repairs `##audit-net-growth`
-
-Count added and removed requirements by act and moment, excluding clarifications.
-A shorter sentence can still add a duty. A full workflow audit can introduce
-interacting duties throughout the corpus at once. Let the owner weigh that cost
-before any edit when the net count grows, per
-`rejected@methodology@unbounded-repair-growth`.
-
-### Check proposed repairs against the record before rulings `##repairs-read-against-the-record`
-
-An owner choosing a repair needs to know whether it reopens a decision. Check
-proposed workflow edits independently against goals, decisions and rejected
-alternatives, and test the resulting instructions for contradiction and
-ambiguity. Sixteen of 38 findings in one pass concerned wording the earlier
-repairs and method changes introduced. Waiting another pass to see them
-charges a full audit for an interaction already visible in a proposal. See
-`rejected@methodology@repair-check-left-to-session` and
-`rejected@methodology@repair-defects-left-to-next-pass`.
-
-### Commit the ruled report before edits `##committed-audit-report`
-
-A later pass needs the evidence behind kept rulings. Classifying findings in
-one audit required drafts and a findings file held only in scratch. Commit the
-verified report with its rulings, omitting private content. Remove it after
-the last outcome on the branch and identify it for retrieval from history.
-See `rejected@methodology@commit-messages-as-audit-record`.
-
-### Test convergence on words both passes read `##convergence-count-scope`
-
-Count confirmed violations left outside justified waits and kept rulings.
-Handle new defects, but compare only defects on old words to decide whether
-to repeat without consulting the owner. Moves, renames and reflow leave words
-old. A two-text defect takes the newer side. In pass five of one workflow
-audit 30 of 38 findings were on words the audit branch itself introduced.
-Counting everything together can therefore measure churn. See
-`rejected@methodology@plain-confirmed-findings-count`. Ask the owner before
-repeating when old counts fail to fall. The owner decides when to stop.
+Review accounts for missing evidence. A retrospective can carry a
+checker defect to the owner for possible upstream submission without
+exposing raw sessions. The owner preferred the risk of missing an
+occasional notice to asking a dedicated question at every retrospective.
