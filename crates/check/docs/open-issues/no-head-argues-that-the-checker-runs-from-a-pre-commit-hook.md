@@ -29,6 +29,14 @@ index argued the mechanism alone.
 A change that would stop the checker running under a hook's variables is ruled out by `design@git@index-file-variable-kept`
 on a capability no head states, so a session cannot weigh that change against it. It strains that head.
 
+## Evidence for the capability
+
+The message of 9be9bdb00 reports that the owner ruled that
+`check --staged` be usable as a pre-commit hook. The session interpreted
+this as following from the purpose of checking the next commit's tree.
+That interpretation leaves open why checking it from the hook matters
+to the owner. Preserve the capability while examining its grounds.
+
 ## Possible resolution
 
 A design discussion raised when a change bears on how the checker runs

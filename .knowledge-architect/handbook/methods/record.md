@@ -62,14 +62,190 @@ important or make an incidental choice look binding.
 These are examples. A routine search command might add little. Unusual
 flags needed to reproduce a measurement can be essential.
 
-## Write for a question a reader will bring
+## Explain an engineering problem and its resolution
 
-A **subject** is a coherent question about the design. Give it one
-addressable explanation, possibly covering several choices with different
-grounds. Use a level-two grouping for related subjects and a level-three
-entry with a stable slug. A useful title lets readers anticipate the
-answer. Explain how the parts fit, which properties matter to preserve,
-and why. Describing today's mechanism creates no promise to keep it.
+A **design subject** is an explanation a reader can find and cite
+as a whole. Someone encountering a difficulty may have no idea which
+solution to look for. Help them recognise the subject from its title
+and opening.
+
+Aim for a reader who can explain the problem or opportunity, how
+the solution addresses it, why it fits and what could change that
+judgement. Leave genuine gaps in the evidence visible.
+
+### What would help a reader understand the design?
+
+Try explaining the design to someone about to change it. Where would
+they have to guess? Use whichever questions help fill those gaps.
+
+| Concept | Question it answers |
+| --- | --- |
+| Engineering problem | What difficulty, need or opportunity calls for a solution? |
+| Context | Under which circumstances does it matter, and to whom? |
+| Manifestation | How might someone encounter or recognise it? |
+| Mechanism | What explains how it arises? |
+| Consequences | Why does it matter enough to address? |
+| Resolution | How does the design address it? |
+| Reasoning | Why favour this response over others? Which costs or compromises did we accept? |
+| Limits | What remains unresolved or uncertain? Which conditions could change the answer? |
+
+A symptom can have several causes. Follow the mechanisms far enough
+to explain the choices a reader might question. Distinguish what you
+observed from what you suspect. A useful explanation can leave the
+root cause open.
+
+### Where should the explanation begin?
+
+Choose an opening that gives the reader a reason to follow the rest.
+The questions above supply material. They prescribe neither fields
+nor a reading order.
+
+| Starting point | When it helps | Possible opening |
+| --- | --- | --- |
+| Concrete failure | The difficulty is surprising. | Retrying a failed checkout can hide the original error. |
+| Desired capability | Readers need to imagine a new use. | An experimenter wants to compare two runs on one time axis. |
+| Conflict | Two desirable properties compete. | Keeping failed imports helps diagnosis but can expose incomplete results to readers. |
+| Distinction | Similar cases call for different treatment. | A checkout that nobody has used and a checkout someone has released can both look idle. |
+| Common question | Several choices make sense together. | Which tree should a pre-commit check examine? |
+| Principle or observation | The reasoning transfers to several situations. | A successful build tells us little about which inputs it used unless we can identify them. |
+
+Each subject needs at least one internal heading at level four to
+six. Choose the wording and order to suit the explanation.
+
+Read the title and internal headings alone. Can a reader anticipate
+the answer well enough to choose what to read? If a title suggests
+a broader promise than the text supports, narrow it. “Failure can
+follow registration” gives more of a lead than “Cause”. A simple
+“Limits” can work well when the title already tells the reader whose
+limits to expect.
+
+### A failure that survives a change of solution
+
+Consider a pool of Git worktrees. Each worker borrows a checkout
+called a slot and releases it after use. The headings in this excerpt
+follow the questions a maintainer might ask after seeing a retry fail.
+
+> **What can we discard after a checkout fails?**
+>
+> Retrying a failed checkout can report that the directory already
+> exists. That message hides the first error. Handing the directory
+> to another worker risks giving them an incomplete checkout.
+>
+> **Failure can follow registration**
+>
+> Git can register a worktree before its checkout hook fails. After
+> a failed add, check what the operation left behind before retrying.
+> Preserve the first diagnostic even if cleanup also fails.
+>
+> **A new checkout has never been relinquished**
+>
+> A worker releasing a slot gives us permission to discard its edits.
+> No such release covers changes a failing hook made during creation.
+> Some index flags can hide edits from Git's usual checks. We look
+> for those flags and check that HEAD still points directly to the
+> requested commit before asking Git for ordinary removal. We accept
+> that a failed checkout may occupy space and need investigation.
+> If removal is unsafe or fails, we report where the checkout remains.
+
+Try replacing the cleanup policy. Even a team that keeps every failed
+checkout for inspection must still distinguish it from a usable one.
+That is a reason to keep the explanation of partial failure when
+rewriting the account of cleanup.
+
+### Several choices that answer one question
+
+Put apparently inconsistent choices beside each other. Look for an
+example that would break a simpler rule. This excerpt draws on
+knowledge-architect's own Git commands.
+
+> **Which tree should a pre-commit check examine?**
+>
+> A developer can fix a defect in the working tree and commit only
+> part of the fix. The check needs to judge what will be committed.
+>
+> **Even the usual index can describe the wrong tree**
+>
+> In a trial with Git 2.53.0, a file named `tracked` had an unstaged edit.
+> During `git commit -a`, the pre-commit hook read the file with
+> `git show :tracked`. It saw the edit through the index named by
+> `GIT_INDEX_FILE`. Running the same command with that variable
+> removed showed the previous content. The commit included the edit.
+>
+> **Which settings should follow the caller?**
+>
+> Our checker discovers the repository from the project directory.
+> It clears inherited settings such as `GIT_DIR` that could redirect
+> the check to another repository. Clearing the hook's index variable
+> too would defeat the check in the trial above. We keep it.
+> A separate operation that resets a worktree refuses an explicit
+> index because that operation needs the worktree's own index.
+
+The trial explains why the index matters once we support hooks. A
+reader weighing whether to keep hook support needs a further argument.
+Here a commit message reports that the owner required the checker
+to work from a pre-commit hook. Preserve the scope of that ruling.
+If the reason matters to a change, ask why checking the resulting
+commit later would be inadequate. A missing explanation alone gives
+no authority to drop the capability.
+
+### An opportunity to do something new
+
+For a new capability, try walking through an ordinary use. Give the
+reader a case that distinguishes two plausible interpretations of
+success.
+
+Here is a hypothetical subject in a design area. Its level-three
+title ends with a stable identifier. The internal heading explains
+how the display and the stored data relate.
+
+```markdown
+### Compare runs from the moment a load is applied `##compare-loading-runs`
+
+An experimenter wants to compare how quickly two samples respond
+to a load. Recording can begin several seconds before loading, and
+that delay varies between runs. Aligning the first readings would
+make identical responses appear to start at different times.
+
+#### Align the display on the load and keep the original timestamps
+
+The comparison view takes the recorded load event in each run as
+time zero. We calculate offsets for display so an investigator can
+still match the original timestamps to an instrument log. A run
+without a load marker remains available on its own clock. We leave
+it out of the comparison and say which marker is missing.
+```
+
+The reason for keeping the clock gives a future designer room to
+change how offsets are stored while preserving the link to the log.
+
+### What should survive a replacement?
+
+Imagine removing the solution. What would return? What would an
+alternative still have to accomplish? Which difficulties would leave
+with the old approach?
+
+Ask separately what you learned while solving them. A report form
+that allowed invalid combinations may be gone. Preserve useful
+observations as grounding. Identify the version and conditions so
+readers can tell which mistakes the old form allowed.
+
+If the reasoning would guide other choices, try applying it in a
+second situation before proposing a principle. Keep the lesson where
+someone facing that question will look. Retire instructions that only
+served the old form.
+
+When rewriting an account, compare the two explanations. Could a
+reader now dismiss an alternative for a different reason, overlook
+a cost or assume a stronger commitment? Restore missing qualifications
+and distinguish a deliberate change of judgement from a change of wording.
+
+## Organise subjects for readers
+
+A subject can cover several choices with different grounds. Explain
+how the parts fit, which properties matter to preserve and why.
+Describing today's mechanism creates no promise to keep it. Use a
+level-two grouping for related subjects and a level-three entry
+with a stable slug for each subject.
 
 Use the design README opening before navigation to explain the scope
 of the register and how to interpret it. End the opening with a level-two
