@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: When deciding what to teach agents, distinguish the
+  need, the contribution of the passage and its delivery. Investigate
+  possible causes of a difficulty before adding another requirement.
+
 - Workflow, minor: Use the working prose reference to structure technical
   explanations. When authoring instructions, show readers how to reach
   the intended result. Use the same criteria for independent review and

@@ -37,6 +37,10 @@ remaining risk warrants intervention. Pursue important questions through
 ordinary [investigation](handbook:methods/investigate.md) and
 [design](handbook:methods/design.md).
 
+If a report suggests changing instructions, use [authoring](handbook:methods/author.md)
+to investigate what the reader lacked and what the proposed change
+would contribute. A missed action can have several explanations.
+
 Before counting occurrences, identify a decision the measurement could
 inform and what would distinguish explanations. Revisit collection when
 that decision no longer matters.
