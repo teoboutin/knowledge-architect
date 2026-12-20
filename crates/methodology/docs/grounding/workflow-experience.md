@@ -250,3 +250,74 @@ These are accounts without counts.
   despite the reasoning it asks of the reader. Their expectation that
   it can preserve quality while allowing greater discretion concerns
   future use.
+
+## When another activity arises inside a task
+
+The following sources count reported incidents or compare texts.
+They give no denominator for how often a nested activity arose.
+
+- At v0.12.0 the issue beginning “A small Rust edit” under
+  `path@elsewhere@knowledge-architect/.claude/open-issues/` reports six Rust edits, four
+  by main sessions and two by dispatched agents. None loaded the
+  project development skill. Two edits changed a single line during
+  text work. One repair went against a recorded interpretation. The
+  report leaves open whether that repair arose inside apparent text
+  work and, for another edit, whether the shared skill was consulted.
+- At the same tag the issue beginning “A write into a design home”
+  under `path@elsewhere@knowledge-architect/crates/agent-skills/docs/open-issues/` reports three sessions
+  in two projects writing design entries without loading the recording
+  skill. Two reached the main branch without a reviewer flagging the
+  omission. In the history case, the two agents briefed for repair
+  and harvest read the skill even though the main session did not.
+
+These reports establish missed consultations. Forgetting an earlier
+instruction is one suspected explanation. Whether each edit would have
+benefited from the entire skill is a separate question.
+
+## Partial explanations and shared wording
+
+The inventory reported in `path@elsewhere@knowledge-architect/crates/agent-skills/docs/design/project-configuration.md`
+at v0.12.0 compared restatements of recording rules at eee5176f. It
+identified nine inconsistencies across about ten texts (judged).
+For example, the recording skill asked for a measurement while the
+decision record reviewer also expected the command to reproduce it.
+See I4 in `path@elsewhere@knowledge-architect/docs/plans/specs/head-rules.md`
+at 7843c69ee for the two passages.
+
+In `path@elsewhere@knowledge-architect/docs/plans/specs/tripwire-standard.md` at 16e6b79a6, argument 7
+reports about 35 entries across two projects that violated the rule
+excluding mechanically checkable evidence (judged). The writing step
+repeated the falsifiability condition alone and gave no direction to
+consult the omitted rule. The incident cannot establish that writers
+ignored an explicit pointer. The concern that someone who remembers
+reading a standard will skip rereading it is an owner expectation
+discussed under tripwire-standard-home and cited in argument 26.
+The owner then favoured fragments for delivering whole standards
+at multiple locations.
+
+### What sharing left to the author
+
+These are retrospective judgements from the owner's archived workflow
+reports for this project. The incidents illustrate different limits.
+
+- On 31 October 2026, intake-authority W3 reports that one shared
+  passage had to distinguish where each recipient should send a
+  conclusion. The directions went into the individual texts instead.
+- On the same day, intake-seventeen-files W4 reports that a change
+  in what counts as a new tripwire missed a reviewer who needed the
+  rule. Following the source of the shared passage missed a reader
+  outside the set of texts that included it.
+- On 16 November 2026, doc-gate-and-lints W4 reports a statement about
+  file size in shared splitting guidance that drifted from its design.
+  All copies of the passage could agree and still teach the wrong thing.
+
+### Two ways of anticipating the next activity
+
+The owner described the difficulty of spelling out every return to an
+earlier activity in the second executable-methodology transcript at
+4e35caffa. The concern was keeping the directions consistent and leaving
+room in context for the work. During the authoring discussion after
+Q858 the owner recalled that tracking work mechanically to select
+instructions instead had imposed substantial administrative effort for
+little value. These accounts concern the burden of the two approaches.
+They do not measure how often a reader missed a necessary step.

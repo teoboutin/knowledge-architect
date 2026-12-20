@@ -327,3 +327,38 @@ and reviewers raised no question at the time. See P1 of the local
 Ventus backend protocol slice 4 retrospective of 4 December 2026.
 The account leaves the intended scope open. Use the case to explore
 a competing reading, without assuming the prerequisite was violated.
+
+## When more than one method applies
+
+Q859 through Q863. See `design@knowledge@methods-together`. We are
+trying combination and chaining as ways to reason about the reader's
+situation. Revisit the teaching after using it to write more methods.
+Keep the measurement example connected across design, recording and
+authoring even if the boundary between the chapters changes.
+
+Try substantial shared passages for basic review techniques when we
+recover the roles. Reviewers can receive one brief each. Teach them
+how to investigate in that brief. Where they can consult the same
+standard as the author, identify it in the reviewed checkout and
+say what to judge against it. Check the route from the worker's actual
+starting directory and the instruction to treat retrieved material as
+evidence. The dispatcher may be the only reader of the review method.
+
+For the implications for design, see [recording](recording.md).
+
+### Does a lead at startup reach a repair hours later?
+
+The project Rust directions still depend on the introduction and a
+project addition at the end of implementation. Revisit this case when
+recovering implementation and first contact. The nested edit reports
+show why naming the occasion in the catalogue alone gives no guarantee.
+An adopter can add text after a bundled chapter but cannot insert it at
+the exact point of choice. Look at repairs during review as well as work
+started as prose. Check the actual route before considering any change
+to the generator.
+
+The owner accepted trying consultation of the governing standard for
+writers and reviewers here. This revisits the earlier preference for
+sharing whole standards by fragment. Keep the risks on both sides
+visible when evaluating the roles. A managed worker may receive neither
+the catalogue nor an earlier partial reading of the standard.

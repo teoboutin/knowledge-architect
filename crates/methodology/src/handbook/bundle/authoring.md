@@ -20,7 +20,7 @@ units = "units.md"
 
 [[method]]
 id = "measurement"
-description = "Prepare a measurement run"
+description = "Use before collecting measurements to select the calibration and units."
 source = "measurement.md"
 
 [[addition]]
@@ -28,6 +28,10 @@ id = "calibration"
 target = "methods/project/measurement"
 source = "calibrate.md"
 ```
+
+The generator lists method and reference descriptions in AGENTS.md.
+Describe an occasion someone can recognise before they know the method
+by name. The handbook index also lists roles.
 
 A reference or role uses the same fields as a method. Use the path below
 the handbook directory without the file extension as the target of an

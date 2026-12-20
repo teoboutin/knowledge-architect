@@ -1470,3 +1470,46 @@ After applying `design@knowledge@design-navigation`, the
 strict checker reported the missing row despite the earlier mention.
 Restoring the row cleared the finding. Lookup and partition both
 preserved all three bullets and listed Storage first.
+
+## What must survive when work proceeds by iteration?
+
+Q860. Identifying what a future contributor should understand belongs
+in design. Investigation can uncover costly knowledge even when nobody
+asks for a change. Keep an independently readable account of how to
+write and maintain records. Decide where shared passages help once we
+know what each reader needs. See [authoring](authoring.md).
+
+### Two ways a plan can support the work
+
+| Situation | How to use the plan | What makes scrutiny timely |
+| --- | --- | --- |
+| The next choice depends on what we learn by trying the present one | Keep a working document in the plans home. Take notes freely during discussion. Distinguish open questions, trials and settled conclusions. Update durable knowledge as it emerges. | Review the result and record frequently. Occasionally compare the discussion with both the plan and work in progress while omissions can still influence the next choice. |
+| The design can be settled before implementation and agents will carry it out without the owner present | Finish a plan that another contributor can act on independently. Explain the choices, reasons and what to do when a premise fails. | Review the plan thoroughly before handing it over. Implementation and its record still need scrutiny. |
+
+Neither arrangement is compulsory. This branch is an example of the
+first. Trying a game mechanic can change the owner's view of the
+desired behaviour. Exploring project foundations can reopen a goal.
+Repairing one design subject can expose a problem in the classification
+of several others. Insisting on individually mergeable steps decided in
+advance can force a commitment before the decisive observation exists.
+
+Try investigation and design with the foundations reference for work
+on project foundations. Consider iteration for audits and repairs too.
+When recovering planning, distinguish how work proceeds from what a
+reader can trust in the document at any given time.
+
+### Before retirement
+
+A working document can be incomplete or mistaken along the way.
+Correct it before retirement so a later reader can recover what was
+settled by the end, including what was abandoned or left open. It
+need not mirror the implementation. Check the maintained account
+against what actually holds. Preserve useful supplementary material,
+including selected discussion transcripts. Tool calls can be omitted
+when the purpose is to archive the discussion. A reviewer checking
+what happened may still need the underlying evidence.
+
+Remember work with no plan. The present recording chapter places
+comparison with the built result amid advice on maintaining links.
+Find an occasion to prompt that comparison during the work that
+actually concludes the change.

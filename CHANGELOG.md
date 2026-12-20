@@ -240,6 +240,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: Use the authoring method to explain how project
+  methods work together, which choices depend on earlier results and
+  when a discovery calls for reconsideration.
 - minor: Make clear what readers can decide when circumstances
   change. When reviewing instructions, distinguish ambiguous duties,
   permitted choices, differences of judgement and unresolved decisions.
