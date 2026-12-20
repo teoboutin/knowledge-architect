@@ -1,19 +1,23 @@
 # Working in this project
 
-Each session starts with little knowledge of the project. Preserve the
-understanding people need to keep developing it across many changes.
+A new contributor can read the code and still miss a promise made to a
+user or the reason an attractive alternative failed. Even the owner may
+forget these details between visits. Use the project record to recover
+that knowledge and preserve what future contributors will need.
 
-- Investigate relevant knowledge before acting. Discuss consequential
-  design choices while the owner can still shape and understand them.
-- Plan the work to suit its risks. Implement and verify the result.
-  Preserve important discoveries and reasons as they emerge.
-- Obtain independent scrutiny and report consequential choices,
-  limitations and unresolved concerns to the owner.
+Read the investigation, design and recording methods below before any
+change, including documentation edits and repairs during review. Use
+them also when asked whether an existing design fits its purpose, even
+without a request to change it. Investigate before judging the scope.
+Decide what needs discussion with the owner while they
+can still shape and understand the result. Sometimes nothing needs discussion.
 
-Read the relevant method when starting a substantive activity. Choose
-techniques according to the work. Use guidance already in context while
-activities overlap. Revisit it when circumstances change or after an
-interruption leaves the guidance unclear.
+Read each applicable method when its occasion arises. Choose techniques
+to suit the work. Reuse guidance still in context across activities.
+Return to it when circumstances change or after an interruption leaves
+it unclear. Obtain independent review of every contribution before
+integration. Report consequential choices, limitations and unresolved
+concerns to the owner.
 
 Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable. Paid worker launches and irreversible actions need
@@ -37,12 +41,12 @@ Publication requires separate authorization from the owner.
 
 ## Methods
 
-- [design](.knowledge-architect/handbook/methods/design.md) — Explore alternatives with the owner and design the implementation
-- [implement](.knowledge-architect/handbook/methods/implement.md) — Change code, verify behaviour and present the changes
-- [investigate](.knowledge-architect/handbook/methods/investigate.md) — Explain behaviour, diagnose a problem or find what a decision depends on
-- [plan](.knowledge-architect/handbook/methods/plan.md) — Organize work, preserve the discussion and choose checkpoints
-- [record](.knowledge-architect/handbook/methods/record.md) — Decide which knowledge to keep and maintain decisions and issues
-- [review](.knowledge-architect/handbook/methods/review.md) — Arrange independent scrutiny, check the owner account and judge findings
+- [design](.knowledge-architect/handbook/methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
+- [implement](.knowledge-architect/handbook/methods/implement.md) — Use when making and verifying changes to code or documentation.
+- [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
+- [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
+- [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
+- [review](.knowledge-architect/handbook/methods/review.md) — Use when arranging independent scrutiny of a contribution or resolving findings.
 
 ## References
 

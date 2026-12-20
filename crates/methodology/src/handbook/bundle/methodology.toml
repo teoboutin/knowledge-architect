@@ -5,32 +5,32 @@ findings = "findings.md"
 
 [[method]]
 id = "investigate"
-description = "Explain behaviour, diagnose a problem or find what a decision depends on"
+description = "Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change."
 source = "investigate.md"
 
 [[method]]
 id = "design"
-description = "Explore alternatives with the owner and design the implementation"
+description = "Use before any change, when questioning an existing design or when new evidence challenges a choice."
 source = "design.md"
 
 [[method]]
 id = "plan"
-description = "Organize work, preserve the discussion and choose checkpoints"
+description = "Use when work needs a lasting explanation of how to proceed, coordination or checkpoints."
 source = "plan.md"
 
 [[method]]
 id = "implement"
-description = "Change code, verify behaviour and present the changes"
+description = "Use when making and verifying changes to code or documentation."
 source = "implement.md"
 
 [[method]]
 id = "record"
-description = "Decide which knowledge to keep and maintain decisions and issues"
+description = "Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding."
 source = "record.md"
 
 [[method]]
 id = "review"
-description = "Arrange independent scrutiny, check the owner account and judge findings"
+description = "Use when arranging independent scrutiny of a contribution or resolving findings."
 source = "review.md"
 
 [[reference]]

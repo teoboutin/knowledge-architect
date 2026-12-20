@@ -37,6 +37,22 @@ places that raise the question. Use references for deeper techniques
 that only some work needs. Keep enough in the method to recognize the
 problem before the reader knows the technique by name.
 
+### Recognise when to investigate a design before judging its scope `##recognise-design-work`
+
+A request can look settled because the owner suggested a solution.
+A one-line repair can reverse a consequential choice. If a reader has
+to decide the design is unsettled before consulting the method that
+teaches that judgement, they may never reach it. The same difficulty
+arises when the owner questions a design without requesting an edit.
+
+Use the request or the impending change as the signal. Investigate to
+establish scope. Consult design to decide what needs discussion and
+recording to notice knowledge while the reasons are available. Reading
+the methods costs time even for small work. Reuse them across related
+actions and let the investigation determine how much work is warranted.
+An investigation can also end in an explanation alone. A surprising or
+costly result can call for recording even then.
+
 ### Extend a published method or add a project method `##project-additions`
 
 A versioned catalog names documents independently of their private

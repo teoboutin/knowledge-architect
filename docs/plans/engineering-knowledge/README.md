@@ -1,0 +1,86 @@
+# Preserve engineering knowledge through changes of design
+
+We replaced installed skills with executable guidance and then a committed
+handbook. In doing so we lost some of the very knowledge that would have
+helped us design the replacement. For instance, an earlier design explained
+why readers need to interpret checked references on their first encounter.
+The migration inventory accounted for the decision by name and distributed
+the topic among activities. A newcomer could still reach a reference before
+any of those activities explained how to read it.
+
+We want a future contributor changing a solution to recognise the problem
+it addresses, challenge the reasoning and carry forward what still matters.
+Use this undertaking to try that approach on the methodology itself.
+
+## Where we are
+
+Stage I is open. Start with [the recording discussion](recording.md).
+The provisional introduction and catalogue in AGENTS.md now explain
+when to consult each method. Use the published methods as they stand
+while we revise them. Next, compare the two issue closures in the
+discussion and apply the result to recording guidance. We agreed on
+the stage order below. Later implementation choices remain open.
+
+| Stage | What we need to understand | What the next stage can use |
+| --- | --- | --- |
+| I. Recording | Which engineering knowledge should survive a change of solution? How does investigating an issue reveal it? | A recording method tried on its own rationale and on actual subjects in this project. |
+| II. Independent review | How can reviewers investigate thoroughly and share the author's criteria while retaining independent judgement? | Standing briefs a contributor can read and reviewers can act on. |
+| III. Investigation and design | How does an agent recognise a problem, develop alternatives with an owner and design the implementation? | Methods that help both participants understand the result and notice knowledge worth preserving. |
+| IV. First contact | What would an experienced contributor know before starting here? | A generated project map, project vocabulary, reading conventions and ways to recognise applicable methods. |
+
+Reassess other methods individually. Shorter material alone is no evidence
+of lost capability. Revisit the broader history of instructions after
+Stage I, subject by subject. Defer wholesale migration of existing design,
+new mechanical relationship kinds and a consumer method for authoring
+methodology. Keep useful leads visible when closing this work.
+
+## How we will work together
+
+Keep one branch through the four stages. Maintain this document during the
+discussion. Apply settled prose while the reasons are fresh and read the
+result in its delivered surroundings. Reopen choices when the text exposes
+a difficulty. Decide implementation details of code changes before building.
+A detailed plan for every later stage now would obscure what we learn by
+using earlier changes. Keep a short account of current progress here.
+
+At meaningful checkpoints run the applicable checks and obtain independent
+review of what is ready. Until Stage II, give the reviewer an explicit
+brief with the project introduction, relevant standards, scope, evidence
+locations and freedom to investigate. Ask them to test credible failure
+scenarios, follow dependencies and counterexamples, and report findings
+with consequences, grounds and important uncertainties. A reviewer can
+challenge the strongest argument for the change. A routine rerun of gates
+adds little to that judgement.
+
+Use a cold reader to test what someone can do from the delivered material
+alone. Separately compare consequential conclusions with the relevant
+owner exchanges while the scope is manageable. Keep later choices open.
+Before integration examine the combined experience, including whether a
+newcomer can find and use the methods. Transfer durable knowledge and
+unresolved leads before retiring this document.
+
+## Problems already identified for later stages
+
+- A plausible explanation can discourage a reviewer from looking for
+  defects. Give each role a complete standing brief with shared duties and
+  concrete techniques. Supply assignment details at runtime. Reviewers
+  need project context even where harness settings exclude root instructions.
+- Inconsistent criteria can produce repeated repairs. Distinguish shared
+  criteria and interpretation from independent judgements about tradeoffs.
+  Precision may matter even where contributors can choose their techniques.
+- A menu of approvals can crowd out design discussion. Develop owner
+  proposals and alternatives on equal terms, expose the arguments and
+  discuss while participation can change the design and build understanding.
+- A trigger that requires knowledge taught inside the method can fail
+  before the first read. Use circumstances visible to the reader. A change
+  warrants investigation and design even when discussion proves unnecessary.
+- A fresh session lacks the familiarity contributors accumulate over time.
+  Supply enough to recognise where to look and when a method might help.
+  Generate component and register locations from declared inputs, with a
+  way for authors to explain component purposes. Examine large projects
+  and independent workers separately when deciding how much to deliver.
+
+When diagnosing a gap, ask whether the reader lacked basic knowledge,
+missed the occasion to act, misunderstood the text, lacked a technique or
+omitted an understood action. These can coexist. Consider changing the
+tool or representation before adding a behavioural instruction.

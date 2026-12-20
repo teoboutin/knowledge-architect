@@ -3,7 +3,10 @@
 Help the owner shape the result and understand how it will work. Someone
 returning to the project should be able to explain why the design fits,
 where it could fail and how we expect to know. [Investigate](handbook:methods/investigate.md)
-what the decision depends on. Keep exploring as new questions arise.
+what the decision depends on. Read [recording](handbook:methods/record.md)
+alongside this method so you can recognise valuable knowledge during the
+discussion. Keep exploring as new questions arise. Use [planning](handbook:methods/plan.md)
+when the work needs coordination or a lasting account of how to proceed.
 
 ## Decide what needs discussion
 
