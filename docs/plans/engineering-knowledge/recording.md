@@ -839,3 +839,19 @@ The model tests also cover an introduction without subjects, an unlisted
 area, two definitions sharing a slug, a missing slug and nested tags.
 The first-definition listing alone would have hidden two of the three
 subjects in the incomplete example.
+
+#### Readers of the new names
+
+The existing entity table now resolves the two collection kinds.
+On this tree its count grew from 904 to 944, exactly the 40 named
+areas. Its bare-name lint still leaves short collection names alone.
+Opening a specific design register shows the map location, every area
+and the groups and subjects in order. A wildcard still gives counts.
+
+The audit inventory independently read Markdown links, including
+links to a heading within a file. Converting a map to typed references
+would silently have sorted the assignments by path. Use the same
+area order here and in the outline. The audit fixture now exercises
+both spellings against the same assignments. Accepting a historical
+link for ordering leaves the decision about permitted links to the
+checker.

@@ -139,9 +139,10 @@ It runs no checks. It returns each subject's reference and
 checkout-relative reading location before the caller applies any exclusions.
 
 The design-record pass follows component declaration order and reads design, principles,
-assumptions and rejected entries wherever each register has a home. Within a register the first README link to
-each file sets its place, then entries follow line order. An unlinked file still contributes its
-entries after the linked files in path order. Using the links alone would hide just the entries
+assumptions and rejected entries wherever each register has a home. Use the same design area order as the register outline. A migration
+from links to area citations should leave assignments unchanged. Other
+registers follow the first README link to each file, then line order.
+Unlisted files follow in path order. Using the links alone would hide just the entries
 a reader might miss.
 
 The tripwire pass uses the same rows and anchor then id order as `klarch tripwires`,

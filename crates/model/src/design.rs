@@ -122,7 +122,12 @@ impl DesignRegister {
                 for (i, obs) in doc.observations.iter().enumerate() {
                     let id = match &obs.what {
                         Observation::Span(span) => span.strip_prefix(&prefix),
-                        Observation::Link(link) => link.strip_suffix(".md"),
+                        // Legacy maps could navigate to a particular heading.
+                        Observation::Link(link) => link
+                            .split('#')
+                            .next()
+                            .unwrap_or_default()
+                            .strip_suffix(".md"),
                         _ => None,
                     };
                     if let Some(id) = id {
