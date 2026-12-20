@@ -26,9 +26,10 @@ grouping provisional while migrating the reasoning behind each method.
 See `design@methodology@instruction-rationale` for what an editor can
 recover from instructions and what to leave beside the wording. See
 [what the old conventions enabled](model-recovery.md) for the historical
-investigation. Next, settle the heading requirement, how the outline
-serves readers and how to preserve useful relationships when changing
-syntax. We agreed on the stage order below. Later implementation choices remain open.
+investigation. The new design format requires freely named internal
+headings for reading and selection. Next, decide how a warning reaches
+someone in a position to recognise it and how to preserve useful
+relationships when changing syntax. We agreed on the stage order below. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |

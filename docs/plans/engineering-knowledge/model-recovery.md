@@ -251,7 +251,7 @@ recovering the occasion from an outline, a reference at the affected
 site or an investigation prompt before reviving a separate register.
 Compare the cost of each with the risk of missing the occasion.
 
-### Proposal to try on the next subjects
+### How the outline serves two readers
 
 Give the outline two readers. Someone choosing a subject wants to
 recognise an application. Someone already reading it wants to
@@ -264,11 +264,51 @@ For example, compare these outlines of the case above.
 | Reason | How the fixture exclusion also hides real comments |
 | Consequence | When a migration needs a second search |
 
-Try free internal headings on newly authored subjects. An opening
+Require internal headings with freely chosen names in the new design format. An opening
 paragraph can present the problem directly. A single heading can
 then introduce the distinction that matters. The three rows illustrate
 possibilities, with no expectation that all three appear. Include the
 internal titles in an outline without making them citation targets.
-Open question for the checker: what should it require when a short
-subject is already intelligible in full under its title? Compare the
-outline with the text before imposing a shape on existing material.
+See [the recording discussion](recording.md) for the decision.
+The transition for older entries still needs design.
+
+### How would a warning reach the person who could recognise it?
+
+The recording method asks what observation would undermine an important
+premise. The question left open is who could observe it while doing
+something else. Compare three routes.
+
+| Occasion | What a contributor sees | What the warning adds |
+| --- | --- | --- |
+| Changing the citation grammar | A migration passes. | Some formerly recognised citations could now be invisible. Look for lost occurrences independently of the new grammar. |
+| Applying an existing rule | A reviewer corrects the grouping of a design entry. | Another contributor applied the same rule to produce that grouping. The correction calls the reproducibility of the rule into question. |
+| Seeing a recurrence | Review catches an omission after the scope expands. | An earlier search also dismissed relevant material. Does the same explanation fit both misses? |
+
+The first case is live in `design@model@at-span-candidate-rule`.
+Its last instruction about reviewing a migration sits inside the
+explanation of which spans stay silent. A heading can surface it when
+someone investigates the grammar. An independent comparison must account
+for intentional retirements as well as losses.
+
+For the second, compare the warning on the premise test immediately
+before ef3fede7b with the issue opened by that commit. An audit split
+two entries written under the very rule it was applying. The person
+able to observe the disagreement was editing individual entries and
+might have no reason to investigate the design of the method.
+
+For the third, c06a8adc6 records the second instance of a miss after
+two searches passed verification. The issue it opened brings together
+the circumstances of both. The work expanded after the second search.
+The issue explicitly leaves that explanation uncertain for the first.
+The review found the immediate problem.
+Recognising a pattern also depended on retaining the earlier instance.
+Both historical cases document action after a warning. Neither shows
+that the warning was the only way anyone could have noticed.
+
+A warning can therefore need three things independently. Preserve
+the premise and its significance where it is explained. Reach a reader
+who can recognise the observation, possibly through the method being
+used or a review brief. Where separate observations matter together,
+give them a shared home such as an issue once there is a concrete lead.
+Consider which of those routes is missing before adding a new register
+or expecting every reviewer to read every warning.

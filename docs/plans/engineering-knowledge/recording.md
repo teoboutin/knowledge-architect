@@ -217,10 +217,24 @@ approach. Both readers need a coherent account. When changing one,
 compare what the other promises with what a reader actually receives.
 A limit on repeated sentences would defeat that purpose.
 
-Within an entry, give readers landmarks where the explanation changes
-purpose. A level-four heading can distinguish an example, a failure mode
-or an argument from the proposed response. Leave headings and order to
-the writer. The first two worked subjects use this approach. Both
+Require at least one internal heading in each design subject in the
+new format. The writer chooses the names, purposes and order. The
+opening can explain the problem directly, with a level-four heading
+introducing the part a contributor might otherwise miss. A short
+subject can use that division too. Avoid manufacturing an alternative
+or a warning just to fill a prescribed section.
+
+Expose the internal headings in the outline. Someone selecting subjects
+needs to recognise a relevant application or premise even when the
+subject title names another. Someone inside the subject needs to tell
+where the explanation changes purpose. A heading such as “How the
+fixture exclusion also hides real comments” serves both readers.
+The checker can establish the presence of the landmark. Judge its
+usefulness by reading the outline and then the account. During migration
+keep mechanical moves separate from authoring these landmarks. Decide
+how to phase enforcement before changing the checker.
+
+The first two worked subjects use this approach. Both
 `show` and `partition --bodies` retained their complete text. The short
 introduction under Project knowledge is visible in the document but
 absent from both the individual lookup and the area partition. Keep
