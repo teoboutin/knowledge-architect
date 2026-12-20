@@ -8,7 +8,7 @@
 - [investigate](methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
 - [plan](methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
 - [record](methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
-- [review](methods/review.md) — Use when arranging independent scrutiny of a contribution or resolving findings.
+- [review](methods/review.md) — Use when arranging or carrying out an independent review, writing a review report or resolving findings.
 
 ## References
 
@@ -17,6 +17,7 @@
 - [foundations](references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
 - [handbook](references/handbook.md) — Use when editing handbook sources, configuring additions or publishing an edition.
 - [oracles](references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
+- [prose](references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](references/retrospective.md) — Learn from real work and assess earlier reports
 - [setup](references/setup.md) — Adopt or upgrade, recover a broken build and configure workers
 

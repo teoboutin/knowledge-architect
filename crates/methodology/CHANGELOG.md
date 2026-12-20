@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Use the working prose reference to structure technical
+  explanations. When authoring instructions, show readers how to reach
+  the intended result. Use the same criteria for independent review and
+  try following the instructions from the recipient's position.
 - Workflow, minor: Consult the authoring method when deciding what to
   tell agents or reviewing instructions. Distinguish essential
   responsibilities from suggested techniques and available capabilities.

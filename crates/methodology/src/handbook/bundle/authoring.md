@@ -1,7 +1,8 @@
 # Maintaining this handbook
 
 Use [authoring guidance](handbook:methods/author.md) when deciding what
-to teach, where readers need it and how to review the result.
+to teach and where readers need it. Use [review](handbook:methods/review.md)
+to prepare or carry out a review of the result.
 
 The generator owns the root AGENTS.md and everything in the handbook directory.
 Regeneration removes obsolete files there. Keep editable sources in the sibling

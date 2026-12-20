@@ -153,12 +153,9 @@ The old skill gave both a common standard. Its value survives a change
 in what evidence we accept. An audit or retrospective proposing a
 change needs the same authoring method as the person editing the file.
 
-Share the criteria and the delivered text. Giving a cold reader the
-author's argument as well could hide what they would miss unaided.
-Keep that shared starting point by directing the person assigning
-review to pass on the authoring method. Otherwise a reviewer can
-accept a mechanically valid addition that the author would have
-grounds to question.
+Give the reviewer the authoring method and the delivered text.
+See `design@methodology@independent-judgement` for what to keep
+separate while that reviewer forms a judgement.
 
 #### What can look like a harmless transfer?
 
@@ -219,6 +216,46 @@ our explanation of how those instructions might have contributed, and
 the engineering judgement behind the response and its accepted costs.
 A plausible mechanism can guide a choice while remaining uncertain.
 Preserve that uncertainty when revisiting the choice.
+
+### How can a reader construct a result they can already recognise? `##teaching-a-method`
+
+A reviewer can point out that a test requires running an expensive
+process. Telling the implementer to make the decision logic testable
+may leave them exactly where they started. They can see the problem
+without knowing how to separate the decision from the effect.
+
+#### Give the reader an operation to try
+
+Start from what the intended reader can reasonably know. A developer
+may understand the programming language and still need a suggestion
+for a different representation. Treating the requested operation as
+data gives them a design they can try. Feeding a failure back to
+the decision logic gives them a way to examine the result.
+
+The same problem arises when an author asks an investigator to verify
+a premise without indicating which observations could distinguish the
+credible explanations. A judgement may need the considerations that
+change the answer. A creative task may need a way to generate an
+alternative. Teaching a way forward can broaden the choices available
+to the reader while leaving the decision to them.
+
+#### Which distinctions need to travel with the method?
+
+Keep the contrasts between a desired outcome, a criterion, a warning,
+a method and an example together in the authoring method. A reader
+deciding whether an instruction gives enough help needs to see how
+all five could describe the same problem. The comparison across kinds
+of work then helps the author apply the lesson beyond code design.
+These examples illustrate how to help. Requiring all five elements in
+each instruction would create a new writing procedure even for a
+reader who needs only the name of a command.
+
+Keep the presentation examples available both here and in the working
+prose reference through a shared fragment. Someone drafting a review
+report needs no introduction to maintaining agent configuration.
+Someone writing a method needs the relationship between grouping and
+applicability directly, as explained in
+`design@knowledge@presentation-and-meaning`.
 
 ### Test an instruction by the act it changes `##instruction-admission`
 
