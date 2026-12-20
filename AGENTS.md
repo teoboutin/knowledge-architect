@@ -12,12 +12,28 @@ without a request to change it. Investigate before judging the scope.
 Decide what needs discussion with the owner while they
 can still shape and understand the result. Sometimes nothing needs discussion.
 
-Read each applicable method when its occasion arises. Choose techniques
-to suit the work. Reuse guidance still in context across activities.
-Return to it when circumstances change or after an interruption leaves
-it unclear. Obtain independent review of every contribution before
-integration. Report consequential choices, limitations and unresolved
-concerns to the owner.
+Read each applicable method when its occasion arises. Reuse guidance
+still in context across activities. Return to it when circumstances
+change or after an interruption leaves it unclear.
+
+| What the handbook gives you | How to use it |
+| --- | --- |
+| Essential responsibility | Fulfil it whenever its conditions apply. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
+| Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
+| Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
+
+Obtain independent review of every contribution before integration.
+Report consequential choices, limitations and unresolved concerns to
+the owner.
+
+Essential responsibilities take precedence over guidance and local
+principles. Personal instructions and outside skills can fill gaps.
+If a standing instruction or request conflicts with a responsibility,
+surface the conflict and explain what would be lost. Workers raise
+it with the main session. Follow the responsibility unless the owner
+has deliberately decided to depart from it in this case. Make that
+departure explicit. Resolve any uncertainty about the owner's intent
+with them before acting on the disputed point.
 
 Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable. Paid worker launches and irreversible actions need
@@ -41,6 +57,7 @@ Publication requires separate authorization from the owner.
 
 ## Methods
 
+- [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
 - [design](.knowledge-architect/handbook/methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
 - [implement](.knowledge-architect/handbook/methods/implement.md) — Use when making and verifying changes to code or documentation.
 - [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
@@ -53,7 +70,7 @@ Publication requires separate authorization from the owner.
 - [architecture](.knowledge-architect/handbook/references/architecture.md) — Design representations, pure operations, effects and consumer interfaces
 - [audit](.knowledge-architect/handbook/references/audit.md) — Examine existing knowledge and recurring problems across changes
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
-- [handbook](.knowledge-architect/handbook/references/handbook.md) — Change local instructions and publish a new edition
+- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when editing handbook sources, configuring additions or publishing an edition.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
 - [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Learn from real work and assess earlier reports
 - [setup](.knowledge-architect/handbook/references/setup.md) — Adopt or upgrade, recover a broken build and configure workers

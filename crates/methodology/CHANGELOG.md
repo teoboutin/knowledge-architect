@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Consult the authoring method when deciding what to
+  tell agents or reviewing instructions. Distinguish essential
+  responsibilities from suggested techniques and available capabilities.
+  Revisit additions that replace shared advice and raise conflicts
+  with essential responsibilities explicitly.
 - Workflow, minor: Try a shared change and a local one when assessing
   component splits, nesting and Rust crate boundaries. Look for shared
   reasoning in the design maps of enclosing components.

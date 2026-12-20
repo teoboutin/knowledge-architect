@@ -14,7 +14,10 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-Stage I is open. Start with [the recording discussion](recording.md).
+Stage I is open. Start with [authoring methods](authoring.md). We
+brought this work forward because local guidance can mask omissions
+in the methods we ship. See [the recording discussion](recording.md)
+for the assessment of the existing principles and the model changes.
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand
 while we revise them. We agreed to integrate preservation into

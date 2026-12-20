@@ -292,6 +292,7 @@ pub fn bundled() -> Sources {
         "architecture-role.md",
         "architecture.md",
         "audit.md",
+        "author.md",
         "authoring.md",
         "cold.md",
         "correctness.md",

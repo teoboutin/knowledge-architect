@@ -2,6 +2,7 @@
 
 ## Methods
 
+- [author](methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
 - [design](methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
 - [implement](methods/implement.md) — Use when making and verifying changes to code or documentation.
 - [investigate](methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
@@ -14,7 +15,7 @@
 - [architecture](references/architecture.md) — Design representations, pure operations, effects and consumer interfaces
 - [audit](references/audit.md) — Examine existing knowledge and recurring problems across changes
 - [foundations](references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
-- [handbook](references/handbook.md) — Change local instructions and publish a new edition
+- [handbook](references/handbook.md) — Use when editing handbook sources, configuring additions or publishing an edition.
 - [oracles](references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
 - [retrospective](references/retrospective.md) — Learn from real work and assess earlier reports
 - [setup](references/setup.md) — Adopt or upgrade, recover a broken build and configure workers
