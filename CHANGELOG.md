@@ -18,6 +18,9 @@
 
 #### knowledge-architect-model
 
+- major: Include `last` on `DesignSubject` and `list_items` on
+  `Parsed`. Read explicit dependencies and their explanations with
+  `table::direct_reliances` before resolving their targets.
 - major: Include `declaration` when constructing a
   `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
   the principle or assumption enclosing a line of the subject.

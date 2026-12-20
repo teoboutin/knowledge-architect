@@ -69,6 +69,8 @@ pub struct DesignSubject {
     pub site: Site,
     /// Heading without its slug.
     pub title: String,
+    /// Last source line, inclusive. Group introductions belong to no subject.
+    pub last: u32,
     /// Complete section including its heading, as in the generic record view.
     pub body: String,
     /// All internal landmarks in reading order.
@@ -430,6 +432,7 @@ impl DesignArea {
                     id: slugs.get(&h.line).copied().cloned(),
                     title: strip_slug(h.text),
                     site: site(h.line),
+                    last: h.last,
                     body: lines[h.line as usize - 1..h.last as usize].join("\n"),
                     headings: rest
                         .iter()

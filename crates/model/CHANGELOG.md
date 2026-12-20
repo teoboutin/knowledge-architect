@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Include `last` on `DesignSubject` and `list_items` on
+  `Parsed`. Read explicit dependencies and their explanations with
+  `table::direct_reliances` before resolving their targets.
 - Migration, major: Include `declaration` when constructing a
   `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
   the principle or assumption enclosing a line of the subject.

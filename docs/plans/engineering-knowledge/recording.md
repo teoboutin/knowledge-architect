@@ -440,6 +440,17 @@ Compare the cost of manual repair with the risk of losing a distinction.
 - `relies-on` `design@<reader>@<map-order>`
 ```
 
+Start the bullet at the left margin with a dash. Keep the marker and
+one checked target alone on the first line. An optional explanation
+continues on immediately following lines indented by two spaces, ending
+at a blank or unindented line. This gives a reader following the
+relationship backwards the relevant explanation without taking in
+the rest of the argument. Use Markdown list items to distinguish
+declarations from examples in code blocks. Diagnose recognisable
+misuse of the marker without guessing the intentions behind ordinary
+bullets. Leave the wider question of Markdown structure to
+`issue@model@markdown-structure-in-the-model`.
+
 The first and last declarations belong to the subject. The middle one
 belongs to the principle, even inside a deeper subsection. At each
 site take the nearest enclosing entry with its own identity. Ordinary

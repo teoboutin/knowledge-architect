@@ -167,7 +167,8 @@ pub mod table {
         SUPPLEMENT_SECTION,
     };
     pub use crate::reliance::{
-        reliance, RelianceItem, RelianceList, RelianceProblem, RelianceReason,
+        direct_reliances, reliance, DirectReliance, DirectReliances, RelianceItem, RelianceList,
+        RelianceProblem, RelianceReason,
     };
 }
 
