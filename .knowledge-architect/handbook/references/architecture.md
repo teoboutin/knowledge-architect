@@ -78,7 +78,37 @@ earlier release. Moving the definition can preserve this contract. A new
 type with the same spelling can still break identity for a caller passing
 it to another library. Examine where values cross that boundary.
 
-When choosing component boundaries, ask which responsibilities change
-independently and which knowledge a maintainer needs together. Compare
-the cost of following a shared invariant across a proposed split with
-the benefit of understanding and verifying each side independently.
+## Example · when knowledge suggests a different component boundary
+
+Suppose a project imports measurements from two instruments. Both
+produce observations with uncertainty. Each instrument has its own
+calibration procedure and file format.
+
+Try two changes before choosing a boundary.
+
+- **Shared change.** The instruments use the same calibration standard.
+  Errors once treated as independent may be correlated. Who needs to
+  reconsider how measurements are combined? Follow the assumption
+  through import, computation, tests and display.
+- **Local change.** One instrument changes its file format. Can a
+  maintainer update and verify that reader without learning the other
+  instrument's protocol? If both readers must change, find out why.
+
+Look for the knowledge behind the dependencies you find. A shared
+decoder may rely on a convention neither instrument promises. That
+could justify separating the readers. A shared unit conversion may
+instead express a rule both readers must continue to follow.
+
+| Decision | What would make the change useful? |
+| --- | --- |
+| Give the concern a design area | Readers need one place to understand uncertainty across the project. |
+| Split a component | Each instrument has its own substantial body of knowledge, changes and issues that maintainers can follow independently. |
+| Nest components | The instrument family has a lasting responsibility of its own, such as a common calibration protocol, and each instrument has specialised obligations. The parent can carry the common record without code. |
+| Split a Rust crate | A consumer needs one reader alone, or Cargo should enforce a dependency direction, and a usable interface can separate the parts. |
+
+A concern that also governs computation and display may belong at
+project scope even if the readers are siblings. Try locating the
+reasoning from each affected part. Compare the cost of following a
+shared rule across the proposed boundary with the benefit of working
+on each side independently. Modules may give the implementation all
+the separation it needs.

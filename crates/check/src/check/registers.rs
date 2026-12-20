@@ -42,7 +42,9 @@ use serde::Deserialize;
 
 use crate::model::declared::{Register, Shape, ISSUE_REGISTER};
 use crate::model::document::Observation;
-use crate::model::table::{supplement_heading, Anchor, Anchors, Home, IssueBody};
+use crate::model::table::{
+    supplement_heading, Anchor, Anchors, DesignRegister, Home, IssueBody, Site,
+};
 use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
@@ -150,6 +152,12 @@ fn heading_home(
             .into(),
         );
     }
+    if register.name == "design" && !anchors.registers().legacy_records() {
+        for (site, problem) in design_gaps(model, anchors, anchor, home) {
+            out.push(Found::at(problem, &site.file, site.line).into());
+        }
+        return;
+    }
     // The directory shape with its head present is the one shape with something to assert
     // beyond existence; phase 2 has already reported a missing head.
     let dir_home = inputs.directories.contains(&home.dir);
@@ -201,6 +209,60 @@ fn heading_home(
             }
         }
     }
+}
+
+/// Inspect precisely the same omissions in the migration inventory and
+/// the strict checker, including subjects in an unconverted single file.
+pub(crate) fn design_gaps(
+    model: &Model,
+    anchors: &Anchors,
+    anchor: &Anchor,
+    home: &Home,
+) -> Vec<(Site, RegistersFinding)> {
+    let Some(design) = DesignRegister::read(model, anchors, anchor) else {
+        return vec![];
+    };
+    let mapped = model
+        .documents()
+        .iter()
+        .find(|doc| doc.rel == home.readme)
+        .into_iter()
+        .flat_map(|doc| {
+            doc.observations_of(|obs| match obs {
+                Observation::Span(span) => Some(span.as_str()),
+                _ => None,
+            })
+        })
+        .map(|(_, span)| span)
+        .collect::<HashSet<_>>();
+    let mut gaps = vec![];
+    for area in design.areas {
+        if let Some(id) = &area.id {
+            let reference = format!("design-area@{}@{id}", anchor.name);
+            if !mapped.contains(reference.as_str()) {
+                gaps.push((
+                    Site {
+                        file: home.readme.clone(),
+                        line: 1,
+                    },
+                    RegistersFinding::UnmappedDesignArea { reference },
+                ));
+            }
+        } else {
+            gaps.push((area.site.clone(), RegistersFinding::SingleDesignFile));
+        }
+        for g in &area.groups {
+            if g.id.is_none() {
+                gaps.push((g.site.clone(), RegistersFinding::UnnamedDesignGroup));
+            }
+        }
+        for s in area.subjects() {
+            if s.headings.is_empty() {
+                gaps.push((s.site.clone(), RegistersFinding::UnstructuredDesignSubject));
+            }
+        }
+    }
+    gaps
 }
 
 /// A file register: the directory, its reserved files, its groups, and every entry.

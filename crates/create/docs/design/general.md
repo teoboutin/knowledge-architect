@@ -126,6 +126,11 @@ completes such a run.
 
 ### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
 
+Create the design map even for a component with no subjects. Adding its
+first area should require no relocation. See
+`design@check@heading-register-two-shapes`. Leave conversion of an
+existing single design file to the dedicated migration command.
+
 Keep existing READMEs and register homes byte for byte. Preserve project
 prose after the managed introduction. Where a heading register's home directory already exists,
 complete it as the directory shape, writing its `README.md` where missing and never the single

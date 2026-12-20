@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Expect a design directory with a README for new
+  components, including the root. Existing single files are preserved.
 - Migration, major: Remove expectations of empty file register and plan
   directories from callers of project and component creation. Their
   introductions are optional and no listings are generated.

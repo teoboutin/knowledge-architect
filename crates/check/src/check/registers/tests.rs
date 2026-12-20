@@ -200,7 +200,7 @@ fn a_misplaced_definition_is_reported_by_the_phase_the_helper_reads() {
     // The entity table's finding, phase 3, which the helper here reads beside this check's.
     let manifest = declaring("");
     let model = Model::from_documents(vec![(
-        PathBuf::from("docs/design.md"),
+        PathBuf::from("docs/goals.md"),
         "# A title `##at-level-one`\n".to_string(),
     )]);
     let found = found_over(&manifest, &all_of(""), model, &[]);

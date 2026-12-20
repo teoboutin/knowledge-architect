@@ -289,8 +289,13 @@ fn old_and_new() {
     fs::remove_file(root.join(skill)).unwrap();
     fs::remove_file(root.join(PRIMER)).unwrap();
     setup(root, true, 0);
-    let design = "### Decision `##same-name`\n";
-    fs::write(root.join("docs/design.md"), design).unwrap();
+    let design = "# Choices\n\n### Decision `##same-name`\n\n#### Why\n";
+    fs::write(root.join("docs/design/choices.md"), design).unwrap();
+    fs::write(
+        root.join("docs/design/README.md"),
+        "# Design\n\n- `design-area@example@choices`\n",
+    )
+    .unwrap();
     git(root, &["add", "."]);
     let stale = run(root, &["check", "--fix"], 1);
     assert!(

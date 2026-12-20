@@ -169,6 +169,42 @@ These are candidate examples for discussion. The difference to examine
 is what a later contributor needs to recognise about the next change.
 Either issue could have exposed a wider design problem.
 
+## Recognise areas independently of the current components
+
+What must remain intelligible together if we replace the current solution?
+Try that question during design. Then choose a home from the problem
+a future contributor will bring. Our own shared design now starts at
+`design-area@knowledge-architect@knowledge-architecture`. For how to
+teach this distinction see `design@methodology@recognising-design-areas`.
+
+Apply the test in both directions. Design and the architecture reference
+now compare a shared change and a local one. See
+`design@methodology@component-cut-grounds`. The shared design includes
+what a reader can recover through mechanical exploration. Query owns
+how the answer is built. Keep the requirement and reason visible to
+any future implementation.
+
+Leave physical reorganisation open. Reconsidering the boundary between
+Model and Check would need to account for Query's current ability to
+depend on Model without also depending on Check and its handbook
+dependency. Preserve the distinction between trusting a representation
+and judging the content even if the code moves. See
+`design@knowledge-architect@model-crate`.
+
+### Recover shared reasons across the implementation
+
+Read existing subjects from the perspectives of semantics, organisation,
+exploration and integrity in `design-area@knowledge-architect@knowledge-architecture`.
+Keep these as questions to ask of the material. One explanation can
+cover all four. Keep an algorithm's selection meaning and the reasons
+for mechanical enforcement with the shared problem. Keep representations,
+diagnostics and optimisations local when they preserve that meaning.
+
+The first application, `design@knowledge-architect@explicit-knowledge`,
+distinguishes finding every subject from finding every declared warning.
+The latter operation still needs implementation in Step 5. Check what
+the existing reader can silently omit before building on it.
+
 ## Growth, discovery and composition
 
 The central purpose is to let future contributors build on understanding
@@ -879,7 +915,7 @@ what the investigator received. See
 #### Following a citation
 
 Use the reader's entry point to choose context. See the table in
-`design@query@inventory-before-validation`. A subject lookup includes
+`design@knowledge-architect@design-navigation`. A subject lookup includes
 the local premises even when they are lengthy. The map stays one step
 away. The trial measured a record about to undergo substantial revision,
 including many groups with no introductory text. Those sizes cannot
@@ -903,3 +939,48 @@ collisions and an incoming link from the journal README.
 
 Compare subject bodies and inbound citations before and after the
 mechanical conversion. Keep the subsequent editorial work separate.
+
+#### Trial and compatibility
+
+The trial moved 20 single files, updated 40 map rows and gave names to
+89 groups. Comparing the 619 subjects before and after the move preserved
+their order, titles, bodies and incoming citation sites after translating
+the moved paths. The journal's public README now follows the relocated
+area. A second preview proposed no edits.
+
+The compatibility window is open here for authors to give existing
+subjects meaningful internal headings as they revisit them. The first
+inventory after the conversion reported 608 such subjects. Keep
+mechanical conversion distinct from editorial completion. The migration
+inventory and strict checker share the test for what remains.
+
+#### Independent review of the reader and conversion
+
+The reviewer compared the conversion diff and exercised new project
+fixtures. The move here preserved subject text. Before depending on
+the outline, resolve these cases from the experiments.
+
+- A bullet mentioning an area can hide the rest of the register
+  introduction. A second top-level heading can lose a premise and
+  leave later subjects under the preceding group.
+- Misplaced tags can escape checks and disappear from the outline.
+- A map link can lose its fragment on conversion. Adding a group
+  identifier can break rendered anchors even for links within a file.
+- Existing filenames can fail the new area grammar before migration.
+  Explain what requires manual preparation and how to find affected links.
+
+Revisit the breadth of the compatibility window while old subjects
+gain headings. It also tolerates discontinued records. Inspect mechanical
+group names before relying on them in new citations, especially those
+derived from numbered headings.
+
+#### An area mentioned before navigation
+
+In a strict two-area fixture, put a bullet asking readers to consult
+Network between two premises in the register opening. List Storage
+then Network after a level-two heading. The register lookup omitted
+the bullet and the following premise and returned Network first.
+Removing Network's navigation row still passed the checker. Reproduce
+these together when deciding how an author distinguishes a map entry
+from an incidental citation. The partition with bodies also dropped the premise and returned
+Network first. The trial used the same typed references on both lines.
