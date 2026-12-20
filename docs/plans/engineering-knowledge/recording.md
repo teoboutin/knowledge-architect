@@ -169,6 +169,24 @@ These are candidate examples for discussion. The difference to examine
 is what a later contributor needs to recognise about the next change.
 Either issue could have exposed a wider design problem.
 
+## Recognise areas independently of the current components
+
+What must remain intelligible together if we replace the current solution?
+Try that question during design. Then choose a home from the problem
+a future contributor will bring. Our own shared design now starts at
+`design-area@knowledge-architect@knowledge-architecture`. For how to
+teach this distinction see `design@methodology@recognising-design-areas`.
+
+Explore the converse before prescribing a change of components. A new
+area can reveal an independent responsibility within a component, or
+a shared responsibility above several components. Try a change common
+to all implementations and another specific to one. Which knowledge,
+code and verification would each require together? Compare the
+provider responsibilities under `design@harnesses@adapter-boundary`
+with the different ways the handbook, checker and reader contribute
+to knowledge architecture. Decide whether the knowledge alone needs
+a better home or whether a split or nesting would also improve the work.
+
 ## Growth, discovery and composition
 
 The central purpose is to let future contributors build on understanding
@@ -917,3 +935,23 @@ subjects meaningful internal headings as they revisit them. The first
 inventory after the conversion reported 608 such subjects. Keep
 mechanical conversion distinct from editorial completion. The migration
 inventory and strict checker share the test for what remains.
+
+#### Independent review of the reader and conversion
+
+The reviewer compared the conversion diff and exercised new project
+fixtures. The move here preserved subject text. Before depending on
+the outline, resolve these cases from the experiments.
+
+- A bullet mentioning an area can hide the rest of the register
+  introduction. A second top-level heading can lose a premise and
+  leave later subjects under the preceding group.
+- Misplaced tags can escape checks and disappear from the outline.
+- A map link can lose its fragment on conversion. Adding a group
+  identifier can break rendered anchors even for links within a file.
+- Existing filenames can fail the new area grammar before migration.
+  Explain what requires manual preparation and how to find affected links.
+
+Revisit the breadth of the compatibility window while old subjects
+gain headings. It also tolerates discontinued records. Inspect mechanical
+group names before relying on them in new citations, especially those
+derived from numbered headings.

@@ -83,11 +83,23 @@ readers ask distinct questions, changes are independent or a precise
 address would help. Read each proposed entry alone. How much must the
 reader reconstruct or skim past? Give understanding priority.
 
-Keep the account with the component responsible for its truth. Use a
-common enclosing component for shared responsibility. Give other readers
-the local consequence and a route to the maintained claim. For example,
-tell a reviewer to copy a reproducer out before a disposable checkout
-is reclaimed and point to the cleanup contract.
+### Find a home for a shared concern
+
+Imagine someone revisiting the problem without knowing which code
+implements the solution. What would they look for? Compare the nearby
+subjects. If those readers need a distinct starting point for several
+related questions, introduce a **design area** in its own document
+and describe its purpose in the design map. A group can give readers
+a landmark within an existing area.
+
+Choose the register by asking who remains responsible for the problem
+if the implementation moves. A concern specific to one component can
+live there. A shared concern may belong with a common parent or the
+project as a whole. For example, keep a project's interpretation of
+measurement uncertainty together. Explain the consequence for rounding
+beside the display design and point back to the interpretation.
+
+### Keep the reasoning with the choice
 
 Explain an attractive alternative likely to come up again alongside
 the choice it helps explain. Make its status clear to someone arriving

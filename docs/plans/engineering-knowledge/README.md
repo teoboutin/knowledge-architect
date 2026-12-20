@@ -33,8 +33,21 @@ upgrades. Navigation within plans and the handbook stays relative.
 Steps 1 and 2 of the [implementation sequence](recording.md) supply
 on-demand inventories and retire committed listings. Independent review
 identified a location that can disappear with its last entry. The fix
-covers that case too. Next, design the typed representation and lookup
-of design areas, groups, subjects and internal headings in Step 3.
+covers that case too. Steps 3 and 4 now read and convert the hierarchy.
+Independent review confirmed the move here and found cases to address
+before relying on the outlines. See [the review notes](recording.md).
+
+### Recover the architecture of project knowledge in Stage I
+
+Start at `design-area@knowledge-architect@knowledge-architecture`.
+The first subjects cover the explanatory unit and navigation. Recover
+the reasons behind register distinctions, citation semantics and the
+limits of enforcement from Model, Check, Query and Methodology as we
+revise recording. Compare historical problems with current uses.
+Keep each shared explanation together and follow its consequences
+into the methods and tools. Reconcile the older accounts as we go.
+Before moving to reviewer guidance, check whether someone replacing
+one of those solutions could recognise the problem from the new record.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |

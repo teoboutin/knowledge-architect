@@ -61,6 +61,7 @@ Use these project homes alongside recording guidance.
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
 | context, review and owner rulings behind a substantial goal change | branch history, for example the commit adopting the change | keep the approved direction in the goal home |
+| what project records can express and what readers can recover | `design-area@knowledge-architect@knowledge-architecture` | the shared design changes |
 | decisions governing instructions delivered to adopting projects | `register@methodology@design` | the decision changes |
 | what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` | the issue closes |
 | how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` | the contract changes |

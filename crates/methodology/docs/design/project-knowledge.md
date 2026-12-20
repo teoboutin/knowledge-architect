@@ -105,15 +105,38 @@ investigate which side needs correction.
 
 ## Organizing explanations for readers `group:organizing-explanations-for-readers`
 
+### Recognise an area before assigning it a home `##recognising-design-areas`
+
+A discussion can establish a body of knowledge before anyone knows
+how to implement the solution. Starting with a list of components can
+hide it. Here the reasons for giving a group an identifier ended up
+beside the checker rule. A contributor redesigning how people refer
+to knowledge could miss the reason entirely. See
+`design@knowledge-architect@design-navigation`.
+
+During design, look for questions that depend on the same concepts and
+ask which would survive replacing the implementation. This can reveal a
+wider problem while the owner can still help solve it. When preserving
+the result, try to find it from the question a future reader would bring.
+This second test can lead to extending an existing area, grouping related
+subjects within it or giving a new area a place in the map.
+
+#### Why consider component boundaries separately?
+
+One component can accumulate several independent responsibilities.
+Several components can contribute to one outcome. Filing every account
+where the code changed would obscure both possibilities. Where the
+responsibility itself is shared, keep the account at the common scope
+and show each contributor the local consequences. Choosing a home
+requires no corresponding change to the code.
+
 ### Organize by the question the reader brings `##partition-by-argument`
 
-Independent reasons can still explain one subject. The owner observed
-that forced splits often led to repeated text or excessive citations.
-A search can then return only part of the tradeoff. Keep a coherent account together. Separate
-subjects when readers can use them independently, when they have
-different owners or when an explanation becomes difficult to navigate.
-Name the scope precisely enough to let a reader judge relevance from
-the heading.
+Try reading a proposed explanation from a search result. Can a reader
+weigh the tradeoff, or would they first have to discover which other
+result holds the decisive objection? Try the reverse too. Could a reader
+use one answer without learning the others? These questions help a writer
+find the boundaries of `design@knowledge-architect@design-subjects`.
 
 #### When several answers share a premise
 

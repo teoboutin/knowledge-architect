@@ -224,6 +224,8 @@
 
 #### knowledge-architect-methodology
 
+- minor: Recognise related design questions across component
+  boundaries and choose a home for the shared explanation.
 - minor: Put shared technical premises in the closest group
   or area introduction. Use the register opening to orient readers.
 - major: read the project introduction and handbook directly.

@@ -71,6 +71,20 @@ it would mislead. If the reasoning transfers, propose a principle now,
 with a method for applying it and limits. [Preserve](../methods/record.md)
 a useful local reason with the decision it explains.
 
+## Recognise an emerging area of knowledge
+
+When several questions keep bringing you back to the same concepts,
+try naming the concern they share. Imagine replacing the current
+solution. Which problems and distinctions would the next designer
+still need to understand together? Look for an existing account under
+that concern, including outside the components you expect to change.
+
+For example, importing measurements, combining them and displaying
+results can all raise questions about uncertainty. How errors correlate
+and what precision a reader can trust may deserve attention together
+even if one routine currently does all three jobs. Bring that wider
+question into the discussion while it can still change the design.
+
 ## Design behaviour and implementation together
 
 Trace a request from its origin. At each step ask what is known, who

@@ -13,6 +13,7 @@ guidance belongs in `register@methodology@design`.
 
 ## Where to start
 
+- `design-area@knowledge-architect@knowledge-architecture` — What a project can express and what a reader should recover from its records
 - `design-area@knowledge-architect@components` — The Components and how they depend on each other: which crates exist, what each is for, and which depends on which
 - `design-area@knowledge-architect@naming-and-packaging` — Naming, facades and what a package ships: the names of the directories and the packages, the consumer interface, the facades, which public types are non-exhaustive, a finding as an enum of kinds, what `klarch` prints that is interface, and the files each published crate ships
 - `design-area@knowledge-architect@versions-and-releases` — Versions and releases: the versions, the changelogs, and how a version is published
