@@ -2,6 +2,10 @@
 //! commits each write a generated file: the hook `cli` builds where the manifest is found
 //! regenerates each new commit's generated files, and the rewritten branch passes `commits`.
 //!
+//! The generated file most of these commits write is the assembled changelog of a project of two
+//! changelog crates, the root's package and the Component `lib`: a register no longer has a
+//! generated listing, and each entry a crate's changelog gains changes the assembled file.
+//!
 //! Each project is a copy of `core`, configured in its own repository so the machine's
 //! configuration reaches no commit, per `issue@check@the-tests-read-the-machine-s-git-configuration`.
 
@@ -10,7 +14,69 @@ mod support;
 use std::process::Command;
 use support::Sandbox;
 
-/// A copy of `core`, `extra` written into it, its generated files written by `index`, committed
+/// The `[changelog]` table that has the two crates' changelogs assembled at `ALL-CHANGES.md`.
+const TABLE: &str = "\n[changelog]\nassembled = \"ALL-CHANGES.md\"\ncategories = [\"Migration\", \"New features\"]\n";
+
+/// The changelog of the crate `package`, its preamble naming the assembled file, then `entries`
+/// under `## Next release`.
+fn changelog(package: &str, entries: &str) -> String {
+    format!(
+        "# Changelog of {package}\n\nThis file holds the entries of this crate only. The \
+         changelog of the whole project is ALL-CHANGES.md in its repository.\n\nCategories, \
+         in order: Migration, New features.\n\n## Next release\n\n{entries}"
+    )
+}
+
+/// The root's changelog entries in every project below; a test adds its own after them.
+const ROOT_ENTRIES: &str = "- Migration, minor: the root moves.\n";
+
+/// The files that make `core` a project of two changelog crates: `lib` declared a Component, a
+/// Cargo workspace of the root's package and `lib`'s, the root's changelog holding
+/// [`ROOT_ENTRIES`] and `lib`'s none yet. With `table`, the manifest declares [`TABLE`], so the
+/// changelogs are assembled; without it, nothing is.
+fn two_crates(table: bool) -> Vec<(&'static str, String)> {
+    let manifest =
+        std::fs::read_to_string(support::source("core").join("knowledge-architect.toml"))
+            .expect("the manifest");
+    let manifest = format!(
+        "{}{}",
+        manifest.replace("components = []", "components = [\"lib\"]"),
+        if table { TABLE } else { "" }
+    );
+    let mut files: Vec<(&'static str, String)> = LIB
+        .iter()
+        .map(|(rel, text)| (*rel, (*text).to_string()))
+        .collect();
+    files.extend([
+        ("knowledge-architect.toml", manifest),
+        (
+            "Cargo.toml",
+            "[package]\nname = \"core-root\"\nversion.workspace = true\n\n[workspace]\nmembers = [\"lib\"]\n\n\
+             [workspace.package]\nversion = \"0.1.0\"\n"
+                .to_string(),
+        ),
+        (
+            "lib/Cargo.toml",
+            "[package]\nname = \"core-lib\"\nversion.workspace = true\ninclude = [\"/src/**\", \"/CHANGELOG.md\"]\n"
+                .to_string(),
+        ),
+        ("CHANGELOG.md", changelog("core-root", ROOT_ENTRIES)),
+        ("lib/CHANGELOG.md", changelog("core-lib", "")),
+    ]);
+    files
+}
+
+/// [`based`] over the files of [`two_crates`].
+fn based_on_two_crates(tag: &str, table: bool, nested: bool) -> Sandbox {
+    let files = two_crates(table);
+    let extra: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(rel, text)| (*rel, text.as_str()))
+        .collect();
+    based(tag, &extra, nested)
+}
+
+/// A copy of `core`, `extra` written into it, its generated files written by `generate`, committed
 /// and tagged `base`; with `nested`, the repository's top is the directory above the project, so
 /// the project lies below the top level.
 fn based(tag: &str, extra: &[(&str, &str)], nested: bool) -> Sandbox {
@@ -43,15 +109,15 @@ fn based(tag: &str, extra: &[(&str, &str)], nested: bool) -> Sandbox {
     ] {
         sandbox.git(&["config", key, value]);
     }
-    commit_indexed(&sandbox, "the project");
+    commit_generated(&sandbox, "the project");
     sandbox.git(&["tag", "base"]);
     sandbox
 }
 
 /// Write the generated files, stage everything and commit it under `subject`; the new commit's id.
-fn commit_indexed(sandbox: &Sandbox, subject: &str) -> String {
+fn commit_generated(sandbox: &Sandbox, subject: &str) -> String {
     sandbox.stage();
-    let (out, err, code) = sandbox.run(&["index"]);
+    let (out, err, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     sandbox.stage();
     sandbox.git(&["commit", "-q", "-m", subject]);
@@ -65,45 +131,48 @@ fn stdout(sandbox: &Sandbox, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// An issue entry of the root, which the root's issue index lists.
-fn issue(title: &str) -> String {
-    format!(
-        "---\nkind: todo\n---\n# {title}\n\n## Summary\n\nx\n\n## Details\n\n### What\n\nx\n\n\
-         ### Why it matters\n\nx\n\n### What would close it\n\nx\n"
-    )
-}
-
-/// With the CLI hook, in a project whose commits each write the root issue index, moving the
-/// newer commit first conflicts in that index at both commits, each conflict is resolved by the
-/// regeneration, and `--apply` leaves a branch every commit of which `commits` passes, the tree at
-/// HEAD unchanged and `git status` printing nothing; the two undo commands the report prints,
-/// run in order, bring the branch, the index and the working tree back to the old tip. It holds
-/// for a project at the top level of its repository and for one below it, whose generated files
-/// the hook names from the top. Mutations checked: in the `history` arm of `run` of `path@cli@src/cli/mod.rs`,
+/// With the CLI hook, in a project whose commits each add an entry to a crate's changelog, the
+/// first the root's, the second `lib`'s, each under a category the assembled file held no entry
+/// of, moving the newer commit first conflicts in the assembled file at both commits, each
+/// conflict is resolved by the regeneration, and `--apply` leaves a branch every commit of which
+/// `commits` passes, the tree at HEAD unchanged and `git status` printing nothing; the two undo
+/// commands the report prints, run in order, bring the branch, the index and the working tree
+/// back to the old tip. It holds for a project at the top level of its repository and for one
+/// below it, whose generated files the hook names from the top. Mutations checked: in the `history`
+/// arm of `run` of `path@cli@src/cli/mod.rs`,
 /// `knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))` made
 /// `knowledge_architect_history::run(&top, &command, manifest.base(), None)`, which stops
 /// the plan at the first conflict; in `regenerate` of `path@cli@src/cli/generated_files.rs`,
 /// `git::write_tree(root, Some(&tree), &changes)` made `git::write_tree(root, Some(&tree), &[])`,
-/// which keeps the conflicted index; in `report_move` of `path@history@src/rewrite.rs`, the line
+/// which keeps the conflicted file; in `report_move` of `path@history@src/rewrite.rs`, the line
 /// printing `backup::undo_worktree` removed; in `GeneratedFiles::new` of
 /// `path@cli@src/cli/generated_files.rs`,
 /// `prefix: prefix.into_bytes(),` made `prefix: Vec::new(),`, which writes the nested project's
-/// index at the top; each caught.
+/// generated file at the top; each caught.
 #[test]
-fn a_reorder_regenerates_each_index_and_passes_commits() {
+fn a_reorder_regenerates_the_assembled_changelog_and_passes_commits() {
     for nested in [false, true] {
         reorder(nested);
     }
 }
 
-/// The run of [`a_reorder_regenerates_each_index_and_passes_commits`], the project at the top level
-/// of its repository or below it.
+/// The run of [`a_reorder_regenerates_the_assembled_changelog_and_passes_commits`], the project at
+/// the top level of its repository or below it.
 fn reorder(nested: bool) {
-    let sandbox = based("history-reorder", &[], nested);
-    sandbox.write("docs/open-issues/alpha-one.md", &issue("Alpha"));
-    commit_indexed(&sandbox, "alpha");
-    sandbox.write("docs/open-issues/beta-two.md", &issue("Beta"));
-    let beta = commit_indexed(&sandbox, "beta");
+    let sandbox = based_on_two_crates("history-reorder", true, nested);
+    sandbox.write(
+        "CHANGELOG.md",
+        &changelog(
+            "core-root",
+            &format!("{ROOT_ENTRIES}- New features, minor: alpha adds.\n"),
+        ),
+    );
+    commit_generated(&sandbox, "alpha");
+    sandbox.write(
+        "lib/CHANGELOG.md",
+        &changelog("core-lib", "- New features, patch: beta adds.\n"),
+    );
+    let beta = commit_generated(&sandbox, "beta");
     let old = stdout(&sandbox, &["rev-parse", "HEAD"]);
     let old_tree = stdout(&sandbox, &["rev-parse", "HEAD^{tree}"]);
     let args = [
@@ -123,7 +192,7 @@ fn reorder(nested: bool) {
         2,
         "{out}"
     );
-    assert!(out.contains("docs/open-issues/index.md"), "{out}");
+    assert!(out.contains("ALL-CHANGES.md"), "{out}");
     assert_eq!(stdout(&sandbox, &["rev-parse", "HEAD"]), old);
 
     let mut apply = args.to_vec();
@@ -172,56 +241,15 @@ fn reorder(nested: bool) {
 /// to answer an empty list, which writes no changelog and refuses nothing; caught.
 #[test]
 fn a_changelog_line_the_parse_cannot_read_stops_the_rewrite() {
-    let preamble = |package: &str| {
-        format!(
-            "# Changelog of {package}\n\nThis file holds the entries of this crate only. The \
-             changelog of the whole project is ALL-CHANGES.md in its repository.\n\nCategories, \
-             in order: Migration, New features.\n\n"
-        )
-    };
-    let manifest =
-        std::fs::read_to_string(support::source("core").join("knowledge-architect.toml"))
-            .expect("the manifest");
-    let manifest = format!(
-        "{}\n[changelog]\nassembled = \"ALL-CHANGES.md\"\ncategories = [\"Migration\", \"New features\"]\n",
-        manifest.replace("components = []", "components = [\"lib\"]")
-    );
-    let root_log = format!(
-        "{}## Next release\n\n- Migration, minor: the root moves.\n",
-        preamble("core-root")
-    );
-    let lib_log = format!(
-        "{}## Next release\n\n- New features, patch: the library adds.\n",
-        preamble("core-lib")
-    );
-    let sandbox = based(
-        "history-unread-changelog",
-        &[
-            ("knowledge-architect.toml", &manifest),
-            ("lib/README.md", "# lib\n\nThe library crate.\n"),
-            ("lib/docs/design.md", "# lib — design\n\nNo decision recorded yet.\n"),
-            ("lib/docs/rejected.md", "# lib — rejected designs\n\nNo design rejected yet.\n"),
-            ("lib/docs/tripwires.md", "# Tripwires — lib\n\nNo tripwire yet.\n"),
-            ("lib/docs/open-issues/README.md", "# Open issues — lib\n\nNothing outstanding.\n"),
-            (
-                "Cargo.toml",
-                "[package]\nname = \"core-root\"\nversion.workspace = true\n\n[workspace]\nmembers = [\"lib\"]\n\n\
-                 [workspace.package]\nversion = \"0.1.0\"\n",
-            ),
-            (
-                "lib/Cargo.toml",
-                "[package]\nname = \"core-lib\"\nversion.workspace = true\ninclude = [\"/src/**\", \"/CHANGELOG.md\"]\n",
-            ),
-            ("CHANGELOG.md", &root_log),
-            ("lib/CHANGELOG.md", &lib_log),
-        ],
-        false,
-    );
+    let sandbox = based_on_two_crates("history-unread-changelog", true, false);
     let (out, err, code) = sandbox.run(&["check"]);
     assert_eq!(code, 0, "the project passes: {out}{err}");
     sandbox.write(
         "lib/CHANGELOG.md",
-        &format!("{lib_log}A line of no grammar.\n"),
+        &changelog(
+            "core-lib",
+            "- New features, patch: the library adds.\nA line of no grammar.\n",
+        ),
     );
     sandbox.stage();
     sandbox.git(&["commit", "-q", "-m", "unread"]);
@@ -293,31 +321,33 @@ fn plan_move(sandbox: &Sandbox, commit: &str) -> (String, String, i32) {
 /// The claim (C3 and C5 with the hook `cli` builds): a conflict at a generated file that the
 /// replayed commit's own regeneration does not write stops the plan, exit 1, naming the path,
 /// since the commit would keep what the merge left there. Here the commit moved before the one that
-/// declares `lib` no longer generates lib's issue index, which the merge leaves holding an issue
-/// the tree lacks. Mutation checked, in `unresolved` of `path@history@src/replay.rs`:
-/// `.filter(|p| !generated.contains(p))` made `.filter(|_| false)`, which commits the stale index
-/// and exits 0.
+/// declares the `[changelog]` table no longer generates the assembled changelog, which its change
+/// edits and the merge leaves conflicted against its absence. Mutation checked, in `unresolved` of
+/// `path@history@src/replay.rs`: `.filter(|p| !generated.contains(p))` made `.filter(|_| false)`,
+/// which commits the stale file and exits 0.
 #[test]
 fn a_conflict_at_a_file_the_commit_does_not_generate_stops_the_rewrite() {
-    let sandbox = based("history-ungenerated-conflict", &[], false);
-    let manifest = std::fs::read_to_string(sandbox.path("knowledge-architect.toml"))
-        .expect("the manifest")
-        .replace("components = []", "components = [\"lib\"]");
-    sandbox.write("knowledge-architect.toml", &manifest);
-    for (rel, text) in LIB {
-        sandbox.write(rel, text);
-    }
-    commit_indexed(&sandbox, "lib");
-    sandbox.write("lib/docs/open-issues/beta-two.md", &issue("Beta"));
-    commit_indexed(&sandbox, "beta");
-    sandbox.write("lib/docs/open-issues/gamma-three.md", &issue("Gamma"));
-    let gamma = commit_indexed(&sandbox, "gamma");
+    let sandbox = based_on_two_crates("history-ungenerated-conflict", false, false);
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
+    sandbox.write("knowledge-architect.toml", &format!("{manifest}{TABLE}"));
+    commit_generated(&sandbox, "assembled");
+    sandbox.write(
+        "CHANGELOG.md",
+        &changelog(
+            "core-root",
+            &format!("{ROOT_ENTRIES}- New features, minor: beta adds.\n"),
+        ),
+    );
+    commit_generated(&sandbox, "beta");
+    sandbox.write(
+        "lib/CHANGELOG.md",
+        &changelog("core-lib", "- New features, patch: gamma adds.\n"),
+    );
+    let gamma = commit_generated(&sandbox, "gamma");
     let (out, err, code) = plan_move(&sandbox, &gamma);
     assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("conflicts at lib/docs/open-issues/index.md"),
-        "{out}"
-    );
+    assert!(out.contains("conflicts at ALL-CHANGES.md"), "{out}");
 }
 
 /// The claim (C16): a commit of the range whose manifest the checker refuses stops the plan as a
@@ -340,43 +370,45 @@ fn a_commit_whose_manifest_is_refused_stops_the_rewrite_as_a_refusal() {
     sandbox.stage();
     sandbox.git(&["commit", "-q", "-m", "fixed"]);
     sandbox.write("README.md", "# core-mock\n\nEdited.\n");
-    let edited = commit_indexed(&sandbox, "edited");
+    let edited = commit_generated(&sandbox, "edited");
     let (out, err, code) = plan_move(&sandbox, &edited);
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains("as the rewrite would write it"), "{out}");
 }
 
-/// The claim (C16): a commit whose tree gives an incomplete model, here an index under a directory
-/// the commit before it declares no register of, kept by hand and conflicted by the move, stops
-/// the plan, exit 1. Mutation checked, in `generated_files_of_commit` of
+/// The claim (C16): a commit whose tree gives an incomplete model stops the plan, exit 1. Here the
+/// commit before it keeps `ALL-CHANGES.md` by hand and declares no `[changelog]` table, so the file
+/// is a document the walk reads; the move conflicts there, and the conflict's `=======` line under
+/// text reads as a heading the checker does not, a finding of phase 2. Mutation checked, in
+/// `generated_files_of_commit` of
 /// `path@check@src/commands/history/tree.rs`: `.filter(|_| assembly.stopped.is_some())` made
 /// `.filter(|_| false)`, which panics.
 #[test]
 fn a_commit_whose_model_is_incomplete_stops_the_rewrite() {
-    let sandbox = based("history-incomplete-model", &[], false);
-    for (rel, text) in LIB {
-        sandbox.write(rel, text);
-    }
+    let sandbox = based_on_two_crates("history-incomplete-model", false, false);
     sandbox.write(
-        "lib/docs/open-issues/index.md",
-        "# The index of lib issues\n\nNone yet, kept by hand.\n",
+        "ALL-CHANGES.md",
+        "# All changes\n\nNone yet, kept by hand.\n",
     );
     sandbox.stage();
-    sandbox.git(&["commit", "-q", "-m", "lib by hand"]);
-    let manifest = std::fs::read_to_string(sandbox.path("knowledge-architect.toml"))
-        .expect("the manifest")
-        .replace("components = []", "components = [\"lib\"]");
-    sandbox.write("knowledge-architect.toml", &manifest);
-    commit_indexed(&sandbox, "lib declared");
-    sandbox.write("lib/docs/open-issues/beta-two.md", &issue("Beta"));
-    let beta = commit_indexed(&sandbox, "beta");
-    let lib = stdout(&sandbox, &["rev-parse", "HEAD~2"]);
+    sandbox.git(&["commit", "-q", "-m", "assembled by hand"]);
+    std::fs::remove_file(sandbox.path("ALL-CHANGES.md")).expect("the hand-kept file");
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
+    sandbox.write("knowledge-architect.toml", &format!("{manifest}{TABLE}"));
+    commit_generated(&sandbox, "assembled declared");
+    sandbox.write(
+        "lib/CHANGELOG.md",
+        &changelog("core-lib", "- New features, patch: beta adds.\n"),
+    );
+    let beta = commit_generated(&sandbox, "beta");
+    let by_hand = stdout(&sandbox, &["rev-parse", "HEAD~2"]);
     let (out, err, code) = sandbox.run(&[
         "history",
         "move-commits",
         &beta,
         "--after",
-        &lib,
+        &by_hand,
         "--base",
         "base",
     ]);
@@ -403,7 +435,7 @@ fn commits_with_no_manifest_are_reordered_with_the_hook() {
     sandbox.git(&["commit", "-q", "-m", "x2"]);
     let x2 = stdout(&sandbox, &["rev-parse", "HEAD"]);
     sandbox.git(&["checkout", "-q", "base", "--", "knowledge-architect.toml"]);
-    commit_indexed(&sandbox, "the manifest again");
+    commit_generated(&sandbox, "the manifest again");
     let (out, err, code) = sandbox.run(&[
         "history",
         "move-commits",
@@ -418,19 +450,22 @@ fn commits_with_no_manifest_are_reordered_with_the_hook() {
 
 /// The claim (C4 of the verification, with the hook `cli` builds): the patch-id that checks a
 /// commit's change leaves out the generated files its regeneration wrote, so a commit that left the
-/// root's issue index stale, moved after one that refreshes it, passes the verification although
-/// its regenerated index changes more than its own commit did. Mutations checked, in
+/// assembled changelog stale, moved after one that refreshes it, passes the verification although
+/// its regenerated assembled file changes more than its own commit did. Mutations checked, in
 /// `path@history@src/replay.rs`: in `change_id`, `.filter(|p| generated.contains(p))` made
 /// `.filter(|_| false)`; in `replay`, `.insert(named.clone(), regenerated.generated);` made
 /// `.insert(named.clone(), Vec::new());`; each caught, the plan run refused by the verification.
 #[test]
-fn a_commit_whose_index_was_stale_passes_the_verification_once_regenerated() {
-    let sandbox = based("history-stale-index", &[], false);
-    sandbox.write("docs/open-issues/alpha-one.md", &issue("Alpha"));
+fn a_commit_whose_assembled_changelog_was_stale_passes_the_verification_once_regenerated() {
+    let sandbox = based_on_two_crates("history-stale-assembled", true, false);
+    sandbox.write(
+        "lib/CHANGELOG.md",
+        &changelog("core-lib", "- New features, patch: alpha adds.\n"),
+    );
     sandbox.stage();
-    sandbox.git(&["commit", "-q", "-m", "alpha, index stale"]);
+    sandbox.git(&["commit", "-q", "-m", "alpha, assembled file stale"]);
     sandbox.write("b.txt", "b\n");
-    let b = commit_indexed(&sandbox, "b, index refreshed");
+    let b = commit_generated(&sandbox, "b, assembled file refreshed");
     let (out, err, code) = sandbox.run(&[
         "history",
         "move-commits",

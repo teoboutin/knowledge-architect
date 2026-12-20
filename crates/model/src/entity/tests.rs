@@ -927,16 +927,12 @@ fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
 
 #[test]
 fn the_required_document_set_carries_each_shape_with_its_kind() {
-    // The compiled-in files, and the issue register's README and index, which are files inside
-    // its home. A register's home itself is no required `path` target: the `register` kind
-    // names it. Mutation checked: the `shape != Shape::Heading` test removed, which accepts
-    // a heading register's README again. The retiring tripwire and rejected registers exist
-    // under `legacy-records` alone.
+    // Optional introductions and retired listings no longer qualify.
     let a = legacy_anchors(&[]);
     assert_eq!(a.required_kind("README.md"), Some(false));
     assert_eq!(a.required_kind("docs/rejected-alternatives.md"), None);
-    assert_eq!(a.required_kind("docs/open-issues/README.md"), Some(false));
-    assert_eq!(a.required_kind("docs/open-issues/index.md"), Some(false));
+    assert_eq!(a.required_kind("docs/open-issues/README.md"), None);
+    assert_eq!(a.required_kind("docs/open-issues/index.md"), None);
     for home in [
         "docs/rejected.md",
         "docs/rejected",

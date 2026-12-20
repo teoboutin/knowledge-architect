@@ -2,56 +2,43 @@
 
 ## Generated files
 
-### A register's generated index is a banner, a count and one row per entry, with no summary and no date `##a-file-register-index-is-rows`
+### Register inventories on demand `##a-file-register-index-is-rows`
 
-The generated `index.md` of a file-register instance, in order:
+#### The cost of a second copy
 
-| line | content |
-| --- | --- |
-| 1 | `**Generated — do not edit.** \`<command> index\``, with the project's declared command, per `design@check@declared-command` |
-| 2 | blank |
-| 3 | `<n> entries`, over every entry of the instance, grouped or not, and `1 entry` where the instance holds one |
-| then | the ungrouped entries' table, under no heading |
-| then | per group, a blank line, `## <group>`, and that group's table |
+A contributor looking for an existing issue needs to see the titles,
+groups and declared metadata together. A directory listing gives only
+filenames. We used to commit a generated table so a reader could browse
+those details without running the tool.
 
-A table's columns are the register's declared metadata keys, **ordered by name**, then `title`
-holding the entry's level-one heading as a link to the file, relative to the index's own
-directory. Rows sort by the first metadata key and then by id, or by id alone where the register
-declares none. Groups sort by name, and the ungrouped entries come first.
+That made unrelated work edit the same file. In the hundred commits
+ending at “Limit automatic warning comparison to revisions with matching
+pins”, 18 changed at least one issue or plan listing outside fixtures and
+archived material. That counts edits. A separate replay test demonstrated
+conflicts when reordering two changes to the same issue register.
 
-**A `|` inside a cell is escaped as `\|`.** It is the one character of a title or of a metadata
-value that would otherwise end the cell and shift every column right of it, turning a listing into
-a table that says something else. Nothing else in a cell is rewritten.
+#### Discovery without a committed table
 
-**Rows only: no summary and no date.** A row changes on create, delete, retitle, regroup and a
-metadata change, and on nothing else, so an index is regenerated rarely. A summary column would
-restale it on every wording edit, and a date would break
-`design@check@generated-files-are-pure` outright.
+Derive the inventory on demand from the model. Include paths and titles,
+each declared metadata field, and the identifier for a plan or directory
+entry. A plan's own README supplies its row regardless of how much
+supporting material sits under it. A reader browsing without the tool
+can still open the files directly.
 
-**A Directory register's index has the same bytes with one column before the title, `id`**: one
-row per entry, its id, then its README's level-one title linking `<id>/README.md`, sorted by id. Its rows come from the
-entries, which are anchors, so no file inside an entry is a row; the entry's own index lists those.
+#### Retiring the old paths
 
-The plans index uses the same columns. Only a plan's README supplies a
-row, regardless of how many nested documents or earlier versions it holds.
+Reserve index.md at the root of each such register. Otherwise yesterday's
+listing can become today's issue. Keep these paths outside the walk and
+outside the set of writable generated files. Derive them from the declared
+instances so an archived file of the same name stays ordinary material.
 
-Which entries the rows of a file register, and of specs/, list is
-`design@model@index-rows-from-walked-entries`. How an index on disk is compared with this shape is
-`design@check@generated-text-compared-without-line-endings`: a change of the shape fails the check on every
-committed index at once, and a listing cannot drift by a character, line endings apart, without being named.
+The migration command removes clean committed listings on request. Git
+retains those contents even when the listing is stale. Comparing against
+a reconstructed table would require maintaining a second implementation
+of yesterday's format and would strand stale listings. Leave local changes
+and files whose status Git hides for inspection.
 
-**No line numbers either.** A `--lines` flag on thaum's interpretation index, a temporary copy
-carrying each citation's line numbers, was refuted by a census over the file's whole history rather
-than by argument: in thaum, `git log -p -- docs/rules/interpretations/index.md` matches no
-line-numbered citing row, so the flag's output was never one of its commits. Every generated index
-gates on data that does not move when unrelated prose shifts a line, and what the flag would have
-bought is answered instead by filtering `cargo klarch model` on the rule number.
-
-**Relies on:**
-
-- `design@check@generated-files-are-pure`
-
-### The index of a file register, and of specs/, takes its rows from the walked entries, not from the instance's declarations `##index-rows-from-walked-entries`
+### Inventory rows follow the entries on disk `##index-rows-from-walked-entries`
 
 A group is the subdirectory an entry sits in, so an undeclared group still lists its entries and a
 declared group holding none prints no heading; an entry whose id, title or metadata the shape check refuses is

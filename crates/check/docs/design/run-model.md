@@ -27,7 +27,7 @@ parse again, as often as its checks need, per `design@check@an-extension-builds-
 all, which keeps a planted-defect corpus cheap to build.
 
 **No check writes to the tree; `check --fix` writes between two full checks, each over a model
-built from the tree as it stands then**, per `design@check@fixes-after-a-full-check`. Every generated index is rendered into a `String` and
+built from the tree as it stands then**, per `design@check@fixes-after-a-full-check`. Every generated file is rendered into a `String` and
 compared. A check that regenerates by writing the file, comparing,
 and writing the old bytes back mutates the tree it is checking, and a history replay over it
 needs a discarding checkout between commits.
@@ -114,7 +114,7 @@ A finding's action names the repair. It names a cause only when several causes c
 finding and each needs a different repair; the finding then tells them apart by naming each case
 with its repair, as a dangling reference does for an unknown kind, an unknown anchor and an
 undefined id. Where one repair is correct for every cause, the finding names that repair and no
-cause. A cause adds nothing the reader needs to act, and it can be wrong: a stale generated index
+cause. A cause adds nothing the reader needs to act, and it can be wrong: a stale generated file
 is left by a hand edit, by an upgrade of the checker that changes the generator's bytes, and by a
 branch that changes the generator, and a finding that names one of them misleads the reader in the
 other two cases. The test is checkable per finding: list the causes that can produce it, and ask
@@ -152,14 +152,13 @@ The invocations of git this covers are `design@git@failed-git-is-an-error`, and 
 
 ### A generated file's content is a function of the walked tree `##generated-files-are-pure`
 
-No generated file holds hand-written bytes: not a file-register `index.md`, and not a file an
-extension generates. Each is what its generator returns over the model, which is what lets the
+Edit the sources of a generated file. Each is what its generator returns over the model, which is what lets the
 check verify one by regenerating it and comparing, as `path@check@src/check/generated.rs` does,
 rather than by writing the file and reading it back.
 
 **The purity is a property to preserve, not one to observe.** A generator that embedded a
 timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
-check would report a file stale that nobody had changed, and `index` would rewrite on every run.
+check would report a file stale that nobody had changed, and `generate` would rewrite on every run.
 
 ### A pass establishes conformance to the applicable mechanical checks `##meaning-of-a-pass`
 

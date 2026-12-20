@@ -36,7 +36,7 @@ pub enum TreeFinding {
     },
     /// A heading markdown reads that the checker does not read.
     UnreadHeading,
-    /// The plans directory is not there.
+    /// A file occupies the plans directory.
     NoPlansDirectory {
         /// The plans directory.
         path: PathBuf,
@@ -60,21 +60,19 @@ pub enum TreeFinding {
         /// The document's path.
         path: PathBuf,
     },
-    /// The plans directory has no README.md.
-    NoPlansReadme,
     /// A directory stands where the plans directory's README.md belongs.
     PlansReadmeIsDirectory {
         /// The README's path.
         readme: PathBuf,
     },
-    /// A Directory register's home is not there.
+    /// A file occupies a Directory register's home.
     NoEntryDirectoryHome {
         /// The anchor that carries it.
         anchor: String,
         /// The register.
         register: String,
     },
-    /// A file register's directory is not there.
+    /// A file occupies a file register's directory.
     NoFileHome {
         /// The anchor that carries it.
         anchor: String,
@@ -329,11 +327,8 @@ impl TreeFinding {
                     .to_string(),
             ),
             TreeFinding::NoPlansDirectory { path } => (
-                format!("the plans directory `{}` does not exist", s(path)),
-                "create it with a README.md and an index.md; the tool constructs the anchor \
-                 `plans` there in every project, and each plan is a directory of it holding its \
-                 README.md"
-                    .to_string(),
+                format!("a file occupies the plans directory `{}`", s(path)),
+                "move the file aside so plan directories can be created here".to_string(),
             ),
             TreeFinding::AnchorMissing { path } => (
                 format!("`{}` is declared an anchor and does not exist", s(path)),
@@ -363,12 +358,6 @@ impl TreeFinding {
                 "the component documents are files; move the directory aside and create the file"
                     .to_string(),
             ),
-            TreeFinding::NoPlansReadme => (
-                "the plans directory has no README.md".to_string(),
-                "create it; it says what the plans directory holds, and keeps it in git while no \
-                 plan is open"
-                    .to_string(),
-            ),
             TreeFinding::PlansReadmeIsDirectory { readme } => (
                 format!(
                     "the plans directory has no README.md: `{}` is a directory",
@@ -378,17 +367,10 @@ impl TreeFinding {
                  holds"
                     .to_string(),
             ),
-            TreeFinding::NoEntryDirectoryHome { anchor, register } => (
-                format!("the anchor `{anchor}` carries no {register} directory"),
-                "create it with a README.md and an index.md; each of its entries is a directory \
-                 holding a README.md"
-                    .to_string(),
-            ),
-            TreeFinding::NoFileHome { anchor, register } => (
-                format!("the anchor `{anchor}` carries no {register} directory"),
-                "create it with a README.md and an index.md; a file register keeps one file per \
-                 entry, and the README is what keeps the directory in git"
-                    .to_string(),
+            TreeFinding::NoEntryDirectoryHome { anchor, register }
+            | TreeFinding::NoFileHome { anchor, register } => (
+                format!("a file occupies the {register} directory of `{anchor}`"),
+                "move the file aside so entries can be created here".to_string(),
             ),
             TreeFinding::StrayInPlan { path, plan } => (
                 format!(
@@ -467,7 +449,7 @@ impl TreeFinding {
                 listing,
             } => (
                 format!(
-                    "`{}` sits in {listing}/, which holds its README.md, its index.md and one \
+                    "`{}` sits in {listing}/, which holds an optional README.md and one \
                      directory per {}",
                     s(path),
                     noun(register)
@@ -535,7 +517,7 @@ impl TreeFinding {
                     s(file)
                 ),
                 format!(
-                    "split it into `{}/`, one file per entry, with a README.md and an index.md",
+                    "split it into `{}/`, one file per entry, with an optional README.md",
                     s(dir)
                 ),
             ),
@@ -629,8 +611,8 @@ impl TreeFinding {
                 ),
                 format!(
                     "remove the link, from the index too where it is staged, then write the \
-                     generated file in its place: `{command} index` writes it into the working \
-                     tree, and `{command} index --staged` into the index",
+                     generated file in its place: `{command} generate` writes it into the working \
+                     tree, and `{command} generate --staged` into the index",
                     command = context.command
                 ),
             ),

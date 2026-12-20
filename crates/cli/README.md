@@ -23,7 +23,7 @@ than skip in silence what the table configures, per
 `cargo klarch <command>`, the command this repository declares: a cargo alias over the binary it runs,
 built from the checkout. A project declares its own command with `[project] command`, and `klarch` is the
 command when it declares none. The checker prints the declared command in its messages, in the header of
-every generated index, and in the root introduction, per `design@check@declared-command`.
+the assembled changelog, and in the root introduction, per `design@check@declared-command`.
 
 **The library is for a binary that registers an extension.** Its public API, and how to write and
 test an extension with it, is described at <https://docs.rs/knowledge-architect>, for each
@@ -40,6 +40,7 @@ The Git history commands also work without adopting the workflow.
 cargo klarch journal list              inspect the current session's observations
 cargo klarch operation list            discover investigations on Linux
 cargo klarch migration [--staged]      inventory compatibility uses during migration
+cargo klarch migration registers [--apply]  preview or remove verified old register indexes
 cargo klarch mcp                       serve the workflow over stdio
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
@@ -52,8 +53,8 @@ cargo klarch issues [anchor] [--kind k] [--group g] [text …]
                                        every issue entry, one row each
 cargo klarch tripwires [anchor] [--guarding <ref>] [text …]
                                        legacy tripwire entries and what each guards
-cargo klarch index                     regenerate every generated index in place
-cargo klarch index --staged            stage the generated files the tree git's index would commit needs
+cargo klarch generate                     refresh the handbook, changelog and extension outputs
+cargo klarch generate --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
 cargo klarch anchors                   every anchor, its kind, its path and each register's home
 cargo klarch changelog <package> --from <version> [--to <version>] [--package <name>]…
@@ -120,8 +121,7 @@ invocation costs no walk.
 
 ## `show`, `issues` and `tripwires`
 
-The three commands that print what is recorded, given a reference or an anchor. All three read the
-entity table, so what they print is what `check` resolves against.
+The three commands that print what is recorded, given a reference or an anchor. Use `check` to judge whether the recorded entries are valid.
 
 **`show <kind>@<anchor>@<id>`** prints one entry and then every reference to it, as `file:line`:
 
@@ -133,8 +133,13 @@ entity table, so what they print is what `check` resolves against.
   its inbound list includes the `planned` citations of the same path.
 - `planned@<anchor>@<path>` says whether the tree's listing holds the target yet, and lists the
   plans that cite it, with or without the trailing slash; one the check refuses resolves to nothing.
-- `register@<anchor>@<register>` prints the home the tree holds, the file or the directory, with
-  the register's shape, for each Component under `*`; one the check refuses resolves to nothing.
+- `register@<anchor>@<register>` lists entries in that home, with their sources,
+  groups and declared metadata where applicable. For instance, try
+  `klarch show register@plans@plan` or `klarch show register@goal`. A missing title,
+  slug or metadata value is marked. Multiple rows can share an identifier during
+  editing. Use their source locations to distinguish them.
+- `klarch show 'register@*@design'` gives a path and count per component.
+  Replace the wildcard with a component name to see its entries.
 
 **`show --without-supplement <ref>`** prints an issue entry up to its `## Supplement`, then one line
 in its place: the words it omits, every reference they hold, and the command that prints the entry
@@ -161,68 +166,40 @@ entry with no commit shows `uncommitted`; where git cannot answer the column sho
 A date never enters a generated file, per `design@check@generated-files-are-pure` — it is printed
 here and nowhere else.
 
-## `index`
+## `generate`
 
-Regenerates every generated file in place, from one walk: each file a registered extension
-generates, one `index.md` per file-register instance whose directory is there, and the assembled
-changelog where the manifest's `[changelog]` assembles one. It takes no
-dry-run flag and **writes only where the bytes differ**, naming each file it rewrote:
+Regenerate the handbook, assembled changelog and extension outputs from
+the selected tree. Each file is written only if its bytes differ.
 
-```
-$ cargo klarch index
-docs/open-issues/index.md                rewritten
-crates/check/docs/open-issues/index.md    already current
-```
+Register inventories come directly from entries. Use
+`cargo klarch show register@plans@plan` to list plans or
+`cargo klarch show register@<component>@issue` to list issues.
 
-**A file-register index is a fixed shape**, per `design@model@a-file-register-index-is-rows`, **and
-`check` compares its text, line endings apart**, per
-`design@check@generated-text-compared-without-line-endings`:
-
-```markdown
-**Generated — do not edit.** `<command> index`
-
-2 entries
-
-| kind | title |
-| --- | --- |
-| defect | [A thing that is broken](a-thing-that-is-broken.md) |
-
-## a-group
-
-| kind | title |
-| --- | --- |
-| todo | [Work left undone](a-group/work-left-undone.md) |
-```
-
-The columns are the register's declared metadata keys ordered by name, then the title as a link
-relative to the index's own directory. Ungrouped entries come first, under no heading; rows sort by
-the first metadata key and then by id. No summary and no date: a row changes on create, delete,
-retitle, regroup and a metadata change, and on nothing else.
-
-**Every generated file is outside the walk by construction** — the tool derives the set, each file
-an extension generates, one index per file-register instance and the assembled changelog where one is assembled, from the manifest, so no `[walk] skip-files` row names one
-and none can be created inside the walk.
+Use `cargo klarch migration registers` to preview retired paths. Update
+links and repeat with `--apply` to remove clean committed listings.
+Their contents remain in Git. Inspect any local changes before removing
+the remaining files. The command leaves the Git index untouched.
 
 Running it to look therefore costs nothing, not even an mtime. **Whether a generated file is
 current is not this command's question** — that is `cargo klarch check`, whose `generated` check
 is a gate and names the first line at which the committed file and the regenerated one disagree; a
-file that differs by its line endings alone is current there, and `index` rewrites it.
+file that differs by its line endings alone is current there, and `generate` rewrites it.
 The two halves are `design@check@index-takes-no-dry-run` and `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 
-**`index --staged` writes into git's index instead, for a commit of part of the working tree**,
+**`generate --staged` writes into git's index instead, for a commit of part of the working tree**,
 per `design@check@index-staged-write`.
 It generates each file from the tree git's index would commit, which is HEAD's tree with the
 staged changes, and sets the staged entry of each one whose bytes differ. No working-tree file
 changes: after it, `check --staged` passes on what will be committed, and the working tree keeps
 the rows of the working tree for a later commit. Each generated file whose working copy is out of
-date for the working tree is named, with `index`, which rewrites it; one that differs by its line
+date for the working tree is named, with `generate`, which rewrites it; one that differs by its line
 endings alone is not out of date.
 
 ```
-$ cargo klarch index --staged
-docs/plans/index.md                already current
-docs/open-issues/index.md                staged
-docs/open-issues/index.md                the working copy is out of date for the working tree: `cargo klarch index` rewrites it
+$ cargo klarch generate --staged
+AGENTS.md                                already current
+CHANGELOG.md                staged
+CHANGELOG.md                the working copy is out of date for the working tree: `cargo klarch generate` rewrites it
 ```
 
 It refuses with exit 2, having staged nothing, when phases 1 to 3 of the staged tree find
@@ -235,7 +212,7 @@ Use the project's pinned command. Preview adoption with `setup --handbook`.
 Inspect the paths and ownership changes before adding `--apply`. The generator
 owns AGENTS.md and the whole .knowledge-architect/handbook/ directory.
 Keep edits in .knowledge-architect/handbook-src/ and publish them with
-`index`. Commit both sources and outputs. A reader can consult the methods
+`generate`. Commit both sources and outputs. A reader can consult the methods
 before building the project. Setup never takes ownership of unrelated
 harness files.
 
@@ -365,7 +342,7 @@ the first three phases, so over a tree they find incomplete it refuses, writing 
 register declared `opt-in` is not guessed: name the Component in its `components`, and the check
 reports the home. Where git's index holds staged changes over a staged tree the refusal of
 `check --fix` compares, the run stops before the indexes of the new Component's registers, as that
-refusal does over a partial commit, exit 1, and says so: `index` writes them.
+refusal does over a partial commit, exit 1, and says so: `generate` writes them.
 
 ## `model`
 

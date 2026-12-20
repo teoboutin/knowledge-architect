@@ -1,22 +1,22 @@
 ---
 kind: todo
 ---
-# PLANTED: an entry whose instance index was never regenerated
+# An entry in a home with no introduction
 
 ## Summary
 
-The index beside this file still says the instance holds no entry.
+The widget's issue register holds this entry and no README.
 
 ## Details
 
 ### What
 
-The entry was added and `klarch index` was not run.
+The register's introduction is optional, so its directory holds its entries alone.
 
 ### Why it matters
 
-A listing that stops listing is worse than no listing: a reader takes it for the set.
+A home is judged by what it holds, not by a hand-written head it does not owe.
 
 ### What would close it
 
-Regenerating the index.
+Nothing: the fixture keeps it to exercise the optional introduction.

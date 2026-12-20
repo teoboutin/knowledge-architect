@@ -109,13 +109,17 @@ pub enum Command {
     Mcp,
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
-    /// List outstanding uses of legacy records during migration. Changes nothing.
+    /// List legacy records without changing files, or select a migration.
+    #[command(args_conflicts_with_subcommands = true)]
     Migration {
+        /// Work on a specific layout in the working tree.
+        #[command(subcommand)]
+        action: Option<MigrationAction>,
         /// Inspect the index, including its own declaration of compatibility.
         #[arg(long)]
         staged: bool,
     },
-    /// One recorded entry, whole, or an issue up to its `## Supplement`, and every reference to it.
+    /// Show an entry or register inventory and incoming references. Use * for a summary across components.
     Show(ShowArgs),
     /// Whether each id is free: every entity the project defines under it, or `free`, or that it
     /// is no id.
@@ -124,8 +128,8 @@ pub enum Command {
     Issues(IssuesArgs),
     /// Every tripwire entry, one row each.
     Tripwires(TripwiresArgs),
-    /// Regenerate every generated index in place.
-    Index(IndexArgs),
+    /// Regenerate the handbook, assembled changelog and extension outputs.
+    Generate(GenerateArgs),
     /// Every observation the walk produced: file, line, kind, value.
     Model,
     /// Every anchor of the project, with its kind, its path, and each register's home.
@@ -345,15 +349,26 @@ pub struct CheckArgs {
     #[arg(long)]
     pub fix: bool,
     /// Judge the tree git's index would commit, instead of the working tree: HEAD's tree with
-    /// the staged changes, read from git objects. To repair its generated files, run `index
+    /// the staged changes, read from git objects. To repair its generated files, run `generate
     /// --staged`, then `check --staged` again; `--fix` repairs the working tree only.
     #[arg(long, conflicts_with = "fix")]
     pub staged: bool,
 }
 
-/// The arguments of `index`.
+/// Working tree conversions, read-only by default.
+#[derive(Subcommand, Debug)]
+pub enum MigrationAction {
+    /// Preview removal of verified generated register indexes.
+    Registers {
+        /// Remove clean committed listings. Leave local changes for inspection.
+        #[arg(long)]
+        apply: bool,
+    },
+}
+
+/// The arguments of `generate`.
 #[derive(Args)]
-pub struct IndexArgs {
+pub struct GenerateArgs {
     /// Write the generated files the tree git's index would commit needs into the index, and
     /// touch no working-tree file: for a commit of part of the working tree.
     #[arg(long)]
@@ -424,7 +439,7 @@ pub struct TripwiresArgs {
 /// `design@check@checker-directories-are-compiled-in`. The exit code is
 /// `design@cli@exit-code-ladder`. `extensions` is every extension the binary registers, per
 /// `design@check@extensions-compiled-into-the-binary`; `klarch` passes none. The command
-/// prints, so a closed stdout ends the process with exit 2, and `index` and `check --fix` can return
+/// prints, so a closed stdout ends the process with exit 2, and `generate` and `check --fix` can return
 /// exit 2 themselves, having printed why.
 ///
 /// # Errors
@@ -483,8 +498,17 @@ pub fn run(
         Command::Mcp => unreachable!("checked above"),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
-        Command::Migration { staged } => commands::migration(manifest, staged, checker, extensions)
-            .map(|report| commands::render(&commands::Outcome::Migration(report))),
+        Command::Migration { staged, action } => match action {
+            None => commands::migration(manifest, staged, checker, extensions)
+                .map(|report| commands::render(&commands::Outcome::Migration(report))),
+            Some(_) if staged => {
+                Err("migration registers operates only on the working tree".into())
+            }
+            Some(MigrationAction::Registers { apply }) => {
+                commands::migrate_registers(manifest, checker, apply)
+                    .map(|report| commands::render(&commands::Outcome::Registers(report)))
+            }
+        },
         Command::Show(args) => capture::query(manifest.root(), || {
             query::show(manifest, &args.reference, args.without_supplement, checker)
         }),
@@ -512,7 +536,7 @@ pub fn run(
                 checker,
             )
         }),
-        Command::Index(args) => {
+        Command::Generate(args) => {
             let mode = if args.staged {
                 IndexMode::Staged
             } else {

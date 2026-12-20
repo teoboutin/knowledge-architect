@@ -85,7 +85,7 @@ row of the index.
 **The README defines no slugs.** It is the head and the index. A decision recorded there competes
 with the subdocuments as a home, which is what the split exists to end.
 
-### A file register is a directory of one file per entry, with a hand-written README and a generated index `##a-file-register-is-a-directory-of-entries`
+### A file register is a directory of one file per entry, with an optional introduction `##a-file-register-is-a-directory-of-entries`
 
 Its home is `<dir>/`. Every `.md` file under it is an entry named by its basename, except
 `README.md` and `index.md` at the instance's own top level; a subdirectory is a declared group
@@ -113,13 +113,23 @@ more than once. One file per entry makes that failure unreachable across entries
 its own history, and turns closing an entry into a dangling-reference work list: the file is
 deleted, and every reference to it becomes a finding.
 
-**The README is hand-written and the index is generated, and neither stands in for the other.**
-The introduction is prose about the project and belongs in markdown, and the README is also what
-keeps the directory in git, which an empty directory cannot be. The index is mandatory: with the
-README already holding the directory open, the churn argument against generating one has no weight
-left, and a listing nobody generates is one that silently stops listing. This head owns that the
-index exists; what it holds is `design@model@a-file-register-index-is-rows`, and that it is generated
-rather than written by hand is `design@check@generated-files-are-pure`.
+#### Empty registers and optional introductions
+
+A declaration and its carrier locate the register before its first
+entry. Closing the last issue can remove the directory from a fresh
+checkout. Show the expected destination and zero entries in that case.
+A file blocking that destination still needs repair.
+
+Keep a README when it helps a reader choose where to record something.
+For example, the checker points readers with parsing issues to the model.
+Scaffolding a copy of the recording method in every component adds little
+and creates many places for obsolete advice to survive.
+
+A README that defines an entry still has to exist, even if it also
+introduces a carried register. A design directory's reading map has a
+separate responsibility and remains required. During migration tolerate
+an old listing only with legacy records enabled. Its reserved path and
+retirement are described in `design@model@a-file-register-index-is-rows`.
 
 ### The groups of a file register and of specs/ are subdirectories, declared beside the instance `##groups-are-subdirectories`
 

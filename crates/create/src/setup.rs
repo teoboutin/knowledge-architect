@@ -355,7 +355,7 @@ pub fn setup(
         outln!("Move AGENTS.md project prose to .knowledge-architect/handbook-src/introduction.md. Generation owns AGENTS.md and everything in .knowledge-architect/handbook. Review converted additions before committing.");
     } else if manifest.handbook() {
         outln!(
-            "Use `{} index` to refresh the handbook.",
+            "Use `{} generate` to refresh the handbook.",
             manifest.command()
         );
     }

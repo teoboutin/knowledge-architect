@@ -211,8 +211,7 @@ fn the_generic_anchor_accepts_the_required_set_and_what_a_component_carries() {
     let m = manifest();
     // A required document name passes with no component carrying it in the listing. A
     // register's home is not among them: the `register` kind names it.
-    let required = "See `path@*@README.md`, \
-                     `path@*@docs/open-issues/README.md`, `path@*@docs/open-issues/index.md`.\n";
+    let required = "See `path@*@README.md`.\n";
     let (found, _) = checked(&m, required, &tree());
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
     // The document the `rejected` register replaced is no required document: a reference to
@@ -293,9 +292,6 @@ fn the_generic_anchor_cannot_reach_inside_a_component_from_above() {
 fn a_required_name_still_carries_the_kind_claim() {
     let m = manifest();
     let (found, _) = checked(&m, "See `path@*@README.md/`.\n", &tree());
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(found[0].contains("wrong kind"), "{found:#?}");
-    let (found, _) = checked(&m, "See `path@*@docs/open-issues/index.md/`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("wrong kind"), "{found:#?}");
 }

@@ -3,4 +3,4 @@
 What is outstanding in the gates library. Entry shape, kinds and the cold-reader standard are in the guidance for issues; read the entries before concluding that a behaviour
 here is a new problem. **An entry leaves when it closes.**
 
-One file per entry, its kind in the frontmatter, and the listing beside this file is generated.
+One file per entry, its kind in the frontmatter.

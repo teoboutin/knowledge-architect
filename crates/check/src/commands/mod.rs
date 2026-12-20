@@ -40,7 +40,7 @@ pub(crate) mod history;
 pub use history::{commits, generated_files_of_commit, NotGenerated};
 
 mod migration;
-pub use migration::{migration, Migration};
+pub use migration::{migrate_registers, migration, Migration, RegisterMigration};
 
 mod gathered;
 pub use gathered::Gathered;
@@ -61,7 +61,7 @@ pub enum CheckMode {
     Fix,
 }
 
-/// Which tree `index` writes the generated files of, and where.
+/// Which tree `generate` writes the generated files of, and where.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IndexMode {
     /// The working tree's, into the working tree.
@@ -101,24 +101,7 @@ pub fn check(
     }
 }
 
-/// Whether `check --fix` would stop before the generated files over the staged changes this tree
-/// holds, since a partial commit of what it writes would differ from them, per
-/// `design@check@fix-refusal-mixed-state`. A caller about to run the fix says why before it does, as
-/// `new-component` does. No answer from git, and a staged side that cannot be computed, are `false`:
-/// the fix then reports them itself.
-pub fn staged_changes_stop_the_fix(
-    root: &Path,
-    checker: &[&Path],
-    extensions: &mut [Box<dyn Extension>],
-) -> bool {
-    crate::git::index_differs_from_head(root).unwrap_or(false)
-        && matches!(
-            history::staged_generated(root, checker, extensions),
-            Ok(Some(_))
-        )
-}
-
-/// Regenerate every generated index, and say what it did with each.
+/// Regenerate every generated file, and say what it did with each.
 ///
 /// **It writes only where the bytes differ**, per `design@check@index-takes-no-dry-run`: what a
 /// generated file holds is a function of the walked tree, so rewriting an already current one
@@ -480,7 +463,7 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 /// Each file written is in the outcome, in order, which the renderer lists before the
 /// report, so a session sees what to commit. A refusal comes before the first write and exits 2,
 /// which promises a caller that the tree is as they left it; a write that fails after another
-/// exits 1, as `index` does. `worklist --out` makes no such promise, per
+/// exits 1, as `generate` does. `worklist --out` makes no such promise, per
 /// `path@cli@README.md`.
 fn fix_then_check(
     manifest: &Manifest,
@@ -533,8 +516,8 @@ fn fix_then_check(
         Err(e) => return refused(e.to_string()),
     };
     // Only a file `--fix` would write can carry the working tree's bytes into a partial commit:
-    // one already current on disk is the user's, written by `index` or by hand, and refusing over
-    // it would refuse a run that writes nothing, which `index` cannot clear. So where `--fix`
+    // one already current on disk is the user's, written by `generate` or by hand, and refusing over
+    // it would refuse a run that writes nothing, which `generate` cannot clear. So where `--fix`
     // writes no generated file, the staged side is not computed either: a staged tree whose
     // generated files cannot be computed, such as one whose changelog the working tree has
     // already repaired, refuses nothing this run would do.
@@ -567,9 +550,9 @@ fn fix_then_check(
                 let command = manifest.command();
                 return refused(format!(
                     "these generated files would differ between the working tree and the staged \
-                     tree: {}\n  → to commit the staged changes: {command} index --staged, then \
+                     tree: {}\n  → to commit the staged changes: {command} generate --staged, then \
                      {command} check --staged\n  → to fix the working tree as a whole: {command} \
-                     index",
+                     generate",
                     differing.join(", ")
                 ));
             }
@@ -615,8 +598,8 @@ fn fix_then_check(
     })
 }
 
-/// The generated files `index` would write for the working tree, or `None` where its model stops
-/// before the last phase or a file cannot be generated, where `index` would refuse.
+/// The generated files `generate` would write for the working tree, or `None` where its model stops
+/// before the last phase or a file cannot be generated, where `generate` would refuse.
 pub(super) fn working_generated(
     manifest: &Manifest,
     checker: &[&Path],

@@ -5,7 +5,7 @@
 ### A domain's checks plug in as an extension compiled into the binary, and `klarch` registers none `##extensions-compiled-into-the-binary`
 
 The checker, `check` over `model`, checks what every project carries: the walk, the parse, the
-entity table, references, registers, generated indexes and commit messages. A subject that belongs to one project, such as
+entity table, references, registers, generated files and commit messages. A subject that belongs to one project, such as
 thaum's verification of rule quotes against a pinned corpus, is an **extension**: a set of checks, the
 manifest tables they read, and the files they generate. Each of its checks is listed and counted
 like a check of `check`. This is what `goal@project-specific-capabilities`
@@ -27,7 +27,7 @@ of the run, and each call sits in the phase its output belongs to, per
 | prepare | once phases 1 to 3 passed | reads what its checks need for one tree, and may fail the run as could-not-run |
 | check | phase 4 | its checks, with the count lines and the not-run names its summary prints |
 | judge a message | `commits` | the rules a commit message is judged by, against that commit's prepared tree |
-| generate | `index`, and phase 4 | the contents of the files it generates |
+| generate | `generate`, and phase 4 | the contents of the files it generates |
 | dump | `model` | its observation rows |
 
 **An extension is configured once per manifest and prepared once per tree.** `commits` judges several
@@ -52,7 +52,7 @@ and every command of `cli::run` then serves the extension with no code of its ow
 disk; and `Snapshot(&Snapshot)`, a tree read from git objects only, which is one commit's under
 `commits` and the one git's index would commit under `check --staged`. `Snapshot::revision()` says
 which. Under `check --staged` an extension is prepared with `Purpose::Check`, under `commits` with
-`Purpose::Commit`, and under `index --staged` and the hook of a tree-changing history command, which
+`Purpose::Commit`, and under `generate --staged` and the hook of a tree-changing history command, which
 writes a commit's generated files, per `design@check@check-publishes-the-generated-files-of-a-commit`,
 with `Purpose::Index`. `Snapshot::object_id` answers
 only for a path the snapshot holds. Over the checkout an extension may read the filesystem under
@@ -115,7 +115,7 @@ library is met two ways. Three kinds of intended consumer meet it through `cli`'
 re-exports: a binary that registers an extension, the extension, and the extension's tests. Three
 dependents of this project name it directly: `cli`, which names `commands` for the command line;
 `testing`, which publishes `run`; and `create`, the crate above it whose runs end as `check --fix`
-ends, which names `commands` too. `create` takes `staged_changes_stop_the_fix`, a narrow answer, rather than the staged list that answers it, since `create` needs only whether the fix stops. **Driving a run over a mock project is part of what the library
+ends, which names `commands` too. Component creation uses the actual fix outcome. Predicting a refusal from the presence of staged changes would report one even when the new component changes no generated file. **Driving a run over a mock project is part of what the library
 publishes**, because a project that adopts the tool with a subject of its own, per
 `goal@project-specific-capabilities`, has to test that subject as `check` tests
 its own. `design@check@a-foreign-build-is-refused` already requires every extension binary to test
@@ -170,7 +170,7 @@ the committed generated files, every `register.toml` and the shipped text, which
 them all as the `Inputs` a check of the working tree reads. `check`, the
 commands that write files into the working tree (through `complete_working_tree`, which refuses
 over an incomplete model), and an extension's tests all build on it. `check --staged` and
-`index --staged` read a snapshot instead, and build their `Inputs` from it, per
+`generate --staged` read a snapshot instead, and build their `Inputs` from it, per
 `design@check@staged-tree-source`. So no caller outside the crate assembles
 `Inputs`, which `design@knowledge-architect@ne-minimal` makes impossible for a literal. A new input is then a
 change inside the gathering that reads it. A test that wants an input to differ from the tree's makes that state in a copy of a mock project.

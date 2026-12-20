@@ -176,13 +176,15 @@ fn all_of(dir: &str) -> Vec<String> {
     ] {
         out.push(at(&format!("docs/{name}")));
     }
+    // An introduction is optional, and kept here as a project would keep an authored one; the
+    // retired index is in no tree a current project carries.
     out.push(at("docs/open-issues"));
     out.push(at("docs/open-issues/README.md"));
-    out.push(at("docs/open-issues/index.md"));
     if dir.is_empty() {
         out.extend(
             crate::check::testing::PLANS_TREE
                 .iter()
+                .filter(|p| !p.ends_with("/index.md"))
                 .map(|p| p.to_string()),
         );
     }

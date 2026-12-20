@@ -217,10 +217,24 @@ approach. Both readers need a coherent account. When changing one,
 compare what the other promises with what a reader actually receives.
 A limit on repeated sentences would defeat that purpose.
 
-Within an entry, give readers landmarks where the explanation changes
-purpose. A level-four heading can distinguish an example, a failure mode
-or an argument from the proposed response. Leave headings and order to
-the writer. The first two worked subjects use this approach. Both
+Require at least one internal heading in each design subject in the
+new format. The writer chooses the names, purposes and order. The
+opening can explain the problem directly, with a level-four heading
+introducing the part a contributor might otherwise miss. A short
+subject can use that division too. Avoid manufacturing an alternative
+or a warning just to fill a prescribed section.
+
+Expose the internal headings in the outline. Someone selecting subjects
+needs to recognise a relevant application or premise even when the
+subject title names another. Someone inside the subject needs to tell
+where the explanation changes purpose. A heading such as “How the
+fixture exclusion also hides real comments” serves both readers.
+The checker can establish the presence of the landmark. Judge its
+usefulness by reading the outline and then the account. During migration
+keep mechanical moves separate from authoring these landmarks. Decide
+how to phase enforcement before changing the checker.
+
+The first two worked subjects use this approach. Both
 `show` and `partition --bodies` retained their complete text. The short
 introduction under Project knowledge is visible in the document but
 absent from both the individual lookup and the area partition. Keep
@@ -269,7 +283,7 @@ have the document structure and source locations.
 | Area | How related problems fit together | One document, its title, introduction and groups |
 | Group | A closer relationship within the area | Each explicit level-two group has a slug, title, introductory text if present and ordered subjects. Subjects can also precede the first group |
 | Subject | One independently useful explanation | Existing identity, title and full body including author-chosen subsections |
-| Internal heading | A landmark in the author's explanation | Heading text, level and source extent within its subject |
+| Internal heading | A landmark in the author's explanation | Free title, level, optional controlled tags and source extent within its subject |
 
 Use the entity table for subject identity. Retain source locations
 throughout. Read areas in README navigation order and the contents of
@@ -295,41 +309,272 @@ we counted 89 level-two headings in 60 design documents excluding
 navigation pages. Of these documents, 45 have a single group. Preserve
 existing heading selection by keeping the slug separate from the title.
 
+### What a heading can tell a tool
+
+Keep the title free. Let an author identify a warning within a design
+subject so a reader can retrieve warnings without guessing from the
+wording of headings or reading every subject. The title still needs to
+help a person recognise the occasion. The subject supplies the premise
+and the grounds for taking it seriously.
+
+For example, a reader looking at a migration could recognise “When a
+passing migration has lost citations”. A tool listing warnings also
+needs to distinguish that section from a history of a past migration
+under the same title. Conversely, “How a plausible reason can mislead”
+in `design@methodology@grounds-for-a-choice` explains a risk. That
+alone need not put the section on a list for future observation.
+
+Use optional tags on internal headings. Start with a controlled
+vocabulary so the handbook can teach what each tag tells the reader
+and tools can diagnose an unknown name. Free keywords would give a
+reader little more than searching the titles. Consider additions when
+someone can explain which operation they would enable.
+
+| Tag | What a reader hopes to find | Example title |
+| --- | --- | --- |
+| Warning | An observation that could overturn a premise even when the work looks successful | When a passing migration has lost citations |
+| Alternative | An option worth reconsidering and the grounds for choosing differently | Why we stopped reading every neighbouring alternative |
+
+The second lets a contributor reopening a choice recover alternatives
+without maintaining a separate register. The low yield of routinely
+grading neighbouring alternatives, recorded in
+`design@methodology@rejected-citation-direction`, concerns a different
+task. A reader explicitly looking for earlier alternatives can benefit
+even if most investigations have no reason to ask.
+
+**Select by heading, read and cite by subject.** The outline can show
+which headings matched and where. Someone opening a match needs the
+problem, premises and other choices in the same account. Keep the
+subject as the unit of explanation, citation and distribution to
+investigators. Multiple matches in one subject should yield that
+subject once. A writer can rename or regroup sections without repairing
+incoming references. A search for a tag finds explicit declarations.
+An empty result cannot establish that nobody considered an alternative
+or that a design carries no risk.
+
+Today the partition command selects entries and balances their full
+bodies by byte length. Its heading filter selects level-two groups.
+Keep this distinct from matching a tag within a subject. The show
+command already takes the reference of the complete subject.
+
+Write each tag in a separate trailing code span after the free title.
+The explicit prefix distinguishes a classification from a slug and
+from the older hash notation discussed in
+`design@check@hash-slug-span-read-by-no-lint`. Leave the spelling of
+identifiers elsewhere unchanged.
+
+```markdown
+#### When a passing migration loses citations `tag:warning`
+#### The cost of accepting every span containing an at sign `tag:alternative`
+##### When a broader grammar would deserve another trial `tag:alternative` `tag:warning`
+```
+
+Accept tags at levels four through six within a design subject.
+Diagnose unknown and repeated tags on a heading. A nested heading
+carries only its own declarations. A parent title can supply context
+in an outline without transferring its tags to the child. In the
+example, selecting alternatives should show two matching headings
+inside one subject and count its body only once. An untagged child
+would still be read with that body.
+
+### A warning outline for review
+
+Use the outline to offer reviewers the warning headings of relevant
+components with their containing subject references. Keep project-wide
+listing available. Let a reviewer choose which accounts to investigate.
+A list of headings gives the reviewer a chance to notice an unexpected
+failure mode without paying for a full read of every subject. Requiring
+a verdict on each line would turn it back into the old sweep. See
+[how warnings reached readers](model-recovery.md).
+
+Offer the outline separately where hearing even the title could
+give a cold reader the answer they are meant to discover. For a change
+with a readable comparison at the same pin, include warnings from both revisions. A
+refactor can delete the only warning that would help someone recognise
+a regression. Make warnings found only at the base visible and identify
+the revision of each match. A heading can disappear because someone
+renamed it, integrated it elsewhere or solved the underlying problem.
+Group matches by subject identity and compare exact heading titles.
+Show unchanged titles once and distinguish base-only and new titles.
+A rename appears as one of each. Avoid inferring correspondence.
+An unchanged title says nothing about changes to the body. Let the
+reviewer judge what happened.
+
+### Explore the record at a commit
+
+Support exploration of the working tree and of a chosen commit.
+A contributor investigating an older choice should be able to follow
+its references in the project as it stood. Resolve a requested revision
+once and use its own manifest, ownership and documents throughout.
+The assigned commit already supplies the handbook role. The optional
+register partition comes from the caller's working tree, which can
+differ from both commits. See `path@cli@src/cli/operation.rs`. Keep that
+distinction visible.
+
+Git can give changed paths, including both sides of a rename, and the
+manifest can identify the deepest component containing each path.
+See `path@git@src/history.rs` and `path@model@src/manifest.rs`.
+Use each revision's ownership when finding directly touched components.
+A warning about a method used during review may live elsewhere.
+
+Before building a comparison outline, compare the checker versions pinned
+in the two manifests. If they differ, warn the reviewer and skip building
+the base model. The owner expects this mainly during infrequent consumer
+upgrades. Maintaining historical readers for those occasions would have
+little payoff. Keep review available with the subject outline and direct
+the reader to inspect the earlier files and history manually. Give the
+base revision and a starting point such as paths removed by the diff.
+
+Use the same fallback if the pins cannot be compared or the base model
+cannot be read. An equal pin permits an attempt. In this repository both
+manifests can say “self” across a format change. There is no need for a
+special version inference here. An assignment without a comparison
+naturally has only one outline.
+
+For instance, the warning about a misspelt reference kind at v0.12.0
+was in the model component's tripwires document. It survived in prose
+in `design@model@at-span-candidate-rule`. Neither form had a tagged
+heading. This illustrates what someone inspecting an upgrade manually
+can find. Avoid promising that a tag search covers earlier conventions.
+
+Examine the snapshot reader in `path@check@src/commands/history/tree.rs`
+when implementing single-revision exploration. It reads Git objects and
+configures the tree's own declaration. The pin comparison above concerns
+automatic review outlines only. Leave existing history checks alone.
+
 ### How precise should a pointer be?
 
 Distinguish following a file in an editor from finding every use of a
 particular argument. The former benefits from ordinary Markdown. For
 the latter a link to the containing file can still resolve after the
 argument disappeared. Apply `principle@conventions-for-modelled-knowledge`
-to navigation and citations. Require simple inline area links in README
-reading order. Diagnose likely alternatives that would lose information
-and give the accepted spelling. Recognising every Markdown variation
-would impose a cost unrelated to what the project needs to express.
+to navigation and citations. In a design README identify every area by
+typed area reference in reading order. Preserve the author's directions
+about what a reader will learn there. Converting the 40 existing area
+links must preserve both order and coverage.
 
-Reconsider `design@check@links-are-navigation-rows` and
-`design@model@every-path-names-its-anchor`. Keep the old distinction
-between a bare path with an ambiguous starting directory and a link
-whose document supplies that directory.
+Keep resolution checks for simple local Markdown links in public
+documentation. A visitor following the project README may have no
+project tools installed. Check relative destinations of ordinary inline
+links and images. Allow climbing to parent directories within the
+repository. Leave external URLs, HTML, reference-style definitions
+and validation of fragments outside this check. Explain that scope
+when revising `design@check@links-are-navigation-rows`.
+Within the record keep `design@model@every-path-names-its-anchor`.
 
 Account for what a reader learns before following a reference. A named
 anchor identifies whose implementation or record the writer is using.
 The same relative path in two documents can resolve correctly in both
 and still hide that difference from someone reading an extract.
-In knowledge records allow simple relative links to ordinary files
-under the same owner. Name the anchor across ownership boundaries.
-Navigation pages can link across components, as the root README and
-the harnesses README do. Rust comments can use anchored paths and
-should often point directly to the design subjects governing the code.
-Leave a visible owner qualifier in the link label as a possible later
-alternative if clickable cross-component references prove important. A qualifier appended to the
-destination changes the filename a Markdown reader tries to open.
+Keep anchored path citations in knowledge records even for an ordinary
+file in the same component. Name the owner on every checked citation
+of component knowledge. At 569559de8 subjects moved between the
+paths-and-links design documents of check and model. Both components
+had a library root at the same relative path. A relative link to it
+could pass a same-owner rule at both sites while silently changing
+target. The move is historical, the example link hypothetical. See
+[the investigation of moves](model-recovery.md). This also preserves
+the ability to search the text for references naming an owner.
 
 Give design areas a typed reference using the component and the relative
 area name. In knowledge records require typed citations to identified
-knowledge, including whole design areas. Preserve ordinary navigation
-from the README. A group serves a meaningful subdivision. Avoid a
-group that simply repeats the area title when writing new material.
-Preserve existing subdivisions during mechanical conversion.
+knowledge, including whole design areas. A group serves a meaningful
+subdivision. Avoid a group that simply repeats the area title when
+writing new material. Preserve existing subdivisions during mechanical
+conversion.
+
+### Which listings need to be written down?
+
+The owner rarely follows Markdown links within the record. Adjacent
+files are easy to find in an editor. Separate three jobs.
+
+| Reader's question | Present source | What would have to survive |
+| --- | --- | --- |
+| Where should I start and why? | An authored map such as the methodology design README | Reading order and the reasons for opening each area |
+| Which entries exist and what are they about? | Generated issue and plan indexes | Inventory from the model, with useful titles, groups and metadata |
+| How can I reach a tool or guide from the project's public page? | The root README | An entry point usable before adopting the tools |
+
+At “Limit automatic warning comparison to revisions with matching pins”
+the repository tracked 25 issue indexes and one plans index outside
+tests and archived material. In the 100 commits ending there, 18
+differed from their parent at an open-issues index or the plans index
+(count each commit once with git diff-tree, excluding tests and plan
+material). This measures edits, not conflicts. The replay example in
+`design@history@generated-files-regenerated-through-a-hook` does exercise a conflict at both steps
+of reordering two commits writing the same issue index.
+
+Retire mandatory generated register indexes for issues, plans and
+custom registers. Offer the inventory on demand from the model.
+The issues command and a partition of the plan register already show
+titles. Preserve declared grouping and metadata for custom listings,
+per `design@model@a-file-register-index-is-rows`. Keep generated
+changelogs and extension outputs separate. An archived index in
+a plan's material illustrates why a migration cannot treat every
+file with that name as disposable.
+
+Retire the required issue README and stop scaffolding a restatement of
+the method in every component. At “Preserve file ownership across moves
+and examine the cost of committed indexes”, 20 of the 25 issue READMEs
+outside tests were three lines long. Look for actual routing knowledge
+before removing one. The checker distinguishes checks from model parsing
+and extension issues. Agent configuration distinguishes local guidance
+from the shared methodology. Both distinctions help someone choosing
+where to put a new issue, before opening any individual register.
+
+### How will someone find an empty register?
+
+Four issue registers held only their README and generated index at
+that revision. Git will keep no directory in a fresh checkout after
+both disappear. The owner previously observed that a missing destination
+discourages recording the first item. Preserve a discoverable destination
+even where the directory has yet to be created.
+
+Derive an issue, plan or custom file or directory register from its
+declaration and carrier. Its directory can be absent until the first
+entry. Creating that directory alongside the first file moves nothing.
+Splitting a single design document later would require reorganising
+existing material, which is why the design register starts as a
+directory. Keep the existing requirements on authored heading homes.
+
+Show the expected destination and zero entries in exploration and
+include the convention in the project map. A reference can already
+resolve through the anchor table independently of the directory, per
+`design@model@register-home-reference`. Distinguish an empty register
+from a failed walk or a path occupied by a file. Closing the last
+entry must leave the register discoverable in a fresh checkout.
+
+| Role of the README | What happens when it is absent |
+| --- | --- |
+| Introduction to a file, directory or plan register | The register works with or without an authored introduction. No placeholder is needed. |
+| Introduction to one plan | A plan directory with material but no entry document still needs repair. |
+| Entry in a custom directory register | The entry still requires its defining document, including when it also introduces an empty file register. |
+| Reading map for a design register | The map carries authored reading order and remains required. |
+
+Check the shared-path case in `design@model@entry-anchor-carries`.
+An optional introduction does not cancel another role of the same
+file. Preserve authored introductions through migration. Check both
+register discovery and the later navigation checks in
+`path@check@src/check/registers.rs` when removing the old requirements.
+
+### Navigation within a delivered collection
+
+Keep simple relative Markdown links between documents of one plan,
+including its supplementary material. The plan moves and retires as
+one undertaking. Readers of the history commands plan, for example,
+can reach archived rationale without giving every archived document
+a record identity. Keep the plan boundary and use typed references
+to other plans and their identified items, per
+`design@model@plan-document-path-citation-refused`.
+
+Keep relative navigation in the handbook too. A reader following
+a method to a reference or a role can open the indicated file directly.
+The former skill and instruction identifiers required a reader to know
+how to translate them into a location. The handbook generator controls
+the delivered layout, including the placement of project additions.
+Judge a link from the file in which a contributor receives it. An
+additional component qualifier would tell that reader little. Keep
+the distinction from an authored record that can be moved independently
+of the implementation it describes.
 
 ### Recover uses hidden in old rules
 
@@ -349,10 +594,9 @@ reviewers should look for when examining a missing connection.
 
 The incoming reference table in `path@model@src/records.rs` currently
 reads reference spans. Markdown links are separate observations.
-Allowing a file citation to become a checked link could silently remove
-it from reverse lookup. Preserve both the resolved destination and the
-form of the reference. Test that a reader starting at either end can
-still recover the relationship, including after a move.
+This is another reason to keep knowledge citations typed. Test that
+a reader starting at either end can recover the relationship, including
+after a move. Keep navigation out of claims about design dependencies.
 
 For methodology sources, follow the example in
 `design@methodology@instruction-rationale`. Recover historical comments
@@ -362,8 +606,146 @@ as well as register entries when examining what a passage was solving.
 
 Provide a dedicated migration operation with preview and application.
 It must work before the upgraded project can pass the checker. Preserve
-each existing single file as the first area and generate a README linking to it.
+each existing single file as the first area and generate a README naming it by typed area reference.
 Owners can reorganise subjects later without coupling that judgement to
 the upgrade. Keep existing directory layouts and add missing group identities.
 Check the move against actual lookups and links. Moving text unchanged
 can still change the meaning of a relative path.
+
+
+### Implementation order
+
+Use the current repository as a migration trial. Keep changes on this
+branch and review at the boundaries where a reader could lose knowledge.
+Discuss the implementation of each step before writing its code.
+Review steps 1 and 2 together, then 3 and 4 together. Review step 5
+with its first substantial use in Stage II.
+
+| Step | What to build together | What to compare |
+| --- | --- | --- |
+| 1. Register listings | Derive typed inventory rows from entries, including groups and metadata. Offer them on demand while committed indexes still exist. | Compare entries, titles, grouping and metadata with the old listings, including empty and custom registers. |
+| 2. Register homes | Retire register index production and checks together. Allow absent empty homes and optional introductions. Update creation, lookup, staged checks and replay. | Close the last issue and reopen one in a fresh checkout. Check remaining generated files and preserve authored introductions. |
+| 3. Design structure | Build the typed area, group, subject and heading representation over the current corpus. Add identities, tag diagnostics and lookup. | Compare subject identities, bodies, incoming citations and order before enforcing the new layout. |
+| 4. Design migration | Preview and apply directory conversion, typed area maps and group identifiers. Run it here, then exercise the new scaffold and checker together. | Check old and new lookups in both directions. Surface missing landmarks for editorial work without inventing arguments. |
+| 5. Exploration | Share model construction across working and committed sources. Select subjects by tag and show their outlines. | Compare a clean checkout with its commit, then exercise divergent trees and a missing comparison. Use the result for reviewer delivery in Stage II. |
+
+The old listing loop in `path@model@src/index.rs` skips absent
+directories. Derive the new inventory from declared instances first.
+The same module excludes generated files from the walk. Retiring
+generation without accounting for old files can expose a former index
+to entry discovery. Test the transition on a tree that still contains
+the old indexes, including a locally edited one. A generated changelog
+and extension outputs still have consumers. See
+`path@check@src/check/generated.rs` and
+`path@check@src/commands/history/tree.rs`.
+
+### Transition rules
+
+- Preserve the read-only migration inventory. Extend the existing
+  legacy-records window to admit subjects without internal headings
+  and list those still needing editorial attention. Apply the strict
+  rule when the window closes. The mechanical conversion cannot supply
+  the judgement needed to name a useful landmark.
+- Use Git to distinguish recoverable listings from local changes.
+  The original trial compared each listing with the former renderer.
+  A stale committed listing is equally recoverable. Keeping the old
+  renderer solely to delete its output would couple migration to every
+  change in how entries and metadata are read. Retire that renderer.
+- Rename the regeneration command from index to generate. It still
+  serves derived files such as the assembled changelog. Account for
+  staged generation, guidance and repairs, including the project guide.
+  Git's own index keeps its name.
+
+### Step 1 — Register inventories
+
+Try the show command with `register@plans@plan` and
+`register@cargo-reader@issue`. Both used to resolve to a home and
+list incoming references without showing the contents.
+Compare the plan partition and the issues command. The first divides
+an inventory for investigation. The second filters by kind, group and
+text and adds dates across components. Neither is a general listing of
+all metadata in an arbitrary declared file register.
+
+Keep the inventory faithful to what a contributor can find on disk.
+See `design@model@index-rows-from-walked-entries`. An entry in an
+undeclared group still belongs in a listing. Two conflicting entries
+can need two source paths even if their identities coincide. A missing
+title should leave the entry identifiable. Avoid using the single
+metadata value of the current record view as a substitute for all
+declared columns. Compare `path@model@src/records.rs` with
+`path@model@src/index.rs`.
+
+Use one typed inventory per declared instance for the committed
+renderer and the query. The show command lists the source and title
+of each observed entry of a specific home, including heading entries.
+Keep wildcard summaries short by counting entries per component.
+See `design@query@inventory-before-validation`.
+
+During the trial, regeneration preserved all 26 live indexes byte
+for byte. A separate comparison checked the counts and the sources
+and titles of 225 entries against their files, including the issue
+kinds. The custom register test exercises two metadata keys, duplicate
+identifiers and absent fields independently of the renderer. Step 3
+still needs to expose the area map even where a document holds no
+entries. See `issue@query@show-lists-no-subdocument-of-a-directory-home`.
+
+### Step 2 — Retiring register indexes
+
+Keep two operations distinct.
+
+- `cargo klarch migration` lists remaining uses of legacy layouts.
+  With `--staged` it reads the tree Git would commit. The selected
+  manifest controls compatibility. Neither form changes files.
+- `cargo klarch migration registers` previews a working tree conversion.
+  Add `--apply` to perform the verified changes. A project can use this
+  directly without opening a compatibility window. Reserve index.md at
+  the root of each file, directory or plan register. Remove clean
+  committed files there. Keep staged changes, local edits, untracked
+  files and paths hidden from Git status for inspection. An archived listing inside a plan and an
+  authored introduction remain the project's own files.
+
+Keep compatibility at the checker and inventory boundary. Retire the
+old command outright when generate takes over. No older writer is
+needed. If enforcing the new layout across this branch's earlier
+commits becomes expensive, consider reordering or squashing them near
+integration. That temporary difficulty gives no reason for a permanent
+exception in the checker.
+
+#### Trial and review
+
+All 26 live listings retired. A second preview found none. The checker
+still counted 225 file entries across 55 instances. Tests exercise
+a project with no issue or plan directory, closure and reopening of
+its only plan, and a replay conflict in the assembled changelog.
+
+An independent reviewer tried a declared location with a directory
+register at its own path. Removing the last entry also removed the
+location. The old anchor check demanded a directory Git could never
+retain. Permit an absent location carrying only file or directory
+registers. Keep the check for an obstructing file or missing authored
+home. See `design@model@anchors-are-components-and-locations`.
+
+The first 31 commits on this branch each fail the new history check
+only on the 26 retired paths and the command in the assembled
+changelog banner. Revisit their order and grouping before merge.
+
+### Step 3 — Trial of design identities
+
+Before adding the new kinds, the wildcard design inventory counted 618
+subjects. A separate Markdown scan counted the same number of level-three
+subject headings. Only seven subjects contained a level-four to level-six
+heading outside fenced examples. This makes the migration window important
+even for this project.
+
+Try deriving a group identifier by lowercasing each level-two title,
+replacing runs outside ASCII letters and digits with a single hyphen
+and trimming hyphens at both ends. In this corpus the 89 results are
+unique within each component. Seven coincide with the relative area
+name without the Markdown suffix. In orchestration the group Independent
+investigations yields the existing subject identifier
+`design@orchestration@independent-investigations`.
+
+Six group titles yield single words. Nine of the 40 existing area files
+also have single-word stems. Consider how a tool distinguishes ordinary
+words from incomplete citations before including these names in the
+identifier checks in `path@check@src/check/references/ids.rs`.

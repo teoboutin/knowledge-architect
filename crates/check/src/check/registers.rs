@@ -13,14 +13,20 @@
 //! **Three register shapes, and this module asserts each.** A heading register has the two homes
 //! of `design@check@heading-register-two-shapes`: the single file, or the directory whose `README.md`
 //! links every subdocument. A file register has one home, a directory holding one file per
-//! entry beside a hand-written `README.md`, a generated `index.md` and an optional
-//! `register.toml`; the entries' frontmatter, title, sections and owed subsections are asserted
-//! here, per `design@check@a-file-register-is-a-directory-of-entries` and
-//! `design@model@frontmatter-subset`. A Directory register owes the same two navigation files, and
-//! each of its entries is a directory whose README is asserted as a File entry is. So does the
-//! plans home, docs/plans: each plan is a directory there whose `README.md` opens with its
-//! title. A plan owes no section; what else it holds is its authors', and its `material/` is
-//! read by no check of content.
+//! entry beside an optional hand-written `README.md` and an optional `register.toml`; the
+//! entries' frontmatter, title, sections and owed subsections are asserted here, per
+//! `design@check@a-file-register-is-a-directory-of-entries` and
+//! `design@model@frontmatter-subset`. Each entry of a Directory register is a directory whose
+//! README is asserted as a File entry is. In the plans home, docs/plans, each plan is a directory
+//! whose `README.md` opens with its title. A plan owes no section; what else it holds is its
+//! authors', and its `material/` is read by no check of content.
+//!
+//! **A file, directory or plan home owes no navigation file.** Its introduction is optional, and
+//! a directory at the introduction's path is still refused. Its generated `index.md` is retired:
+//! the path stays reserved at the root of the home, refused unless the record migration window
+//! tolerates an index left from before, and never read as an entry: a former index read as one
+//! would be judged as an entry with no title. `migration registers` removes a verified one.
+//! Such a home may also be absent until its first entry; phase 2 judges that.
 //!
 //! **Whether what is there exists is not this check's question.** An anchor or a home that is
 //! not there is a finding of phase 2, and a definition sitting where none may is
@@ -41,7 +47,7 @@ use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
 use crate::Finding;
-use finding::{Members, NavigationFile, OwedLevel, RegistersFinding};
+use finding::{Members, OwedLevel, RegistersFinding};
 
 use super::Inputs;
 
@@ -84,6 +90,7 @@ pub(crate) fn check_under(
 
     // Whether an anchor and its homes EXIST is phase 2's question, judged before this
     // phase runs; what is asserted here is the shape of what is there.
+    let legacy = manifest.legacy_records();
     for anchor in anchors.all() {
         for name in &anchor.registers {
             let Some(register) = anchors.registers().by_name(name) else {
@@ -96,18 +103,20 @@ pub(crate) fn check_under(
                     heading_home(&mut out, anchor, register, &home, model, anchors, inputs)
                 }
                 Shape::File => {
-                    counts.entries +=
-                        file_home(&mut out, anchor, register, &home, model, anchors, inputs);
+                    counts.entries += file_home(
+                        &mut out, anchor, register, &home, model, anchors, inputs, legacy,
+                    );
                 }
                 Shape::Directory => {
                     counts.entries +=
-                        directory_home(&mut out, register, &home, model, anchors, inputs);
+                        directory_home(&mut out, register, &home, model, anchors, inputs, legacy);
                 }
                 // An item is a heading of a plan's documents, judged where it is defined, in the
                 // entity table; its home is the plan's documents, which the plans home judges.
                 Shape::Section => {}
                 Shape::Plan => {
-                    counts.entries += plan_home(&mut out, register, &home, model, anchors, inputs);
+                    counts.entries +=
+                        plan_home(&mut out, register, &home, model, anchors, inputs, legacy);
                 }
             }
         }
@@ -183,9 +192,10 @@ fn heading_home(
     }
 }
 
-/// A file register: the directory, its two navigation files, its groups, and every entry.
+/// A file register: the directory, its reserved files, its groups, and every entry.
 ///
 /// Returns how many entries were judged.
+#[allow(clippy::too_many_arguments)]
 fn file_home(
     out: &mut Vec<Finding>,
     anchor: &Anchor,
@@ -194,12 +204,14 @@ fn file_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
+    legacy: bool,
 ) -> usize {
-    // A missing directory is phase 2's finding; there is no shape to assert in one.
+    // An empty register's directory may be absent, and anything else there is phase 2's; there
+    // is no shape to assert in none.
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    navigation(out, register, home, inputs, true);
+    reserved(out, register, home, inputs, legacy);
 
     // `None` where the options could not be read: the declared groups are unknown, and a
     // finding that follows only from them would name a repair the file may already hold.
@@ -228,12 +240,12 @@ fn file_home(
     judged
 }
 
-/// A Directory register: its two navigation files, and each entry's README as an entry.
+/// A Directory register: its reserved files, and each entry's README as an entry.
 ///
 /// Its entries are the entry anchors directly under its home. What else the home holds, and
-/// which directories are entries, is phase 2's, in phase 2; what is asserted here
-/// is the same shape a File home owes, over the README of each entry. Returns how many entries
-/// were judged.
+/// which directories are entries, is phase 2's, in phase 2, an entry's missing README among
+/// them; what is asserted here is the same shape a File home owes, over the README of each
+/// entry. Returns how many entries were judged.
 fn directory_home(
     out: &mut Vec<Finding>,
     register: &Register,
@@ -241,11 +253,12 @@ fn directory_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
+    legacy: bool,
 ) -> usize {
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    navigation(out, register, home, inputs, true);
+    reserved(out, register, home, inputs, legacy);
     let mut judged = 0;
     for entry in anchors.all() {
         if !entry.is_entry_in(&register.name, &home.dir) {
@@ -260,13 +273,13 @@ fn directory_home(
     judged
 }
 
-/// The plans home, docs/plans: its two navigation files, and the title of each plan's
-/// `README.md`.
+/// The plans home, docs/plans: its reserved files, and the title of each plan's `README.md`.
 ///
 /// A plan is a plan anchor directly under the home. Which directories are plans, and what else the
 /// home may hold, is phase 2's; a plan with no `README.md` is reported there. A plan owes no
 /// section, and its other documents, nested ones included, are its authors' to shape, so only the
-/// title a listing prints is asserted. Returns how many plans were judged.
+/// title a listing prints is asserted. An index inside a plan, an archived listing in its
+/// material say, is the plan's own and no reserved path. Returns how many plans were judged.
 fn plan_home(
     out: &mut Vec<Finding>,
     register: &Register,
@@ -274,11 +287,12 @@ fn plan_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
+    legacy: bool,
 ) -> usize {
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    navigation(out, register, home, inputs, false);
+    reserved(out, register, home, inputs, legacy);
     let mut readmes: Vec<PathBuf> = anchors
         .all()
         .iter()
@@ -318,44 +332,42 @@ fn headings(doc: &Document) -> Vec<(u8, &str)> {
         .collect()
 }
 
-/// A home's hand-written README and generated index are both there, as files.
+/// The two paths a file, directory or plan home reserves at its root: its optional introduction,
+/// which may be absent but is no directory, and its retired index.
 ///
-/// `readme_absent_here` says whether a README that is not there at all is this check's finding:
-/// the plans home's is phase 2's, which reports it before this phase runs.
-fn navigation(
+/// `legacy` is the record migration window, which tolerates an index file left from before
+/// without generating or comparing it. Outside it, anything at the index's path is refused, so
+/// a listing nobody regenerates cannot drift from its entries unnoticed. A directory there is
+/// refused in both modes, since no index was ever one.
+fn reserved(
     out: &mut Vec<Finding>,
     register: &Register,
     home: &Home,
     inputs: &Inputs,
-    readme_absent_here: bool,
+    legacy: bool,
 ) {
-    // That the index is THERE is a fact about the register's shape, and it is mandatory. What it
-    // holds is `check::generated`'s question, which compares the committed bytes against a
-    // regeneration and reports the same missing index or directory: this finding names the
-    // repair that one names, so the two findings on one file never disagree.
-    for (path, file) in [
-        (&home.readme, NavigationFile::Readme),
-        (&home.index, NavigationFile::Index),
-    ] {
-        let directory_in_place = if inputs.directories.contains(path) {
-            true
-        } else if !inputs.present.contains(path) {
-            if file == NavigationFile::Readme && !readme_absent_here {
-                continue;
-            }
-            false
-        } else {
-            continue;
-        };
+    if inputs.directories.contains(&home.readme) {
         out.push(
             Found::in_file(
-                RegistersFinding::NoNavigationFile {
+                RegistersFinding::ReadmeIsDirectory {
                     register: register.name.clone(),
-                    dir: home.dir.clone(),
-                    file,
-                    directory_in_place,
+                    readme: home.readme.clone(),
                 },
-                path,
+                &home.readme,
+            )
+            .into(),
+        );
+    }
+    let directory = inputs.directories.contains(&home.index);
+    if directory || (!legacy && inputs.present.contains(&home.index)) {
+        out.push(
+            Found::in_file(
+                RegistersFinding::RetiredIndex {
+                    register: register.name.clone(),
+                    index: home.index.clone(),
+                    directory,
+                },
+                &home.index,
             )
             .into(),
         );
@@ -433,7 +445,7 @@ fn directory_contents(
             .to_string_lossy()
             .to_string();
         if inputs.directories.contains(path) {
-            // A directory at the README's or the index's path is `navigation`'s finding, with
+            // A directory at the README's or the index's path is `reserved`'s finding, with
             // its removal as the repair; read as a group, it would get a second repair that
             // contradicts the first.
             if *path == home.readme || *path == home.index {
@@ -498,6 +510,9 @@ fn directory_contents(
 }
 
 /// Whether a walked document is an entry of this instance.
+///
+/// The retired index stays excluded: a tree still holding one, tolerated or refused, would
+/// otherwise have it judged as an entry with no title or owed section.
 fn is_entry(rel: &Path, home: &Home) -> bool {
     if !rel.starts_with(&home.dir) || rel.extension().is_none_or(|e| e != "md") {
         return false;

@@ -4,6 +4,6 @@ What is outstanding about the project as a whole. What is outstanding about one 
 that component's own register.
 
 Read the entries before concluding that a behaviour is a new problem. One file per entry, its kind
-in the frontmatter; the listing beside this file is generated. An entry leaves when it closes.
+in the frontmatter. An entry leaves when it closes.
 
-- [index.md](index.md): every entry, one row each.
+Run `cargo klarch issues` to list open issues across components.

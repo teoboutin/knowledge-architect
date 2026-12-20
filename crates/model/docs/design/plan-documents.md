@@ -41,8 +41,8 @@ grammar names the anchor, so a later split adds anchors and rewrites no citation
 
 ### Plans share a single listing `##plans-split-dirs`
 
-The plans directory holds its README, a generated index, and one directory
-per plan. The index lists the identifier and title of each plan. A reader
+The plans directory holds an optional introduction and one directory
+per plan. The inventory lists the identifier and title of each plan. A reader
 looking for continuing work should see the whole set regardless of how its
 authors expect to divide implementation.
 

@@ -88,7 +88,8 @@ fn findings(manifest: &Manifest) -> Vec<Finding> {
 #[test]
 fn the_conformant_mocks_report_nothing_over_every_built_in_check() {
     for name in ["minimal", "dirhome", "core"] {
-        // In place, so a committed index that has gone stale fails here.
+        // In place, so a committed generated file that has gone stale fails here, and so does a
+        // former register index the migration window stops tolerating.
         let manifest = Manifest::load(&source(name)).expect("the mock's manifest");
         let model = Model::build(&manifest, &[]).expect("a model");
         let gathered = Gathered::over(&manifest, &model).expect("what a run reads");
@@ -110,18 +111,15 @@ mod planted {
     use knowledge_architect_check::{
         ChangelogFinding, CitationFreeRepair, EntriesRefusal, Fix, Found, GeneratedFinding,
         GeneratedRepair, IdForm, Label, LevelRefusal, LevelRepair, ListsFinding, Members,
-        NavigationFile, OwedLevel, Position, Preamble, ReferencesFinding, Region, RegistersFinding,
-        Source,
+        OwedLevel, Position, Preamble, ReferencesFinding, Region, RegistersFinding, Source,
     };
 
-    /// The generated files this project would have if they were current: the file-register
-    /// indexes and the assembled changelog.
-    fn current_indexes(manifest: &Manifest) -> HashMap<PathBuf, String> {
+    /// The generated files this project would have if they were current: the assembled
+    /// changelog alone, since no register index is generated any longer.
+    fn current_generated(manifest: &Manifest) -> HashMap<PathBuf, String> {
         let model = Model::build(manifest, &[]).expect("a model");
-        let survey = km::listing::survey(manifest, &model).expect("a survey of the mock");
-        km::generated::file_register_indexes(&model, manifest, &survey.present, &survey.directories)
+        km::changelog::assembled_file(manifest, &model)
             .into_iter()
-            .chain(km::changelog::assembled_file(manifest, &model))
             .collect()
     }
 
@@ -134,20 +132,20 @@ mod planted {
         }
     }
 
-    /// A copy with every generated file current but `ABSENT`, whose absence is the registers check's
-    /// planted defect.
+    /// A copy with every generated file current.
     fn current() -> (tempfile::TempDir, Manifest) {
         copy("current", "planted", |dir| {
-            let mut want = current_indexes(&Manifest::load(dir).expect("the manifest"));
-            want.remove(Path::new(ABSENT));
-            write_all(dir, &want);
+            write_all(
+                dir,
+                &current_generated(&Manifest::load(dir).expect("the manifest")),
+            );
         })
     }
 
     /// The findings over a copy with every generated file current but for what `edit` does to the set.
     fn edited(tag: &str, edit: impl FnOnce(&mut HashMap<PathBuf, String>)) -> Vec<Finding> {
         let (_scratch, manifest) = copy(tag, "planted", |dir| {
-            let mut want = current_indexes(&Manifest::load(dir).expect("the manifest"));
+            let mut want = current_generated(&Manifest::load(dir).expect("the manifest"));
             edit(&mut want);
             write_all(dir, &want);
         });
@@ -161,7 +159,7 @@ mod planted {
             .get_or_init(|| {
                 let (_scratch, manifest) = copy("none", "planted", |dir| {
                     let manifest = Manifest::load(dir).expect("the manifest");
-                    for rel in current_indexes(&manifest).keys() {
+                    for rel in current_generated(&manifest).keys() {
                         let _ = std::fs::remove_file(dir.join(rel));
                     }
                 });
@@ -420,20 +418,7 @@ mod planted {
         )
     }
 
-    /// The index of a home, missing.
-    fn no_index(register: &str, dir: &str) -> Finding {
-        registers(
-            RegistersFinding::NoNavigationFile {
-                register: s(register),
-                dir: PathBuf::from(dir),
-                file: NavigationFile::Index,
-                directory_in_place: false,
-            },
-            &format!("{dir}/index.md"),
-        )
-    }
-
-    /// A generated file missing, which `index` writes with the bytes `generated` holds for it.
+    /// A generated file missing, which `generate` writes with the bytes `generated` holds for it.
     fn missing(path: &str, generated: &HashMap<PathBuf, String>) -> Finding {
         Finding::Generated(Found {
             kind: GeneratedFinding::Missing {
@@ -474,7 +459,7 @@ mod planted {
     /// The table `PLANTED` holds, built over `manifest`, the project's, whose generated files and
     /// `[changelog]` table the bricks and the fixes of its findings carry.
     fn planted(manifest: &Manifest) -> [(&'static str, Vec<Finding>); 5] {
-        let generated = current_indexes(manifest);
+        let generated = current_generated(manifest);
         let table = manifest.changelog().expect("a `[changelog]` table").clone();
         let kept = level(CitationFreeRepair::None);
         let all = level(CitationFreeRepair::All);
@@ -926,16 +911,6 @@ mod planted {
                         5,
                         kept,
                     ),
-                    // The generated index is absent from this copy.
-                    unresolved(
-                        "index.md",
-                        Cause::Missing {
-                            target: PathBuf::from("docs/plans/index.md"),
-                        },
-                        "docs/plans/README.md",
-                        3,
-                        kept,
-                    ),
                 ],
             ),
             (
@@ -1001,27 +976,17 @@ mod planted {
                         },
                         "docs/open-issues/two-kinds.md",
                     ),
-                    // And, in this copy that holds no generated file, a missing index for each of
-                    // the seven homes.
-                    no_index("issue", "docs/open-issues"),
-                    no_index("issue", "parts/widget/docs/open-issues"),
-                    no_index("issue", "parts/gizmo/docs/open-issues"),
-                    no_index("issue", "agent-config/open-issues"),
-                    no_index("plan", "docs/plans"),
+                    // No home owes an index, and the widget's, holding an entry and no README,
+                    // owes no introduction either: neither is a finding.
                 ],
             ),
             (
                 "generated",
                 vec![
-                    // Seven register indexes, four issue homes, the two plans homes and the one
-                    // milestone, and the assembled changelog. This copy holds none of them, so
-                    // each is reported missing, and its fix writes what the generator writes.
-                    missing("docs/open-issues/index.md", &generated),
-                    missing("parts/widget/docs/open-issues/index.md", &generated),
-                    missing("parts/gizmo/docs/open-issues/index.md", &generated),
-                    missing("notes/CHANGELOG.md", &generated),
-                    missing("agent-config/open-issues/index.md", &generated),
-                    missing("docs/plans/index.md", &generated),
+                    // The assembled changelog, the one generated file: this copy does not hold
+                    // it, so it is reported missing, and its fix writes what the generator
+                    // writes. No register index is generated, so none is missing.
+                    missing(CHANGELOG, &generated),
                 ],
             ),
             (
@@ -1172,45 +1137,92 @@ mod planted {
         }
     }
 
-    /// The committed indexes of this project that are meant to be current: each is what the
-    /// generator writes. The project's generated files are written by hand, so this list is
-    /// the one place that tells a planted stale file from a drifted one. The other two
-    /// register indexes are `ABSENT`, the registers check's planted missing index, and
-    /// `STALE`, which lists no entry, beside the entry whose title says it was never
-    /// regenerated.
-    const CURRENT: [&str; 4] = [
-        "agent-config/open-issues/index.md",
-        "notes/CHANGELOG.md",
-        "parts/gizmo/docs/open-issues/index.md",
-        "docs/plans/index.md",
-    ];
+    /// The project's one generated file, the assembled changelog. Its committed copy is the
+    /// planted stale one, last written before the command's rename, so a run over the mock in
+    /// place carries a finding of the family `generated`.
+    const CHANGELOG: &str = "notes/CHANGELOG.md";
 
-    /// The register index whose absence is planted, and the one whose staleness is.
-    const ABSENT: &str = "docs/open-issues/index.md";
-    const STALE: &str = "parts/widget/docs/open-issues/index.md";
-
-    /// Every register index of the project is current, absent or stale as the lists above
-    /// say, so a planted defect that drifts to current, or an index dropped from `CURRENT`,
-    /// fails here.
+    /// The assembled changelog is the one generated file, and the committed copy differs from
+    /// its generation by the banner alone, the command's former name, so a planted defect that
+    /// drifts to current, or a body that drifts from the changelogs, fails here. And the mock
+    /// keeps no register index: none is generated, so none is the planted state of one.
     #[test]
-    fn every_committed_index_meant_to_be_current_is_what_the_generator_writes() {
+    fn the_committed_changelog_is_stale_by_its_banner_and_no_register_index_remains() {
         let manifest = Manifest::load(&source("planted")).expect("the mock's manifest");
-        let want = current_indexes(&manifest);
-        let mut listed: Vec<PathBuf> = CURRENT.iter().map(PathBuf::from).collect();
-        listed.push(PathBuf::from(ABSENT));
-        listed.push(PathBuf::from(STALE));
-        listed.sort();
-        let mut generated: Vec<PathBuf> = want.keys().cloned().collect();
+        let want = current_generated(&manifest);
+        let mut generated: Vec<&PathBuf> = want.keys().collect();
         generated.sort();
-        assert_eq!(listed, generated);
-        for rel in CURRENT {
-            let have =
-                std::fs::read_to_string(manifest.root().join(rel)).expect("a committed index");
-            assert_eq!(Some(&have), want.get(&PathBuf::from(rel)), "{rel}");
+        assert_eq!(generated, [Path::new(CHANGELOG)]);
+        let have = std::fs::read_to_string(manifest.root().join(CHANGELOG)).expect("committed");
+        assert_ne!(have, want[Path::new(CHANGELOG)]);
+        assert_eq!(
+            have.replacen("`klarch index`", "`klarch generate`", 1),
+            want[Path::new(CHANGELOG)]
+        );
+        let model = Model::build(&manifest, &[]).expect("a model");
+        let reserved = km::generated::register_index_paths(&manifest, model.listing());
+        // The four issue homes and the plans home.
+        assert_eq!(reserved.len(), 5, "{reserved:?}");
+        for rel in &reserved {
+            assert!(!manifest.root().join(rel).exists(), "{}", rel.display());
         }
-        assert!(!manifest.root().join(ABSENT).exists(), "{ABSENT}");
-        let stale = std::fs::read_to_string(manifest.root().join(STALE)).expect("committed");
-        assert_ne!(Some(&stale), want.get(&PathBuf::from(STALE)), "{STALE}");
+    }
+
+    /// The claim, of the record migration window `legacy-records` opens: a register index left
+    /// from before, in the shape it was generated in or edited by hand since, is tolerated and
+    /// never generated, compared or read as an entry, so a copy holding a former listing at the
+    /// reserved path of every home reports exactly what a copy holding none reports.
+    ///
+    /// The listings are written here in the retired shape rather than rendered, since no writer
+    /// of that shape remains; the edited one carries a row linking an entry, which a walk reading
+    /// it would take for a document without a title.
+    #[test]
+    fn a_former_register_index_is_tolerated_and_never_generated_in_the_migration_window() {
+        let widget = PathBuf::from("parts/widget/docs/open-issues/index.md");
+        let (_scratch, manifest) = copy("former-indexes", "planted", |dir| {
+            let manifest = Manifest::load(dir).expect("the manifest");
+            assert!(manifest.legacy_records(), "the mock opens the window");
+            let model = Model::build(&manifest, &[]).expect("a model");
+            let reserved = km::generated::register_index_paths(&manifest, model.listing());
+            let mut homes: Vec<&PathBuf> = reserved.iter().collect();
+            homes.sort();
+            assert_eq!(
+                homes,
+                [
+                    "agent-config/open-issues/index.md",
+                    "docs/open-issues/index.md",
+                    "docs/plans/index.md",
+                    "parts/gizmo/docs/open-issues/index.md",
+                    "parts/widget/docs/open-issues/index.md",
+                ]
+                .map(Path::new)
+            );
+            let mut former: HashMap<PathBuf, String> = reserved
+                .into_iter()
+                .map(|rel| {
+                    (
+                        rel,
+                        s("**Generated — do not edit.** `klarch index`\n\n0 entries\n"),
+                    )
+                })
+                .collect();
+            // One edited by hand since: a row added, its kind changed from the entry's.
+            former.insert(
+                widget.clone(),
+                s("**Generated — do not edit.** `klarch index`\n\n1 entry\n\n\
+                   | Entry | Kind |\n| --- | --- |\n\
+                   | [An entry in a home with no introduction](a-widget-entry.md) | defect |\n"),
+            );
+            former.extend(current_generated(&manifest));
+            write_all(dir, &former);
+        });
+        assert!(manifest.root().join(&widget).exists());
+        let with: Vec<Finding> = super::findings(&manifest)
+            .into_iter()
+            .map(comparable)
+            .collect();
+        let without: Vec<Finding> = findings().into_iter().map(comparable).collect();
+        assert_eq!(with, without);
     }
 
     /// The findings of `found` that say a generated file is out of date.
@@ -1229,51 +1241,69 @@ mod planted {
             .collect()
     }
 
-    /// The finding that `path`, a file-register index or the assembled changelog, is out of date
-    /// from `at`, with the fix that writes what the generator writes.
-    fn stale_at(path: &str, at: u32) -> Finding {
+    /// The finding that the assembled changelog is out of date from `at`, with the fix that
+    /// writes what the generator writes.
+    fn stale_at(at: u32) -> Finding {
         let manifest = Manifest::load(&source("planted")).expect("the mock's manifest");
         Finding::Generated(Found {
             kind: GeneratedFinding::OutOfDate {
                 repair: GeneratedRepair::Index,
             },
-            source: line(path, at),
+            source: line(CHANGELOG, at),
             fix: Some(Fix::Write {
-                path: PathBuf::from(path),
-                text: current_indexes(&manifest)[Path::new(path)].clone(),
+                path: PathBuf::from(CHANGELOG),
+                text: current_generated(&manifest)[Path::new(CHANGELOG)].clone(),
             }),
         })
     }
 
-    /// The comparison is exact to the byte: an index that differs from its regeneration by
-    /// one trailing line break alone is out of date, from the line after its last.
+    /// A copy of the mock as committed carries its planted stale changelog, reported from the
+    /// banner, the line that differs.
     #[test]
-    fn an_index_that_differs_by_a_trailing_line_break_is_out_of_date() {
-        let path = PathBuf::from(CURRENT[0]);
+    fn the_committed_changelog_is_out_of_date_from_its_banner() {
+        let (_scratch, manifest) = copy("committed", "planted", |_| {});
+        let found = super::findings(&manifest);
+        assert_eq!(out_of_date(&found), [&stale_at(1)], "{found:#?}");
+    }
+
+    /// The comparison is exact to the byte: a generated file that differs from its regeneration
+    /// by one trailing line break alone is out of date, from the line after its last.
+    #[test]
+    fn a_generated_file_that_differs_by_a_trailing_line_break_is_out_of_date() {
+        let path = PathBuf::from(CHANGELOG);
+        let mut lines = 0;
         let edited = edited("trailing-break", |c| {
+            lines = c[&path].lines().count();
             let text = format!("{}\n", c[&path]);
             c.insert(path.clone(), text);
         });
-        assert_eq!(
-            out_of_date(&edited),
-            [&stale_at(CURRENT[0], 5)],
-            "{edited:#?}"
-        );
+        // The added break is an empty line after the last, and the file differs after it.
+        let after = u32::try_from(lines + 2).expect("a line number");
+        assert_eq!(out_of_date(&edited), [&stale_at(after)], "{edited:#?}");
     }
 
-    /// An edit that keeps the file's length is out of date too: the comparison reads the bytes.
+    /// An edit that keeps the file's length is out of date too, the comparison reading the
+    /// bytes, and it is reported at the line that was edited.
+    ///
+    /// The edit is in the body rather than in the banner, because the banner is the one line a
+    /// generator that produced nothing at all would still get right.
     #[test]
-    fn an_index_edited_to_the_same_length_is_out_of_date() {
-        let path = PathBuf::from(CURRENT[0]);
+    fn a_generated_file_edited_to_the_same_length_is_out_of_date_at_the_edited_line() {
+        let path = PathBuf::from(CHANGELOG);
+        let mut at = 0;
         let edited = edited("same-length", |c| {
-            let text = c[&path].replacen("index", "indeX", 1);
-            assert_ne!(text, c[&path], "the edit changes a byte");
+            let row = "- minor: the widget moves.";
+            at = c[&path]
+                .lines()
+                .position(|l| l == row)
+                .expect("the row is generated")
+                + 1;
+            let text = c[&path].replacen(row, "- minor: the widget mOves.", 1);
+            assert_eq!(text.len(), c[&path].len(), "the edit keeps the length");
             c.insert(path.clone(), text);
         });
-        assert!(
-            out_of_date(&edited).contains(&&stale_at(CURRENT[0], 1)),
-            "{edited:#?}"
-        );
+        let at = u32::try_from(at).expect("a line number");
+        assert_eq!(out_of_date(&edited), [&stale_at(at)], "{edited:#?}");
     }
 
     #[test]
@@ -1292,8 +1322,8 @@ mod planted {
             })
             .count();
         assert_eq!(
-            missing, 6,
-            "the five register indexes and the assembled changelog: {gone:#?}"
+            missing, 1,
+            "the assembled changelog, and no register index: {gone:#?}"
         );
     }
 
@@ -1331,23 +1361,6 @@ mod planted {
             ),
             "{milestone:#?}"
         );
-    }
-
-    /// A file-register index is judged the same way, and by its own bytes.
-    ///
-    /// The hand edit is in the rows rather than in the banner, because the banner is the one
-    /// line a generator that produced nothing at all would still get right.
-    #[test]
-    fn a_hand_edited_file_register_index_is_reported_at_the_line_that_was_edited() {
-        let rel = "parts/widget/docs/open-issues/index.md";
-        let path = PathBuf::from(rel);
-        let edited = edited("hand-edited", |c| {
-            let text = c[&path].replace("| todo |", "| defect |");
-            c.insert(path.clone(), text);
-        });
-        // The banner, the blank line, the count, the blank line, the header, the rule, the
-        // row: the edit is in the row and the finding names it.
-        assert_eq!(out_of_date(&edited), [&stale_at(rel, 7)], "{edited:#?}");
     }
 
     #[test]
@@ -1581,34 +1594,22 @@ mod planted {
 
     #[test]
     fn every_shape_a_file_register_asserts_has_a_planted_defect() {
-        // One per shape assertion, over a real walk: the missing index, a kind the closed
-        // list does not hold, a missing owed subsection, a supplement followed by a section, a
-        // subdirectory that is no declared group, and a file of another suffix inside the
-        // instance. The retired file shape
-        // and an id no reference can spell are `unsound`'s.
-        let (name, planted) = &PLANTED[2];
+        // One per shape assertion, over a real walk: a kind the closed list does not hold, a
+        // missing owed subsection, a supplement followed by a section, a subdirectory that is
+        // no declared group, a file of another suffix inside the instance, and frontmatter that
+        // does not parse. The retired file shape and an id no reference can spell are
+        // `unsound`'s. A home owes no index and no introduction, so neither is among them.
+        let (name, want) = &PLANTED[2];
         assert_eq!(*name, "registers");
-        // In this copy every generated file is current but `ABSENT`, so of the missing indexes
-        // its alone is reported.
-        let want: Vec<Finding> = planted
-            .iter()
-            .filter(|f| {
-                !matches!(
-                    f,
-                    Finding::Registers(Found {
-                        kind: RegistersFinding::NoNavigationFile { .. },
-                        ..
-                    })
-                ) || f.path() == Some(Path::new(ABSENT))
-            })
-            .cloned()
-            .collect();
-        assert_eq!(want.len(), 7, "{want:#?}");
+        assert_eq!(want.len(), 6, "{want:#?}");
+        // In this copy every generated file is current, and the registers check reads none of
+        // them, so its findings are the row's and nothing else.
         let have: Vec<Finding> = findings()
             .into_iter()
             .filter(|f| matches!(f, Finding::Registers(_)))
             .collect();
-        for finding in &want {
+        assert_eq!(have.len(), want.len(), "{have:#?}");
+        for finding in want {
             assert_eq!(
                 have.iter().filter(|f| *f == finding).count(),
                 1,

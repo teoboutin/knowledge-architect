@@ -98,6 +98,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         if anchor.constructed == Some(Constructed::Plans)
             && !inputs.directories.contains(&anchor.path)
         {
+            if !inputs.present.contains(&anchor.path) {
+                continue;
+            }
             out.push(ModelFinding::from(Found::in_file(
                 TreeFinding::NoPlansDirectory {
                     path: anchor.path.clone(),
@@ -107,6 +110,21 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             continue;
         }
         if !anchor.is_root() && !inputs.present.contains(&anchor.path) {
+            // Git drops the location itself when its last entry disappears.
+            // A location declared only to carry optional directories still
+            // identifies the destination where the next entry belongs.
+            if !anchor.is_component
+                && anchor.constructed.is_none()
+                && !anchor.registers.is_empty()
+                && anchor.registers.iter().all(|name| {
+                    anchors
+                        .registers()
+                        .by_name(name)
+                        .is_some_and(|r| matches!(r.shape, Shape::File | Shape::Directory))
+                })
+            {
+                continue;
+            }
             out.push(ModelFinding::from(Found::in_file(
                 TreeFinding::AnchorMissing {
                     path: anchor.path.clone(),
@@ -148,12 +166,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         }
         if anchor.constructed == Some(Constructed::Plans) {
             let readme = anchor.path.join("README.md");
-            if !inputs.present.contains(&readme) {
-                out.push(ModelFinding::from(Found::in_file(
-                    TreeFinding::NoPlansReadme,
-                    &readme,
-                )));
-            } else if inputs.directories.contains(&readme) {
+            if inputs.directories.contains(&readme) {
                 // The file cannot be created while the directory holds its name.
                 out.push(ModelFinding::from(Found::in_file(
                     TreeFinding::PlansReadmeIsDirectory {
@@ -193,7 +206,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
     out
 }
 
-/// A Directory register has its directory. What it holds is `directory_layout`'s question.
+/// An empty Directory register may have no directory. What it holds is `directory_layout`'s question.
 fn directory_home(
     out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
@@ -201,7 +214,7 @@ fn directory_home(
     home: &Home,
     inputs: &TreeInputs,
 ) {
-    if !inputs.directories.contains(&home.dir) {
+    if inputs.present.contains(&home.dir) && !inputs.directories.contains(&home.dir) {
         out.push(ModelFinding::from(Found::in_file(
             TreeFinding::NoEntryDirectoryHome {
                 anchor: anchor.name.clone(),
@@ -454,7 +467,7 @@ fn file_home(
             &home.file,
         )));
     }
-    if !inputs.directories.contains(&home.dir) {
+    if inputs.present.contains(&home.dir) && !inputs.directories.contains(&home.dir) {
         out.push(ModelFinding::from(Found::in_file(
             TreeFinding::NoFileHome {
                 anchor: anchor.name.clone(),
@@ -679,7 +692,7 @@ fn declarations(
     // register index's path is known from the listing, which places the entry anchors, so this is
     // judged here rather than where the table is parsed.
     if let Some(assembled) = model.changelog_crates().assembled(manifest) {
-        let index = crate::index::generated_index_paths(manifest, inputs.present);
+        let index = crate::index::register_index_paths(manifest, inputs.present);
         let taken = index.contains(assembled)
             || manifest
                 .extension_generated()

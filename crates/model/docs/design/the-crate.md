@@ -41,7 +41,7 @@ are given in `model`: a reference's by the resolver's `Cause::texts`, which `sho
 repair names a form legal at that document alone; why the assembled changelog has no place for an
 entry by `NoPlace::texts`; and the repairs of an unread line of a crate's changelog, `Unread::REPAIR`,
 of a `Cargo.toml` the changelog checks cannot use, `CargoTrouble::repair`, and of a crate's
-`CHANGELOG.md` a `[walk]` row keeps out. The writers' refusal of `index`, `index --staged` and
+`CHANGELOG.md` a `[walk]` row keeps out. The writers' refusal of `generate`, `generate --staged` and
 `check --fix` states the texts of `NoPlace::texts` and these three repairs, and the `changelog`
 check states the same texts in its findings, so a refusal that runs no check names the repair
 itself.

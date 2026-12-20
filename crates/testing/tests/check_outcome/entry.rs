@@ -1,7 +1,7 @@
 //! Current entry findings, their phase, and independence from index generation.
 use crate::runner;
 use crate::support::fixtures::{
-    changed_lines, commit_all, index_lines, tree_bytes, FIX_ISSUE, UNRESOLVED_NOTE,
+    changed_lines, commit_all, index_lines, stale_page, tree_bytes, FIX_PAGE, UNRESOLVED_NOTE,
 };
 use crate::support::Sandbox;
 use knowledge_architect_check::commands::{
@@ -37,13 +37,12 @@ fn introduction() -> Finding {
 /// survives, since no finding of a stopped run carries a fix: it guards no write here.
 #[test]
 fn check_fix_over_a_stopped_tree_writes_nothing() {
-    let sandbox = Sandbox::new("fix-before-the-gate", "minimal");
+    let sandbox = stale_page("fix-before-the-gate");
     let rel = "AGENTS.md";
     sandbox.write(rel, "an edit\n");
-    retitle_the_issue(&sandbox);
     std::fs::remove_file(sandbox.path("README.md")).expect("a required document");
     sandbox.stage();
-    let index = std::fs::read(sandbox.path("docs/open-issues/index.md")).expect("the index");
+    let index = std::fs::read(sandbox.path(FIX_PAGE)).expect("the index");
     let outcome = check(&sandbox.dir, CheckMode::Fix);
     assert_eq!(outcome.fixed, []);
     let judgement = judged(&outcome);
@@ -54,7 +53,7 @@ fn check_fix_over_a_stopped_tree_writes_nothing() {
         "an edit\n"
     );
     assert_eq!(
-        std::fs::read(sandbox.path("docs/open-issues/index.md")).expect("the index"),
+        std::fs::read(sandbox.path(FIX_PAGE)).expect("the index"),
         index,
         "no generated file is written"
     );
@@ -86,74 +85,30 @@ fn a_differing_entry_is_listed_beside_a_reference_finding() {
     assert_eq!(reference.path(), Some(Path::new("docs/note.md")));
 }
 
-/// A copy of minimal with a damaged root entry and a stale issue index.
-fn stale_entry_and_index(tag: &str) -> Sandbox {
-    let sandbox = Sandbox::new(tag, "minimal");
-    sandbox.write("AGENTS.md", "an edit\n");
-    retitle_the_issue(&sandbox);
-    sandbox.stage();
-    sandbox
-}
-
-/// Retitle the mock's issue, so that its index is stale.
-fn retitle_the_issue(sandbox: &Sandbox) {
-    let issue = std::fs::read_to_string(sandbox.path(FIX_ISSUE)).expect("the mock's issue");
-    sandbox.write(
-        FIX_ISSUE,
-        &issue.replace(
-            "# The mock has one issue so the register is not empty",
-            "# A retitled issue",
-        ),
-    );
-}
-
-/// The claim: `index` writes over a damaged entry, since the family is no part of the gate of
-/// phases 1 to 3: it rewrites the issue index, which then lists the retitled issue. Mutation
-/// checked: the foundation of the gate stopping on the family refuses the run and writes nothing.
+/// Regeneration repairs the handbook even if its root introduction is damaged.
 #[test]
-fn index_writes_over_a_stale_entry() {
-    let sandbox = stale_entry_and_index("index-stale-entry");
-    let outcome = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
-    assert!(
-        outcome.files.contains(&(
-            PathBuf::from("docs/open-issues/index.md"),
-            IndexState::Rewritten
-        )),
-        "{:?}",
-        outcome.files
-    );
-    assert_eq!(outcome.failure, None);
-    let index = std::fs::read_to_string(sandbox.path("docs/open-issues/index.md"))
-        .expect("the register's index");
-    assert!(index.contains("A retitled issue"), "{index}");
-}
-
-/// The claim: `index --staged` writes into git's index over a damaged entry staged, the issue index
-/// alone. Mutation checked: the foundation of `commit_tree` stopping on the family refuses the run
-/// and stages nothing.
-#[test]
-fn index_staged_writes_over_a_stale_entry() {
-    let sandbox = stale_entry_and_index("index-staged-stale-entry");
-    let before = index_lines(&sandbox);
-    let outcome = runner::index(&sandbox.dir, IndexMode::Staged).expect("index --staged runs");
-    let written: Vec<&(PathBuf, IndexState)> = outcome
-        .files
-        .iter()
-        .filter(|(_, state)| *state != IndexState::Current)
-        .collect();
-    assert_eq!(
-        written,
-        [&(
-            PathBuf::from("docs/open-issues/index.md"),
-            IndexState::Staged
-        )]
-    );
-    let changed: Vec<String> = changed_lines(&before, &index_lines(&sandbox))
-        .into_iter()
-        .map(|l| l.split('\t').nth(1).unwrap_or_default().to_string())
-        .collect();
-    assert_eq!(changed, vec!["docs/open-issues/index.md".to_string()]);
-    assert_eq!(outcome.failure, None);
+fn generation_repairs_the_handbook_and_its_entry() {
+    for mode in [IndexMode::Working, IndexMode::Staged] {
+        let sandbox = stale_page("generate-stale-entry");
+        sandbox.write("AGENTS.md", "an edit\n");
+        sandbox.stage();
+        let before = index_lines(&sandbox);
+        let outcome = runner::index(&sandbox.dir, mode).expect("generation runs");
+        assert_eq!(outcome.failure, None);
+        let staged = matches!(mode, IndexMode::Staged);
+        for path in [FIX_PAGE, "AGENTS.md"] {
+            let state = if staged {
+                IndexState::Staged
+            } else {
+                IndexState::Rewritten
+            };
+            assert!(outcome.files.contains(&(PathBuf::from(path), state)));
+        }
+        let changed = changed_lines(&before, &index_lines(&sandbox));
+        assert_eq!(changed.len(), if staged { 2 } else { 0 });
+        let page = std::fs::read_to_string(sandbox.path(FIX_PAGE)).unwrap();
+        assert_eq!(page.contains("A retitled method"), !staged);
+    }
 }
 
 /// The claim: a refused declaration stops fixes in phase 1.
@@ -164,7 +119,6 @@ fn index_staged_writes_over_a_stale_entry() {
 #[test]
 fn check_fix_over_a_refused_manifest_writes_nothing() {
     let sandbox = Sandbox::new("fix-refused", "minimal");
-    retitle_the_issue(&sandbox);
     let manifest =
         std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
     sandbox.write(

@@ -1,3 +1,3 @@
 # Plan documents
 
-See [the index](index.md).
+Each plan is a directory here holding its README.md.

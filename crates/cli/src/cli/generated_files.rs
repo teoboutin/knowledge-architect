@@ -80,7 +80,7 @@ impl TreeFixer for GeneratedFiles<'_> {
         for (path, text) in generated {
             let id = git::write_blob(root, text.as_bytes()).map_err(failed)?;
             paths.push(path.clone());
-            // A regular file, as `index` writes it to the working tree and `index --staged` stages
+            // A regular file, as `generate` writes it to the working tree and `generate --staged` stages
             // a new entry.
             changes.push(TreeChange::Put {
                 path,
