@@ -1,7 +1,7 @@
 ---
 kind: question
 ---
-# Does verification guidance discourage using documented project tools?
+# How much verification helps when using a documented tool?
 
 The owner suspects that agents may interpret “verify before relying”
 as a need to investigate an unfamiliar tool's implementation even when
@@ -11,6 +11,16 @@ evidence that this explains a particular choice.
 
 ## Why this is worth investigating
 
+The owner recalls seeing agents here invest considerable effort reading
+the checker implementation before writing checked syntax, including
+when the old primer explained the syntax in detail. This is testimony
+about repeated behaviour. Its frequency, motivation and payoff are
+uncertain. Distinguish missing instructions from reluctance to rely on
+ones that are available. The owner also sees a positive interpretation.
+Checking can be exactly the behaviour the instruction was meant to
+encourage. The cost of the chosen check may still be excessive even
+when the question is worth settling.
+
 During the engineering knowledge discussion the main session reused a
 direct Claude helper where a managed investigation could have preserved
 inspectable transcripts and detailed reports. See
@@ -19,8 +29,11 @@ the helper and insufficient guidance on discovering managed operations
 are also plausible explanations.
 
 The v0.12.0 primer on verification treated prose as a lead and explicitly
-included tools. The current investigation method speaks of consequential
-premises. Compare `principle@verify-claims-before-reliance` and the
+included tools. It also specified reference syntax under the checker
+model and the account of where knowledge goes. An agent could reasonably
+read the first instruction as applying to the second. The same primer
+allowed verification by observing a run. The current investigation
+method speaks of consequential premises. Compare `principle@verify-claims-before-reliance` and the
 earlier failures reported in
 `issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`.
 There is a real cost to trusting an unsupported inference too.
@@ -29,11 +42,22 @@ There is a real cost to trusting an unsupported inference too.
 
 Compare real occasions when an agent used a documented operation,
 reimplemented it or audited its implementation first. Look for what
-uncertainty the extra work resolved. Separate these questions.
+uncertainty the extra work resolved, whether it changed the outcome
+and whether a cheaper observation would have settled the same question.
+Separate these questions.
 
 - What instructions are sufficient to try the documented operation?
 - Does the result cover the particular input, revision and scope?
 - What further claim about the tool itself needs independent evidence?
+
+Compare writing a documented citation and checking the document,
+investigating an unexpected rejection, and making a claim about what
+the checker accepts across all Markdown contexts. For the first task
+the documentation specifies the intended convention. A successful
+check alone cannot tell the author whether a pointer was recognised
+or silently ignored. If that distinction matters, a lookup from the
+target can test this use directly. Examine whether a visible indication
+of recognition would reduce the need to inspect the scanner.
 
 For example, help and a preview can explain how to dispatch a search.
 A returned report alone cannot establish that the worker read a

@@ -31,7 +31,7 @@
 | question | [Which guidance helps design testing infrastructure?](testing-infrastructure-guidance.md) |
 | question | [The claim check of a commit message is read at the session's start and needed at each commit that writes no head](the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit.md) |
 | question | [The workflow assumes one owner, unnamed, which a project with several contributors does not have](the-workflow-assumes-one-unnamed-owner.md) |
-| question | [Does verification guidance discourage using documented project tools?](verification-and-use-of-documented-tools.md) |
+| question | [How much verification helps when using a documented tool?](verification-and-use-of-documented-tools.md) |
 | question | [Lapses of the primer's rules on verifying before relying recur outside the claim check](verify-before-relying-lapses-recur-beyond-the-claim-check.md) |
 | question | [When would a detailed specification be useful?](when-to-write-a-detailed-specification.md) |
 | question | [Slips against the primer's section on where knowledge goes recur, most in the reference forms of commit messages](where-knowledge-goes-slips-recur-in-commit-messages-and-heads.md) |
