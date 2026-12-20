@@ -171,6 +171,114 @@ For a project addition, read the assembled method. An addition comes
 at the end. If it changes an earlier choice, give readers a reason to
 consult it before they act, for example in the project introduction.
 
+%% See `design@knowledge@methods-together`.
+## How will this method work alongside others?
+
+When the connection is unclear, try following a real example. Ask who
+makes the choice, what they already know and what they can recognise at that
+moment. Try entering the example from another task. Someone repairing
+a defect found in review might be the first to encounter the problem
+your method addresses.
+
+### Which methods contribute to the same choice?
+
+**Combination** means drawing on several methods together. Explain what
+each contributes while the reader can still use it.
+
+Suppose your project adds a method for interpreting an external
+specification. During design, two readings of a rule imply different
+behaviour. Investigation helps establish what the specification says.
+The project method explains how to weigh conflicting passages. Design
+helps the owner judge the consequences and identify what a future
+contributor will need to understand.
+
+Someone starting from design might never think to look for a method
+called “interpretation”. Use the project method's description in the
+[handbook sources](handbook:references/handbook.md) to give them a lead
+in the AGENTS.md catalogue. For example, “Use during design or repair
+when two readings of the specification would change which inputs we
+accept.”
+
+Someone encountering the ambiguity hours later may have forgotten the
+catalogue. Look for a second occasion you can reach. For example, an
+addition to the design method could show how to compare two readings
+during design. Check whether readers will reach the addition in time.
+A worker receiving only a role and an assignment needs the lead in
+one of those places.
+
+### What depends on the answer?
+
+**Chaining** means one activity supplies a result another needs. Name
+the result and explain what depends on it. In the same example, a test
+that declares one input invalid would commit the project to a reading.
+Until that choice is settled, the developer can still prepare examples
+that show how the readings differ.
+
+Work out what could send the reader back. Trying the examples may
+reveal that the proposed distinction is impossible to observe. Explain
+what would call the interpretation into question and who can settle it.
+If the owner chose the behaviour, a developer can show why it may
+fail and bring the choice back to them. Identify which independent
+work can continue.
+
+Requiring all design to finish before anyone tries an example would
+delay the very discovery the designer needs.
+
+### Try both relationships on the methods in this handbook
+
+Follow the example of measurement uncertainty from
+[design](handbook:methods/design.md) into [recording](handbook:methods/record.md).
+Suppose someone asks for more digits on a display. The first chapter
+helps designers recognise a concern shared by several parts of the
+project. The second helps them decide where to explain it.
+
+- **Combine.** While investigating the request, a designer asks what
+  precision the input supports. Thinking about what a future contributor
+  would need to understand reveals a wider question. Do import,
+  calculation and display agree on what the uncertainty means? Exploring
+  that question can change the answer to the original request.
+- **Chain.** Once the interpretation is settled, explain it where
+  maintainers of all three can find it. The display design can now
+  explain why it rounds as it does and refer to that shared account.
+  If [implementation](handbook:methods/implement.md) reveals that import
+  discards the uncertainty, revisit any promises that depended on it.
+
+Consider a project revising its own instructions. [Investigation](handbook:methods/investigate.md)
+can uncover a missed instruction. During design, use authoring to
+decide whether better placement would help before adding another rule.
+If the response spans several chapters, [planning](handbook:methods/plan.md)
+can help coordinate their revision. A first draft may reveal that two
+readers need different explanations and reopen the placement decision.
+
+Try this with your own chapters. Follow the same example far enough
+to see where the reader's question changes. Give each chapter the
+part of the explanation that helps answer its reader's question.
+
+### How will the explanation reach each reader?
+
+Read the chapter straight through. Can someone explain when to use the
+method, how it helps and where another method takes over? Then try the
+passage from the point of view of someone who receives only a worker
+brief or returns to the work much later.
+
+| Situation | Way to reach the reader |
+| --- | --- |
+| Different reviewers need the same technique | Share a fragment if its explanation works in full in each role. Read each assembled role to check its assumptions and exceptions. |
+| A writer and reviewer need the same standard | Name the method and what to judge against it in the role. Give a path in the reviewed checkout. If the standard changes, ask the reviewer to compare editions. |
+| The same idea serves different choices | Adapt the teaching. A designer needs to recognise a shared concern. Someone maintaining the record needs to decide where its explanation belongs. |
+| A responsibility arises well after the first reading | Give a cue when it matters. For example, before retiring a plan, correct its account of what was settled and look for knowledge still confined to it. |
+
+A partial summary can look complete. If readers need another passage
+to decide, tell them when to consult it and what to look for there.
+Check that they can reach it from where they work. A reviewer asked
+to read a method as evidence of the project standard still needs the
+role to explain how to assess the work.
+
+When teaching one idea differently in several places, leave a
+maintenance comment pointing to the reasoning they share. On a
+change of meaning, follow those references back to each explanation
+and try the same situation against them again.
+
 %% See `design@methodology@configured-workflow`.
 ## What must the reader do?
 
