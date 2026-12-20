@@ -85,6 +85,19 @@ and examine whether a split would make it harder to preserve. One more
 register set costs readers another place to search. A module can
 suffice for a local implementation distinction.
 
+#### How a reader finds the shared responsibility
+
+An intermediate component groups nested components and holds their
+shared knowledge. It has no Rust crate of its own. Making it a crate
+solely to group the children would introduce a package, interface and
+dependencies without a corresponding consumer need.
+
+A maintainer starting in a child can otherwise miss the common design.
+Look up the enclosing components when investigating a local change.
+Conversely, an ancestor can hold material relevant only to a sibling.
+Use the maps to recognise what matters to the question. A shared
+principle may also apply outside the directory that holds its reasons.
+
 #### What a crate adds
 
 An independently consumed capability or a dependency direction Cargo

@@ -174,7 +174,7 @@ Either issue could have exposed a wider design problem.
 What must remain intelligible together if we replace the current solution?
 Try that question during design. Then choose a home from the problem
 a future contributor will bring. Our own shared design now starts at
-`design-area@knowledge-architect@knowledge-architecture`. For how to
+`design-area@knowledge@project-knowledge`. For how to
 teach this distinction see `design@methodology@recognising-design-areas`.
 
 Apply the test in both directions. Design and the architecture reference
@@ -194,16 +194,499 @@ and judging the content even if the code moves. See
 ### Recover shared reasons across the implementation
 
 Read existing subjects from the perspectives of semantics, organisation,
-exploration and integrity in `design-area@knowledge-architect@knowledge-architecture`.
+exploration and integrity in `design-area@knowledge@project-knowledge`.
 Keep these as questions to ask of the material. One explanation can
 cover all four. Keep an algorithm's selection meaning and the reasons
 for mechanical enforcement with the shared problem. Keep representations,
 diagnostics and optimisations local when they preserve that meaning.
 
-The first application, `design@knowledge-architect@explicit-knowledge`,
+The first application, `design@knowledge@explicit-knowledge`,
 distinguishes finding every subject from finding every declared warning.
 The latter operation still needs implementation in Step 5. Check what
 the existing reader can silently omit before building on it.
+
+## Read the foundations together and maintain them with their reasons
+
+The agreed direction is to author principles and operating assumptions
+inside the design subjects that explain them. Provide a way to read
+the collected declarations across the project with a route back to
+each source. Goals remain independently authored owner commitments.
+The existing registers still serve readers while we design the change.
+
+Keep the distinction between what kinds of knowledge
+mean, where an author maintains the explanation and what a reader can
+retrieve independently. A reader can challenge guidance, investigate
+a doubtful premise or ask the owner to reconsider a commitment. Those
+differences alone do not decide how many registers to provide.
+
+### What the earlier separation achieved
+
+The scoped record search discussion at 6c4ac13c5 considered a proposal
+to exempt frozen plan files from reference checks. Its account of case
+K16 identified 13 related explanations across three components. No one
+entry explained why the common rule should govern future work. See
+the first transcript in that revision's scoped-record-search plan,
+especially the correction about frozen files and the later caution
+against quietly promoting a recurring rule. The original objection to
+tagging existing decisions was that doing so would leave the reasoning
+in pieces. A single shared subject devoted to the problem changes that
+comparison. Repetition can suggest a principle worth discussing without
+establishing its justification.
+
+A separate home also gives a contributor a way to read the foundations
+together without first discovering the affected components. The current
+investigation method asks for that reading. The component lists are
+checked, but the retired search's filtering behaviour should not be
+assumed of the current tools. In the first inspection here, 26 of 28
+principles and one of eight assumptions named every component. Revisit
+what readers use a scope for before deciding whether to carry this
+declaration forward. These counts describe the present record only.
+
+### Try the alternatives on actual reading tasks
+
+- Reconsider conversion of a map. Could an editor find both the local
+  loss of meaning and the wider reason to question automatic migration?
+- Start work on an entirely new activity. How would a newcomer learn
+  that contributors can start without prior context? Which existing
+  subject would the author choose for that premise?
+- Revisit one premise of a subject that also contains guidance. Can a
+  reader distinguish dependencies on the premise from dependencies on
+  the recommended response? What happens when the solution changes?
+
+An independently readable passage has a different purpose from a
+warning tag that leads a reader to the whole subject. Keep enough of
+the reason in the passage to give the guidance weight and help the
+reader recognise when to investigate. Losing the context for an
+exception can be as misleading as omitting the rule. Keep the deeper
+argument with the surrounding problem and solution.
+
+### Start from the question a contributor might otherwise miss
+
+Read the principles and assumptions together on entering design
+investigation. Follow a useful declaration back to
+the subject that established it. Give an independent reviewer the same starting point. A contributor may first ask about migration long
+after discussing how to represent an area. At that point the reader
+should be able to recover the relevant guidance and decide whether the
+full argument is needed. A reviewer can independently ask whether the
+change fits the reason for the guidance, including grounds to depart.
+
+In this checkout, `klarch show register@principle` gives an inventory.
+`klarch partition principle --bodies` and the corresponding assumption
+command give entry texts, with an inventory and locations but without
+the introductory explanations of the registers. Together the two
+partition outputs occupied 45,207 bytes in the trial. Reading both
+authored files took 38,265 bytes. These sizes describe this material,
+not a future budget. Simply concatenating full design subjects would
+also deliver application details and potentially repeat a subject.
+
+Test a passage an author writes once inside a subject. Read it first
+on its own with the subject title and route back, then in the surrounding
+argument. Can someone recognise the occasion, apply the guidance in an
+ordinary case and tell when to investigate? Can an assumption tell
+someone what depends on it and how to recognise an exception? Preserve
+the distinction between the two kinds even when both occur in one
+subject.
+
+### One collection for two occasions
+
+An agent investigating a change needs the declarations as they stand
+in the working tree. Direct it to `klarch show`. An edit to a subject
+can change the guidance or its declared uses before anyone regenerates
+files. Reading a committed copy at that point can mislead both the
+author and the reviewer.
+
+An owner reading across the project can use a Markdown preview in an
+IDE or browse on GitHub. The individual passages remain available in
+their subjects even without a build. What earns the generated documents
+their place is the ability to read the whole collection alongside its
+declared applications, which are scattered across the tree. Reconsider
+the extra generated changes and potential conflicts if that reading
+proves of little use.
+
+Keep the current files of `register@principle` and `register@assumption` as generated views.
+Group by originating component and area, keeping authored order within
+each area. Include the incoming reliance information described below.
+Put a short visible notice at the top directing edits to the source
+subjects. The notice also distinguishes a previous generation from
+a project's old authored register during migration. Keep unmarked
+authored material available for the adopter to relocate before replacing
+it. This includes any useful knowledge in the introductions.
+
+Give principles and assumptions their own identities within design
+subjects. Collecting all declarations of one kind for a reader does
+not require a register abstraction or a second home for the knowledge.
+The register references above identify the old homes during planning.
+Retire both whole-register citation forms. Revisit their uses when
+moving the declarations. Preserve the individual citation kinds and
+reserve their names against custom registers.
+
+| Request | What to read |
+| --- | --- |
+| `klarch show principles` | All principles in the current design |
+| `klarch show assumptions` | All operating assumptions in the current design |
+| `klarch show principle@migration-by-hand` | The principle applied to migration work here |
+| `klarch show assumption@<slug>` | One operating assumption |
+
+The plural selectors belong to the command. No new checked reference
+is needed for them. Warnings can help someone discover a subject to
+read. Preserve that possibility in the heading model and defer how
+to present them. An alternative usually needs its surrounding argument.
+
+Use a common Markdown rendering for the full CLI reading and the
+generated document, allowing differences such as the generated notice.
+Keep discovery distinct from reading. A compact inventory helps readers
+choose what to read. A request to show a collection should deliver the
+full passages. Limit this change to the readings needed here. Keep the
+broader CLI proposal in `issue@cli@discover-and-read-project-knowledge`.
+
+Build both readings from the same declarations and relationships.
+Keep generated copies out of the sources of entries, citations and
+reliance. Otherwise a single declaration would appear twice and a
+generated list of applications could itself manufacture incoming
+references. Check currency separately.
+
+### Identify the declaration independently of its source
+
+Use a trailing code span such as `principle:migration-by-hand` or
+`assumption:no-prior-context` on a level-four heading immediately
+subordinate to a design subject. The passage runs up to the next
+heading of levels one through four or the end of the document. Include
+level-five and level-six subsections. A principle and an assumption
+can be siblings. Neither can contain another declaration of these kinds.
+
+Preserve `principle@migration-by-hand` and `assumption@no-prior-context`
+as project-wide citation identities. Moving the source subject should
+preserve incoming dependencies. These are design directions for the
+new reader. The current reader still expects separate registers.
+
+Explain applicability in the passage itself. Retire the mandatory
+component list. A principle about consumer upgrades can apply to the
+first command in a new component before anyone updates a list. A reader
+working in an existing component can also encounter many questions to
+which that principle has no relevance. The source tells the reader where
+the reasoning was established. The circumstances tell them when to use it.
+
+### Moving declarations without losing their reasons
+
+1. Read embedded declarations and relationships on small fixtures while
+   the existing registers still serve this project. A declaration gives
+   a heading its own identity. Keep its source extent and nesting so
+   the reader can attribute a relationship to the correct authoring unit.
+2. Switch resolution, checking, generation, querying and project creation
+   together with our own records. Retire the shared root-register
+   abstraction for goals, principles and assumptions. Goals keep their
+   own home. A declaration's source can be in any component.
+3. Compare the resulting guidance with all 28 principles and eight
+   assumptions, including the introductions. Discuss related passages
+   with the owner in small groups. Look for an existing account of the
+   problem or establish one where the reason for the guidance warrants it.
+
+An adopter can start with a temporary design area preserving the old
+groups. Keep each declaration's identity and move it into the relevant
+account as contributors revisit that subject. Document this route so
+adoption need not wait for editorial reconsideration of every principle.
+Here we will use the move itself to try the new recording method.
+
+### First relocation trial
+
+Write the independently delivered passage with enough reasoning to
+apply it. Keep detailed examples, historical experience and deeper
+justification in the surrounding subject. Read both ways before
+retiring the old source.
+
+The first three passages are staged in
+`design@knowledge@preserving-understanding` and
+`design@knowledge@design-subjects`. The current registers still supply
+`assumption@no-prior-context`, `principle@preserve-knowledge-for-future-decisions`
+and `principle@recover-the-problem` until the reader changes.
+Preserve the distinction between loss and repeated acquisition in the
+first subject, together with the issue tracker example, version context
+and separate use of historical evidence. The second already explains
+when to split an account. The value of incidental discoveries during
+a bounded investigation belongs with
+`design@methodology@recognise-valuable-knowledge`.
+
+### Reconsider which guidance earns a local declaration
+
+The second group raised a question about the first trial. We develop
+the methods and also use them. A passage addressed to someone applying
+a method here could be a missing part of the product. Moving every old
+principle into a subject would preserve that confusion. Reconsider the
+need for each declaration before switching readers.
+
+For example, how can we help an agent avoid acting on false grounds
+without making every agent re-establish what the project already knows?
+See `issue@methodology@verification-and-use-of-documented-tools` for
+the observed work and uncertainty about its cause. Preserve two
+distinctions when designing the response.
+
+| Occasion | What warrants attention |
+| --- | --- |
+| Ordinary use within a documented capability | Follow the documentation unless something gives reason for doubt. |
+| Applying an earlier result to another case | Identify which inputs, versions or conditions could change the answer. |
+| A consequential factual premise | Check what the available evidence actually establishes. |
+| A suspected defect in the capability | Test its behaviour or examine its implementation independently. |
+
+| Purpose of a check | How to choose the work |
+| --- | --- |
+| Establish a fact | Seek evidence that distinguishes the possible answers. |
+| Check continued applicability | Examine what could have changed since the earlier investigation. |
+| Obtain independent scrutiny | Form an independent judgement from the evidence before comparing conclusions. |
+
+The discussion settled these distinctions. Use the shared methods for guidance on verification. Separate the reason for designing a method, the advice someone
+using it needs and any guidance specific to future choices in this
+project. Revisit citations in release design where an appeal to general
+verification guidance may hide what the local check actually establishes.
+
+### Reassess the original 28 principles by purpose
+
+Use `design@knowledge@learning-from-our-own-use` before moving a
+declaration. The first relocation trial preserved the reasoning, but
+assumed both principles would still need separate local delivery.
+Reopen their markers. The operating assumption remains relevant to
+designing the product. Keep the old sources active through the switch.
+
+These are editorial proposals. Compare the shared passages an adopter
+receives, excluding our project additions. A similar phrase in the
+handbook does not establish that the same audience learns what to do
+at the right moment. Preserve the problem and grounds in design even
+where the independent declaration goes away.
+
+#### Teach through the shared methodology
+
+| Existing principle | What to keep or repair before retiring the local instruction |
+| --- | --- |
+| `principle@judge-design-and-timing-separately` | Design already separates merit from timing. Keep prior commitments distinct from the mere fact of earlier approval. |
+| `principle@judge-failures-in-context` | Implementation and correctness review discuss intended use. Give designers and reviewers the distinction between an unusual valid input, an unsupported condition and a guarantee that holds independently of expected use. |
+| `principle@scope-of-a-decision` | Design separates purpose, preference and premise. Make sure a proposed interpretation followed by silence cannot become an owner ruling. |
+| `principle@preserve-knowledge-for-future-decisions` | Recording covers omission and actual grounds. Teach the repeated cost of successful recovery and how an author can reveal different consequences of two plausible reasons. |
+| `principle@recover-the-problem` | Design asks for the purpose and recording mentions history. Follow an actual use through the replacement before concluding that the original concern is covered. |
+| `principle@preserve-uncertainty` | Recording covers original grounds. Carry source, version and limits through investigation reports and summaries too. |
+| `principle@one-home-for-a-claim` | Recording covers changed meanings. Teach when repeating a premise with a reference is useful and who would have reason to revisit it. |
+| `principle@verify-claims-before-reliance` | Investigation needs both distinctions above, including ordinary reliance on documented capabilities. Reconsider release citations on their own grounds. |
+| `principle@distinguish-review-findings` | Review explains validity and the role briefs distinguish findings. Preserve independent exploration beyond supplied context and distinguish a challenge to the governing criterion from a violation of it. |
+| `principle@test-observable-behaviour` | The oracles reference covers an actual consumer path. Bring the choice of test boundary into implementation, including when a public interface cannot reveal an internal distinction. |
+
+#### Keep guidance for designing this product
+
+| Existing principle | Additional choice a contributor faces here |
+| --- | --- |
+| `principle@start-from-adopter-needs` | Which difficulty belongs to developing the tool itself and which warrants a cost for every adopter? |
+| `principle@migration-by-hand` | When does migration machinery for our partly structured records justify its maintenance and the risk of losing meaning? |
+| `principle@consider-portability` | Which capabilities can rely on a narrower environment without excluding users of the others? |
+| `principle@structure-for-judgement` | Which distinctions should our model or checker carry so that reviewers can spend their attention elsewhere? |
+| `principle@conventions-for-modelled-knowledge` | How much freedom of spelling should the model accept while reliably recognising knowledge? |
+| `principle@tools-and-judgement` | Which parts of the work should our tools perform and which questions should reach an agent? |
+| `principle@responsibilities-and-techniques` | Which outcomes and actions should the product require across different projects? |
+| `principle@actionable-guidance` | How can we tell whether an unfamiliar reader could apply the method we ship? |
+| `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |
+| `principle@economy-of-delivery` | What should the product preserve, select and express more economically, in what order? |
+| `principle@trace-knowledge-loss` | Where between recording, discovery, delivery and use should we intervene when a contributor misses something? |
+| `principle@evidence-for-methods` | Which claims about our product can a controlled probe establish and which need experience in real work? |
+| `principle@protect-project-work` | What can our tools replace or discard given the ownership and recoverability of a particular resource? |
+| `principle@declared-project-inputs` | Which assumptions about our checkout would make an answer wrong for another project? |
+| `principle@one-computation-per-answer` | Which queries, generated documents, checks and interfaces must agree about the same knowledge? |
+
+#### Separate the two audiences within a passage
+
+| Existing principle | Product choice to preserve locally | Guidance to deliver to adopters |
+| --- | --- | --- |
+| `principle@purpose-of-structure-and-citations` | Which uses justify a field or link and what can a check establish about it? | Recording should teach authors how to judge the benefit of a particular citation from both ends. |
+| `principle@incomplete-verification` | How can callers distinguish a partial answer from a complete one and still use independent findings? | Teach the execution, coverage and validity distinction wherever a reader acts on results. Review already uses it. |
+| `principle@permissions-and-authority` | Which resources must we supervise while leaving isolation policy to adopters? | Entry and design instructions already separate permission to execute from authority to decide. |
+
+Keep examples and tables where they help readers make these choices.
+The groupings do not prescribe a count of replacement declarations.
+Check for shared problems before retaining two local principles about
+closely related choices.
+
+### Authoring methods is itself an activity we support
+
+Adopters can extend the handbook. The current handbook reference
+explains where to put sources, how to declare additions and how to
+generate them. An author deciding whether a new instruction will help
+needs guidance before writing the source. Our own handbook revisions
+present the same problem. Revisit the local candidates above against
+the handbook we intend to ship, including this activity.
+
+The v0.12.0 agent-configuration skill reached authors when deciding
+what to teach, and gave people reviewing the result the same criteria.
+It asked what an agent would do differently, who needed the text and
+when, how a change interacted with its surroundings and what extra
+work it would cause on every other occasion. Revisit those questions
+without reinstating a compulsory test of each clause or requiring
+observations of agent behaviour to justify every useful technique.
+
+Start with responsibilities and techniques, actionable guidance,
+lifetime cost and the three forms of economy. Examine the relevance of
+tracing knowledge loss, evidence for methods and the division between
+tools and agents. Keep design reasoning explaining why we teach each
+distinction. Test for additional local choices after accounting for
+what an extension author following the new method would already know.
+See `design@knowledge@learning-from-our-own-use` for the five dimensions
+of a transfer and the limitations of assessing our product here.
+
+Make the force of each instruction intelligible where the reader acts.
+Within the workflow an applicable essential responsibility takes
+precedence over competing advice, including local principles. An author
+can offer ways to fulfil it while leaving the means open. The handbook
+reference currently allows projects to replace advice. Clarify what
+happens when a local addition appears to waive a responsibility, and
+how to surface a conflict with an owner commitment. Keep these questions
+distinct from how prominently to label a passage.
+
+### Reading from a principle or assumption in both directions
+
+Give the reader the declaration's title, citation and complete authored
+body. Name the component, area and enclosing subject with its title and
+citation. Follow that route for the deeper justification. Also list the
+titles and citations of entries declaring direct reliance. When the source
+is an embedded principle or assumption, show that exact declaration
+and a route to its enclosing subject. Attributing the dependency to the
+entire subject would change its meaning. Include any explanation given
+with the reliance so a reader can see which premise mattered.
+These give concrete applications to investigate. Make clear once in
+the collection that reliance is optional and ordinary citations serve
+many purposes. A missing declaration says nothing about applicability.
+
+In a text inventory at the commit “Give project and methodological
+knowledge a common component”, read level-three design subjects from
+the declared components. Count backticked targets in the final reliance
+lists. The 625 subjects yielded 440 design targets and 12 principle
+targets across five principles, with no assumption targets. Printing
+each of the latter twelve applications as a bullet with source title,
+em dash and backticked citation took 1,814 UTF-8 bytes. The sample
+predates the migration of the record. It cannot predict later volume.
+For instance, the assumption about linear history has several incoming
+citations but no declared reliance in that inventory.
+
+### Give each direct reliance one source
+
+Keep the meaning in `design@knowledge@direct-reliance`. Replace the
+mandatory final position of the optional list. It can leave the same
+line looking like part of both the last embedded declaration and its
+surrounding subject. Use one bullet per relationship, with a marker
+followed by an ordinary typed reference. Allow an explanation when
+the reason for the relationship would be hard to recognise.
+
+```markdown
+### Handling upgrades `##upgrade-policy`
+
+- `relies-on` `principle@<migration-support>`
+
+#### Offer mechanical help where it preserves meaning `principle:<migration-support>`
+
+Compare the cost of manual repair with the risk of losing a distinction.
+
+##### When a hand repair is feasible
+
+- `relies-on` `assumption@<adopter-repairs>`
+  A contributor must be able to recover the intended destination.
+
+#### Testing the result
+
+- `relies-on` `design@<reader>@<map-order>`
+```
+
+Start the bullet at the left margin with a dash. Keep the marker and
+one checked target alone on the first line. An optional explanation
+continues on immediately following lines indented by two spaces, ending
+at a blank or unindented line. This gives a reader following the
+relationship backwards the relevant explanation without taking in
+the rest of the argument. Use Markdown list items to distinguish
+declarations from examples in code blocks. Diagnose recognisable
+misuse of the marker without guessing the intentions behind ordinary
+bullets. Leave the wider question of Markdown structure to
+`issue@model@markdown-structure-in-the-model`.
+
+The first and last declarations belong to the subject. The middle one
+belongs to the principle, even inside a deeper subsection. At each
+site take the nearest enclosing entry with its own identity. Ordinary
+headings divide the argument without becoming sources. Allow a subject
+and a declaration inside it to refer to each other. Containment alone
+establishes no reliance. An entry referring to itself is a separate case.
+
+Represent containment, citations and semantic relationships distinctly
+in Rust. A reliance contributes a citation to its target. Further
+citations in its explanation remain ordinary citations. Accept design
+subjects, principles and assumptions on either end. Diagnose malformed
+declarations, unresolved targets, direct self-reliance and duplicate
+declarations of the same relationship from the same source to the same
+target. Bring multiple reasons together. Two declarations in one
+subject can independently rely on the same premise. Leave other
+relationship kinds for later.
+
+### Use cycles to test the division into subjects
+
+A text inventory of the same revision as the delivery trial found 452
+reliance items in 292 subjects. All 17 subjects on cycles participated
+in reciprocal pairs. Use these as leads when revisiting a subject.
+Allow cycles without a checker finding. The judgement is explained in
+`design@knowledge@direct-reliance`.
+
+For example, read `design@knowledge-architect@checker-asks-git-through-the-crate`
+and `design@knowledge-architect@git-crate` together. The old division
+asks us to justify both the existence of a crate and the direction to
+use it. The owner proposed starting with the problem shared by several
+tools. Try this outline when we revisit the subject.
+
+```markdown
+### How can several Rust tools drive Git safely and consistently? `##shared-git-access`
+
+#### What can go wrong across tools
+
+A checker can judge a different repository from the one a contributor
+intended if Git inherits repository settings from the caller. Dropping
+every setting can also give the wrong answer. A commit hook needs the
+index selected for that commit. Every new operation faces these choices.
+
+#### Sharing the implementation
+
+Give callers operations on repositories and keep process setup and
+its tests together. A separate library lets history and worktree tools
+use those operations without bringing in the checker's dependencies.
+
+#### Adding a Git operation to a tool `principle:shared-git-access`
+
+When a tool needs to query or change a repository, look for the
+operation in the shared Git library. Extend it there if necessary.
+A private invocation can silently bypass the rules that keep callers
+in agreement about which repository and index they are operating on.
+```
+
+This is an illustration. Preserve the open question of scope for test
+fixtures and maintenance tools in
+`issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`.
+A second reciprocal pair connects the crate choice to
+`design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`.
+Check whether that local constraint follows from the same argument.
+The details of how an invocation selects the right index still answer
+a separate question. The similar split between
+`design@knowledge-architect@cargo-reader-crate` and
+`design@knowledge-architect@tools-read-cargo-through-the-crate` gives
+another case to try. Keep the specific reason for sharing each service.
+
+### What the knowledge concerns and how a contributor uses it
+
+See `design@knowledge@experience-into-guidance` for the progression
+from project experience to a potential shared method. The owner also
+suggested direct use of a local principle as a fragment in a handbook
+extension. Revisit `issue@knowledge@handbook-principle-fragments`
+after we can read declarations independently.
+
+The shared component now has two areas under `register@knowledge@design`.
+See `design@knowledge-architect@knowledge-component` for the current
+relationship to the four implementations. Plan to nest Model, Methodology,
+Check and Query under Knowledge later. Nesting follows directory paths,
+so that move will need workspace and dependency changes. Keep the
+parent free of Rust code. Whether to merge any crates is independent.
+
+At v0.12.0 the agent-skills design on components already distinguished
+a code-free intermediate component from a crate and warned that readers
+starting in a child might overlook the parent. Recover that route while
+retaining selection by the engineering question. The parent's map can
+help a reader decide what to open. Reading every sibling's design would
+defeat the purpose of grouping shared knowledge.
 
 ## Growth, discovery and composition
 
@@ -915,7 +1398,7 @@ what the investigator received. See
 #### Following a citation
 
 Use the reader's entry point to choose context. See the table in
-`design@knowledge-architect@design-navigation`. A subject lookup includes
+`design@knowledge@design-navigation`. A subject lookup includes
 the local premises even when they are lengthy. The map stays one step
 away. The trial measured a record about to undergo substantial revision,
 including many groups with no introductory text. Those sizes cannot
@@ -957,17 +1440,16 @@ inventory and strict checker share the test for what remains.
 #### Independent review of the reader and conversion
 
 The reviewer compared the conversion diff and exercised new project
-fixtures. The move here preserved subject text. Before depending on
-the outline, resolve these cases from the experiments.
+fixtures. The move here preserved subject text. The checker now
+reports misplaced heading markers and interruptions to the area
+hierarchy. Partitioning refuses an interrupted hierarchy because a
+worker could otherwise receive another group's premises.
 
-- A bullet mentioning an area can hide the rest of the register
-  introduction. A second top-level heading can lose a premise and
-  leave later subjects under the preceding group.
-- Misplaced tags can escape checks and disappear from the outline.
-- A map link can lose its fragment on conversion. Adding a group
-  identifier can break rendered anchors even for links within a file.
-- Existing filenames can fail the new area grammar before migration.
-  Explain what requires manual preparation and how to find affected links.
+Apply `principle@migration-by-hand` to target projects. The converter
+points out a map link with a fragment for manual repair. The upgrade
+notes ask adopters to repair invalid area names and revisit links to
+headings when group identifiers change. A rendered anchor can change
+even within one file. We have no general check of such fragments.
 
 Revisit the breadth of the compatibility window while old subjects
 gain headings. It also tolerates discontinued records. Inspect mechanical
@@ -980,7 +1462,11 @@ In a strict two-area fixture, put a bullet asking readers to consult
 Network between two premises in the register opening. List Storage
 then Network after a level-two heading. The register lookup omitted
 the bullet and the following premise and returned Network first.
-Removing Network's navigation row still passed the checker. Reproduce
-these together when deciding how an author distinguishes a map entry
-from an incidental citation. The partition with bodies also dropped the premise and returned
-Network first. The trial used the same typed references on both lines.
+Removing Network's navigation row still passed the checker. The
+partition with bodies also dropped the premise and returned Network
+first. The trial used the same typed references on both lines.
+
+After applying `design@knowledge@design-navigation`, the
+strict checker reported the missing row despite the earlier mention.
+Restoring the row cleared the finding. Lookup and partition both
+preserved all three bullets and listed Storage first.

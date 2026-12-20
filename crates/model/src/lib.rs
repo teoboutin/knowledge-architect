@@ -147,7 +147,8 @@ pub mod listing {
 /// The entity table, the anchors, and the records over them.
 pub mod table {
     pub use crate::design::{
-        DesignArea, DesignGroup, DesignHeading, DesignRegister, DesignSubject, DesignTag,
+        DeclarationKind, DesignArea, DesignDeclaration, DesignGroup, DesignHeading, DesignRegister,
+        DesignSubject, DesignTag,
     };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,
@@ -166,7 +167,8 @@ pub mod table {
         SUPPLEMENT_SECTION,
     };
     pub use crate::reliance::{
-        reliance, RelianceItem, RelianceList, RelianceProblem, RelianceReason,
+        direct_reliances, reliance, DirectReliance, DirectReliances, RelianceItem, RelianceList,
+        RelianceProblem, RelianceReason,
     };
 }
 

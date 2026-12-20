@@ -23,6 +23,13 @@ pub enum RegistersFinding {
         /// Full reference to add.
         reference: String,
     },
+    /// A second navigation row would make the intended order ambiguous.
+    RepeatedDesignArea {
+        /// Area cited at the start of the row.
+        reference: String,
+        /// Earlier navigation row.
+        first: u32,
+    },
     /// A design group still lacks its own identifier.
     UnnamedDesignGroup,
     /// A design subject has no internal heading.
@@ -215,7 +222,11 @@ impl RegistersFinding {
             ),
             RegistersFinding::UnmappedDesignArea {reference} => (
                 format!("the design map is missing `{reference}`"),
-                format!("add `{reference}` in reading order with a description, or convert an existing link with `{} migration design --apply`",context.command)
+                format!("add a bullet starting with `{reference}` in reading order with a description, or convert an existing link with `{} migration design --apply`",context.command)
+            ),
+            RegistersFinding::RepeatedDesignArea { reference, first } => (
+                format!("duplicate navigation entry for `{reference}` (first on line {first})"),
+                "keep one navigation row and put ordinary mentions after some introductory text".into()
             ),
             RegistersFinding::UnnamedDesignGroup => (
                 "a design group has no identifier".into(),

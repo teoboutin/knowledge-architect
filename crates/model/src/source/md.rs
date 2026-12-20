@@ -50,6 +50,7 @@ pub fn parse(text: &str) -> Parsed {
     prose.code = a.code;
     Parsed {
         prose: vec![prose],
+        list_items: a.list_items,
         scopes,
         fenced,
         // Markdown has no names. The identifier form belongs in code, and prose that spells
@@ -166,6 +167,7 @@ fn scalar(line: &str) -> Option<(String, String)> {
 /// lines; code spans come out as byte ranges in `text`, because a scanner tests them against
 /// the offset of the token it just matched.
 pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
+    let mut list_items = Vec::new();
     let mut heads: Vec<(u8, String, u32)> = Vec::new();
     let mut fenced: Vec<u32> = Vec::new();
     let mut code: Vec<(usize, usize)> = Vec::new();
@@ -184,6 +186,7 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     let options = Options::all().difference(Options::ENABLE_WIKILINKS);
     for (event, range) in Parser::new_ext(text, options).into_offset_iter() {
         match event {
+            Event::Start(Tag::Item) => list_items.push(prose.file_line_at(range.start)),
             Event::Start(Tag::Heading { level: l, .. }) => {
                 level = Some(l as u8);
                 title.clear();
@@ -280,7 +283,9 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     fenced.dedup();
     inert.sort_unstable();
     inert.dedup();
+    list_items.dedup();
     Analysis {
+        list_items,
         scopes,
         fenced,
         code,
@@ -292,6 +297,8 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
 /// What one prose region holds, in the terms every check downstream asks in.
 #[derive(Debug, Default)]
 pub(crate) struct Analysis {
+    /// Opening lines of Markdown list items.
+    pub list_items: Vec<u32>,
     /// Sections, in file lines.
     pub scopes: Vec<Scope>,
     /// File lines inside a code block.

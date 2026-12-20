@@ -1,4 +1,4 @@
-# Knowledge architecture
+# Project knowledge
 
 A contributor replacing a solution needs to discover which problems it
 solves, what others have already established and which conclusions might
@@ -43,6 +43,65 @@ Follow the local consequences into the affected tools and methods.
 
 ## Reading and maintaining explanations `group:reading-explanations`
 
+### What understanding should survive a change of contributor? `##preserving-understanding`
+
+A contributor can inherit working software without inheriting the
+experience that went into it. There are two ways the project pays for
+that gap.
+
+| Cost | What happens on a later task |
+| --- | --- |
+| Loss of understanding | Someone overlooks a constraint or invents a plausible explanation and changes the wrong thing. |
+| Repeated acquisition | Someone reaches the right conclusion after doing work that every subsequent reader may have to repeat. |
+
+For example, someone might infer that we keep issues in the repository
+because we lack a suitable issue tracker. Finding a better tracker would
+settle that concern. It would leave us with another service to manage
+and could make the record harder to search alongside the code or consult
+offline. Looking at the files cannot establish which considerations
+mattered to the owner.
+
+#### A contributor may start without any knowledge of earlier sessions `assumption:no-prior-context`
+
+A new agent can arrive with no prior conversation. Even an owner
+returning to one of several large projects can forget circumstances
+they once took for granted.
+
+If understanding a standing commitment requires finding a previous
+participant or a private exchange, examine what the project record
+lacks or makes difficult to find. Account for this when deciding what
+to give a newcomer, what a plan must explain and what to preserve
+after the work.
+
+#### Preserve what helps a future contributor decide `principle:preserve-knowledge-for-future-decisions`
+
+Start with a judgement a future contributor will face. What would help
+them notice a constraint, distinguish alternatives or avoid repeating
+an investigation? Weigh what they could miss and the effort of
+rediscovery, even if they could reliably reach the same conclusion.
+
+Preserve what determined a consequential choice and why. Try explaining
+the same result from a different premise. Would the two explanations
+lead to different choices if circumstances changed? Make clear what
+actually mattered and what remains open so readers can challenge the
+choice without inheriting an unintended constraint.
+
+For an implementation fact, ask what would lead a reader to check it
+and where they could do so. Sometimes the most useful knowledge to
+preserve is why the fact matters and how to verify it.
+
+#### What should remain available with a revision?
+
+Keep the explanation recoverable with the version it describes. A
+reader investigating an older release needs the premises that applied
+then. Preserve evidence of how the discussion unfolded separately when
+it has continuing investigative value. A transcript can help explain
+how a misunderstanding arose even after the maintained account has
+been corrected.
+
+For ways to notice what has become obvious to the person who did the
+work, see `design@methodology@recognise-valuable-knowledge`.
+
 ### Keep an engineering problem recognisable when its solution changes `##design-subjects`
 
 A decision can cease to apply while the problem that motivated it
@@ -58,6 +117,27 @@ why it fits and what could change the judgement. A replacement can then
 revise the response while preserving what we learnt about the problem.
 If the difficulty came from the old solution itself, reconsider whether
 anything still needs to address it.
+
+#### Recover the problem before retiring its solution `principle:recover-the-problem`
+
+A successful solution can hide the difficulty that made it necessary.
+Before replacing an implementation, removing a check or rewriting a
+method, ask what would become difficult or go wrong without it. Look
+for the original concern in the record, tests, issues or history.
+Check who still depends on the result and which conditions have changed.
+
+Examine what the old solution itself made harder. Some problems leave
+with it. For each concern that survives, follow a concrete case through
+the replacement to the point of use. Decide whether another mechanism
+already handles it, whether the remaining risk is worth accepting or
+whether something still needs to change.
+
+#### Where the replacement has to work
+
+Consider teaching the syntax of checked references during setup.
+Someone joining an established project may never run setup. Follow
+a reference from the first document that newcomer encounters. What
+would tell them how to read it there?
 
 #### How much belongs in one subject?
 
@@ -122,6 +202,20 @@ The surroundings qualify the selected explanation. Receiving a group
 introduction does not imply an assignment to investigate every subject
 in that group. See `design@query@register-partitions` for how the
 selection and accompanying material travel together.
+
+#### What establishes reading order?
+
+If mentioning an area made it a navigation entry, a suggestion to
+consult that area in the opening could silently cut off later premises,
+move the area ahead of its neighbours and disguise its absence from
+the map. The same citation can legitimately occur many times in prose.
+
+Give placement a distinct meaning. Begin one bullet per area with its
+typed citation. These bullets establish the order. The first such row
+or level-two heading ends the opening. A second row leaves readers
+guessing which position the author intended. Check for both omissions
+and duplicates against the actual areas. Fenced examples demonstrate
+the form without declaring an order.
 
 #### Why make room before the record grows?
 
@@ -191,7 +285,84 @@ in the material examined. A design may still carry an unrecognised risk.
 Asking every successive reader to notice a malformed declaration
 defeats the purpose of relying on selection. A reviewer given only
 matching subjects may never see the author’s attempt. Check the form
-where the record is written. Leave the significance of the observation,
+where the record is written. When reserved syntax makes an attempted
+declaration recognisable in a position where it has no effect, point
+the author to that site. A tag before a heading title, for example,
+can look convincing to a reader while going missing from every search.
+Ordinary prose can still discuss the syntax. Leave the significance of the observation,
 the soundness of the argument and the possibility of missing knowledge
 to readers able to investigate them. See `design@check@meaning-of-a-pass`
 for the scope of a check.
+
+## Interpreting connections `group:connections`
+
+### Which arguments depend on a premise? `##direct-reliance`
+
+A contributor who changes a premise needs to know which arguments to
+examine again. Following every incoming citation brings in examples,
+comparisons and navigation too. Ignoring citations because many are
+incidental risks overlooking the argument that needs attention.
+
+A stratified sample reported in the scoped record search discussion
+at 6c4ac13c5 classified 46% of 80 citations between design entries here
+and 50% of 50 in Thaum as expressing reliance. The investigators judged
+only 35% and 34% respectively to be firm cases. These judgements about
+older records illustrate the ambiguity a reader faces when inferring
+a relationship from prose.
+
+#### What the author can tell the reader
+
+Declare direct reliance when an argument uses a premise whose loss
+would require reconsidering that argument. The same conclusion may
+still follow from the remaining grounds. A reference to a related
+implementation or a comparison with an alternative conveys less than
+this declaration. A short explanation can identify which part of
+a broader account matters.
+
+A design can rely on an operating assumption. An assumption can itself
+depend on an implemented design. For example, expecting two callers
+to agree may depend on their sharing a computation. A principle can
+also lose its justification when a premise changes. Each step is a
+separate claim. If a reader follows two steps, they have found a reason
+to investigate whether the effect propagates.
+
+#### What the model can tell us about a connection
+
+| Connection | Question it answers | Example |
+| --- | --- | --- |
+| Containment | Where can I read this in context? | A design subject belongs to an area. |
+| Citation | Where does the author direct my attention? | A comparison points to another subject that took a different approach. |
+| Semantic relationship | What does the author assert about the two entries? | The argument for one subject relies on a premise in another. |
+
+The distinctions matter when finding the consequences of change.
+Moving text can change its surroundings while preserving what the author
+claims. A citation in a comparison can remain useful even if the other
+approach changes completely. Treating every pointer as reliance leaves
+the reader to rediscover which arguments actually need reconsideration.
+
+#### What to look for in each direction
+
+From the dependent entry, follow the declaration to question its
+premise. From the premise, inspect declared uses to see how contributors
+have applied it and which conclusions may need revision. A new use can
+fall within the same reasoning even if no previous application resembles
+it. A missing declaration cannot establish independence.
+
+A declaration is already a citation. Requiring a second mention in prose
+can repeat the pointer without explaining the reasoning. Check whether
+the reader can recognise the connection and explain it where needed.
+The model's reading of the current form is in `design@model@relies-on-list`.
+
+#### When the route leads back to the starting point
+
+A cycle is a reason to question how the account was written. Try stating
+the problem and the argument for the solution without the division into
+entries. If the parts answer one question together, separating them may
+have forced each to borrow its justification from the other. Keep the
+reasoning together. If the parts address independent problems, ask in
+each direction which premise would be lost. One direction might only
+point to an application of the other.
+
+A cycle alone cannot decide this. Two independently useful arrangements
+can each need reconsideration if the other changes. The author still
+owes the reader grounds for the arrangements beyond their mutual fit.

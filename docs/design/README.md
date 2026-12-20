@@ -5,15 +5,15 @@ versioned and released, how changes reach main, and what the tools and
 methodology need from one another. Start with `register@goal` for the
 outcomes these choices serve.
 
-Keep a subject here when the question would survive removing any one
-component. For the checker's own behaviour see `register@check@design`.
+Keep project-wide choices here. When a shared domain has a component
+of its own, follow its map for the reasoning common to its implementations. For the checker's own behaviour see `register@check@design`.
 For how gates run see `register@gates@design` and for this repository's
 choice of gates see `register@xtask@design`. The rationale for our
 guidance belongs in `register@methodology@design`.
 
 ## Where to start
 
-- `design-area@knowledge-architect@knowledge-architecture` — What a project can express and what a reader should recover from its records
+- `register@knowledge@design` — How contributors organise, discover and use project knowledge and methodological guidance
 - `design-area@knowledge-architect@components` — The Components and how they depend on each other: which crates exist, what each is for, and which depends on which
 - `design-area@knowledge-architect@naming-and-packaging` — Naming, facades and what a package ships: the names of the directories and the packages, the consumer interface, the facades, which public types are non-exhaustive, a finding as an enum of kinds, what `klarch` prints that is interface, and the files each published crate ships
 - `design-area@knowledge-architect@versions-and-releases` — Versions and releases: the versions, the changelogs, and how a version is published

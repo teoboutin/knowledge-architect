@@ -67,6 +67,16 @@ protects. Both cases warrant attention even though only one may need
 additional prose. See `design@worktree-pool@take-resets-slot` for the
 distinction between a failed creation and a released slot.
 
+#### A discovery beyond the immediate question
+
+Bound the investigation by the question that justified it. When the
+work also establishes something useful for another purpose, judge the
+discovery on its own merits. A survey of an external tool can uncover
+a costly detail about another operation. Someone working on that
+operation later could use the observation and its limits even if no
+change to it is planned today. See `design@knowledge@preserving-understanding`
+for the cost of making every reader establish the same fact again.
+
 #### What independent review adds
 
 A reviewer who reconstructs the explanation has evidence about the work
@@ -112,7 +122,7 @@ how to implement the solution. Starting with a list of components can
 hide it. Here the reasons for giving a group an identifier ended up
 beside the checker rule. A contributor redesigning how people refer
 to knowledge could miss the reason entirely. See
-`design@knowledge-architect@design-navigation`.
+`design@knowledge@design-navigation`.
 
 During design, look for questions that depend on the same concepts and
 ask which would survive replacing the implementation. This can reveal a
@@ -136,7 +146,7 @@ Try reading a proposed explanation from a search result. Can a reader
 weigh the tradeoff, or would they first have to discover which other
 result holds the decisive objection? Try the reverse too. Could a reader
 use one answer without learning the others? These questions help a writer
-find the boundaries of `design@knowledge-architect@design-subjects`.
+find the boundaries of `design@knowledge@design-subjects`.
 
 #### When several answers share a premise
 

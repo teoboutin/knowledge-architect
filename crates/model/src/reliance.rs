@@ -1,6 +1,9 @@
 //! The mechanical reading of `design@model@relies-on-list`. Applicability and the
 //! strength of the argument play no part in whether a declaration can be read.
 
+mod direct;
+pub use direct::{direct_reliances, DirectReliance, DirectReliances};
+
 use std::collections::BTreeSet;
 
 use crate::entity::{candidate, Anchors, Candidate, Entities, Kind, Resolution, Site};

@@ -164,6 +164,12 @@ fn plan(model: &Model, home: &Home, design: &DesignRegister) -> Result<Vec<Edit>
             if !design.areas.iter().any(|a| a.id.as_deref() == Some(id)) {
                 continue;
             }
+            if target.contains('#') {
+                return Err(format!(
+                    "preserve the heading destination of {target} manually at line {}",
+                    obs.line
+                ));
+            }
             let row = &mut lines[obs.line as usize - 1];
             let end = format!("]({target})");
             let Some((left, right)) = row.split_once(&end) else {
@@ -176,7 +182,12 @@ fn plan(model: &Model, home: &Home, design: &DesignRegister) -> Result<Vec<Edit>
                 return Err(format!("expected a simple map link at line {}", obs.line));
             }
             let citation = format!("design-area@{}@{id}", design.component);
-            *row = format!("{prefix}`{citation}` — {title}{right}");
+            let bullet = if prefix.trim().is_empty() {
+                "- "
+            } else {
+                prefix
+            };
+            *row = format!("{bullet}`{citation}` — {title}{right}");
             summary.push(format!("line {}  {citation}", obs.line));
         }
         if !summary.is_empty() {

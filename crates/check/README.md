@@ -308,6 +308,10 @@ per `design@model@headings-open-with-hash-marks`.
 
 The **design register** requires a directory in strict mode. Its
 `README.md` lists the areas in reading order with typed references.
+Begin one bullet per local area with its citation. Use a dash, plus
+or asterisk followed by whitespace. A mention later in a sentence or
+a fenced example leaves the order alone. The first navigation row or
+level-two heading ends the introduction.
 For example, a component can list its storage area and
 write the following group within it.
 
@@ -338,7 +342,9 @@ identifier uses lowercase ASCII letters and digits in hyphen-separated
 words. Area and group names share a namespace within the component.
 Groups are optional. Each subject needs an internal heading at level
 four through six. Append `tag:warning` or `tag:alternative` in separate
-code spans to mark relevant subsections.
+code spans to mark relevant subsections. Reserve these markers for
+the ends of headings inside subjects and group markers for the ends
+of level-two area headings. Give each area at most one opening title.
 
 With `legacy-records = true` a project can convert existing files with
 `klarch migration design`, then `klarch migration design --apply`, and
