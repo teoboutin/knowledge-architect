@@ -306,6 +306,44 @@ three spaces in, followed by a space or a tab and text. A setext heading, a head
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
 
+The **design register** requires a directory in strict mode. Its
+`README.md` lists the areas in reading order with typed references.
+For example, a component can list its storage area and
+write the following group within it.
+
+```markdown
+- `design-area@<component>@storage` — Storage and recovery
+```
+
+```markdown
+# Storage and recovery
+
+## Commit boundaries `group:commits`
+
+### Recover after an interrupted write `##interrupted-write`
+
+#### What survives a restart
+```
+
+Cite these with the corresponding component and name.
+
+```markdown
+`design-group@<component>@commits`
+`design@<component>@interrupted-write`
+```
+
+Area names come from
+the relative path without the extension. Each path segment and group
+identifier uses lowercase ASCII letters and digits in hyphen-separated
+words. Area and group names share a namespace within the component.
+Groups are optional. Each subject needs an internal heading at level
+four through six. Append `tag:warning` or `tag:alternative` in separate
+code spans to mark relevant subsections.
+
+With `legacy-records = true` a project can convert existing files with
+`klarch migration design`, then `klarch migration design --apply`, and
+use `klarch migration` to locate the remaining editorial work.
+
 A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside an
 optional `README.md` and an optional `register.toml` declaring the
 group subdirectories. An entry opens with frontmatter carrying each declared metadata key, then a

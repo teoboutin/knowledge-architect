@@ -12,6 +12,9 @@
   instead of the removed `staged_changes_stop_the_fix` prediction.
 - major: Handle `Outcome::Design` in exhaustive matches.
   Use `migrate_design` to preview or convert design layouts.
+  Handle `RegistersFinding` variants `SingleDesignFile`, `UnmappedDesignArea`,
+  `UnnamedDesignGroup` and `UnstructuredDesignSubject`. The new `design`
+  field of `Migration` lists the outstanding repairs.
 
 #### knowledge-architect-model
 
@@ -40,7 +43,11 @@
 - major: Handle `MigrationAction::Design`. Preview with
   `klarch migration design` on committed records, then repeat with
   `--apply`. Review incoming links and stage the moved files together.
-  Check the resulting tree before committing.
+  Each design register now requires a directory, typed area map, named
+  groups where present and at least one internal heading per subject.
+  Set `[project] legacy-records = true` to write the headings over time.
+  Use `klarch migration` to find outstanding work. Remove the flag and
+  run `klarch check` to verify completion.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.
@@ -151,6 +158,8 @@
 
 #### knowledge-architect-create
 
+- major: Expect a design directory with a README for new
+  components, including the root. Existing single files are preserved.
 - major: Remove expectations of empty file register and plan
   directories from callers of project and component creation. Their
   introductions are optional and no listings are generated.

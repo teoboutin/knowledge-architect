@@ -438,7 +438,7 @@ fn owed_documents(
         match register.shape {
             // A directory already there is the directory shape: its README is written where
             // missing, and the single file never, which would make a second home beside it.
-            Shape::Heading if root.join(&home.dir).is_dir() => {
+            Shape::Heading if register.name == "design" || root.join(&home.dir).is_dir() => {
                 out.push((home.readme, text, Some(home.file)));
             }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
@@ -568,10 +568,7 @@ fn home_text(register: &str, anchor: &str) -> String {
                  applies to in its Applies to list. No entry yet."
             ),
         ),
-        "design" => (
-            "Design",
-            format!("How {anchor} is built, and why. No entry yet."),
-        ),
+        "design" => ("Design", format!("How {anchor} is built, and why.")),
         other => (
             other,
             format!("The entries of the {other} register. No entry yet."),
@@ -1189,7 +1186,7 @@ mod tests {
         }
         assert!(entries >= 2, "the issue and plan registers at least");
         assert!(
-            rels.contains(&&PathBuf::from("docs/design.md")),
+            rels.contains(&&PathBuf::from("docs/design/README.md")),
             "a heading home is still owed: {rels:?}"
         );
         let mut destinations: Vec<PathBuf> = owed.iter().map(|d| d.rel.clone()).collect();

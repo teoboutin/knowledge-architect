@@ -903,3 +903,17 @@ collisions and an incoming link from the journal README.
 
 Compare subject bodies and inbound citations before and after the
 mechanical conversion. Keep the subsequent editorial work separate.
+
+#### Trial and compatibility
+
+The trial moved 20 single files, updated 40 map rows and gave names to
+89 groups. Comparing the 619 subjects before and after the move preserved
+their order, titles, bodies and incoming citation sites after translating
+the moved paths. The journal's public README now follows the relocated
+area. A second preview proposed no edits.
+
+The compatibility window is open here for authors to give existing
+subjects meaningful internal headings as they revisit them. The first
+inventory after the conversion reported 608 such subjects. Keep
+mechanical conversion distinct from editorial completion. The migration
+inventory and strict checker share the test for what remains.

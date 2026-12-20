@@ -13,6 +13,9 @@ Disabling the flag here leaves the released checker available to adopters
 still migrating. Revisit retirement after both this project and Thaum
 have upgraded. See `issue@model@retiring-legacy-records`.
 
+- Read earlier design homes while the project converts its navigation
+  and writes useful headings for existing subjects. See
+  `design@check@design-layout-migration`.
 - Keep old rejected alternatives and tripwires addressable where their homes still
   exist, including explicit locations. Discover each from the observed paths so a
   component can retire its last entry without leaving an empty home behind.

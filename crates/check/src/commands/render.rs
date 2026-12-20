@@ -436,6 +436,12 @@ fn migration(report: &super::Migration) -> ExitCode {
             outln!("  {}{suffix}  {detail}", slashed(path));
         }
     }
+    if !report.design.is_empty() {
+        outln!("\nDesign — preview layout changes with migration design. Author internal headings separately.");
+        for (path, line, detail) in &report.design {
+            outln!("  {}:{line}  {detail}", slashed(path));
+        }
+    }
     if !report.indexes.is_empty() {
         outln!(
             "\nRetired register indexes — preview working tree changes with migration registers"

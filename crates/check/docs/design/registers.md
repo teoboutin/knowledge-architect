@@ -76,11 +76,27 @@ The single file serves an anchor whose register fits one document. The directory
 register has outgrown it. In the directory shape, `README.md` is the head: an introduction, and a
 bullet list of markdown links, one per subdocument, each target written relative to the README.
 The entries and their slug anchors live in the subdocuments.
-The design map also accepts typed area citations during conversion.
-See `design@check@design-layout-migration`.
+The design register has a stricter rule once a project leaves the
+compatibility window. Other heading registers keep both shapes.
 
-**Both shapes serve every heading register**, so `design`, `goal`, `principle`, `assumption`, `tripwire` and `rejected` accept
-the same two, and so does any heading register a project declares.
+#### Why start design in a directory?
+
+The owner observed that contributors keep extending a single file
+because moving existing writing to make room for a new subject becomes
+a separate piece of work. Begin with a map. Adding an area then requires
+only a file and its citation in the map. A typed area reference lets a
+reader follow the relationship in both directions. Require an identifier
+on each explicit group so that a later contributor can cite it without
+first amending someone else's record.
+
+A subject can explain several choices. Require an internal heading so
+a reader can scan the outline. The author chooses the distinctions that
+help a reader. Enforcing a particular set of titles would encourage
+inventing arguments to fill them. Check presence, leave usefulness to
+review. See `design@check@design-layout-migration` for the mechanical
+portion of the transition.
+
+#### Which checks establish coverage?
 
 Five assertions carry the shape, split over three places. phase 2 asserts exactly one
 home per anchor and register and that a directory home carries its `README.md`;

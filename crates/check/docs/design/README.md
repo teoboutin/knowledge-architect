@@ -1,18 +1,12 @@
-# The checker: design
+# Checker design
 
-Recorded intent for this tool: how it is built internally, and why. Present tense, each decision
-carrying a slug anchor, cited from elsewhere with `check` as its component. The designs this
-Component did not keep are argued in the heads whose subject they touch, each with what would
-reopen it, and recording guidance owns the shape.
+This register covers questions specific to the checker, including how
+the parts of a check divide responsibility. Look beside a choice for
+the alternatives that explain it and what would reopen it. The module
+documentation under `path@check@src/` gives further context for the
+implementation.
 
-**What belongs here:** a decision that does **not** survive deleting this tool. How it works and
-how the pieces inside divide the work belongs here.
-
-What otherwise shapes it is the module documentation at the top of each file under
-`path@check@src/`.
-
-The heads are grouped by subject, one subdocument per subject, listed below. A subject heading
-carries no decision; each decision is one level-three head below it.
+## Where to start
 
 - `design-area@check@run-model` — The model, the phases and the findings: how a run is built from the manifest and a model, and which rules over documents it enforces; how its findings are classified by phase is `register@knowledge-architect@design`'s
 - `design-area@check@extensions-and-api` — Extensions and the library API: how an extension plugs into the checker, and the crate's public surface and command line

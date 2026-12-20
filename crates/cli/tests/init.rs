@@ -779,7 +779,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
         !format!("{out}{err}").contains("staged changes"),
         "{out}{err}"
     );
-    assert!(p.join("d/docs/design.md").exists(), "{out}{err}");
+    assert!(p.join("d/docs/design/README.md").exists(), "{out}{err}");
     assert_eq!(
         code, 0,
         "the working tree still holds the README: {out}{err}"
@@ -873,7 +873,9 @@ fn a_component_added_either_way_passes_the_check() {
     }
     // The root alone carries the goals home, so `new-component` writes the Component's other
     // homes and none of the register `goal`, and the tree it leaves passes.
-    assert!(scratch.path("p/crates/check/docs/design.md").is_file());
+    assert!(scratch
+        .path("p/crates/check/docs/design/README.md")
+        .is_file());
     assert!(!scratch.path("p/crates/check/docs/goals.md").exists());
     // Nor any assumptions home: the root's is the only one.
     assert!(!scratch.path("p/crates/check/docs/assumptions.md").exists());
@@ -916,14 +918,14 @@ fn new_component_refuses_before_any_write() {
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
     assert!(!scratch.path("p/p").exists());
 
-    std::fs::remove_file(scratch.path("p/docs/design.md")).unwrap();
+    std::fs::remove_file(scratch.path("p/docs/design/README.md")).unwrap();
     let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "svc"]);
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("incomplete"), "{err}");
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
     assert!(!scratch.path("p/svc").exists());
 
-    scratch.write("p/docs/design.md", "# Design\n\nNo entry yet.\n");
+    scratch.write("p/docs/design/README.md", "# Design\n\nNo entry yet.\n");
     scratch.write("p/own/docs/open-issues/index.md", "# Our own table\n");
     let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "own"]);
     assert_eq!(code, 1, "{out}{err}");

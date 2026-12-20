@@ -25,6 +25,8 @@ pub struct Migration {
     pub staged: bool,
     /// Explicit location declarations, surviving homes, definitions and citations.
     pub registers: BTreeMap<String, BTreeSet<(PathBuf, u32, String)>>,
+    /// Design layout changes and editorial work still needed.
+    pub design: BTreeSet<(PathBuf, u32, String)>,
     /// Retired register listings in the selected tree.
     pub indexes: BTreeSet<PathBuf>,
     /// Entries using the earlier Summary and Details layout.
@@ -106,7 +108,15 @@ fn inventory(
         }
     }
     let mut homes = Vec::new();
-    for (_, register, home) in anchors.instances() {
+    for (anchor, register, home) in anchors.instances() {
+        if register.name == "design" {
+            for (site, problem) in
+                crate::check::registers::design_gaps(model, &anchors, anchor, &home)
+            {
+                let (description, _) = problem.texts(&crate::model::RenderContext::default());
+                report.design.insert((site.file, site.line, description));
+            }
+        }
         if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
             && facts.present.contains(&home.index)
         {
