@@ -208,3 +208,32 @@ verbatim quotations later alongside
 `issue@check@citation-regime-over-any-pinned-text`. Matching words alone
 cannot establish that surrounding qualifications or local inferences
 still hold.
+
+## Reading at several scales
+
+A method teaches a contributor how to do the work. Its design explains
+to a maintainer what difficulty it addresses and why we chose this
+approach. Both readers need a coherent account. When changing one,
+compare what the other promises with what a reader actually receives.
+A limit on repeated sentences would defeat that purpose.
+
+Within an entry, give readers landmarks where the explanation changes
+purpose. A level-four heading can distinguish an example, a failure mode
+or an argument from the proposed response. Leave headings and order to
+the writer. The first two worked subjects use this approach. Both
+`show` and `partition --bodies` retained their complete text. The short
+introduction under Project knowledge is visible in the document but
+absent from both the individual lookup and the area partition. Keep
+essential premises inside the relevant entries.
+
+### Open layout choice
+
+The default heading-register scaffold produces a file unless a directory
+already exists. Converting later requires reorganising existing text and
+adding navigation. The owner observes that agents extending the file
+rarely undertake this. See the conversion of the earlier skills register
+at 439acbf63 and the core register at 246d7966c. A directory can still
+grow a single large file. Compare the work of adding a new area to an
+existing directory with converting a single file during an unrelated
+edit. Consider a directory by default, requiring it for design alone,
+and trying the shape on methodology before deciding its wider scope.
