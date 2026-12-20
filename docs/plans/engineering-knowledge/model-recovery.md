@@ -132,3 +132,143 @@ assessment in `path@methodology@docs/grounding/workflow-experience.md`
 judged about 45 of 64 warnings redundant. Preserve the reason for
 reconsideration alongside the affected choice where possible. That
 evidence gives little reason to restore a universal sweep.
+
+## What the deeper historical investigation changes
+
+Six further Claude investigations started from “Recover what readers could find
+through older record conventions” with Git
+history, project tools and room for written reports. They examined
+references, headings, implementation, maintenance, retrieval and the
+checker. We followed selected findings back to the revisions below.
+Treat the reports as leads. For example, an account of two false
+passages after a versioning change described both as citing texts.
+The original places one in the changed entry itself.
+
+### A successful lookup after a move can hide a change of meaning
+
+The objection to an unqualified slug at fc771f135 survives in
+`design@model@an-entity-belongs-to-its-anchor`. A document moved to
+another owner can refer to a different entity with the same local name.
+The same problem can arise with a relative file link, even when both
+owners meet the proposed local link rule before and after the move.
+
+At 569559de8 subjects moved between the identically named paths-and-links
+areas of check and model. As a separate example, 21 declared components
+at the start of this investigation had a library root at the same
+relative path. Copy a paragraph linking to the local library root
+between two such areas and both lookups can succeed. The real move
+establishes that subjects travel. The link failure is a prediction.
+Changing the reverse index alone would faithfully index the new target.
+
+Reconsider the tradeoff between navigation and explicit provenance
+before implementing new links in records. A check comparing revisions
+could find some moves but would have to infer correspondence for copied
+or rewritten text. Navigation pages can intentionally point at the local
+copy. A maintainer reusing an argument might intend the original target.
+
+### Give a heading a reader
+
+A scan for internal ATX headings in design documents at v0.1.0, v0.6.0,
+v0.12.0, 0f0fe26db and b587c252d found none outside test fixtures.
+A malformed fixture deliberately used a level-four heading. Allowing
+headings alone gave authors little incentive while the workflow treated
+individual choices as separate entries.
+
+Compare the historical selection measurements in
+`path@methodology@docs/grounding/workflow-experience.md`. A title scan
+helped reveal subjects outside the initial selection. Reading whole
+groups was considerably more expensive. For larger subjects, try an
+outline that exposes the questions, applications and limits inside
+them. A reader should be able to tell why to open an entry even when
+the main title names a different application.
+
+### What an author needs to trust about a citation
+
+At 63b674506 the scanner gained support for balanced parentheses in
+link targets to a limited depth. In another file, a repair suggestion
+used angle brackets to handle such paths. Its comment cited the issue.
+Closing the issue meant reconsidering the workaround. It still mattered
+for deeper nesting, so the repair stayed and the explanation changed.
+This is the value of connecting a local precaution to its cause even
+when neither path looks relevant to someone working on the other.
+
+The same applies to instructions. At c590b21c7, source comments at the
+adversarial review brief followed the distinction between scoping the
+review and letting the reviewer choose mutations. A pointer in a source
+comment can explain which decision to reopen without repeating its
+argument to everyone receiving the instruction. A contributor adding
+a new command or activity may never touch any of those sites. When
+recovering the old scoped instructions, look separately for occasions
+that could only be recognised *before* there was a local site.
+
+An author following the documented syntax can reasonably expect to
+participate in that lookup. Try this at the investigation revision
+named above.
+
+1. Look up incoming references to `design@testing@binary-tests-in-testing`
+   with the show command. Compare the comment on line 2 of worktree.rs
+   under the testing component's tests. The lookup misses that comment.
+2. Read the exclusion in the root manifest. It keeps intentional defects
+   in fixtures and example strings out of the scan. The same exclusion
+   covers real comments. See
+   `issue@model@string-literals-in-code-may-not-need-reading-at-all`.
+3. Compare the incoming references to
+   `design@knowledge-architect@scratch-removed-by-a-guard` with a literal
+   search of tracked TOML files. Thirteen files mention it, including
+   the lint configuration. A move of the subject needs a way to find
+   those readers too.
+
+| Question | Evidence that helps |
+| --- | --- |
+| How do I write this reference? | The documented convention and a worked example. |
+| Did the model record this occurrence? | The source location among incoming references, or an account of why that location is outside the scan. |
+| Have I found every place that depends on this subject? | Check the scope of the index and investigate likely omissions, including uncited uses. |
+| Is the scan boundary right? | Investigate why it exists, the implementation and examples on both sides. |
+
+An agent who audits the scanner for the first question may be spending
+effort that the tool could save. Someone answering the last question
+has good reason to examine it. Revisit this with
+`issue@methodology@verification-and-use-of-documented-tools`.
+
+### What makes someone reconsider the meaning?
+
+Three routes to a stale claim need different help.
+
+| Change | What happened | What a reader needs |
+| --- | --- | --- |
+| Keep the identifier | The retrospective at 6b4743a2a reports that a versioning change left the closing paragraph of the same entry and a dependent sentence elsewhere false. | Read the changed account as a whole and follow incoming references. |
+| Change the identifier | At b587c252d the explanation of staging generated files acquired the new citation to `design@check@safe-fix-definition`. At the investigation revision it still attributed a blanket refusal to touch Git to a rule now expressed in terms of paths, deletion and generated bytes. | Ask what the cited passage actually establishes today. A repair can preserve a sensible conclusion while losing its stated grounds. |
+| Repeat an idea without its identifier | The issue on reversal repairs removed at 1c50685b4 tallied ten reports of missed texts. Its examples concern the old installation. | Look for other places that act on the old premise, including places that express it differently. |
+
+This also changes the warning question above. Of six occasions in
+thaum judged to need a warning, five were attributed to a reviewer
+reading the list. See the historical measurements above. Suppose the
+warning concerns shrinking scanner coverage. A successful check is
+exactly what the reviewer might expect in both the good and bad cases.
+Keeping that warning in a subject preserves its content. How will
+someone encounter it when changing the scanner or its inputs? Try
+recovering the occasion from an outline, a reference at the affected
+site or an investigation prompt before reviving a separate register.
+Compare the cost of each with the risk of missing the occasion.
+
+### Proposal to try on the next subjects
+
+Give the outline two readers. Someone choosing a subject wants to
+recognise an application. Someone already reading it wants to
+distinguish a reported incident from the explanation and the response.
+For example, compare these outlines of the case above.
+
+| Role alone | Role and the content that matters |
+| --- | --- |
+| Problem | Why a correct citation in a test can disappear from lookup |
+| Reason | How the fixture exclusion also hides real comments |
+| Consequence | When a migration needs a second search |
+
+Try free internal headings on newly authored subjects. An opening
+paragraph can present the problem directly. A single heading can
+then introduce the distinction that matters. The three rows illustrate
+possibilities, with no expectation that all three appear. Include the
+internal titles in an outline without making them citation targets.
+Open question for the checker: what should it require when a short
+subject is already intelligible in full under its title? Compare the
+outline with the text before imposing a shape on existing material.

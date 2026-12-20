@@ -37,3 +37,25 @@ provider metadata can inflate a naive count. A shell command can read
 many revisions at once. A failed search can also be evidence. Use these
 observations to choose what deserves scrutiny. A minimum number of calls
 would reward unnecessary work and establish little about thoroughness.
+
+## When a report outlives the attempt
+
+In the managed repeat at “Recover what readers could find through older record conventions”, three of six Claude investigations
+timed out. The runner at `path@cli@src/cli/operation/processes.rs`
+allowed 900 seconds. The native transcripts of those three already
+held 179, 204 and 184 distinct tool requests respectively. Only the
+first had saved its written report. Collection preserved all 45,297
+bytes despite the missing final reply. The gaps also named the capture
+limit for incomplete output. That message alone cannot establish
+that the limit was reached.
+
+Show the deadline to both parties and distinguish a saved supplement
+from a completed exchange. Consider whether callers need to vary the
+deadline. For long investigations, suggest saving sections as they
+are ready and explain how to continue with a new scratch directory.
+
+The two searches without a saved file then continued under the same
+native session IDs. Both returned reports from fresh scratch directories
+and exited successfully. Their tool request totals grew from 204 to
+208 and from 184 to 193. A caller seeing just the continuation could
+easily underestimate the investigation behind either report.
