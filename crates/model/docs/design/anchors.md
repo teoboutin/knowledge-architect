@@ -21,7 +21,7 @@ carries, per `design@model@goal-register-carried-by-the-root-alone`,
 
 **Which components exist is declared, and what every component carries at least is compiled in.**
 That is not an exception to `design@model@nothing-of-a-project-is-compiled-in`: the document list and
-the four built-in component registers and the root's registers `goal`, `principle` and `assumption` in `manifest.rs` belong to
+the required component registers and the root's registers `goal`, `principle` and `assumption` in `manifest.rs` belong to
 no project, they are what the word
 _component_ means here. A project adds to that set, per
 `design@model@a-component-carries-what-a-project-attaches`, and, by declaring `[changelog]`, a

@@ -231,6 +231,11 @@ contributor or tool can do with it. Ask what could be missed if it were
 absent and what a mistaken declaration would cause. Check whether a tool
 can actually establish the property a reader might infer from its verdict.
 
+For a relationship, start from each end in turn. What does its spelling
+tell a reader? What can a contributor discover from here? What needs
+reconsidering if either end changes? A spelling that resolves correctly
+can still lose a useful route if a reverse lookup overlooks it.
+
 Include the effect on what contributors think to record. Even an empty
 register can help someone recognize a kind of knowledge worth preserving
 and see where to put it.
