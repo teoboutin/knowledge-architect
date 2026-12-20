@@ -305,10 +305,24 @@ Recognising a pattern also depended on retaining the earlier instance.
 Both historical cases document action after a warning. Neither shows
 that the warning was the only way anyone could have noticed.
 
-A warning can therefore need three things independently. Preserve
-the premise and its significance where it is explained. Reach a reader
-who can recognise the observation, possibly through the method being
-used or a review brief. Where separate observations matter together,
-give them a shared home such as an issue once there is a concrete lead.
-Consider which of those routes is missing before adding a new register
-or expecting every reviewer to read every warning.
+Distinguish three responsibilities when designing for warnings.
+
+| Responsibility | What would otherwise be lost? | Where to look for support |
+| --- | --- | --- |
+| Preservation | Why an observation could overturn a premise | The affected design subject, with a mechanically identifiable warning |
+| Discovery | The opportunity to notice it during other work | An outline, a pointer at the affected site, a method or a review brief |
+| Accumulation | A pattern across otherwise separate observations | An issue once there is a concrete lead, or reports brought together during investigation |
+
+Distinguish the implementation under examination from the method used
+to examine it. A contributor changing the scanner has a reason to read
+the scanner design. A reviewer applying a grouping rule to the scanner
+design can discover a defect in the rule without ever seeking the
+methodology design. A list restricted to warnings in changed components
+would miss that second route. Conversely, a consumer applying the
+handbook may have no access to the design record of knowledge-architect.
+Consider what the method itself should teach readers to recognise.
+
+Keep the list of warnings recoverable independently of their containing
+subjects. This leaves open how to select and deliver them. Revisit
+`design@methodology@tripwire-admission-test` with both the measured
+cost and the recovered evidence of benefit when revising the method.

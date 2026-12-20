@@ -309,6 +309,33 @@ we counted 89 level-two headings in 60 design documents excluding
 navigation pages. Of these documents, 45 have a single group. Preserve
 existing heading selection by keeping the slug separate from the title.
 
+### What a heading can tell a tool
+
+Keep the title free. Let an author identify a warning within a design
+subject so a reader can retrieve warnings without guessing from the
+wording of headings or reading every subject. The title still needs to
+help a person recognise the occasion. The subject supplies the premise
+and the grounds for taking it seriously.
+
+For example, a reader looking at a migration could recognise “When a
+passing migration has lost citations”. A tool listing warnings also
+needs to distinguish that section from a history of a past migration
+under the same title. Conversely, “How a plausible reason can mislead”
+in `design@methodology@grounds-for-a-choice` explains a risk. That
+alone need not put the section on a list for future observation.
+
+Try optional tags on internal headings as the representation. A
+warning is the first use. Consider a second use only with a reader
+and an operation in mind. For example, an author reconsidering a
+solution might want to find earlier alternatives within the selected
+subjects. The old cost of routinely grading alternatives gives little
+reason to show them all to every reader.
+
+Keep open the vocabulary, spelling, treatment of nested sections and
+what helps someone discover an applicable warning. Identifying a
+passage and determining when to deliver it are separate problems.
+See [how warnings reached readers](model-recovery.md).
+
 ### How precise should a pointer be?
 
 Distinguish following a file in an editor from finding every use of a
