@@ -168,3 +168,29 @@ Both concern a failed attempt to add a worker checkout.
 These are candidate examples for discussion. The difference to examine
 is what a later contributor needs to recognise about the next change.
 Either issue could have exposed a wider design problem.
+
+## Growth, discovery and composition
+
+The central purpose is to let future contributors build on understanding
+already established. Distinguish establishing an explanation from checking
+that it still applies. A reviewer can contribute such an explanation even
+when the implementation is sound. Keep the main session responsible for
+integrating it without requiring a justification for every successful check.
+
+The owner would accept a larger body of knowledge if readers can find
+and combine independently useful explanations. Examine this before
+revising the foundational records. How much must a reader load to answer
+one question? Which wider accounts can we assemble and what connects the
+parts? A small total word count answers neither question.
+
+For a concrete probe, use the tree at the commit “Separate what a repair
+resolves from what it teaches”. Start at the slot persistence entry above.
+Take design entry bodies from the design partition with bodies, intersect
+backticked design references with the entry identifiers and follow outgoing
+links, counting each entry once. Compare the model's span observations.
+The first hop gives four entries including the starting point. Two hops
+give thirteen. Following every such link to exhaustion reaches 364 of 614.
+Restricting this example to the explicit Relies on lists reaches only two.
+These are reachability counts. They establish neither relevance nor what
+a future selection method could achieve. A declaration of dependency
+answers a different question from which explanations belong together.
