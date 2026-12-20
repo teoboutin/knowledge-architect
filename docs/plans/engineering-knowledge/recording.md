@@ -462,7 +462,7 @@ where the independent declaration goes away.
 | `principle@preserve-knowledge-for-future-decisions` | Recording covers omission and actual grounds. Teach the repeated cost of successful recovery and how an author can reveal different consequences of two plausible reasons. |
 | `principle@recover-the-problem` | Design asks for the purpose and recording mentions history. Follow an actual use through the replacement before concluding that the original concern is covered. |
 | `principle@preserve-uncertainty` | Recording covers original grounds. Carry source, version and limits through investigation reports and summaries too. |
-| `principle@one-home-for-a-claim` | Recording covers changed meanings. Teach when repeating a premise with a reference is useful and who would have reason to revisit it. |
+| `principle@reliable-explanations` | Recording covers changed meanings. Teach when repeating a premise with a reference is useful and who would have reason to revisit it. |
 | `principle@verify-claims-before-reliance` | Investigation needs both distinctions above, including ordinary reliance on documented capabilities. Reconsider release citations on their own grounds. |
 | `principle@distinguish-review-findings` | Review explains validity and the role briefs distinguish findings. Preserve independent exploration beyond supplied context and distinguish a challenge to the governing criterion from a violation of it. |
 | `principle@test-observable-behaviour` | The oracles reference covers an actual consumer path. Bring the choice of test boundary into implementation, including when a public interface cannot reveal an internal distinction. |
@@ -1764,3 +1764,36 @@ Try the same distinction with introductions. A convention for reading
 an entire collection belongs at the entrance. A disputed explanation
 people need to find and challenge independently may warrant its own
 subject even if the introduction still supplies the conclusion.
+
+### Preserve reliable explanations at each point of use
+
+Q883 through Q886 settled the questions above. Use
+`design@knowledge@shared-premises` for the two changes to try and
+`design@methodology@partition-by-argument` for why the handbook
+teaches them. Keep introductions useful to readers entering the
+collection. Decide whether an investigation deserves a separate
+account by what future readers would gain even at a single use.
+
+The local principle now uses `principle@reliable-explanations` because
+its earlier identifier suggested a single home in every case.
+Compare the delivered recording guidance with the author and reviewer
+routes before retiring it. The same evolving standard can matter to
+both readers even when different examples help each apply it. Carry
+the shared evidence case into
+`issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+
+Three independent reviews compared the delivered chapter with adopter
+needs, earlier guidance and the durable rationale. The cleanup example
+needed a clear distinction between hypothetical independent policies
+and the actual dependency in our history register. The introductory
+table still suggested moving any repeated fact into a group opening.
+Align it with the collection's readership. Explain what makes even a
+cheap fact worth connecting, and keep maintenance locality as a clue
+to a useful boundary. A change to an exception can leave its rule
+intact while readers still need to see the two together.
+
+The partition inventory called the enclosing group a subject. Use
+“under” for the enclosing heading across registers. Teach the levels
+and the two ways of entering partway through a design before asking
+an adopter to try them. Revisit terminology at session entry when
+restoring the introduction to the handbook.

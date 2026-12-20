@@ -47,9 +47,9 @@ spared the effort. Ask what the existing material already explains
 and what would lead a newcomer to it.
 
 A test may explain the behaviour it protects while leaving the reason obscure.
-A short explanation beside it may be enough. If several callers
-depend on the reason, give them a common account they can find and
-challenge. Consider where an explanation might drift, hide something
+A short explanation beside it may be enough. If the reason itself answers
+a question callers will need to revisit, give them an account they can
+find and challenge. Consider where an explanation might drift, hide something
 important or make an incidental choice look binding.
 
 | What you encounter | Possible response |
@@ -158,7 +158,10 @@ rewriting the account of cleanup.
 
 Put apparently inconsistent choices beside each other. Look for an
 example that would break a simpler rule. This excerpt draws on
-knowledge-architect's own Git commands.
+knowledge-architect's own Git commands. It brings two explanations
+together for teaching. Repository selection also matters to people
+who have no interest in commit hooks, so it can deserve its own
+address in the record.
 
 > **Which tree should a pre-commit check examine?**
 >
@@ -243,11 +246,20 @@ and distinguish a deliberate change of judgement from a change of wording.
 
 ## Organise subjects for readers
 
+A **register** collects records of one kind. A component's design
+register is a directory. Its README is the **design map**. Each
+**area** is a document in that directory.
+
+| Within an area file | What belongs there |
+| --- | --- |
+| Level one | Area title and any introduction before the first group or subject |
+| Level two, optional | Group title and any introduction for the subjects in that group |
+| Level three | A design subject with a stable identifier |
+| Level four | A landmark within that explanation |
+
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
-Describing today's mechanism creates no promise to keep it. Use a
-level-two grouping for related subjects and a level-three entry
-with a stable slug for each subject.
+Describing today's mechanism creates no promise to keep it.
 
 %% See `design@methodology@partition-by-argument` and `design@query@register-partitions`.
 Use the design README opening before navigation to explain the scope
@@ -256,17 +268,24 @@ heading or start the navigation list directly. Begin exactly one bullet
 per area with its citation in reading order. To mention an area elsewhere
 in a bullet, put the words introducing it first.
 
-A reader following a subject
-citation gets a pointer to that map. Keep premises needed to understand
-the choice closer to the subject.
+### What will the reader already know?
 
-When several subjects share a premise, use the narrowest introduction
-they share. For example, explain once beneath a group heading which
-operations a disposable checkout permits. Use the area file opening
-if the premise applies across groups. Explain within each subject how
-the constraint affects the choice. A subject lookup includes its area
-and group introductions. A design partition also includes the register
-opening, even when the assignment begins halfway through a group.
+Use an area or group introduction to help someone interpret the
+collection. What question brings these subjects together? Which terms
+or conditions would a newcomer need throughout? For example, introduce
+the difference between preserving a file tree and preserving the history
+that produced it before discussing operations that promise one or both.
+
+Try entering halfway through the collection. Give `{{command}} show`
+a subject citation. It includes the area and group introductions and
+a pointer to the design map. To divide a register among readers,
+`{{command}} partition design --bodies` includes the register opening
+too. Keep essential qualifications within reach on either route.
+
+If the reasoning behind an introductory statement answers a question
+readers would pursue independently, consider giving it its own subject.
+The introduction can still explain the conclusion readers need and
+point to the argument.
 
 ### Where should one subject end?
 
@@ -278,7 +297,7 @@ separately may answer one question for that reader.
 | --- | --- | --- |
 | Complete explanation | Readers can understand and question the answer, including what might change it. | Keep decisive qualifications with the answer. |
 | Independently useful explanation | Someone might reasonably come looking for this answer on its own. | Give that question a subject readers can find and cite. |
-| Shared context | Several explanations start from the same understanding. | An area or group introduction can supply it to each reader. |
+| Shared context | A convention or distinction helps readers interpret the collection throughout. | An area or group introduction can supply it to each reader. |
 | Landmark | Readers of one explanation may want to find a particular part quickly. | Give that part a descriptive internal heading. |
 
 Try writing a sentence that sends a contributor to the proposed
@@ -308,15 +327,70 @@ single subject called “Navigation”.
 
 Existing citations can show you what brought readers to the same
 subject. For new knowledge, imagine situations where someone would
-use it. Several arrangements may serve those readers well.
+use it. Consider what a future editor might miss. If changing a rule
+always requires finding its exceptions elsewhere, try keeping them
+together. If the parts change separately, try naming the question
+each change answers. Several arrangements may serve those readers well.
 
-### Find a home for a shared concern
+### When explanations share a premise
+
+%% See `design@knowledge@shared-premises` and `design@methodology@partition-by-argument`.
+Explain the premise in the terms that make each argument clear.
+Keep the qualifications that could change the conclusion. To decide
+what to connect, ask what establishes the premise.
+
+Imagine a tool that saves backups when rewriting Git history. Relying
+on reflog entries alone could leave users without a way to recover old
+commits once those entries expire. A separate cleanup tool discounts
+reflog entries when deciding which backups are safe to delete. Try
+two changes.
+
+| Imagine this change | Example |
+| --- | --- |
+| Replace one solution. Which other explanations need revisiting? | If the rewrite tool switches to another recovery mechanism, the cleanup tool still needs to judge whether it can discard existing backups. |
+| Correct the shared premise. Who might now be drawing the wrong conclusion? | If we misunderstood when entries expire, check both the recovery and cleanup arguments under the conditions each assumes. |
+
+Both explanations can mention expiry. Neither needs to cite the other
+just because it mentions the same fact. If cleanup also promises to
+honour the rewrite tool's recovery policy, point to that policy and
+explain which guarantee constrains deletion.
+
+Consider what the next contributor will need to know about expiry
+itself. If establishing the behaviour took a difficult investigation,
+preserve the evidence with its limits and point to it from the uses.
+Even one use can justify saving that work.
+
+An easy lookup can still have serious consequences. Imagine correcting
+the fact. How would you find the other uses? If overlooking one could
+lose data, consider preserving a short account of the conditions and
+linking to it from each use. When correcting it, also search for the
+operations affected. A writer might have mentioned recovery without
+ever using the word “expiry”.
+
+### When several readers need the same rule
+
+Cite the policy that governs the choice and explain its local effect.
+Suppose the project lets each new occupant discard the contents of
+a review checkout. That explains why the reviewer must save a
+reproducer elsewhere before releasing the checkout. A change to the
+disposal policy could affect that advice. Including the exact directory
+layout could leave stale instructions after an unrelated move.
+
+When several readers must apply the same evolving standard, prefer
+one maintained text. Link to it or derive the presentations from it
+when that gives each reader what they need.
+For instance, an author and a reviewer need the same criteria for
+reporting a measurement. A shared passage can deliver those criteria
+to both while each receives different advice on applying them.
+For instruction delivery, see [authoring](handbook:methods/author.md).
+
+### Which area and component should hold this explanation?
 
 %% See `design@methodology@recognising-design-areas`.
 Imagine someone revisiting the problem without knowing which code
 implements the solution. What would they look for? Compare the nearby
 subjects. If those readers need a distinct starting point for several
-related questions, introduce a **design area** in its own document
+related questions, introduce a design area in its own document
 and describe its purpose in the design map. A group can give readers
 a landmark within an existing area.
 
@@ -331,8 +405,12 @@ beside the display design and point back to the interpretation.
 
 Explain an attractive alternative likely to come up again alongside
 the choice it helps explain. Make its status clear to someone arriving
-through search. Give a shared constraint or comparison a discoverable
-home where several subjects can refer to it. A deliberate absence can deserve its own subject. If a silent
+through search. If several choices draw on that comparison, point
+to where it is argued and explain its consequence for each. Give the
+comparison its own subject when it answers an independently useful
+question.
+
+A deliberate absence can deserve its own subject. If a silent
 failure would undermine an important premise, explain the observation
 that should prompt reconsideration there. Build a check or open an issue
 if specific follow-up is worthwhile.

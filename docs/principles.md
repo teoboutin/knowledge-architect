@@ -325,18 +325,20 @@ presentation choices to the author.
 
 - `*`
 
-### Give each maintained claim a clear home `##one-home-for-a-claim`
+### Keep independently useful explanations reliable `##reliable-explanations`
 
-Identify where a claim is maintained. Prefer a link or a presentation
-derived from that source when it gives readers what they need. The risk
-of a handwritten copy is that a later editor misses it and someone acts
-on a false premise even though the reference still resolves.
+A pointer alone can leave a reader guessing how a premise applies.
+A handwritten account can stay plausible after the source changes.
+Ask what establishes a shared premise. Try replacing one solution,
+then correcting the premise. Which conclusions need reconsideration
+in each case? Two explanations can draw on the same fact independently.
+See `design@knowledge@shared-premises`.
 
-Ask what would need reconsideration here if the source changed. If the
-local explanation or action depends on the claim, cite its home and
-repeat enough of the premise to make the reasoning intelligible. Include
-qualifications that could change the reader's conclusion. Leave incidental
-detail at the source, especially when it could change independently.
+Cite maintained project knowledge where it governs a choice and explain
+its consequence in the terms the reader needs. Preserve qualifications
+that could change the conclusion. When several readers must apply the
+same evolving standard, prefer a common source and check that each
+receives the criteria at the point of use.
 
 For example, review guidance can tell a reviewer to copy a reproducer
 out before releasing a checkout because the next user can discard it.
