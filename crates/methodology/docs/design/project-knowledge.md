@@ -1,0 +1,148 @@
+# What future contributors need to understand
+
+Goals tell contributors which outcomes matter. Design subjects explain
+the difficulties they face in pursuing those outcomes. A reader changing
+a solution needs to recognize the difficulty, find the relevant reasoning
+and judge which parts still apply. The way the record is organized can
+help or hinder each of those steps.
+
+## Setting and reviewing goals
+
+### Keep goals open to better ways of reaching them `##goal-one-meaning-any-breadth`
+
+A goal tells the project what to preserve even if a better implementation
+becomes available. The reason for caring can be as important as the
+commitment itself. A rigid sentence limit encouraged long sentences.
+Use headings and lists to make the owner's meaning explicit. Keep an
+example in the goal when it prevents a material misreading. Otherwise a
+reader may mistake an illustration for a required solution.
+Component boundaries can change without changing the project's purposes.
+
+### Separate the commitment from its test `##what-shows-a-goal-met-is-design`
+
+An observable test often settles how the project currently judges
+progress. Making that test part of the goal can exclude a better
+solution that meets the same need differently. Ask whether the owner
+would still require the property in that case. For the evidence behind
+the distinction see `path@methodology@docs/grounding/goal-standard.md`.
+
+### Review purposes as a set `##review-goals-as-a-set`
+
+Read the complete proposal against the owner's account and the work
+it would guide. Earlier rounds kept finding defects in the previous
+round's edits. Counting findings on old wording gave a useful diagnostic
+but also encouraged rewriting goals as progressively more precise
+specifications. Reopen a material ambiguity or missing purpose. Let
+the owner judge the whole set without requiring a quota of clean rounds.
+
+## Discovering valuable knowledge
+
+### Recognize what another contributor could miss or have to rediscover `##recognise-valuable-knowledge`
+
+#### Why discoveries seem obvious afterwards
+
+A contributor who has just solved a problem can read the solution with
+the benefit of everything learned along the way. A newcomer sees only
+the result. The owner observed sessions overlooking consequential
+discoveries while preserving choices as minor as the name of a helper.
+Asking for an inventory of decisions makes those small choices easy to
+find and can miss discoveries that led to no change at all.
+
+#### What a future task can reveal
+
+Start with a future task. What would someone need to notice, understand
+or establish to carry it out? Look back at surprises, assumptions the
+owner supplied and explanations that took work to assemble. Decide what
+understanding to carry forward before choosing its kind and home.
+A helper's name is usually plain in the code. What a caller must know
+to use it safely may be apparent only to the person who wrote it.
+
+Consider a contributor changing cleanup after Git fails to add a worker
+checkout. Discovering that a failing hook can leave a registered worktree
+changes how they interpret the failure. Preserve that possibility and
+its consequences where they will look for the cleanup contract. They can
+then check how it applies to their revision. A test exercising cleanup
+when Git created nothing may itself explain the separate behaviour it
+protects. Both cases warrant attention even though only one may need
+additional prose. See `design@worktree-pool@take-resets-slot` for the
+distinction between a failed creation and a released slot.
+
+#### What independent review adds
+
+A reviewer who reconstructs the explanation has evidence about the work
+it took. Ask which clues made the problem visible and which steps a later
+reader could avoid. Even a correct implementation can benefit from an
+explanation established during review.
+
+### Preserve the reasoning that actually informed a choice `##grounds-for-a-choice`
+
+#### How a plausible reason can mislead
+
+The owner reports a particular risk when implementation settles a choice
+left open in discussion. Asked afterwards for an argument, a contributor
+can supply the first plausible one. The next reader may infer that someone
+examined competing options and ruled them out. They may keep a weak
+solution or reverse a sound one when that invented premise changes.
+
+For example, knowing that callers can bypass command-line parsing explains
+why invalid inputs need attention beyond the parser. It leaves open
+whether the domain should make invalid combinations unrepresentable or
+reject them at run time. Evidence for the first conclusion cannot settle
+the second. See `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+
+#### Distinguishing original grounds from a new justification
+
+Capture what mattered while the choice is open. Distinguish an owner
+preference, an examined tradeoff, a tie and a question nobody considered.
+Challenge a consequential choice made during implementation. If the
+original grounds are unknown, explain what supports the choice today
+and what remains uncertain. A plausible new argument can justify
+retaining it today without establishing why it was first made.
+
+Keep intended future behaviour in the plan until the tree supports the
+claim. When an existing account conflicts with the implementation,
+investigate which side needs correction.
+
+## Organizing explanations for readers
+
+### Organize by the question the reader brings `##partition-by-argument`
+
+Independent reasons can still explain one subject. The owner observed
+that forced splits often led to repeated text or excessive citations.
+A search can then return only part of the tradeoff. Keep a coherent account together. Separate
+subjects when readers can use them independently, when they have
+different owners or when an explanation becomes difficult to navigate.
+Name the scope precisely enough to let a reader judge relevance from
+the heading.
+
+### Explain a consequential alternative with the choice `##rejected-citation-direction`
+
+Explain what made the alternative attractive, why it lost and what
+might change that judgement. Keeping both parts together lets a reader challenge the decision
+without first discovering a second register. In the 2026-12-10 inventory
+of 29 design searches, grading neighbouring alternatives accounted for
+about 5% of the words graded and 3 action verdicts among 985 alternatives.
+This measures one selection method. It says little about the value of
+explaining an alternative to someone reconsidering the choice. For a shared argument, choose the
+subject where it can be maintained and link from other uses.
+
+### Preserve signs of silent failure `##tripwire-admission-test`
+
+A warning earns space when a plausible failure might otherwise go
+unnoticed and a reader can act on its signal. Keep it with the affected
+assumption or choice. Earlier watches often duplicated ordinary checks.
+An arbitrary release horizon could expire without any opportunity to
+observe the risk. An existing defect or a worthwhile investigation
+belongs in an issue.
+
+### Preserve exact names where the spelling is evidence `##plain-text-exceptions`
+
+Use checked references for dependencies. A specimen of a spelling or a reported diagnostic
+must keep the form under discussion. Replacing the specimen with a resolving reference
+can erase the defect it demonstrates. Keep such examples distinguishable from routing.
+
+### Keep the issue's verdict evidence before its supplement `##an-issue-supplement-holds-what-no-verdict-needs`
+
+Searches can read many issues before deciding which bear on the task. Reproduction details
+can wait until repair. A qualification capable of reversing a verdict must stay in the
+main text, because a reader deciding whether to open the supplement otherwise misses it.
