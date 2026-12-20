@@ -61,7 +61,9 @@ from either reader's perspective, as in `design@knowledge@citation-purpose`.
 
 A call already connects code to a function. What ordinary navigation
 can miss is the significance of the result to that caller.
-At a80c29244 the incoming references to
+At the commit
+“Trace citations in both directions through code, tests and instructions”,
+the incoming references to
 `issue@git@rev-parse-answers-none-for-every-git-failure` included
 the definition and the snapshot caller. One
 explains the discrepancy with the contract. The other explains how

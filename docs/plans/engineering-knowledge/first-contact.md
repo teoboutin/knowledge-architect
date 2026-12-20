@@ -1,0 +1,276 @@
+# What should someone know on arrival?
+
+Q894 and Q895 bring the design of AGENTS.md forward alongside the
+documentation reference. Treat them as parts of the same reading
+experience. The owner annotated the generated page and repository
+guide in this feature checkout. This records the proposals
+and the questions behind them before restoring both files. The sketches
+below are for discussion. Existing project policies remain in force.
+
+## What experience would a regular contributor already have?
+
+A contributor returning to a project usually remembers where to look,
+which tools exist and what occasions call for them. A new session
+repeatedly pays to acquire even cheap facts. It may never realise it
+missed one. A detailed reference alone risks being read on every task
+or never being opened. Give readers enough to recognise the occasion
+before asking them to look something up.
+
+Try three routes through the same example.
+
+| Occasion | What a reader needs there | A reason to consult something more |
+| --- | --- | --- |
+| An investigation starts with a citation in a comment | Recognise a design subject, find the component, know how to open the subject and see uses | The reference resolves somewhere unexpected or an occurrence is missing from the results |
+| A contributor preserves a new explanation | The recording method shows a complete ordinary subject and how to cite another | The author needs the rules for naming a collection, moving a subject or repairing an ambiguous reference |
+| A reviewer considers deleting a workaround | The role explains how to examine the remaining failure cases. Investigation shows how to follow the issue in reverse. | The reviewer needs to know which file kinds or exclusions can hide a use |
+
+A reference should answer the last column directly. Link to the
+relevant section where the question arises. Test a new contributor
+without a build too. A method can supply a file route alongside a tool
+when the contributor can still use the record by hand.
+
+## What to recover from the primer
+
+Compare the v0.12.0 agent-skills PRIMER.md sections on reading the
+record before a change, working prose, the checker model, where knowledge
+goes and coined terms. They put vocabulary, ways to read and write a
+reference, common destinations, the enclosing design and command examples
+within reach before asking someone to use them. The destination table
+also distinguished the lifetime of different kinds of knowledge.
+
+Recover those functions selectively. The earlier component obligations,
+installed skill references, plan shapes, separate registers and
+prohibition on restatement belong to earlier designs. In particular
+the lesson about reading the record before deciding a repair survives
+the requirement to follow every reference. Verify current forms with
+the actual model and tools. Keep history as evidence of problems.
+
+## Trial order for the generated page
+
+The owner's sketch moves the project's own introduction to the very
+beginning and allows a second project contribution at the end. Avoid
+requiring an extra guide read merely to acquire everyday local knowledge.
+
+1. **Project introduction.** What the project provides, for whom and what
+   a contributor should know before interpreting shared instructions.
+   Here we develop and use the methodology ourselves. Treat defects in
+   it as project findings. Improve the existing opening.
+2. **Why these methods exist.** Explain in a short paragraph how successive
+   sessions lose context and how investigation, design, preservation and
+   independent scrutiny help. Keep the table distinguishing essential
+   responsibilities, guidance and capabilities. Preserve the handling of
+   conflicts and the occasions for involving the owner.
+3. **Project vocabulary and layout.** Give the shared terms needed for
+   first use. Generate the map from the resolved project. Show enough
+   purpose to choose a starting point. Put the root name where someone
+   writing a reference can find it. A row saying only “the project itself”
+   adds little.
+4. **Methods.** Explain activities, combination and transitions before
+   listing occasions. Move the pre-change directions here with their
+   triggers intact, including documentation edits, repairs during review
+   and questioning an existing design. Keep the distinction between
+   using design and needing a discussion. Give examples of consulting
+   a chapter again after a change of question or a long interruption
+   and reusing it while two activities are interleaved. Check which
+   chapters actually have their own essential responsibilities before
+   promising this of all methods.
+5. **References.** Say what a reference offers. Give a recognisable
+   reason to open each one. The owner suspects audit is a method. Try
+   starting an audit from scratch and compare with looking up a test
+   oracle while already implementing. Keep worker roles discoverable
+   and consider separately what an independent worker actually receives.
+6. **Project instructions.** Use a local closing section for everyday
+   conventions and commands. Move occasional activities into named
+   methods with their own entry conditions. The owner favours fewer
+   separate files to consult and more uniform setup across projects.
+
+Replace the vague tool paragraphs with commands beside the questions
+they answer. Compare an early capability list with more detail during
+investigation. Preserve how to recognise paid dispatch, the scope of
+authority, setup when a build fails and access to worker roles. Consider
+a command that locates and prints machine-local guidance from the principal
+checkout even in a linked worktree. Keep machine content out of committed
+generated files.
+
+## Where the map gets its meaning
+
+The owner proposed giving components descriptions so the anchors command
+can print them. Both the generated map and the command need the same
+knowledge. A contributor deciding between model, query and check needs
+to know what each is responsible for. A directory name can give little
+help. The knowledge component has no Cargo package. A package summary
+may describe what a consumer buys while an editor needs to know which
+part of a problem belongs here.
+
+The current anchors output identifies names, kinds, paths and register
+homes. It includes a location, the plans home and individual plans.
+The annotated layout copied the guide's purpose column. Neither a full
+dump of anchors nor a copy of the handwritten table solves both needs.
+Try generating names and paths, adding a project-authored purpose per
+component and factoring common register paths out of the rows. Preserve
+custom destinations and meaningful nesting. Do not infer conceptual
+parentage where the filesystem and manifest do not establish it.
+A project overview and a root anchor can share one introduction.
+
+### What would let someone choose a component?
+
+Try asking where to start when a reference disappears from an investigation.
+Several components deal with references. A list of features shared by
+all of them would do little to narrow the investigation. The opening of
+the knowledge design register already gives a useful contrast.
+
+| Component | Directory | What belongs here |
+| --- | --- | --- |
+| knowledge | crates/knowledge | What a reference means and what a reader should be able to recover from it |
+| model | crates/model | How project files become a representation, including unresolved and ambiguous references |
+| check | crates/check | Which violations to report and what repairs to offer |
+| query | crates/query | Which parts of the representation to select and show in answer to a question |
+
+These examples exercise the distinction. Before using them in the project
+map, broaden each to cover the component beyond references. A useful
+description lets someone distinguish neighbours. A list of internal
+functions, an inventory of commands or a repetition of the path rarely
+helps with that choice.
+
+The manifest currently accepts only path strings under project components.
+Try one inline table per declaration, for example
+`{ path = "crates/query", description = "Select and present answers from project records and dependency changelogs" }`.
+A purpose added when declaring a component would also reach new projects
+and components created by the CLI. Keep declaration order. The root
+is implicit and already has a place for a project introduction.
+
+An alternative is extracting the opening of each design README. That
+opening can explain how to read the register, point to other registers
+or discuss a particular part of the component. Giving it a second job
+would constrain the prose and make orientation depend on successfully
+reading the very documents someone might be trying to repair. A separate
+table in the project guide has the opposite problem. It can silently
+fall behind as components change.
+
+Q896 settles a required nonempty description for every declared
+component. With an optional field the work of explaining the component
+can fall to every subsequent reader. A required one can invite filler,
+especially when initialising a new project with little settled scope.
+Mechanical checks can expose an omission. Comparing
+neighbouring entries is how a reader can judge whether they help.
+
+### What does nesting tell a newcomer?
+
+Q897 settles showing the containment tree in both anchors and AGENTS.md
+when components nest. In this checkout a reader looking
+at Claude can see where to look for material common to both harnesses.
+
+```text
+harnesses  crates/harnesses         Shared expectations for harness integration
+├─ claude  crates/harnesses/claude  Claude-specific behaviour
+└─ codex   crates/harnesses/codex   Codex-specific behaviour
+```
+
+Connect each component to the nearest enclosing component, skipping
+ordinary directories. Keep sibling order from the manifest and full
+paths so a line remains usable alone. Keep a flat display where every
+component sits directly under the root.
+
+Q898 makes the interpretation part of investigation.
+When a choice in one component might reflect a wider requirement, look
+at the enclosing component for the shared problem and compare how a
+sibling handles it. For example, before changing how Claude resumes a
+worker, find out what continuity a caller expects across harnesses.
+A repair to a Claude-specific parsing error may need no such comparison.
+Containment gives a lead. Rust dependencies are a separate question.
+The proposed future knowledge grouping illustrates the limit. Today
+model and query are siblings of knowledge.
+
+### Carrying the map through the tools
+
+The model already locates the deepest owning component of a path.
+Applying that operation to each declared directory's parent gives
+the enclosing component even if the child is declared first. Derive
+the tree once in the model. Let both readers select the same names,
+paths, purposes and depth. Keep the introduction independent of the
+list of active plans and of whether every register exists. Otherwise
+opening a plan or repairing a missing document can change the entry
+page. Leave the inventory of actual register homes and missing-home
+diagnostics available in anchors.
+
+Handbook adoption and the checker's assembly both have the manifest.
+Pass the same resolved map into assembly in both paths. Check the
+effect on generated files when adding a component, editing only a
+description or declaring a parent around existing children.
+
+The following proposals remain open for discussion.
+
+- Keep the root name and path in the map. Let the project introduction
+  explain the implicit root. Leave locations outside the component tree.
+- Accept a description with the directory in new-component and with
+  each repeated component argument in init. Supply the purpose of the
+  maintenance crate when init itself creates it.
+- Show a repair for old bare paths, preserving enough information to
+  report all missing descriptions together. The project supplies the
+  purposes. Test reading historical trees separately from checking
+  what a contributor can submit today.
+
+## Which local instructions still earn their place?
+
+These are the owner's observations and leads. Distinguish the need
+for a local direction from the reason a design choice should survive.
+Before removing a rule, look for its problem, other readers and any
+standing decision that would have to change.
+
+| Current material | What to investigate |
+| --- | --- |
+| Language and presentation | Revisit making useful advice shared. The old primer covered working prose. For an owner judging wording show the actual words. For code, an example or snippet can reveal more than a description. Compare the prose reference and discussion guidance. |
+| Always stating consequences and durable writing rules | The owner sees overlap with checking premises and explaining choices. Reassess the blanket preference for lists and the prohibition on historical context. An observation can be useful precisely because its circumstances are known. |
+| Mechanical validation | The explanation of the self pin looks like design knowledge. Keep any action a contributor really needs when using the active checkout. |
+| Where knowledge goes | Compare the old destination table with generated layout and shared guidance. Retain project-specific distinctions, such as the two knowledge areas, guidance for adopters and issues about our own configuration, where a writer could choose the wrong home. |
+| Verification before reliance | Question the duplicate Rust directions and the instruction to list retrospective reports before every diagnosis. Preserve the distinction between harness mechanics, observable actions and judgements of synthetic task quality where it is used. |
+| Mechanical checks | Replace obscure wording with the ordinary gates command, what it verifies and how to find a failure. Investigate standardising the cargo x gates convention for adopters. Keep local exceptions visible. Separate CI and release details from what a contributor needs before editing. |
+| Developing this workflow | Check what remains specific to using our own tools, including generated output, reconnecting after a binary change and routing findings here. |
+| Changelog | Consider a local authoring method first and a shared method eventually. The existing changelog document here addresses release review. An author needs help deciding whether a change needs an entry and where it goes. |
+| Review and integration | Remove duplicate review directions where the shared method already reaches the reader. Separate permission to integrate, when to wait for the owner and the distinction from publishing. Review the project-specific CI, merge and cleanup instructions as a method. |
+| Release status | Reconsider what must reach ordinary contributors about 0.x, compatibility and known adopters. Retain an explicit route to release and placeholder responsibilities. Publishing still needs separate authority. |
+
+### Why does a number belong here?
+
+The owner reports that agents add counts such as a current test total
+and later sessions either spend effort refreshing them or report them
+as errors. Some less capable agents have even suggested removing tests.
+A duration can mislead immediately on another machine. The old rule
+about numbers that will go stale is both too broad and too narrow.
+It can suppress useful past measurements yet miss other details that
+invite perpetual maintenance without serving a reader.
+
+Try distinguishing a promise or threshold, a reproducible historical
+observation with its circumstances, and a description of a changing
+inventory that readers can query when they need it. Preserve a value
+when it helps evaluate a claim. This concern probably generalises to
+adopting projects. Examine it with recording and prose guidance.
+
+### Which Git precautions still solve a problem?
+
+The owner questions how much of the accumulated procedure they ever
+needed. They recall two real losses across hundreds of sessions, the
+largest about a thousand lines of code changes. These are recollections.
+Frequent required manual mutations used to increase exposure. History
+commands and targeted mutation tools now handle much of that work. A
+transcript can sometimes reconstruct agent edits. Teach that recovery
+option when rewriting would be costly. It cannot be assumed to contain
+unseen work or every effect of a command.
+
+Reconsider the broad prohibitions and routine Git tutorials alongside
+`design@knowledge-architect@no-operation-loses-content` and
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+Separate the value of protecting existing work from particular precautions.
+Check what the tools cover and what still calls for a project-specific
+decision. The owner favours substantial removal. Revisit the old guide
+drift question in
+`issue@agent-config@the-root-git-section-restates-its-heads-in-more-than-one-sentence`.
+
+The owner asked why check after merge. The guide places two different
+checks there. Looking for uncommitted changes or valuable local files
+protects material before removing a worktree. It cannot establish that
+everything intended made it into the merged contribution. Reading
+nonblocking platform CI is meant to catch a regression while it can
+still be attributed to the change, per
+`design@knowledge-architect@post-merge-platform-read`. Discuss the
+occasion and cost of each separately before changing either.
