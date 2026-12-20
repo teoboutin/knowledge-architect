@@ -316,7 +316,8 @@ citation. Follow that route for the deeper justification. Also list the
 titles and citations of entries declaring direct reliance. When the source
 is an embedded principle or assumption, show that exact declaration
 and a route to its enclosing subject. Attributing the dependency to the
-entire subject would change its meaning.
+entire subject would change its meaning. Include any explanation given
+with the reliance so a reader can see which premise mattered.
 These give concrete applications to investigate. Make clear once in
 the collection that reliance is optional and ordinary citations serve
 many purposes. A missing declaration says nothing about applicability.
@@ -367,13 +368,65 @@ headings divide the argument without becoming sources. Allow a subject
 and a declaration inside it to refer to each other. Containment alone
 establishes no reliance. An entry referring to itself is a separate case.
 
+Represent containment, citations and semantic relationships distinctly
+in Rust. A reliance contributes a citation to its target. Further
+citations in its explanation remain ordinary citations. Accept design
+subjects, principles and assumptions on either end. Diagnose malformed
+declarations, unresolved targets, direct self-reliance and duplicate
+declarations of the same relationship from the same source to the same
+target. Bring multiple reasons together. Two declarations in one
+subject can independently rely on the same premise. Leave other
+relationship kinds for later.
+
+### Use cycles to test the division into subjects
+
 A text inventory of the same revision as the delivery trial found 452
-reliance items in 292 subjects. Following the declared edges found 17
-subjects on cycles. Compare the decisions to centralise Git access and
-to provide a separate Git crate. Examine each direction before treating
-a cycle as circular reasoning. Decide how to handle cycles, repeated
-declarations, explanation boundaries and ineffective markers before
-implementing. Leave further kinds of relationships for later.
+reliance items in 292 subjects. All 17 subjects on cycles participated
+in reciprocal pairs. Use these as leads when revisiting a subject.
+Allow cycles without a checker finding. The judgement is explained in
+`design@knowledge@direct-reliance`.
+
+For example, read `design@knowledge-architect@checker-asks-git-through-the-crate`
+and `design@knowledge-architect@git-crate` together. The old division
+asks us to justify both the existence of a crate and the direction to
+use it. The owner proposed starting with the problem shared by several
+tools. Try this outline when we revisit the subject.
+
+```markdown
+### How can several Rust tools drive Git safely and consistently? `##shared-git-access`
+
+#### What can go wrong across tools
+
+A checker can judge a different repository from the one a contributor
+intended if Git inherits repository settings from the caller. Dropping
+every setting can also give the wrong answer. A commit hook needs the
+index selected for that commit. Every new operation faces these choices.
+
+#### Sharing the implementation
+
+Give callers operations on repositories and keep process setup and
+its tests together. A separate library lets history and worktree tools
+use those operations without bringing in the checker's dependencies.
+
+#### Adding a Git operation to a tool `principle:shared-git-access`
+
+When a tool needs to query or change a repository, look for the
+operation in the shared Git library. Extend it there if necessary.
+A private invocation can silently bypass the rules that keep callers
+in agreement about which repository and index they are operating on.
+```
+
+This is an illustration. Preserve the open question of scope for test
+fixtures and maintenance tools in
+`issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`.
+A second reciprocal pair connects the crate choice to
+`design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`.
+Check whether that local constraint follows from the same argument.
+The details of how an invocation selects the right index still answer
+a separate question. The similar split between
+`design@knowledge-architect@cargo-reader-crate` and
+`design@knowledge-architect@tools-read-cargo-through-the-crate` gives
+another case to try. Keep the specific reason for sharing each service.
 
 ### What the knowledge concerns and how a contributor uses it
 

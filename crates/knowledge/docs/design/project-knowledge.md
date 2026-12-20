@@ -246,6 +246,20 @@ also lose its justification when a premise changes. Each step is a
 separate claim. If a reader follows two steps, they have found a reason
 to investigate whether the effect propagates.
 
+#### What the model can tell us about a connection
+
+| Connection | Question it answers | Example |
+| --- | --- | --- |
+| Containment | Where can I read this in context? | A design subject belongs to an area. |
+| Citation | Where does the author direct my attention? | A comparison points to another subject that took a different approach. |
+| Semantic relationship | What does the author assert about the two entries? | The argument for one subject relies on a premise in another. |
+
+The distinctions matter when finding the consequences of change.
+Moving text can change its surroundings while preserving what the author
+claims. A citation in a comparison can remain useful even if the other
+approach changes completely. Treating every pointer as reliance leaves
+the reader to rediscover which arguments actually need reconsideration.
+
 #### What to look for in each direction
 
 From the dependent entry, follow the declaration to question its
@@ -258,3 +272,17 @@ A declaration is already a citation. Requiring a second mention in prose
 can repeat the pointer without explaining the reasoning. Check whether
 the reader can recognise the connection and explain it where needed.
 The model's reading of the current form is in `design@model@relies-on-list`.
+
+#### When the route leads back to the starting point
+
+A cycle is a reason to question how the account was written. Try stating
+the problem and the argument for the solution without the division into
+entries. If the parts answer one question together, separating them may
+have forced each to borrow its justification from the other. Keep the
+reasoning together. If the parts address independent problems, ask in
+each direction which premise would be lost. One direction might only
+point to an application of the other.
+
+A cycle alone cannot decide this. Two independently useful arrangements
+can each need reconsideration if the other changes. The author still
+owes the reader grounds for the arrangements beyond their mutual fit.
