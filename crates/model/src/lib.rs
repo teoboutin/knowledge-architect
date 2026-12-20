@@ -60,6 +60,7 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 mod changelogs;
 mod citation_free;
 mod contribution;
+mod design;
 mod edition;
 mod entity;
 mod finding;
@@ -145,6 +146,9 @@ pub mod listing {
 // `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
 /// The entity table, the anchors, and the records over them.
 pub mod table {
+    pub use crate::design::{
+        DesignArea, DesignGroup, DesignHeading, DesignRegister, DesignSubject, DesignTag,
+    };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,
         Anchors, Candidate, Constructed, Entities, EntryOf, Home, Kind, Resolution, Site,
