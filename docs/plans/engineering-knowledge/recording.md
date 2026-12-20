@@ -253,6 +253,41 @@ Examine how each delivers the foundations, what context must travel
 with a selection and whether a shared explanation survives replacement
 of the solution. Leave the register shapes unchanged while discussing.
 
+### Start from the question a contributor might otherwise miss
+
+The owner proposed reading the principles and assumptions together
+on entering design investigation. Follow a useful declaration back to
+the subject that established it. Try the same starting point for an
+independent reviewer. A contributor may first ask about migration long
+after discussing how to represent an area. At that point the reader
+should be able to recover the relevant guidance and decide whether the
+full argument is needed. A reviewer can independently ask whether the
+change fits the reason for the guidance, including grounds to depart.
+
+In this checkout, `klarch show register@principle` gives an inventory.
+`klarch partition principle --bodies` and the corresponding assumption
+command give entry texts, with an inventory and locations but without
+the introductory explanations of the registers. Together the two
+partition outputs occupied 45,207 bytes in the trial. Reading both
+authored files took 38,265 bytes. These sizes describe this material,
+not a future budget. Simply concatenating full design subjects would
+also deliver application details and potentially repeat a subject.
+
+Try a passage an author writes once inside a subject. Read it first
+on its own with the subject title and route back, then in the surrounding
+argument. Can someone recognise the occasion, apply the guidance in an
+ordinary case and tell when to investigate? Can an assumption tell
+someone what depends on it and how to recognise an exception? Preserve
+the distinction between the two kinds even when both occur in one
+subject. No decision yet on syntax, separate citation identities or
+how to make the collection available without a working build.
+
+Compare project knowledge with methodological knowledge as described in
+`register@goal`. Test whether a design still matters across delivery
+through a handbook, a generated introduction and an investigator brief.
+Distinguish designing access to a method from designing the method itself.
+Leave physical placement open while comparing those responsibilities.
+
 ## Growth, discovery and composition
 
 The central purpose is to let future contributors build on understanding
