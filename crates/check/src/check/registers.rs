@@ -167,12 +167,8 @@ fn heading_home(
         {
             let mut linked = links(model, &home.readme, &home.dir);
             if register.name == "design" {
-                if let Some(doc) = model.documents().iter().find(|doc| doc.rel == home.readme) {
-                    let prefix = format!("design-area@{}@", anchor.name);
-                    for (_, id) in doc.observations_of(|obs| match obs {
-                        Observation::Span(span) => span.strip_prefix(&prefix),
-                        _ => None,
-                    }) {
+                if let Some(design) = DesignRegister::read(model, anchors, anchor) {
+                    for id in design.navigation.keys() {
                         linked.insert(home.dir.join(format!("{id}.md")));
                     }
                 }
@@ -222,24 +218,25 @@ pub(crate) fn design_gaps(
     let Some(design) = DesignRegister::read(model, anchors, anchor) else {
         return vec![];
     };
-    let mapped = model
-        .documents()
-        .iter()
-        .find(|doc| doc.rel == home.readme)
-        .into_iter()
-        .flat_map(|doc| {
-            doc.observations_of(|obs| match obs {
-                Observation::Span(span) => Some(span.as_str()),
-                _ => None,
-            })
-        })
-        .map(|(_, span)| span)
-        .collect::<HashSet<_>>();
+
     let mut gaps = vec![];
     for area in design.areas {
         if let Some(id) = &area.id {
             let reference = format!("design-area@{}@{id}", anchor.name);
-            if !mapped.contains(reference.as_str()) {
+            if let Some(rows) = design.navigation.get(id) {
+                for &line in &rows[1..] {
+                    gaps.push((
+                        Site {
+                            file: home.readme.clone(),
+                            line,
+                        },
+                        RegistersFinding::RepeatedDesignArea {
+                            reference: reference.clone(),
+                            first: rows[0],
+                        },
+                    ));
+                }
+            } else {
                 gaps.push((
                     Site {
                         file: home.readme.clone(),

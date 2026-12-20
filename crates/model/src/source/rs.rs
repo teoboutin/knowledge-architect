@@ -150,6 +150,7 @@ pub fn parse(text: &str, literals: Literals) -> Parsed {
         prose,
         scopes,
         fenced,
+        list_items: Vec::new(),
         names,
         inert: Vec::new(),
         // Frontmatter is a markdown file's own opening block. A Rust file has none, and a

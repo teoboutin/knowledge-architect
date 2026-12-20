@@ -104,7 +104,7 @@ instead express a rule both readers must continue to follow.
 | --- | --- |
 | Give the concern a design area | Readers need one place to understand uncertainty across the project. |
 | Split a component | Each instrument has its own substantial body of knowledge, changes and issues that maintainers can follow independently. |
-| Nest components | The instrument family has a lasting responsibility of its own, such as a common calibration protocol, and each instrument has specialised obligations. The parent can carry the common record without code. |
+| Nest components | The instrument family has a lasting responsibility of its own, such as a common calibration protocol, and each instrument has specialised obligations. The intermediate component holds shared knowledge and has no Rust crate of its own. |
 | Split a Rust crate | A consumer needs one reader alone, or Cargo should enforce a dependency direction, and a usable interface can separate the parts. |
 
 A concern that also governs computation and display may belong at

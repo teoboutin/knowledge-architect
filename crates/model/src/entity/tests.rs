@@ -1799,3 +1799,41 @@ fn design_problems_are_visible_even_when_a_group_precedes_the_conflicting_area()
         2
     );
 }
+
+#[test]
+fn design_markers_must_attach_to_the_heading_they_classify() {
+    let e = table(vec![
+        ("docs/design/README.md", "# Map\n## Navigation `group:bad`"),
+        (
+            "docs/design/a.md",
+            "# A
+## First `group:a-group`
+#### Outside `tag:warning`
+### Subject `tag:warning` `##some-name`
+#### A `tag:alternative` inside a title
+#### `tag:warning` Prefix
+#### Valid `tag:warning` `tag:alternative`
+##### Wrong level `group:example`
+Prose about `tag:warning`.
+```
+#### `tag:warning` example
+```",
+        ),
+    ]);
+    let errors = located(&e);
+    assert_eq!(errors.len(), 6, "{errors:?}");
+    for site in [
+        "README.md:2",
+        "a.md:3",
+        "a.md:4",
+        "a.md:5",
+        "a.md:6",
+        "a.md:8",
+    ] {
+        assert!(
+            errors.iter().any(|(s, f)| s.ends_with(site)
+                && matches!(f, EntityFinding::MisplacedDesignMarker { .. })),
+            "{errors:?}"
+        );
+    }
+}

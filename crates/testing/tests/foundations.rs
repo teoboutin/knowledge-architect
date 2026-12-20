@@ -1235,12 +1235,53 @@ fn the_window_lists_the_same_design_repairs_the_strict_checker_requires() {
     }
     project.write(
         "docs/design/README.md",
-        "# Map\n- `design-area@core-mock@one`\n",
+        "# Map\n- Read `design-area@core-mock@one` first.\n```\n- `design-area@core-mock@one`\n```\n",
     );
     project.write(
         "docs/design/one.md",
         "# Area\n## Work `group:work`\n### Topic `##one-decision`\n#### A free title\nReason.\n",
     );
     let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("design map is missing"), "{out}");
+    let row = "- `design-area@core-mock@one`";
+    project.write("docs/design/README.md", &format!("# Map\n{row}\n{row}\n"));
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        reported(
+            &out,
+            "docs/design/README.md:3",
+            &["duplicate navigation", "line 2"]
+        ),
+        "{out}"
+    );
+    project.write(manifest, &old);
+    assert!(migration(&project, &[]).contains("duplicate navigation"));
+    project.write(manifest, &strict);
+    project.write(
+        "docs/design/README.md",
+        &format!("# Map\n{row} — See also `design-area@core-mock@one`.\n"),
+    );
+    let (out, err, code) = project.run(&["check"]);
     assert_eq!(code, 0, "{out}{err}");
+}
+
+#[test]
+fn conversion_leaves_a_heading_destination_for_manual_repair() {
+    let project = Sandbox::new("design-fragment", "dirhome");
+    let map = "docs/design/README.md";
+    let original = "# Guide\n- [One](one-subject.md#specific)\n";
+    project.write(map, original);
+    support::fixtures::commit_all(&project, "Existing fragment");
+    let (out, err, code) = project.run(&["migration", "design", "--apply"]);
+    assert_ne!(code, 0, "{out}{err}");
+    assert!(
+        format!("{out}{err}").contains("one-subject.md#specific"),
+        "{out}{err}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(project.path(map)).unwrap(),
+        original
+    );
 }

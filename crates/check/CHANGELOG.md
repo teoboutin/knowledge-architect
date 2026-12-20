@@ -16,7 +16,7 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: Handle `Outcome::Design` in exhaustive matches.
   Use `migrate_design` to preview or convert design layouts.
   Handle `RegistersFinding` variants `SingleDesignFile`, `UnmappedDesignArea`,
-  `UnnamedDesignGroup` and `UnstructuredDesignSubject`. The new `design`
+  `RepeatedDesignArea`, `UnnamedDesignGroup` and `UnstructuredDesignSubject`. The new `design`
   field of `Migration` lists the outstanding repairs.
 
 ## 0.11.0

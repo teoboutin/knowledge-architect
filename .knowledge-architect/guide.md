@@ -12,6 +12,7 @@ The repository is a virtual workspace with Components:
 | `check` | crates/check | package `knowledge-architect-check`: the checker library, and the logic of the commands that run it behind a typed API |
 | `git` | crates/git | package `knowledge-architect-git`: the library that wraps git for the tools of knowledge-architect, the checker among them |
 | `cargo-reader` | crates/cargo-reader | package `knowledge-architect-cargo-reader`: the library that reads what the tools of knowledge-architect need of Cargo: the facts of a `Cargo.toml`, and the run and the output of `cargo metadata` |
+| `knowledge` | crates/knowledge | shared architecture of project and methodological knowledge, without a Rust crate |
 | `model` | crates/model | package `knowledge-architect-model`: the library of what knowledge-architect reads of a project: the manifest, the walk, the parse, the entity table, phases 1 to 3 and the resolver |
 | `query` | crates/query | package `knowledge-architect-query`: the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, behind a typed API |
 | `transcript` | crates/transcript | package `knowledge-architect-transcript`: the library that reads an agent harness's session transcripts, behind a typed API |
@@ -61,7 +62,8 @@ Use these project homes alongside recording guidance.
 | the statement is about | home | it leaves when |
 | --- | --- | --- |
 | context, review and owner rulings behind a substantial goal change | branch history, for example the commit adopting the change | keep the approved direction in the goal home |
-| what project records can express and what readers can recover | `design-area@knowledge-architect@knowledge-architecture` | the shared design changes |
+| what project records can express and what readers can recover | `design-area@knowledge@project-knowledge` | the shared design changes |
+| what makes methods discoverable, applicable and transferable | `design-area@knowledge@methodological-knowledge` | the shared design changes |
 | decisions governing instructions delivered to adopting projects | `register@methodology@design` | the decision changes |
 | what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` | the issue closes |
 | how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` | the contract changes |

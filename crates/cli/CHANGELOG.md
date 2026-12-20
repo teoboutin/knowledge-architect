@@ -24,6 +24,12 @@ Versions with no category and no class: 0.1.0.
   `--apply`. Review incoming links and stage the moved files together.
   Each design register now requires a directory, typed area map, named
   groups where present and at least one internal heading per subject.
+  Start exactly one bullet per area with its typed citation. Repair
+  invalid file stems and directory segments by hand using lowercase
+  hyphen-separated words and update incoming links. Check links to
+  headings when adding group identifiers because rendered anchors may
+  change. Preserve fragment destinations manually. Keep a single opening
+  title per area and place tags last on headings inside subjects.
   Set `[project] legacy-records = true` to write the headings over time.
   Use `klarch migration` to find outstanding work. Remove the flag and
   run `klarch check` to verify completion.

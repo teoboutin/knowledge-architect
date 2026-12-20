@@ -67,7 +67,9 @@ consequences. Give each its own preview and application. The design
 conversion can run before the new checks pass. Preserve the wording
 and order of simple map rows. Point out incoming links to moved files.
 A relative link inside a moving source would acquire a different base.
-Leave that case for inspection. Keep local edits out of the conversion
+A link to a heading would lose its destination if replaced by an area
+citation. Name the line and leave that choice to the contributor under
+`principle@migration-by-hand`. Keep local edits out of the conversion
 and leave staging to the contributor.
 
 ### A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `##heading-register-two-shapes`
@@ -82,12 +84,15 @@ compatibility window. Other heading registers keep both shapes.
 
 #### What the design checks establish
 
-Follow `design@knowledge-architect@design-navigation` for the reasons
+Follow `design@knowledge@design-navigation` for the reasons
 to require a directory, area citations and group identities. In strict
-mode check the map for typed area references and check each subject
+mode compare the model's navigation rows with the observed areas.
+Report a repeated row at its line and identify the first so the author
+can decide which to keep. Share the comparison with the migration
+inventory. Check each subject
 for an internal heading. Whether that heading exposes a useful
 distinction is a reading question under
-`design@knowledge-architect@design-subjects`. See
+`design@knowledge@design-subjects`. See
 `design@check@design-layout-migration` for the transition.
 
 #### Which checks establish coverage?

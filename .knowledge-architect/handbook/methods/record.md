@@ -66,7 +66,12 @@ answer. Explain how the parts fit, which properties matter to preserve,
 and why. Describing today's mechanism creates no promise to keep it.
 
 Use the design README opening before navigation to explain the scope
-of the register and how to interpret it. A reader following a subject
+of the register and how to interpret it. End the opening with a level-two
+heading or start the navigation list directly. Begin exactly one bullet
+per area with its citation in reading order. To mention an area elsewhere
+in a bullet, put the words introducing it first.
+
+A reader following a subject
 citation gets a pointer to that map. Keep premises needed to understand
 the choice closer to the subject.
 

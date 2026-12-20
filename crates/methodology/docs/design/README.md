@@ -1,5 +1,8 @@
 # Methodology design
 
+For how contributors discover guidance and carry knowledge forward,
+see `register@knowledge@design`.
+
 The handbook tells contributors how to approach a task. This record
 explains choices a maintainer might reconsider when improving it.
 For observations from earlier projects and iterations see

@@ -12,8 +12,19 @@ impl Entities {
             let Some(register) = DesignRegister::read(model, anchors, anchor) else {
                 continue;
             };
+            for (site, marker) in &register.misplaced {
+                self.design_problem(
+                    site,
+                    EntityFinding::MisplacedDesignMarker {
+                        marker: marker.clone(),
+                    },
+                );
+            }
             let mut areas = BTreeMap::new();
             for area in &register.areas {
+                for site in &area.unexpected_titles {
+                    self.design_problem(site, EntityFinding::UnexpectedAreaTitle);
+                }
                 if let Some(id) = &area.id {
                     areas.insert(id.as_str(), &area.site);
                     self.collection(AREA, &anchor.name, id, &area.site);

@@ -51,6 +51,7 @@ components = [
     "crates/harnesses/codex",
     "crates/methodology",
     "crates/orchestration",
+    "crates/knowledge",
 ]
 handbook = "v1"
 

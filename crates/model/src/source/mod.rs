@@ -199,6 +199,9 @@ pub struct Parsed {
     /// A rule number here is **data being displayed** rather than a citation, which is the
     /// same judgement a string literal and an inline code span get.
     pub fenced: Vec<u32>,
+    /// Source lines opening Markdown list items in a document, in order.
+    /// Rust comments do not host design declarations.
+    pub list_items: Vec<u32>,
     /// Identifiers written in code, with the line each sits on.
     ///
     /// **The one thing prose cannot reach.** The identifier form of a rule marker exists

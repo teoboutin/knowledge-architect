@@ -34,12 +34,13 @@ Steps 1 and 2 of the [implementation sequence](recording.md) supply
 on-demand inventories and retire committed listings. Independent review
 identified a location that can disappear with its last entry. The fix
 covers that case too. Steps 3 and 4 now read and convert the hierarchy.
-Independent review confirmed the move here and found cases to address
-before relying on the outlines. See [the review notes](recording.md).
+Independent review confirmed the move here. The reader and checker now
+distinguish map entries from incidental citations and report misplaced
+markers. See [the review notes](recording.md) for the conversion limits.
 
 ### Recover the architecture of project knowledge in Stage I
 
-Start at `design-area@knowledge-architect@knowledge-architecture`.
+Start at `register@knowledge@design` for the two knowledge areas.
 The first subjects cover the explanatory unit and navigation. Recover
 the reasons behind register distinctions, citation semantics and the
 limits of enforcement from Model, Check, Query and Methodology as we
@@ -88,9 +89,18 @@ implementation guidance and retrospectives. Check that the account as a
 whole supports the next redesign, including where the method stays as it
 is. Keep useful unresolved leads visible.
 
-Defer substantive migration of unrelated components, new mechanical
-relationship kinds and a consumer method for authoring methodology.
-The design directory migration elsewhere can preserve existing text.
+Revisit methods whenever moving local guidance would change what
+contributors receive. The stage in which we examine a method in depth
+can come later. Keep the existing instruction until its replacement
+reaches the intended reader with the intended authority.
+
+Include the design of guidance for projects authoring their own methods
+and extensions. Use that design in revising our own handbook. See the
+discussion of authoring in [the recording notes](recording.md).
+
+Defer substantive migration of unrelated components and further mechanical
+relationship kinds. The design directory migration elsewhere can preserve
+existing text.
 
 ## How we will work together
 

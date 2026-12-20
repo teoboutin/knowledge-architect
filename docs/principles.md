@@ -51,6 +51,52 @@ migrating unfinished operations.
 
 - `*`
 
+### Justify compatibility and migration machinery by the problem it solves `##migration-by-hand`
+
+The owner has repeatedly observed agents treating backward compatibility
+as a requirement even when the project made no such commitment. When a
+break is accepted, the same concern can reappear as an expectation that
+we supply an automatic migration for every case.
+
+An adopter pays for a repair when upgrading. We maintain each additional
+reader, fallback and conversion path across subsequent changes. Their
+interactions can make failures harder to anticipate and diagnose. When
+ordinary reads must distinguish successive formats, even projects that
+have upgraded can pay in performance and reliability.
+
+#### What would an adopter actually lose?
+
+Identify the commitment or use at risk and estimate the work of adapting
+a real project. During experimental 0.x releases the record changes
+frequently and the owner accepts breaking changes. Apply
+`design@knowledge-architect@capability-cost-before-migration` for that
+period. Revisit the tradeoff as the project approaches stability.
+
+Expect an adopting project's agents to handle ordinary repairs. Describe
+the changes in the release notes. Where an old form could silently hide
+knowledge, misdirect a reference or make exploration unreliable, give
+the contributor a finding that locates the problem and explains the
+repair. Leave lesser editorial improvements for the next visit.
+
+#### What can a successful conversion establish?
+
+Our records combine checked structure with prose. A converter can produce
+a valid record while losing the very distinction the author meant to
+preserve. For example, replacing a link to a particular heading with a
+citation to the whole area can pass every reference check. Reporting a
+successful migration can then discourage anyone from looking for the loss.
+
+Reserve automation for a substantial gain. Name what the transformation
+can preserve and how to verify it. A repetitive file move can justify
+comparing subject bodies and incoming references before and after the
+move. When preserving the intended destination requires interpreting
+the surrounding argument, point the adopting contributor to the original
+passage and leave that choice to them. State what remains to be examined.
+
+**Applies to:**
+
+- `*`
+
 ### Keep the cost of supporting another environment in view `##consider-portability`
 
 When choosing a dependency or interface, ask which intended users it

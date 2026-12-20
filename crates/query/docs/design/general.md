@@ -123,7 +123,7 @@ the map cannot hide a new area.
 
 #### What a reader already knows
 
-Use the entry points in `design@knowledge-architect@design-navigation`
+Use the entry points in `design@knowledge@design-navigation`
 to determine which introductions to include. Opening an area or group
 already gives its own introduction in the body. Add only the enclosing
 context and map location. For the register itself, preserve the authored
@@ -176,14 +176,16 @@ the number that can run at once.
 
 #### Starting partway through a design
 
-Apply `design@knowledge-architect@design-navigation` to each portion.
+Apply `design@knowledge@design-navigation` to each portion.
 Follow the authored area order and give each reader the register, area and group introductions
 once where applicable. Include the map location for further exploration.
 Keep the assignment identifiers and balancing weights about the subjects
 themselves. The context accompanies a subject without becoming another
 assignment.
 
-Select the group by displayed title so assigning an identifier preserves
+A second area title can silently give a worker a premise from an unrelated
+group. Require the dispatcher to repair the hierarchy before partitioning
+that component. Select the group by displayed title so assigning an identifier preserves
 existing selections. Inspect the observed subjects before relying on
 their identities. Otherwise a missing slug silently shrinks the assigned
 scope. Return the repair to the dispatcher before launching workers.
