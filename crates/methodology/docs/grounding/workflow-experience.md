@@ -36,6 +36,33 @@ account. No item estimates a success rate or shows that a later design caused a 
 
 ## Record search
 
+### Report form incidents
+
+The Query issue beginning “A searcher's report skeleton” at 2295bd4d1
+reports three searches in this project and thaum. Of 45 searchers,
+13 supplied at least one relation the verifier refused. The instructions
+listed allowed relations by entry kind. The report supplied a blank
+field per entry. In the search of 3 November 2026,
+72 of 113 refused lines supplied a relation for a grade that admitted
+none, 38 supplied free text and three concerned issues. The session
+used a script. In another search the dispatcher sent lines back.
+The totals cover the three searches cited in that issue.
+
+Several things changed. The verdict-report subject at d0ba6a451
+describes a single verdict replacing the combination of grade and
+relation. The Query subject skeleton-names-the-admitted-verdicts in
+the parent of 5f883f650 explains why each line offered the available
+choices. At 33f5c59d2 searchers could check their own reports.
+The worklist implementation left in 5f883f650.
+
+In the archived thaum long-draw retrospective of 13 November 2026,
+C1 reports all 14 searchers failing their first check on quotations
+and using scripts to repair them. The account cites punctuation and
+short quotations. It illustrates the cost of a different field.
+These observations cannot isolate the effect of listing the choices.
+
+### Search coverage and cost
+
 - Of 49 searches from 2026-11-10 to 2026-12-02, the size measurement covers 45 and sets three aside
   as abnormal without naming a fourth. They averaged 1,127 entries and about 298,000 words, and one
   search in 2026-12 used 26 agents. Selection by seeds read 12 to 17% of those words. The whole-record

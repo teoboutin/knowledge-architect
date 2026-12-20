@@ -198,6 +198,66 @@ responsibility itself is shared, keep the account at the common scope
 and show each contributor the local consequences. Choosing a home
 requires no corresponding change to the code.
 
+### How can a reader understand a design well enough to replace it? `##explaining-design`
+
+An accurate description of a procedure can still leave its reader
+unable to tell what would break if they removed it. A writer who
+knows the answer can miss the gap. Try explaining a replacement.
+Which consequences must it address? Which properties can it change?
+Use the answers to find missing parts of the explanation in
+`design@knowledge@design-subjects`.
+
+#### Different questions can lead to different causes
+
+A contributor diagnosing a failed checkout may recognise the second
+error about an existing directory. To understand why it obscures the
+first error, follow registration, hook failure and retry. To decide
+whether removal is safe, ask who could have changed the checkout and
+whether they relinquished that work. The cleanup in 1a88eac7c
+treated the checkout as the operation's own creation. The review
+reported at 1e0271968 exposed what this missed. The hook can leave
+work of its own. See `design@worktree-pool@take-resets-slot` for the
+resulting distinction.
+
+The manifestation helps someone recognise the problem. A mechanism
+connects events to consequences. Which mechanism matters depends on
+the change under consideration. Investigating a root cause can help
+choose a remedy. Demanding a single cause in every account could
+hide another mechanism or invite a guess where the evidence ends.
+
+#### Let the reader's question determine the order
+
+A common question can explain an apparent exception. Dropping
+repository overrides and keeping the commit's index look inconsistent
+until a reader asks which tree the checker must judge. The observations
+in `design@git@index-file-variable-kept` identify the index. To check
+the consequence, we changed a tracked file named tracked without
+staging it. During a commit with the -a option under Git 2.53.0, the
+pre-commit hook ran `git show :tracked` with and without GIT_INDEX_FILE.
+Only the first reading matched the new commit. This explains the
+treatment of the variable. Why the owner required hook support
+remains open. See
+`issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`.
+
+Git gives readers a familiar tool even when they have never written
+a hook. Teaching only failure cases could lead writers to invent a
+defect to justify a new capability. In a hypothetical example,
+an experimenter comparing response times can start with the event
+the curves should align on. That use explains
+the display choice. A second use, comparison with an instrument log,
+explains why the original clock matters too.
+
+The handbook separates what might need explanation from where to
+begin. Treating the concepts as required headings would obscure these
+different routes. Headings that name the actual distinction let someone
+scanning an outline anticipate the argument. A familiar label such as
+“Limits” can be clearer when the surrounding title already supplies
+the context. A question can identify the subject without pretending
+its answer fits in the title. Check what someone reading the outline
+alone could wrongly infer. When revising prose, compare accounts for
+changes in the argument, especially accepted costs and qualifications
+a simpler narrative could hide.
+
 ### Organize by the question the reader brings `##partition-by-argument`
 
 Try reading a proposed explanation from a search result. Can a reader

@@ -1610,3 +1610,31 @@ of it. That is a lead for
 It leaves open why hook support itself matters beyond checking staged
 content. Explain the common question without manufacturing that reason
 or merging every local consequence into a single entry.
+
+### What the exposition examples teach
+
+Q872 through Q876. The recording chapter now separates the material
+that might help a reader from the choice of where to begin. See
+`design@methodology@explaining-design`. The two Git cases give
+contributors a familiar operation to reason about. A hypothetical
+comparison of experimental runs shows how to start with a desired
+capability and explain two choices through different uses. The Git passages are
+excerpts. The experiment example shows the Markdown too. In a temporary
+index we placed that subject in the project knowledge area. With legacy
+records off it added no findings. Removing its internal heading added
+one finding. Keep a complete example when teaching register syntax.
+
+The Git examples were checked in a temporary repository under Git
+2.53.0. With one tracked file changed but unstaged, a pre-commit hook
+of `git commit -a` read the new content with `git show :tracked`
+and the old content when it dropped GIT_INDEX_FILE. HEAD then held
+the new content. In the same repository a post-checkout hook exiting
+with status 1 left a detached addition listed by `git worktree list`.
+A second add at that path reported that it already existed. These
+observations cover Git's behaviour in those trials. The pool's policy
+comes from the project record and implementation.
+
+Revisit `design@knowledge@experience-into-guidance` when recovering
+other methods. A discarded reporting requirement can take the specific
+mistake with it while leaving a useful observation about how readers
+apply instructions. Preserve enough context to question the inference.

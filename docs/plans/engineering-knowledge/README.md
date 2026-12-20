@@ -16,8 +16,9 @@ Use this undertaking to try that approach on the methodology itself.
 
 Stage I is open. We have applied the first pass of
 [authoring methods](authoring.md) to discovery and preservation in
-investigation and design. Next, work through what remains of the
-recording chapter before changing its delivery. See [the recording discussion](recording.md)
+investigation and design. Recording now teaches how to explain a
+design through worked examples. Next, examine how readers find related
+explanations and where their boundaries belong. See [the recording discussion](recording.md)
 for the assessment of the existing principles and the model changes.
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand
