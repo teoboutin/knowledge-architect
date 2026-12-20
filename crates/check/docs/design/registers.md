@@ -73,16 +73,26 @@ and leave staging to the contributor.
 ### A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `##heading-register-two-shapes`
 
 The single file serves an anchor whose register fits one document. The directory serves one whose
-register has outgrown it. In the directory shape, `README.md` is the head: an introduction, and a
-bullet list of markdown links, one per subdocument, each target written relative to the README.
+register has outgrown it. In the directory shape, `README.md` introduces the
+register and maps its subdocuments. Ordinary heading registers use
+relative Markdown links for that map.
 The entries and their slug anchors live in the subdocuments.
-The design map also accepts typed area citations during conversion.
-See `design@check@design-layout-migration`.
+The design register has a stricter rule once a project leaves the
+compatibility window. Other heading registers keep both shapes.
 
-**Both shapes serve every heading register**, so `design`, `goal`, `principle`, `assumption`, `tripwire` and `rejected` accept
-the same two, and so does any heading register a project declares.
+#### What the design checks establish
 
-Five assertions carry the shape, split over three places. phase 2 asserts exactly one
+Follow `design@knowledge-architect@design-navigation` for the reasons
+to require a directory, area citations and group identities. In strict
+mode check the map for typed area references and check each subject
+for an internal heading. Whether that heading exposes a useful
+distinction is a reading question under
+`design@knowledge-architect@design-subjects`. See
+`design@check@design-layout-migration` for the transition.
+
+#### Which checks establish coverage?
+
+For registers using Markdown map links, five assertions carry the shape. Phase 2 asserts exactly one
 home per anchor and register and that a directory home carries its `README.md`;
 `check::registers` asserts that the README links every markdown subdocument the walk covers — a gitignored scratch file owes nothing. That
 each relative link resolves is the references family's assertion, made for every navigation file

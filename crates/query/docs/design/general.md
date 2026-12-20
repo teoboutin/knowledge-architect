@@ -123,22 +123,11 @@ the map cannot hide a new area.
 
 #### What a reader already knows
 
-A contributor following a citation knows what prompted the lookup.
-The shared premise above the target may still change how they interpret
-it. A worker starting an assignment may also need to know how the project
-expects the whole record to be read. Use the reader’s entry point to
-choose what accompanies the answer.
-
-| Entry point | Context delivered |
-| --- | --- |
-| Discover one design register | Map opening, map location and organized inventory |
-| Follow a design citation | Map location and enclosing area and group titles and introductions, once each |
-| Receive a partition | All enclosing introductions once per reader, including the register opening as in `design@query@register-partitions` |
-
-Opening an area or group already gives its own introduction in the body.
-Keep navigation details available through the map. Repeating them on
-each lookup would make the reader scan directions to unrelated subjects
-each time they follow a citation.
+Use the entry points in `design@knowledge-architect@design-navigation`
+to determine which introductions to include. Opening an area or group
+already gives its own introduction in the body. Add only the enclosing
+context and map location. For the register itself, preserve the authored
+opening alongside the inventory.
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
@@ -187,9 +176,8 @@ the number that can run at once.
 
 #### Starting partway through a design
 
-A worker may be the first reader of its portion. Another worker receiving
-a shared premise does nothing for this reader. Follow the authored area
-order and give each reader the register, area and group introductions
+Apply `design@knowledge-architect@design-navigation` to each portion.
+Follow the authored area order and give each reader the register, area and group introductions
 once where applicable. Include the map location for further exploration.
 Keep the assignment identifiers and balancing weights about the subjects
 themselves. The context accompanies a subject without becoming another

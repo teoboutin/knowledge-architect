@@ -1,19 +1,19 @@
-# knowledge-architect: design
+# Knowledge-architect design
 
-Recorded intent for the project as a whole: how the repository is laid out, how its parts are
-versioned and released, how work reaches main, how the workspace builds and is tested, and what the
-tools and the workflow hold to together. Present tense, each decision carrying a slug,
-cited as `design@knowledge-architect@<slug>`. Look beside each choice for the alternatives that help explain it. The goals
-theseThe goals
-these decisions serve are `register@goal`.
+This register covers how the repository is laid out, how its parts are
+versioned and released, how changes reach main, and what the tools and
+methodology need from one another. Start with `register@goal` for the
+outcomes these choices serve.
 
-**What belongs here:** a decision that survives deleting any one component. How the checker works is
-`register@check@design`; how the gates run is `register@gates@design`, and this repository's own
-gates `register@xtask@design`; how guidance is selected is `register@methodology@design`.
+Keep a subject here when the question would survive removing any one
+component. For the checker's own behaviour see `register@check@design`.
+For how gates run see `register@gates@design` and for this repository's
+choice of gates see `register@xtask@design`. The rationale for our
+guidance belongs in `register@methodology@design`.
 
-The heads are grouped by subject, one subdocument per subject, listed below. A subject heading
-carries no decision; each decision is one level-three head below it.
+## Where to start
 
+- `design-area@knowledge-architect@knowledge-architecture` — What a project can express and what a reader should recover from its records
 - `design-area@knowledge-architect@components` — The Components and how they depend on each other: which crates exist, what each is for, and which depends on which
 - `design-area@knowledge-architect@naming-and-packaging` — Naming, facades and what a package ships: the names of the directories and the packages, the consumer interface, the facades, which public types are non-exhaustive, a finding as an enum of kinds, what `klarch` prints that is interface, and the files each published crate ships
 - `design-area@knowledge-architect@versions-and-releases` — Versions and releases: the versions, the changelogs, and how a version is published

@@ -707,9 +707,14 @@ fn record_compatibility_belongs_to_the_selected_tree() {
         "{out}"
     );
 
+    project.git(&["rm", "docs/design.md"]);
     project.write(
-        "docs/design.md",
-        "# Design\n\n### New `##new-decision`\n\nDecision.\n",
+        "docs/design/README.md",
+        "# Design\n\n- `design-area@core-mock@general`\n",
+    );
+    project.write(
+        "docs/design/general.md",
+        "# General\n\n### New `##new-decision`\n\n#### Why\n\nDecision.\n",
     );
     std::fs::remove_file(project.path("docs/rejected.md")).unwrap();
     std::fs::remove_file(project.path("notes.md")).unwrap();
@@ -1190,4 +1195,52 @@ fn design_conversion_preserves_map_prose_and_handles_nested_areas() {
             < out.find("design-area@dirhome@one-subject").unwrap()
     );
     assert!(out.contains("design-group@dirhome@one-subject-2"), "{out}");
+}
+
+#[test]
+fn the_window_lists_the_same_design_repairs_the_strict_checker_requires() {
+    let project = Sandbox::new("design-window", "core");
+    let manifest = "knowledge-architect.toml";
+    let old = std::fs::read_to_string(project.path(manifest)).unwrap();
+    let strict = old.replace("legacy-records = true\n", "");
+    project.git(&["rm", "-f", "docs/design.md"]);
+    project.write("docs/design/README.md", "# Map\n- [One](one.md)\n");
+    project.write(
+        "docs/design/one.md",
+        "# Area\n## Work\n### Topic `##one-decision`\n\n```\n#### Example\n```\n",
+    );
+    project.stage();
+    let preview = migration(&project, &["--staged"]);
+    project.write(manifest, &strict);
+    for file in [
+        "docs/tripwires.md",
+        "docs/rejected.md",
+        "docs/open-issues/index.md",
+        "docs/plans/index.md",
+    ] {
+        if project.path(file).exists() {
+            std::fs::remove_file(project.path(file)).unwrap();
+        }
+    }
+    project.stage();
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    for message in [
+        "design map is missing",
+        "group has no identifier",
+        "subject has no internal heading",
+    ] {
+        assert!(preview.contains(message), "{preview}");
+        assert!(out.contains(message), "{out}{err}");
+    }
+    project.write(
+        "docs/design/README.md",
+        "# Map\n- `design-area@core-mock@one`\n",
+    );
+    project.write(
+        "docs/design/one.md",
+        "# Area\n## Work `group:work`\n### Topic `##one-decision`\n#### A free title\nReason.\n",
+    );
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
 }

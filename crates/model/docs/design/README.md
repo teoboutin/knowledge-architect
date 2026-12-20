@@ -1,10 +1,10 @@
-# The model: design
+# Model design
 
-Recorded intent for what knowledge-architect reads of a project: how it is built internally, and why.
-Look beside the decision for alternatives that explain why it stands.
+This register explains what knowledge-architect reads of a project,
+how it represents that knowledge and why. Look beside a choice for the
+alternatives that explain it.
 
-The heads are grouped by subject, one subdocument per subject, listed below. A subject heading carries
-no decision; each decision is one level-three head below it.
+## Where to start
 
 - `design-area@model@the-crate` — The crate and its interface: what the crate holds, and what it offers across its boundary
 - `design-area@model@paths-and-links` — Paths and homes: the `path`, `register` and `planned` references

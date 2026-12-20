@@ -62,14 +62,34 @@ leave a build green.
 
 ### Give a component an independent purpose `##component-cut-grounds`
 
-A project can give an independent knowledge domain, a separately
-consumed capability or a required dependency boundary its own component.
-A shared parent can own common decisions without code. A second reason
-to change prompts investigation. A module may suffice when the parts
-still serve the same purpose and readers need the same record. Charging
-each internal variation its own register set and dependency edges makes
-both implementation and knowledge harder to navigate. For Rust,
-a crate boundary lets Cargo enforce dependency direction. A cycle
+A component gives maintainers a place to follow a responsibility,
+its design and its outstanding issues. A crate gives Rust callers a
+dependency boundary. Tying the two decisions together can hide a body
+of shared knowledge until someone needs a library, or force an interface
+on code whose parts are best maintained together.
+
+#### Try a shared change and a local one
+
+Once a discussion reveals a concern under
+`design@methodology@recognising-design-areas`, compare what two changes
+require readers to understand and verify. Distinct responsibilities
+inside one component may deserve a split. Several specialisations may
+need a common parent with no code. For example, the provider commitments
+in `design@harnesses@adapter-boundary` apply across adapters whose
+invocations and evidence sources differ. A concern that cuts across
+otherwise independent responsibilities can stay in a shared area.
+
+Trace the implementation in return. Two apparently separate changes
+can turn on the same invariant. Give the invariant a discoverable home
+and examine whether a split would make it harder to preserve. One more
+register set costs readers another place to search. A module can
+suffice for a local implementation distinction.
+
+#### What a crate adds
+
+An independently consumed capability or a dependency direction Cargo
+should enforce can warrant a crate even when maintainers need the same
+knowledge. Test the proposed interface with an actual caller. A cycle
 calls the cut into question. See
 `path@methodology@docs/grounding/crate-boundaries.md`.
 

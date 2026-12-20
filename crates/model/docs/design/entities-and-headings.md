@@ -46,12 +46,18 @@ is a checked invariant, so the tool can tell a heading that is no entry from an 
 is missing. Without it, a decision written without a slug is defined nowhere, listed by nothing
 and reported by nothing.
 
-A heading at another level is section text and owes nothing: a design home groups its
-level-three decisions under level-two subjects.
+#### What else a design heading can name
 
-**The homes are the design, goals, principles and assumptions homes of the owning anchor**, and the home of
-any heading register the project declares, each in either shape of
-`design@check@heading-register-two-shapes`: the single file, or a subdocument of the directory.
+A design area can group level-three subjects under level-two headings.
+The group identifier gives the collection its own address. Internal
+headings outline the subject and remain part of its explanation.
+See `design@knowledge-architect@design-navigation` for the distinction.
+
+#### Where a heading can define an entry
+
+Read entries in the register file or the subdocuments of its directory.
+Design requires a directory outside the compatibility window under
+`design@check@heading-register-two-shapes`.
 The directory's `README.md` is the head: it defines nothing and owes no slug, for every register
 and not only design. A plan item may be defined by an explicit slug on any heading in an authored plan document. Which anchor owns a definition is where its document sits, per
 `design@model@an-entity-belongs-to-its-anchor`.
@@ -71,16 +77,21 @@ table defines from every home shape of every heading register the anchor carries
 definition that sits where none may; whether the home is there at all, and in which shape, is
 `tree`'s.
 
-### Every id the checker defines has two segments or more `##two-segment-ids`
+### Entry identifiers have at least two segments `##two-segment-ids`
 
-An id is `[a-z0-9]+(-[a-z0-9]+)+`: a register entry's id, a plan document's, a slice's, a plan
-item's, a skill's or an agent's name and a section slug, at every site that judges one, the
-shipped text's section placeholders included. A slug of one segment is reported where it is
-defined, with the repair "rename it with a second segment", so a heading carrying one reads as an
-entry with a wrong slug rather than as one with none. A plan document numbers its argument items
-`arg-1`, `arg-2`, as planning guidance states. A register's name
-and its directory keep the grammar of one segment or more: they are the kind and the home a
-reference names, and no lint on ids reports one as an id.
+A register entry identifier follows `[a-z0-9]+(-[a-z0-9]+)+`.
+Report a one-word slug at the definition so the author can distinguish
+a missing identifier from one that needs another segment. Register
+names and their directories can use one segment.
+
+#### When a single word can name a collection
+
+Area and group names can use a single segment. Check their explicit
+references without treating every use of a word like “execution” as
+a potential bare identifier. Area and group names share one namespace
+per component under `design@knowledge-architect@design-navigation`.
+
+#### Why distinguish an entry from an ordinary word?
 
 Two segments keep a defined id from being an ordinary word,
 so the lints on ids, `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report a

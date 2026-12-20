@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Try a shared change and a local one when assessing
+  component splits, nesting and Rust crate boundaries.
+- Workflow, minor: Recognise related design questions across component
+  boundaries and choose a home for the shared explanation.
 - Workflow, minor: Put shared technical premises in the closest group
   or area introduction. Use the register opening to orient readers.
 - Workflow, major: read the project introduction and handbook directly.
