@@ -92,12 +92,20 @@ from theory and evidence of what the code actually computes.
 
 ## Knowledge of the project
 
-### Preserve the knowledge future contributors will need `##preserve-project-knowledge`
+### Enable contributors to build on the understanding already established in the project `##preserve-project-knowledge`
 
-Help projects retain knowledge that general expertise or inspection of the
-current implementation alone cannot reliably or economically recover.
-For example, an owner may take for granted which failures users encounter
-every day. An agent familiar with similar software could easily guess wrong.
+Help contributors preserve, share and extend their understanding of the
+project across successive contributions. Someone joining the project
+should be able to benefit from what others have learned, including
+knowledge they could establish again themselves.
+
+Help them recognize what they might otherwise overlook, understand the
+problems the project addresses and examine the reasoning behind its
+solutions. Some knowledge cannot reliably be recovered from the project
+alone. An owner may take for granted which failures users encounter
+every day. An agent familiar with similar software could easily guess
+wrong. Other knowledge can be recovered reliably, but at the cost of
+repeating an investigation each time the question arises.
 
 Future contributors may need to know
 
@@ -105,7 +113,8 @@ Future contributors may need to know
 - which domain facts and constraints the project relies on, including those supplied by owners
 - what investigations established, where the information came from and what
   remains uncertain
-- what was decided, the reasons for it and what might warrant reconsideration
+- which engineering problems shape the design, how the solutions work together,
+  why they were chosen and what might warrant reconsideration
 - which problems remain unresolved and which ideas are worth revisiting.
 
 ### Maintain the integrity of project knowledge `##documentation-stays-consistent`

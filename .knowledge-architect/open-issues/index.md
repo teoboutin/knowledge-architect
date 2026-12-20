@@ -4,4 +4,4 @@
 
 | kind | title |
 | --- | --- |
-| opportunity | [The root `CLAUDE.md`'s Git section restates this repository's design heads in more than one sentence](the-root-git-section-restates-its-heads-in-more-than-one-sentence.md) |
+| opportunity | [Can Git guidance drift from the decisions it puts into practice?](the-root-git-section-restates-its-heads-in-more-than-one-sentence.md) |
