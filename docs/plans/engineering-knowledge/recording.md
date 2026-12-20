@@ -1707,3 +1707,60 @@ giving them a third address. A distinct implementation site alone
 would make a poor reason to split. Existing citations give us examples
 of readers. A new subject can have a recognisable use before anyone
 has cited it.
+
+### Which changes should reach both explanations?
+
+Q879 through Q882. Adopt the four concepts and the imagined citation
+exercise in recording. Separate the scrutiny of each choice from the
+organisation of its explanation. Revisit this when designing reviews.
+The owner recalls discussion threads turning into individual decisions
+which reviews then asked to split. Other problems also contributed.
+
+The earlier discussion around Q35 traced 3d1080101, 4eb69e1f1 and
+345057b43. The goal tried to reduce both the cost of reading material
+where unnecessary and the danger of separately maintained copies.
+An exception for instructions enabled timely delivery to people who
+might enter through different activities. The distinction between
+authorship and delivery applies more broadly.
+
+| | Delivered once to a reader | Delivered repeatedly |
+| --- | --- | --- |
+| One maintained source | Consult the original | Assemble a shared instruction at several points of use |
+| Several maintained texts | Each audience gets its own account | Several overlapping explanations reach one reader |
+
+Selection, teaching, applying a rule and reaching a reader at the
+right moment can each justify another presentation. A paraphrase
+that readers must always verify against the original can cost them
+both readings without helping them do either. At Q255 we recognised
+that the local consequence can itself be valuable knowledge.
+
+The historical inventory at eee5176f reported nine inconsistencies
+across about ten texts. One writer was asked for a measurement while
+the reviewer expected the reproducing command too. See “Partial
+explanations and shared wording” in
+`path@methodology@docs/grounding/workflow-experience.md`. The issue on
+reversal repairs before 1c50685b4 counted ten lines reporting missed
+repairs in an intake of 79 retrospective files. These are historical
+examples of drift, with no estimate of its frequency today.
+
+Q666 distinguished exposing a dependency from creating one. A reviewer
+needs to save a reproducer before a disposable checkout is released.
+A change of disposal policy already warrants revisiting that advice.
+Adding the exact pool layout could make a relocation silently invalidate
+otherwise sound advice. Even a checked quotation can miss a newly added
+exception outside the quoted passage.
+
+Open after Q880. Suppose two subjects both use the observation that
+reflog entries can expire. Changing how one operation preserves commits
+can remove its need for that observation while leaving the other
+argument intact. Correcting a mistake about expiry could affect both.
+Try changing the solution and correcting the premise separately.
+Where the observation needs a maintained account, both explanations
+can point there. Making either application the authority for the other
+merely because it was written first risks losing the observation when
+that application disappears.
+
+Try the same distinction with introductions. A convention for reading
+an entire collection belongs at the entrance. A disputed explanation
+people need to find and challenge independently may warrant its own
+subject even if the introduction still supplies the conclusion.

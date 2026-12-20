@@ -266,6 +266,29 @@ result holds the decisive objection? Try the reverse too. Could a reader
 use one answer without learning the others? These questions help a writer
 find the boundaries of `design@knowledge@design-subjects`.
 
+#### Why examine choices separately even when explaining them together?
+
+At f0b9e729c a review separated three arguments about what keeps a
+commit reachable after cleanup because each defeated a different
+alternative. The commit reports that the original caller still needed
+the entire definition. Today the accounts of symbolic chains and
+worktree HEADs refer readers to each other. See
+`design@history@a-holder-reaches-the-commits-through-no-backup-ref`
+and `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
+An argument for counting a detached HEAD leaves open whether a
+prunable worktree qualifies. Scrutinise both choices. A finding that
+one lacks support calls for better grounds. Consider separately whether
+another address would help anyone use them.
+
+The recording method invites authors to try a citation in a sentence.
+That gives the reader a purpose against which to judge completeness.
+Try a different caller before settling on a broad subject. For example,
+the model and query records cite `design@knowledge@design-navigation`
+for different reasons. Someone implementing name checks can use the
+reason for a shared namespace independently of how search presents
+surrounding context. These examples illustrate choices an author can
+make even before a first citation exists.
+
 #### When several answers share a premise
 
 A contributor reading a file from the beginning can pick up a premise
