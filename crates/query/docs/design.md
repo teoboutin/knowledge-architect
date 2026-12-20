@@ -167,6 +167,23 @@ balance by byte count. Entry sizes vary widely. A limit on the number of
 groups lets a caller bound the number of assignments independently of
 the number that can run at once.
 
+#### Starting partway through a design
+
+A worker may be the first reader of its portion. Another worker receiving
+a shared premise does nothing for this reader. Follow the authored area
+order and give each reader the register, area and group introductions
+once where applicable. Include the map location for further exploration.
+Keep the assignment identifiers and balancing weights about the subjects
+themselves. The context accompanies a subject without becoming another
+assignment.
+
+Select the group by displayed title so assigning an identifier preserves
+existing selections. Inspect the observed subjects before relying on
+their identities. Otherwise a missing slug silently shrinks the assigned
+scope. Return the repair to the dispatcher before launching workers.
+A duplicate elsewhere matters if it makes a selected reference ambiguous.
+An unrelated unfinished subject need not prevent the investigation.
+
 Expose the same partitioning without a worker. Someone exploring a large
 record can examine the proposed selection and decide what to read or
 delegate. A relevant fact may have no incoming citation and a citation

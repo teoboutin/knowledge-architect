@@ -16,6 +16,9 @@ Versions with no category and no class: 0.1.0.
   no introduction or placeholder directory while empty. Individual plans
   and directory entries still require their README.
 
+- Migration, major: Repair invalid or ambiguous design subject identifiers
+  before dispatch. Preview the selected subjects and their shared introductions
+  with `klarch partition design --bodies`.
 - New features, minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
   group with `design-group@<component>@<slug>`.

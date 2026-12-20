@@ -15,6 +15,8 @@ Versions with no category and no class: 0.1.0.
   to design collections. Rename anchors or registers using these names.
   Handle the new `EntityFinding` variants `InvalidDesignName`,
   `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
+- Migration, major: Include the map opening in the new `introduction`
+  field when constructing a `DesignRegister`.
 - New features, minor: Read the design outline with `table::DesignRegister`,
   including introductions, incomplete subjects and tagged subsections.
 

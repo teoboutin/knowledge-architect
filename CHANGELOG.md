@@ -20,6 +20,8 @@
   to design collections. Rename anchors or registers using these names.
   Handle the new `EntityFinding` variants `InvalidDesignName`,
   `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
+- major: Include the map opening in the new `introduction`
+  field when constructing a `DesignRegister`.
 
 #### knowledge-architect
 
@@ -30,6 +32,9 @@
   Update links to those listings. File, directory and plan registers need
   no introduction or placeholder directory while empty. Individual plans
   and directory entries still require their README.
+- major: Repair invalid or ambiguous design subject identifiers
+  before dispatch. Preview the selected subjects and their shared introductions
+  with `klarch partition design --bodies`.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.
@@ -132,6 +137,12 @@
   pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and
   run `check --staged` before committing it.
 
+#### knowledge-architect-query
+
+- major: Design partitions follow the area map and include
+  enclosing introductions. Repair missing or ambiguous subject identifiers
+  in the selection before partitioning.
+
 #### knowledge-architect-create
 
 - major: Remove expectations of empty file register and plan
@@ -195,6 +206,8 @@
 
 #### knowledge-architect-methodology
 
+- minor: Give shared premises a home in the design introduction
+  closest to the subjects that depend on them.
 - major: read the project introduction and handbook directly.
   Consult investigation, design and recording before any change, including
   small fixes. Use references for detail.

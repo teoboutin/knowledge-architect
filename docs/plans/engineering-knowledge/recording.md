@@ -855,3 +855,22 @@ area order here and in the outline. The audit fixture now exercises
 both spellings against the same assignments. Accepting a historical
 link for ordering leaves the decision about permitted links to the
 checker.
+
+#### Context for a reader starting inside a group
+
+The fourth portion of a trial dividing “Working with owners and agents”
+among four readers held only the 637-byte verification subject. The area
+introduction explained who retained responsibility for judging a worker's
+conclusions. The register introduction qualified how much to infer from
+earlier experience. A reader starting at the subject alone missed both.
+
+Include all three levels of introductory context once per reader where
+applicable. See `design@query@register-partitions` and
+`design@methodology@partition-by-argument`. A dispatcher can repair a
+missing identifier directly. Refuse an incomplete selection before
+dispatch, even when the expected report is ordinary prose. Leave the
+outline available for locating the repairs.
+
+A separate question for later is how well the main session understands
+what the investigator received. See
+`issue@orchestration@visibility-of-investigator-context`.

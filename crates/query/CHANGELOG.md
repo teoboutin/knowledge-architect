@@ -7,6 +7,10 @@ Categories, in order: Migration, New features, Workflow.
 Versions with no category and no class: 0.1.0.
 
 ## Next release
+
+- Migration, major: Design partitions follow the area map and include
+  enclosing introductions. Repair missing or ambiguous subject identifiers
+  in the selection before partitioning.
 - New features, minor: Show design areas, groups and subjects in authored
   order when opening a specific design register. Include areas without subjects.
 

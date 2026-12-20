@@ -115,6 +115,16 @@ different owners or when an explanation becomes difficult to navigate.
 Name the scope precisely enough to let a reader judge relevance from
 the heading.
 
+#### When several answers share a premise
+
+A contributor reading a file from the beginning can pick up a premise
+that someone assigned its third subject would miss. Repeating the premise
+in each subject creates several places for it to drift. Give it one home
+in the closest shared introduction and deliver that context with the
+selection as in `design@query@register-partitions`. Keep the consequence
+for each choice with its explanation. A reader arriving directly at a
+subject should be able to recognize what the choice depends on.
+
 ### Explain a consequential alternative with the choice `##rejected-citation-direction`
 
 Explain what made the alternative attractive, why it lost and what

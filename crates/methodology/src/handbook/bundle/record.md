@@ -65,6 +65,16 @@ entry with a stable slug. A useful title lets readers anticipate the
 answer. Explain how the parts fit, which properties matter to preserve,
 and why. Describing today's mechanism creates no promise to keep it.
 
+%% See `design@methodology@partition-by-argument` and `design@query@register-partitions`.
+When several subjects depend on the same premise, put it in the
+narrowest introduction they share. Use the opening of the design README
+before navigation for the whole register, the opening of an area file
+for that area, or the prose beneath a group heading for that group.
+For example, explain once which operations a disposable checkout permits.
+Explain within each subject how that constraint affects the choice.
+Design partitions give each reader the enclosing introductions, even
+when their assignment begins halfway through the group.
+
 Keep pieces together when they explain one another. Separate them when
 readers ask distinct questions, changes are independent or a precise
 address would help. Read each proposed entry alone. How much must the
