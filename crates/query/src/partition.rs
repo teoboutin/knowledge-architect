@@ -11,6 +11,7 @@ use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
 
+use crate::design::{map_pointer, opening};
 use crate::model::document::Observation;
 use crate::model::table::{records, spelled, Anchors, DesignRegister, Entities, Kind, Site};
 use crate::model::{Document, Model};
@@ -106,25 +107,17 @@ fn design_items(
             ));
         }
         let mut context: Vec<Rc<str>> = vec![];
-        if let Some((path, _)) = &design.map {
+        if let Some(pointer) = map_pointer(&design) {
             context.push(
-                format!(
-                    "{}\n\nReading map — {}",
-                    design.introduction,
-                    crate::model::slashed(path)
-                )
-                .trim()
-                .into(),
+                format!("{}\n\n{pointer}", design.introduction)
+                    .trim()
+                    .into(),
             );
         }
         for area in design.areas {
             let mut area_context = context.clone();
             let title = area.title.as_deref().unwrap_or("[missing area title]");
-            area_context.push(
-                format!("# {title}\n\n{}", area.introduction)
-                    .trim_end()
-                    .into(),
-            );
+            area_context.push(opening(1, title, &area.introduction).into());
             let groups = std::iter::once((None, area.ungrouped)).chain(
                 area.groups
                     .into_iter()
@@ -137,7 +130,7 @@ fn design_items(
                 }
                 let mut group_context = area_context.clone();
                 if let Some((title, intro)) = &group {
-                    group_context.push(format!("## {title}\n\n{intro}").trim_end().into());
+                    group_context.push(opening(2, title, intro).into());
                 }
                 for subject in subjects {
                     let Some(id) = subject.id else {

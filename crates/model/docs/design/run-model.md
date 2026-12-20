@@ -1,6 +1,6 @@
 # Model design: Reading a file
 
-## Reading a file
+## Reading a file `group:reading-a-file`
 
 ### A parse that cannot be trusted is reported, never silent `##a-failed-parse-is-loud`
 

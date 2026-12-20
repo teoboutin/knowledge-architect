@@ -5,7 +5,7 @@ The same distinction applies within a team of agents. A worker can
 supply evidence while the main session remains responsible for judging
 it and bringing consequential choices to the owner.
 
-## Working with owners and agents
+## Working with owners and agents `group:working-with-owners-and-agents`
 
 ### Choose the main session for judgement `##main-session-model`
 
@@ -50,7 +50,7 @@ well as accepted findings. An independent reading that adds no new claim
 need not trigger another round of verification. Ask what remaining
 uncertainty would change the decision.
 
-## Design discussion with the owner
+## Design discussion with the owner `group:design-discussion-with-the-owner`
 
 ### Decide which choices to discuss `##fork-choice-in-weak-form`
 

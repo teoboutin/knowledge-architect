@@ -1,6 +1,6 @@
 # Model design: The agent configuration as entities
 
-## The agent configuration as entities
+## The agent configuration as entities `group:the-agent-configuration-as-entities`
 
 ### Shared instructions leave the historical kinds reserved `##harness-kinds`
 

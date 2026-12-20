@@ -1,6 +1,6 @@
 # knowledge-architect design: Versions and releases
 
-## 3. Versions and releases
+## 3. Versions and releases `group:3-versions-and-releases`
 
 ### Every crate carries one version, including the guidance `##version-lockstep`
 

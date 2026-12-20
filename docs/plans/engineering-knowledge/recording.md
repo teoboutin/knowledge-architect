@@ -237,8 +237,9 @@ how to phase enforcement before changing the checker.
 The first two worked subjects use this approach. Both
 `show` and `partition --bodies` retained their complete text. The short
 introduction under Project knowledge is visible in the document but
-absent from both the individual lookup and the area partition. Keep
-essential premises inside the relevant entries.
+was absent from both the individual lookup and the area partition
+during that trial. This gap prompted the later work on delivering
+shared premises.
 
 ### Design directories and the methodology trial
 
@@ -874,3 +875,31 @@ outline available for locating the repairs.
 A separate question for later is how well the main session understands
 what the investigator received. See
 `issue@orchestration@visibility-of-investigator-context`.
+
+#### Following a citation
+
+Use the reader's entry point to choose context. See the table in
+`design@query@inventory-before-validation`. A subject lookup includes
+the local premises even when they are lengthy. The map stays one step
+away. The trial measured a record about to undergo substantial revision,
+including many groups with no introductory text. Those sizes cannot
+predict the cost after migration or justify a cutoff. Revisit delivery
+with examples from the rewritten register if readers have difficulty
+finding the requested explanation among its premises.
+
+### Step 4 — Converting the layout
+
+Use `cargo klarch migration design` to preview authored changes
+independently of retiring indexes. Repeat with `--apply` after inspecting
+the proposed names and links. Stage the resulting directory moves
+together. See `design@check@design-layout-migration` for the tradeoffs.
+
+Treat the single file as one area named general. Reserve area names
+and existing group names before giving missing identifiers to groups
+in reading order. Give a conflicting name the first available numeric
+suffix starting at 2. This keeps the displayed title available to
+existing heading selections. The first preview found seven such
+collisions and an incoming link from the journal README.
+
+Compare subject bodies and inbound citations before and after the
+mechanical conversion. Keep the subsequent editorial work separate.

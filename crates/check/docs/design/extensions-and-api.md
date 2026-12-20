@@ -1,6 +1,6 @@
 # Check design: Extensions and the library API
 
-## Extensions and the library API
+## Extensions and the library API `group:extensions-and-the-library-api`
 
 ### A domain's checks plug in as an extension compiled into the binary, and `klarch` registers none `##extensions-compiled-into-the-binary`
 

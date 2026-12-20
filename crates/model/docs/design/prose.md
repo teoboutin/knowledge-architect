@@ -1,6 +1,6 @@
 # Model design: What is prose
 
-## What is prose
+## What is prose `group:what-is-prose`
 
 ### The grammar for a file's kind decides which of its bytes are prose `##grammars-not-prefixes`
 

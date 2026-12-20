@@ -1,6 +1,6 @@
 # knowledge-architect design: How the workspace builds and is tested
 
-## 5. How the workspace builds and is tested
+## 5. How the workspace builds and is tested `group:5-how-the-workspace-builds-and-is-tested`
 
 ### The workspace builds, and its gates run, on Linux, Windows and macOS `##platforms-served`
 

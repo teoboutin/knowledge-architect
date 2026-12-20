@@ -1,6 +1,6 @@
 # Model design: Plan documents
 
-## Plan documents
+## Plan documents `group:plan-documents-2`
 
 ### One plan per undertaking `##plan-register`
 

@@ -1,6 +1,6 @@
 # Check design: Generated files and fixes
 
-## Generated files and fixes
+## Generated files and fixes `group:generated-files-and-fixes-2`
 
 ### A generated file differing only by line endings is current `##generated-text-compared-without-line-endings`
 

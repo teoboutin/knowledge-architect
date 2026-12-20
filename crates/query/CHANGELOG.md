@@ -12,7 +12,9 @@ Versions with no category and no class: 0.1.0.
   enclosing introductions. Repair missing or ambiguous subject identifiers
   in the selection before partitioning.
 - New features, minor: Show design areas, groups and subjects in authored
-  order when opening a specific design register. Include areas without subjects.
+  order after the register opening. Include areas without subjects.
+  Give readers following a design citation its local introductions and
+  the map location.
 
 ## 0.11.0
 

@@ -1,6 +1,6 @@
 # Check design: Reference spans and their lints
 
-## Reference spans and their lints
+## Reference spans and their lints `group:reference-spans-and-their-lints`
 
 **The assembled CHANGELOG.md at the root is read by none of the lints**: it is a generated file,
 outside the walk. Each crate's CHANGELOG.md is in the walk, at the citation-free level `all`, per

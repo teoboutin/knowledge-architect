@@ -1,6 +1,6 @@
 # Check design: The agent configuration
 
-## The agent configuration
+## The agent configuration `group:the-agent-configuration`
 
 ### The `[agents]` table selects worker harnesses `##agents-table`
 

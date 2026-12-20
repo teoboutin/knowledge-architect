@@ -1,6 +1,6 @@
 # Check design: Paths, homes and links
 
-## Paths, homes and links
+## Paths, homes and links `group:paths-homes-and-links`
 
 ### A backticked path-shaped span with no `@` is a finding only when its first segment names something this tree's listing holds `##unanchored-path-first-segment-here`
 

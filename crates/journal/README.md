@@ -10,7 +10,7 @@ its own view. Linked worktrees of that project share observations.
 Worker reports refer to the immutable bytes written by execution.
 Preserve those files with the journal.
 
-See [the storage design](docs/design.md) for publication and recovery.
+See [the storage design](docs/design/general.md) for publication and recovery.
 
 ## Investigating an observation
 
