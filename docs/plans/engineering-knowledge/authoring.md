@@ -151,9 +151,11 @@ is correct can supply an inference the intended reader could never make.
 Let the reviewer form a judgement first. Keep the explanations that
 the intended reader receives in the material they judge.
 
-The review method teaches how to prepare the assignment and examine a
-passage. The authoring method supplies the shared criteria and points
-to review. See `design@methodology@independent-judgement`.
+Until Stage II the review method holds both preparation of the
+assignment and techniques for examining a passage. See the [stage II
+handoff](README.md) for the intended division between method and roles.
+The authoring method supplies the shared criteria and points to review.
+See `design@methodology@independent-judgement`.
 
 For subsequent correctness reviews, try using the actual delivered
 passage. Start from the recipient's task, find the applicable directions
@@ -274,7 +276,8 @@ about what was compulsory. Two who agree on the standard can dispute
 the evidence. Explain what changes for the responsibility or the
 quality of the decision before asking for a repair.
 
-Keep the four cases together in the review method. The authoring
+Keep the four cases together when moving them into reviewer guidance.
+The authoring
 method explains how to give precise help with a choice without
 dictating it. A reader who recognises the boundary can use the
 same criterion to question an unexpected implementation choice.
@@ -307,10 +310,15 @@ for actual implementation and review open to investigation.
 The owner asked whether the three questions belonged in authoring
 and whether the text was shared. The initial example helped someone
 facing an incorrect calculation but left the author to invent the
-actual wording. The revised example starts with an instruction to
-edit and changes the project policy to test the rewrite. It belongs
-to authoring. Revisit the underlying distinction during design and
-planning recovery with examples of the choices made there.
+actual wording. The owner found the initial passage unclear as a
+direction to an author and the rewrite easier to apply. The rewrite
+starts with an instruction to edit and changes the project policy to
+test the resulting text.
+
+Revisit the distinction when recovering each activity. Identify an
+actual choice that reader faces before including it. Adapt the example
+to the choice. Share a fragment only where readers can use the same
+explanation. Some methods may need no passage on this at all.
 
 The independent historical reading found a report of three decisions
 during repairs where a project prerequisite may have applied. The
