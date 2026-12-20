@@ -334,6 +334,25 @@ state. Scripted execution uses the same contract without needing a
 project or credentials. The library is internal per
 `design@knowledge-architect@this-repository-s-consumer-interface`.
 
+### Knowledge groups the design shared by readers, tools and methods `##knowledge-component`
+
+What a reader should be able to recover from a record shapes the
+representation, checks, queries and guidance. Filing the reasons only
+beside those implementations forced a contributor replacing one solution
+to know which others to investigate. Give this domain its own
+`register@knowledge@design`. The two areas follow the distinction in
+`register@goal`. A project principle can participate in both.
+
+#### What the common responsibility requires
+
+The shared record needs an identifiable home and routes from Model,
+Check, Query and Methodology. It needs no Rust interface, package or
+runtime dependencies. These components currently occupy separate
+directories alongside Knowledge. Each design map points readers back
+to the shared reasoning. See `design@methodology@component-cut-grounds`
+for the distinction between organising knowledge and choosing crate
+boundaries.
+
 ### Harnesses groups adapters without a runtime dependency `##harnesses-component`
 
 The `harnesses` Component groups shared adapter decisions. A separate

@@ -40,7 +40,7 @@ markers. See [the review notes](recording.md) for the conversion limits.
 
 ### Recover the architecture of project knowledge in Stage I
 
-Start at `design-area@knowledge-architect@knowledge-architecture`.
+Start at `register@knowledge@design` for the two knowledge areas.
 The first subjects cover the explanatory unit and navigation. Recover
 the reasons behind register distinctions, citation semantics and the
 limits of enforcement from Model, Check, Query and Methodology as we

@@ -35,6 +35,10 @@ flowchart TD
   W -->|Voluntary transfer of experience| M
 ```
 
+The [knowledge architecture](crates/knowledge/README.md) explains how
+contributors can find a reason behind a choice and how a project can
+turn its experience into guidance.
+
 ## Try it in this repository
 
 Start with the [handbook](.knowledge-architect/handbook/README.md).

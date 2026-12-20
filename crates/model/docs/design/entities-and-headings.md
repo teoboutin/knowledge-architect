@@ -51,7 +51,7 @@ and reported by nothing.
 A design area can group level-three subjects under level-two headings.
 The group identifier gives the collection its own address. Internal
 headings outline the subject and remain part of its explanation.
-See `design@knowledge-architect@design-navigation` for the distinction.
+See `design@knowledge@design-navigation` for the distinction.
 
 #### When a marker would disappear
 
@@ -60,7 +60,7 @@ markers appropriate to that heading and report any left over. A tag
 needs an enclosing subject even if its heading level looks right. An
 additional title can close an explanation and leave following subjects
 under a stale group. Report the interruption where it occurs. See
-`design@knowledge-architect@explicit-knowledge` for what readers
+`design@knowledge@explicit-knowledge` for what readers
 rely on when selecting by a declaration.
 
 #### Where a heading can define an entry
@@ -99,7 +99,7 @@ names and their directories can use one segment.
 Area and group names can use a single segment. Check their explicit
 references without treating every use of a word like “execution” as
 a potential bare identifier. Area and group names share one namespace
-per component under `design@knowledge-architect@design-navigation`.
+per component under `design@knowledge@design-navigation`.
 
 #### Why distinguish an entry from an ordinary word?
 

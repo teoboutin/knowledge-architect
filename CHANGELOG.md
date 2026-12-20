@@ -235,7 +235,8 @@
 #### knowledge-architect-methodology
 
 - minor: Try a shared change and a local one when assessing
-  component splits, nesting and Rust crate boundaries.
+  component splits, nesting and Rust crate boundaries. Look for shared
+  reasoning in the design maps of enclosing components.
 - minor: Recognise related design questions across component
   boundaries and choose a home for the shared explanation. Begin each
   area listing with its typed citation in the design map.

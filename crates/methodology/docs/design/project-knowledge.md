@@ -112,7 +112,7 @@ how to implement the solution. Starting with a list of components can
 hide it. Here the reasons for giving a group an identifier ended up
 beside the checker rule. A contributor redesigning how people refer
 to knowledge could miss the reason entirely. See
-`design@knowledge-architect@design-navigation`.
+`design@knowledge@design-navigation`.
 
 During design, look for questions that depend on the same concepts and
 ask which would survive replacing the implementation. This can reveal a
@@ -136,7 +136,7 @@ Try reading a proposed explanation from a search result. Can a reader
 weigh the tradeoff, or would they first have to discover which other
 result holds the decisive objection? Try the reverse too. Could a reader
 use one answer without learning the others? These questions help a writer
-find the boundaries of `design@knowledge-architect@design-subjects`.
+find the boundaries of `design@knowledge@design-subjects`.
 
 #### When several answers share a premise
 

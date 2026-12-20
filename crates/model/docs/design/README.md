@@ -1,5 +1,8 @@
 # Model design
 
+For the distinctions a representation must preserve,
+see `register@knowledge@design`.
+
 This register explains what knowledge-architect reads of a project,
 how it represents that knowledge and why. Look beside a choice for the
 alternatives that explain it.

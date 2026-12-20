@@ -84,7 +84,7 @@ compatibility window. Other heading registers keep both shapes.
 
 #### What the design checks establish
 
-Follow `design@knowledge-architect@design-navigation` for the reasons
+Follow `design@knowledge@design-navigation` for the reasons
 to require a directory, area citations and group identities. In strict
 mode compare the model's navigation rows with the observed areas.
 Report a repeated row at its line and identify the first so the author
@@ -92,7 +92,7 @@ can decide which to keep. Share the comparison with the migration
 inventory. Check each subject
 for an internal heading. Whether that heading exposes a useful
 distinction is a reading question under
-`design@knowledge-architect@design-subjects`. See
+`design@knowledge@design-subjects`. See
 `design@check@design-layout-migration` for the transition.
 
 #### Which checks establish coverage?

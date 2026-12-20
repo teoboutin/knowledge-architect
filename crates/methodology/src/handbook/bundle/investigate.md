@@ -33,6 +33,10 @@ revision before applying it today. For the current session try
 `{{command}} journal search 'term'` and inspect the original with
 `{{command}} journal show ID`. Missing results can reflect gaps in capture.
 
+%% See `design@methodology@component-cut-grounds`.
+When starting in one component, check the design maps of enclosing
+components up to the project root. A shared assumption or obligation
+can govern several implementations without appearing beside each one.
 Follow the relevant behaviour across component boundaries. Search for
 names from both sides of an interface, earlier names in history, and terms
 a user would use to describe the effect. Read the relevant design subjects

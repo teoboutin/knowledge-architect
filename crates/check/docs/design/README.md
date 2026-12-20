@@ -1,5 +1,8 @@
 # Checker design
 
+For why a property warrants mechanical enforcement,
+see `register@knowledge@design`.
+
 This register covers questions specific to the checker, including how
 the parts of a check divide responsibility. Look beside a choice for
 the alternatives that explain it and what would reopen it. The module

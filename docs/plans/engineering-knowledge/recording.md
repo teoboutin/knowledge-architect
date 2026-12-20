@@ -174,7 +174,7 @@ Either issue could have exposed a wider design problem.
 What must remain intelligible together if we replace the current solution?
 Try that question during design. Then choose a home from the problem
 a future contributor will bring. Our own shared design now starts at
-`design-area@knowledge-architect@knowledge-architecture`. For how to
+`design-area@knowledge@project-knowledge`. For how to
 teach this distinction see `design@methodology@recognising-design-areas`.
 
 Apply the test in both directions. Design and the architecture reference
@@ -194,13 +194,13 @@ and judging the content even if the code moves. See
 ### Recover shared reasons across the implementation
 
 Read existing subjects from the perspectives of semantics, organisation,
-exploration and integrity in `design-area@knowledge-architect@knowledge-architecture`.
+exploration and integrity in `design-area@knowledge@project-knowledge`.
 Keep these as questions to ask of the material. One explanation can
 cover all four. Keep an algorithm's selection meaning and the reasons
 for mechanical enforcement with the shared problem. Keep representations,
 diagnostics and optimisations local when they preserve that meaning.
 
-The first application, `design@knowledge-architect@explicit-knowledge`,
+The first application, `design@knowledge@explicit-knowledge`,
 distinguishes finding every subject from finding every declared warning.
 The latter operation still needs implementation in Step 5. Check what
 the existing reader can silently omit before building on it.
@@ -285,33 +285,44 @@ argument. Can someone recognise the occasion, apply the guidance in an
 ordinary case and tell when to investigate? Can an assumption tell
 someone what depends on it and how to recognise an exception? Preserve
 the distinction between the two kinds even when both occur in one
-subject. No decision yet on syntax, separate citation identities or
-how to make the collection available without a working build.
+subject. Reading the collection without a working build remains open.
+
+### Identify the declaration independently of its source
+
+Use a trailing code span such as `principle:migration-by-hand` or
+`assumption:no-prior-context` on an internal heading. Preserve
+`principle@migration-by-hand` and `assumption@no-prior-context` as
+project-wide citation identities. Moving the source subject should
+preserve incoming dependencies. Keep a route from the declaration
+to the enclosing explanation. A reader who needs the basis for one
+premise may never have encountered the subject before.
+
+Settle the heading levels, extent of the selected passage, context
+required for independent reading and treatment of scope and reliance
+before changing the reader. These are proposed record forms, unavailable
+until the corresponding implementation lands.
 
 ### What the knowledge concerns and how a contributor uses it
 
-A project principle can be both knowledge about that particular project
-and methodological guidance for work on it. For example, the reasons
-we ask for actionable instructions are part of our own design. They
-could also inform a method for authors of agent instructions in other
-projects. Establish which conditions transfer before teaching it as a
-general technique. A local experience alone cannot show that every
-project should adopt the same response.
+See `design@knowledge@experience-into-guidance` for the progression
+from project experience to a potential shared method. The owner also
+suggested direct use of a local principle as a fragment in a handbook
+extension. Revisit `issue@knowledge@handbook-principle-fragments`
+after we can read declarations independently.
 
-The owner's longer-term proposal is a knowledge component containing
-Model, Methodology, Check and Query. Compare a parent like
-`design@knowledge-architect@harnesses-component`, which has a shared
-record without a library. A parent could explain the architecture of
-project knowledge and of methodological knowledge in separate areas.
-Use a case such as discovering a method across the handbook, introduction
-and worker brief to test what belongs there and what belongs with the
-method itself. Keep shared explanations in the root for now.
+The shared component now has two areas under `register@knowledge@design`.
+See `design@knowledge-architect@knowledge-component` for the current
+relationship to the four implementations. Plan to nest Model, Methodology,
+Check and Query under Knowledge later. Nesting follows directory paths,
+so that move will need workspace and dependency changes. Keep the
+parent free of Rust code. Whether to merge any crates is independent.
 
-The current manifest represents nesting through paths. Placing these
-four components under a new directory would also change workspace and
-dependency paths. A parent record would have its own citation anchor.
-Decide the timing separately from whether to combine any Rust crates.
-No physical reorganisation agreed yet.
+At v0.12.0 the agent-skills design on components already distinguished
+a code-free intermediate component from a crate and warned that readers
+starting in a child might overlook the parent. Recover that route while
+retaining selection by the engineering question. The parent's map can
+help a reader decide what to open. Reading every sibling's design would
+defeat the purpose of grouping shared knowledge.
 
 ## Growth, discovery and composition
 
@@ -1023,7 +1034,7 @@ what the investigator received. See
 #### Following a citation
 
 Use the reader's entry point to choose context. See the table in
-`design@knowledge-architect@design-navigation`. A subject lookup includes
+`design@knowledge@design-navigation`. A subject lookup includes
 the local premises even when they are lengthy. The map stays one step
 away. The trial measured a record about to undergo substantial revision,
 including many groups with no introductory text. Those sizes cannot
@@ -1091,7 +1102,7 @@ Removing Network's navigation row still passed the checker. The
 partition with bodies also dropped the premise and returned Network
 first. The trial used the same typed references on both lines.
 
-After applying `design@knowledge-architect@design-navigation`, the
+After applying `design@knowledge@design-navigation`, the
 strict checker reported the missing row despite the earlier mention.
 Restoring the row cleared the finding. Lookup and partition both
 preserved all three bullets and listed Storage first.

@@ -1,4 +1,4 @@
-# Knowledge architecture
+# Project knowledge
 
 A contributor replacing a solution needs to discover which problems it
 solves, what others have already established and which conclusions might
