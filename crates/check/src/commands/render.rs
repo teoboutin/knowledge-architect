@@ -23,6 +23,25 @@ pub fn render(outcome: &Outcome) -> ExitCode {
         Outcome::Index(outcome) => index(outcome),
         Outcome::Model(outcome) => model(outcome),
         Outcome::Migration(report) => migration(report),
+        Outcome::Registers(report) => {
+            let action = if report.applied {
+                "removed"
+            } else {
+                "would remove"
+            };
+            for path in &report.verified {
+                outln!("{action}  {}", slashed(path));
+            }
+            for (path, reason) in &report.retained {
+                outln!("inspect  {}  {reason}", slashed(path));
+            }
+            if report.verified.is_empty() && report.retained.is_empty() {
+                outln!("No register indexes to migrate.");
+            } else if !report.applied && !report.verified.is_empty() {
+                outln!("Repeat with --apply to remove verified indexes.");
+            }
+            ExitCode::from(u8::from(!report.retained.is_empty()))
+        }
     }
 }
 
@@ -384,6 +403,14 @@ fn migration(report: &super::Migration) -> ExitCode {
                 format!(":{line}")
             };
             outln!("  {}{suffix}  {detail}", slashed(path));
+        }
+    }
+    if !report.indexes.is_empty() {
+        outln!(
+            "\nRetired register indexes — preview working tree changes with migration registers"
+        );
+        for path in &report.indexes {
+            outln!("  {}", slashed(path));
         }
     }
     if !report.issues.is_empty() {

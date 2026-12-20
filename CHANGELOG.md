@@ -112,6 +112,11 @@
 
 #### knowledge-architect
 
+- minor: preview retirement of generated register indexes with
+  `klarch migration registers`. Repeat with `--apply` to remove matching
+  working files. Inspect any files that differ from their former listing.
+  The command leaves the Git index untouched and exits with status 1 when
+  files need attention.
 - minor: use `show` on a register reference to list its entries or on a wildcard register reference for counts by component.
 - minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.

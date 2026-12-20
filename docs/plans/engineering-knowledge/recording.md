@@ -688,3 +688,26 @@ kinds. The custom register test exercises two metadata keys, duplicate
 identifiers and absent fields independently of the renderer. Step 3
 still needs to expose the area map even where a document holds no
 entries. See `issue@query@show-lists-no-subdocument-of-a-directory-home`.
+
+### Step 2 — Retiring register indexes
+
+Keep two operations distinct.
+
+- `cargo klarch migration` lists remaining uses of legacy layouts.
+  With `--staged` it reads the tree Git would commit. The selected
+  manifest controls compatibility. Neither form changes files.
+- `cargo klarch migration registers` previews a working tree conversion.
+  Add `--apply` to perform the verified changes. A project can use this
+  directly without opening a compatibility window. Reserve index.md at
+  the root of each file, directory or plan register. Compare against
+  the former rendering for that particular home, allowing checkout
+  line endings. Leave any unverified contents in place and identify
+  them for the contributor. An archived listing inside a plan and an
+  authored introduction remain the project's own files.
+
+Keep compatibility at the checker and inventory boundary. Retire the
+old command outright when generate takes over. No older writer is
+needed. If enforcing the new layout across this branch's earlier
+commits becomes expensive, consider reordering or squashing them near
+integration. That temporary difficulty gives no reason for a permanent
+exception in the checker.

@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: preview retirement of generated register indexes with
+  `klarch migration registers`. Repeat with `--apply` to remove matching
+  working files. Inspect any files that differ from their former listing.
+  The command leaves the Git index untouched and exits with status 1 when
+  files need attention.
+
 - Migration, major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.

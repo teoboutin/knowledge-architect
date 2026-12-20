@@ -40,6 +40,7 @@ The Git history commands also work without adopting the workflow.
 cargo klarch journal list              inspect the current session's observations
 cargo klarch operation list            discover investigations on Linux
 cargo klarch migration [--staged]      inventory compatibility uses during migration
+cargo klarch migration registers [--apply]  preview or remove verified old register indexes
 cargo klarch mcp                       serve the workflow over stdio
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check

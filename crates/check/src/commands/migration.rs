@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::extension::Extension;
 use crate::model::{
-    declared::{Registers, ISSUE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER},
+    declared::{Registers, Shape, ISSUE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER},
     document::Observation,
     listing::{survey, Survey},
     resolve, slashed,
@@ -22,6 +22,8 @@ pub struct Migration {
     pub staged: bool,
     /// Explicit location declarations, surviving homes, definitions and citations.
     pub registers: BTreeMap<String, BTreeSet<(PathBuf, u32, String)>>,
+    /// Retired register listings in the selected tree.
+    pub indexes: BTreeSet<PathBuf>,
     /// Entries using the earlier Summary and Details layout.
     pub issues: BTreeSet<PathBuf>,
     /// Unresolved instruction targets and every site mentioning them.
@@ -102,6 +104,11 @@ fn inventory(
     }
     let mut homes = Vec::new();
     for (_, register, home) in anchors.instances() {
+        if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
+            && listed_index(manifest.root(), &home.index, facts, staged)
+        {
+            report.indexes.insert(home.index);
+        }
         if Registers::is_legacy(&register.name) {
             for path in [home.file, home.dir] {
                 if facts.present.contains(&path) {
@@ -220,4 +227,94 @@ fn inventory(
         sites.sort();
     }
     Ok(report)
+}
+
+/// Only a match against the rendering for this home authorizes removal.
+/// A shared banner alone cannot distinguish a generated file from an edited one.
+#[derive(Debug, Default)]
+pub struct RegisterMigration {
+    /// Whether verified files were removed.
+    pub applied: bool,
+    /// Files eligible for removal in preview, or successfully removed on application.
+    pub verified: BTreeSet<PathBuf>,
+    /// Files needing attention, including failures after a partial application.
+    pub retained: BTreeMap<PathBuf, String>,
+}
+
+/// Preview or apply the retirement of register indexes in the working tree.
+///
+/// # Errors
+///
+/// An invalid declaration or unreadable project prevents identifying candidate files.
+/// Once conversion starts, report every individual failure with the other results.
+pub fn migrate_registers(
+    manifest: &Manifest,
+    checker: &[&Path],
+    apply: bool,
+) -> Result<RegisterMigration, String> {
+    if !manifest.complaints().is_empty() {
+        return Err("resolve the manifest findings from check before migrating registers".into());
+    }
+    let model =
+        Model::build(manifest, checker).map_err(|e| format!("cannot read the project: {e}"))?;
+    let facts = survey(manifest, &model).map_err(|e| format!("cannot survey the project: {e}"))?;
+    let mut report = RegisterMigration {
+        applied: apply,
+        ..Default::default()
+    };
+    for (path, expected) in crate::model::generated::file_register_indexes(
+        &model,
+        manifest,
+        &facts.present,
+        &facts.directories,
+    ) {
+        if !listed_index(manifest.root(), &path, &facts, false) {
+            continue;
+        }
+        match retire_index(manifest.root(), &path, &expected, apply) {
+            Ok(()) => {
+                report.verified.insert(path);
+            }
+            Err(reason) => {
+                report.retained.insert(path, reason);
+            }
+        }
+    }
+    Ok(report)
+}
+
+// Git still lists a working file removed since staging. A staged inventory
+// never consults the checkout, even for an apparently missing file.
+fn listed_index(root: &Path, path: &Path, facts: &Survey, staged: bool) -> bool {
+    (facts.present.contains(path) || facts.links.iter().any(|link| link.rel == path))
+        && (staged
+            || !root
+                .join(path)
+                .symlink_metadata()
+                .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound))
+}
+
+fn retire_index(root: &Path, path: &Path, expected: &str, apply: bool) -> Result<(), String> {
+    let mut file = root.to_path_buf();
+    for part in path.components() {
+        let std::path::Component::Normal(name) = part else {
+            return Err("unexpected register path".into());
+        };
+        file.push(name);
+        let metadata = file.symlink_metadata().map_err(|e| e.to_string())?;
+        if metadata.is_symlink() {
+            return Err("symbolic link in register path".into());
+        }
+    }
+    if !file.is_file() {
+        return Err("expected a regular file".into());
+    }
+    let contents = std::fs::read_to_string(&file).map_err(|e| e.to_string())?;
+    if !crate::currency::current(&contents, expected) {
+        return Err("contents differ from the former listing for this register".into());
+    }
+    if apply {
+        std::fs::remove_file(file).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }

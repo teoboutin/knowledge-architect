@@ -980,3 +980,43 @@ fn migration_distinguishes_citations_and_navigation() {
     );
     assert!(out.contains("README.md:3  docs/rejected.md"), "{out}");
 }
+
+/// Only matching listings of declared homes can leave. Staged content has its
+/// own lifetime, even when a working copy has already been migrated.
+#[test]
+fn register_migration_leaves_unverified_and_archived_files_alone() {
+    use support::fixtures::{index_lines, working_files};
+    let project = Sandbox::new("retire-listings", "core");
+    let issues = "docs/open-issues/index.md";
+    let plans = "docs/plans/index.md";
+    let archive = "docs/plans/example/material/index.md";
+    let old = "**Generated — do not edit.** `klarch index`\n\n0 entries\n";
+    project.write(issues, &old.replace('\n', "\r\n"));
+    project.write(plans, &format!("{old}Owner notes\n"));
+    project.write(archive, old);
+    project.stage();
+    let staged = index_lines(&project);
+    let mut files = working_files(&project);
+    let (out, err, code) = project.run(&["migration", "registers"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(&format!("would remove  {issues}")), "{out}");
+    assert!(out.contains(&format!("inspect  {plans}")), "{out}");
+    assert!(!out.contains(archive), "{out}");
+    assert_eq!(working_files(&project), files);
+    let (_, _, code) = project.run(&["migration", "--staged", "registers", "--apply"]);
+    assert_eq!(code, 2);
+    assert_eq!(working_files(&project), files);
+    let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(&format!("removed  {issues}")), "{out}");
+    assert!(!project.path(issues).exists());
+    assert_eq!(index_lines(&project), staged);
+    assert!(migration(&project, &["--staged"]).contains(issues));
+    let working = migration(&project, &[]);
+    assert!(!working.contains(issues), "{working}");
+    let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(!out.contains(issues), "{out}");
+    files.remove(std::path::Path::new(issues));
+    assert_eq!(working_files(&project), files);
+}

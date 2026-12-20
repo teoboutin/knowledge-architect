@@ -109,8 +109,12 @@ pub enum Command {
     Mcp,
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
-    /// List outstanding uses of legacy records during migration. Changes nothing.
+    /// List legacy records without changing files, or select a migration.
+    #[command(args_conflicts_with_subcommands = true)]
     Migration {
+        /// Work on a specific layout in the working tree.
+        #[command(subcommand)]
+        action: Option<MigrationAction>,
         /// Inspect the index, including its own declaration of compatibility.
         #[arg(long)]
         staged: bool,
@@ -351,6 +355,17 @@ pub struct CheckArgs {
     pub staged: bool,
 }
 
+/// Working tree conversions, read-only by default.
+#[derive(Subcommand, Debug)]
+pub enum MigrationAction {
+    /// Preview removal of verified generated register indexes.
+    Registers {
+        /// Remove matching files. Report unexpected contents for manual inspection.
+        #[arg(long)]
+        apply: bool,
+    },
+}
+
 /// The arguments of `index`.
 #[derive(Args)]
 pub struct IndexArgs {
@@ -483,8 +498,17 @@ pub fn run(
         Command::Mcp => unreachable!("checked above"),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
-        Command::Migration { staged } => commands::migration(manifest, staged, checker, extensions)
-            .map(|report| commands::render(&commands::Outcome::Migration(report))),
+        Command::Migration { staged, action } => match action {
+            None => commands::migration(manifest, staged, checker, extensions)
+                .map(|report| commands::render(&commands::Outcome::Migration(report))),
+            Some(_) if staged => {
+                Err("migration registers operates only on the working tree".into())
+            }
+            Some(MigrationAction::Registers { apply }) => {
+                commands::migrate_registers(manifest, checker, apply)
+                    .map(|report| commands::render(&commands::Outcome::Registers(report)))
+            }
+        },
         Command::Show(args) => capture::query(manifest.root(), || {
             query::show(manifest, &args.reference, args.without_supplement, checker)
         }),
