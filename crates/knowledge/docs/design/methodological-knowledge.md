@@ -210,12 +210,24 @@ It tells us neither whether that deletion harmed a reader nor how often
 the standard led authors to impose duties. See
 `design@knowledge@presentation-and-meaning` for the risk to meaning.
 
-There was another pressure towards orders. The v0.12.0 primer's
-“Room to judge” explicitly placed judgement where the instructions
-were silent. A suggestion an author wrote down could therefore look
-binding. Silence also deprives readers of help with exercising their
-discretion. Stating which choices remain open lets an author offer
-substantial help without settling those choices for the reader.
+#### How can offering advice come to narrow the reader's choices?
+
+Three pressures can reinforce one another. Each addresses a real
+problem in isolation.
+
+| Problem | Response in the v0.12.0 workflow | Pressure on the author |
+| --- | --- | --- |
+| A reader might disregard an instruction as a matter of judgement. | The primer's “Room to judge” explicitly left judgement where the text was silent. | Writing down a suggestion could make it look binding. Leaving it out deprives readers of help with the choice. |
+| Material accumulates without helping anyone. | Ask what action would change without each statement. | A compulsory step is particularly easy to justify. |
+| A reviewer might read a duty differently from the contributor. | Repair a confirmed pair of readings even where both actions would be acceptable. | Prescribing one action can settle the disagreement at the expense of a useful choice. |
+
+Together these pressures can make it easier to prescribe a technique
+than to teach someone when to choose it. They do not establish why any
+particular instruction became compulsory. In particular, repairing
+ambiguity can also restore freedom by making clear that a technique is
+optional. The distinction between responsibilities, guidance and
+capabilities in `design@methodology@configured-workflow` lets authors
+help with a choice while keeping it open.
 
 #### How much justification does a change deserve?
 

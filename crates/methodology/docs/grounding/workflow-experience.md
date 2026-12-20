@@ -132,6 +132,31 @@ producing a flag, and even a full search can dismiss a relevant entry.
   Requiring a separate prohibition would have excused 6 of 14 confirmed cases (rejected.md,
   narrower-two-readings-lens and two-readings-left-to-judgement).
 
+### What did the six disputed cases show?
+
+The agentic-workflow-axis plan at 3cc5a7905 reports a second reading
+of the fifteen findings against the instructions, design and goals at
+the audited revision. Eight had a reading ruled out there. Of the
+other seven, the session had rejected C23. The six remaining cases
+split as follows.
+
+| Where the intended reading could be found | Findings |
+| --- | --- |
+| Only in the temporary specification | C3, C13, C24, C25 |
+| No text identified by that investigation | C4, C20 |
+
+Recover the comparison with
+`git show 3cc5a7905:docs/plans/specs/agentic-workflow-axis.md`.
+D34 records the owner's choice under the goal then in force. The
+comparison reports where a constraint was found. It does not show
+that both actions in the last two cases were intentionally permitted.
+
+For example, the C20 repair at cf7534672 widened the direction to
+refresh a reviewer's instructions. The trigger had been an edit by
+the session. The repair covered any change on disk since session
+start, including installation. The wording affected which edition
+of the standard a reviewer might apply.
+
 ## Other audits and reviews
 
 - On the first design-record audit, each recheck found violations missed or introduced, and two
