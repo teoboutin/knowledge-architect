@@ -448,15 +448,17 @@ Distinguish following a file in an editor from finding every use of a
 particular argument. The former benefits from ordinary Markdown. For
 the latter a link to the containing file can still resolve after the
 argument disappeared. Apply `principle@conventions-for-modelled-knowledge`
-to navigation and citations. Require simple inline area links in README
-reading order. Diagnose likely alternatives that would lose information
-and give the accepted spelling. Recognising every Markdown variation
-would impose a cost unrelated to what the project needs to express.
+to navigation and citations. In a design README identify every area by
+typed area reference in reading order. Preserve the author's directions
+about what a reader will learn there. Converting the 40 existing area
+links must preserve both order and coverage.
 
-Reconsider `design@check@links-are-navigation-rows` and
-`design@model@every-path-names-its-anchor`. Keep the old distinction
-between a bare path with an ambiguous starting directory and a link
-whose document supplies that directory.
+Keep resolution checks for simple local Markdown links in public
+documentation. A visitor following the project README may have no
+project tools installed. Bound support to ordinary local navigation
+and explain the accepted forms. Revisit the range of shapes in
+`design@check@links-are-navigation-rows` against actual usage.
+Within the record keep `design@model@every-path-names-its-anchor`.
 
 Account for what a reader learns before following a reference. A named
 anchor identifies whose implementation or record the writer is using.
@@ -481,10 +483,8 @@ conversion.
 
 ### Which listings need to be written down?
 
-Reconsider the provisional use of Markdown links for README reading
-order above. The owner rarely navigates these documents by clicking
-links. Adjacent files are easy to find in an editor. Distinguish three
-jobs before deciding what to keep.
+The owner rarely follows Markdown links within the record. Adjacent
+files are easy to find in an editor. Separate three jobs.
 
 | Reader's question | Present source | What would have to survive |
 | --- | --- | --- |
@@ -501,20 +501,42 @@ material). This measures edits, not conflicts. The replay example in
 `design@history@generated-files-regenerated-through-a-hook` does exercise a conflict at both steps
 of reordering two commits writing the same issue index.
 
-Try the issues command for a component and partition the plan register.
-Both already list titles. Check custom registers separately before
-retiring generated listings. The current index also provides grouping
-and metadata per `design@model@a-file-register-index-is-rows`. Keep
-generated changelogs and extension outputs separate from this question.
-An archived index in a plan's material illustrates why a migration
-cannot treat every file with that name as disposable.
+Retire mandatory generated register indexes for issues, plans and
+custom registers. Offer the inventory on demand from the model.
+The issues command and a partition of the plan register already show
+titles. Preserve declared grouping and metadata for custom listings,
+per `design@model@a-file-register-index-is-rows`. Keep generated
+changelogs and extension outputs separate. An archived index in
+a plan's material illustrates why a migration cannot treat every
+file with that name as disposable.
 
-The design README has a different use. It can organise a reading and
-explain contents in terms of likely tasks. Consider using typed area
-references there too. Separately decide what to do with links in public
-pages and within plans, where files can include raw evidence without
-an independent record identity. See
-`design@model@plan-document-path-citation-refused`.
+Retire the required issue README and stop scaffolding a restatement of
+the method in every component. At “Preserve file ownership across moves
+and examine the cost of committed indexes”, 20 of the 25 issue READMEs
+outside tests were three lines long. Look for actual routing knowledge
+before removing one. The checker distinguishes checks from model parsing
+and extension issues. Agent configuration distinguishes local guidance
+from the shared methodology. Both distinctions help someone choosing
+where to put a new issue, before opening any individual register.
+
+### How will someone find an empty register?
+
+Four issue registers held only their README and generated index at
+that revision. Git will keep no directory in a fresh checkout after
+both disappear. The owner previously observed that a missing destination
+discourages recording the first item. Preserve a discoverable destination
+even where the directory has yet to be created.
+
+Consider deriving the destination from the declared model, showing it
+with zero entries in exploration and including the convention in the
+project map. A reference can already resolve through the anchor table
+independently of the directory, per
+`design@model@register-home-reference`. Distinguish an empty register
+from a failed walk or a path occupied by a file. Decide which other
+registers can follow this rule. Keep the distinction between the plans
+register's introduction and the README that constitutes an individual
+plan. Within plans consider how authors should reach supplementary
+material under `design@model@plan-document-path-citation-refused`.
 
 ### Recover uses hidden in old rules
 
@@ -547,7 +569,7 @@ as well as register entries when examining what a passage was solving.
 
 Provide a dedicated migration operation with preview and application.
 It must work before the upgraded project can pass the checker. Preserve
-each existing single file as the first area and generate a README linking to it.
+each existing single file as the first area and generate a README naming it by typed area reference.
 Owners can reorganise subjects later without coupling that judgement to
 the upgrade. Keep existing directory layouts and add missing group identities.
 Check the move against actual lookups and links. Moving text unchanged
