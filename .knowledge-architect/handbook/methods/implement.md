@@ -45,6 +45,41 @@ from the consumer's side, including old files, commands and callers outside
 the tree. Change both sides together where practical. For temporary
 adapters identify what will allow removal.
 
+### Leave a route from the code to its reasons
+
+Look for places where someone could simplify away behaviour the
+project needs. Explain the local danger beside the code. If a design
+subject explains the wider constraint, cite it there. Keep the contract
+a caller needs in the API documentation.
+
+For example, suppose an importer checks for an empty field before
+parsing a number. The parser already rejects an empty field. Why keep
+the check? Give the next editor the distinction the parser would
+erase. Substitute the component anchor and design subject identifier
+in this Rust example, keeping the backticks.
+
+```rust
+// An empty field means no reading. Letting the parser reject it
+// would count a gap as corrupt data. See `design@<component>@<id>`.
+```
+
+A test for the distinction can cite that same subject. Someone changing
+the policy can then find the test even if it lives in another component.
+The built-in scan covers Markdown and Rust subject to project exclusions.
+A comment in a shell script gives its reader a lead, but it will be
+absent from reverse lookup.
+
+Cite the issue that explains a workaround. When resolving it, check
+which cases still need the workaround before removing either the code
+or its explanation.
+
+Ask what an editor would miss using ordinary code navigation. A list
+of references on every caller can obscure the one that treats a missing
+reading differently. Look especially for a caller making a consequential
+choice on a result whose meaning is easy to mistake.
+
+See [recording](../methods/record.md) for choosing what to cite.
+
 ## Choose verification for a purpose
 
 Ask what could go wrong under supported conditions and what would

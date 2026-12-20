@@ -242,6 +242,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: Recording, investigation, implementation and authoring
+  now show how to connect explanations to code, tests and instructions,
+  and how to find consequential uses when a premise changes.
 - minor: Recording now shows how to choose subject boundaries
   by trying a citation from the perspective of a future reader. It
   explains how to distinguish shared evidence from reliance on another
