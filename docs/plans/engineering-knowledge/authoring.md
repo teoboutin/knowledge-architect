@@ -267,15 +267,55 @@ disagreement over obligations from a choice of techniques belongs in
 `design@methodology@independent-judgement`. The pass 5 breakdown and
 C20 example are in `path@methodology@docs/grounding/workflow-experience.md`.
 
-For discussion, hold the situation fixed. Would each reader accept
-the other's action as permitted? Then vary the situation or propose
-a third course. Readers who chose the same action can disagree about
-whether it was compulsory. Even readers who agree on the standard
-can disagree about whether the result meets it.
+The owner agreed to the distinctions in Q853 through Q856. Hold the
+situation fixed. Would each reader accept the other's choice as
+permitted? Two readers can choose the same action and still disagree
+about what was compulsory. Two who agree on the standard can dispute
+the evidence. Explain what changes for the responsibility or the
+quality of the decision before asking for a repair.
 
-Try distinguishing a missing decision, a decision that failed to
-reach the reader, and a genuine choice applying a shared standard.
-Consider whether a reviewer should point to the consequence of a
-different interpretation before recommending clarification. Discuss
-the treatment of incompatible requirements separately from optional
-techniques. Hold changes to the handbook for this discussion.
+Keep the four cases together in the review method. The authoring
+method explains how to give precise help with a choice without
+dictating it. A reader who recognises the boundary can use the
+same criterion to question an unexpected implementation choice.
+See `design@knowledge@precision-and-discretion`.
+
+## What to preserve when circumstances change
+
+The owner values two gains from earlier practice. Design discussions
+seemed fairly complete at least on the surface and implementation tended
+to reflect the design. In the owner's experience, agents following
+that workflow were also less able to adapt to unexpected discoveries
+than agents working outside it. See the owner reports in
+`path@methodology@docs/grounding/workflow-experience.md`.
+
+Keep both concerns in view when recovering design, planning and
+review. A contributor can implement a plan faithfully and still
+preserve an error in the original result. Conversely, silently
+changing a compatibility commitment because a reviewer found a bug
+can undermine the owner's understanding of what will ship.
+
+The authoring example gives a reader three concurrent questions.
+What still holds? Which choice can they exercise? What fact or
+decision must they obtain? It assumes an ability to reason from
+the answers. The owner finds the new handbook approachable even
+for personal use. That assessment of the text leaves the consequences
+for actual implementation and review open to investigation.
+
+### Which reader needs the example?
+
+The owner asked whether the three questions belonged in authoring
+and whether the text was shared. The initial example helped someone
+facing an incorrect calculation but left the author to invent the
+actual wording. The revised example starts with an instruction to
+edit and changes the project policy to test the rewrite. It belongs
+to authoring. Revisit the underlying distinction during design and
+planning recovery with examples of the choices made there.
+
+The independent historical reading found a report of three decisions
+during repairs where a project prerequisite may have applied. The
+direction named design work and then listed occasions. The session
+and reviewers raised no question at the time. See P1 of the local
+Ventus backend protocol slice 4 retrospective of 4 December 2026.
+The account leaves the intended scope open. Use the case to explore
+a competing reading, without assuming the prerequisite was violated.

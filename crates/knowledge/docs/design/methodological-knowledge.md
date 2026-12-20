@@ -252,3 +252,81 @@ expand the reader's choices at little recurring cost. A universal
 obligation deserves scrutiny even when the technique worked well once.
 See `design@knowledge@experience-into-guidance` for the risk of
 generalising from one use.
+
+### How can a method be precise while leaving room for judgement? `##precision-and-discretion`
+
+A method can keep implementation aligned with the agreed design yet
+give little help when a discovery undermines that design. The owner
+reported both strengths and difficulties of this kind in the earlier
+workflow. See the owner reports in
+`path@methodology@docs/grounding/workflow-experience.md`. The two
+concerns can arise in the same piece of work. Imagine an optimisation
+that preserves an existing defect precisely because the plan called
+for equivalence.
+
+#### Two independent choices for the author
+
+Precision concerns how clearly readers can tell what the instruction
+means. Discretion concerns the range of choices entrusted to them.
+Restricting that range does not guarantee clarity. Removing detail
+can leave the same duty in force while taking away the knowledge needed
+to fulfil it.
+
+This distinction applies both to deciding when a responsibility arises
+and to choosing a technique once it does. An instruction can specify
+exact occasions or entrust the assessment of risk to a contributor.
+Either can leave the technique open. The discussion of breadth and
+ambiguity in `path@methodology@docs/grounding/goal-standard.md` makes
+a related distinction for goals. A clear commitment can admit several
+designs.
+
+| | Technique prescribed | Technique left to the reader |
+| --- | --- | --- |
+| Unclear | Require an independent calculation without saying what it must be independent of. | Tell the reader to choose an appropriate check without explaining the risk. |
+| Precise | Require a calculation from measured inputs without using the intermediate value under examination. | Identify the suspect intermediate value. Explain which checks share its failure modes and let the reader choose how to obtain independent evidence. |
+
+A precise explanation can expand the reader's practical options.
+A contributor who knows only how to compare with the current output
+may gain a way to reason from a small case with a known answer.
+Teaching that technique need not require it on every change.
+Conversely a shared interface or an owner's need to understand an
+algorithm may make a particular action important in its own right.
+See `design@knowledge@value-of-guidance` for why the ease of specifying
+an action is weak grounds for requiring it.
+
+#### What survives a surprise?
+
+Readers need to distinguish three things that can coexist even in a
+thorough design.
+
+| Status | What future work needs to recover |
+| --- | --- |
+| Settled | The purpose and commitments to preserve, including the conditions on which they depend |
+| Entrusted to judgement | Which choices remain open to the contributor and what consequences should inform them |
+| Unresolved | What is unknown, which work depends on it and how to obtain the missing fact or decision |
+
+A review can reveal that an old result used as a test oracle is wrong.
+Correctness still matters. Another oracle may be available. The project
+may also owe users a way to reproduce the earlier result. Authority to
+choose a test settles nothing about that commitment.
+
+#### How would we know whether the balance improved?
+
+This approach relies on `assumption@independent-engineering-judgement`.
+When a worker lacks the context or ability to make a particular
+choice, the main session can settle it before dispatch. A list of compulsory
+steps can save effort under stable conditions. It can also hide the
+premise that would tell a reader when to stop following a step.
+
+Look for both effects in real work. When a reviewer uncovers a defect,
+can the contributor revise the affected approach and preserve the
+remaining commitments? Across several days of work, does design still
+cover the behaviour that matters to users and does implementation
+still follow the choices the owner understood and endorsed?
+
+Greater adaptability at the expense of that coverage or alignment
+would lose a reason to use the workflow. The owner's experience also
+admits other explanations, such as competing demands for attention
+or treating illustrative plan details as requirements. Whether giving
+the premise and purpose of a step helps preserve both gains remains
+an open empirical question.

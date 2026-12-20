@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Make clear what readers can decide when circumstances
+  change. When reviewing instructions, distinguish ambiguous duties,
+  permitted choices, differences of judgement and unresolved decisions.
+
 - Workflow, minor: When deciding what to teach agents, distinguish the
   need, the contribution of the passage and its delivery. Investigate
   possible causes of a difficulty before adding another requirement.
