@@ -1,10 +1,13 @@
 # Working in this project
 
+%% See `design@methodology@recognise-valuable-knowledge` for what prior work can hide.
 A new contributor can read the code and still miss a promise made to a
 user or the reason an attractive alternative failed. Even the owner may
 forget these details between visits. Use the project record to recover
 that knowledge and preserve what future contributors will need.
 
+%% See `design@methodology@recognise-design-work` for the trigger.
+%% Keep repairs explicit. A reviewer can identify a defect without settling the design of its remedy.
 Read the investigation, design and recording methods below before any
 change, including documentation edits and repairs during review. Use
 them also when asked whether an existing design fits its purpose, even

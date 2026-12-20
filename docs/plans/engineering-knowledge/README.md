@@ -21,9 +21,12 @@ while we revise them. We agreed to integrate preservation into
 design and investigation. Read the first two worked subjects in
 `design@methodology@recognise-valuable-knowledge` and
 `design@methodology@grounds-for-a-choice` against the revised preservation goal.
-The methodology register now uses one file per design area. Next,
-examine the layout and how readers should receive area introductions
-before changing the scaffold, checker and other components. We agreed
+The methodology register now uses one file per design area. Keep its
+grouping provisional while migrating the reasoning behind each method.
+See `design@methodology@instruction-rationale` for what an editor can
+recover from instructions and what to leave beside the wording. Next,
+settle how to identify areas, extract their context and convert existing
+projects before requiring directories. We agreed
 on the stage order below. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
@@ -33,11 +36,41 @@ on the stage order below. Later implementation choices remain open.
 | III. Investigation and design | How does an agent recognise a problem, develop alternatives with an owner and design the implementation? | Methods that help both participants understand the result and notice knowledge worth preserving. |
 | IV. First contact | What would an experienced contributor know before starting here? | A generated project map, project vocabulary, reading conventions and ways to recognise applicable methods. |
 
-Reassess other methods individually. Shorter material alone is no evidence
-of lost capability. Revisit the broader history of instructions after
-Stage I, subject by subject. Defer wholesale migration of existing design,
-new mechanical relationship kinds and a consumer method for authoring
-methodology. Keep useful leads visible when closing this work.
+## Migrate the methodology design alongside the methods
+
+Cover the whole of `register@methodology@design` during this undertaking.
+The directory conversion preserved 42 subjects. That comparison checked
+the move only. The first two worked subjects above illustrate the deeper
+revision now under way.
+
+An instruction tells readers what to do. It rarely tells a maintainer
+which earlier attempts failed, what a project owner observed or why
+teaching that particular technique seemed worth the attention it costs.
+An omission is harder still to interpret. It can reflect a deliberate
+limit on the method, a problem that disappeared or a loss in delivery.
+
+As each aspect comes up, recover the difficulties behind it and revise
+the maintained explanation alongside the actual method. Compare the
+v0.12.0 agent-skills design, rejected alternatives and delivered texts,
+the executable guidance and methodology record at 0f0fe26db, and the
+current handbook. Follow relevant incidents, owner accounts and evidence
+into history when the summaries leave the reasoning unclear. Look for
+problems missing from the current register as well as ones still named.
+Distinguish observations from predictions and later interpretations.
+Keep reasons that still help a maintainer choose, including why a tempting
+response would reintroduce a problem. Retire obsolete machinery when the
+underlying concern is gone or better addressed elsewhere.
+
+During review compare what a contributor actually receives with what the
+design says they need. Before integration revisit the remaining areas,
+including subjects outside the four main stages such as dynamic answers,
+implementation guidance and retrospectives. Check that the account as a
+whole supports the next redesign, including where the method stays as it
+is. Keep useful unresolved leads visible.
+
+Defer substantive migration of unrelated components, new mechanical
+relationship kinds and a consumer method for authoring methodology.
+The design directory migration elsewhere can preserve existing text.
 
 ## How we will work together
 

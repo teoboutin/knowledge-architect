@@ -101,6 +101,56 @@ for a specific method still applies.
 
 ## Writing and testing methods
 
+### Preserve the reason for an instruction when its effect is hard to see `##instruction-rationale`
+
+#### What an editor can recover
+
+A successful instruction can remove the very observations that would
+explain why it exists. An editor may see a run of successful sessions
+and find the warning unnecessary. An instruction deliberately left out
+leaves even less evidence that anyone considered the problem.
+
+| What we want to recover | Software implementation | Agent methodology |
+| --- | --- | --- |
+| What the solution does | Inspect the code and execute it | Read the instructions and observe sessions |
+| What problem motivated it | Sometimes apparent from implementation and tests | Frequently invisible in the resulting instructions |
+| Why it takes this particular shape | Sometimes recoverable from technical constraints | Often depends on accumulated experience with agents |
+| What happens if we remove it | Potentially demonstrated through tests | May require numerous real sessions before the consequences surface |
+| Why an alternative was abandoned | Sometimes recoverable through experiments | Previous experience can be expensive or impossible to reproduce |
+
+These are tendencies. A workaround in code can be just as opaque. When
+applying `design@methodology@recognise-valuable-knowledge`, ask what the
+next editor would have to establish again in this domain. Even one
+apparently redundant phrase can carry a distinction learned over many
+iterations.
+
+#### What to leave for whom
+
+Give the reader the explanation needed to apply the method. Leave a
+`%%` comment beside wording whose local purpose an editor might miss.
+For example, the introduction names repairs during review because finding
+a defect can look like settling its remedy. An editor shortening the
+sentence might reasonably think “any change” already covers that case.
+
+Use source comments to point from a passage to the design that governs
+it. A maintainer can start at the sentence under discussion and follow
+the checked citation straight to the argument. Going the other way,
+someone reconsidering the design can find affected passages through
+incoming references. Place the pointer where its scope is clear. One
+can serve a section whose paragraphs address the same problem.
+
+Keep the wider problem and reasoning in the design register when they
+should survive replacement of the wording or the whole method. A comment
+can disappear with the very passage being reconsidered. Here the wider
+question is how to recognise the need for design before judging scope,
+covered by `design@methodology@recognise-design-work`.
+
+Distinguish observations of what happened under particular instructions,
+our explanation of how those instructions might have contributed, and
+the engineering judgement behind the response and its accepted costs.
+A plausible mechanism can guide a choice while remaining uncertain.
+Preserve that uncertainty when revisiting the choice.
+
 ### Test an instruction by the act it changes `##instruction-admission`
 
 Apply the same questions to changes in shared and local instructions,
