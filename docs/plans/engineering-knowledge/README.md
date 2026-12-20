@@ -18,13 +18,15 @@ Stage I is open. Start with [the recording discussion](recording.md).
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand
 while we revise them. We agreed to integrate preservation into
-design and investigation. Next, work through what a later contributor
-should be able to reuse and how to teach that judgement. We agreed on
-the stage order below. Later implementation choices remain open.
+design and investigation. Read the first two worked subjects in
+`design@methodology@recognise-valuable-knowledge` and
+`design@methodology@grounds-for-a-choice` against the revised preservation goal.
+Next, examine how to maintain and partition explanations through a change
+of solution. We agreed on the stage order below. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |
-| I. Recording | Which engineering knowledge should survive a change of solution? How does investigating an issue reveal it? | A recording method tried on its own rationale and on actual subjects in this project. |
+| I. Recording | Which engineering knowledge should survive a change of solution? How does investigating an issue reveal it? | Guidance on preserving knowledge in design and investigation, with a shared maintenance reference, tried on its own rationale and on actual project subjects. |
 | II. Independent review | How can reviewers investigate thoroughly and share the author's criteria while retaining independent judgement? | Standing briefs a contributor can read and reviewers can act on. |
 | III. Investigation and design | How does an agent recognise a problem, develop alternatives with an owner and design the implementation? | Methods that help both participants understand the result and notice knowledge worth preserving. |
 | IV. First contact | What would an experienced contributor know before starting here? | A generated project map, project vocabulary, reading conventions and ways to recognise applicable methods. |

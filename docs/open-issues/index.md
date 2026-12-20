@@ -6,7 +6,7 @@
 | --- | --- |
 | observation | [On Windows a working directory spelled another way may rebuild the crates tied to their checkout, and on macOS `cargo run` copies a binary while another runs](a-cargo-run-rebuilds-or-replaces-a-binary-by-the-system.md) |
 | observation | [Whether a test's scratch directory is removed on Windows is not established](a-directory-a-test-holds-may-stay-on-windows.md) |
-| observation | [The head on a refused combination of arguments names no nearest rival](the-head-on-a-refused-argument-combination-names-no-nearest-rival.md) |
+| observation | [Why exclude invalid argument combinations from domain types?](the-head-on-a-refused-argument-combination-names-no-nearest-rival.md) |
 | observation | [The order in which the release publishes the crates is spelled by hand in the release workflow](the-publish-order-is-spelled-by-hand.md) |
 | observation | [The five conditions of a target project, and that nothing is guaranteed outside them, are stated to no adopter outside eight READMEs](the-target-project-and-its-asks-are-stated-to-no-adopter.md) |
 | observation | [The Windows CI job takes about ten minutes, most of it in two test binaries, one of which no profile setting reaches](the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes.md) |

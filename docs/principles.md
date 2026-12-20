@@ -148,6 +148,32 @@ it has continuing investigative value.
 
 - `*`
 
+### Recover the problem before retiring its solution `##recover-the-problem`
+
+A successful solution can hide the difficulty that made it necessary.
+Before replacing an implementation, removing a check or rewriting a
+method, ask what would become difficult or go wrong without it. Look for
+the original concern in the record, tests, issues or history. Check who
+still depends on the result and which conditions have changed.
+
+Examine what the old solution itself made harder and whether it created
+problems the replacement would avoid. Compare the alternatives against
+the needs that still matter.
+
+Some problems disappear with the old procedure. Others persist but
+another mechanism handles them, or the remaining risk is worth accepting.
+Where the problem still matters, follow a concrete case through the
+replacement. Check that the intended result survives at the point of use.
+
+For example, teaching readers how to interpret checked references during
+setup can look like a complete transfer of that material. A newcomer
+joining an established project may never run setup. Try following a
+reference from the first document that newcomer encounters.
+
+**Applies to:**
+
+- `*`
+
 ### Preserve uncertainty as knowledge changes hands `##preserve-uncertainty`
 
 Distinguish what someone observed, what a source claims, what we inferred
