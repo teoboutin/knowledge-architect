@@ -67,6 +67,16 @@ protects. Both cases warrant attention even though only one may need
 additional prose. See `design@worktree-pool@take-resets-slot` for the
 distinction between a failed creation and a released slot.
 
+#### A discovery beyond the immediate question
+
+Bound the investigation by the question that justified it. When the
+work also establishes something useful for another purpose, judge the
+discovery on its own merits. A survey of an external tool can uncover
+a costly detail about another operation. Someone working on that
+operation later could use the observation and its limits even if no
+change to it is planned today. See `design@knowledge@preserving-understanding`
+for the cost of making every reader establish the same fact again.
+
 #### What independent review adds
 
 A reviewer who reconstructs the explanation has evidence about the work

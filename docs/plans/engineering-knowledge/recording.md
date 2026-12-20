@@ -387,6 +387,25 @@ account as contributors revisit that subject. Document this route so
 adoption need not wait for editorial reconsideration of every principle.
 Here we will use the move itself to try the new recording method.
 
+### First relocation trial
+
+Write the independently delivered passage with enough reasoning to
+apply it. Keep detailed examples, historical experience and deeper
+justification in the surrounding subject. Read both ways before
+retiring the old source.
+
+The first three passages are staged in
+`design@knowledge@preserving-understanding` and
+`design@knowledge@design-subjects`. The current registers still supply
+`assumption@no-prior-context`, `principle@preserve-knowledge-for-future-decisions`
+and `principle@recover-the-problem` until the reader changes.
+Preserve the distinction between loss and repeated acquisition in the
+first subject, together with the issue tracker example, version context
+and separate use of historical evidence. The second already explains
+when to split an account. The value of incidental discoveries during
+a bounded investigation belongs with
+`design@methodology@recognise-valuable-knowledge`.
+
 ### Reading from a principle or assumption in both directions
 
 Give the reader the declaration's title, citation and complete authored

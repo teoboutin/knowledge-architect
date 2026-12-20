@@ -43,6 +43,65 @@ Follow the local consequences into the affected tools and methods.
 
 ## Reading and maintaining explanations `group:reading-explanations`
 
+### What understanding should survive a change of contributor? `##preserving-understanding`
+
+A contributor can inherit working software without inheriting the
+experience that went into it. There are two ways the project pays for
+that gap.
+
+| Cost | What happens on a later task |
+| --- | --- |
+| Loss of understanding | Someone overlooks a constraint or invents a plausible explanation and changes the wrong thing. |
+| Repeated acquisition | Someone reaches the right conclusion after doing work that every subsequent reader may have to repeat. |
+
+For example, someone might infer that we keep issues in the repository
+because we lack a suitable issue tracker. Finding a better tracker would
+settle that concern. It would leave us with another service to manage
+and could make the record harder to search alongside the code or consult
+offline. Looking at the files cannot establish which considerations
+mattered to the owner.
+
+#### A contributor may start without any knowledge of earlier sessions `assumption:no-prior-context`
+
+A new agent can arrive with no prior conversation. Even an owner
+returning to one of several large projects can forget circumstances
+they once took for granted.
+
+If understanding a standing commitment requires finding a previous
+participant or a private exchange, examine what the project record
+lacks or makes difficult to find. Account for this when deciding what
+to give a newcomer, what a plan must explain and what to preserve
+after the work.
+
+#### Preserve what helps a future contributor decide `principle:preserve-knowledge-for-future-decisions`
+
+Start with a judgement a future contributor will face. What would help
+them notice a constraint, distinguish alternatives or avoid repeating
+an investigation? Weigh what they could miss and the effort of
+rediscovery, even if they could reliably reach the same conclusion.
+
+Preserve what determined a consequential choice and why. Try explaining
+the same result from a different premise. Would the two explanations
+lead to different choices if circumstances changed? Make clear what
+actually mattered and what remains open so readers can challenge the
+choice without inheriting an unintended constraint.
+
+For an implementation fact, ask what would lead a reader to check it
+and where they could do so. Sometimes the most useful knowledge to
+preserve is why the fact matters and how to verify it.
+
+#### What should remain available with a revision?
+
+Keep the explanation recoverable with the version it describes. A
+reader investigating an older release needs the premises that applied
+then. Preserve evidence of how the discussion unfolded separately when
+it has continuing investigative value. A transcript can help explain
+how a misunderstanding arose even after the maintained account has
+been corrected.
+
+For ways to notice what has become obvious to the person who did the
+work, see `design@methodology@recognise-valuable-knowledge`.
+
 ### Keep an engineering problem recognisable when its solution changes `##design-subjects`
 
 A decision can cease to apply while the problem that motivated it
@@ -58,6 +117,27 @@ why it fits and what could change the judgement. A replacement can then
 revise the response while preserving what we learnt about the problem.
 If the difficulty came from the old solution itself, reconsider whether
 anything still needs to address it.
+
+#### Recover the problem before retiring its solution `principle:recover-the-problem`
+
+A successful solution can hide the difficulty that made it necessary.
+Before replacing an implementation, removing a check or rewriting a
+method, ask what would become difficult or go wrong without it. Look
+for the original concern in the record, tests, issues or history.
+Check who still depends on the result and which conditions have changed.
+
+Examine what the old solution itself made harder. Some problems leave
+with it. For each concern that survives, follow a concrete case through
+the replacement to the point of use. Decide whether another mechanism
+already handles it, whether the remaining risk is worth accepting or
+whether something still needs to change.
+
+#### Where the replacement has to work
+
+Consider teaching the syntax of checked references during setup.
+Someone joining an established project may never run setup. Follow
+a reference from the first document that newcomer encounters. What
+would tell them how to read it there?
 
 #### How much belongs in one subject?
 
