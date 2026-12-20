@@ -205,6 +205,54 @@ distinguishes finding every subject from finding every declared warning.
 The latter operation still needs implementation in Step 5. Check what
 the existing reader can silently omit before building on it.
 
+## Do shared principles and assumptions need their own documents?
+
+Open question. Keep the distinction between what kinds of knowledge
+mean, where an author maintains the explanation and what a reader can
+retrieve independently. A reader can challenge guidance, investigate
+a doubtful premise or ask the owner to reconsider a commitment. Those
+differences alone do not decide how many registers to provide.
+
+### What the earlier separation achieved
+
+The scoped record search discussion at 6c4ac13c5 considered a proposal
+to exempt frozen plan files from reference checks. Its account of case
+K16 identified 13 related explanations across three components. No one
+entry explained why the common rule should govern future work. See
+the first transcript in that revision's scoped-record-search plan,
+especially the correction about frozen files and the later caution
+against quietly promoting a recurring rule. The original objection to
+tagging existing decisions was that doing so would leave the reasoning
+in pieces. A single shared subject devoted to the problem changes that
+comparison. Repetition can suggest a principle worth discussing without
+establishing its justification.
+
+A separate home also gives a contributor a way to read the foundations
+together without first discovering the affected components. The current
+investigation method asks for that reading. The component lists are
+checked, but the retired search's filtering behaviour should not be
+assumed of the current tools. In the first inspection here, 26 of 28
+principles and one of eight assumptions named every component. Revisit
+what readers use a scope for before deciding whether to carry this
+declaration forward. These counts describe the present record only.
+
+### Try the alternatives on actual reading tasks
+
+- Reconsider conversion of a map. Could an editor find both the local
+  loss of meaning and the wider reason to question automatic migration?
+- Start work on an entirely new activity. How would a newcomer learn
+  that contributors can start without prior context? Which existing
+  subject would the author choose for that premise?
+- Revisit one premise of a subject that also contains guidance. Can a
+  reader distinguish dependencies on the premise from dependencies on
+  the recommended response? What happens when the solution changes?
+
+Compare an ordinary internal tag, an independently addressable part of
+a subject, a classification of a whole subject and the present registers.
+Examine how each delivers the foundations, what context must travel
+with a selection and whether a shared explanation survives replacement
+of the solution. Leave the register shapes unchanged while discussing.
+
 ## Growth, discovery and composition
 
 The central purpose is to let future contributors build on understanding
