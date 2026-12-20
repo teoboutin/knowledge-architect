@@ -120,8 +120,7 @@ invocation costs no walk.
 
 ## `show`, `issues` and `tripwires`
 
-The three commands that print what is recorded, given a reference or an anchor. All three read the
-entity table, so what they print is what `check` resolves against.
+The three commands that print what is recorded, given a reference or an anchor. Use `check` to judge whether the recorded entries are valid.
 
 **`show <kind>@<anchor>@<id>`** prints one entry and then every reference to it, as `file:line`:
 
@@ -133,8 +132,13 @@ entity table, so what they print is what `check` resolves against.
   its inbound list includes the `planned` citations of the same path.
 - `planned@<anchor>@<path>` says whether the tree's listing holds the target yet, and lists the
   plans that cite it, with or without the trailing slash; one the check refuses resolves to nothing.
-- `register@<anchor>@<register>` prints the home the tree holds, the file or the directory, with
-  the register's shape, for each Component under `*`; one the check refuses resolves to nothing.
+- `register@<anchor>@<register>` lists entries in that home, with their sources,
+  groups and declared metadata where applicable. For instance, try
+  `klarch show register@plans@plan` or `klarch show register@goal`. A missing title,
+  slug or metadata value is marked. Multiple rows can share an identifier during
+  editing. Use their source locations to distinguish them.
+- `klarch show 'register@*@design'` gives a path and count per component.
+  Replace the wildcard with a component name to see its entries.
 
 **`show --without-supplement <ref>`** prints an issue entry up to its `## Supplement`, then one line
 in its place: the words it omits, every reference they hold, and the command that prints the entry

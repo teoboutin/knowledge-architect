@@ -779,12 +779,27 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     assert!(!file.contains("plans:"), "{file}");
     let (every, stderr, code) = sandbox.run(&["show", "register@*@design"]);
     assert_eq!(code, 0, "{stderr}");
-    assert!(every.contains("dirhome: docs/design/"), "{every}");
+    assert!(
+        every.contains("dirhome: docs/design/  (1 entry)"),
+        "{every}"
+    );
+    assert!(!every.contains("design@dirhome@dir-anchor"), "{every}");
     assert!(!every.contains("plans:"), "{every}");
 
     let (dir, stderr, code) = sandbox.run(&["show", "register@dirhome@design"]);
     assert_eq!(code, 0, "{stderr}");
     assert!(dir.contains("dirhome: docs/design/"), "{dir}");
+    assert!(dir.contains("design@dirhome@dir-anchor"), "{dir}");
+    assert!(
+        dir.contains("A decision recorded in a subdocument"),
+        "{dir}"
+    );
+
+    let (plans, stderr, code) = sandbox.run(&["show", "register@plans@plan"]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(plans.contains("(2 entries)"), "{plans}");
+    assert!(plans.contains("plan@plans@a-spec"), "{plans}");
+    assert!(plans.contains("plan@plans@a-milestone"), "{plans}");
     assert!(dir.contains("referenced by nothing"), "{dir}");
 
     let (refused, _, code) = sandbox.run(&["show", "register@dirhome@plan"]);
@@ -2163,6 +2178,13 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
 #[test]
 fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_registers() {
     let sandbox = game_sandbox("directory-register");
+    let (listing, stderr, code) = sandbox.run(&["show", "register@gdd@subject"]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(listing.contains("(2 entries)"), "{listing}");
+    assert!(
+        listing.contains("Combat — subject@gdd@close-combat"),
+        "{listing}"
+    );
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for line in [
@@ -2725,5 +2747,72 @@ fn show_takes_backticks_answers_no_anchor_with_one_and_orders_its_citations() {
     assert!(
         out.contains("no anchor is named no-such-anchor; the anchors are"),
         "{out}"
+    );
+}
+
+/// A listing must still let the reader locate both definitions during a
+/// repair, including one in an undeclared group without a title.
+#[test]
+fn show_register_keeps_incomplete_and_duplicate_entries() {
+    let manifest = GAME_MANIFEST.replace(
+        "[walk]",
+        r#"
+[registers.note]
+scope = "component"
+shape = "file"
+dir = "notes"
+[registers.note.metadata.status]
+values = ["open", "closed"]
+[registers.note.metadata.priority]
+values = ["high", "low"]
+[walk]"#,
+    );
+    let sandbox = Sandbox::seeded(
+        "inventory",
+        "core",
+        &[
+            ("knowledge-architect.toml", &manifest),
+            (
+                "docs/notes/first-note.md",
+                "---\nstatus: open\npriority: high\n---\n# First observation\n",
+            ),
+            (
+                "docs/notes/drafts/first-note.md",
+                "---\npriority: low\n---\nUnfinished\n",
+            ),
+            (
+                "docs/design.md",
+                "# Design\n\n### A new idea\n\n### Second idea `##second-idea`\n",
+            ),
+        ],
+    );
+    let (rows, err, code) = sandbox.run(&["show", "register@core-mock@note"]);
+    assert_eq!(code, 0, "{rows}{err}");
+    assert_eq!(
+        rows.matches("note@core-mock@first-note").count(),
+        2,
+        "{rows}"
+    );
+    for expected in [
+        "First observation",
+        "priority=\"high\"",
+        "status=\"open\"",
+        "group \"drafts\"",
+        "priority=\"low\"",
+        "status=[missing]",
+        "[missing title]",
+        "docs/notes/drafts/first-note.md",
+    ] {
+        assert!(rows.contains(expected), "{expected} in {rows}");
+    }
+    let (headings, err, code) = sandbox.run(&["show", "register@core-mock@design"]);
+    assert_eq!(code, 0, "{headings}{err}");
+    assert!(
+        headings.contains("A new idea — [missing slug]"),
+        "{headings}"
+    );
+    assert!(
+        headings.contains("Second idea — design@core-mock@second-idea"),
+        "{headings}"
     );
 }

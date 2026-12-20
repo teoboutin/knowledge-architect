@@ -11,11 +11,11 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use crate::entity::{entry_id, Anchors, Home};
+use crate::entity::Anchors;
 use crate::finding::slashed;
-use crate::manifest::{Manifest, Register, Shape};
+use crate::inventory::RegisterInventory;
+use crate::manifest::{Manifest, Shape};
 use crate::model::{Document, Model};
-use crate::scan::Observation;
 
 /// How a document is named in an index: its project-relative path, whatever holds it, as
 /// [`slashed`] spells it.
@@ -53,139 +53,21 @@ pub fn rel_from(dir: &std::path::Path, target: &std::path::Path) -> std::path::P
     out
 }
 
-/// One row of a file-register index: where it sits, what it sorts by, and what it prints.
-struct Row {
-    /// The group subdirectory the entry sits in, `None` at the instance's top level.
-    group: Option<String>,
-    id: String,
-    /// One value per declared metadata key, in the key order the header prints.
-    values: Vec<String>,
-    title: String,
-    /// The entry's path relative to the index's own directory.
-    link: String,
-}
-
-/// The index of one file-register instance, as `check::generated` compares it, line endings apart, per
-/// `design@check@generated-text-compared-without-line-endings`.
-///
-/// The shape is a contract, not a rendering choice: `design@model@a-file-register-index-is-rows`
-/// states it, and a generator that disagreed with the committed text would fail the gate on
-/// every entry edit.
-///
-/// **The rows come from the walked entries, not from the instance's declarations**, per
-/// `design@model@index-rows-from-walked-entries`. A group is the subdirectory an entry sits in, so
-/// a group nobody declared still lists its entries and a declared group holding none prints no
-/// heading. `check::registers` is what reports the declaration, and an index that hid an entry
-/// because of it would be a listing that stops listing.
-pub(crate) fn file_register_index(
-    model: &Model,
-    register: &Register,
-    home: &Home,
-    command: &str,
-) -> String {
-    let keys: Vec<&str> = register.metadata.iter().map(|(k, _)| k.as_str()).collect();
-    let mut rows: Vec<Row> = Vec::new();
-    for doc in model.documents() {
-        let Some(id) = entry_id(&doc.rel, &home.dir) else {
-            continue;
-        };
-        let inside = doc.rel.strip_prefix(&home.dir).unwrap_or(&doc.rel);
-        let parts: Vec<String> = inside
-            .components()
-            .map(|c| c.as_os_str().to_string_lossy().into_owned())
-            .collect();
-        rows.push(Row {
-            group: (parts.len() > 1).then(|| parts[0].clone()),
-            values: keys.iter().map(|k| metadata(doc, k)).collect(),
-            title: title(doc, &id),
-            link: parts.join("/"),
-            id,
-        });
-    }
-    // Ungrouped first, because `None` orders before `Some`; then by the first metadata key,
-    // then by id, per the contract. A register declaring no key sorts by id alone, which is
-    // what an empty first value gives.
-    render(rows, &keys, command)
-}
-
-/// The index of one Directory-shape instance of `register`: one row per entry anchor directly
-/// under its home, its id, then its README's title linking `<id>/README.md`.
-///
-/// Read off the anchors rather than off the documents, so a file inside an entry is never a
-/// row: the entry is the anchor, and a file register it carries lists its own files in its own
-/// index. An entry whose README the walk does not hold is still listed, under its id.
-pub(crate) fn directory_register_index(
-    model: &Model,
-    anchors: &Anchors,
-    register: &str,
-    home: &Home,
-    command: &str,
-) -> String {
-    let mut rows = Vec::new();
-    for anchor in anchors.all() {
-        if !anchor.is_entry_in(register, &home.dir) {
-            continue;
-        }
-        let readme = anchor.path.join("README.md");
-        let title = model
-            .documents()
-            .iter()
-            .find(|d| d.rel == readme)
-            .map(|d| title(d, &anchor.name))
-            .unwrap_or_else(|| anchor.name.clone());
-        rows.push(Row {
-            group: None,
-            values: vec![anchor.name.clone()],
-            title,
-            link: format!("{}/README.md", anchor.name),
-            id: anchor.name.clone(),
-        });
-    }
-    render(rows, &["id"], command)
-}
-
-/// The one index of the plans home: one row per plan, its id, then its `README.md`'s title
-/// linking that `README.md`.
-///
-/// Read off the plan anchors directly under the home, never off the documents, so a document
-/// inside a plan, nested or under its `material/`, is never a row: the plan is the anchor. A
-/// plan whose `README.md` the walk does not hold is still listed, under its id, as a Directory
-/// entry is.
-pub(crate) fn plan_index(model: &Model, anchors: &Anchors, home: &Home, command: &str) -> String {
-    let mut rows = Vec::new();
-    for plan in anchors.all().iter().filter(|a| a.is_plan()) {
-        if plan.path.parent() != Some(home.dir.as_path()) {
-            continue;
-        }
-        let readme = plan.path.join("README.md");
-        let title = model
-            .documents()
-            .iter()
-            .find(|d| d.rel == readme)
-            .map(|d| title(d, &plan.name))
-            .unwrap_or_else(|| plan.name.clone());
-        rows.push(Row {
-            group: None,
-            values: vec![plan.name.clone()],
-            title,
-            link: format!("{}/README.md", plan.name),
-            id: plan.name.clone(),
-        });
-    }
-    render(rows, &["id"], command)
-}
-
-/// The bytes of an index over its rows, per `design@model@a-file-register-index-is-rows`.
-fn render(mut rows: Vec<Row>, keys: &[&str], command: &str) -> String {
-    rows.sort_by(|a, b| {
-        (&a.group, a.values.first(), &a.id).cmp(&(&b.group, b.values.first(), &b.id))
-    });
-
+/// Preserve the committed spelling while the inventory becomes available on demand.
+/// See `design@model@a-file-register-index-is-rows`.
+fn render(inventory: &RegisterInventory, command: &str) -> String {
+    let rows = &inventory.entries;
+    let include_id = matches!(inventory.home.shape, Shape::Plan | Shape::Directory);
+    let keys: Vec<&str> = if include_id {
+        vec!["id"]
+    } else {
+        inventory.columns.iter().map(String::as_str).collect()
+    };
     let mut out = format!("**Generated — do not edit.** `{command} index`\n\n");
     let noun = if rows.len() == 1 { "entry" } else { "entries" };
     out.push_str(&format!("{} {noun}\n", rows.len()));
     let mut open: Option<&Option<String>> = None;
-    for row in &rows {
+    for row in rows {
         if open != Some(&row.group) {
             open = Some(&row.group);
             if let Some(group) = &row.group {
@@ -196,41 +78,23 @@ fn render(mut rows: Vec<Row>, keys: &[&str], command: &str) -> String {
             out.push_str(&format!("\n| {} |\n", header.join(" | ")));
             out.push_str(&format!("| {} |\n", vec!["---"; header.len()].join(" | ")));
         }
-        let mut cells: Vec<String> = row.values.iter().map(|v| cell(v)).collect();
+        let id = row.id.as_deref().unwrap_or_default();
+        let mut cells: Vec<String> = if include_id {
+            vec![cell(id)]
+        } else {
+            keys.iter()
+                .map(|k| row.metadata.get(*k).map_or_else(String::new, |v| cell(v)))
+                .collect()
+        };
+        let link = slashed(&rel_from(&inventory.home.dir, &row.site.file));
         cells.push(format!(
             "[{}]({})",
-            link_text(&row.title),
-            link_target(&row.link)
+            link_text(row.title.as_deref().unwrap_or(id)),
+            link_target(&link)
         ));
         out.push_str(&format!("| {} |\n", cells.join(" | ")));
     }
     out
-}
-
-/// One frontmatter value, or the empty string where the entry carries none.
-///
-/// **Empty rather than a placeholder.** A missing or unparseable metadata value is already a
-/// `registers` finding, and writing a word into the cell would put a value in the index that
-/// no entry carries.
-fn metadata(doc: &Document, key: &str) -> String {
-    doc.parsed
-        .frontmatter
-        .as_ref()
-        .and_then(|f| f.as_ref().ok())
-        .and_then(|keys| keys.iter().find(|(k, _)| k == key))
-        .map(|(_, v)| v.clone())
-        .unwrap_or_default()
-}
-
-/// The entry's level-one title as written, or its id where it carries no title.
-fn title(doc: &Document, id: &str) -> String {
-    doc.observations
-        .iter()
-        .find_map(|l| match &l.what {
-            Observation::Heading { level: 1, text } => Some(text.clone()),
-            _ => None,
-        })
-        .unwrap_or_else(|| id.to_string())
 }
 
 /// A value as one table cell: a pipe inside it would end the cell and shift every column.
@@ -290,20 +154,15 @@ pub fn file_register_indexes(
 ) -> Vec<(PathBuf, String)> {
     let mut out = Vec::new();
     let anchors = Anchors::of(manifest, present);
-    for (_, register, home) in anchors.instances() {
+    for (anchor, register, home) in anchors.instances() {
         if !directories.contains(&home.dir) {
             continue;
         }
-        let text = match register.shape {
-            // An index lists files or directories; a heading entry, and an item inside a plan,
-            // is listed by nothing.
-            Shape::Heading | Shape::Section => continue,
-            Shape::File => file_register_index(model, register, &home, manifest.command()),
-            Shape::Directory => {
-                directory_register_index(model, &anchors, &register.name, &home, manifest.command())
-            }
-            Shape::Plan => plan_index(model, &anchors, &home, manifest.command()),
-        };
+        if matches!(register.shape, Shape::Heading | Shape::Section) {
+            continue;
+        }
+        let inventory = RegisterInventory::read(model, &anchors, anchor, register);
+        let text = render(&inventory, manifest.command());
         out.push((home.index.clone(), text));
     }
     out.sort_by(|a, b| a.0.cmp(&b.0));
@@ -370,6 +229,8 @@ pub(crate) fn generated_index_paths<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::entity::Home;
+    use crate::manifest::Register;
     use std::collections::HashMap;
     use std::path::PathBuf;
 
@@ -415,7 +276,10 @@ mod tests {
                 .map(|(p, t)| (PathBuf::from(p), t.to_string()))
                 .collect(),
         );
-        file_register_index(&model, &register(with_metadata), &home(), "cargo klarch")
+        render(
+            &RegisterInventory::files(model.documents().iter(), &register(with_metadata), home()),
+            "cargo klarch",
+        )
     }
 
     #[test]

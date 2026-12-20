@@ -112,6 +112,7 @@
 
 #### knowledge-architect
 
+- minor: use `show` on a register reference to list its entries or on a wildcard register reference for counts by component.
 - minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
 - minor: on Linux, preview and launch independent investigations

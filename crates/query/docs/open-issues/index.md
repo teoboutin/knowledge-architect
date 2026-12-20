@@ -11,6 +11,6 @@
 | opportunity | [No command lists the texts that cite any of a set of entries, nor names the entry that holds each citation](no-command-lists-the-standing-entries-citing-a-set-of-entries.md) |
 | opportunity | [No command searches a phrase across a line break and inline markup](no-command-searches-a-phrase-across-line-breaks.md) |
 | opportunity | [No command ranks record entries by keyword matches](no-command-searches-the-entries-or-lists-an-audit-s-work.md) |
-| opportunity | [`show` on a register home in the directory shape prints its path and not its subdocuments](show-lists-no-subdocument-of-a-directory-home.md) |
+| opportunity | [`show` on a register home in the directory shape still omits documents with no entries](show-lists-no-subdocument-of-a-directory-home.md) |
 | opportunity | [Two answers of `show` that differ from what the check reads, fixed on one branch](show-s-answers-on-one-branch.md) |
 | opportunity | [The record search's selection could follow the `**Relies on:**` lists alone once they are complete](the-selection-could-follow-the-relies-on-lists-alone.md) |

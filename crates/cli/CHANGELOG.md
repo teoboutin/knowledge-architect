@@ -67,6 +67,7 @@ Versions with no category and no class: 0.1.0.
   Remove that key from register declarations. Document any conditions for
   investigating a whole register in the project's investigation method.
   Use `partition REGISTER` to inspect a selection without dispatching workers.
+- New features, minor: use `show` on a register reference to list its entries or on a wildcard register reference for counts by component.
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
 - New features, minor: on Linux, preview and launch independent investigations

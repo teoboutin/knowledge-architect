@@ -30,9 +30,10 @@ investigation. The new design format requires freely named internal
 headings for reading and selection. Reviewers can use outlines from
 both revisions at a common pin, with manual investigation across
 upgrades. Navigation within plans and the handbook stays relative.
-The [implementation sequence](recording.md) starts with on-demand
-register listings. Settle the inventory model and how a contributor
-requests a listing next. Later implementation choices remain open.
+Step 1 of the [implementation sequence](recording.md) gives the show
+command register inventories. Next, settle how to retire the committed
+indexes, change register homes and migrate existing projects together.
+Review both steps at that boundary.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |

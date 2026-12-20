@@ -115,7 +115,7 @@ pub enum Command {
         #[arg(long)]
         staged: bool,
     },
-    /// One recorded entry, whole, or an issue up to its `## Supplement`, and every reference to it.
+    /// Show an entry or register inventory and incoming references. Use * for a summary across components.
     Show(ShowArgs),
     /// Whether each id is free: every entity the project defines under it, or `free`, or that it
     /// is no id.

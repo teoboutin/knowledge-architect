@@ -656,11 +656,11 @@ and extension outputs still have consumers. See
   staged generation, guidance and repairs, including the project guide.
   Git's own index keeps its name.
 
-### Step 1 design for discussion
+### Step 1 — Register inventories
 
 Try the show command with `register@plans@plan` and
-`register@cargo-reader@issue`. Both already resolve to a home and
-list incoming references. Neither shows what the register contains.
+`register@cargo-reader@issue`. Both used to resolve to a home and
+list incoming references without showing the contents.
 Compare the plan partition and the issues command. The first divides
 an inventory for investigation. The second filters by kind, group and
 text and adds dates across components. Neither is a general listing of
@@ -675,11 +675,16 @@ metadata value of the current record view as a substitute for all
 declared columns. Compare `path@model@src/records.rs` with
 `path@model@src/index.rs`.
 
-Consider deriving a typed inventory per declared instance from the
-model, with its home, columns and rows. Keep the source, local id,
-group, title and metadata together. Both the old renderer and a new
-query can consume it. Keep independent expected results for malformed
-and grouped examples so the two consumers cannot agree through the same
-mistake. Compare the old bytes for this project before replacing the
-existing renderer. Decide how to expose the inventory to a reader
-without flooding a lookup of all components.
+Use one typed inventory per declared instance for the committed
+renderer and the query. The show command lists the source and title
+of each observed entry of a specific home, including heading entries.
+Keep wildcard summaries short by counting entries per component.
+See `design@query@inventory-before-validation`.
+
+During the trial, regeneration preserved all 26 live indexes byte
+for byte. A separate comparison checked the counts and the sources
+and titles of 225 entries against their files, including the issue
+kinds. The custom register test exercises two metadata keys, duplicate
+identifiers and absent fields independently of the renderer. Step 3
+still needs to expose the area map even where a document holds no
+entries. See `issue@query@show-lists-no-subdocument-of-a-directory-home`.

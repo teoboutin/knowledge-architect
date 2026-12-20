@@ -95,6 +95,26 @@ whole entry to act on it. A notice depends on that reader noticing the
 gap and requesting the rest. Reserve the cut for callers who need only
 to decide whether the issue bears on their work.
 
+### Find entries before their references work `##inventory-before-validation`
+
+#### Why the source matters
+
+When a contributor opens a register, the first useful answer may be
+which files need repair. Looking up one record per identity would
+collapse conflicting definitions and omit a heading without a slug.
+Show each observed entry at its source. For a plan or directory
+entry the expected README is the place to supply a missing title.
+Keep missing metadata distinguishable from a value supplied by an
+author. See `design@model@index-rows-from-walked-entries`.
+
+#### How much to open
+
+Opening a specific register is a request to see what it holds.
+Opening all components at once could deliver the entire project's
+title list to someone choosing a component. Show the home and count
+of each instead. In either case keep the incoming references so a
+maintainer can still find the callers of the register itself.
+
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
 The `guarding` column of `cargo klarch tripwires`, and its `--guarding` filter, read every

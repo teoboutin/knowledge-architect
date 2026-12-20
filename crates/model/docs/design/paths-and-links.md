@@ -124,8 +124,9 @@ stays silent under `design@check@backticked-bare-id`.
 - **The id** is a register's name, built in or declared. An item register is no id of the form:
   its home is a plan's own documents, cited by the plan document's kind.
 - **Each refusal names the form that resolves**, per `design@check@finding-names-the-repair`.
-- **`show`** prints the home the tree holds, the file or the directory, with the register's shape,
-  then every site that cites it, a citation of a component's home through `*` included.
+- **`show`** prints the home the tree holds, its shape and the inventory
+  described in `design@query@inventory-before-validation`, then every
+  site that cites it, including citations through `*`.
 
 **The kind exists because a home has two shapes**, per `design@check@heading-register-two-shapes`.
 A `path` names one of them, so a home that outgrows one file dangles every `path` to it, each then
