@@ -283,7 +283,7 @@ have the document structure and source locations.
 | Area | How related problems fit together | One document, its title, introduction and groups |
 | Group | A closer relationship within the area | Each explicit level-two group has a slug, title, introductory text if present and ordered subjects. Subjects can also precede the first group |
 | Subject | One independently useful explanation | Existing identity, title and full body including author-chosen subsections |
-| Internal heading | A landmark in the author's explanation | Heading text, level and source extent within its subject |
+| Internal heading | A landmark in the author's explanation | Free title, level, optional controlled tags and source extent within its subject |
 
 Use the entity table for subject identity. Retain source locations
 throughout. Read areas in README navigation order and the contents of
@@ -324,17 +324,42 @@ under the same title. Conversely, “How a plausible reason can mislead”
 in `design@methodology@grounds-for-a-choice` explains a risk. That
 alone need not put the section on a list for future observation.
 
-Try optional tags on internal headings as the representation. A
-warning is the first use. Consider a second use only with a reader
-and an operation in mind. For example, an author reconsidering a
-solution might want to find earlier alternatives within the selected
-subjects. The old cost of routinely grading alternatives gives little
-reason to show them all to every reader.
+Use optional tags on internal headings. Start with a controlled
+vocabulary so the handbook can teach what each tag tells the reader
+and tools can diagnose an unknown name. Free keywords would give a
+reader little more than searching the titles. Consider additions when
+someone can explain which operation they would enable.
 
-Keep open the vocabulary, spelling, treatment of nested sections and
-what helps someone discover an applicable warning. Identifying a
-passage and determining when to deliver it are separate problems.
-See [how warnings reached readers](model-recovery.md).
+| Tag | What a reader hopes to find | Example title |
+| --- | --- | --- |
+| Warning | An observation that could overturn a premise even when the work looks successful | When a passing migration has lost citations |
+| Alternative | An option worth reconsidering and the grounds for choosing differently | Why we stopped reading every neighbouring alternative |
+
+The second lets a contributor reopening a choice recover alternatives
+without maintaining a separate register. The low yield of routinely
+grading neighbouring alternatives, recorded in
+`design@methodology@rejected-citation-direction`, concerns a different
+task. A reader explicitly looking for earlier alternatives can benefit
+even if most investigations have no reason to ask.
+
+**Select by heading, read and cite by subject.** The outline can show
+which headings matched and where. Someone opening a match needs the
+problem, premises and other choices in the same account. Keep the
+subject as the unit of explanation, citation and distribution to
+investigators. Multiple matches in one subject should yield that
+subject once. A writer can rename or regroup sections without repairing
+incoming references. A search for a tag finds explicit declarations.
+An empty result cannot establish that nobody considered an alternative
+or that a design carries no risk.
+
+Today the partition command selects entries and balances their full
+bodies by byte length. Its heading filter selects level-two groups.
+Keep this distinct from matching a tag within a subject. The show
+command already takes the reference of the complete subject.
+
+Keep open the spelling, multiplicity and treatment of nested headings.
+Identifying a passage and determining when to deliver it are separate
+problems. See [how warnings reached readers](model-recovery.md).
 
 ### How precise should a pointer be?
 

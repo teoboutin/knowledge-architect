@@ -322,7 +322,8 @@ would miss that second route. Conversely, a consumer applying the
 handbook may have no access to the design record of knowledge-architect.
 Consider what the method itself should teach readers to recognise.
 
-Keep the list of warnings recoverable independently of their containing
-subjects. This leaves open how to select and deliver them. Revisit
+Let readers find subjects with warnings through the tagged headings
+in their outlines. Read each subject whole to interpret the warning.
+This leaves open how to bring it to the right reader. Revisit
 `design@methodology@tripwire-admission-test` with both the measured
 cost and the recovered evidence of benefit when revising the method.
