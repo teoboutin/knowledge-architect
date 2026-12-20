@@ -7,6 +7,8 @@ Categories, in order: Migration, New features, Workflow.
 Versions with no category and no class: 0.1.0.
 
 ## Next release
+- New features, minor: Show design areas, groups and subjects in authored
+  order when opening a specific design register. Include areas without subjects.
 
 ## 0.11.0
 

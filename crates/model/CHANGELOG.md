@@ -12,7 +12,7 @@ Versions with no category and no class: 0.1.0.
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
 - Migration, major: Reserve `design-area` and `design-group` for citations
-  to design collections. Rename any custom registers using these names.
+  to design collections. Rename anchors or registers using these names.
   Handle the new `EntityFinding` variants `InvalidDesignName`,
   `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
 - New features, minor: Read the design outline with `table::DesignRegister`,

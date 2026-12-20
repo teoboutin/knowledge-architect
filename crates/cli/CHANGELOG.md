@@ -16,6 +16,9 @@ Versions with no category and no class: 0.1.0.
   no introduction or placeholder directory while empty. Individual plans
   and directory entries still require their README.
 
+- New features, minor: Use `klarch show register@<component>@design` for the
+  outline. Open an area with `design-area@<component>@<relative-name>` or a
+  group with `design-group@<component>@<slug>`.
 - New features, minor: preview retirement of generated register indexes with
   `klarch migration registers`. Repeat with `--apply` to remove clean
   committed listings. Inspect any files with local changes.

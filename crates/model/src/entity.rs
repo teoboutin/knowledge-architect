@@ -183,6 +183,7 @@ pub fn is_reserved_anchor(word: &str) -> bool {
 /// `design@model@kind-names-refused-as-anchors`.
 pub(crate) fn is_kind_name(word: &str, registers: &Registers) -> bool {
     word == PATH_KIND
+        || matches!(word, AREA | GROUP)
         || word == PLANNED_KIND
         || word == REGISTER_KIND
         || HARNESS_KINDS.contains(&word)

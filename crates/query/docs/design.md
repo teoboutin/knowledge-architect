@@ -116,6 +116,11 @@ Opening all components at once could deliver the entire project's
 title list to someone choosing a component. Show the home and count
 of each instead. In either case keep the incoming references so a
 maintainer can still find the callers of the register itself.
+A list of entries can hide an entire file of introductory knowledge.
+For a design register, show the authored order, including areas without
+subjects. Keep unlisted files visible after the mapped ones so editing
+the map cannot hide a new area. Give the location of the map itself
+for readers who need the author’s directions.
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 

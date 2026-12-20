@@ -17,7 +17,7 @@
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
 - major: Reserve `design-area` and `design-group` for citations
-  to design collections. Rename any custom registers using these names.
+  to design collections. Rename anchors or registers using these names.
   Handle the new `EntityFinding` variants `InvalidDesignName`,
   `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
 
@@ -147,6 +147,9 @@
 
 #### knowledge-architect
 
+- minor: Use `klarch show register@<component>@design` for the
+  outline. Open an area with `design-area@<component>@<relative-name>` or a
+  group with `design-group@<component>@<slug>`.
 - minor: preview retirement of generated register indexes with
   `klarch migration registers`. Repeat with `--apply` to remove clean
   committed listings. Inspect any files with local changes.
@@ -182,6 +185,11 @@
 - minor: a design head, a principle or an assumption may list a design head, a
   principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
   supports a `rejected` entry.
+
+#### knowledge-architect-query
+
+- minor: Show design areas, groups and subjects in authored
+  order when opening a specific design register. Include areas without subjects.
 
 ### Workflow
 
