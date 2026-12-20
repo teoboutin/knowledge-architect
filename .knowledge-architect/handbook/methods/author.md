@@ -270,11 +270,6 @@ Check that they can reach it from where they work. A reviewer asked
 to read a method as evidence of the project standard still needs the
 role to explain how to assess the work.
 
-When teaching one idea differently in several places, leave a
-maintenance comment pointing to the reasoning they share. On a
-change of meaning, follow those references back to each explanation
-and try the same situation against them again.
-
 ## What must the reader do?
 
 Imagine someone choosing a different way to achieve the purpose. What
@@ -435,6 +430,49 @@ If the report is always due, separate the obligations.
 
 - If a check fails, save its log before cleaning up.
 - Report what was verified to the owner, including any gaps.
+
+### What could a later editor remove by mistake?
+
+An instruction can be easy to delete precisely because it has been
+working. Nobody encounters the problem it prevents. Give the next
+editor a reason to recognise it before shortening or moving the text.
+
+In the editable [handbook source](../references/handbook.md),
+use a maintenance comment beside the wording. Point to the design
+that explains the problem. Add the local reason when it would be
+easy to miss. One comment can cover a section if its scope is clear.
+
+For example, suppose a project wants contributors to investigate a
+repair even when a reviewer suggested it. Replace `<component>` and
+`<subject>` with the component anchor and design subject identifier.
+
+```markdown
+%% Keep the review case explicit. Finding a defect can make its
+%% remedy look settled. See `design@<component>@<subject>`.
+Investigate before making a change, including repairs during review.
+```
+
+Outside the example fence in Markdown source, the two lines
+beginning with `%%` are maintenance comments. The generator removes
+them, leaving the instruction. Keep any explanation needed to apply
+the instruction in the chapter itself.
+
+When several passages apply the same design, leave a pointer from
+each. When that design changes, give its citation to `cargo klarch show`.
+Follow the incoming references and try the original situation against
+each affected passage. A reviewer may receive a role alone while
+the author reads a full chapter.
+
+In the example, would someone acting on a review finding still
+recognise the need to investigate? Imagine adding “Skip investigation
+when a reviewer has already suggested a fix.” The original sentence
+could remain exactly where it was and still lose its effect.
+
+A test pinning the sentence would miss that conflict and reject a
+clearer rewrite. An editor can change the expected words as easily
+as the instruction. Test mechanical promises such as whether an
+addition reaches the intended role. Judge what the reader can
+understand and do from the resulting text.
 
 ### What survives an edit?
 

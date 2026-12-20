@@ -190,6 +190,34 @@ next editor would have to establish again in this domain. Even one
 apparently redundant phrase can carry a distinction learned over many
 iterations.
 
+#### Why a test for the words can miss the loss
+
+The owner highlighted an asymmetry. A change to tested code can
+expose a broken expectation immediately. Dropping a qualification
+from an instruction can leave generation and every test green.
+The consequences may surface only in a later session. That gives
+particular value to comments pointing to the purpose of the wording,
+even for a phrase that looks easy to rewrite.
+
+The owner anticipated that agents might propose pinning the wording
+in tests. Their objection was that updating an expected string adds
+little difficulty to an ill-considered removal while burdening every
+justified rewrite.
+
+Even checking the sentence in the intended chapter can miss a new
+exception elsewhere. For example, an exemption for fixes suggested
+by a reviewer could defeat the instruction to investigate repairs
+during review. The contributor acting on the finding now has two
+conflicting directions. See `design@knowledge@shared-premises` for
+a similar limitation of checking quotations.
+
+Test mechanical behaviour where the text is evidence for it.
+For example, the assembly test in
+`path@methodology@src/handbook/tests.rs` looks for words supplied by
+a fixture to check that a fragment reached the assembled destination.
+To judge a change of meaning, take the situation that motivated the
+instruction and read what the intended participant would now receive.
+
 #### What to leave for whom
 
 Give the reader the explanation needed to apply the method. Leave a

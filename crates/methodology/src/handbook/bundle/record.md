@@ -417,12 +417,74 @@ if specific follow-up is worthwhile.
 
 ## Connect and maintain the account
 
-Ask what a link lets a reader establish, verify, find or reconsider.
-Cite the particular premise or explanation. A general goal about owner
-participation rarely explains an individual choice the owner made.
-Use `{{command}} show` to inspect the target and incoming references.
-Search by concept too. Tests and other callers can rely on a premise
-without citing it.
+%% See `design@knowledge@citation-purpose` and `design@methodology@code-change-reads-its-record`.
+### What would disappear with this citation?
+
+Imagine approaching the work from either end. At the passage you are
+writing, what would someone struggle to find without the pointer?
+At the destination, who would benefit from finding this particular
+use among the incoming references?
+
+| Purpose | Question a reader might bring |
+| --- | --- |
+| Justification | Which promise rules out the simpler solution? |
+| Explanation | Why does this operation handle an apparently ordinary input separately? |
+| Discovery | Where else has this problem arisen? |
+| Application | Which implementation and tests put this rule into practice? |
+| Maintenance | If we close this issue, which workarounds deserve another look? |
+| Scrutiny | Where can I examine the evidence and its limits? |
+
+One useful direction can be enough. These questions overlap. Use them
+to judge a connection without having to classify it.
+
+For example, a test may be clear to anyone reading it. A citation in
+its comment can still help someone revising a guarantee find the test
+that would expose its loss. Conversely, someone learning a technique
+can benefit from a link to a worked example even when replacing that
+example would leave the technique intact.
+
+Put a citation beside a consequential application. Someone starting
+at the rule can then find that use with `{{command}} show`. A design
+can illustrate its reasoning with a particular implementation. Avoid
+maintaining a second inventory of callers in the design. It can look
+complete long after a new caller arrives elsewhere.
+
+Cite the particular explanation, constraint or evidence. If an owner
+chose an unusual tradeoff, a general goal about owner participation
+rarely explains it. Keep the local reasoning a reader needs even
+when they can follow the link.
+
+### How do I write and check a citation?
+
+Use `{{command}} anchors` to find the component name used in citations.
+For example, if its anchor is `parser`, try
+`{{command}} show register@parser@design` for the inventory of design
+subjects or `{{command}} show register@parser@issue` for issues.
+
+Copy the whole citation, including its kind and anchor. Enclose it
+in backticks in Markdown or a Rust comment. Replace the placeholders
+below with the actual names from the inventory.
+
+```markdown
+Keep missing readings distinct from malformed input because the two
+counts answer different questions. See `design@<component>@<id>`.
+```
+
+A workaround can point to `issue@<component>@<id>` in the same way.
+Removing the issue leaves a dangling citation that `{{command}} check`
+can report. Revisit the workaround before removing the pointer.
+
+The built-in scan covers `.md` and `.rs` files subject to exclusions.
+A citation in a shell script can help its reader, but removing the
+target gives no such warning there.
+
+For examples near code or instructions, see
+[implementation](handbook:methods/implement.md) and
+[authoring](handbook:methods/author.md). If a change depends on
+reverse lookup finding a particular use, look up the target with
+`{{command}} show` and check for the source location.
+
+### What does the connection mean?
 
 Where a design, principle or assumption depends directly on another
 such entry, ask whether losing that premise would require reconsideration.
@@ -438,6 +500,16 @@ An optional final declaration can express this connection by itself.
 Explain an unclear connection in prose. If A relies on B and B on C,
 declare A's reliance on C when it also matters independently. Silence
 leaves the question open.
+
+### When the meaning changes
+
+Use `{{command}} show` with the old citation while it still resolves.
+Inspect incoming references and ask which passages draw a conclusion
+from what changed. A comparison may still be useful, a workaround may
+need a different explanation, and a test may now protect the wrong
+behaviour. Search for the literal identifier in files outside the
+scan. Search by concept too. Tests and other callers can rely on a
+premise without citing it.
 
 Keep a slug through a reversal while it still identifies the subject.
 Reconsider it if the scope changes or it now implies a false answer.
@@ -482,6 +554,13 @@ ideas along the way, optionally under Leads. Say what would distinguish
 explanations and what affects timing. Put detailed measurements or
 reproduction notes in an optional final level-two Supplement. Keep
 essential qualifications in the introduction or main account.
+
+If a finding calls a design or promise into question, cite it in
+the issue. For instance, an importer might count a field containing
+only spaces as corrupt. Point to the rule for missing readings and
+say whether it covers whitespace or leaves that case open. Someone
+extending the rule can then discover the outstanding question even
+if the code later moves.
 
 When revisiting an issue, check what still matters. Another solution may
 meet the need or the concern may have lost its purpose. Explain what
