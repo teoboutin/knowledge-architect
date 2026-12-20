@@ -402,6 +402,59 @@ for the scope of a check.
 
 ## Interpreting connections `group:connections`
 
+### What would a reader lose without this citation? `##citation-purpose`
+
+A line of code can explain itself to a maintainer who has already
+found it. Someone changing a promise elsewhere may have no reason
+to look there. A citation in a comment can give that person a route
+from the promise to the code, including across component boundaries.
+A test pointing to the same promise becomes discoverable from the
+implementation through their common subject.
+
+#### Why keep a link that carries no obligation to revise?
+
+The agent-skills account “a-reference-claims-a-revisit” in
+documents-point.md at v0.12.0 treated every citation as a claim
+that changing the target required revisiting the source. It aimed
+to reveal the consequences of change without maintaining a second
+list by hand. It dismissed a link that failed this test as decoration.
+
+There is a real cost to a checked link. Removing or renaming its
+target leaves a dangling citation to repair even when the local
+argument still holds. See `design@model@an-unresolved-reference-is-never-dropped`.
+That warning is valuable when an issue disappears but the workaround
+it prompted remains. An extra link between two subjects merely sharing
+a topic can incur the same cost for little benefit.
+
+Restricting links to dependencies loses useful routes. For example, a reader learning a technique
+can follow a comparison to see how another component applies it.
+Changing that application might leave the original argument intact.
+Conversely a test can make an application discoverable in reverse
+even when the assertion already tells its reader what to expect.
+Either direction can justify the link. Explain what connects the two
+when the surrounding text leaves that unclear.
+
+#### What can the model recover?
+
+Index occurrences so a reader can start at the target. An incoming
+location identifies somewhere to look. A contributor must still judge
+whether it supports an inference, illustrates an approach or depends
+on a premise. See `design@knowledge@direct-reliance` for the stronger
+claim an author can make. Preserving these routes matters even when
+their purposes overlap and the writer never names a category.
+
+A contributor following the documented syntax can still miss a use
+outside the scan. At a80c29244 our CI YAML and Cargo configuration both contained
+design citations. Neither file type participates in the built-in
+Markdown and Rust scan. See
+`issue@model@references-are-read-in-markdown-and-rust-only`.
+Even within those languages, excluding fixtures omitted a comment
+citing the design of binary tests at the start of worktree.rs under
+the testing component's tests. See
+`issue@model@string-literals-in-code-may-not-need-reading-at-all`.
+When judging coverage, distinguish references that resolve, occurrences
+the reader actually indexed and applications nobody cited.
+
 ### Which arguments depend on a premise? `##direct-reliance`
 
 A contributor who changes a premise needs to know which arguments to

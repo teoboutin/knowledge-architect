@@ -19,8 +19,9 @@ Stage I is open. We have applied the first pass of
 investigation and design. Recording now teaches how to explain a
 design through worked examples. It also shows how to try subject
 boundaries against readers’ questions and distinguish common ground
-from reliance on another solution. Next, examine how readers recognise
-and follow those connections. See [the recording discussion](recording.md)
+from reliance on another solution. The first citation pass now follows
+connections through code, tests and instructions. Next, check what
+help readers need to write and maintain these references. See [the recording discussion](recording.md)
 for the assessment of the existing principles and the model changes.
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand

@@ -41,7 +41,7 @@ It gives no frequency estimate.
 | --- | --- | --- |
 | A line about to change | Follow typed citations in nearby Rust comments, tests or handbook source comments. | A reason to keep an apparently redundant guard, comparison or phrase. |
 | A file | Ask `klarch show` for its anchored path and inspect incoming references. | An outstanding problem or explanation that names this implementation even when the file says nothing about it. |
-| A design subject or issue | Inspect incoming references to the entry before changing its meaning or closing it. | Implementations, instructions or workarounds that could now need attention. |
+| A design subject or issue | Inspect incoming references to the entry before changing its meaning or closing it. | Implementations, instructions or workarounds that could now need attention, and issues that challenge the design. |
 
 For example, the resolver cites `design@model@path-to-a-home-is-reported`
 at the check it explains. Following incoming references to that subject
@@ -49,10 +49,46 @@ also reaches a test in another component. Looking up
 `path@model@src/resolver.rs` reaches issues about the implementation.
 The two searches answer different questions.
 
+#### What brings a reader to the connection?
+
+A writer thinking only of justification can miss a reader looking for
+an application. The owner endorsed using justification, explanation,
+discovery, application, maintenance and scrutiny to prompt questions
+about who might benefit. Several
+can apply to one citation. Requiring a label would add work with no
+corresponding selection we currently need. Try removing the pointer
+from either reader's perspective, as in `design@knowledge@citation-purpose`.
+
+A call already connects code to a function. What ordinary navigation
+can miss is the significance of the result to that caller.
+At a80c29244 the incoming references to
+`issue@git@rev-parse-answers-none-for-every-git-failure` included
+the definition and the snapshot caller. One
+explains the discrepancy with the contract. The other explains how
+an error can look like the absence of an initial commit. The issue
+body also identified a first-parent lookup that a search for callers
+could find even without a citation there. That caller illustrates
+where a pointer would help. A failed lookup can make a commit with
+a parent look like a root, changing which trees the checker consults.
+An editor starting at the caller could miss that consequence.
+Requiring a reference at every call could bury the exceptional case
+among ordinary uses.
+
+The issue in turn cites `design@git@failed-git-is-an-error`. A reader
+starting at that design can discover a known discrepancy before
+assuming the implementation fulfils the promise. Keep this direction
+available when teaching issue writing. A list of open problems in
+each design would need updating even when only the issue changes.
+
 #### Leave a route that will still work after an edit
 
 Put a checked citation close to code whose purpose or limits an editor
-could miss. A workaround can cite the issue that would make it obsolete.
+could miss. A workaround can cite the issue that prompted it.
+At 63b674506 the scanner gained limited support for parentheses.
+The repair still needed angle brackets for unbalanced or more deeply
+nested parentheses. The
+resolver's comment changed from pointing to the closed issue to
+explaining the remaining limitation and pointing to the scanner.
 That lets the next person start at either end without anyone maintaining
 a second list of affected sites. For wording see
 `design@methodology@instruction-rationale`.

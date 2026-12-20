@@ -1845,3 +1845,47 @@ explain what it protects near the site. Keep a route to the wider
 reasoning where it would help someone challenge or replace the solution.
 For a new command or method there may be no local site yet. Retain the
 wider search starting at design maps and comparable cases.
+
+### Teach the connection at the point of use
+
+Q889 through Q893. See `design@knowledge@citation-purpose`. Recording
+gives six overlapping purposes and asks what either reader would lose.
+Investigation starts with the line, the record or the file. Implementation
+shows where a test can expose a consequential application. Authoring
+gives particular weight to leaving the purpose of wording near it.
+
+The primer at v0.12.0 asked for every entry cited in comments and every
+entry citing the file before proposing a change. The recording guidance
+at 0f0fe26db still asked for citations wherever a change requires a
+revisit. Keep both ways in. A useful lead alone earns a citation, and
+the existence of the pointer alone cannot make reading every related
+entry worthwhile. A contributor designing a new operation may have no
+existing site to start from.
+
+The owner raised a tempting response to how easily a consequential
+qualification can disappear. A test pinning the wording adds friction
+to a justified edit while permitting the words to remain in a place
+the intended reader never sees. See `design@methodology@instruction-rationale`.
+Retain tests of what the generator does with sample text.
+
+The checker treated invented references in a fenced example as real
+targets in our sources. Use placeholders in the lesson. Substituting
+the real recognition subject in the example comment outside the fence
+in a temporary Markdown file under the local handbook sources made
+that line discoverable with show. The generated example keeps the
+comment visible inside its fence. The new actual maintenance comments
+in investigation, implementation and recording appear together in
+the incoming references of `design@methodology@code-change-reads-its-record`.
+
+Review recovered the issue-to-design direction, the cost of dangling
+pointers that carry no useful connection and the importance of naming
+the built-in scan boundary. At a80c29244 a literal search could find
+the checkout design in Cargo configuration where show could not.
+Mention other files and uncited callers when teaching reverse lookup.
+An issue can make a discrepancy visible from the promise it strains.
+
+The first wording example invited a test for the right words in the
+right file. Try adding a contradictory exception while preserving the
+sentence in place. The owner emphasised how little protection a test
+offers when changing the expected text is so easy. The exception is
+an illustration of a separate limit on what such a test establishes.

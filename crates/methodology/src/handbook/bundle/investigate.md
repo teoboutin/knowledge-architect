@@ -55,8 +55,43 @@ Follow the relevant behaviour across component boundaries. Search for
 names from both sides of an interface, earlier names in history, and terms
 a user would use to describe the effect. Read the relevant design subjects
 for the reasons behind choices and alternatives set aside. Check issues for known limits.
-Use `{{command}} show --help` to look up a record and follow its citations.
-Look for readers of a changed contract as well as definitions.
+
+%% See `design@methodology@code-change-reads-its-record`.
+### Follow a connection in either direction
+
+Suppose you have found the line causing a failure. You still need to
+know which behaviour a repair must preserve. Try these starting points.
+
+| Starting point | What to try |
+| --- | --- |
+| A line of code, test or instruction | Look for a citation in a nearby comment. For a project addition, check the [handbook sources](handbook:references/handbook.md) in .knowledge-architect/handbook-src/. Shared methods come from the tool and their source may be absent here. Follow the citation to see why the distinction matters. |
+| A design subject or issue | Give its citation to `{{command}} show`. Look among incoming references for code, tests or instructions that apply it and issues that call it into question. |
+| A file | Ask who names the file itself. For instance, in a component with anchor `parser`, try `{{command}} show path@parser@src/input.rs`. This can find an issue about the file even if the file never mentions it. |
+
+Use `{{command}} anchors` to find the component names and register
+locations. For a design subject, substitute its component anchor and
+identifier in `design@<component>@<id>`. For example, a parser
+project might use `{{command}} show design@parser@invalid-input`.
+A test in another component might cite the same subject as the code.
+Read the assertion to see which interpretation the test protects.
+
+An incoming reference gives you a place to investigate. Read the
+surrounding passage to learn what connects the two. A missing result
+can mean that nobody left a pointer or that the file lies outside
+the scan.
+
+The built-in scan reads Markdown and Rust files (`.md` and `.rs`)
+and skips excluded paths. A CI workflow or Cargo configuration can
+mention the same design without appearing in the results. Search
+the tree for the literal identifier too. For example, try
+`git grep -F 'design@parser@invalid-input'` for tracked files.
+
+Look for consumers of a changed contract as well as definitions.
+Follow callers and search for the behaviour in other words. When
+adding something new, look at comparable operations. There may be
+no local comment yet to tell you what matters.
+
+### What would settle the question?
 
 Test a consequential premise before relying on it. A design entry describes
 an intent, a test shows a particular expectation and a run establishes what
