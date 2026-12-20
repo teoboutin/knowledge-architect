@@ -462,21 +462,59 @@ Account for what a reader learns before following a reference. A named
 anchor identifies whose implementation or record the writer is using.
 The same relative path in two documents can resolve correctly in both
 and still hide that difference from someone reading an extract.
-In knowledge records allow simple relative links to ordinary files
-under the same owner. Name the anchor across ownership boundaries.
-Navigation pages can link across components, as the root README and
-the harnesses README do. Rust comments can use anchored paths and
-should often point directly to the design subjects governing the code.
-Leave a visible owner qualifier in the link label as a possible later
-alternative if clickable cross-component references prove important. A qualifier appended to the
-destination changes the filename a Markdown reader tries to open.
+Keep anchored path citations in knowledge records even for an ordinary
+file in the same component. Name the owner on every checked citation
+of component knowledge. At 569559de8 subjects moved between the
+paths-and-links design documents of check and model. Both components
+had a library root at the same relative path. A relative link to it
+could pass a same-owner rule at both sites while silently changing
+target. The move is historical, the example link hypothetical. See
+[the investigation of moves](model-recovery.md). This also preserves
+the ability to search the text for references naming an owner.
 
 Give design areas a typed reference using the component and the relative
 area name. In knowledge records require typed citations to identified
-knowledge, including whole design areas. Preserve ordinary navigation
-from the README. A group serves a meaningful subdivision. Avoid a
-group that simply repeats the area title when writing new material.
-Preserve existing subdivisions during mechanical conversion.
+knowledge, including whole design areas. A group serves a meaningful
+subdivision. Avoid a group that simply repeats the area title when
+writing new material. Preserve existing subdivisions during mechanical
+conversion.
+
+### Which listings need to be written down?
+
+Reconsider the provisional use of Markdown links for README reading
+order above. The owner rarely navigates these documents by clicking
+links. Adjacent files are easy to find in an editor. Distinguish three
+jobs before deciding what to keep.
+
+| Reader's question | Present source | What would have to survive |
+| --- | --- | --- |
+| Where should I start and why? | An authored map such as the methodology design README | Reading order and the reasons for opening each area |
+| Which entries exist and what are they about? | Generated issue and plan indexes | Inventory from the model, with useful titles, groups and metadata |
+| How can I reach a tool or guide from the project's public page? | The root README | An entry point usable before adopting the tools |
+
+At “Limit automatic warning comparison to revisions with matching pins”
+the repository tracked 25 issue indexes and one plans index outside
+tests and archived material. In the 100 commits ending there, 18
+differed from their parent at an open-issues index or the plans index
+(count each commit once with git diff-tree, excluding tests and plan
+material). This measures edits, not conflicts. The replay example in
+`design@history@generated-files-regenerated-through-a-hook` does exercise a conflict at both steps
+of reordering two commits writing the same issue index.
+
+Try the issues command for a component and partition the plan register.
+Both already list titles. Check custom registers separately before
+retiring generated listings. The current index also provides grouping
+and metadata per `design@model@a-file-register-index-is-rows`. Keep
+generated changelogs and extension outputs separate from this question.
+An archived index in a plan's material illustrates why a migration
+cannot treat every file with that name as disposable.
+
+The design README has a different use. It can organise a reading and
+explain contents in terms of likely tasks. Consider using typed area
+references there too. Separately decide what to do with links in public
+pages and within plans, where files can include raw evidence without
+an independent record identity. See
+`design@model@plan-document-path-citation-refused`.
 
 ### Recover uses hidden in old rules
 
