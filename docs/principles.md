@@ -202,6 +202,13 @@ An author who identifies a dependency can record it explicitly so a tool
 can find affected decisions after a change. Future reviewers can then spend
 their attention on whether those decisions still hold.
 
+Count the judgements left to contributors and reviewers across the
+whole task. Each apparently easy choice competes for attention with
+the others. Where a convention makes a mistake impossible or lets a
+tool detect it, weigh that saving over every later use. For example,
+giving a group an identity when it is written lets someone cite it
+later without editing an unrelated document or inventing a workaround.
+
 Ask what the structure lets someone do later. A declaration that the author
 examined all dependencies tells a reviewer little about which ones mattered
 or what the author missed. Requiring such declarations can draw attention
