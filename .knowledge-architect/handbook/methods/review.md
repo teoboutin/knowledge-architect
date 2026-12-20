@@ -39,27 +39,57 @@ combine or separate responsibilities.
 
 ## Give readers a clear starting point
 
-Name the subject commit and, for changes, the comparison point. Summarize
-what changed and why it matters without prescribing every step of the
-investigation. Identify the important scope, such as each changed design
-subject. Supply routes to evidence as needed. Protect independent starting
-points by withholding the author's argument from cold readers.
+Identify the subject commit and, for changes, the comparison point.
+Summarize what changed and why it matters. Identify the important scope,
+such as each changed design subject, and give routes to evidence.
 
-When assigning review of agent instructions, direct the reviewer to
-the [authoring method](../methods/author.md) in the reviewed
-checkout and the combined text its intended reader will receive.
-A worker may never see the introduction you read.
+Give reviewers the same criteria the author used to judge the result.
+Let them choose how to investigate and form an initial assessment before
+hearing the author's case for why the change satisfies those criteria.
+
+Keep explanations that belong to the result itself. A plan reviewer
+needs the reasoning in the plan. A separate explanation from the author
+could supply a missing argument that a future implementer will never see.
+
+### Reviewing instructions for agents
+
+**Preparing the assignment.** Give the reviewer access to these materials.
+
+- The [authoring method](../methods/author.md) and any applicable
+  project standards.
+- The intended readers, the situations they face and the result the
+  instructions should help them achieve.
+- The text those readers receive, including local additions. If the
+  intended reader is a worker, include the brief it actually receives.
+
+If the reviewer receives only a role and an assignment, point them
+to this section for ways to examine the passage.
+
+**Examining a passage.** Start with a task the intended reader faces.
+Follow their route to the instructions. Try to carry out the next
+action using only the knowledge they can reasonably have at that point.
+
+- Where did you have to invent a step, guess which condition applied
+  or rely on something you learnt from the author?
+- What observation would tell you whether the action achieved its purpose?
+- Could a reader follow the directions faithfully and still miss the
+  responsibility? Try a nearby case where a different response is needed.
+
+For a finding, show the passage and the decision it could lead a reader
+to make. Distinguish an ambiguity about the obligation from two legitimate
+ways of meeting it. If two readers choose different techniques, ask
+whether both could achieve the required result.
+
+### Dispatching managed workers
 
 With managed workers on Linux preview the assignments first. For example,
 replace the comparison with the branch's actual base and choose a configured
 worker. Read `cargo klarch operation start --help` for preparation and limits.
 
-```sh
-{{command}} operation start --purpose review --worker claude \
-  --role correctness --summary 'Check the reader migration' \
-  --subject HEAD --base origin/main \
-  --task 'Can a reader still open documents written before the upgrade?'
-```
+    cargo klarch operation start --purpose review --worker claude \
+      --role correctness --summary 'Check the reader migration' \
+      --subject HEAD --base origin/main \
+      --task 'Can a reader still open documents written before the upgrade?'
 
 Adding `--launch` spends quota. The reviewed commit supplies the role,
 including project additions. Compare editions when guidance itself changes.

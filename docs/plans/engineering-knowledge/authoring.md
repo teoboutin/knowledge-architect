@@ -135,8 +135,23 @@ a criterion, a warning, a method and an example. A request to separate
 logic and effects can tell a reviewer what to criticise without helping
 an implementer construct the separation. Representing a requested effect
 as data and feeding its result back into the logic supplies a method.
-Recover the four kinds of actionable guidance in
-`principle@actionable-guidance` as we design the shared text.
+The authoring method now illustrates the four kinds of actionable
+guidance from `principle@actionable-guidance`. Keep that comparison,
+the five ways of helping with the same problem and the presentation
+table in the method itself. Readers need them while writing. The prose
+reference also serves contributors doing other work.
+
+### What can the reviewer know without losing independence?
+
+An author and a reviewer need the same understanding of a correct
+result. A separate explanation of why the author believes this result
+is correct can supply an inference the intended reader could never make.
+Let the reviewer form a judgement first. Keep the explanations that
+the intended reader receives in the material they judge.
+
+The review method teaches how to prepare the assignment and examine a
+passage. The authoring method supplies the shared criteria and points
+to review. See `design@methodology@independent-judgement`.
 
 For subsequent correctness reviews, try using the actual delivered
 passage. Start from the recipient's task, find the applicable directions
@@ -144,6 +159,29 @@ and work out the next move and how to interpret the result. Identify
 where the reader had to invent a missing step or infer a condition
 from proximity. Compare what is read together with the existing method
 for the activity. A correct statement can still fail that reading.
+
+### What the reviews of individual instructions uncovered
+
+The correctness reader found that rewriting the authoring method
+had removed the example of an instruction moved from a worker brief
+to the dispatcher's method. The method still required authors to
+recognise the occasion but had lost a way to check who receives the
+instruction. Compare both routes. The reader also found that the
+condition example was useful to authors directly. Both documents now
+share it.
+
+The historical investigation found examples of leads being deleted
+because they added no action. The history establishes the deletions.
+It does not tell us whether readers misapplied the remaining instructions.
+A lead can identify who needs a list or when it applies. Preserve that
+function when editing. Judge a passage by what the reader can do with
+it, including what its structure communicates.
+
+Two questions remain for delivery. A project addition appears at the
+end of a method even when it changes an earlier choice. The introduction
+can direct readers there in time. Investigate whether that suffices
+when we revisit project additions. Also consider which writing standards
+a contributor needs before they think of consulting a prose reference.
 
 ## Parked during this discussion — when should the instructions change?
 

@@ -8,9 +8,11 @@ that knowledge and preserve what future contributors will need.
 Read the investigation, design and recording methods below before any
 change, including documentation edits and repairs during review. Use
 them also when asked whether an existing design fits its purpose, even
-without a request to change it. Investigate before judging the scope.
-Decide what needs discussion with the owner while they
-can still shape and understand the result. Sometimes nothing needs discussion.
+without a request to change it.
+
+Investigate before judging the scope. Decide what needs discussion
+with the owner while they can still shape and understand the result.
+Sometimes nothing needs discussion.
 
 Read each applicable method when its occasion arises. Reuse guidance
 still in context across activities. Return to it when circumstances
@@ -22,9 +24,11 @@ change or after an interruption leaves it unclear.
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
-Obtain independent review of every contribution before integration.
-Report consequential choices, limitations and unresolved concerns to
-the owner.
+## Essential responsibilities across activities
+
+- Obtain independent review of every contribution before integration.
+- Report consequential choices, limitations and unresolved concerns
+  to the owner.
 
 Essential responsibilities take precedence over guidance and local
 principles. Personal instructions and outside skills can fill gaps.
@@ -35,10 +39,13 @@ has deliberately decided to depart from it in this case. Make that
 departure explicit. Resolve any uncertainty about the owner's intent
 with them before acting on the disputed point.
 
+## Using project tools
+
 Use `cargo klarch` for project tools. Check the setup reference if the
-build is unavailable. Paid worker launches and irreversible actions need
-appropriate authority. Permission to run tools alone grants no authority
-over project direction.
+build is unavailable.
+
+Paid worker launches and irreversible actions need appropriate authority.
+Permission to run tools alone grants no authority over project direction.
 
 ## Knowledge-architect
 
@@ -63,7 +70,7 @@ Publication requires separate authorization from the owner.
 - [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
 - [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
 - [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
-- [review](.knowledge-architect/handbook/methods/review.md) — Use when arranging independent scrutiny of a contribution or resolving findings.
+- [review](.knowledge-architect/handbook/methods/review.md) — Use when arranging or carrying out an independent review, writing a review report or resolving findings.
 
 ## References
 
@@ -72,6 +79,7 @@ Publication requires separate authorization from the owner.
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
 - [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when editing handbook sources, configuring additions or publishing an edition.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
+- [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Learn from real work and assess earlier reports
 - [setup](.knowledge-architect/handbook/references/setup.md) — Adopt or upgrade, recover a broken build and configure workers
 

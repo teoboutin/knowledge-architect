@@ -2,6 +2,8 @@ version = 2
 
 [fragments]
 findings = "findings.md"
+presentation = "presentation.md"
+condition = "condition.md"
 
 [[method]]
 id = "author"
@@ -35,7 +37,7 @@ source = "record.md"
 
 [[method]]
 id = "review"
-description = "Use when arranging independent scrutiny of a contribution or resolving findings."
+description = "Use when arranging or carrying out an independent review, writing a review report or resolving findings."
 source = "review.md"
 
 [[reference]]
@@ -67,6 +69,11 @@ source = "retrospective.md"
 id = "setup"
 description = "Adopt or upgrade, recover a broken build and configure workers"
 source = "setup.md"
+
+[[reference]]
+id = "prose"
+description = "Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty."
+source = "prose.md"
 
 [[reference]]
 id = "handbook"
