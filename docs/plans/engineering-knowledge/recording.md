@@ -357,9 +357,53 @@ bodies by byte length. Its heading filter selects level-two groups.
 Keep this distinct from matching a tag within a subject. The show
 command already takes the reference of the complete subject.
 
-Keep open the spelling, multiplicity and treatment of nested headings.
-Identifying a passage and determining when to deliver it are separate
-problems. See [how warnings reached readers](model-recovery.md).
+Write each tag in a separate trailing code span after the free title.
+The explicit prefix distinguishes a classification from a slug and
+from the older hash notation discussed in
+`design@check@hash-slug-span-read-by-no-lint`. Leave the spelling of
+identifiers elsewhere unchanged.
+
+```markdown
+#### When a passing migration loses citations `tag:warning`
+#### The cost of accepting every span containing an at sign `tag:alternative`
+##### When a broader grammar would deserve another trial `tag:alternative` `tag:warning`
+```
+
+Accept tags at levels four through six within a design subject.
+Diagnose unknown and repeated tags on a heading. A nested heading
+carries only its own declarations. A parent title can supply context
+in an outline without transferring its tags to the child. In the
+example, selecting alternatives should show two matching headings
+inside one subject and count its body only once. An untagged child
+would still be read with that body.
+
+### A warning outline for review
+
+Use the outline to offer reviewers the warning headings of relevant
+components with their containing subject references. Keep project-wide
+listing available. Let a reviewer choose which accounts to investigate.
+A list of headings gives the reviewer a chance to notice an unexpected
+failure mode without paying for a full read of every subject. Requiring
+a verdict on each line would turn it back into the old sweep. See
+[how warnings reached readers](model-recovery.md).
+
+Resolve the following in the review design.
+
+- The assigned commit supplies the handbook role. The optional register
+  partition comes from the caller's working tree, which can differ from
+  both commits. See `path@cli@src/cli/operation.rs`. Do not silently use
+  that partition as the reviewed revision's outline.
+- Git can give changed paths, including both sides of a rename, and the
+  manifest can identify the deepest component containing each path.
+  See `path@git@src/history.rs` and `path@model@src/manifest.rs`.
+  This identifies directly touched components. A warning about a
+  method used during review may live elsewhere.
+- If the change deletes the only warning that could expose a loss,
+  listing the new tree alone hides it. Compare what a reviewer can
+  recover from the base. Keep the case of an assignment without a
+  comparison revision usable.
+- A cold reader testing discovery can receive the answer prematurely
+  from a heading alone. Decide when to offer the outline separately.
 
 ### How precise should a pointer be?
 
