@@ -132,6 +132,13 @@ For example, the introduction names repairs during review because finding
 a defect can look like settling its remedy. An editor shortening the
 sentence might reasonably think “any change” already covers that case.
 
+Use source comments to point from a passage to the design that governs
+it. A maintainer can start at the sentence under discussion and follow
+the checked citation straight to the argument. Going the other way,
+someone reconsidering the design can find affected passages through
+incoming references. Place the pointer where its scope is clear. One
+can serve a section whose paragraphs address the same problem.
+
 Keep the wider problem and reasoning in the design register when they
 should survive replacement of the wording or the whole method. A comment
 can disappear with the very passage being reconsidered. Here the wider

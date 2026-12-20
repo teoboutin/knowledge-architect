@@ -237,6 +237,30 @@ relationships when repairing broken references. Remove empty ones.
 
 - `*`
 
+### Define simple conventions for the knowledge tools must recognise `##conventions-for-modelled-knowledge`
+
+Knowledge-architect can specify how projects express the distinctions
+its model reads. Start with what authors need to express and what a
+reader or tool should recover. Choose a familiar spelling that makes
+the relationship clear at the point of use.
+
+For example, an inline Markdown link puts a destination beside the
+words a reader follows. With reference-style links, the order of
+definitions can differ from the reading order. If either spelling lets
+authors express the same navigation, we can require the simpler one.
+Supporting both costs every tool that has to interpret their meaning
+consistently.
+
+Make the convention discoverable. Where a plausible alternative would
+silently lose a relationship, show the author how to express it in the
+accepted form. Reconsider the restriction when it prevents useful
+expression or makes ordinary work needlessly difficult. Leave unrelated
+presentation choices to the author.
+
+**Applies to:**
+
+- `*`
+
 ### Give each maintained claim a clear home `##one-home-for-a-claim`
 
 Identify where a claim is maintained. Prefer a link or a presentation
