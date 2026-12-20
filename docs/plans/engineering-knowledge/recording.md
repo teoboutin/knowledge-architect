@@ -205,9 +205,15 @@ distinguishes finding every subject from finding every declared warning.
 The latter operation still needs implementation in Step 5. Check what
 the existing reader can silently omit before building on it.
 
-## Do shared principles and assumptions need their own documents?
+## Read the foundations together and maintain them with their reasons
 
-Open question. Keep the distinction between what kinds of knowledge
+The agreed direction is to author principles and operating assumptions
+inside the design subjects that explain them. Provide a way to read
+the collected declarations across the project with a route back to
+each source. Goals remain independently authored owner commitments.
+The existing registers still serve readers while we design the change.
+
+Keep the distinction between what kinds of knowledge
 mean, where an author maintains the explanation and what a reader can
 retrieve independently. A reader can challenge guidance, investigate
 a doubtful premise or ask the owner to reconsider a commitment. Those
@@ -247,18 +253,18 @@ declaration forward. These counts describe the present record only.
   reader distinguish dependencies on the premise from dependencies on
   the recommended response? What happens when the solution changes?
 
-Compare an ordinary internal tag, an independently addressable part of
-a subject, a classification of a whole subject and the present registers.
-Examine how each delivers the foundations, what context must travel
-with a selection and whether a shared explanation survives replacement
-of the solution. Leave the register shapes unchanged while discussing.
+An independently readable passage has a different purpose from a
+warning tag that leads a reader to the whole subject. Keep enough of
+the reason in the passage to give the guidance weight and help the
+reader recognise when to investigate. Losing the context for an
+exception can be as misleading as omitting the rule. Keep the deeper
+argument with the surrounding problem and solution.
 
 ### Start from the question a contributor might otherwise miss
 
-The owner proposed reading the principles and assumptions together
-on entering design investigation. Follow a useful declaration back to
-the subject that established it. Try the same starting point for an
-independent reviewer. A contributor may first ask about migration long
+Read the principles and assumptions together on entering design
+investigation. Follow a useful declaration back to
+the subject that established it. Give an independent reviewer the same starting point. A contributor may first ask about migration long
 after discussing how to represent an area. At that point the reader
 should be able to recover the relevant guidance and decide whether the
 full argument is needed. A reviewer can independently ask whether the
@@ -273,7 +279,7 @@ authored files took 38,265 bytes. These sizes describe this material,
 not a future budget. Simply concatenating full design subjects would
 also deliver application details and potentially repeat a subject.
 
-Try a passage an author writes once inside a subject. Read it first
+Test a passage an author writes once inside a subject. Read it first
 on its own with the subject title and route back, then in the surrounding
 argument. Can someone recognise the occasion, apply the guidance in an
 ordinary case and tell when to investigate? Can an assumption tell
@@ -282,11 +288,30 @@ the distinction between the two kinds even when both occur in one
 subject. No decision yet on syntax, separate citation identities or
 how to make the collection available without a working build.
 
-Compare project knowledge with methodological knowledge as described in
-`register@goal`. Test whether a design still matters across delivery
-through a handbook, a generated introduction and an investigator brief.
-Distinguish designing access to a method from designing the method itself.
-Leave physical placement open while comparing those responsibilities.
+### What the knowledge concerns and how a contributor uses it
+
+A project principle can be both knowledge about that particular project
+and methodological guidance for work on it. For example, the reasons
+we ask for actionable instructions are part of our own design. They
+could also inform a method for authors of agent instructions in other
+projects. Establish which conditions transfer before teaching it as a
+general technique. A local experience alone cannot show that every
+project should adopt the same response.
+
+The owner's longer-term proposal is a knowledge component containing
+Model, Methodology, Check and Query. Compare a parent like
+`design@knowledge-architect@harnesses-component`, which has a shared
+record without a library. A parent could explain the architecture of
+project knowledge and of methodological knowledge in separate areas.
+Use a case such as discovering a method across the handbook, introduction
+and worker brief to test what belongs there and what belongs with the
+method itself. Keep shared explanations in the root for now.
+
+The current manifest represents nesting through paths. Placing these
+four components under a new directory would also change workspace and
+dependency paths. A parent record would have its own citation anchor.
+Decide the timing separately from whether to combine any Rust crates.
+No physical reorganisation agreed yet.
 
 ## Growth, discovery and composition
 
