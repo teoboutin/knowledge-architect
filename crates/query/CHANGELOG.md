@@ -10,7 +10,7 @@ Versions with no category and no class: 0.1.0.
 
 - Migration, major: Design partitions follow the area map and include
   enclosing introductions. Repair missing or ambiguous subject identifiers
-  in the selection before partitioning.
+  in the selection and extra area titles before partitioning.
 - New features, minor: Show design areas, groups and subjects in authored
   order after the register opening. Include areas without subjects.
   Give readers following a design citation its local introductions and

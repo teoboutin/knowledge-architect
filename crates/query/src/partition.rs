@@ -115,6 +115,9 @@ fn design_items(
             );
         }
         for area in design.areas {
+            for site in &area.unexpected_titles {
+                problems.push(format!("{site} a level-one heading interrupts the design area. Repair the hierarchy before assigning its subjects"));
+            }
             let mut area_context = context.clone();
             let title = area.title.as_deref().unwrap_or("[missing area title]");
             area_context.push(opening(1, title, &area.introduction).into());
@@ -506,9 +509,16 @@ mod tests {
     }
 
     #[test]
+    fn a_second_area_title_cannot_silently_change_the_premises_of_an_assignment() {
+        let docs = [("docs/design/a.md", "# A\n## Group `group:some-group`\n### One `##some-choice`\n# Appendix\nLost premise.\n### Two `##other-choice`")];
+        let error = select_over(&docs, "design", None, None).unwrap_err();
+        assert!(error.contains("a.md:4"), "{error}");
+    }
+
+    #[test]
     fn each_reader_gets_shared_premises_once_even_when_starting_inside_a_group() {
         let docs = [
-            ("docs/design/README.md", "# Map\nRegister premise.\n## Start here\n- `design-area@a-project@z`\n- `design-area@a-project@a`"),
+            ("docs/design/README.md", "# Map\n- Read `design-area@a-project@a` last.\nRegister premise.\n## Start here\n- `design-area@a-project@z`\n- `design-area@a-project@a`"),
             ("docs/design/a.md", "# A\nLast premise.\n### Last `##last-one`"),
             ("docs/design/z.md", "# Z\nArea premise.\n## Team `group:team`\nGroup premise.\n### One `##first-one`\n### Two `##second-one`\n## Next\nNew premise.\n### Three `##third-one`"),
         ];

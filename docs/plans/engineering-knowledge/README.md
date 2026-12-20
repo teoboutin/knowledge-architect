@@ -34,8 +34,9 @@ Steps 1 and 2 of the [implementation sequence](recording.md) supply
 on-demand inventories and retire committed listings. Independent review
 identified a location that can disappear with its last entry. The fix
 covers that case too. Steps 3 and 4 now read and convert the hierarchy.
-Independent review confirmed the move here and found cases to address
-before relying on the outlines. See [the review notes](recording.md).
+Independent review confirmed the move here. The reader and checker now
+distinguish map entries from incidental citations and report misplaced
+markers. See [the review notes](recording.md) for the conversion limits.
 
 ### Recover the architecture of project knowledge in Stage I
 

@@ -16,6 +16,10 @@ pub struct DesignRegister {
     pub map: Option<(PathBuf, String)>,
     /// Opening text of the map, including its title, before navigation begins.
     pub introduction: String,
+    /// Lines introducing each local area in the typed map, including duplicates.
+    pub navigation: BTreeMap<String, Vec<u32>>,
+    /// Reserved heading markers that did not attach to a group or subsection.
+    pub misplaced: Vec<(Site, String)>,
     /// Mapped areas first, then any unlisted documents by path.
     pub areas: Vec<DesignArea>,
     /// Documents the scanner could not read, including the map if applicable.
@@ -31,6 +35,8 @@ pub struct DesignArea {
     pub site: Site,
     /// First level-one heading.
     pub title: Option<String>,
+    /// Level-one headings that would interrupt an existing explanation.
+    pub unexpected_titles: Vec<Site>,
     /// Prose preceding the first group or subject.
     pub introduction: String,
     /// Subjects before the first group.
@@ -105,6 +111,8 @@ impl DesignRegister {
         let mut register = Self {
             component: anchor.name.clone(),
             map: None,
+            navigation: BTreeMap::new(),
+            misplaced: vec![],
             introduction: String::new(),
             areas: vec![],
             unreadable: vec![],
@@ -119,40 +127,12 @@ impl DesignRegister {
             }
             if doc.parsed.trouble.is_some() {
                 register.unreadable.push(doc.rel.clone());
-            } else if doc.rel == home.readme {
+                continue;
+            }
+            register.inspect_headings(doc, doc.rel == home.readme);
+            if doc.rel == home.readme {
                 register.map = Some((doc.rel.clone(), doc.text.clone()));
-                let prefix = format!("design-area@{}@", anchor.name);
-                let lines: Vec<_> = doc.text.lines().collect();
-                let mut end = lines.len();
-                for (i, obs) in doc.observations.iter().enumerate() {
-                    let index = obs.line as usize - 1;
-                    if matches!(obs.what, Observation::Heading { level: 2.., .. }) {
-                        end = end.min(index);
-                    }
-                    let id = match &obs.what {
-                        Observation::Span(span) => span.strip_prefix(&prefix),
-                        // Legacy maps could navigate to a particular heading.
-                        Observation::Link(link) => link
-                            .split('#')
-                            .next()
-                            .unwrap_or_default()
-                            .strip_suffix(".md"),
-                        _ => None,
-                    };
-                    if let Some(id) = id {
-                        // Older maps put their list directly after the introduction.
-                        // A link in ordinary introductory prose need not start a list.
-                        let line = lines[index].trim_start();
-                        if ["- ", "* ", "+ ", "[", "`"]
-                            .iter()
-                            .any(|prefix| line.starts_with(prefix))
-                        {
-                            end = end.min(index);
-                        }
-                        order.entry(id).or_insert(i);
-                    }
-                }
-                register.introduction = lines[..end].join("\n").trim().to_owned();
+                order = register.read_map(doc, anchors.registers().legacy_records());
             } else {
                 let id = doc
                     .rel
@@ -168,9 +148,106 @@ impl DesignRegister {
                 .as_deref()
                 .and_then(|id| order.get(id))
                 .copied()
-                .unwrap_or(usize::MAX)
+                .unwrap_or(u32::MAX)
         });
         Some(register)
+    }
+
+    // Only the leading item declares order. An incidental reference can occur
+    // earlier in the opening, in a description or in a fenced example.
+    fn read_map(&mut self, doc: &Document, legacy: bool) -> BTreeMap<String, u32> {
+        let prefix = format!("design-area@{}@", self.component);
+        let lines: Vec<_> = doc.text.lines().collect();
+        let mut end = lines.len();
+        let mut order = BTreeMap::new();
+        for obs in &doc.observations {
+            let index = obs.line as usize - 1;
+            if matches!(obs.what, Observation::Heading { level: 2, .. }) {
+                end = end.min(index);
+            }
+            if doc.parsed.fenced.binary_search(&obs.line).is_ok() {
+                continue;
+            }
+            let line = lines[index].trim_start();
+            let item = line
+                .strip_prefix(['-', '*', '+'])
+                .filter(|s| s.starts_with([' ', '\t']))
+                .map(str::trim_start);
+            let id = match &obs.what {
+                Observation::Span(span)
+                    if item.is_some_and(|s| s.starts_with(&format!("`{span}`"))) =>
+                {
+                    let Some(id) = span.strip_prefix(&prefix) else {
+                        continue;
+                    };
+                    let entries = self.navigation.entry(id.to_owned()).or_default();
+                    if entries.last() != Some(&obs.line) {
+                        entries.push(obs.line);
+                    }
+                    id
+                }
+                // Read a simple leading legacy link while converting an old map.
+                Observation::Link(link)
+                    if legacy
+                        && item.unwrap_or(line).starts_with('[')
+                        && item
+                            .unwrap_or(line)
+                            .split_once("](")
+                            .is_some_and(|(_, rest)| rest.starts_with(&format!("{link})"))) =>
+                {
+                    let Some(id) = link
+                        .split('#')
+                        .next()
+                        .unwrap_or_default()
+                        .strip_suffix(".md")
+                    else {
+                        continue;
+                    };
+                    id
+                }
+                _ => continue,
+            };
+            end = end.min(index);
+            order.entry(id.to_owned()).or_insert(obs.line);
+        }
+        self.introduction = lines[..end].join("\n").trim().to_owned();
+        order
+    }
+
+    fn inspect_headings(&mut self, doc: &Document, map: bool) {
+        let mut inside_subject = false;
+        for (line, (level, mut title)) in doc.observations_of(|what| match what {
+            Observation::Heading { level, text } => Some((*level, text.as_str())),
+            _ => None,
+        }) {
+            if level <= 3 {
+                inside_subject = !map && level == 3;
+            }
+            if level == 2 && !map {
+                if let Some((before, _)) = marker(title, "group:") {
+                    title = before;
+                }
+            } else if level >= 4 && inside_subject {
+                while let Some((before, _)) = marker(title, "tag:") {
+                    title = before;
+                }
+            }
+            while let Some((_, rest)) = title.split_once('`') {
+                let Some((span, tail)) = rest.split_once('`') else {
+                    break;
+                };
+                if span.starts_with("tag:") || span.starts_with("group:") {
+                    self.misplaced.push((
+                        Site {
+                            file: doc.rel.clone(),
+                            line,
+                        },
+                        span.to_owned(),
+                    ));
+                }
+                title = tail;
+            }
+        }
     }
 
     /// Every observed subject, including duplicate or absent slugs.
@@ -240,13 +317,19 @@ impl DesignArea {
                 .trim()
                 .to_owned()
         };
-        let title = headings.iter().find(|h| h.level == 1);
+        let title = headings.first().filter(|h| h.level == 1);
         let first = headings.iter().find(|h| matches!(h.level, 2 | 3));
         let before = first.map_or(end, |h| h.line - 1);
         let mut area = Self {
             id,
             site: site(title.map_or(1, |h| h.line)),
             title: title.map(|h| h.text.to_owned()),
+            unexpected_titles: headings
+                .iter()
+                .skip(1)
+                .filter(|h| h.level == 1)
+                .map(|h| site(h.line))
+                .collect(),
             introduction: intro(title.map_or(0, |h| h.line.min(before)), before),
             ungrouped: vec![],
             groups: vec![],

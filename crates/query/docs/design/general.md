@@ -183,7 +183,9 @@ Keep the assignment identifiers and balancing weights about the subjects
 themselves. The context accompanies a subject without becoming another
 assignment.
 
-Select the group by displayed title so assigning an identifier preserves
+A second area title can silently give a worker a premise from an unrelated
+group. Require the dispatcher to repair the hierarchy before partitioning
+that component. Select the group by displayed title so assigning an identifier preserves
 existing selections. Inspect the observed subjects before relying on
 their identities. Otherwise a missing slug silently shrinks the assigned
 scope. Return the repair to the dispatcher before launching workers.

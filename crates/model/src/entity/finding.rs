@@ -29,6 +29,13 @@ pub enum EntityFinding {
         /// Location of the conflicting area.
         area: Site,
     },
+    /// A title encountered after the area hierarchy has already begun.
+    UnexpectedAreaTitle,
+    /// A reserved marker on a heading where it would have no effect.
+    MisplacedDesignMarker {
+        /// Full spelling inside the code span.
+        marker: String,
+    },
     /// A design subsection declares a tag outside the controlled vocabulary.
     UnknownTag {
         /// Value after the prefix.
@@ -454,6 +461,19 @@ impl EntityFinding {
                 format!("group `{id}` shares its name with the design area at {area}"),
                 "give the group a distinct name within this component and update citations to it"
                     .into(),
+            ),
+            EntityFinding::UnexpectedAreaTitle => (
+                "a level-one heading interrupts the design area".into(),
+                "keep one opening title. Start another area in its own file or use the appropriate group, subject or internal heading level".into(),
+            ),
+            EntityFinding::MisplacedDesignMarker { marker } => (
+                format!("misplaced design heading marker `{marker}`"),
+                if marker.starts_with("group:") {
+                    "place one group marker at the end of a level-two heading in a design area"
+                        .into()
+                } else {
+                    "place tags at the end of a level-four to level-six heading inside a design subject".into()
+                },
             ),
             EntityFinding::UnknownTag { tag } => (
                 format!("unknown design heading tag `tag:{tag}`"),

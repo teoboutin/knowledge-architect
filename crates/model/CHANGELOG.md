@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Handle `EntityFinding::MisplacedDesignMarker` and
+  `EntityFinding::UnexpectedAreaTitle`. Include `navigation` and
+  `misplaced` when constructing a `DesignRegister` and `unexpected_titles`
+  when constructing a `DesignArea`.
 - Migration, major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.

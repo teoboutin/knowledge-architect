@@ -12,6 +12,7 @@ fn project(files: &[(&str, &str)]) -> (Model, Anchors) {
 [project]
 checker-version = "fixture"
 name = "sample"
+legacy-records = true
 components = []
 [walk]
 skip-dirs = []

@@ -123,6 +123,20 @@ introduction does not imply an assignment to investigate every subject
 in that group. See `design@query@register-partitions` for how the
 selection and accompanying material travel together.
 
+#### What establishes reading order?
+
+If mentioning an area made it a navigation entry, a suggestion to
+consult that area in the opening could silently cut off later premises,
+move the area ahead of its neighbours and disguise its absence from
+the map. The same citation can legitimately occur many times in prose.
+
+Give placement a distinct meaning. Begin one bullet per area with its
+typed citation. These bullets establish the order. The first such row
+or level-two heading ends the opening. A second row leaves readers
+guessing which position the author intended. Check for both omissions
+and duplicates against the actual areas. Fenced examples demonstrate
+the form without declaring an order.
+
 #### Why make room before the record grows?
 
 The owner observed that agents often keep extending a single file.
@@ -191,7 +205,11 @@ in the material examined. A design may still carry an unrecognised risk.
 Asking every successive reader to notice a malformed declaration
 defeats the purpose of relying on selection. A reviewer given only
 matching subjects may never see the author’s attempt. Check the form
-where the record is written. Leave the significance of the observation,
+where the record is written. When reserved syntax makes an attempted
+declaration recognisable in a position where it has no effect, point
+the author to that site. A tag before a heading title, for example,
+can look convincing to a reader while going missing from every search.
+Ordinary prose can still discuss the syntax. Leave the significance of the observation,
 the soundness of the argument and the possibility of missing knowledge
 to readers able to investigate them. See `design@check@meaning-of-a-pass`
 for the scope of a check.

@@ -957,17 +957,16 @@ inventory and strict checker share the test for what remains.
 #### Independent review of the reader and conversion
 
 The reviewer compared the conversion diff and exercised new project
-fixtures. The move here preserved subject text. Before depending on
-the outline, resolve these cases from the experiments.
+fixtures. The move here preserved subject text. The checker now
+reports misplaced heading markers and interruptions to the area
+hierarchy. Partitioning refuses an interrupted hierarchy because a
+worker could otherwise receive another group's premises.
 
-- A bullet mentioning an area can hide the rest of the register
-  introduction. A second top-level heading can lose a premise and
-  leave later subjects under the preceding group.
-- Misplaced tags can escape checks and disappear from the outline.
-- A map link can lose its fragment on conversion. Adding a group
-  identifier can break rendered anchors even for links within a file.
-- Existing filenames can fail the new area grammar before migration.
-  Explain what requires manual preparation and how to find affected links.
+Apply `principle@migration-by-hand` to target projects. The converter
+points out a map link with a fragment for manual repair. The upgrade
+notes ask adopters to repair invalid area names and revisit links to
+headings when group identifiers change. A rendered anchor can change
+even within one file. We have no general check of such fragments.
 
 Revisit the breadth of the compatibility window while old subjects
 gain headings. It also tolerates discontinued records. Inspect mechanical
@@ -980,7 +979,11 @@ In a strict two-area fixture, put a bullet asking readers to consult
 Network between two premises in the register opening. List Storage
 then Network after a level-two heading. The register lookup omitted
 the bullet and the following premise and returned Network first.
-Removing Network's navigation row still passed the checker. Reproduce
-these together when deciding how an author distinguishes a map entry
-from an incidental citation. The partition with bodies also dropped the premise and returned
-Network first. The trial used the same typed references on both lines.
+Removing Network's navigation row still passed the checker. The
+partition with bodies also dropped the premise and returned Network
+first. The trial used the same typed references on both lines.
+
+After applying `design@knowledge-architect@design-navigation`, the
+strict checker reported the missing row despite the earlier mention.
+Restoring the row cleared the finding. Lookup and partition both
+preserved all three bullets and listed Storage first.

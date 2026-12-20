@@ -53,6 +53,16 @@ The group identifier gives the collection its own address. Internal
 headings outline the subject and remain part of its explanation.
 See `design@knowledge-architect@design-navigation` for the distinction.
 
+#### When a marker would disappear
+
+Reserve group and tag spans in design headings. Consume the trailing
+markers appropriate to that heading and report any left over. A tag
+needs an enclosing subject even if its heading level looks right. An
+additional title can close an explanation and leave following subjects
+under a stale group. Report the interruption where it occurs. See
+`design@knowledge-architect@explicit-knowledge` for what readers
+rely on when selecting by a declaration.
+
 #### Where a heading can define an entry
 
 Read entries in the register file or the subdocuments of its directory.

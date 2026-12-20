@@ -51,6 +51,27 @@ migrating unfinished operations.
 
 - `*`
 
+### Give adopting projects enough information to repair their records `##migration-by-hand`
+
+Start by asking what an agent upgrading a target project must be able
+to discover. Could the change silently hide knowledge, misdirect a
+reference or make an exploration result unreliable? Where we can
+recognise such a problem, report the affected material and explain
+how to repair it. Describe required adaptations in the release notes.
+Leave lesser editorial improvements for the next visit to the subject.
+
+Expect the adopting project's agents to make ordinary repairs. They can
+inspect the local meaning and use the checker to verify the result.
+A converter for every old spelling adds machinery for a task each
+project performs infrequently. Reserve automation for cases where it
+offers a substantial advantage, such as a repetitive move across many
+files whose preservation we can verify. Leave ambiguous cases to the
+contributor with the project context.
+
+**Applies to:**
+
+- `*`
+
 ### Keep the cost of supporting another environment in view `##consider-portability`
 
 When choosing a dependency or interface, ask which intended users it
