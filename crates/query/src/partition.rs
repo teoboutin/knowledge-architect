@@ -9,9 +9,10 @@
 use std::num::NonZeroU32;
 use std::ops::Range;
 use std::path::Path;
+use std::rc::Rc;
 
 use crate::model::document::Observation;
-use crate::model::table::{records, spelled, Anchors, Entities, Kind, Site};
+use crate::model::table::{records, spelled, Anchors, DesignRegister, Entities, Kind, Site};
 use crate::model::{Document, Model};
 
 /// One worker's share of a register.
@@ -19,9 +20,9 @@ use crate::model::{Document, Model};
 pub struct Partition {
     /// One line per entry: its title, its reference, its subject where it has one, and its site.
     pub inventory: String,
-    /// Each entry's body, exactly as written, under a heading naming its reference and site.
+    /// Whole entries with references and sites. Design includes shared introductions once per reader.
     pub collection: String,
-    /// The canonical reference of each entry, in source order.
+    /// The canonical reference of each entry, in reading order.
     pub ids: Vec<String>,
 }
 
@@ -38,12 +39,13 @@ impl Partition {
 /// The entries of `register` in the invoking working tree, narrowed by `component`, an exact
 /// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
 /// heading entry, split into at most `workers` non-empty contiguous groups of roughly even byte
-/// load, in source path and line order.
+/// load. Design follows authored area order, other registers follow source path and line.
 ///
 /// # Errors
 ///
 /// An `Err` where the project cannot be read, the register or the anchor is unknown, an entry of
-/// the register is defined more than once, or nothing is left to partition.
+/// the register is defined more than once, a selected design subject lacks a unique
+/// identity, or nothing is left to partition.
 pub fn partitions(
     manifest: &crate::Manifest,
     checker: &[&Path],
@@ -73,9 +75,115 @@ struct Item {
     subject: Option<String>,
     site: Site,
     body: String,
+    /// Shared introductions from register through group, in nesting order.
+    context: Vec<Rc<str>>,
 }
 
-/// The selected entries in source path and line order.
+/// Select observed subjects before relying on identity. An absent slug
+/// would otherwise silently remove a subject from every assignment.
+fn design_items(
+    model: &Model,
+    anchors: &Anchors,
+    entities: &Entities,
+    component: Option<&str>,
+    heading: Option<&str>,
+) -> Result<Vec<Item>, String> {
+    let kind = Kind::new("design");
+    let mut items = vec![];
+    let mut problems = vec![];
+    for anchor in anchors
+        .all()
+        .iter()
+        .filter(|a| component.is_none_or(|name| name == a.name))
+    {
+        let Some(design) = DesignRegister::read(model, anchors, anchor) else {
+            continue;
+        };
+        for file in &design.unreadable {
+            problems.push(format!(
+                "cannot read {}. Repair the document before selecting subjects",
+                file.display()
+            ));
+        }
+        let mut context: Vec<Rc<str>> = vec![];
+        if let Some((path, _)) = &design.map {
+            context.push(
+                format!(
+                    "{}\n\nReading map — {}",
+                    design.introduction,
+                    crate::model::slashed(path)
+                )
+                .trim()
+                .into(),
+            );
+        }
+        for area in design.areas {
+            let mut area_context = context.clone();
+            let title = area.title.as_deref().unwrap_or("[missing area title]");
+            area_context.push(
+                format!("# {title}\n\n{}", area.introduction)
+                    .trim_end()
+                    .into(),
+            );
+            let groups = std::iter::once((None, area.ungrouped)).chain(
+                area.groups
+                    .into_iter()
+                    .map(|g| (Some((g.title, g.introduction)), g.subjects)),
+            );
+            for (group, subjects) in groups {
+                let name = group.as_ref().map(|(title, _)| title.as_str());
+                if heading.is_some() && heading != name {
+                    continue;
+                }
+                let mut group_context = area_context.clone();
+                if let Some((title, intro)) = &group {
+                    group_context.push(format!("## {title}\n\n{intro}").trim_end().into());
+                }
+                for subject in subjects {
+                    let Some(id) = subject.id else {
+                        problems.push(format!(
+                            "{} missing slug on {:?}. Add a trailing `##<slug>` to this heading",
+                            subject.site, subject.title
+                        ));
+                        continue;
+                    };
+                    if !crate::model::table::is_entry_id(&id) {
+                        problems.push(format!("{} invalid subject slug {id:?}. Use at least two hyphen-separated words",subject.site));
+                        continue;
+                    }
+                    let reference = spelled("design", &anchor.name, &id);
+                    let sites = entities.sites(&kind, &anchor.name, &id);
+                    if sites != std::slice::from_ref(&subject.site) {
+                        let locations = sites
+                            .iter()
+                            .map(Site::to_string)
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        problems.push(format!("{reference} at {} has no unique definition ({locations}). Repair the subject identifiers",subject.site));
+                        continue;
+                    }
+                    items.push(Item {
+                        reference,
+                        title: subject.title,
+                        subject: name.map(str::to_owned),
+                        site: subject.site,
+                        body: subject.body,
+                        context: group_context.clone(),
+                    });
+                }
+            }
+        }
+    }
+    if !problems.is_empty() {
+        return Err(format!(
+            "Repair the design selection before partitioning:\n{}",
+            problems.join("\n")
+        ));
+    }
+    Ok(items)
+}
+
+/// The selected entries in register reading order.
 fn select(
     model: &Model,
     anchors: &Anchors,
@@ -96,37 +204,44 @@ fn select(
     }
     let kind = Kind::new(register);
     let entities = Entities::build(model, anchors);
-    let twice: Vec<String> = entities
-        .of_kind(&kind)
-        .into_iter()
-        .filter(|(anchor, _, sites)| sites.len() > 1 && component.is_none_or(|c| c == *anchor))
-        .map(|(anchor, id, sites)| {
-            let at: Vec<String> = sites.iter().map(Site::to_string).collect();
-            format!("{} at {}", spelled(register, anchor, id), at.join(", "))
-        })
-        .collect();
-    if !twice.is_empty() {
-        return Err(format!("defined more than once: {}", twice.join("; ")));
-    }
-    let mut items: Vec<Item> = records(model, anchors, &entities, &kind)
-        .into_iter()
-        .filter(|r| component.is_none_or(|c| r.anchor == c))
-        .map(|r| {
-            let subject = model
-                .documents()
-                .iter()
-                .find(|d| d.rel == r.site.file)
-                .and_then(|d| containing_subject(d, r.site.line));
-            Item {
-                reference: spelled(register, &r.anchor, &r.id),
-                title: r.title,
-                subject,
-                site: r.site,
-                body: r.body,
-            }
-        })
-        .filter(|i| subject.is_none_or(|s| i.subject.as_deref() == Some(s)))
-        .collect();
+    let items = if register == "design" {
+        design_items(model, anchors, &entities, component, subject)?
+    } else {
+        let twice: Vec<String> = entities
+            .of_kind(&kind)
+            .into_iter()
+            .filter(|(anchor, _, sites)| sites.len() > 1 && component.is_none_or(|c| c == *anchor))
+            .map(|(anchor, id, sites)| {
+                let at: Vec<String> = sites.iter().map(Site::to_string).collect();
+                format!("{} at {}", spelled(register, anchor, id), at.join(", "))
+            })
+            .collect();
+        if !twice.is_empty() {
+            return Err(format!("defined more than once: {}", twice.join("; ")));
+        }
+        let mut items: Vec<Item> = records(model, anchors, &entities, &kind)
+            .into_iter()
+            .filter(|r| component.is_none_or(|c| r.anchor == c))
+            .map(|r| {
+                let subject = model
+                    .documents()
+                    .iter()
+                    .find(|d| d.rel == r.site.file)
+                    .and_then(|d| containing_subject(d, r.site.line));
+                Item {
+                    reference: spelled(register, &r.anchor, &r.id),
+                    title: r.title,
+                    subject,
+                    site: r.site,
+                    body: r.body,
+                    context: vec![],
+                }
+            })
+            .filter(|i| subject.is_none_or(|s| i.subject.as_deref() == Some(s)))
+            .collect();
+        items.sort_by(|a, b| (&a.site.file, a.site.line).cmp(&(&b.site.file, b.site.line)));
+        items
+    };
     if items.is_empty() {
         return Err(format!(
             "no entry of {register}{}{} to partition",
@@ -134,7 +249,7 @@ fn select(
             subject.map_or(String::new(), |s| format!(" with subject {s:?}")),
         ));
     }
-    items.sort_by(|a, b| (&a.site.file, a.site.line).cmp(&(&b.site.file, b.site.line)));
+
     Ok(items)
 }
 
@@ -190,31 +305,48 @@ fn split(weights: &[u64], workers: NonZeroU32) -> Vec<Range<usize>> {
 /// One partition's texts over its items.
 fn render(items: &[Item], number: usize, count: usize) -> Partition {
     let bytes: usize = items.iter().map(|i| i.body.len()).sum();
-    let mut inventory = format!(
-        "Partition {number} of {count}: {} entries, {bytes} bytes\n\n",
-        items.len()
-    );
+    let mut rows = String::new();
     let mut collection = String::new();
+    let mut previous: &[Rc<str>] = &[];
     for item in items {
         let subject = item
             .subject
             .as_ref()
             .map_or(String::new(), |s| format!(" — subject: {s}"));
-        inventory.push_str(&format!(
+        rows.push_str(&format!(
             "- {} — `{}`{subject} — {}\n",
             item.title, item.reference, item.site
         ));
         if !collection.is_empty() {
             collection.push('\n');
         }
+        // A new partition has no predecessor, even in the middle of a group.
+        let shared = previous
+            .iter()
+            .zip(&item.context)
+            .take_while(|(a, b)| Rc::ptr_eq(a, b))
+            .count();
+        for intro in &item.context[shared..] {
+            collection.push_str(intro);
+            collection.push_str("\n\n");
+        }
+        previous = &item.context;
         collection.push_str(&format!(
-            "# `{}`  {}\n\n{}",
-            item.reference, item.site, item.body
+            "{}`{}`  {}\n\n{}",
+            if item.context.is_empty() { "# " } else { "" },
+            item.reference,
+            item.site,
+            item.body
         ));
         if !item.body.ends_with('\n') {
             collection.push('\n');
         }
     }
+    let noun = if items.len() == 1 { "entry" } else { "entries" };
+    let inventory = format!(
+        "Partition {number} of {count}: {} {noun}, {bytes} bytes in entries, {} bytes in collection\n\n{rows}",
+        items.len(), collection.len()
+    );
     Partition {
         inventory,
         collection,
@@ -381,6 +513,89 @@ mod tests {
     }
 
     #[test]
+    fn each_reader_gets_shared_premises_once_even_when_starting_inside_a_group() {
+        let docs = [
+            ("docs/design/README.md", "# Map\nRegister premise.\n## Start here\n- `design-area@a-project@z`\n- `design-area@a-project@a`"),
+            ("docs/design/a.md", "# A\nLast premise.\n### Last `##last-one`"),
+            ("docs/design/z.md", "# Z\nArea premise.\n## Team `group:team`\nGroup premise.\n### One `##first-one`\n### Two `##second-one`\n## Next\nNew premise.\n### Three `##third-one`"),
+        ];
+        let items = select_over(&docs, "design", None, None).unwrap();
+        assert_eq!(
+            refs(&items),
+            [
+                "design@a-project@first-one",
+                "design@a-project@second-one",
+                "design@a-project@third-one",
+                "design@a-project@last-one"
+            ]
+        );
+        let full = render(&items, 1, 1);
+        let partial = render(&items[1..], 2, 2);
+        for p in [&full, &partial] {
+            for s in [
+                "Register premise.",
+                "Reading map — docs/design/README.md",
+                "Area premise.",
+                "Group premise.",
+                "New premise.",
+                "Last premise.",
+            ] {
+                assert_eq!(
+                    p.collection.matches(s).count(),
+                    1,
+                    "{s} in {}",
+                    p.collection
+                );
+            }
+            assert!(!p.collection.contains("Start here"));
+            assert!(
+                p.collection.find("Group premise.").unwrap()
+                    < p.collection.find("### Two").unwrap()
+            );
+            assert!(
+                p.collection.find("### Two").unwrap() < p.collection.find("New premise.").unwrap()
+            );
+        }
+        let team = select_over(&docs, "design", None, Some("Team")).unwrap();
+        let selection = render(&team, 1, 1);
+        assert_eq!(selection.ids.len(), 2);
+        assert!(selection.inventory.contains(&format!(
+            "{} bytes in collection",
+            selection.collection.len()
+        )));
+        assert!(!selection.collection.contains("Last premise."));
+        assert!(!selection.collection.contains("New premise."));
+    }
+
+    #[test]
+    fn repair_identity_before_dispatch_only_where_it_affects_selection() {
+        let docs = [
+            ("docs/design.md", "# Root\n## Good\n### One `##only-one`\n## Bad\n### Incomplete\n### Short `##short`"),
+            ("other/docs/design.md", "# Other\n## Good\n### Missing"),
+        ];
+        assert!(select_over(&docs, "design", Some("a-project"), Some("Good")).is_ok());
+        let err = select_over(&docs, "design", Some("a-project"), None).unwrap_err();
+        assert!(
+            err.contains("docs/design.md:5") && err.contains("missing slug"),
+            "{err}"
+        );
+        assert!(
+            err.contains("docs/design.md:6") && err.contains("short"),
+            "{err}"
+        );
+        assert!(!err.contains("other/docs"));
+        let ambiguous = [(
+            "docs/design.md",
+            "# Root\n## Selected\n### One `##same-name`\n## Other\n### Two `##same-name`",
+        )];
+        let err = select_over(&ambiguous, "design", None, Some("Selected")).unwrap_err();
+        assert!(
+            err.contains("docs/design.md:3") && err.contains("docs/design.md:5"),
+            "{err}"
+        );
+    }
+
+    #[test]
     fn a_partition_lists_and_collects_its_entries() {
         let docs = [("docs/design.md", DESIGN)];
         let items = select_over(&docs, "design", None, None).expect("entries");
@@ -402,14 +617,15 @@ mod tests {
             p.inventory
         );
         assert!(
-            p.collection
-                .starts_with("# `design@a-project@head-a`  docs/design.md:5\n\n### Head a"),
+            p.collection.starts_with(
+                "# Design\n\n## Chain\n\n`design@a-project@head-a`  docs/design.md:5\n\n### Head a"
+            ),
             "{}",
             p.collection
         );
         assert!(p
             .collection
-            .contains("\n# `design@a-project@head-b`  docs/design.md:9\n"));
+            .contains("\n`design@a-project@head-b`  docs/design.md:9\n"));
         assert!(!p.collection.contains("Third."), "{}", p.collection);
     }
 }

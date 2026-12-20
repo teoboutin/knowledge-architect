@@ -116,6 +116,11 @@ Opening all components at once could deliver the entire project's
 title list to someone choosing a component. Show the home and count
 of each instead. In either case keep the incoming references so a
 maintainer can still find the callers of the register itself.
+A list of entries can hide an entire file of introductory knowledge.
+For a design register, show the authored order, including areas without
+subjects. Keep unlisted files visible after the mapped ones so editing
+the map cannot hide a new area. Give the location of the map itself
+for readers who need the author’s directions.
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 
@@ -134,9 +139,10 @@ It runs no checks. It returns each subject's reference and
 checkout-relative reading location before the caller applies any exclusions.
 
 The design-record pass follows component declaration order and reads design, principles,
-assumptions and rejected entries wherever each register has a home. Within a register the first README link to
-each file sets its place, then entries follow line order. An unlinked file still contributes its
-entries after the linked files in path order. Using the links alone would hide just the entries
+assumptions and rejected entries wherever each register has a home. Use the same design area order as the register outline. A migration
+from links to area citations should leave assignments unchanged. Other
+registers follow the first README link to each file, then line order.
+Unlisted files follow in path order. Using the links alone would hide just the entries
 a reader might miss.
 
 The tripwire pass uses the same rows and anchor then id order as `klarch tripwires`,
@@ -160,6 +166,23 @@ and complete texts in source order. Keep contiguous groups together and
 balance by byte count. Entry sizes vary widely. A limit on the number of
 groups lets a caller bound the number of assignments independently of
 the number that can run at once.
+
+#### Starting partway through a design
+
+A worker may be the first reader of its portion. Another worker receiving
+a shared premise does nothing for this reader. Follow the authored area
+order and give each reader the register, area and group introductions
+once where applicable. Include the map location for further exploration.
+Keep the assignment identifiers and balancing weights about the subjects
+themselves. The context accompanies a subject without becoming another
+assignment.
+
+Select the group by displayed title so assigning an identifier preserves
+existing selections. Inspect the observed subjects before relying on
+their identities. Otherwise a missing slug silently shrinks the assigned
+scope. Return the repair to the dispatcher before launching workers.
+A duplicate elsewhere matters if it makes a selected reference ambiguous.
+An unrelated unfinished subject need not prevent the investigation.
 
 Expose the same partitioning without a worker. Someone exploring a large
 record can examine the proposed selection and decide what to read or

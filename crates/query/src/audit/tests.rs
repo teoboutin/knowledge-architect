@@ -68,7 +68,7 @@ skip-files = []
 /// Mutation probe removes the directory link rank.
 #[test]
 fn design_order() {
-    let (_dir, m) = fixture();
+    let (dir, m) = fixture();
     let rows = audit_inventory(&m, &[], "design-record").unwrap();
     assert_eq!(
         rows.iter().map(|r| r.0.as_str()).collect::<Vec<_>>(),
@@ -83,6 +83,12 @@ fn design_order() {
         ]
     );
     assert_eq!(rows[1].1, "docs/design/z.md:3");
+    std::fs::write(
+        dir.path().join("docs/design/README.md"),
+        "- `design-area@zeta@z`\n- `design-area@zeta@a`\n",
+    )
+    .unwrap();
+    assert_eq!(rows, audit_inventory(&m, &[], "design-record").unwrap());
 }
 
 /// Every watch remains visible, including those with no surviving guard, and a watch names a

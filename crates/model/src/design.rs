@@ -14,6 +14,8 @@ pub struct DesignRegister {
     pub component: String,
     /// Map path and complete authored directions, when present.
     pub map: Option<(PathBuf, String)>,
+    /// Opening text of the map, including its title, before navigation begins.
+    pub introduction: String,
     /// Mapped areas first, then any unlisted documents by path.
     pub areas: Vec<DesignArea>,
     /// Documents the scanner could not read, including the map if applicable.
@@ -103,6 +105,7 @@ impl DesignRegister {
         let mut register = Self {
             component: anchor.name.clone(),
             map: None,
+            introduction: String::new(),
             areas: vec![],
             unreadable: vec![],
         };
@@ -119,16 +122,37 @@ impl DesignRegister {
             } else if doc.rel == home.readme {
                 register.map = Some((doc.rel.clone(), doc.text.clone()));
                 let prefix = format!("design-area@{}@", anchor.name);
+                let lines: Vec<_> = doc.text.lines().collect();
+                let mut end = lines.len();
                 for (i, obs) in doc.observations.iter().enumerate() {
+                    let index = obs.line as usize - 1;
+                    if matches!(obs.what, Observation::Heading { level: 2.., .. }) {
+                        end = end.min(index);
+                    }
                     let id = match &obs.what {
                         Observation::Span(span) => span.strip_prefix(&prefix),
-                        Observation::Link(link) => link.strip_suffix(".md"),
+                        // Legacy maps could navigate to a particular heading.
+                        Observation::Link(link) => link
+                            .split('#')
+                            .next()
+                            .unwrap_or_default()
+                            .strip_suffix(".md"),
                         _ => None,
                     };
                     if let Some(id) = id {
+                        // Older maps put their list directly after the introduction.
+                        // A link in ordinary introductory prose need not start a list.
+                        let line = lines[index].trim_start();
+                        if ["- ", "* ", "+ ", "[", "`"]
+                            .iter()
+                            .any(|prefix| line.starts_with(prefix))
+                        {
+                            end = end.min(index);
+                        }
                         order.entry(id).or_insert(i);
                     }
                 }
+                register.introduction = lines[..end].join("\n").trim().to_owned();
             } else {
                 let id = doc
                     .rel
@@ -186,7 +210,7 @@ fn sections(doc: &Document, end: u32) -> Vec<Section<'_>> {
     headings
 }
 
-fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
+pub(crate) fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
     let (title, span) = text.trim_end().strip_suffix('`')?.rsplit_once('`')?;
     if !title.is_empty() && !title.ends_with(char::is_whitespace) {
         return None;

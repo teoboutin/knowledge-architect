@@ -360,3 +360,25 @@ fn root_and_part_manifest() -> Manifest {
              [walk]\nskip-dirs = []\nskip-files = []\n\n";
     Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
+
+#[test]
+fn short_design_names_only_point_when_explicitly_cited() {
+    let area = (
+        "docs/design/slow-path.md",
+        "# Storage\n## Costs `group:costs`",
+    );
+    let (found, _) = checked_docs(&manifest(), vec![
+        area,
+        ("docs/notes.md", "The slow-path `costs` are explained in `design-area@a-project@slow-path` and `design-group@a-project@costs`."),
+    ], &[]);
+    assert!(found.is_empty(), "{found:?}");
+    let (found, _) = checked_docs(
+        &manifest(),
+        vec![
+            area,
+            ("docs/notes.md", "`design-group@a-project@slow-path`"),
+        ],
+        &[],
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+}

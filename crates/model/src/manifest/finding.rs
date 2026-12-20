@@ -910,7 +910,7 @@ impl ManifestFinding {
                 )
             }
             ManifestFinding::ReservedKindRegister { name } => {
-                let what = if name == REGISTER_KIND {
+                let what = if matches!(name.as_str(), crate::entity::AREA | crate::entity::GROUP) { "a design collection" } else if name == REGISTER_KIND {
                     "a register's home"
                 } else {
                     "a file or directory"

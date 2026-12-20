@@ -129,3 +129,18 @@ Details
         old.iter().find(|r| r.site == subject.site).unwrap().body
     );
 }
+
+#[test]
+fn the_map_can_start_directly_after_the_introductory_prose() {
+    for row in [
+        "- [Overview](overview.md)",
+        "- `design-area@sample@overview`",
+    ] {
+        let text = format!("# Map\n\nSee [background](../background.md).\n\n{row}\n");
+        let (model, anchors) = project(&[("design/README.md", &text)]);
+        assert_eq!(
+            read(&model, &anchors).introduction,
+            "# Map\n\nSee [background](../background.md)."
+        );
+    }
+}

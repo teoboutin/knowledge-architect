@@ -4,7 +4,9 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::model::slashed;
-use crate::model::table::{spelled, Anchors, Candidate, Entities, RegisterInventory, EVERY_ANCHOR};
+use crate::model::table::{
+    spelled, Anchors, Candidate, DesignRegister, Entities, RegisterInventory, EVERY_ANCHOR,
+};
 use crate::output::outln;
 use crate::Manifest;
 
@@ -199,13 +201,22 @@ pub fn show(
             } else {
                 "(the tree holds neither shape)".to_string()
             };
-            let inventory = RegisterInventory::read(&model, &anchors, a, register);
-            let count = inventory.entries.len();
-            let noun = if count == 1 { "entry" } else { "entries" };
-            outln!("{}: {held}  ({count} {noun})", a.name);
-            for file in &inventory.unreadable {
-                outln!("  Incomplete listing. Cannot read {}", slashed(file));
+            let summary = |count: usize, unreadable: &[std::path::PathBuf]| {
+                let noun = if count == 1 { "entry" } else { "entries" };
+                outln!("{}: {held}  ({count} {noun})", a.name);
+                for file in unreadable {
+                    outln!("  Incomplete listing. Cannot read {}", slashed(file));
+                }
+            };
+            if anchor != EVERY_ANCHOR && id == "design" {
+                if let Some(design) = DesignRegister::read(&model, &anchors, a) {
+                    summary(design.subjects().count(), &design.unreadable);
+                    outln!("{}", design_outline(&design));
+                    continue;
+                }
             }
+            let inventory = RegisterInventory::read(&model, &anchors, a, register);
+            summary(inventory.entries.len(), &inventory.unreadable);
             if anchor != EVERY_ANCHOR {
                 print_entries(&inventory, id, &a.name);
             }
@@ -236,6 +247,68 @@ pub fn show(
         inbound_text(&cited_at(&index, &anchors, &kind, anchor, id))
     );
     Ok(ExitCode::SUCCESS)
+}
+
+/// A document with only an introduction still has a place in the reading order.
+fn design_outline(register: &DesignRegister) -> String {
+    let mut rows = Vec::new();
+    if let Some((path, _)) = &register.map {
+        rows.push(format!("Reading map — {}", slashed(path)));
+    }
+    let row = |indent: &str,
+               kind: &str,
+               id: Option<&str>,
+               title: &str,
+               site: &crate::model::table::Site| {
+        let reference = match id {
+            Some(id) => spelled(kind, &register.component, id),
+            None if kind == "design-area" => "[single file]".to_owned(),
+            None => "[missing slug]".to_owned(),
+        };
+        let title = if title.is_empty() {
+            "[missing title]"
+        } else {
+            title
+        };
+        format!("{indent}- {title} — {reference} — {site}")
+    };
+    for area in &register.areas {
+        rows.push(row(
+            "",
+            "design-area",
+            area.id.as_deref(),
+            area.title.as_deref().unwrap_or_default(),
+            &area.site,
+        ));
+        for subject in &area.ungrouped {
+            rows.push(row(
+                "  ",
+                "design",
+                subject.id.as_deref(),
+                &subject.title,
+                &subject.site,
+            ));
+        }
+        for group in &area.groups {
+            rows.push(row(
+                "  ",
+                "design-group",
+                group.id.as_deref(),
+                &group.title,
+                &group.site,
+            ));
+            for subject in &group.subjects {
+                rows.push(row(
+                    "    ",
+                    "design",
+                    subject.id.as_deref(),
+                    &subject.title,
+                    &subject.site,
+                ));
+            }
+        }
+    }
+    rows.join("\n")
 }
 
 /// Keep the source visible even when two rows have the same spelling.
@@ -385,6 +458,44 @@ fn section_text(text: &str, line: u32) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn outline_includes_introductory_areas_and_source_of_incomplete_subjects() {
+        use super::*;
+        let manifest = Manifest::parse(
+            Path::new("/nowhere"),
+            r#"
+[project]
+name = "sample"
+checker-version = "fixture"
+components = []
+[walk]
+skip-dirs = []
+skip-files = []
+"#,
+        )
+        .unwrap();
+        let model = crate::Model::from_documents(vec![
+            (
+                "docs/design/README.md".into(),
+                "# Order\n- `design-area@sample@z`\n- `design-area@sample@a`".into(),
+            ),
+            (
+                "docs/design/a.md".into(),
+                "# A\n## Details `group:detail`\n### Missing".into(),
+            ),
+            ("docs/design/z.md".into(), "# Overview\nIntro".into()),
+        ]);
+        let anchors = Anchors::of(&manifest, model.listing());
+        let design =
+            DesignRegister::read(&model, &anchors, anchors.by_name("sample").unwrap()).unwrap();
+        let text = design_outline(&design);
+        assert!(
+            text.find("Overview — design-area@sample@z").unwrap()
+                < text.find("A — design-area@sample@a").unwrap()
+        );
+        assert!(text.contains("Details — design-group@sample@detail"));
+        assert!(text.contains("Missing — [missing slug] — docs/design/a.md:3"));
+    }
 
     /// The claim: a section runs to the next heading of level two or one outside a fence, and a
     /// shorter run inside a longer fence does not close it. Mutation checked: a fence toggled on
