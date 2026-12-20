@@ -1,5 +1,8 @@
 # Maintaining this handbook
 
+Use [authoring guidance](../methods/author.md) when deciding what
+to teach, where readers need it and how to review the result.
+
 The generator owns the root AGENTS.md and everything in the handbook directory.
 Regeneration removes obsolete files there. Keep editable sources in the sibling
 handbook-src directory.
@@ -30,9 +33,14 @@ the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
 
 An addition follows the existing text. It cannot remove a shared passage.
-When local practice differs, identify the advice it replaces and explain
-when to follow the local approach. Define fragments in your own catalog.
-The generator resolves bundled and project fragments separately.
+Identify any technique the project replaces and when to follow the local
+approach. If the addition conflicts with an essential responsibility,
+raise it with the owner. For an agreed standing departure, state the
+affected responsibility, the owner's decision and its scope in the
+addition. Keep a one-time exception out of standing instructions.
+
+Define fragments in your own catalog. The generator resolves bundled
+and project fragments separately.
 
 In Markdown, a line beginning with %% is a maintenance comment. Put a
 fragment reference on its own line. Fenced examples remain literal.

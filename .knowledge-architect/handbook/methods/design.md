@@ -7,6 +7,8 @@ what the decision depends on. Read [recording](../methods/record.md)
 alongside this method so you can recognise valuable knowledge during the
 discussion. Keep exploring as new questions arise. Use [planning](../methods/plan.md)
 when the work needs coordination or a lasting account of how to proceed.
+When designing agent instructions, use [authoring](../methods/author.md)
+while the choice of whether to add instructions is still open.
 
 ## Decide what needs discussion
 
