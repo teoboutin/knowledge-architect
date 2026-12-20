@@ -89,9 +89,18 @@ implementation guidance and retrospectives. Check that the account as a
 whole supports the next redesign, including where the method stays as it
 is. Keep useful unresolved leads visible.
 
-Defer substantive migration of unrelated components, new mechanical
-relationship kinds and a consumer method for authoring methodology.
-The design directory migration elsewhere can preserve existing text.
+Revisit methods whenever moving local guidance would change what
+contributors receive. The stage in which we examine a method in depth
+can come later. Keep the existing instruction until its replacement
+reaches the intended reader with the intended authority.
+
+Include the design of guidance for projects authoring their own methods
+and extensions. Use that design in revising our own handbook. See the
+discussion of authoring in [the recording notes](recording.md).
+
+Defer substantive migration of unrelated components and further mechanical
+relationship kinds. The design directory migration elsewhere can preserve
+existing text.
 
 ## How we will work together
 

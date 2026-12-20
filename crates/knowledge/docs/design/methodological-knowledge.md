@@ -83,6 +83,25 @@ an optional reference can lose the effect of a principle everyone read.
 Keep the reason for requiring something clear without turning every
 useful technique into a requirement.
 
+#### What can be lost when guidance moves?
+
+Compare what a reader would do before and after the move. Even a
+verbatim copy can change the effect of an instruction.
+
+| Dimension | What to try |
+| --- | --- |
+| Discovery | Start with the problem in the reader's words. Would they know where to look? |
+| Timing | Follow an actual task. Has the relevant choice already been made by the time the reader gets the guidance? |
+| Authority | Try a different technique. Can the reader tell which responsibilities still bind and which advice they can set aside? |
+| Applicability | Compare a case inside the intended scope with a nearby case outside it. Can the reader tell them apart? |
+| Understanding | Change a premise. Does the reader know enough of the reason to adapt their response? |
+
+For instance, a reviewer may read a role brief without ever consulting
+the method that dispatched them. Moving a responsibility into that
+method can leave the person doing the work unaware of it. If the
+responsibility itself deserves reconsideration, decide that explicitly
+and explain why. Moving the words alone should not settle the question.
+
 #### When both uses survive
 
 A reviewer needs to distinguish an actual defect from a challenge to

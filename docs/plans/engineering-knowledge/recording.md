@@ -500,6 +500,41 @@ The groupings do not prescribe a count of replacement declarations.
 Check for shared problems before retaining two local principles about
 closely related choices.
 
+### Authoring methods is itself an activity we support
+
+Adopters can extend the handbook. The current handbook reference
+explains where to put sources, how to declare additions and how to
+generate them. An author deciding whether a new instruction will help
+needs guidance before writing the source. Our own handbook revisions
+present the same problem. Revisit the local candidates above against
+the handbook we intend to ship, including this activity.
+
+The v0.12.0 agent-configuration skill reached authors when deciding
+what to teach, and gave people reviewing the result the same criteria.
+It asked what an agent would do differently, who needed the text and
+when, how a change interacted with its surroundings and what extra
+work it would cause on every other occasion. Revisit those questions
+without reinstating a compulsory test of each clause or requiring
+observations of agent behaviour to justify every useful technique.
+
+Start with responsibilities and techniques, actionable guidance,
+lifetime cost and the three forms of economy. Examine the relevance of
+tracing knowledge loss, evidence for methods and the division between
+tools and agents. Keep design reasoning explaining why we teach each
+distinction. Test for additional local choices after accounting for
+what an extension author following the new method would already know.
+See `design@knowledge@learning-from-our-own-use` for the five dimensions
+of a transfer and the limitations of assessing our product here.
+
+Make the force of each instruction intelligible where the reader acts.
+Within the workflow an applicable essential responsibility takes
+precedence over competing advice, including local principles. An author
+can offer ways to fulfil it while leaving the means open. The handbook
+reference currently allows projects to replace advice. Clarify what
+happens when a local addition appears to waive a responsibility, and
+how to surface a conflict with an owner commitment. Keep these questions
+distinct from how prominently to label a passage.
+
 ### Reading from a principle or assumption in both directions
 
 Give the reader the declaration's title, citation and complete authored
