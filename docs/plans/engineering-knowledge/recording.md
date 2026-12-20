@@ -177,15 +177,19 @@ a future contributor will bring. Our own shared design now starts at
 `design-area@knowledge-architect@knowledge-architecture`. For how to
 teach this distinction see `design@methodology@recognising-design-areas`.
 
-Explore the converse before prescribing a change of components. A new
-area can reveal an independent responsibility within a component, or
-a shared responsibility above several components. Try a change common
-to all implementations and another specific to one. Which knowledge,
-code and verification would each require together? Compare the
-provider responsibilities under `design@harnesses@adapter-boundary`
-with the different ways the handbook, checker and reader contribute
-to knowledge architecture. Decide whether the knowledge alone needs
-a better home or whether a split or nesting would also improve the work.
+Apply the test in both directions. Design and the architecture reference
+now compare a shared change and a local one. See
+`design@methodology@component-cut-grounds`. The shared design includes
+what a reader can recover through mechanical exploration. Query owns
+how the answer is built. Keep the requirement and reason visible to
+any future implementation.
+
+Leave physical reorganisation open. Reconsidering the boundary between
+Model and Check would need to account for Query's current ability to
+depend on Model without also depending on Check and its handbook
+dependency. Preserve the distinction between trusting a representation
+and judging the content even if the code moves. See
+`design@knowledge-architect@model-crate`.
 
 ## Growth, discovery and composition
 
@@ -897,7 +901,7 @@ what the investigator received. See
 #### Following a citation
 
 Use the reader's entry point to choose context. See the table in
-`design@query@inventory-before-validation`. A subject lookup includes
+`design@knowledge-architect@design-navigation`. A subject lookup includes
 the local premises even when they are lengthy. The map stays one step
 away. The trial measured a record about to undergo substantial revision,
 including many groups with no introductory text. Those sizes cannot

@@ -5,11 +5,23 @@ solves, what others have already established and which conclusions might
 change. The organisation of the record determines how much of that
 understanding survives the replacement.
 
-| Design question | Where to follow it |
+Design how people and tools can structure, interpret and explore
+knowledge together. A reader following a citation needs the same
+premises whether arriving through a command, an investigator's brief
+or a future graphical view. Keep the reason for delivering those
+premises here so a new reader implementation can recover it.
+
+| Question a maintainer brings | Where to follow it |
 | --- | --- |
-| What can a project express and what can another reader recover? | This area |
-| How can a contributor recognise, establish and maintain that knowledge? | `design-area@methodology@project-knowledge` |
-| How do tools represent, check and deliver it? | `register@model@design`, `register@check@design` and `register@query@design` |
+| What does a record mean? What should an exploration reveal? Which distinctions must a tool be able to check? | This area |
+| How can contributors recognise knowledge, interpret it in their work and exercise the judgement a check leaves open? | `design-area@methodology@project-knowledge` |
+| How do we represent what we read, including incomplete or ambiguous material? | `register@model@design` |
+| How does a query select, assemble and present an answer from that representation? | `register@query@design` |
+| How are violations detected and reported and repairs offered? | `register@check@design` |
+
+For a choice that spans several rows, keep the problem and its reasoning
+together where a replacement would have to answer the same question.
+Follow the local consequences into the affected tools and methods.
 
 ## Reading and maintaining explanations `group:reading-explanations`
 
@@ -69,11 +81,29 @@ it into every subject makes it easy to leave one copy wrong.
 | Internal heading | A landmark within that explanation |
 
 Keep common premises in the closest enclosing introduction that reaches
-the intended readers. A citation lookup carries the area and group
-introductions. The register opening orients someone approaching the
-collection. A premise needed across areas merits its own subject when
-a reader must be able to follow it directly. See
-`design@query@inventory-before-validation` for what each reader receives.
+the intended readers. A premise needed across areas merits its own subject
+when a reader must be able to follow it directly.
+
+#### What a reader needs when entering partway through
+
+Someone following a citation already has a reason to read one explanation.
+Requiring them to open the whole map to find its qualifications makes
+even a precise citation an unreliable way to deliver knowledge. Giving
+them all the navigation on every lookup makes the explanation harder
+to find. An investigator starting midway through an assignment may
+also lack the conventions for interpreting the collection. Delivering
+those once to a different investigator cannot help this one.
+
+| Starting point | Context to recover |
+| --- | --- |
+| Discover a register | Its opening, map location and organised inventory, including areas with no subjects yet |
+| Follow a subject citation | The enclosing area and group titles and introductions, with a route to the map |
+| Receive a portion of the design | The register opening and all applicable area and group introductions once per reader, with a route to the map |
+
+The surroundings qualify the selected explanation. Receiving a group
+introduction does not imply an assignment to investigate every subject
+in that group. See `design@query@register-partitions` for how the
+selection and accompanying material travel together.
 
 #### Why make room before the record grows?
 

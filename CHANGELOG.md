@@ -224,6 +224,8 @@
 
 #### knowledge-architect-methodology
 
+- minor: Try a shared change and a local one when assessing
+  component splits, nesting and Rust crate boundaries.
 - minor: Recognise related design questions across component
   boundaries and choose a home for the shared explanation.
 - minor: Put shared technical premises in the closest group

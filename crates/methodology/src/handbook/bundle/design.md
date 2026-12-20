@@ -86,6 +86,19 @@ and what precision a reader can trust may deserve attention together
 even if one routine currently does all three jobs. Bring that wider
 question into the discussion while it can still change the design.
 
+%% See `design@methodology@component-cut-grounds`.
+Try the connection in both directions. If two kinds of work need
+different expertise and change independently, investigate a split.
+If several implementations keep solving the same problem, look for a
+shared responsibility and consider a parent component. In turn, trace
+a change through the code. What do maintainers have to understand
+together that the current record scatters or leaves implicit?
+
+Decide separately where to maintain that knowledge and which boundaries
+the code needs. Try a shared change and a local one as in the
+[architecture reference](handbook:references/architecture.md) before
+committing to a new component or crate.
+
 ## Design behaviour and implementation together
 
 Trace a request from its origin. At each step ask what is known, who
