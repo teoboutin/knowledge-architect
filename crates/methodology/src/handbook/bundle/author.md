@@ -114,7 +114,7 @@ was at risk, investigate the wording or the operation itself.
 
 | Proposal | A way to support it |
 | --- | --- |
-| Repair ambiguous wording | Show two plausible readings and where they lead to different decisions. |
+| Repair ambiguous wording | Show how two plausible readings change what readers believe they owe or how well they can decide. |
 | Address a difficulty seen in practice | Describe the observation separately from your explanation of its cause. Explain how the change addresses that cause. |
 | Teach a technique | Show how it works, where it helps and where its limitations matter. |
 | Prevent a possible failure | Trace how it could happen under intended conditions, what it would cost and why the precaution is proportionate. |
@@ -198,6 +198,66 @@ Group a method's essential responsibilities under a heading of their own.
 A project addition can give its own requirements a separate heading where
 it appears. If it replaces a suggested technique, say when the local
 approach applies and what it still has to accomplish.
+
+%% See `design@knowledge@precision-and-discretion`. The words can be clear even when several choices remain.
+## How much can the reader decide?
+
+**Precision** concerns how clearly an instruction communicates what
+it means. **Discretion** is the room readers have to choose how to act.
+You can give detailed help with a choice and still leave it open.
+
+Suppose a project requires review of changes to numerical calculations.
+Who can decide whether to involve a numerical analyst? Compare these
+possible instructions for a change to the stopping condition.
+
+| Wording | Project requires a specialist | Contributor chooses the expertise |
+| --- | --- | --- |
+| Vague | You must obtain the right specialist review. | Choose a suitable reviewer. |
+| Precise | A numerical analyst must review how the new stopping condition affects accuracy. | You may choose the reviewer. Trace what the stopping condition affects. A numerical analyst can assess errors in the answer. A concurrency specialist can check whether workers stop together. |
+
+In the last example the reader can seek both kinds of expertise or
+identify another risk entirely. Naming two possibilities helps them
+start reasoning. An exhaustive list could hide a risk the author
+never anticipated.
+
+### How can you write a direction that survives a change of premise?
+
+Suppose you are writing a project addition for contributors who
+optimise numerical calculations. Your draft says “Run the previous
+version and make the new results match.” A reviewer asks what happens
+if the previous version gives a wrong answer.
+
+Before rewriting, separate the choices hidden in that sentence.
+Suppose you investigate and establish the following project policy.
+
+| Question for the author | What to establish in this project | What to put in the instructions |
+| --- | --- | --- |
+| What is settled? | The project requires an accurate result. The previous version was a convenient way to check it. | State the accuracy requirement or point to its definition. Explain what comparing versions can establish. |
+| What may the reader judge? | The contributor may choose how to check correctness. | Offer techniques and their limits. Show when the suggested comparison needs independent evidence. |
+| What remains unresolved? | The project has yet to decide whether users must be able to reproduce earlier errors. | Name the event that would raise the question and who can settle it. Avoid deciding it implicitly through the verification instructions. |
+
+Given those answers, you could write the following.
+
+> You must verify the optimised calculation against the accuracy limits
+> in its specification.
+>
+> Comparing versions can help locate changes worth investigating.
+> Agreement between versions can hide a shared error. If you suspect
+> one, try a small case with a known answer.
+>
+> If correcting an error would change a published result, you must
+> consult the owner about reproducibility before changing that behaviour.
+
+Try a different project policy. If exact reproduction is itself a
+commitment, the comparison now serves a separate purpose. Preserve
+that requirement even when you change the advice on checking accuracy.
+
+When you cannot tell whether a choice is open, [investigate](handbook:methods/investigate.md)
+the commitments first. If a necessary decision is missing, use
+[design](handbook:methods/design.md) to establish who should make it.
+
+For help assessing a passage that readers interpret differently,
+see [review](handbook:methods/review.md).
 
 %% See `design@methodology@teaching-a-method`. The construction is the point of the example.
 ## How can the reader reach the result?

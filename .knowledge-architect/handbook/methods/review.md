@@ -51,7 +51,26 @@ Keep explanations that belong to the result itself. A plan reviewer
 needs the reasoning in the plan. A separate explanation from the author
 could supply a missing argument that a future implementer will never see.
 
-### Reviewing instructions for agents
+### Dispatching managed workers
+
+With managed workers on Linux preview the assignments first. For example,
+replace the comparison with the branch's actual base and choose a configured
+worker. Read `cargo klarch operation start --help` for preparation and limits.
+
+    cargo klarch operation start --purpose review --worker claude \
+      --role correctness --summary 'Check the reader migration' \
+      --subject HEAD --base origin/main \
+      --task 'Can a reader still open documents written before the upgrade?'
+
+Adding `--launch` spends quota. The reviewed commit supplies the role,
+including project additions. Compare editions when guidance itself changes.
+An assignment can use an explicit alternative if its role is unavailable.
+A worker can edit a disposable checkout. Collect any supporting material
+before releasing it. Use `operation wait` or `operation show` with the
+returned identifier to examine reports. Changes in your working tree
+are outside that review.
+
+## Reviewing instructions for agents
 
 **Preparing the assignment.** Give the reviewer access to these materials.
 
@@ -68,7 +87,8 @@ Let the reviewer investigate why the action was missed before comparing
 their explanation with the author's.
 
 If the reviewer receives only a role and an assignment, point them
-to this section for ways to examine the passage.
+to “Reviewing instructions for agents” in this method, including the
+cases below on interpretation and conflicting requirements.
 
 **Judging the proposal.** Use the authoring method to distinguish need,
 contribution and delivery. Try the advice in the situation it addresses.
@@ -94,28 +114,56 @@ action using only the knowledge they can reasonably have at that point.
   responsibility? Try a nearby case where a different response is needed.
 
 For a finding, show the passage and the decision it could lead a reader
-to make. Distinguish an ambiguity about the obligation from two legitimate
-ways of meeting it. If two readers choose different techniques, ask
-whether both could achieve the required result.
+to make.
 
-### Dispatching managed workers
+### When two readings seem possible
 
-With managed workers on Linux preview the assignments first. For example,
-replace the comparison with the branch's actual base and choose a configured
-worker. Read `cargo klarch operation start --help` for preparation and limits.
+Hold the circumstances fixed. What would each reader believe they
+owe the project? Would each accept the other's choice as permitted?
+Even if both would do the same thing today, try an alternative one
+of them might think forbidden.
 
-    cargo klarch operation start --purpose review --worker claude \
-      --role correctness --summary 'Check the reader migration' \
-      --subject HEAD --base origin/main \
-      --task 'Can a reader still open documents written before the upgrade?'
+Try an occasion just outside a list. Suppose a direction says
+“Consult the specification before any design work (discussions,
+audits and plans).” Would readers consult it when choosing a new
+design during a repair? One might take the list as examples, another
+as the full scope. Look for such a case even if nobody has yet
+reported a disagreement.
 
-Adding `--launch` spends quota. The reviewed commit supplies the role,
-including project additions. Compare editions when guidance itself changes.
-An assignment can use an explicit alternative if its role is unavailable.
-A worker can edit a disposable checkout. Collect any supporting material
-before releasing it. Use `operation wait` or `operation show` with the
-returned identifier to examine reports. Changes in your working tree
-are outside that review.
+A shared action can also hide a disagreement. Two contributors might
+both ask a specialist to review a calculation. Would they agree on
+whether a different qualified reader could have done the review?
+
+| What you might find | Example | Where to take the investigation |
+| --- | --- | --- |
+| Ambiguous responsibility | One reader thinks a specialist is required. Another thinks the specialist is recommended. | Establish what the project requires and show where the text leaves it unclear. |
+| Legitimate discretion | Both agree either reviewer could serve. They prefer different people. | Check whether both choices could provide the scrutiny needed. A different preference alone gives no reason to change the instruction. |
+| Difference of judgement | Both require relevant expertise but disagree whether this reviewer can assess the numerical risks. | Examine the risks, the evidence of expertise and what the review covered. Identify any consequential gap. |
+| Missing design decision | The project has yet to decide which changes require a specialist. | Check the commitments and identify the unresolved choice. A worker reports it to the main session. |
+
+When reporting ambiguity, show the competing readings and how the
+difference affects the responsibility or the quality of the decision.
+The distinctions above can overlap. A text can leave readers guessing
+because a decision never reached them or because nobody made it.
+Check the plan and the design record. If the intended scope appears
+only in a temporary plan, show where the reader will need it after
+that plan is gone.
+
+If readers agree on the facts but weigh the remaining risk differently,
+ask who has discretion over that risk. A legitimate disagreement can
+remain even after a thorough investigation.
+
+A choice can be clear yet poorly supported. If readers know
+they may choose but lack the knowledge to choose well, identify what
+would help them judge.
+
+### When requirements appear incompatible
+
+Find a situation where both actually apply. Check for an explicit
+priority or a way to satisfy both.
+If neither resolves the conflict, show what following each would
+sacrifice. Consider whether an unnecessary restriction can be removed
+before proposing another exception.
 
 ## Protect what the owner understands
 

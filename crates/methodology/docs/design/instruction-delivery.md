@@ -257,6 +257,20 @@ Someone writing a method needs the relationship between grouping and
 applicability directly, as explained in
 `design@knowledge@presentation-and-meaning`.
 
+#### How can an author practise leaving a choice open?
+
+Give the author a draft to edit. An instruction to match an earlier
+calculation can quietly turn a suggested verification technique into
+a promise to reproduce errors. Show how to separate the commitment,
+the choice of technique and the question the project has yet to
+settle. Then change the commitment and show how that affects the
+wording. See `design@knowledge@precision-and-discretion`.
+
+The point of the example is the change an author makes to the text.
+An implementer confronting the error needs different help, such as
+how to find an independent oracle. Sharing the distinction between
+activities does not by itself justify sharing the whole passage.
+
 ### How should authors decide what to teach? `##instruction-admission`
 
 An author can respond to every omission with another reminder. An

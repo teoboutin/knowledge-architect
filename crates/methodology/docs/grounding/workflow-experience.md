@@ -238,3 +238,15 @@ These are accounts without counts.
 - Under a general division of labour the owner saw unexpected behaviour, and a slice its session
   carried went faster. Costs of briefs, regrounding and verification were suspected, not measured
   (rejected.md, work-divided-by-judgement).
+- In the engineering knowledge discussion on 20 December 2026, answer
+  to Q854, the owner recalled that the earlier workflow helped make
+  designs fairly complete at least on the surface and kept implementation
+  aligned with the design. They found both gains much less assured
+  outside the workflow, especially after several days of agent work.
+  They also found agents following the workflow less able to adapt to
+  unexpected results such as bugs uncovered by review. The comparison
+  does not isolate the effect of instructions, tasks or models.
+  The owner found the new handbook approachable for personal use
+  despite the reasoning it asks of the reader. Their expectation that
+  it can preserve quality while allowing greater discretion concerns
+  future use.

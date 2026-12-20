@@ -151,6 +151,33 @@ unresolved leads before retiring this document.
   way for authors to explain component purposes. Examine large projects
   and independent workers separately when deciding how much to deliver.
 
+### Stage II. Who needs each part of the review instructions?
+
+A dispatcher can read the entire review method while the worker gets
+only a role and an assignment. The normal operation start path selects
+the role from the subject commit. It also supplies a short reporting
+instruction. Neither step delivers the investigative techniques now in
+the review method. Asking the dispatcher to remember to forward them
+on every assignment makes their availability depend on that handoff.
+
+Separate the following concerns when recovering review.
+
+| Who needs help and when | What to provide | Where to look |
+| --- | --- | --- |
+| Main session arranging review | Choose perspectives, match the scope to the risks and dispatch the work. | Review method with pointers to the roles and what each can uncover |
+| Main session preparing this assignment | Identify the change, applicable criteria, scope, materials and routes to evidence. Keep the author's separate defence for later. | Review method teaches preparation. The assignment supplies the particulars. |
+| Reviewer investigating and reporting | Explain how to challenge the result, test interpretations, weigh evidence and communicate findings and limits. | Complete standing role, including shared guidance and techniques for that perspective |
+| Main session receiving reports | Verify findings, weigh consequences, decide what to do and when to seek reassessment or an owner decision. | Review method |
+
+Try this split on the current section about reviewing agent instructions.
+Preparing the materials belongs with the dispatcher. Constructing another
+reading and distinguishing a missing decision from a legitimate choice
+are techniques for the reviewer. During the transition keep them available
+through the existing pointer. When roles are ready, follow the route in
+both directions. Can the dispatcher find the relevant role? Can the
+recipient investigate from the actual brief without guessing which
+sections addressed to the dispatcher also apply to them?
+
 ### Making managed investigations discoverable
 
 Revisit the entry point in AGENTS.md and the investigation method

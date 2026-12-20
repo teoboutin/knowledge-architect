@@ -149,6 +149,40 @@ counts cannot tell us whether prescribing a single action would have
 improved the work. See `design@knowledge@value-of-guidance` for the
 combined pressures on authors.
 
+#### What warrants asking for a repair?
+
+A reviewer can construct a second reading even when no contributor
+has voiced one. An instruction can say “any design work” and then
+list occasions. Try a design choice that arises during a repair outside
+that list. The reader who took it as exhaustive may see no reason
+to consult the standard. Reviewers who made the same inference can
+miss the omission. Establish the intended scope before declaring the
+work deficient.
+
+Compare what the readers believe would be permitted in the same
+circumstances. Then ask what would change if a contributor took
+another course. Two readers can both ask an expert today but disagree
+over whether any other qualified reader would be acceptable tomorrow.
+
+| Source of the difference | What would warrant action |
+| --- | --- |
+| Ambiguous responsibility | The readings change who owes what, when or under which conditions. Clarify that boundary. |
+| Legitimate discretion | The choice may still produce a poor result. Identify the consequence before challenging the choice. |
+| Difference of judgement | Readers apply the same standard but weigh the evidence differently. Investigate the disputed premise or consequence. |
+| Missing design decision | Establish whether the question was settled elsewhere. If it remains open and matters, take it to whoever can decide. |
+
+These explanations can coexist. For example, an author can explicitly
+leave the choice of technique open yet omit the knowledge needed to
+judge a risk. Ask how the reading could affect a responsibility or
+the quality of the decision before recommending a wording change.
+A reader can show that risk before a mistake occurs.
+
+An actual contradiction leaves the reader no permitted course. Establish
+that both requirements apply together and check for a governing priority.
+Removing a constraint that serves no purpose may restore a choice
+without adding another rule. See `design@knowledge@precision-and-discretion`
+for the distinction between helping someone choose and choosing for them.
+
 ### Check the account the owner received `##check-the-account-the-owner-received`
 
 Start from what the owner saw. Compare it with the work, including
