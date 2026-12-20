@@ -288,20 +288,61 @@ but also encouraged rewriting goals as progressively more precise
 specifications. Reopen a material ambiguity or missing purpose. Let
 the owner judge the whole set without requiring a quota of clean rounds.
 
-### Preserve reasons as decisions develop `##record-gate`
+### Recognize what another contributor could miss or have to rediscover `##recognise-valuable-knowledge`
 
-Ask what kind of knowledge appeared, what another contributor could
-lose without it and where they would look. Starting with an instruction
-to write down each decision invited manufactured arguments. Starting
-with reasons to exclude material lost arguments that looked obvious
-to the writer. Two people can derive different plausible explanations
-from identical code. A later challenge depends on knowing which
-explanation actually mattered.
+A contributor who has just solved a problem can read the solution with
+the benefit of everything learned along the way. A newcomer sees only
+the result. The owner observed sessions overlooking consequential
+discoveries while preserving choices as minor as the name of a helper.
+Asking for an inventory of decisions makes those small choices easy to
+find and can miss discoveries that led to no change at all.
 
-Capture the uncertainty while it is visible. Check implementation
-choices that were never challenged in discussion. Keep agreed future
-behaviour in the plan until the tree supports the claim. A discrepancy
-in an existing record calls for investigation of both sides.
+Start with a future task. What would someone need to notice, understand
+or establish to carry it out? Look back at surprises, assumptions the
+owner supplied and explanations that took work to assemble. Decide what
+understanding to carry forward before choosing its kind and home.
+A helper's name is usually plain in the code. What a caller must know
+to use it safely may be apparent only to the person who wrote it.
+
+Consider a contributor changing cleanup after Git fails to add a worker
+checkout. Discovering that a failing hook can leave a registered worktree
+changes how they interpret the failure. Preserve that possibility and
+its consequences where they will look for the cleanup contract. They can
+then check how it applies to their revision. A test exercising cleanup
+when Git created nothing may itself explain the separate behaviour it
+protects. Both cases warrant attention even though only one may need
+additional prose. See `design@worktree-pool@take-resets-slot` for the
+distinction between a failed creation and a released slot.
+
+A reviewer who reconstructs the explanation has evidence about the work
+it took. Ask which clues made the problem visible and which steps a later
+reader could avoid. Even a correct implementation can benefit from an
+explanation established during review.
+
+### Preserve the reasoning that actually informed a choice `##grounds-for-a-choice`
+
+The owner reports a particular risk when implementation settles a choice
+left open in discussion. Asked afterwards for an argument, a contributor
+can supply the first plausible one. The next reader may infer that someone
+examined competing options and ruled them out. They may keep a weak
+solution or reverse a sound one when that invented premise changes.
+
+For example, knowing that callers can bypass command-line parsing explains
+why invalid inputs need attention beyond the parser. It leaves open
+whether the domain should make invalid combinations unrepresentable or
+reject them at run time. Evidence for the first conclusion cannot settle
+the second. See `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+
+Capture what mattered while the choice is open. Distinguish an owner
+preference, an examined tradeoff, a tie and a question nobody considered.
+Challenge a consequential choice made during implementation. If the
+original grounds are unknown, explain what supports the choice today
+and what remains uncertain. A plausible new argument can justify
+retaining it today without establishing why it was first made.
+
+Keep intended future behaviour in the plan until the tree supports the
+claim. When an existing account conflicts with the implementation,
+investigate which side needs correction.
 
 ### Organize by the question the reader brings `##partition-by-argument`
 

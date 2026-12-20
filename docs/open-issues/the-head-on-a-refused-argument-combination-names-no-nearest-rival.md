@@ -1,35 +1,32 @@
 ---
 kind: observation
 ---
-# The head on a refused combination of arguments names no nearest rival
+# Why exclude invalid argument combinations from domain types?
 
-`design@knowledge-architect@a-refused-argument-combination-is-a-domain-type` states that a
-combination of arguments the domain refuses is a type of the domain, refused while parsing and again
-by `cli::run`, and names no nearest rival. The rival a reader would propose, a domain function that
-refuses the combination when it runs, is weighed by no record.
+`design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`
+explains why public arguments need validation even when callers bypass
+the parser. Should the domain exclude invalid combinations through
+its types or reject them when a domain function runs?
 
 ## Context
 
-Step 1 of slice 2 of the milestone of the consumer interface cut the head out of
-`design@cli@command-parsing-home`, a split that relocates and argues nothing new. The commit's line
-for it names one rival, `cli`'s declaration holding the rule alone, defeated because the `*Args`
-structs are public, a rival of where the refusal is delivered, and says: "A domain function that
-refuses the combination when it runs is weighed by no record, so B states no rival of that kind."
-The review before the merge of that slice found the head without
-its nearest rival, which recording guidance asks of a head's standing argument ("the fact that
-defeated its nearest rival"). No argument for or against the run-time refusal is recorded, in the
-head, in `design@check@fix-with-staged`, which the head names as an instance, or in the plan
-documents, so no rival can be written without a discussion that argues it.
+Commit 830a8e2f2 separated this choice from
+`design@cli@command-parsing-home`. Its message explains why parser
+checks alone are insufficient and explicitly reports finding no recorded
+comparison with rejection by a domain function. The review tracked that
+gap in 2e2167907. For an example, `design@check@fix-with-staged` discusses
+why combining two modes is problematic. The same concern could motivate
+either representation.
 
 ## Why it matters
 
-A head whose nearest rival is not argued cannot be reopened or kept on an argument that ranks the
-shapes, against `goal@preserve-project-knowledge`: a later session that proposes the
-run-time refusal finds no fact that defeated it.
+A contributor extending a command could mistake the need to handle
+callers bypassing the parser for an argument that settles the domain
+representation too.
 
 ## When to revisit
 
-The next change that touches the head, or the next pass of the design-record axis of
-a project audit, whose own work is bringing heads to the rules. Its work: the
-run-time refusal argued as the head's nearest rival under design guidance, and the
-head written with the fact that defeats it, or reversed where the rival wins.
+When changing or auditing this boundary, compare both representations against
+actual callers and the timing of failures. Distinguish the grounds for
+the present choice from any explanation recovered about its origin.
+Reconsider the design if another approach serves the callers better.

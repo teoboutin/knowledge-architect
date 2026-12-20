@@ -9,5 +9,5 @@
 | observation | [A Component in the directory the harness reads agents or skills from is accepted](a-component-in-a-harness-directory-is-accepted.md) |
 | opportunity | [A register home that `new-component` writes says "No entry yet." after its first entry lands, and nothing reports it](a-new-register-home-still-says-no-entry-yet-after-its-first-entry.md) |
 | opportunity | [`init --rust` cannot add the maintenance crate to an existing Cargo workspace or package](init-rust-into-an-existing-cargo-workspace.md) |
-| question | [The head on where `init` creates a repository bundles three decisions, and has many citing sites](init-bundles-three-decisions.md) |
+| question | [Can readers find the Git preconditions under the title about repository creation?](init-bundles-three-decisions.md) |
 | question | [`init` folds a `..` that follows a symlink without the filesystem, and `cargo init` gives no single behaviour to follow](init-folds-dotdot-after-a-symlink.md) |

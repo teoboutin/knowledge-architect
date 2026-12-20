@@ -40,6 +40,63 @@ the reasoning independently. Deeper experience can live in a design
 subject where useful. An assumption can rule out a difficulty or state
 a premise of the solution. Explain what degrades when it fails.
 
+## Discover useful knowledge before classifying it
+
+Begin with the problem and what we learned. What might a competent
+contributor reasonably fail to anticipate? What consequence would that
+have for their next change? This is a strong signal. Even a familiar
+problem may have a hard-won resolution whose parts are difficult to
+understand together. Decide what understanding should survive before
+choosing its kind, home and form.
+
+Resolving a problem and discovering knowledge about it are separate.
+Investigate the symptom, how it arose, why that mechanism could cause
+harm, where else the same reasoning might fail and whether a different
+approach removes the difficulty. Follow productive questions as far as
+they matter. Judge separately how far to investigate, what to repair now
+and what to preserve. A narrow repair can leave a wider discovery.
+
+The person who established a fact may now find it obvious. Independent
+review should be particularly thorough about what another contributor
+could miss. Include omissions that leave no edited design entry to inspect.
+
+### Who recognises knowledge and who maintains the record?
+
+Fold the judgement about what to preserve into design. Investigation
+can establish and preserve a finding directly, even when the owner
+only wanted an explanation. Consult design when a discovery exposes a
+new engineering problem or changes our understanding of the resolution.
+A repair during review can be such an occasion.
+
+Replace the separate recording activity with a shared reference on
+maintaining records. A reference can be essential to an activity.
+Before switching the catalogue, make sure readers can recognise when
+to consult it, including on an edit to the record alone. These changes
+are agreed but still to be implemented.
+
+### What should a future contributor have to reconstruct?
+
+A successful reconstruction shows what one reviewer could establish
+with the leads, time and attention available on this occasion. Even
+reliably repeatable work can be worth saving every later contributor.
+For example, we recovered the reason to explain citations before their
+first use by comparing obsolete instructions and migration inventories.
+A maintainer changing the introduction should be able to start with
+that reasoning and examine whether it still holds.
+
+Where practical, approach the resulting project before reading the
+author's account. Notice which connections you had to make, where you
+had to search and which clues made you suspect a constraint. Then look
+for important discoveries in the work evidence that you never thought
+to seek. A reader who already knows the answer can still identify which
+steps another contributor would have to repeat.
+
+Ground a request for documentation in a plausible future task. Explain
+what someone could miss, misinterpret, struggle to piece together or
+needlessly investigate again. Ask what would let them build on the
+established result while checking that it still applies. A successful
+cold reading alone cannot settle whether the record is adequate.
+
 ## Investigate before retiring
 
 Find the difficulty the earlier choice addressed. Does it still arise?
@@ -111,3 +168,43 @@ Both concern a failed attempt to add a worker checkout.
 These are candidate examples for discussion. The difference to examine
 is what a later contributor needs to recognise about the next change.
 Either issue could have exposed a wider design problem.
+
+## Growth, discovery and composition
+
+The central purpose is to let future contributors build on understanding
+already established. Distinguish establishing an explanation from checking
+that it still applies. A reviewer can contribute such an explanation even
+when the implementation is sound. Keep the main session responsible for
+integrating it without requiring a justification for every successful check.
+
+When valuable knowledge grows, improve organisation, discovery and
+delivery. Use a component or level-two heading to group related design
+subjects into a broader design area for now. Each subject should answer
+its own question intelligibly, including the local consequences of shared
+premises. Leave the exact mechanics of assembling a wider explanation
+to `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+
+How much must a reader load to answer
+one question? Which wider accounts can we assemble and what connects the
+parts? A small total word count answers neither question.
+
+For a concrete probe, use the tree at the commit “Separate what a repair
+resolves from what it teaches”. Start at the slot persistence entry above.
+Take design entry bodies from the design partition with bodies, intersect
+backticked design references with the entry identifiers and follow outgoing
+links, counting each entry once. Compare the model's span observations.
+The first hop gives four entries including the starting point. Two hops
+give thirteen. Following every such link to exhaustion reaches 364 of 614.
+Restricting this example to the explicit Relies on lists reaches only two.
+These are reachability counts. They establish neither relevance nor what
+a future selection method could achieve. A declaration of dependency
+answers a different question from which explanations belong together.
+
+A handwritten restatement can support local completeness when a change to
+the premise would already require reconsidering the local account. Cite
+the maintained claim so an editor can find that use. The chief danger is
+a missed update that leaves plausible but false advice. Investigate checked
+verbatim quotations later alongside
+`issue@check@citation-regime-over-any-pinned-text`. Matching words alone
+cannot establish that surrounding qualifications or local inferences
+still hold.
