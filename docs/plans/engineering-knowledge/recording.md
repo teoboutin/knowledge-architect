@@ -1638,3 +1638,72 @@ Revisit `design@knowledge@experience-into-guidance` when recovering
 other methods. A discarded reporting requirement can take the specific
 mistake with it while leaving a useful observation about how readers
 apply instructions. Preserve enough context to question the inference.
+
+### Trying subject boundaries against real readers
+
+After Q877 and Q878. The cases below test a proposal. They leave the
+registers in place. We already call a subject an independently useful
+explanation. What does independence mean when a reader can enter through
+a citation?
+
+Try to write the sentence in which a contributor would send someone
+to the proposed subject. Read the result as they would receive it.
+A direct lookup supplies area and group introductions and a route to
+the map. It omits neighbouring subjects. What can this reader now
+decide, explain or challenge? Which missing qualification might lead
+them to the wrong conclusion? Then try the combined account. What
+would a second reader have to work through to get their answer?
+
+| Reader's need | Possible treatment |
+| --- | --- |
+| Find one case while judging a rule with its limits | A descriptive heading within the explanation |
+| Approach several questions with the same starting knowledge | An area or group introduction and separately addressable subjects |
+| Understand why the pieces must work together | Explain the interaction where the reader needs it. Give it its own subject if people need to consult that reasoning in its own right. |
+
+#### What keeps a commit reachable after cleanup?
+
+At e9be11990 the definition of a holder came out of the account of
+when cleanup drops a backup. At f0b9e729c a review split the definition
+again because three choices defeated different alternatives. The
+commit message identifies one caller that still needed the whole set.
+The earlier rejection of splitting by independent reversal at v0.12.0
+had already identified the danger of separating a rule and its exception.
+
+Consider a detached worktree. Counting only ordinary refs misses a
+commit its HEAD keeps alive. Counting every HEAD can admit a prunable
+worktree or a symbolic chain ending at the very backup being removed.
+Today `design@history@a-holder-reaches-the-commits-through-no-backup-ref`
+and `design@history@a-worktree-head-holds-a-backup-ref-s-commits`
+send readers to each other. A reflog can expire. Two backups cannot
+vouch for one another when both may disappear in one run.
+
+Try keeping the cleanup policy and the meaning of a holder separately
+addressable. Within the latter, give each case its own heading and
+keep the evidence for each. The old review identified different
+arguments worth examining. Examining each separately during design
+does not settle how many explanations to deliver.
+
+#### How should a new Git operation treat its environment?
+
+The example above teaches several choices together. Someone protecting
+repository selection from the caller's environment can use
+`design@git@repository-variables-dropped` across operations. Someone
+deciding whether an operation can run with an alternate index needs
+both sides of `design@git@index-file-variable-kept`. A hook may need
+that exact index. An unrelated worktree operation could affect the
+wrong commit. Try two subjects with a common introduction. Keep the
+separate question of where history commands enforce refusal with
+history, as in 61631efe7. The teaching example can cross all these
+boundaries.
+
+#### What do callers mean by navigation?
+
+In `design@knowledge@design-navigation` the query callers need to know
+which premises accompany a selection. The model callers need to know
+which landmarks have identities and why area and group names share
+a namespace. Try separate subjects for context on entry and stable
+addresses. Test the map ordering rules with the first question before
+giving them a third address. A distinct implementation site alone
+would make a poor reason to split. Existing citations give us examples
+of readers. A new subject can have a recognisable use before anyone
+has cited it.
