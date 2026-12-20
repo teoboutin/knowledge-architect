@@ -250,10 +250,37 @@ saved selection even when every entry identifier survives. For example,
 the former Project knowledge group now spans three groups in one file.
 Try `cargo klarch partition design --anchor methodology --heading "Discovering valuable knowledge" --bodies`.
 
-Introductions can explain relationships. A reader requesting an area
-should receive that explanation. Keep each subject intelligible on its
-own and defer separate citation identities for areas. The present
-partition selects by register, anchor and level-two heading. It sorts
-by path and line, omits introductory prose and supplies the same bodies
-to workers. Decide how to distinguish an area from a group and deliver
-context across partitions before generalising the trial.
+The owner found this much easier to navigate. Keep the six areas
+provisional. Recovering a problem behind an old instruction may change
+which subjects belong together.
+
+### Give exploration tools the structure readers see
+
+Today partition selects by register, anchor and level-two heading. It
+derives that last heading separately for each entry, sorts by path and
+line, omits introductory prose and supplies the same bodies to workers.
+A tool cannot reliably explain how subjects fit together from this
+flat result. Preserve the distinctions in the Rust model while we still
+have the document structure and source locations.
+
+| Part | Meaning for a reader | What to represent |
+| --- | --- | --- |
+| Register | How to navigate this component's design | README introduction and areas |
+| Area | How related problems fit together | One document, its title, introduction and groups |
+| Group | A closer relationship within the area | Optional level-two heading and introductory text, ordered subjects including those before any group heading |
+| Subject | One independently useful explanation | Existing identity, title and full body including author-chosen subsections |
+
+Keep subject lookup self-contained. In a collection, deliver the relevant
+introductions once for each reader, even if a worker starts partway
+through a group. Let a reader request one whole area. Neither grouping
+nor navigation needs a new citation identity. Leave the purpose of
+individual subsections to the author.
+
+### Moving a project
+
+Provide a mechanical conversion through klarch. Preserve each existing
+single file as the first area and generate a README linking to it.
+Owners can reorganise subjects later without coupling that judgement to
+the upgrade. Keep existing directory layouts. Check the move against
+actual lookups and links. Moving text unchanged can still change the
+meaning of a relative path.
