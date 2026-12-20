@@ -366,6 +366,27 @@ working in an existing component can also encounter many questions to
 which that principle has no relevance. The source tells the reader where
 the reasoning was established. The circumstances tell them when to use it.
 
+### Moving declarations without losing their reasons
+
+1. Read embedded declarations and relationships on small fixtures while
+   the existing registers still serve this project. A declaration gives
+   a heading its own identity. Keep its source extent and nesting so
+   the reader can attribute a relationship to the correct authoring unit.
+2. Switch resolution, checking, generation, querying and project creation
+   together with our own records. Retire the shared root-register
+   abstraction for goals, principles and assumptions. Goals keep their
+   own home. A declaration's source can be in any component.
+3. Compare the resulting guidance with all 28 principles and eight
+   assumptions, including the introductions. Discuss related passages
+   with the owner in small groups. Look for an existing account of the
+   problem or establish one where the reason for the guidance warrants it.
+
+An adopter can start with a temporary design area preserving the old
+groups. Keep each declaration's identity and move it into the relevant
+account as contributors revisit that subject. Document this route so
+adoption need not wait for editorial reconsideration of every principle.
+Here we will use the move itself to try the new recording method.
+
 ### Reading from a principle or assumption in both directions
 
 Give the reader the declaration's title, citation and complete authored

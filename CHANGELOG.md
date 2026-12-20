@@ -18,6 +18,9 @@
 
 #### knowledge-architect-model
 
+- major: Include `declaration` when constructing a
+  `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
+  the principle or assumption enclosing a line of the subject.
 - major: Handle `EntityFinding::MisplacedDesignMarker` and
   `EntityFinding::UnexpectedAreaTitle`. Include `navigation` and
   `misplaced` when constructing a `DesignRegister` and `unexpected_titles`

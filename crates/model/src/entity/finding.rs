@@ -471,8 +471,10 @@ impl EntityFinding {
                 if marker.starts_with("group:") {
                     "place one group marker at the end of a level-two heading in a design area"
                         .into()
+                } else if marker.starts_with("tag:") {
+                    "place tags at the end of a level-four to level-six heading inside a design subject, before any declaration marker".into()
                 } else {
-                    "place tags at the end of a level-four to level-six heading inside a design subject".into()
+                    "place one principle or assumption marker last on a level-four heading inside a design subject".into()
                 },
             ),
             EntityFinding::UnknownTag { tag } => (

@@ -75,6 +75,57 @@ pub struct DesignSubject {
     pub headings: Vec<DesignHeading>,
 }
 
+impl DesignSubject {
+    /// The independently addressable passage owning this document line,
+    /// including any deeper subsections within the passage.
+    pub fn declaration_at(&self, line: u32) -> Option<&DesignDeclaration> {
+        self.headings
+            .iter()
+            .find(|h| h.declaration.is_some() && (h.site.line..=h.last).contains(&line))
+            .and_then(|h| h.declaration.as_ref())
+    }
+}
+
+/// A project-wide identity introduced by a level-four heading.
+/// Its site, title and extent belong to the heading.
+#[derive(Debug, PartialEq, Eq)]
+pub struct DesignDeclaration {
+    /// Which question this passage answers.
+    pub kind: DeclarationKind,
+    /// As written, including invalid or duplicate identifiers for diagnosis.
+    pub id: String,
+    /// Original passage after the heading, including subordinate headings.
+    pub body: String,
+}
+
+/// Guidance and premises that can be read independently of their host subject.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeclarationKind {
+    /// Transferable guidance on a recurring choice.
+    Principle,
+    /// A condition on which the project relies.
+    Assumption,
+}
+
+impl DeclarationKind {
+    /// The checked citation kind.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Principle => "principle",
+            Self::Assumption => "assumption",
+        }
+    }
+
+    fn split(text: &str) -> Option<(&str, Self, &str)> {
+        let (title, span) = marker(text, "")?;
+        let (name, id) = span.split_once(':')?;
+        let kind = [Self::Principle, Self::Assumption]
+            .into_iter()
+            .find(|kind| kind.name() == name)?;
+        Some((title, kind, id))
+    }
+}
+
 /// One internal heading and its extent, including nested sections.
 #[derive(Debug, PartialEq, Eq)]
 pub struct DesignHeading {
@@ -88,6 +139,8 @@ pub struct DesignHeading {
     pub title: String,
     /// Explicit tags in source order, preserving repetitions for diagnostics.
     pub tags: Vec<DesignTag>,
+    /// An independent identity when this heading declares guidance or a premise.
+    pub declaration: Option<DesignDeclaration>,
 }
 
 /// An annotation attached to an internal heading.
@@ -228,6 +281,11 @@ impl DesignRegister {
                     title = before;
                 }
             } else if level >= 4 && inside_subject {
+                if level == 4 {
+                    if let Some((before, _, _)) = DeclarationKind::split(title) {
+                        title = before;
+                    }
+                }
                 while let Some((before, _)) = marker(title, "tag:") {
                     title = before;
                 }
@@ -236,7 +294,11 @@ impl DesignRegister {
                 let Some((span, tail)) = rest.split_once('`') else {
                     break;
                 };
-                if span.starts_with("tag:") || span.starts_with("group:") {
+                if span.starts_with("tag:")
+                    || span.starts_with("group:")
+                    || span.starts_with("principle:")
+                    || span.starts_with("assumption:")
+                {
                     self.misplaced.push((
                         Site {
                             file: doc.rel.clone(),
@@ -372,7 +434,7 @@ impl DesignArea {
                     headings: rest
                         .iter()
                         .take_while(|s| s.line <= h.last)
-                        .map(|s| DesignHeading::read(site(s.line), s))
+                        .map(|s| DesignHeading::read(site(s.line), s, &lines))
                         .collect(),
                 }),
                 _ => {}
@@ -383,8 +445,19 @@ impl DesignArea {
 }
 
 impl DesignHeading {
-    fn read(site: Site, h: &Section<'_>) -> Self {
+    fn read(site: Site, h: &Section<'_>, lines: &[&str]) -> Self {
         let mut title = h.text;
+        let mut declaration = None;
+        if h.level == 4 {
+            if let Some((before, kind, id)) = DeclarationKind::split(title) {
+                title = before;
+                declaration = Some(DesignDeclaration {
+                    kind,
+                    id: id.to_owned(),
+                    body: lines[h.line as usize..h.last as usize].join("\n"),
+                });
+            }
+        }
         let mut tags = vec![];
         while let Some((before, tag)) = marker(title, "tag:") {
             tags.push(match tag {
@@ -401,6 +474,7 @@ impl DesignHeading {
             level: h.level,
             title: title.to_owned(),
             tags,
+            declaration,
         }
     }
 }

@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Include `declaration` when constructing a
+  `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
+  the principle or assumption enclosing a line of the subject.
 - Migration, major: Handle `EntityFinding::MisplacedDesignMarker` and
   `EntityFinding::UnexpectedAreaTitle`. Include `navigation` and
   `misplaced` when constructing a `DesignRegister` and `unexpected_titles`
