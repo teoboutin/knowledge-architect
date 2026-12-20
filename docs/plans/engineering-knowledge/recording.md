@@ -320,8 +320,8 @@ under the same owner. Name the anchor across ownership boundaries.
 Navigation pages can link across components, as the root README and
 the harnesses README do. Rust comments can use anchored paths and
 should often point directly to the design subjects governing the code.
-Explore a visible owner qualifier in the link label if a clickable
-cross-component reference is needed. A qualifier appended to the
+Leave a visible owner qualifier in the link label as a possible later
+alternative if clickable cross-component references prove important. A qualifier appended to the
 destination changes the filename a Markdown reader tries to open.
 
 Give design areas a typed reference using the component and the relative

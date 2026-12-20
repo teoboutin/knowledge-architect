@@ -32,6 +32,23 @@ against another maintained entry would help detect drift. Compare with
 `issue@check@citation-regime-over-any-pinned-text`. A quotation can still
 match when an exception elsewhere changes whether it applies.
 
+### What ordinary citations used to promise
+
+The agent-skills design at v0.12.0, in the subject
+“a-reference-claims-a-revisit” in documents-point.md, treated citing an
+entry as a claim that changing it should lead back to the citing site.
+That gave maintainers a reason to run reverse lookup. A workaround
+pointing to the issue that justifies it gives the person closing the
+issue a chance to remove the workaround. An example illustrating a
+method could remain perfectly good after the illustrated design changes.
+
+Compare those cases before treating incoming references as dependencies.
+For each proposed relationship ask what its spelling tells a reader,
+what someone starting from either end can find, what needs reconsidering
+when either end changes and which properties a tool can establish.
+Preserve useful ways to investigate from code as well as documentation.
+See `design@methodology@code-change-reads-its-record`.
+
 ## Why it matters
 
 The agent judges what knowledge is worth recording. Better distinctions there could reduce
