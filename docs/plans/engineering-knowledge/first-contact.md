@@ -112,14 +112,6 @@ custom destinations and meaningful nesting. Do not infer conceptual
 parentage where the filesystem and manifest do not establish it.
 A project overview and a root anchor can share one introduction.
 
-Assembly currently accepts shared and project sources and a command.
-It has no input for a resolved map. Identify which caller supplies that
-information, how checks and generation use the same representation and
-what happens during setup, component creation and upgrades. Decide where
-to author descriptions, whether missing ones are allowed and whether
-locations need them too. Test the proposal on this tree before committing
-to a format.
-
 ### What would let someone choose a component?
 
 Try asking where to start when a reference disappears from an investigation.
@@ -145,7 +137,7 @@ Try one inline table per declaration, for example
 `{ path = "crates/query", description = "Select and present answers from project records and dependency changelogs" }`.
 A purpose added when declaring a component would also reach new projects
 and components created by the CLI. Keep declaration order. The root
-is implicit and can use a project description beside its name.
+is implicit and already has a place for a project introduction.
 
 An alternative is extracting the opening of each design README. That
 opening can explain how to read the register, point to other registers
@@ -155,16 +147,17 @@ reading the very documents someone might be trying to repair. A separate
 table in the project guide has the opposite problem. It can silently
 fall behind as components change.
 
-Decide whether to require a nonempty description at declaration. An
-optional field lets new components go unnoticed in practice. A required
-one can invite filler, especially when initialising a new project with
-little settled scope. Mechanical checks can expose an omission. Comparing
+Q896 settles a required nonempty description for every declared
+component. With an optional field the work of explaining the component
+can fall to every subsequent reader. A required one can invite filler,
+especially when initialising a new project with little settled scope.
+Mechanical checks can expose an omission. Comparing
 neighbouring entries is how a reader can judge whether they help.
 
 ### What does nesting tell a newcomer?
 
-The owner suggested showing a graph in anchors when components nest.
-Try a tree of declared components. In this checkout a reader looking
+Q897 settles showing the containment tree in both anchors and AGENTS.md
+when components nest. In this checkout a reader looking
 at Claude can see where to look for material common to both harnesses.
 
 ```text
@@ -176,12 +169,46 @@ harnesses  crates/harnesses         Shared expectations for harness integration
 Connect each component to the nearest enclosing component, skipping
 ordinary directories. Keep sibling order from the manifest and full
 paths so a line remains usable alone. Keep a flat display where every
-component sits directly under the root. The same relationships should
-be visible in the generated introduction. Compare a compact tree with
-an explicit parent column there. Explain that nesting gives a place
-to look for shared knowledge. It says nothing about Rust dependencies.
+component sits directly under the root.
+
+Q898 makes the interpretation part of investigation.
+When a choice in one component might reflect a wider requirement, look
+at the enclosing component for the shared problem and compare how a
+sibling handles it. For example, before changing how Claude resumes a
+worker, find out what continuity a caller expects across harnesses.
+A repair to a Claude-specific parsing error may need no such comparison.
+Containment gives a lead. Rust dependencies are a separate question.
 The proposed future knowledge grouping illustrates the limit. Today
 model and query are siblings of knowledge.
+
+### Carrying the map through the tools
+
+The model already locates the deepest owning component of a path.
+Applying that operation to each declared directory's parent gives
+the enclosing component even if the child is declared first. Derive
+the tree once in the model. Let both readers select the same names,
+paths, purposes and depth. Keep the introduction independent of the
+list of active plans and of whether every register exists. Otherwise
+opening a plan or repairing a missing document can change the entry
+page. Leave the inventory of actual register homes and missing-home
+diagnostics available in anchors.
+
+Handbook adoption and the checker's assembly both have the manifest.
+Pass the same resolved map into assembly in both paths. Check the
+effect on generated files when adding a component, editing only a
+description or declaring a parent around existing children.
+
+The following proposals remain open for discussion.
+
+- Keep the root name and path in the map. Let the project introduction
+  explain the implicit root. Leave locations outside the component tree.
+- Accept a description with the directory in new-component and with
+  each repeated component argument in init. Supply the purpose of the
+  maintenance crate when init itself creates it.
+- Show a repair for old bare paths, preserving enough information to
+  report all missing descriptions together. The project supplies the
+  purposes. Test reading historical trees separately from checking
+  what a contributor can submit today.
 
 ## Which local instructions still earn their place?
 
