@@ -226,14 +226,34 @@ introduction under Project knowledge is visible in the document but
 absent from both the individual lookup and the area partition. Keep
 essential premises inside the relevant entries.
 
-### Open layout choice
+### Design directories and the methodology trial
 
 The default heading-register scaffold produces a file unless a directory
 already exists. Converting later requires reorganising existing text and
 adding navigation. The owner observes that agents extending the file
 rarely undertake this. See the conversion of the earlier skills register
 at 439acbf63 and the core register at 246d7966c. A directory can still
-grow a single large file. Compare the work of adding a new area to an
-existing directory with converting a single file during an unrelated
-edit. Consider a directory by default, requiring it for design alone,
-and trying the shape on methodology before deciding its wider scope.
+grow a single large file. It makes adding a new area an ordinary edit
+with its own place in the navigation. An author no longer has to move
+the whole register before making room for the area.
+
+We intend to require a directory for the design register alone. Leave
+other heading registers alone, including the single-file goals home.
+Revisit the shape of assumptions separately if useful. Try the layout
+in `register@methodology@design` before changing the general rules.
+The scaffold and checker still support both shapes.
+
+The trial uses a README as a map and one document per area. Each area
+has a title and an introduction. Level-two headings can group related
+subjects. The group names are lookup text, so a change can affect a
+saved selection even when every entry identifier survives. For example,
+the former Project knowledge group now spans three groups in one file.
+Try `cargo klarch partition design --anchor methodology --heading "Discovering valuable knowledge" --bodies`.
+
+Introductions can explain relationships. A reader requesting an area
+should receive that explanation. Keep each subject intelligible on its
+own and defer separate citation identities for areas. The present
+partition selects by register, anchor and level-two heading. It sorts
+by path and line, omits introductory prose and supplies the same bodies
+to workers. Decide how to distinguish an area from a group and deliver
+context across partitions before generalising the trial.

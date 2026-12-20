@@ -21,8 +21,10 @@ while we revise them. We agreed to integrate preservation into
 design and investigation. Read the first two worked subjects in
 `design@methodology@recognise-valuable-knowledge` and
 `design@methodology@grounds-for-a-choice` against the revised preservation goal.
-Next, examine how to maintain and partition explanations through a change
-of solution. We agreed on the stage order below. Later implementation choices remain open.
+The methodology register now uses one file per design area. Next,
+examine the layout and how readers should receive area introductions
+before changing the scaffold, checker and other components. We agreed
+on the stage order below. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |
